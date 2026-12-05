@@ -79,13 +79,16 @@ def last_gate() -> list[str]:
             target, summary = m.group(1), None
         elif target and re.match(r"^\d+ tests, \d+ passed, \d+ failed", l):
             summary = l
+        elif l.startswith("== gate result"):
+            if target and summary:
+                out.append(f"  robot {target}: {summary}")
+                target = None
+            out.append(f"  {l[3:]}")
+        elif l.startswith("GATE FAILED"):
+            out.append(f"  {l}")
         elif l.startswith("== ") and target and summary:
             out.append(f"  robot {target}: {summary}")
             target = None
-        elif l.startswith("GATE FAILED"):
-            out.append(f"  {l}")
-        elif l.startswith("== gate result"):
-            out.append(f"  {l[3:]}")
     if target and summary:
         out.append(f"  robot {target}: {summary}")
     if not any("gate result" in o for o in out):
