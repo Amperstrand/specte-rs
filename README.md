@@ -55,7 +55,15 @@ private network namespace (GUI port 8787, USB port 8789).
 
 ## Status and next steps
 
-- Structure parity is proven; pixel parity has a positive spike
-  (`docs/spikes/pixel-parity.md`: legacy glyph algorithm reproduced, 0 differing pixels).
-- Next: full-screen pixel baselines, recording crawler for transition coverage,
-  `rust_sim` target, STM32F469 hardware target, then the same method applied to Krux.
+- Behaviour parity is the contract (see `docs/parity.md`): same screens, texts,
+  buttons, flows and host answers on every target. Look and feel comes from
+  `spec/theme.json`; the renderer is a swappable backend (Slint first, then
+  embedded-graphics). Pixels are not a gate.
+- Structure parity is proven for the hand-written stories. Coverage of the
+  simulator-testable spec: `tools/coverage.py` (currently 32% of transitions).
+- `tools/crawl_legacy.py` records the firmware itself (every reachable path,
+  every host command) and turns the recordings into `spec/stories/recorded.json`;
+  `tools/port_map.py` reports how much of the spec the Rust port implements.
+- Next: coverage above 80% from recordings, `rust_sim` target with the Slint
+  backend, supervisor and agent briefs for the unattended phase, STM32F469
+  hardware, then the same pipeline for Krux (`docs/framework.md`).

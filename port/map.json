@@ -1,0 +1,13 @@
+{
+  "description": "Port map: where each row of the spec lives in the Rust port. Filled in as the port grows; tools/port_map.py reports progress and rejects unknown ids. Keys are spec ids, values are the Rust module, the UI element (renderer independent) and the stories that prove the row.",
+  "targets": {
+    "core": "rust/model (navigation, guards) + crates yet to be created",
+    "renderers": {
+      "slint": {"status": "planned", "priority": 1, "reason": "declarative UI, desktop simulator for the same Robot suite, toolkit-level styling from spec/theme.json"},
+      "embedded-graphics": {"status": "planned", "priority": 2, "reason": "no allocator, smallest boards; second backend to prove renderer independence"}
+    }
+  },
+  "states": {},
+  "commands": {},
+  "menus": {}
+}
