@@ -41,15 +41,22 @@ def age(path: Path) -> str:
 
 def git() -> list[str]:
     head = sh(["git", "log", "--oneline", "-1"]).strip()
-    dirty = [l for l in sh(["git", "status", "--short"]).splitlines() if l.strip()]
-    return [f"git: {head or '(no commits)'}; {len(dirty)} uncommitted path(s)"]
+    dirty = [l[3:].strip() for l in sh(["git", "status", "--short"]).splitlines() if l.strip()]
+    groups: dict[str, int] = {}
+    for d in dirty:
+        key = "/".join(d.split("/")[:2]) if d.startswith(("docs/", "tests/", "rust/", "spec/")) else d.split("/")[0]
+        groups[key] = groups.get(key, 0) + 1
+    detail = ", ".join(f"{k} {v}" for k, v in sorted(groups.items())) or "clean"
+    return [f"git: {head or '(no commits)'}; uncommitted: {detail}"]
 
 
 def spec_counts(spec: dict) -> list[str]:
-    hand = [s for s in spec["stories"] if not s["id"].startswith("crawl.")]
-    rec = [s for s in spec["stories"] if s["id"].startswith("crawl.")]
+    rec = [s for s in spec["stories"] if "recorded" in (s.get("tags") or [])]
+    nightly = [s for s in rec if "edge" in (s.get("tags") or [])]
+    hand = [s for s in spec["stories"] if s not in rec]
     return [f"spec: {len(spec['states'])} states, {len(spec['transitions'])} transitions, "
-            f"{len(spec['commands'])} host commands; stories: {len(hand)} hand-written, {len(rec)} recorded"]
+            f"{len(spec['commands'])} host commands; stories: {len(hand)} hand-written, "
+            f"{len(rec) - len(nightly)} recorded (gate), {len(nightly)} recorded edges (nightly)"]
 
 
 def coverage() -> list[str]:
@@ -80,7 +87,8 @@ def last_gate() -> list[str]:
     if target and summary:
         out.append(f"  robot {target}: {summary}")
     if not any("gate result" in o for o in out):
-        out.append("  (no result line: the run did not finish)")
+        running = sh(["pgrep", "-f", "tools/gate.sh"]).strip()
+        out.append("  (running)" if running else "  (no result line: the run did not finish)")
     return out
 
 
