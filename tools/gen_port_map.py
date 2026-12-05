@@ -132,6 +132,7 @@ def build(replay_only: bool = False) -> dict:
                          rendered=bool(tpls) and not lacks, **({"pending_widget_types": lacks} if lacks else {}))
 
     commands = {}
+    # A host command has no screen: the element that shows it is the host session itself.
     for cid, cmd in sorted(spec["commands"].items()):
         commands[cid] = row("host-session", stories_of_command.get(cid, []), cmd.get("source"))
 
