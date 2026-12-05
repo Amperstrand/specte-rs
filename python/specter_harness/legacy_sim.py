@@ -20,6 +20,7 @@ import queue
 import shutil
 import socket
 import subprocess
+import tempfile
 import sys
 import threading
 import time
@@ -293,6 +294,7 @@ class LegacySim:
         self.usb_port = gui_port + 2
         self.qr_port = 22849
         self.log_path = log_path
+        self._workdir: Path | None = None
         self.proc: subprocess.Popen | None = None
         self.xvfb: XvfbDisplay | None = None
         self.gui: GuiChannel | None = None
@@ -301,8 +303,16 @@ class LegacySim:
         self._log = None
 
     @property
-    def cwd(self) -> Path:
+    def shared_cwd(self) -> Path:
+        """The legacy integration directory: its fs/ is the device storage."""
         return self.legacy_root / "test" / "integration"
+
+    @property
+    def cwd(self) -> Path:
+        """Private working directory of THIS simulator (falls back to the shared one
+        before start()). Two simulators must never share fs/: a fresh boot of one
+        would wipe the storage of the other, whatever network namespace it runs in."""
+        return self._workdir or self.shared_cwd
 
     def __enter__(self) -> "LegacySim":
         self.start()
@@ -321,8 +331,11 @@ class LegacySim:
             raise RuntimeError(
                 f"TCP port {self.gui_port} is in use; the simulator needs it. Run the test process inside a "
                 f"network namespace (tools/netns-exec <command>) or free the port.")
-        if self.fresh:
-            shutil.rmtree(self.cwd / "fs", ignore_errors=True)
+        # own working directory: the firmware stores everything below fs/ relative to cwd
+        self._workdir = Path(tempfile.mkdtemp(prefix="specter-sim-"))
+        shared_fs = self.shared_cwd / "fs"
+        if not self.fresh and shared_fs.is_dir():
+            shutil.copytree(shared_fs, self._workdir / "fs")  # keep the persisted device state
         env = dict(os.environ, SPECTER_LEGACY_ROOT=str(self.legacy_root), SPECTER_NETWORK=self.network)
         if self.screenshots:
             self.xvfb = XvfbDisplay()
@@ -400,6 +413,9 @@ class LegacySim:
         if self.xvfb is not None:
             self.xvfb.__exit__()
             self.xvfb = None
+        if self._workdir is not None and not os.environ.get("SPECTER_SIM_KEEP"):
+            shutil.rmtree(self._workdir, ignore_errors=True)
+            self._workdir = None
 
     def capture(self, path: Path) -> Path:
         if self.xvfb is None:
