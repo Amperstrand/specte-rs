@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Generated status of the project, from artifacts only. Never hand-written.
+
+  .venv/bin/python tools/status.py
+
+First command to run when a session starts (or resumes after a context
+compaction): it says what is committed, what the last gate run did, what the
+stories cover, what the recording still diverges on, and how much of the spec
+the port implements. Nothing here is typed in by hand; stale or missing
+artifacts are reported as such.
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python"))
+
+from specter_harness.spec import load_spec  # noqa: E402
+
+
+def sh(cmd: list[str], cwd: Path = ROOT) -> str:
+    try:
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=60).stdout
+    except Exception as e:  # noqa: BLE001
+        return f"(unavailable: {e})"
+
+
+def age(path: Path) -> str:
+    if not path.exists():
+        return "missing"
+    secs = int(time.time() - path.stat().st_mtime)
+    return f"{secs // 3600}h{secs % 3600 // 60:02d}m old" if secs >= 3600 else f"{secs // 60}m{secs % 60:02d}s old"
+
+
+def git() -> list[str]:
+    head = sh(["git", "log", "--oneline", "-1"]).strip()
+    dirty = [l for l in sh(["git", "status", "--short"]).splitlines() if l.strip()]
+    return [f"git: {head or '(no commits)'}; {len(dirty)} uncommitted path(s)"]
+
+
+def spec_counts(spec: dict) -> list[str]:
+    hand = [s for s in spec["stories"] if not s["id"].startswith("crawl.")]
+    rec = [s for s in spec["stories"] if s["id"].startswith("crawl.")]
+    return [f"spec: {len(spec['states'])} states, {len(spec['transitions'])} transitions, "
+            f"{len(spec['commands'])} host commands; stories: {len(hand)} hand-written, {len(rec)} recorded"]
+
+
+def coverage() -> list[str]:
+    out = sh([str(ROOT / ".venv/bin/python"), "tools/coverage.py"])
+    return [l for l in out.splitlines() if l.startswith(("transitions:", "states:", "host commands:"))]
+
+
+def last_gate() -> list[str]:
+    log = ROOT / "build/gate.log"
+    if not log.exists():
+        return [f"last gate run: none (build/gate.log {age(log)})"]
+    lines = log.read_text().splitlines()
+    out = [f"last gate run: {lines[0][9:] if lines and lines[0].startswith('gate run ') else 'unknown time'} ({age(log)})"]
+    target, summary = None, None
+    for l in lines:
+        m = re.match(r"== Robot: target=(\w+)", l)
+        if m:
+            target, summary = m.group(1), None
+        elif target and re.match(r"^\d+ tests, \d+ passed, \d+ failed", l):
+            summary = l
+        elif l.startswith("== ") and target and summary:
+            out.append(f"  robot {target}: {summary}")
+            target = None
+        elif l.startswith("GATE FAILED"):
+            out.append(f"  {l}")
+        elif l.startswith("== gate result"):
+            out.append(f"  {l[3:]}")
+    if target and summary:
+        out.append(f"  robot {target}: {summary}")
+    if not any("gate result" in o for o in out):
+        out.append("  (no result line: the run did not finish)")
+    return out
+
+
+def crawl() -> list[str]:
+    d = ROOT / "build/crawl/legacy_sim"
+    out = []
+    c = d / "crawl.json"
+    if c.exists():
+        j = json.loads(c.read_text())
+        out.append(f"recording: {len(j.get('edges', []))} edges, {len(j.get('nodes', {}))} screens ({age(c)})")
+    else:
+        out.append(f"recording: none (run tools/crawl_legacy.py crawl)")
+    m = d / "mismatches.json"
+    if m.exists():
+        j = json.loads(m.read_text())
+        out.append(f"work list: {len(j)} recorded path(s) the spec model does not replay ({age(m)})")
+        for it in j[:8]:
+            err = (it.get("errors") or [""])[0]
+            out.append(f"  - {it.get('id')}: {err[:150]}")
+    return out
+
+
+RENDERED_WIDGET_TYPES = {"label", "btn", "page"}  # what rust/sim draws today
+
+
+def port() -> list[str]:
+    """The navigation core (rust/model) interprets every state by construction, so the
+    honest port metrics are: states the stories prove (see coverage) and templates
+    the renderer can draw completely."""
+    screens = json.loads((ROOT / "spec/screens.json").read_text())["screens"]
+    pending = {tid: sorted({w["type"] for w in t.get("widgets", []) if w["type"] not in RENDERED_WIDGET_TYPES})
+               for tid, t in screens.items()}
+    partial = {k: v for k, v in pending.items() if v}
+    kinds = sorted({t for v in partial.values() for t in v})
+    return [f"port: templates fully rendered by the Slint window: {len(screens) - len(partial)}/{len(screens)}; "
+            f"pending widget types: {', '.join(kinds)}",
+            "port: states proven on every executor = the coverage numbers above (the Rust model interprets all states)"]
+
+
+def main() -> int:
+    spec = load_spec()
+    lines = git() + spec_counts(spec) + last_gate() + coverage() + crawl() + port()
+    print("\n".join(lines))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

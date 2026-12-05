@@ -11,7 +11,7 @@ mode="${1:-all}"
 rc=0
 step() { printf '\n== %s\n' "$1"; }
 fail() { echo "GATE FAILED: $1" | tee -a "$LOG"; rc=1; }
-mkdir -p build; LOG="$PWD/build/gate.log"; : > "$LOG"
+mkdir -p build; LOG="$PWD/build/gate.log"; echo "gate run mode=$mode at=$(date -Is)" > "$LOG"   # header read by tools/status.py
 
 if [[ "$mode" == all || "$mode" == quick ]]; then
   step "compiled spec is up to date"
@@ -51,5 +51,7 @@ if [[ "$mode" == all || "$mode" == legacy ]]; then
   grep -qE "^[0-9]+ tests, [0-9]+ passed, 0 failed" "$LOG" || fail "robot legacy_sim"
 fi
 
-printf '\n== gate result: %s\n' "$([[ $rc -eq 0 ]] && echo PASS || echo FAIL)"
+RESULT="$([[ $rc -eq 0 ]] && echo PASS || echo FAIL)"
+printf '\n== gate result: %s\n' "$RESULT"
+echo "== gate result: $RESULT" >> "$LOG"   # read by tools/status.py
 exit $rc
