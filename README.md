@@ -51,6 +51,9 @@ cannot replay is a wrong or missing spec row: those stay in
     port/map.json         spec row -> Rust module -> proving stories
     wireframes/           SVG mockups of every state + gallery (index.html)
     tools/                validators, generators, compiler, crawler, legacy simulator tap
+    tools/rewrite-harness/  contract-gated rewrites with a cheap model (own README);
+                           dogfood/migration-map.json maps legacy modules, test files and
+                           features to the port
     docs/                 framework, parity, research notes, spike results, agent briefs
 
 ## Commands
@@ -78,5 +81,12 @@ USB port 8789. The legacy simulator needs the legacy tree at `/root/src/specter-
   earlier spike are in `docs/spikes/pixel-parity.md` (reference, not a gate).
 - The recording crawler found and fixed two spec gaps in its first run (the PIN screen's
   "Next" button, key aliases); five recorded paths still diverge and are the current work list.
+- `tools/rewrite-harness/` works from the other side: a cheap model migrates the
+  legacy files and tests behind mechanical gates (so far `rng.py` to Rust, with 67
+  calls recorded from the legacy module agreeing; `test_basic.py` to a Robot suite
+  that passes on the firmware simulator, `test_with_rpc.py` to 12 of its 13 tests).
+  Its migration map, `tools/rewrite-harness/dogfood/migration-map.json`, says per
+  legacy module, test file and feature where it is in the port;
+  `docs/research/cheap-model-rewrites.md` has the findings and what to try next.
 - Next: longer crawl for coverage, triage the mismatches, render the pending widget types
   (keypad, QR, mnemonic grid, progress, transaction), hardware target, then Krux.

@@ -1,0 +1,1233 @@
+{
+ "migration": "python-rust",
+ "module": "src/rng.py",
+ "module_name": "rng",
+ "recorded_from": {
+  "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+  "dirty": true,
+  "python": "3.14.7",
+  "note": "recorded from the legacy module only; the port is replayed against these",
+  "tests": [
+   {
+    "path": "test/tests_native/test_rng.py",
+    "sha256": "3f99fb0e3b2f"
+   }
+  ]
+ },
+ "stats": {
+  "argument is not a literal expression": 2,
+  "comparable": 67,
+  "excluded by config": 6,
+  "harvested": 34,
+  "generated": 41,
+  "fatal": null
+ },
+ "vectors": [
+  {
+   "id": 0,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": ""
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_ignores_short_repeated_buffers:25",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 1,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "00"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_ignores_short_repeated_buffers:26",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 2,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "000000"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_ignores_short_repeated_buffers:27",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 3,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "ffffff"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_ignores_short_repeated_buffers:28",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 4,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "00000000"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_rejects_repeated_buffers_from_four_bytes:31",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 5,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "ffffffff"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_rejects_repeated_buffers_from_four_bytes:32",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 6,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_rejects_repeated_buffers_from_four_bytes:33",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 7,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "00000001"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_allows_non_repeated_buffers:36",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 8,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_allows_non_repeated_buffers:37",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 9,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "000000000000000000000000000000000000000000000000000000000000002a"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_rejects_partially_stalled_output:73",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 10,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "0000000000000000000000000000000000000000000000000000010203040506"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_rejects_partially_stalled_output:74",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 11,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "00000000000000000000000000010203"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_rejects_majority_stall_that_survives_counting:80",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 12,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "0000000000000000000000000000000000000000000000000001020304050607"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_rejects_majority_stall_that_survives_counting:82",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 13,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_rejects_majority_stall_that_survives_counting:84",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 14,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "0001020304050607000102030405060700010203040506070001020304050607"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_rejects_low_variety_without_a_majority_value:89",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 15,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627"
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_looks_dead_rejects_low_variety_without_a_majority_value:91",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 16,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 1
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_expected_distinct_matches_the_closed_form:117",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 1
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 17,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 4
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_expected_distinct_matches_the_closed_form:117",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 3
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 18,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 8
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_expected_distinct_matches_the_closed_form:117",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 7
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 19,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 16
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_expected_distinct_matches_the_closed_form:117",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 15
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 20,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 32
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_expected_distinct_matches_the_closed_form:117",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 30
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 21,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 64
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_expected_distinct_matches_the_closed_form:117",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 56
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 22,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 128
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_expected_distinct_matches_the_closed_form:117",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 100
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 23,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 256
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_expected_distinct_matches_the_closed_form:117",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 162
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 24,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 512
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_expected_distinct_matches_the_closed_form:117",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 221
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 25,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 1000
+    }
+   ],
+   "origin": "test/tests_native/test_rng.py:test_expected_distinct_matches_the_closed_form:117",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 250
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 26,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "00"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 27,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "0000"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 28,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "000000"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 29,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "00000000"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 30,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "ffffffff"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 31,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 32,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "000000000000000000000000000000000000000000000000000000000000002a"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": true
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 33,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "0001020304050607"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 34,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 35,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "04050607"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 36,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "0101020203030404"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 37,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "b97f69f75edf35c71fdad37066eae91d14f6ea01456b341770b835e942f549f1"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 38,
+   "fn": "_looks_dead",
+   "args": [
+    {
+     "t": "bytes",
+     "hex": "691b6b67017961"
+    }
+   ],
+   "origin": "extra:_looks_dead:arg0",
+   "legacy": {
+    "result": {
+     "t": "bool",
+     "v": false
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 39,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 0
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 0
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 40,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 2
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 1
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 41,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 3
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 2
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 42,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 4
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 3
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 43,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 5
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 4
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 44,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 7
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 6
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 45,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 8
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 7
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 46,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 9
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 8
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 47,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 12
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 11
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 48,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 15
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 14
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 49,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 16
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 15
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 50,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 17
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 16
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 51,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 24
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 22
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 52,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 31
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 29
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 53,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 32
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 30
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 54,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 33
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 31
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 55,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 48
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 43
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 56,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 63
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 55
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 57,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 64
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 56
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 58,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 65
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 57
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 59,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 100
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 82
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 60,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 127
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 100
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 61,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 128
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 100
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 62,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 255
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 161
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 63,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 256
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 162
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 64,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 257
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 162
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 65,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 1000
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 250
+    }
+   },
+   "status": "comparable"
+  },
+  {
+   "id": 66,
+   "fn": "_expected_distinct",
+   "args": [
+    {
+     "t": "int",
+     "v": 4096
+    }
+   ],
+   "origin": "extra:_expected_distinct:arg0",
+   "legacy": {
+    "result": {
+     "t": "int",
+     "v": 255
+    }
+   },
+   "status": "comparable"
+  }
+ ]
+}

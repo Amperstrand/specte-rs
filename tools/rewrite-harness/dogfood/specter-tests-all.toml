@@ -1,0 +1,76 @@
+# Same gates and the same state as specter-tests.toml, but every legacy test file is a unit,
+# so the migration map lists all 16 of them (115 tests). The simulator run gate only
+# fits the two integration files; give the others their own run_cmd before running them.
+# Dogfood, tests axis: specter-diy's simulator integration tests -> Robot Framework suites.
+#
+# Gates: `robot --dryrun` (every keyword and import must resolve), contract parity, and the
+# behavioural run gate: the Robot suite is executed against the real firmware simulator, and
+# the legacy pytest file is executed through the same rig; both sides must agree.
+#
+# The rig is dogfood/simrig.py: it copies the checkout into a scratch home (ports 18787 and
+# 18789 instead of the legacy 8787, which another service owns on this host), starts the
+# MicroPython simulator and an isolated bitcoind on regtest, and never writes into the
+# checkout. One rig at a time: fixed ports, so jobs must stay 1.
+# Prerequisite: `python dogfood/simrig.py materialize` (simrig run refreshes it itself).
+
+migration = "pytest-robot"
+root = "/root/src/specter-diy"
+state_dir = "specter-tests/.rewrite"
+include = ["test/**/test_*.py"]
+name_transform = "identity"
+skip_complex = true
+
+# The scratch copy of util/controller.py: importing it has no side effects (the checkout's
+# copy deletes ./fs/ at import time). embit comes from the checkout, read only.
+robot_pythonpath = [
+    "/root/.cache/rewrite-harness/specter-sim/test/integration",
+    "/root/src/specter-diy/f469-disco/libs/common/embit/src",
+]
+keywords_file = "/root/rewrite/rewrite/keywords/robot_builtin.txt"
+# The dryrun must run where the source's dependencies are importable. Without this the
+# harness falls back to `uvx --from robotframework robot`, an isolated environment in
+# which `Library    util.rpc` fails with "No module named 'requests'" whatever the model does.
+robot_cmd = ["/root/rewrite/.venv/bin/robot"]
+golden = [
+    "/root/rewrite/examples/golden/test_calc.py",
+    "/root/rewrite/examples/golden/test_calc.robot",
+]
+
+max_repairs = 3
+jobs = 1
+gate_timeout = 120
+run_timeout = 300
+
+# Behavioural gate. simrig exits with the command's status (3: the rig could not start).
+run_cmd = [
+    "/root/rewrite/.venv/bin/python", "/root/rewrite/dogfood/simrig.py", "run", "--core", "--timeout", "240", "--",
+    "/root/rewrite/.venv/bin/robot", "--log", "NONE", "--report", "NONE", "{file}",
+]
+source_run_cmd = [
+    "/root/rewrite/.venv/bin/python", "/root/rewrite/dogfood/simrig.py", "run", "--core", "--timeout", "240", "--",
+    "/root/rewrite/.venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "{path}",
+]
+
+[backend]
+name = "opencode"
+provider = "zai-coding-plan"
+model = "glm-5.3-flash"
+variant = "low"
+timeout = 900
+base_url = "http://127.0.0.1:4199"
+autostart = true
+lean = true
+
+# `rw repair`: a unit the cheap model left stuck is redone from scratch by a stronger model
+# of the same provider, under the label "<label>+escalate".
+[escalate_backend]
+name = "opencode"
+provider = "zai-coding-plan"
+model = "glm-5.4"
+# Not optional here either: at the default reasoning glm-5.4 spent the whole 32,000-token
+# output budget thinking in each of four attempts on test_with_rpc.py and returned no text.
+variant = "low"
+timeout = 1800
+base_url = "http://127.0.0.1:4199"
+autostart = true
+lean = true
