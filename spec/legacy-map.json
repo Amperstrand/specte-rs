@@ -15,8 +15,8 @@
  "summary": {
   "by_kind": {
    "screen": {
-    "ported": 0,
-    "stubbed": 19,
+    "ported": 1,
+    "stubbed": 18,
     "specified": 3,
     "hardware-only": 0,
     "missing": 1,
@@ -40,8 +40,8 @@
    }
   },
   "total": {
-   "ported": 0,
-   "stubbed": 33,
+   "ported": 1,
+   "stubbed": 32,
    "specified": 6,
    "hardware-only": 1,
    "missing": 7,
@@ -71,7 +71,9 @@
    ]
   },
   "port_map": {
-   "unmapped": 143
+   "done": 73,
+   "no test": 69,
+   "no ui element": 1
   }
  },
  "areas": {
@@ -186,26 +188,28 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.bip85_saved": "unmapped",
-      "states:bip85.menu": "unmapped",
-      "states:bip85.qr": "unmapped",
-      "states:bip85.result": "unmapped",
-      "states:numeric.bip85_bytes": "unmapped",
-      "states:numeric.bip85_index": "unmapped",
-      "states:prompt.backup": "unmapped",
-      "states:prompt.setlabel": "unmapped",
-      "menus:bip85.menu": "unmapped"
+      "states:alert.bip85_saved": "done",
+      "states:bip85.menu": "done",
+      "states:bip85.qr": "done",
+      "states:bip85.result": "no test",
+      "states:numeric.bip85_bytes": "no test",
+      "states:numeric.bip85_index": "done",
+      "states:prompt.backup": "no test",
+      "states:prompt.setlabel": "no test",
+      "menus:bip85.menu": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 9 unmapped"
+     "port/map.json: 4 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -246,7 +250,9 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "partial",
       "pending_widget_types": [
@@ -254,12 +260,11 @@
       ]
      },
      "port_map": {
-      "states:bip85.mnemonic": "unmapped"
+      "states:bip85.mnemonic": "done"
      }
     },
     "open": [
-     "widget types the Slint window does not draw yet: table",
-     "port/map.json: 1 unmapped"
+     "widget types the Slint window does not draw yet: table"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -292,13 +297,15 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:prompt.slip77": "unmapped"
+      "states:prompt.slip77": "no test"
      }
     },
     "open": [],
@@ -332,7 +339,9 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "partial",
       "pending_widget_types": [
@@ -340,12 +349,11 @@
       ]
      },
      "port_map": {
-      "states:wallet.confirm": "unmapped"
+      "states:wallet.confirm": "done"
      }
     },
     "open": [
-     "widget types the Slint window does not draw yet: sw",
-     "port/map.json: 1 unmapped"
+     "widget types the Slint window does not draw yet: sw"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -451,7 +459,9 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "partial",
       "pending_widget_types": [
@@ -459,12 +469,12 @@
       ]
      },
      "port_map": {
-      "states:mnemonic.export": "unmapped"
+      "states:mnemonic.export": "no test"
      }
     },
     "open": [
      "widget types the Slint window does not draw yet: table",
-     "port/map.json: 1 unmapped"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -750,18 +760,19 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:prompt.signmessage": "unmapped"
+      "states:prompt.signmessage": "done"
      }
     },
     "open": [
-     "no screen template in the spec",
-     "port/map.json: 1 unmapped"
+     "no screen template in the spec"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -934,7 +945,9 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "partial",
       "pending_widget_types": [
@@ -944,12 +957,11 @@
       ]
      },
      "port_map": {
-      "states:mnemonic.new": "unmapped"
+      "states:mnemonic.new": "done"
      }
     },
     "open": [
-     "widget types the Slint window does not draw yet: btnm, sw, table",
-     "port/map.json: 1 unmapped"
+     "widget types the Slint window does not draw yet: btnm, sw, table"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -1351,7 +1363,9 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "partial",
       "pending_widget_types": [
@@ -1361,13 +1375,13 @@
       ]
      },
      "port_map": {
-      "states:mnemonic.recover": "unmapped",
-      "states:modal.mnemonic_exit": "unmapped"
+      "states:mnemonic.recover": "done",
+      "states:modal.mnemonic_exit": "no test"
      }
     },
     "open": [
      "widget types the Slint window does not draw yet: btnm, mbox, table",
-     "port/map.json: 2 unmapped"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -1417,7 +1431,7 @@
    {
     "id": "src/apps/wallets/screens.py:WalletInfoScreen",
     "kind": "screen",
-    "status": "stubbed",
+    "status": "ported",
     "legacy": {
      "file": "src/apps/wallets/screens.py",
      "line": 190,
@@ -1443,18 +1457,18 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "rendered",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:wallet.info": "unmapped"
+      "states:wallet.info": "done"
      }
     },
-    "open": [
-     "port/map.json: 1 unmapped"
-    ],
+    "open": [],
     "legacy_quirks": 0,
     "notes": []
    },
@@ -1528,27 +1542,29 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.tx_signed": "unmapped",
-      "states:prompt.already_signed": "unmapped",
-      "states:prompt.sighash": "unmapped",
-      "states:prompt.unknown_wallet": "unmapped",
-      "states:prompt.wallet_delete": "unmapped",
-      "states:prompt.wallet_nokey": "unmapped",
-      "states:tx.confirm": "unmapped",
-      "states:wallet.rename": "unmapped",
-      "states:wallets.list": "unmapped",
-      "menus:wallets.list": "unmapped"
+      "states:alert.tx_signed": "done",
+      "states:prompt.already_signed": "no test",
+      "states:prompt.sighash": "no test",
+      "states:prompt.unknown_wallet": "no test",
+      "states:prompt.wallet_delete": "done",
+      "states:prompt.wallet_nokey": "done",
+      "states:tx.confirm": "done",
+      "states:wallet.rename": "done",
+      "states:wallets.list": "done",
+      "menus:wallets.list": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 10 unmapped"
+     "port/map.json: 3 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -1594,7 +1610,9 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "partial",
       "pending_widget_types": [
@@ -1602,12 +1620,11 @@
       ]
      },
      "port_map": {
-      "states:wallet.address": "unmapped"
+      "states:wallet.address": "done"
      }
     },
     "open": [
-     "widget types the Slint window does not draw yet: qrcode",
-     "port/map.json: 1 unmapped"
+     "widget types the Slint window does not draw yet: qrcode"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -1684,7 +1701,9 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "partial",
       "pending_widget_types": [
@@ -1693,12 +1712,11 @@
       ]
      },
      "port_map": {
-      "states:xpub.show": "unmapped"
+      "states:xpub.show": "done"
      }
     },
     "open": [
-     "widget types the Slint window does not draw yet: qrcode, sw",
-     "port/map.json: 1 unmapped"
+     "widget types the Slint window does not draw yet: qrcode, sw"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -1796,34 +1814,36 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.xpub_saved": "unmapped",
-      "states:alert.xpub_saved_single": "unmapped",
-      "states:alert.xpubs_saved_all": "unmapped",
-      "states:alert.xpubs_saved_all_cc": "unmapped",
-      "states:derivation.input": "unmapped",
-      "states:numeric.account": "unmapped",
-      "states:numeric.account_end": "unmapped",
-      "states:numeric.account_start": "unmapped",
-      "states:wallet.name_input": "unmapped",
-      "states:xpubs.create_wallet": "unmapped",
-      "states:xpubs.menu": "unmapped",
-      "states:xpubs.menu_more": "unmapped",
-      "states:xpubs.save_format": "unmapped",
-      "menus:xpubs.create_wallet": "unmapped",
-      "menus:xpubs.menu": "unmapped",
-      "menus:xpubs.menu_more": "unmapped",
-      "menus:xpubs.save_format": "unmapped"
+      "states:alert.xpub_saved": "no test",
+      "states:alert.xpub_saved_single": "done",
+      "states:alert.xpubs_saved_all": "no test",
+      "states:alert.xpubs_saved_all_cc": "no test",
+      "states:derivation.input": "done",
+      "states:numeric.account": "done",
+      "states:numeric.account_end": "done",
+      "states:numeric.account_start": "done",
+      "states:wallet.name_input": "done",
+      "states:xpubs.create_wallet": "done",
+      "states:xpubs.menu": "done",
+      "states:xpubs.menu_more": "done",
+      "states:xpubs.save_format": "no test",
+      "menus:xpubs.create_wallet": "done",
+      "menus:xpubs.menu": "done",
+      "menus:xpubs.menu_more": "done",
+      "menus:xpubs.save_format": "no test"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 17 unmapped"
+     "port/map.json: 5 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -1928,22 +1948,24 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.key_deleted": "unmapped",
-      "states:alert.key_loaded_storage": "unmapped",
-      "states:alert.key_stored": "unmapped",
-      "states:storage.flash": "unmapped",
-      "menus:storage.flash": "unmapped"
+      "states:alert.key_deleted": "no test",
+      "states:alert.key_loaded_storage": "no test",
+      "states:alert.key_stored": "no test",
+      "states:storage.flash": "no test",
+      "menus:storage.flash": "no test"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 5 unmapped"
+     "port/map.json: 5 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -1980,20 +2002,22 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.settings_updated": "unmapped",
-      "states:host.settings.sd": "unmapped",
-      "states:host.settings.usb": "unmapped"
+      "states:alert.settings_updated": "no test",
+      "states:host.settings.sd": "done",
+      "states:host.settings.usb": "no test"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 3 unmapped"
+     "port/map.json: 2 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -2039,19 +2063,21 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.card_key_deleted": "unmapped",
-      "states:alert.card_key_loaded": "unmapped",
-      "states:alert.card_swap": "unmapped",
-      "states:prompt.card_delete": "unmapped",
-      "states:prompt.card_switch": "unmapped",
-      "states:storage.smartcard": "unmapped",
-      "menus:storage.smartcard": "unmapped"
+      "states:alert.card_key_deleted": "no test",
+      "states:alert.card_key_loaded": "no test",
+      "states:alert.card_swap": "no test",
+      "states:prompt.card_delete": "no test",
+      "states:prompt.card_switch": "no test",
+      "states:storage.smartcard": "no test",
+      "menus:storage.smartcard": "no test"
      }
     },
     "open": [],
@@ -2082,13 +2108,15 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:host.settings.qr": "unmapped"
+      "states:host.settings.qr": "no test"
      }
     },
     "open": [],
@@ -2251,20 +2279,22 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.key_loaded": "unmapped",
-      "states:menu.init": "unmapped",
-      "menus:home.init": "unmapped"
+      "states:alert.key_loaded": "no test",
+      "states:menu.init": "done",
+      "menus:home.init": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 3 unmapped"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 1,
     "notes": []
@@ -2377,19 +2407,20 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:menu.main": "unmapped",
-      "menus:home.main": "unmapped"
+      "states:menu.main": "done",
+      "menus:home.main": "done"
      }
     },
     "open": [
-     "no screen template in the spec",
-     "port/map.json: 2 unmapped"
+     "no screen template in the spec"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -2446,19 +2477,20 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:settings": "unmapped",
-      "menus:settings": "unmapped"
+      "states:settings": "done",
+      "menus:settings": "done"
      }
     },
     "open": [
-     "no screen template in the spec",
-     "port/map.json: 2 unmapped"
+     "no screen template in the spec"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -2532,22 +2564,24 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.wallet_exported": "unmapped",
-      "states:prompt.overwrite_sd": "unmapped",
-      "states:wallet.export": "unmapped",
-      "states:wallet.export.qr": "unmapped",
-      "menus:wallet.export": "unmapped"
+      "states:alert.wallet_exported": "no test",
+      "states:prompt.overwrite_sd": "no test",
+      "states:wallet.export": "done",
+      "states:wallet.export.qr": "done",
+      "menus:wallet.export": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 5 unmapped"
+     "port/map.json: 2 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -2597,21 +2631,22 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:prompt.wallet_delete": "unmapped",
-      "states:wallet.rename": "unmapped",
-      "states:wallets.list": "unmapped",
-      "menus:wallets.list": "unmapped"
+      "states:prompt.wallet_delete": "done",
+      "states:wallet.rename": "done",
+      "states:wallets.list": "done",
+      "menus:wallets.list": "done"
      }
     },
     "open": [
-     "no screen template in the spec",
-     "port/map.json: 4 unmapped"
+     "no screen template in the spec"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -2758,26 +2793,28 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.xpub_saved": "unmapped",
-      "states:derivation.input": "unmapped",
-      "states:numeric.account": "unmapped",
-      "states:numeric.account_end": "unmapped",
-      "states:numeric.account_start": "unmapped",
-      "states:xpubs.menu": "unmapped",
-      "states:xpubs.menu_more": "unmapped",
-      "menus:xpubs.menu": "unmapped",
-      "menus:xpubs.menu_more": "unmapped"
+      "states:alert.xpub_saved": "no test",
+      "states:derivation.input": "done",
+      "states:numeric.account": "done",
+      "states:numeric.account_end": "done",
+      "states:numeric.account_start": "done",
+      "states:xpubs.menu": "done",
+      "states:xpubs.menu_more": "done",
+      "menus:xpubs.menu": "done",
+      "menus:xpubs.menu_more": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 9 unmapped"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -2815,19 +2852,21 @@
     },
     "new": {
      "model": "rust/model",
-     "modules": [],
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
      "port_map": {
-      "states:xpubs.save_format": "unmapped",
-      "menus:xpubs.save_format": "unmapped"
+      "states:xpubs.save_format": "no test",
+      "menus:xpubs.save_format": "no test"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 2 unmapped"
+     "port/map.json: 2 no test"
     ],
     "legacy_quirks": 0,
     "notes": []

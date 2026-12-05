@@ -69,6 +69,13 @@ if [[ "$mode" == all || "$mode" == legacy ]]; then
     --variable SPECTER_TARGET:legacy_sim tests/robot/generated
 fi
 
+if [[ "$mode" == all ]]; then
+  # Last, with every executor's output.xml present: the committed port map must be
+  # exactly what this gate run proves.
+  step "port map rows are what this gate run proves"
+  .venv/bin/python tools/gen_port_map.py --check | tee -a "$LOG" || fail "gen_port_map --check"
+fi
+
 RESULT="$([[ $rc -eq 0 ]] && echo PASS || echo FAIL)"
 printf '\n== gate result: %s\n' "$RESULT"
 echo "== gate result: $RESULT" >> "$LOG"
