@@ -4389,22 +4389,302 @@
      "action": "click",
      "expect": {
       "buttons": [
+       "Show QR code",
+       "Save to SD card",
        " Back"
       ],
-      "screen": "wallet_info",
-      "title": "Default"
+      "screen": "menu",
+      "title": "Export wallet Default"
      },
-     "label": "Show detailed information"
+     "label": "Export wallet descriptor"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "screen": "qr_alert",
+      "title": "Export wallet Default"
+     },
+     "label": "Show QR code"
     }
    ],
    "tags": [
     "recorded",
     "legacy_sim"
    ],
-   "title": "Recorded: Default"
+   "title": "Recorded: Export wallet Default"
   },
   {
    "id": "crawl.002",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter account number"
+     },
+     "label": "Change account number"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 1",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Current account number: 1",
+      "screen": "numeric_input",
+      "title": "Enter START account number"
+     },
+     "label": "Export multiple accounts"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "note": "Current account number: 1",
+      "screen": "numeric_input",
+      "title": "Enter END account number"
+     },
+     "value": ""
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Enter END account number"
+  },
+  {
+   "id": "crawl.003",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "12-word mnemonic"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "OK",
+       "Use now (load to device)",
+       "Show QR code",
+       "Save to SD card",
+       "Show QR code",
+       "Save to SD card"
+      ],
+      "screen": "bip85_mnemonic",
+      "title_prefix": "Derived"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "prompt",
+      "title": "Load new mnemonic?"
+     },
+     "label": "Use now (load to device)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Load new mnemonic?"
+  },
+  {
+   "id": "crawl.006",
    "setup": {
     "state": "boot",
     "vars": {
@@ -4530,7 +4810,7 @@
    "title": "Recorded: Name your wallet"
   },
   {
-   "id": "crawl.004",
+   "id": "crawl.008",
    "setup": {
     "state": "boot",
     "vars": {
@@ -4596,53 +4876,79 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "WIF key (single private key)",
-       "Master private key (xprv)",
+       "Default",
        " Back"
       ],
       "screen": "menu",
-      "title": "What do you want to derive?"
+      "title": "What do you want to do?"
      },
-     "label": "Deterministic derivation (BIP-85)"
+     "label": "Wallets"
     },
     {
      "action": "click",
      "expect": {
-      "note": "Default: 0",
-      "screen": "numeric_input",
-      "title": "Enter derivation index"
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
      },
-     "label": "12-word mnemonic"
+     "label": "Default"
     },
     {
-     "action": "digits",
-     "value": "1"
-    },
-    {
-     "action": "key",
+     "action": "click",
      "expect": {
       "buttons": [
-       "OK",
-       "Use now (load to device)",
-       "Show QR code",
-       "Save to SD card",
-       "Show QR code",
-       "Save to SD card"
+       "Show detailed information",
+       "Export wallet descriptor",
+       " Change the name",
+       " Delete wallet",
+       " Back"
       ],
-      "screen": "bip85_mnemonic",
-      "title_prefix": "Derived"
+      "note": "What do you want to do?",
+      "screen": "menu",
+      "title": "Default"
      },
-     "value": ""
+     "label": " Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "prompt",
+      "title": "Delete wallet?"
+     },
+     "label": " Delete wallet"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Confirm"
     }
    ],
    "tags": [
     "recorded",
     "legacy_sim"
    ],
-   "title": "Recorded: Derived 12-word mnemonic"
+   "title": "Recorded: What do you want to do?"
   },
   {
-   "id": "crawl.007",
+   "id": "crawl.009",
    "setup": {
     "state": "boot",
     "vars": {
@@ -4745,6 +5051,21 @@
       "title_prefix": "Default  #"
      },
      "label": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #2",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": ""
     }
    ],
    "tags": [
@@ -4754,7 +5075,868 @@
    "title": "Recorded:     Default  #708092 "
   },
   {
-   "id": "crawl.008",
+   "id": "crawl.011",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter START account number"
+     },
+     "label": "Export multiple accounts"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter END account number"
+     },
+     "value": ""
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Enter END account number"
+  },
+  {
+   "id": "crawl.014",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Wallets"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": "Default"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show detailed information",
+       "Export wallet descriptor",
+       " Change the name",
+       " Delete wallet",
+       " Back"
+      ],
+      "note": "What do you want to do?",
+      "screen": "menu",
+      "title": "Default"
+     },
+     "label": " Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "screen": "wallet_info",
+      "title": "Default"
+     },
+     "label": "Show detailed information"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Default"
+  },
+  {
+   "id": "crawl.015",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Wallets"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": "Default"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show detailed information",
+       "Export wallet descriptor",
+       " Change the name",
+       " Delete wallet",
+       " Back"
+      ],
+      "note": "What do you want to do?",
+      "screen": "menu",
+      "title": "Default"
+     },
+     "label": " Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "input",
+      "title": "Enter new wallet name"
+     },
+     "label": " Change the name"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Enter new wallet name"
+  },
+  {
+   "id": "crawl.016",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter account number"
+     },
+     "label": "Change account number"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 1",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 1",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Select the key"
+  },
+  {
+   "id": "crawl.017",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter account number"
+     },
+     "label": "Change account number"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 1",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Current account number: 1",
+      "screen": "numeric_input",
+      "title": "Enter account number"
+     },
+     "label": "Change account number"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Enter account number"
+  },
+  {
+   "id": "crawl.018",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "12-word mnemonic"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "OK",
+       "Use now (load to device)",
+       "Show QR code",
+       "Save to SD card",
+       "Show QR code",
+       "Save to SD card"
+      ],
+      "screen": "bip85_mnemonic",
+      "title_prefix": "Derived"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "note": "index: 1",
+      "screen": "qr_alert",
+      "title_prefix": "Derived"
+     },
+     "label": "Show QR code"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Derived 12-word mnemonic"
+  },
+  {
+   "id": "crawl.019",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "12-word mnemonic"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "OK",
+       "Use now (load to device)",
+       "Show QR code",
+       "Save to SD card",
+       "Show QR code",
+       "Save to SD card"
+      ],
+      "screen": "bip85_mnemonic",
+      "title_prefix": "Derived"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "screen": "alert",
+      "title": "Success"
+     },
+     "label": "Save to SD card"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Success"
+  },
+  {
+   "id": "crawl.020",
    "setup": {
     "state": "boot",
     "vars": {
@@ -4868,7 +6050,898 @@
    "title": "Recorded: Saved!"
   },
   {
-   "id": "crawl.011",
+   "id": "crawl.022",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Testnet)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Testnet"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "crawl.023",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Signet)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Signet"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "crawl.024",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Liquid Testnet)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Liquid Testnet"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "crawl.025",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Liquid Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Liquid Regtest"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "crawl.026",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Select the key"
+  },
+  {
+   "id": "crawl.027",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "derivation_input",
+      "title": "Enter derivation path"
+     },
+     "label": "Enter custom derivation"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Enter derivation path"
+  },
+  {
+   "id": "crawl.028",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
+      "screen": "input",
+      "title": "Enter your passphrase:"
+     },
+     "label": "Enter passphrase"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Enter your passphrase:"
+  },
+  {
+   "id": "crawl.029",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "prompt",
+      "title": "Warning"
+     },
+     "label": "Show recovery phrase"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Warning"
+  },
+  {
+   "id": "crawl.031",
    "setup": {
     "state": "boot",
     "vars": {
@@ -4956,7 +7029,88 @@
    "title": "Recorded: SD card"
   },
   {
-   "id": "crawl.012",
+   "id": "crawl.032",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     },
+     "label": "Lock device"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Enter your PIN code"
+  },
+  {
+   "id": "crawl.033",
    "setup": {
     "state": "boot",
     "vars": {
@@ -5024,6 +7178,5103 @@
     "legacy_sim"
    ],
    "title": "Recorded: About this device"
+  },
+  {
+   "id": "crawl.034",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Next ",
+       " Cancel"
+      ],
+      "screen": "pin",
+      "title": "First enter your old PIN code"
+     },
+     "label": "Change PIN code"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: First enter your old PIN code"
+  },
+  {
+   "id": "crawl.035",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "prompt",
+      "title": "Reboot the device?"
+     },
+     "label": "Reboot"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Reboot the device?"
+  },
+  {
+   "id": "crawl.036",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "prompt"
+     },
+     "label": "Wipe the device"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Wiping the device will erase everything in the internal storage!"
+  },
+  {
+   "id": "crawl.038",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel"
+      ],
+      "screen": "menu",
+      "title": "Select a file"
+     },
+     "label": "Load key"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Select a file"
+  },
+  {
+   "id": "edge.001",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel"
+      ],
+      "screen": "menu",
+      "title": "Select a file"
+     },
+     "label": "Load key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Cancel"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.003",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Wallets"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": "Default"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #1",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": ""
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded:     Default  #708092 "
+  },
+  {
+   "id": "edge.004",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Wallets"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": "Default"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show detailed information",
+       "Export wallet descriptor",
+       " Change the name",
+       " Delete wallet",
+       " Back"
+      ],
+      "note": "What do you want to do?",
+      "screen": "menu",
+      "title": "Default"
+     },
+     "label": " Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "screen": "wallet_info",
+      "title": "Default"
+     },
+     "label": "Show detailed information"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded:     Default  #708092 "
+  },
+  {
+   "id": "edge.005",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Wallets"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": "Default"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.006",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Wallets"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.007",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "screen": "alert",
+      "title": "Saved!"
+     },
+     "label": " Save to SD"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Select the key"
+  },
+  {
+   "id": "edge.008",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Multisig"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Your master public key"
+  },
+  {
+   "id": "edge.011",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "screen": "alert",
+      "title": "About this device"
+     },
+     "label": "About this device"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.012",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Next ",
+       " Cancel"
+      ],
+      "screen": "pin",
+      "title": "First enter your old PIN code"
+     },
+     "label": "Change PIN code"
+    },
+    {
+     "action": "digits",
+     "expect": {
+      "buttons": [
+       "Next ",
+       " Cancel"
+      ],
+      "screen": "pin",
+      "title": "First enter your old PIN code"
+     },
+     "value": "1"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: First enter your old PIN code"
+  },
+  {
+   "id": "edge.013",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.015",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Scan QR code",
+       "Open SD card file",
+       " Back"
+      ],
+      "note": "\n",
+      "screen": "menu",
+      "title": "What to use for import?"
+     },
+     "label": "Import recovery phrase"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.018",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "USB communication",
+       "QR scanner",
+       "SD card",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Communication settings"
+     },
+     "label": "Communication"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Device settings"
+  },
+  {
+   "id": "edge.021",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "12-word mnemonic"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "OK",
+       "Use now (load to device)",
+       "Show QR code",
+       "Save to SD card",
+       "Show QR code",
+       "Save to SD card"
+      ],
+      "screen": "bip85_mnemonic",
+      "title_prefix": "Derived"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "OK"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to derive?"
+  },
+  {
+   "id": "edge.022",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "18-word mnemonic"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Enter derivation index"
+  },
+  {
+   "id": "edge.023",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel"
+      ],
+      "screen": "progress",
+      "title": "Scanning..."
+     },
+     "label": "Scan QR code"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Scanning..."
+  },
+  {
+   "id": "edge.027",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Testnet)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Testnet"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Testnet)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.028",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Signet)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Signet"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Signet)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.029",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Regtest"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.030",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     },
+     "label": "Lock device"
+    },
+    {
+     "action": "digits",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     },
+     "value": "1"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Enter your PIN code"
+  },
+  {
+   "id": "edge.031",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "USB communication",
+       "QR scanner",
+       "SD card",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Communication settings"
+     },
+     "label": "Communication"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "host_settings",
+      "title": "USB communication"
+     },
+     "label": "USB communication"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "USB communication",
+       "QR scanner",
+       "SD card",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Communication settings"
+     },
+     "label": "Cancel"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Communication settings"
+  },
+  {
+   "id": "edge.033",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "USB communication",
+       "QR scanner",
+       "SD card",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Communication settings"
+     },
+     "label": "Communication"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "host_settings",
+      "title": "SD card"
+     },
+     "label": "SD card"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "USB communication",
+       "QR scanner",
+       "SD card",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Communication settings"
+     },
+     "label": "Cancel"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Communication settings"
+  },
+  {
+   "id": "edge.034",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single Native Segwit\nm/84h/1h/0h"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Your master public key"
+  },
+  {
+   "id": "edge.035",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Select the key"
+  },
+  {
+   "id": "edge.037",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter START account number"
+     },
+     "label": "Export multiple accounts"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter END account number"
+     },
+     "value": ""
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Specter-DIY (plaintext)",
+       "Cold Card (json)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "Select a format"
+     },
+     "value": ""
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Select a format"
+  },
+  {
+   "id": "edge.039",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter account number"
+     },
+     "label": "Change account number"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 1",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Your master public key"
+  },
+  {
+   "id": "edge.040",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.041",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "24-word mnemonic"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Enter derivation index"
+  },
+  {
+   "id": "edge.042",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "WIF key (single private key)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Enter derivation index"
+  },
+  {
+   "id": "edge.043",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "Master private key (xprv)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Enter derivation index"
+  },
+  {
+   "id": "edge.044",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "Raw entropy (16-64 bytes)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Enter derivation index"
+  },
+  {
+   "id": "edge.045",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.046",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Device settings"
+  },
+  {
+   "id": "edge.047",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "screen": "alert",
+      "title": "About this device"
+     },
+     "label": "About this device"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: About this device"
+  },
+  {
+   "id": "edge.048",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "prompt",
+      "title": "Warning"
+     },
+     "label": "Show recovery phrase"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     },
+     "label": "Confirm"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Enter your PIN code"
+  },
+  {
+   "id": "edge.049",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.050",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Multisig Native Segwit\nm/48h/1h/0h/2h"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Your master public key"
+  },
+  {
+   "id": "edge.051",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single Taproot\nm/86h/1h/0h"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Your master public key"
+  },
+  {
+   "id": "edge.052",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single Nested Segwit\nm/49h/1h/0h"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Your master public key"
+  },
+  {
+   "id": "edge.053",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Multisig Nested Segwit\nm/48h/1h/0h/1h"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Your master public key"
+  },
+  {
+   "id": "edge.054",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.056",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Liquid Testnet)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Liquid Testnet"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Liquid Testnet)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.057",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Liquid Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Liquid Regtest"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Liquid Regtest)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.059",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Liquid Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Liquid Regtest"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Flash & SD card storage"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.060",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Flash & SD card storage"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel"
+      ],
+      "screen": "menu",
+      "title": "Select a file"
+     },
+     "label": "Load key"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Select a file"
   }
  ],
  "symbol_aliases": {
@@ -8557,7 +15808,7 @@
    "from": "qr.scan",
    "host_result": null,
    "pipeline": null,
-   "push": "$pop",
+   "push": null,
    "set": [],
    "source": "src/apps/wallets/manager.py:252",
    "to": "wallet.confirm",
@@ -8574,7 +15825,7 @@
    "from": "qr.scan",
    "host_result": null,
    "pipeline": null,
-   "push": "$pop",
+   "push": null,
    "set": [],
    "source": "src/specter.py:703",
    "to": "mnemonic.imported",
@@ -9164,7 +16415,7 @@
    "from": "xpub.show",
    "host_result": null,
    "pipeline": null,
-   "push": "$pop",
+   "push": null,
    "set": [],
    "source": "src/apps/xpubs/xpubs.py:300-309",
    "to": "alert.xpub_saved_single",
@@ -10249,7 +17500,7 @@
    "from": "storage.smartcard",
    "host_result": null,
    "pipeline": null,
-   "push": "$pop",
+   "push": "menu.main",
    "set": [],
    "source": "src/keystore/memorycard.py:387-392",
    "to": "alert.card_key_loaded",

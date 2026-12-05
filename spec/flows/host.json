@@ -378,7 +378,7 @@
       "arg": "$payload",
       "when": "payload is addwallet",
       "to": "wallet.confirm",
-      "push": "$pop",
+      "push": null,
       "source": "src/apps/wallets/manager.py:252"
     },
     {
@@ -387,7 +387,7 @@
       "arg": "$payload",
       "when": "payload is a mnemonic",
       "to": "mnemonic.imported",
-      "push": "$pop",
+      "push": null,
       "source": "src/specter.py:703"
     },
     {

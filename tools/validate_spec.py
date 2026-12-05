@@ -42,7 +42,8 @@ def integrity(spec: dict) -> list[str]:
         to = t.get("to")
         if to and not to.startswith("$") and to != "error" and to not in states:
             errors.append(f"transition {t['from']} -> unknown state {to!r}")
-        if t.get("push") and t["push"] not in states and t["push"] != "$pop":
+        # a pushed return target must be a real state ("$pop" here once broke every pop after it)
+        if t.get("push") and t["push"] not in states and t["push"] != "$from":
             errors.append(f"transition {t['from']}: push of unknown state {t['push']!r}")
     for cmd in spec["commands"].values():
         for g in cmd.get("gui", []):

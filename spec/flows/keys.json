@@ -480,7 +480,7 @@
       "do": "click",
       "arg": " Save to SD",
       "to": "alert.xpub_saved_single",
-      "push": "$pop",
+      "push": null,
       "source": "src/apps/xpubs/xpubs.py:300-309"
     },
     {
@@ -985,7 +985,7 @@
       "do": "click",
       "arg": "Load key from the card",
       "to": "alert.card_key_loaded",
-      "push": "$pop",
+      "push": "menu.main",
       "source": "src/keystore/memorycard.py:387-392"
     },
     {

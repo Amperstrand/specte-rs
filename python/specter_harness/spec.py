@@ -380,6 +380,7 @@ class SpecModel:
     def _enter(self, target: str, flags: dict | None = None) -> None:
         """Move to `target` and follow automatic transitions until a visible screen."""
         flags = flags or {}
+        previous = self.state
         if target == "$pop":
             depth = max(1, int(flags.pop("$depth", 1)))
             depth = min(depth, len(self.stack))
@@ -410,6 +411,9 @@ class SpecModel:
             if t.get("push"):
                 self.stack.append(t["push"])
             self.state = t["to"]
+        if self.state not in self.states:
+            # a dynamic target with nothing behind it: report it, never crash the replay
+            raise SpecError(f"landed on unknown state {self.state!r} (stack {self.stack}, came from {previous!r})")
         self._emit()
 
     def _start_pipeline(self, name: str) -> None:
