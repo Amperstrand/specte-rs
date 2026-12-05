@@ -1,0 +1,759 @@
+{
+  "$comment": "Every menu of the legacy firmware as data: title, note, items in display order. `value` is the value the Menu screen returns (legacy id, object or path), `when` is a boolean over the model variables that decides if the item is shown, `enabled_when` if it is clickable (a disabled button stays visible). `source` points at the code that builds the list. Strings with {{var}} are templates filled from the model state (network name, account number, wallet names...).",
+  "variables": {
+    "pin_set": "a PIN code is configured on the keystore",
+    "key_saved": "keystore.is_key_saved - a stored key can be loaded",
+    "has_lock": "keystore implements lock() - true for Flash/SD/Smartcard keystores",
+    "has_show_mnemonic": "keystore implements show_mnemonic()",
+    "has_storage_button": "keystore.storage_button is not None",
+    "mnemonic_loaded": "a recovery phrase is in RAM (device unlocked with a key)",
+    "host.usb.enabled": "USB communication channel enabled (default false)",
+    "host.qr.enabled": "QR scanner enabled (default true)",
+    "host.sd.enabled": "SD card channel enabled (default true)",
+    "sd_present": "an SD card is inserted",
+    "network": "selected network id: main | test | signet | regtest | liquidv1 | liquidtestnet | elementsregtest",
+    "account": "xpubs app: current account number (default 0)",
+    "wallets": "list of {name, watchonly} wallets loaded for this fingerprint+network (Default wallet is created on first key load)",
+    "firmware_note": "Firmware version <version> - shown as the note of settings menus",
+    "keystore.name": "Smartcard | Internal storage",
+    "keystore.storage_button": "Flash & SD card storage | Smartcard storage | Flash storage",
+    "keystore.load_button": "Load key | Load key from smartcard | Load key from internal memory"
+  },
+  "menus": {
+    "home.init": {
+      "title": "What do you want to do?",
+      "note": null,
+      "source": "src/specter.py:243 (Specter.initmenu)",
+      "items": [
+        {
+          "section": "Key management"
+        },
+        {
+          "value": 0,
+          "label": "Generate new key"
+        },
+        {
+          "value": 1,
+          "label": "Enter recovery phrase"
+        },
+        {
+          "value": 777,
+          "label": "Import recovery phrase"
+        },
+        {
+          "value": 2,
+          "label": "{{keystore.load_button}}",
+          "legacy_quirk": "Always visible on the legacy firmware: MicroPython hands back the property OBJECT for the overridden SDKeyStore.is_key_saved (truthy) instead of evaluating it, so `if self.keystore.is_key_saved` in Specter.initmenu is always true. Verified on the unix simulator build of legacy commit 8eab8c3; the Rust port must show the button the same way (a stored key is only detected when the user opens the file list)."
+        },
+        {
+          "section": "Settings"
+        },
+        {
+          "value": 3,
+          "label": "Device settings"
+        }
+      ],
+      "back": null
+    },
+    "home.main": {
+      "title": "What do you want to do?",
+      "note": null,
+      "source": "src/specter.py:334 (Specter.mainmenu)",
+      "items": [
+        {
+          "section": "Applications"
+        },
+        {
+          "value": "app:wallets",
+          "label": "Wallets"
+        },
+        {
+          "value": "app:xpub",
+          "label": "Master public keys"
+        },
+        {
+          "value": "app:bip85",
+          "label": "Deterministic derivation (BIP-85)"
+        },
+        {
+          "section": "Communication"
+        },
+        {
+          "value": "host:qr",
+          "label": "Scan QR code",
+          "when": "host.qr.enabled"
+        },
+        {
+          "value": "host:sd",
+          "label": "Open SD card file",
+          "when": "host.sd.enabled"
+        },
+        {
+          "section": "More"
+        },
+        {
+          "value": 2,
+          "label": "Lock device",
+          "when": "has_lock"
+        },
+        {
+          "value": 3,
+          "label": "Settings"
+        }
+      ],
+      "back": null
+    },
+    "import.source": {
+      "title": "What to use for import?",
+      "note": "\n",
+      "source": "src/specter.py:299 (Specter.import_mnemonic)",
+      "items": [
+        {
+          "value": "host:qr",
+          "label": "Scan QR code",
+          "when": "host.qr.enabled"
+        },
+        {
+          "value": "host:sd",
+          "label": "Open SD card file",
+          "when": "host.sd.enabled"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "settings": {
+      "title": "What do you want to do?",
+      "note": "{{firmware_note}}",
+      "source": "src/specter.py:392 (Specter.settingsmenu)",
+      "items": [
+        {
+          "section": "Network"
+        },
+        {
+          "value": 5,
+          "label": "Switch network ({{network_name}})"
+        },
+        {
+          "section": "Key management"
+        },
+        {
+          "value": 1,
+          "label": "{{keystore.storage_button}}",
+          "when": "has_storage_button"
+        },
+        {
+          "value": 2,
+          "label": "Enter passphrase"
+        },
+        {
+          "value": 3,
+          "label": "Show recovery phrase",
+          "when": "has_show_mnemonic"
+        }
+      ],
+      "then": [
+        {
+          "section": "Security"
+        },
+        {
+          "value": 4,
+          "label": "Device settings"
+        },
+        {
+          "section": "About"
+        },
+        {
+          "value": 6,
+          "label": "About this device"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "settings.network": {
+      "title": "What do you want to do?",
+      "note": null,
+      "source": "src/specter.py:438 (Specter.select_network)",
+      "items": [
+        {
+          "section": "Production"
+        },
+        {
+          "value": "main",
+          "label": "Bitcoin Mainnet"
+        },
+        {
+          "value": "liquidv1",
+          "label": "Liquid Mainnet"
+        },
+        {
+          "section": "Testnets"
+        },
+        {
+          "value": "test",
+          "label": "Testnet"
+        },
+        {
+          "value": "signet",
+          "label": "Signet"
+        },
+        {
+          "value": "regtest",
+          "label": "Regtest"
+        },
+        {
+          "value": "liquidtestnet",
+          "label": "Liquid Testnet"
+        },
+        {
+          "value": "elementsregtest",
+          "label": "Liquid Regtest"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "settings.device": {
+      "title": "Device settings",
+      "note": "{{firmware_note}}",
+      "source": "src/specter.py:564 (Specter.update_devsettings)",
+      "items": [
+        {
+          "section": "Categories"
+        },
+        {
+          "value": 1,
+          "label": "Communication"
+        },
+        {
+          "section": "Global settings"
+        },
+        {
+          "value": 42,
+          "label": "About this device"
+        },
+        {
+          "value": 777,
+          "label": "Change PIN code",
+          "when": "has_lock"
+        },
+        {
+          "value": 456,
+          "label": "Reboot"
+        },
+        {
+          "value": 123,
+          "label": "Wipe the device",
+          "color": "#951E2D"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "settings.communication": {
+      "title": "Communication settings",
+      "note": "{{firmware_note}}",
+      "source": "src/specter.py:482 (Specter.communication_settings)",
+      "items": [
+        {
+          "section": "Communication channels"
+        },
+        {
+          "value": "host:usb",
+          "label": "USB communication"
+        },
+        {
+          "value": "host:qr",
+          "label": "QR scanner"
+        },
+        {
+          "value": "host:sd",
+          "label": "SD card"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "wallets.list": {
+      "title": "What do you want to do?",
+      "note": null,
+      "source": "src/apps/wallets/manager.py:112 (WalletManager.menu)",
+      "items": [
+        {
+          "section": "Your wallets"
+        },
+        {
+          "value": "wallet:{{name}}",
+          "label": "{{name}}",
+          "repeat": "wallets where not watchonly"
+        },
+        {
+          "section": "Watch only wallets",
+          "when": "any watchonly wallet"
+        },
+        {
+          "value": "wallet:{{name}}",
+          "label": "{{name}}",
+          "repeat": "wallets where watchonly"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "wallet.menu": {
+      "title": "{{wallet.name}}",
+      "note": "What do you want to do?",
+      "source": "src/apps/wallets/wallet.py:48 (Wallet.show)",
+      "items": [
+        {
+          "value": 3,
+          "label": "Show detailed information"
+        },
+        {
+          "value": 4,
+          "label": "Export wallet descriptor"
+        },
+        {
+          "value": 1,
+          "label": " Change the name"
+        },
+        {
+          "value": 187,
+          "label": " Delete wallet",
+          "color": "#951E2D"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "wallet.export": {
+      "title": "Export wallet {{wallet.name}}",
+      "note": null,
+      "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)",
+      "items": [
+        {
+          "section": "Export options"
+        },
+        {
+          "value": 1,
+          "label": "Show QR code"
+        },
+        {
+          "value": 2,
+          "label": "Save to SD card",
+          "enabled_when": "sd_present"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "xpubs.menu": {
+      "title": "Select the key",
+      "note": "Current account number: {{account}}",
+      "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu, show_all=False)",
+      "items": [
+        {
+          "section": "Recommended"
+        },
+        {
+          "value": "m/84h/{{coin}}h/{{account}}h",
+          "label": "Single key"
+        },
+        {
+          "value": "m/48h/{{coin}}h/{{account}}h/2h",
+          "label": "Multisig"
+        },
+        {
+          "section": "Other keys"
+        },
+        {
+          "value": 0,
+          "label": "Show more keys"
+        },
+        {
+          "value": 2,
+          "label": "Change account number"
+        },
+        {
+          "value": 1,
+          "label": "Enter custom derivation"
+        },
+        {
+          "value": 3,
+          "label": "Export all keys for this account"
+        },
+        {
+          "value": 4,
+          "label": "Export multiple accounts"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "xpubs.menu_more": {
+      "title": "Select the key",
+      "note": "Current account number: {{account}}",
+      "source": "src/apps/xpubs/xpubs.py:46 (XpubApp.menu, show_all=True)",
+      "items": [
+        {
+          "section": "Recommended"
+        },
+        {
+          "value": "m/84h/{{coin}}h/{{account}}h",
+          "label": "Single Native Segwit\nm/84h/{{coin}}h/{{account}}h"
+        },
+        {
+          "value": "m/48h/{{coin}}h/{{account}}h/2h",
+          "label": "Multisig Native Segwit\nm/48h/{{coin}}h/{{account}}h/2h"
+        },
+        {
+          "section": "Other keys"
+        },
+        {
+          "value": "m/86h/{{coin}}h/{{account}}h",
+          "label": "Single Taproot\nm/86h/{{coin}}h/{{account}}h"
+        },
+        {
+          "value": "m/49h/{{coin}}h/{{account}}h",
+          "label": "Single Nested Segwit\nm/49h/{{coin}}h/{{account}}h"
+        },
+        {
+          "value": "m/48h/{{coin}}h/{{account}}h/1h",
+          "label": "Multisig Nested Segwit\nm/48h/{{coin}}h/{{account}}h/1h"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "xpubs.create_wallet": {
+      "title": "Select wallet type to create",
+      "note": null,
+      "source": "src/apps/xpubs/xpubs.py:311 (XpubApp.create_wallet)",
+      "items_comment": "The item matching the derivation's version (zpub/ypub/taproot/legacy) is listed first under 'Recommended', the remaining ones follow under 'Other'. Labels: Native Segwit (zpub), Nested Segwit (ypub), Legacy, Taproot.",
+      "items": [
+        {
+          "section": "Recommended"
+        },
+        {
+          "value": "desc:recommended",
+          "label": "{{recommended script}}"
+        },
+        {
+          "section": "Other"
+        },
+        {
+          "value": "desc:zpub",
+          "label": "Native Segwit",
+          "when": "not recommended"
+        },
+        {
+          "value": "desc:ypub",
+          "label": "Nested Segwit",
+          "when": "not recommended"
+        },
+        {
+          "value": "desc:legacy",
+          "label": "Legacy",
+          "when": "not recommended"
+        },
+        {
+          "value": "desc:taproot",
+          "label": "Taproot",
+          "when": "not recommended"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "xpubs.save_format": {
+      "title": "Select a format",
+      "note": null,
+      "source": "src/apps/xpubs/xpubs.py:390 (XpubApp.save_menu)",
+      "items": [
+        {
+          "value": 0,
+          "label": "Specter-DIY (plaintext)"
+        },
+        {
+          "value": 1,
+          "label": "Cold Card (json)"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "bip85.menu": {
+      "title": "What do you want to derive?",
+      "note": "",
+      "source": "src/apps/bip85.py:66 (App.menu)",
+      "items": [
+        {
+          "section": "Mnemonics"
+        },
+        {
+          "value": 0,
+          "label": "12-word mnemonic"
+        },
+        {
+          "value": 1,
+          "label": "18-word mnemonic"
+        },
+        {
+          "value": 2,
+          "label": "24-word mnemonic"
+        },
+        {
+          "section": "Other stuff"
+        },
+        {
+          "value": 3,
+          "label": "WIF key (single private key)"
+        },
+        {
+          "value": 4,
+          "label": "Master private key (xprv)"
+        },
+        {
+          "value": 5,
+          "label": "Raw entropy (16-64 bytes)"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "storage.flash": {
+      "title": "What do you want to do?",
+      "note": null,
+      "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu, title='Manage keys on internal flash')",
+      "items_comment": "The first entry is a section header carrying the menu title: 'Manage keys on internal flash' (SDKeyStore passes 'Manage keys on SD card and internal flash').",
+      "items": [
+        {
+          "section": "{{title}}"
+        },
+        {
+          "value": 0,
+          "label": "Save key"
+        },
+        {
+          "value": 1,
+          "label": "Load key"
+        },
+        {
+          "value": 2,
+          "label": "Delete key"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "storage.smartcard": {
+      "title": "What do you want to do?",
+      "note": "Card fingerprint: {{card hexid}}",
+      "source": "src/keystore/memorycard.py:359 (MemoryCard.storage_menu)",
+      "items": [
+        {
+          "section": "Smartcard storage"
+        },
+        {
+          "value": 0,
+          "label": "Save key to the card",
+          "enabled_when": "card_inserted"
+        },
+        {
+          "value": 1,
+          "label": "Load key from the card",
+          "enabled_when": "card_inserted and key_saved"
+        },
+        {
+          "value": 2,
+          "label": "Delete key from the card",
+          "enabled_when": "card_inserted and key_saved"
+        },
+        {
+          "value": 3,
+          "label": "Use a different card",
+          "enabled_when": "card_inserted"
+        },
+        {
+          "value": 4,
+          "label": " Get card info",
+          "enabled_when": "card_inserted"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "storage.select_file": {
+      "title": "Select a file",
+      "note": null,
+      "source": "src/keystore/flash.py:270 / sdcard.py:131 (select_file)",
+      "items": [
+        {
+          "section": "Internal storage"
+        },
+        {
+          "value": "file:{{path}}",
+          "label": "{{name}}",
+          "repeat": "saved key files (reckless.<name>)",
+          "empty_section": "No files found"
+        },
+        {
+          "section": "SD card",
+          "when": "SDKeyStore"
+        },
+        {
+          "value": "file:{{path}}",
+          "label": "{{name}}",
+          "repeat": "specterdiy<hexid>.<name> files on the SD card",
+          "when": "SDKeyStore and sd_present"
+        },
+        {
+          "section": "No SD card present",
+          "when": "SDKeyStore and not sd_present"
+        }
+      ],
+      "back": {
+        "value": null,
+        "label": "Cancel"
+      }
+    },
+    "storage.media": {
+      "title": "Where to save?",
+      "note": "Select media",
+      "source": "src/keystore/sdcard.py:39 (SDKeyStore.get_keypath)",
+      "items": [
+        {
+          "section": "Make your choice"
+        },
+        {
+          "value": "flash",
+          "label": "Internal flash",
+          "enabled_when": "true (only_if_exist=False)"
+        },
+        {
+          "value": "sd",
+          "label": "SD card",
+          "enabled_when": "sd_present"
+        }
+      ],
+      "back": {
+        "value": null
+      }
+    },
+    "mnemonic.qr_format": {
+      "title": "Select encoding format",
+      "note": "Compact QR is smaller but not human-readable\n",
+      "source": "src/keystore/ram.py:379 (RAMKeyStore.show_mnemonic)",
+      "items": [
+        {
+          "value": 1,
+          "label": "SeedQR (digits)"
+        },
+        {
+          "value": 2,
+          "label": "Compact SeedQR (binary)"
+        },
+        {
+          "value": 3,
+          "label": "Plaintext"
+        }
+      ],
+      "back": {
+        "value": 255
+      }
+    },
+    "sd.select_file": {
+      "title": "Select a file",
+      "note": null,
+      "source": "src/hosts/sd.py:71 (SDHost.select_file)",
+      "items": [
+        {
+          "section": ".psbt files"
+        },
+        {
+          "value": "{{path}}",
+          "label": "{{truncated name}}",
+          "repeat": "files on the card",
+          "empty_section": ".psbt files - No files"
+        },
+        {
+          "section": ".txt files"
+        },
+        {
+          "value": "{{path}}",
+          "label": "{{truncated name}}",
+          "repeat": "files on the card",
+          "empty_section": ".txt files - No files"
+        },
+        {
+          "section": ".json files"
+        },
+        {
+          "value": "{{path}}",
+          "label": "{{truncated name}}",
+          "repeat": "files on the card",
+          "empty_section": ".json files - No files"
+        }
+      ],
+      "back": {
+        "value": null,
+        "label": "Cancel"
+      },
+      "error_no_files": "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json"
+    },
+    "sd.qr_format": {
+      "title": "What format to use?",
+      "note": null,
+      "source": "src/hosts/sd.py:165 (SDHost._show_qr)",
+      "items": [
+        {
+          "value": 1,
+          "label": "Text"
+        },
+        {
+          "value": 2,
+          "label": "Crypto-psbt"
+        },
+        {
+          "value": 3,
+          "label": "Legacy BCUR"
+        }
+      ],
+      "back": null
+    }
+  },
+  "network_names": {
+    "main": "Bitcoin Mainnet",
+    "test": "Testnet",
+    "regtest": "Regtest",
+    "signet": "Signet",
+    "liquidv1": "Liquid Mainnet",
+    "liquidtestnet": "Liquid Testnet",
+    "elementsregtest": "Liquid Regtest"
+  },
+  "bip32_coin": {
+    "main": "0",
+    "test": "1",
+    "regtest": "1",
+    "signet": "1",
+    "liquidv1": "0",
+    "liquidtestnet": "1",
+    "elementsregtest": "1"
+  }
+}

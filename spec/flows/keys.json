@@ -1,0 +1,1079 @@
+{
+  "$comment": "Key management flows beyond boot: master public keys (xpubs app), deterministic derivation (BIP-85 app) and the on-device key storage menus (flash, SD card, smartcard).",
+  "id": "keys",
+  "states": {
+    "xpubs.menu": {
+      "screen": "menu",
+      "menu": "xpubs.menu",
+      "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu)"
+    },
+    "xpubs.menu_more": {
+      "screen": "menu",
+      "menu": "xpubs.menu_more",
+      "source": "src/apps/xpubs/xpubs.py:46"
+    },
+    "xpub.show": {
+      "screen": "xpub",
+      "title": "Your master public key",
+      "buttons": [
+        " Save to SD",
+        " Create wallet",
+        "Close"
+      ],
+      "source": "src/apps/xpubs/screens.py:8 (XPubScreen)"
+    },
+    "numeric.account": {
+      "screen": "numeric_input",
+      "title": "Enter account number",
+      "note": "Current account number: {{account}}",
+      "source": "src/apps/xpubs/xpubs.py:93"
+    },
+    "numeric.account_start": {
+      "screen": "numeric_input",
+      "title": "Enter START account number",
+      "note": "Current account number: {{account}}",
+      "source": "src/apps/xpubs/xpubs.py:112"
+    },
+    "numeric.account_end": {
+      "screen": "numeric_input",
+      "title": "Enter END account number",
+      "note": "Current account number: {{account}}",
+      "source": "src/apps/xpubs/xpubs.py:118"
+    },
+    "derivation.input": {
+      "screen": "derivation_input",
+      "title": "Enter derivation path",
+      "source": "src/apps/xpubs/xpubs.py:88 (DerivationScreen)"
+    },
+    "xpubs.save_format": {
+      "screen": "menu",
+      "menu": "xpubs.save_format",
+      "source": "src/apps/xpubs/xpubs.py:390 (save_menu)"
+    },
+    "alert.xpub_saved": {
+      "screen": "alert",
+      "title": "Saved!",
+      "message": "Public keys are saved to the file:\n\n{{file}}",
+      "buttons": [
+        "Close"
+      ],
+      "source": "src/apps/xpubs/xpubs.py:106"
+    },
+    "alert.xpub_saved_single": {
+      "screen": "alert",
+      "title": "Saved!",
+      "message": "Extended public key is saved to the file:\n\n{{file}}",
+      "buttons": [
+        "Close"
+      ],
+      "source": "src/apps/xpubs/xpubs.py:305"
+    },
+    "alert.xpubs_saved_all": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "File was successfully saved under:\n\n{{file}}",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/apps/xpubs/xpubs.py:189"
+    },
+    "alert.xpubs_saved_all_cc": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "All accounts are saved to corresponding files.",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/apps/xpubs/xpubs.py:200"
+    },
+    "xpubs.create_wallet": {
+      "screen": "menu",
+      "menu": "xpubs.create_wallet",
+      "source": "src/apps/xpubs/xpubs.py:311 (create_wallet)"
+    },
+    "wallet.name_input": {
+      "screen": "input",
+      "title": "Name your wallet",
+      "note": "",
+      "suggestion": "{{Native|Nested|Legacy|Taproot|Wallet}} {{account}}",
+      "source": "src/apps/xpubs/xpubs.py:373"
+    },
+    "bip85.menu": {
+      "screen": "menu",
+      "menu": "bip85.menu",
+      "source": "src/apps/bip85.py:66 (App.menu)"
+    },
+    "numeric.bip85_index": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index",
+      "note": "Default: 0",
+      "source": "src/apps/bip85.py:93"
+    },
+    "numeric.bip85_bytes": {
+      "screen": "numeric_input",
+      "title": "Number of bytes to generate",
+      "note": "16 <= N <= 64. Default: 32",
+      "source": "src/apps/bip85.py:153"
+    },
+    "bip85.mnemonic": {
+      "screen": "bip85_mnemonic",
+      "title": "Derived {{n}}-word mnemonic",
+      "note": "index: {{index}}",
+      "buttons": [
+        "Use now (load to device)",
+        "Show QR code",
+        "Save to SD card",
+        "OK"
+      ],
+      "source": "src/apps/bip85.py:24 (Bip85MnemonicScreen)"
+    },
+    "bip85.qr": {
+      "screen": "qr_alert",
+      "title": "Derived {{n}}-word mnemonic",
+      "note": "index: {{index}}",
+      "buttons": [
+        "Close"
+      ],
+      "source": "src/apps/bip85.py:115"
+    },
+    "bip85.result": {
+      "screen": "qr_with_sd",
+      "title": "{{Derived private key|Derived master private key|Derived N-byte entropy}}",
+      "note": "index: {{index}}",
+      "buttons": [
+        "Save to SD card",
+        "Close"
+      ],
+      "source": "src/apps/bip85.py:173 (QRWithSD)"
+    },
+    "prompt.set_mnemonic": {
+      "screen": "prompt",
+      "title": "Load new mnemonic?",
+      "message": "\nApp requested to load new mnemonic\nDo you want to continue?\n\nYou will need to reboot the device to get back to your current mnemonic.",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/specter.py:229 (cross_app_communicate set_mnemonic)"
+    },
+    "alert.bip85_saved": {
+      "screen": "alert",
+      "title": "Success",
+      "message": "{{Mnemonic|Data}} is saved as\n\n{{file}}",
+      "buttons": [
+        "Close"
+      ],
+      "source": "src/apps/bip85.py:130,181"
+    },
+    "storage.flash": {
+      "screen": "menu",
+      "menu": "storage.flash",
+      "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu)"
+    },
+    "storage.smartcard": {
+      "screen": "menu",
+      "menu": "storage.smartcard",
+      "source": "src/keystore/memorycard.py:359 (MemoryCard.storage_menu)"
+    },
+    "storage.name": {
+      "screen": "input",
+      "title": "Enter a name for this seed",
+      "note": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!",
+      "source": "src/keystore/flash.py:308 (get_input)"
+    },
+    "storage.media": {
+      "screen": "menu",
+      "menu": "storage.media",
+      "source": "src/keystore/sdcard.py:39 (get_keypath, SDKeyStore only)"
+    },
+    "prompt.file_exists": {
+      "screen": "prompt",
+      "title": "\n\nFile already exists: {{name}}\n",
+      "message": "Would you like to overwrite this file?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/keystore/flash.py:230"
+    },
+    "alert.key_stored": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "Your key is stored now.\n\nName: {{name}}",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/keystore/flash.py:341"
+    },
+    "alert.key_loaded_storage": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "Your key is loaded.",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/keystore/flash.py:346"
+    },
+    "alert.key_deleted": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "Your key is deleted.",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/keystore/flash.py:352"
+    },
+    "prompt.card_overwrite": {
+      "screen": "prompt",
+      "title": "Overwrite data?",
+      "message": "\n{{depends on card content}}\n\nDo you want to continue?",
+      "warning": "Irreversibly overwrite the data on the card",
+      "buttons": [
+        "Cancel",
+        "Continue"
+      ],
+      "source": "src/keystore/memorycard.py:243"
+    },
+    "prompt.card_encrypt": {
+      "screen": "prompt",
+      "title": "Encrypt the secret?",
+      "message": "\nIf you encrypt the secret on the card it will only work with the device you are currently using.\n\nIf you keep it as plain text, it will be readable on any Specter DIY device after you enter the PIN code.\n\nActivating encryption means that if the device is wiped, the stored secret on the card becomes inaccessible.",
+      "buttons": [
+        "Encrypt",
+        "Keep as plain text"
+      ],
+      "source": "src/keystore/memorycard.py:248"
+    },
+    "alert.card_saved": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "Your key is stored on the smartcard now.",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/keystore/memorycard.py:267"
+    },
+    "alert.card_key_loaded": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "Your key is loaded.",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/keystore/memorycard.py:389"
+    },
+    "prompt.card_delete": {
+      "screen": "prompt",
+      "title": "Are you sure?",
+      "message": "\n\nDelete the key from the card?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/keystore/memorycard.py:394"
+    },
+    "alert.card_key_deleted": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "Your key is deleted from the smartcard.",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/keystore/memorycard.py:400"
+    },
+    "prompt.card_switch": {
+      "screen": "prompt",
+      "title": "Switching the smartcard",
+      "message": "To use a different smartcard you need to provide a PIN for current one first!\n\nContinue?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/keystore/memorycard.py:407"
+    },
+    "alert.card_swap": {
+      "screen": "alert",
+      "title": "Please swap the card",
+      "message": "Now you can insert another card and set it up.",
+      "buttons": [
+        "Continue"
+      ],
+      "source": "src/keystore/memorycard.py:420"
+    },
+    "alert.card_info": {
+      "screen": "alert",
+      "title": "Smartcard info",
+      "note": "Card fingerprint: {{hexid}}",
+      "message": "\n#7f8fa4 PLATFORM #\nImplementation: {{platform}}\nVersion: {{applet}} v{{version}}\n\n#7f8fa4 KEY INFO: #\nCard has data: Yes|No\nSame as current key: Yes|No\nEncrypted: Yes|No\nDecryptable: Yes|No",
+      "buttons": [
+        " Back"
+      ],
+      "source": "src/keystore/memorycard.py:444"
+    },
+    "progress.card_wait": {
+      "screen": "progress",
+      "title": "Smartcard is not inserted",
+      "message": "Please insert the smartcard...",
+      "source": "src/keystore/memorycard.py:303 (check_card)"
+    }
+  },
+  "transitions": [
+    {
+      "from": "xpubs.menu",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/apps/xpubs/xpubs.py:83 (255 -> return False)"
+    },
+    {
+      "from": "xpubs.menu",
+      "do": "click",
+      "arg": "Single key",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "m/84h/{{coin}}h/{{account}}h"
+      },
+      "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True)"
+    },
+    {
+      "from": "xpubs.menu",
+      "do": "click",
+      "arg": "Multisig",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "m/48h/{{coin}}h/{{account}}h/2h"
+      },
+      "source": "src/apps/xpubs/xpubs.py:137"
+    },
+    {
+      "from": "xpubs.menu",
+      "do": "click",
+      "arg": "Show more keys",
+      "to": "xpubs.menu_more",
+      "source": "src/apps/xpubs/xpubs.py:85 (menu show_all=True)"
+    },
+    {
+      "from": "xpubs.menu",
+      "do": "click",
+      "arg": "Change account number",
+      "to": "numeric.account",
+      "push": "xpubs.menu",
+      "source": "src/apps/xpubs/xpubs.py:92"
+    },
+    {
+      "from": "xpubs.menu",
+      "do": "click",
+      "arg": "Enter custom derivation",
+      "to": "derivation.input",
+      "push": "menu.main",
+      "source": "src/apps/xpubs/xpubs.py:87"
+    },
+    {
+      "from": "xpubs.menu",
+      "do": "click",
+      "arg": "Export all keys for this account",
+      "to": "xpubs.save_format",
+      "push": "xpubs.menu",
+      "source": "src/apps/xpubs/xpubs.py:101"
+    },
+    {
+      "from": "xpubs.menu",
+      "do": "click",
+      "arg": "Export multiple accounts",
+      "to": "numeric.account_start",
+      "push": "xpubs.menu",
+      "source": "src/apps/xpubs/xpubs.py:111"
+    },
+    {
+      "from": "xpubs.menu_more",
+      "do": "click",
+      "arg": " Back",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/apps/xpubs/xpubs.py:83 (return False ends the app menu)"
+    },
+    {
+      "from": "xpubs.menu_more",
+      "do": "click",
+      "arg": "{{key}}",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "$value"
+      },
+      "source": "src/apps/xpubs/xpubs.py:137"
+    },
+    {
+      "from": "numeric.account",
+      "do": "text",
+      "arg": "$digits",
+      "to": "$self",
+      "set": {
+        "account_input": "$text"
+      },
+      "source": "src/gui/screens/input.py:461"
+    },
+    {
+      "from": "numeric.account",
+      "do": "key",
+      "arg": "",
+      "to": "$pop",
+      "set": {
+        "account": "$account_input or 0"
+      },
+      "source": "src/apps/xpubs/xpubs.py:94-100 (menu again)"
+    },
+    {
+      "from": "numeric.account_start",
+      "do": "key",
+      "arg": "",
+      "to": "numeric.account_end",
+      "set": {
+        "from_account": "$account_input or account"
+      },
+      "source": "src/apps/xpubs/xpubs.py:126"
+    },
+    {
+      "from": "numeric.account_end",
+      "do": "key",
+      "arg": "",
+      "to": "xpubs.save_format",
+      "set": {
+        "to_account": "$account_input or account"
+      },
+      "source": "src/apps/xpubs/xpubs.py:132"
+    },
+    {
+      "from": "derivation.input",
+      "do": "key",
+      "arg": "",
+      "to": "xpub.show",
+      "push": "xpubs.menu",
+      "set": {
+        "derivation": "m/$text"
+      },
+      "source": "src/apps/xpubs/xpubs.py:89 (return True -> xpubs menu afterwards)"
+    },
+    {
+      "from": "derivation.input",
+      "do": "click",
+      "arg": "Back",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/apps/xpubs/xpubs.py:139 (der None -> return False)"
+    },
+    {
+      "from": "xpub.show",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/xpubs/xpubs.py:297 (None -> return True/False)"
+    },
+    {
+      "from": "xpub.show",
+      "do": "click",
+      "arg": " Save to SD",
+      "to": "alert.xpub_saved_single",
+      "push": "$pop",
+      "source": "src/apps/xpubs/xpubs.py:300-309"
+    },
+    {
+      "from": "xpub.show",
+      "do": "click",
+      "arg": " Create wallet",
+      "to": "xpubs.create_wallet",
+      "push": "xpubs.menu",
+      "source": "src/apps/xpubs/xpubs.py:298 (create_wallet)"
+    },
+    {
+      "from": "alert.xpub_saved_single",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/xpubs/xpubs.py:305"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/apps/xpubs/xpubs.py:398 (None)"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Specter-DIY (plaintext)",
+      "when": "sd_present and exporting one account",
+      "to": "alert.xpub_saved",
+      "set": {
+        "format": "specter-diy"
+      },
+      "source": "src/apps/xpubs/xpubs.py:400"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Cold Card (json)",
+      "when": "sd_present and exporting one account",
+      "to": "alert.xpub_saved",
+      "set": {
+        "format": "ckcc"
+      },
+      "source": "src/apps/xpubs/xpubs.py:402"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Specter-DIY (plaintext)",
+      "when": "sd_present and exporting range",
+      "to": "alert.xpubs_saved_all",
+      "set": {
+        "format": "specter-diy"
+      },
+      "source": "src/apps/xpubs/xpubs.py:189"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Cold Card (json)",
+      "when": "sd_present and exporting range",
+      "to": "alert.xpubs_saved_all_cc",
+      "set": {
+        "format": "ckcc"
+      },
+      "source": "src/apps/xpubs/xpubs.py:200"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "{{format}}",
+      "when": "not sd_present",
+      "to": "error",
+      "error": "Application error: Please insert SD card",
+      "source": "src/apps/xpubs/xpubs.py:150"
+    },
+    {
+      "from": "alert.xpub_saved",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/xpubs/xpubs.py:106 -> menu()"
+    },
+    {
+      "from": "alert.xpubs_saved_all",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "source": "src/apps/xpubs/xpubs.py:189 -> menu()"
+    },
+    {
+      "from": "alert.xpubs_saved_all_cc",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "source": "src/apps/xpubs/xpubs.py:200 -> menu()"
+    },
+    {
+      "from": "xpubs.create_wallet",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/apps/xpubs/xpubs.py:351 (return)"
+    },
+    {
+      "from": "xpubs.create_wallet",
+      "do": "click",
+      "arg": "{{type}}",
+      "to": "wallet.name_input",
+      "push": "xpubs.menu",
+      "set": {
+        "wallet.type": "$label"
+      },
+      "source": "src/apps/xpubs/xpubs.py:353-377"
+    },
+    {
+      "from": "wallet.name_input",
+      "do": "text",
+      "arg": "$text",
+      "to": "$self",
+      "set": {
+        "new wallet name": "$text"
+      },
+      "source": "src/gui/screens/input.py:178"
+    },
+    {
+      "from": "wallet.name_input",
+      "do": "key",
+      "arg": " Done",
+      "when": "new wallet name != ''",
+      "to": "wallet.confirm",
+      "push": "xpubs.menu",
+      "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)"
+    },
+    {
+      "from": "wallet.name_input",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/apps/xpubs/xpubs.py:378 (not name -> return)"
+    },
+    {
+      "from": "bip85.menu",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/apps/bip85.py:90 (255 -> return False)"
+    },
+    {
+      "from": "bip85.menu",
+      "do": "click",
+      "arg": "{{item}}",
+      "to": "numeric.bip85_index",
+      "push": "bip85.menu",
+      "set": {
+        "bip85.item": "$value",
+        "n": "12 + 6*item for mnemonics"
+      },
+      "source": "src/apps/bip85.py:93"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item <= 2",
+      "to": "bip85.mnemonic",
+      "set": {
+        "index": "$account_input or 0"
+      },
+      "source": "src/apps/bip85.py:100-113"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 5",
+      "to": "numeric.bip85_bytes",
+      "set": {
+        "index": "$account_input or 0"
+      },
+      "source": "src/apps/bip85.py:153"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 3 or bip85.item == 4",
+      "to": "bip85.result",
+      "set": {
+        "index": "$account_input or 0"
+      },
+      "source": "src/apps/bip85.py:144-175"
+    },
+    {
+      "from": "numeric.bip85_bytes",
+      "do": "key",
+      "arg": "",
+      "to": "bip85.result",
+      "set": {
+        "bytes": "$account_input or 32"
+      },
+      "source": "src/apps/bip85.py:166-175"
+    },
+    {
+      "from": "bip85.mnemonic",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "source": "src/apps/bip85.py:142 (return True -> menu)"
+    },
+    {
+      "from": "bip85.mnemonic",
+      "do": "click",
+      "arg": "Show QR code",
+      "to": "bip85.qr",
+      "push": "bip85.menu",
+      "source": "src/apps/bip85.py:114"
+    },
+    {
+      "from": "bip85.qr",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/bip85.py:116 -> return True"
+    },
+    {
+      "from": "bip85.mnemonic",
+      "do": "click",
+      "arg": "Save to SD card",
+      "to": "alert.bip85_saved",
+      "push": "bip85.menu",
+      "source": "src/apps/bip85.py:118-136"
+    },
+    {
+      "from": "bip85.result",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/bip85.py:175 -> return True"
+    },
+    {
+      "from": "bip85.result",
+      "do": "click",
+      "arg": "Save to SD card",
+      "to": "alert.bip85_saved",
+      "push": "bip85.menu",
+      "source": "src/apps/bip85.py:176-187"
+    },
+    {
+      "from": "alert.bip85_saved",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/bip85.py:130 -> return True"
+    },
+    {
+      "from": "bip85.mnemonic",
+      "do": "click",
+      "arg": "Use now (load to device)",
+      "to": "prompt.set_mnemonic",
+      "push": "menu.main",
+      "source": "src/apps/bip85.py:138 (communicate set_mnemonic)"
+    },
+    {
+      "from": "prompt.set_mnemonic",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear",
+        "mnemonic": "$derived"
+      },
+      "source": "src/specter.py:237 (set_mnemonic)"
+    },
+    {
+      "from": "prompt.set_mnemonic",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/apps/bip85.py:141 (return False)"
+    },
+    {
+      "from": "storage.flash",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/keystore/flash.py:336 (255 -> return False)"
+    },
+    {
+      "from": "storage.flash",
+      "do": "click",
+      "arg": "Save key",
+      "when": "not mnemonic_loaded",
+      "to": "error",
+      "error": "Keystore error: Recovery phrase is not loaded",
+      "source": "src/keystore/flash.py:219"
+    },
+    {
+      "from": "storage.flash",
+      "do": "click",
+      "arg": "Save key",
+      "when": "mnemonic_loaded and flash keystore",
+      "to": "storage.name",
+      "push": "storage.flash",
+      "source": "src/keystore/flash.py:223"
+    },
+    {
+      "from": "storage.flash",
+      "do": "click",
+      "arg": "Save key",
+      "when": "mnemonic_loaded and sd keystore",
+      "to": "storage.media",
+      "push": "storage.flash",
+      "source": "src/keystore/sdcard.py:61"
+    },
+    {
+      "from": "storage.media",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/keystore/sdcard.py:64 (path None)"
+    },
+    {
+      "from": "storage.media",
+      "do": "click",
+      "arg": "{{media}}",
+      "to": "storage.name",
+      "set": {
+        "media": "$value"
+      },
+      "source": "src/keystore/sdcard.py:66"
+    },
+    {
+      "from": "storage.name",
+      "do": "text",
+      "arg": "$text",
+      "to": "$self",
+      "set": {
+        "seed name": "$text"
+      },
+      "source": "src/gui/screens/input.py:178"
+    },
+    {
+      "from": "storage.name",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/keystore/flash.py:225 (None -> return)"
+    },
+    {
+      "from": "storage.name",
+      "do": "click",
+      "arg": " Done",
+      "when": "not file_exists",
+      "to": "alert.key_stored",
+      "push": "storage.flash",
+      "set": {
+        "key_saved": true
+      },
+      "source": "src/keystore/flash.py:238-243"
+    },
+    {
+      "from": "storage.name",
+      "do": "click",
+      "arg": " Done",
+      "when": "file_exists",
+      "to": "prompt.file_exists",
+      "source": "src/keystore/flash.py:229"
+    },
+    {
+      "from": "prompt.file_exists",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/keystore/flash.py:235 (return)"
+    },
+    {
+      "from": "prompt.file_exists",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "alert.key_stored",
+      "push": "storage.flash",
+      "set": {
+        "key_saved": true
+      },
+      "source": "src/keystore/flash.py:238"
+    },
+    {
+      "from": "alert.key_stored",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "source": "src/keystore/flash.py:341 -> storage menu loop"
+    },
+    {
+      "from": "storage.flash",
+      "do": "click",
+      "arg": "Load key",
+      "to": "storage.select_file",
+      "push": "alert.key_loaded_storage",
+      "source": "src/keystore/flash.py:344-349"
+    },
+    {
+      "from": "alert.key_loaded_storage",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "set": {
+        "mnemonic_loaded": true
+      },
+      "source": "src/keystore/flash.py:346 (return True -> init_apps, settings)"
+    },
+    {
+      "from": "storage.flash",
+      "do": "click",
+      "arg": "Delete key",
+      "to": "storage.select_file",
+      "push": "alert.key_deleted",
+      "source": "src/keystore/flash.py:350-353"
+    },
+    {
+      "from": "alert.key_deleted",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "source": "src/keystore/flash.py:352 -> storage menu loop"
+    },
+    {
+      "from": "storage.smartcard",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/keystore/memorycard.py:383 (255 -> return False)"
+    },
+    {
+      "from": "storage.smartcard",
+      "do": "click",
+      "arg": "Save key to the card",
+      "when": "not card_data",
+      "to": "prompt.card_encrypt",
+      "push": "storage.smartcard",
+      "source": "src/keystore/memorycard.py:230-256"
+    },
+    {
+      "from": "storage.smartcard",
+      "do": "click",
+      "arg": "Save key to the card",
+      "when": "card_data",
+      "to": "prompt.card_overwrite",
+      "push": "storage.smartcard",
+      "source": "src/keystore/memorycard.py:243"
+    },
+    {
+      "from": "prompt.card_overwrite",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/keystore/memorycard.py:246"
+    },
+    {
+      "from": "prompt.card_overwrite",
+      "do": "click",
+      "arg": "Continue",
+      "to": "prompt.card_encrypt",
+      "source": "src/keystore/memorycard.py:248"
+    },
+    {
+      "from": "prompt.card_encrypt",
+      "do": "click",
+      "arg": "Encrypt",
+      "to": "alert.card_saved",
+      "set": {
+        "encrypted": true,
+        "key_saved": true
+      },
+      "source": "src/keystore/memorycard.py:257-273"
+    },
+    {
+      "from": "prompt.card_encrypt",
+      "do": "click",
+      "arg": "Keep as plain text",
+      "to": "alert.card_saved",
+      "set": {
+        "encrypted": false,
+        "key_saved": true
+      },
+      "source": "src/keystore/memorycard.py:257-273"
+    },
+    {
+      "from": "alert.card_saved",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "source": "src/keystore/memorycard.py:267 -> storage menu loop"
+    },
+    {
+      "from": "storage.smartcard",
+      "do": "click",
+      "arg": "Load key from the card",
+      "to": "alert.card_key_loaded",
+      "push": "$pop",
+      "source": "src/keystore/memorycard.py:387-392"
+    },
+    {
+      "from": "alert.card_key_loaded",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "set": {
+        "mnemonic_loaded": true
+      },
+      "source": "src/keystore/memorycard.py:389 (return True)"
+    },
+    {
+      "from": "storage.smartcard",
+      "do": "click",
+      "arg": "Delete key from the card",
+      "to": "prompt.card_delete",
+      "push": "storage.smartcard",
+      "source": "src/keystore/memorycard.py:393-405"
+    },
+    {
+      "from": "prompt.card_delete",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/keystore/memorycard.py:397"
+    },
+    {
+      "from": "prompt.card_delete",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "alert.card_key_deleted",
+      "set": {
+        "key_saved": false
+      },
+      "source": "src/keystore/memorycard.py:398-405"
+    },
+    {
+      "from": "alert.card_key_deleted",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "source": "src/keystore/memorycard.py:400 -> storage menu loop"
+    },
+    {
+      "from": "storage.smartcard",
+      "do": "click",
+      "arg": "Use a different card",
+      "to": "prompt.card_switch",
+      "push": "storage.smartcard",
+      "source": "src/keystore/memorycard.py:406-422"
+    },
+    {
+      "from": "prompt.card_switch",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/keystore/memorycard.py:414"
+    },
+    {
+      "from": "prompt.card_switch",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "pin.enter",
+      "push": "alert.card_swap",
+      "source": "src/keystore/memorycard.py:415-417 (lock, unlock, lock)"
+    },
+    {
+      "from": "alert.card_swap",
+      "do": "click",
+      "arg": "Continue",
+      "to": "progress.card_wait",
+      "source": "src/keystore/memorycard.py:421 (check_card)"
+    },
+    {
+      "from": "storage.smartcard",
+      "do": "click",
+      "arg": " Get card info",
+      "to": "alert.card_info",
+      "push": "storage.smartcard",
+      "source": "src/keystore/memorycard.py:423"
+    },
+    {
+      "from": "alert.card_info",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/keystore/memorycard.py:469 -> storage menu loop"
+    }
+  ]
+}

@@ -1,0 +1,1518 @@
+{
+  "$comment": "User stories executed against every implementation through the same Robot keywords. `setup` places the spec model (target=spec) in its initial state; the legacy simulator and the hardware always start from a fresh device so the stories begin at boot. Each step is one user action plus the expected observation on the screen that follows. Texts must match the legacy firmware verbatim; labels containing an LVGL symbol use its private-use code point (\\uf053 = left arrow, \\uf00c = check mark, \\uf054 = right arrow, \\uf013 = gear, \\uf0c7 = save, \\uf067 = plus, \\uf040 = pencil, \\uf014 = trash).",
+  "test_mnemonic": {
+    "phrase": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "fingerprint": "73c5da0a",
+    "xpub_m44h1h0h": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "source": "test/integration/tests/test_basic.py: \"abandon \"*11 + \"about\" (BIP39 vector, entropy 0)"
+  },
+  "pin_alias": {
+    "label": "1234"
+  },
+  "symbol_aliases": {
+    "<BACK>": " Back",
+    "<DONE>": " Done",
+    "<CANCEL>": " Cancel",
+    "<NEXT>": "Next ",
+    "<SETTINGS>": " Settings",
+    "<SAVE>": " Save to SD",
+    "<PLUS>": " Create wallet",
+    "<EDIT>": " Change the name",
+    "<TRASH>": " Delete wallet",
+    "<LEFT>": "",
+    "<RIGHT>": ""
+  },
+  "stories": [
+    {
+      "id": "onboarding.new_key",
+      "title": "First boot: choose a PIN, generate a new key, land on the main menu",
+      "tags": [
+        "onboarding",
+        "smoke"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "Choose your PIN code",
+            "note": "Remember these words,they will stay the same on this device."
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code"
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "note": "Write it down and never show it to anybody.",
+            "buttons": [
+              "<BACK>",
+              "<DONE>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Deterministic derivation (BIP-85)",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "onboarding.pin_mismatch",
+      "title": "PIN confirmation that does not match restarts the PIN choice",
+      "tags": [
+        "onboarding",
+        "pin"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "Choose your PIN code"
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code"
+          }
+        },
+        {
+          "action": "pin",
+          "value": "4321"
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Error!",
+            "buttons": [
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "Choose your PIN code"
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Generate new key"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "onboarding.recover",
+      "title": "First boot: recover the test mnemonic, host sees fingerprint 73c5da0a",
+      "tags": [
+        "onboarding",
+        "usb",
+        "smoke"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true,
+          "usb_pre_enabled": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Enter recovery phrase"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase"
+        },
+        {
+          "expect": {
+            "screen": "mnemonic_recover",
+            "title": "Enter your recovery phrase",
+            "buttons": [
+              "<BACK>",
+              "Next word",
+              "<DONE>"
+            ]
+          }
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Wallets",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "host",
+          "request": "fingerprint",
+          "expect": {
+            "response": "73c5da0a"
+          }
+        },
+        {
+          "action": "host",
+          "request": "xpub m/44h/1h/0h",
+          "expect": {
+            "response": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
+          }
+        },
+        {
+          "action": "host",
+          "request": "listwallets",
+          "expect": {
+            "response": "[\"Default\"]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "onboarding.recover_wrong_pin",
+      "title": "After locking, a wrong PIN costs one attempt and a right one unlocks",
+      "tags": [
+        "onboarding",
+        "pin"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Lock device"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Lock device"
+        },
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "Enter your PIN code",
+            "note": "Do you recognize these words?"
+          }
+        },
+        {
+          "action": "pin",
+          "value": "0000"
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "PIN error",
+            "message": "Invalid PIN!\n9 of 10 attempts left...",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "Enter your PIN code"
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "settings.navigate",
+      "title": "Settings, network picker, device settings and About are reachable and Back returns to the caller",
+      "tags": [
+        "settings",
+        "smoke"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Device settings"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Device settings",
+            "buttons": [
+              "Communication",
+              "About this device",
+              "Change PIN code",
+              "Reboot",
+              "Wipe the device",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "About this device"
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "About this device",
+            "buttons": [
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Device settings"
+            ]
+          },
+          "note": "legacy: About returns from Device settings to the caller menu (src/specter.py:611 `return`)"
+        },
+        {
+          "action": "click",
+          "label": "Device settings"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Device settings"
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Generate new key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "click",
+          "label": "Settings"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Switch network (Regtest)",
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Switch network (Regtest)"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Bitcoin Mainnet",
+              "Liquid Mainnet",
+              "Testnet",
+              "Signet",
+              "Regtest",
+              "Liquid Testnet",
+              "Liquid Regtest",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Switch network (Regtest)"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Wallets",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "settings.change_pin",
+      "title": "Change PIN code asks for the old PIN, then a new one twice",
+      "tags": [
+        "settings",
+        "pin"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Device settings"
+        },
+        {
+          "action": "click",
+          "label": "Change PIN code"
+        },
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "First enter your old PIN code",
+            "buttons": [
+              "<CANCEL>",
+              "<NEXT>"
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "Choose your PIN code"
+          }
+        },
+        {
+          "action": "pin",
+          "value": "4321"
+        },
+        {
+          "action": "pin",
+          "value": "4321"
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Success!",
+            "message": "PIN code is successfully changed!",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Device settings"
+            ]
+          },
+          "note": "legacy: Change PIN returns from Device settings to the caller menu"
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "click",
+          "label": "Lock device"
+        },
+        {
+          "action": "pin",
+          "value": "4321"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Wallets",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wallets.browse_default",
+      "title": "The Default wallet shows receiving addresses, browses with arrows and offers its menu",
+      "tags": [
+        "wallets",
+        "smoke"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "click",
+          "label": "Wallets"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Default",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Default"
+        },
+        {
+          "expect": {
+            "screen": "wallet_address",
+            "title_contains": "Default",
+            "note": "Receiving address #0",
+            "buttons": [
+              "<LEFT>",
+              "<RIGHT>",
+              "<SETTINGS>",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<RIGHT>"
+        },
+        {
+          "expect": {
+            "screen": "wallet_address",
+            "note": "Receiving address #1"
+          },
+          "in_place": true
+        },
+        {
+          "action": "click",
+          "label": "<LEFT>"
+        },
+        {
+          "expect": {
+            "screen": "wallet_address",
+            "note": "Receiving address #0"
+          },
+          "in_place": true
+        },
+        {
+          "action": "click",
+          "label": "<SETTINGS>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Default",
+            "note": "What do you want to do?",
+            "buttons": [
+              "Show detailed information",
+              "Export wallet descriptor",
+              "<EDIT>",
+              "<TRASH>",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show detailed information"
+        },
+        {
+          "expect": {
+            "screen": "wallet_info",
+            "title": "Default"
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "wallet_address"
+          }
+        },
+        {
+          "action": "click",
+          "label": "<SETTINGS>"
+        },
+        {
+          "action": "click",
+          "label": "Export wallet descriptor"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Export wallet Default",
+            "buttons": [
+              "Show QR code",
+              "Save to SD card",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "wallet_address"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Default",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Wallets",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wallets.rename",
+      "title": "Rename a wallet from its menu and see the new name in the list",
+      "tags": [
+        "wallets"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "click",
+          "label": "Wallets"
+        },
+        {
+          "action": "click",
+          "label": "Default"
+        },
+        {
+          "action": "click",
+          "label": "<SETTINGS>"
+        },
+        {
+          "action": "click",
+          "label": "<EDIT>"
+        },
+        {
+          "expect": {
+            "screen": "input",
+            "title": "Enter new wallet name"
+          }
+        },
+        {
+          "action": "text",
+          "value": "Savings"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Savings",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Savings"
+        },
+        {
+          "expect": {
+            "screen": "wallet_address",
+            "title_contains": "Savings"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close"
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "action": "host",
+          "request": "listwallets",
+          "expect": {
+            "response": "[\"Savings\"]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "xpubs.single_key",
+      "title": "Master public keys: recommended single-key xpub screen, Close returns to the key menu",
+      "tags": [
+        "xpubs",
+        "smoke"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "click",
+          "label": "Master public keys"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              "Change account number",
+              "Enter custom derivation",
+              "Export all keys for this account",
+              "Export multiple accounts",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Single key"
+        },
+        {
+          "expect": {
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              "<SAVE>",
+              "<PLUS>",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Change account number"
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter account number",
+            "note": "Current account number: 0"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "1"
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 1"
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Wallets",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bip85.derive_mnemonic",
+      "title": "BIP-85: derive a 12-word mnemonic at index 0, show it, close back to the derivation menu",
+      "tags": [
+        "bip85",
+        "smoke"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "12-word mnemonic",
+              "18-word mnemonic",
+              "24-word mnemonic",
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              "Raw entropy (16-64 bytes)",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "12-word mnemonic"
+        },
+        {
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "key",
+          "value": ""
+        },
+        {
+          "expect": {
+            "screen": "bip85_mnemonic",
+            "title": "Derived 12-word mnemonic",
+            "note": "index: 0",
+            "buttons": [
+              "Use now (load to device)",
+              "Show QR code",
+              "Save to SD card",
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?"
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Wallets",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "host.setlabel",
+      "title": "setlabel asks for confirmation on the device, getlabel returns the new label",
+      "tags": [
+        "host",
+        "usb"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true,
+          "usb_pre_enabled": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "host",
+          "request": "getlabel",
+          "expect": {
+            "response": "Specter-DIY"
+          }
+        },
+        {
+          "action": "host",
+          "request": "setlabel Foo",
+          "confirm": "Confirm",
+          "expect": {
+            "screen": "prompt",
+            "title": "\n\nSet device label to: Foo\n",
+            "message": "Current device label: Specter-DIY",
+            "response": "Foo"
+          }
+        },
+        {
+          "action": "host",
+          "request": "getlabel",
+          "expect": {
+            "response": "Foo"
+          }
+        },
+        {
+          "action": "host",
+          "request": "setlabel Bar",
+          "confirm": "Cancel",
+          "expect": {
+            "response": "error: User cancelled"
+          }
+        },
+        {
+          "action": "host",
+          "request": "getlabel",
+          "expect": {
+            "response": "Foo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "host.signmessage",
+      "title": "signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error",
+      "tags": [
+        "host",
+        "usb"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true,
+          "usb_pre_enabled": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase"
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "host",
+          "request": "signmessage m/84h/1h/0h/0/0 ascii:hello specter",
+          "confirm": "Confirm",
+          "expect": {
+            "screen": "prompt",
+            "title": "Sign message with private key at m/84h/1h/0h/0/0?",
+            "response_regex": "^[A-Za-z0-9+/=]{88}$"
+          }
+        },
+        {
+          "action": "host",
+          "request": "signmessage m/84h/1h/0h/0/0 ascii:hello specter",
+          "confirm": "Cancel",
+          "expect": {
+            "response": "error: User cancelled"
+          }
+        }
+      ]
+    },
+    {
+      "id": "host.addwallet",
+      "title": "addwallet asks for confirmation; decline is 'error: User cancelled', accept lists the wallet",
+      "tags": [
+        "host",
+        "usb",
+        "wallets"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true,
+          "usb_pre_enabled": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase"
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "host",
+          "request": "addwallet Legacy&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)",
+          "confirm": "Cancel",
+          "expect": {
+            "screen": "wallet_confirm",
+            "title": "Add wallet \"Legacy\"?",
+            "response": "error: User cancelled"
+          }
+        },
+        {
+          "action": "host",
+          "request": "listwallets",
+          "expect": {
+            "response": "[\"Default\"]"
+          }
+        },
+        {
+          "action": "host",
+          "request": "addwallet Legacy&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)",
+          "confirm": "Confirm",
+          "expect": {
+            "response": "success"
+          }
+        },
+        {
+          "action": "host",
+          "request": "listwallets",
+          "expect": {
+            "response": "[\"Default\", \"Legacy\"]"
+          }
+        },
+        {
+          "action": "click",
+          "label": "Wallets"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Default",
+              "Legacy",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        }
+      ]
+    },
+    {
+      "id": "host.sign_cancel",
+      "title": "sign: the transaction confirmation appears; Cancel answers 'error: User cancelled' and signs nothing",
+      "tags": [
+        "host",
+        "usb",
+        "signing",
+        "smoke"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true,
+          "usb_pre_enabled": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase"
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "host",
+          "request": "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA",
+          "confirm": "Cancel",
+          "expect": {
+            "screen": "transaction",
+            "title_prefix": "Inputs:",
+            "response": "error: User cancelled"
+          }
+        }
+      ]
+    },
+    {
+      "id": "host.sign_confirm",
+      "title": "sign: Confirm returns a PSBT carrying the same partial signatures as the legacy vector",
+      "tags": [
+        "host",
+        "usb",
+        "signing"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true,
+          "usb_pre_enabled": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase"
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "host",
+          "request": "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA",
+          "confirm": "Confirm",
+          "expect": {
+            "screen": "transaction",
+            "response_psbt_sigs_like": "cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAAiAgNdSezNVNAJnkNnYnfHptRiXWEdqIpd9Jv5UXp3kad3pUcwRAIgDf80duROzcio5iPQ/RbThlXHzr2tmqFaIHR1SOMHHT8CIDGUwTINLkmIk6onOGtlFSQYibQfjhIkRxmx1LJa0NNGAQAAAA=="
+          }
+        }
+      ]
+    },
+    {
+      "id": "host.addwallet_foreign",
+      "title": "addwallet with a key that is not ours asks 'None of the keys belong to the device' before the confirmation",
+      "tags": [
+        "host",
+        "usb",
+        "wallets"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true,
+          "usb_pre_enabled": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Enter recovery phrase"
+        },
+        {
+          "action": "mnemonic",
+          "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "host",
+          "request": "addwallet Foreign&wpkh([73c5da0a/84h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)",
+          "confirm": "Cancel",
+          "expect": {
+            "screen": "prompt",
+            "title": "Warning!",
+            "message": "None of the keys belong to the device.\n\nAre you sure you still want to add the wallet?",
+            "response": "error: User cancelled"
+          }
+        },
+        {
+          "action": "host",
+          "request": "listwallets",
+          "expect": {
+            "response": "[\"Default\"]"
+          }
+        }
+      ]
+    }
+  ]
+}

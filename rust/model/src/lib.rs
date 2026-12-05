@@ -1,0 +1,937 @@
+//! specte-model: the specter-diy user experience as an executable state machine.
+//!
+//! The whole behaviour is data (`spec.json`, produced by `tools/compile_spec.py`
+//! from `spec/*.json`). This crate interprets it: feed the same user actions a
+//! real device receives (click a button, enter a PIN, type, answer a host
+//! request) and it yields the screen the user must see next.
+//!
+//! It has two jobs:
+//! 1. be the reference the Rust firmware is written against - the navigation
+//!    code of the firmware is this interpreter, specialised;
+//! 2. replay the user stories (`spec/stories`) as tests, so every story is
+//!    checked against the model in `cargo test` exactly as it is checked
+//!    against the legacy simulator by the Robot suites.
+
+use serde::Deserialize;
+use serde_json::Value as J;
+use std::collections::BTreeMap;
+
+pub const SPEC_JSON: &str = include_str!("../spec.json");
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct State {
+    pub screen: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub note: Option<String>,
+    #[serde(default)]
+    pub message: Option<String>,
+    #[serde(default)]
+    pub modal: bool,
+    #[serde(default)]
+    pub menu: Option<String>,
+    #[serde(default)]
+    pub buttons: Vec<String>,
+    #[serde(default)]
+    pub with_cancel: bool,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct MenuItem {
+    #[serde(default)]
+    pub repeat: Option<String>,
+    #[serde(default)]
+    pub section: Option<String>,
+    #[serde(default)]
+    pub label: Option<String>,
+    #[serde(default)]
+    pub value: Option<J>,
+    #[serde(default)]
+    pub color: Option<String>,
+    #[serde(default)]
+    pub when: Option<J>,
+    #[serde(default)]
+    pub enabled_when: Option<J>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct Menu {
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub note: Option<String>,
+    #[serde(default)]
+    pub items: Vec<MenuItem>,
+    #[serde(default)]
+    pub back: Option<J>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct Transition {
+    pub from: String,
+    #[serde(rename = "do", default)]
+    pub do_: Option<String>,
+    #[serde(default)]
+    pub arg: Option<String>,
+    #[serde(default)]
+    pub to: Option<String>,
+    #[serde(default = "default_depth")]
+    pub depth: J,
+    #[serde(default)]
+    pub push: Option<String>,
+    #[serde(default)]
+    pub when: Option<J>,
+    #[serde(default)]
+    pub set: Vec<J>,
+    #[serde(default)]
+    pub host_result: Option<String>,
+    #[serde(default)]
+    pub pipeline: Option<String>,
+}
+
+fn default_depth() -> J {
+    J::from(1)
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct Story {
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub setup: J,
+    #[serde(default)]
+    pub steps: Vec<J>,
+}
+
+#[derive(Deserialize)]
+pub struct Spec {
+    pub legacy_commit: String,
+    pub template_to_legacy_class: BTreeMap<String, String>,
+    pub network_names: BTreeMap<String, String>,
+    pub default_variables: BTreeMap<String, J>,
+    pub states: BTreeMap<String, State>,
+    pub menus: BTreeMap<String, Menu>,
+    pub transitions: Vec<Transition>,
+    pub pipelines: BTreeMap<String, J>,
+    pub commands: BTreeMap<String, J>,
+    pub symbol_aliases: BTreeMap<String, String>,
+    pub stories: Vec<Story>,
+    pub test_mnemonic: BTreeMap<String, String>,
+}
+
+impl Spec {
+    pub fn load() -> Spec {
+        serde_json::from_str(SPEC_JSON).expect("rust/model/spec.json must parse (run tools/compile_spec.py)")
+    }
+}
+
+// ---------------------------------------------------------------- variables
+#[derive(Clone, Debug, PartialEq)]
+pub enum Var {
+    Null,
+    Bool(bool),
+    Int(i64),
+    Str(String),
+    List(Vec<String>),
+}
+
+impl Var {
+    pub fn from_json(v: &J) -> Var {
+        match v {
+            J::Null => Var::Null,
+            J::Bool(b) => Var::Bool(*b),
+            J::Number(n) => Var::Int(n.as_i64().unwrap_or(0)),
+            J::String(s) => Var::Str(s.clone()),
+            J::Array(a) => Var::List(a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()),
+            J::Object(_) => Var::Null,
+        }
+    }
+    fn truthy(&self) -> bool {
+        match self {
+            Var::Null => false,
+            Var::Bool(b) => *b,
+            Var::Int(i) => *i != 0,
+            Var::Str(s) => !s.is_empty(),
+            Var::List(l) => !l.is_empty(),
+        }
+    }
+    fn as_str(&self) -> String {
+        match self {
+            Var::Str(s) => s.clone(),
+            Var::Int(i) => i.to_string(),
+            Var::Bool(b) => b.to_string(),
+            _ => String::new(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Val {
+    Null,
+    Bool(bool),
+    Int(i64),
+    Str(String),
+}
+
+impl Val {
+    fn from_var(v: &Var) -> Val {
+        match v {
+            Var::Null => Val::Null,
+            Var::Bool(b) => Val::Bool(*b),
+            Var::Int(i) => Val::Int(*i),
+            Var::Str(s) => Val::Str(s.clone()),
+            Var::List(_) => Val::Null,
+        }
+    }
+    fn from_json(v: &J) -> Val {
+        match v {
+            J::Null => Val::Null,
+            J::Bool(b) => Val::Bool(*b),
+            J::Number(n) => Val::Int(n.as_i64().unwrap_or(0)),
+            J::String(s) => Val::Str(s.clone()),
+            _ => Val::Null,
+        }
+    }
+    fn cmp(&self, other: &Val, op: &str) -> bool {
+        use Val::*;
+        match (self, other) {
+            (Int(a), Int(b)) => match op {
+                "==" => a == b,
+                "!=" => a != b,
+                ">" => a > b,
+                "<" => a < b,
+                ">=" => a >= b,
+                "<=" => a <= b,
+                _ => false,
+            },
+            (Str(a), Str(b)) => match op {
+                "==" => a == b,
+                "!=" => a != b,
+                _ => false,
+            },
+            (Bool(a), Bool(b)) => match op {
+                "==" => a == b,
+                "!=" => a != b,
+                _ => false,
+            },
+            (Null, Null) => op == "==",
+            _ => op == "!=",
+        }
+    }
+}
+
+// --------------------------------------------------------------- guard eval
+pub fn eval(expr: &J, vars: &BTreeMap<String, Var>, flags: &BTreeMap<String, Val>) -> bool {
+    let arr = match expr.as_array() {
+        Some(a) if !a.is_empty() => a,
+        _ => return expr.as_bool().unwrap_or(true),
+    };
+    let head = arr[0].as_str().unwrap_or("");
+    match head {
+        "and" => arr[1..].iter().all(|e| eval(e, vars, flags)),
+        "or" => arr[1..].iter().any(|e| eval(e, vars, flags)),
+        "not" => !eval(&arr[1], vars, flags),
+        "flag" | "lit" | "var" => value_of(expr, vars, flags).truthy(),
+        _ => {
+            // comparison
+            let a = value_of(&arr[1], vars, flags);
+            let b = value_of(&arr[2], vars, flags);
+            a.cmp(&b, head)
+        }
+    }
+}
+
+impl Val {
+    fn truthy(&self) -> bool {
+        !matches!(self, Val::Null | Val::Bool(false) | Val::Int(0)) && self.as_str() != ""
+    }
+    fn as_str(&self) -> String {
+        match self {
+            Val::Str(s) => s.clone(),
+            Val::Int(i) => i.to_string(),
+            Val::Bool(b) => b.to_string(),
+            Val::Null => String::new(),
+        }
+    }
+}
+
+fn value_of(node: &J, vars: &BTreeMap<String, Var>, flags: &BTreeMap<String, Val>) -> Val {
+    let arr = match node.as_array() {
+        Some(a) if !a.is_empty() => a,
+        _ => return Val::from_json(node),
+    };
+    match arr[0].as_str().unwrap_or("") {
+        "var" => {
+            let name = arr[1].as_str().unwrap_or("");
+            if let Some(v) = flags.get(name) {
+                v.clone()
+            } else if name == "pin" {
+                // the PIN being typed shadows the stored one (see Python spec.py)
+                flags.get("$pin").cloned().unwrap_or_else(|| vars.get(name).map(Val::from_var).unwrap_or(Val::Null))
+            } else {
+                vars.get(name).map(Val::from_var).unwrap_or(Val::Null)
+            }
+        }
+        "lit" => Val::from_json(&arr[1]),
+        "flag" => flags.get(arr[1].as_str().unwrap_or("")).cloned().unwrap_or(Val::Bool(false)),
+        _ => Val::Null,
+    }
+}
+
+// ------------------------------------------------------------------ helpers
+pub fn alias(label: &str, spec: &Spec) -> String {
+    spec.symbol_aliases.get(label).cloned().unwrap_or_else(|| label.to_string())
+}
+
+pub fn is_symbol(c: char) -> bool {
+    ('\u{F000}'..='\u{F0FF}').contains(&c)
+}
+
+/// Comparable form of a button label: symbols and whitespace removed; a label made only of symbols stays.
+pub fn normalize_label(label: &str) -> String {
+    let stripped: String = label.chars().filter(|c| !is_symbol(*c) && !c.is_whitespace()).collect();
+    if stripped.is_empty() { label.to_string() } else { stripped }
+}
+
+pub fn template(text: &str, vars: &BTreeMap<String, Var>) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(start) = rest.find("{{") {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 2..];
+        match after.find("}}") {
+            Some(end) => {
+                let key = after[..end].trim();
+                out.push_str(&lookup(key, vars));
+                rest = &after[end + 2..];
+            }
+            None => {
+                out.push_str(&rest[start..]);
+                rest = "";
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+fn lookup(key: &str, vars: &BTreeMap<String, Var>) -> String {
+    match key {
+        "network_name" => {
+            let net = vars.get("network").map(|v| v.as_str()).unwrap_or_default();
+            NET_NAMES.iter().find(|(k, _)| *k == net).map(|(_, v)| v.to_string()).unwrap_or(net)
+        }
+        "coin" => {
+            let net = vars.get("network").map(|v| v.as_str()).unwrap_or_default();
+            match net.as_str() {
+                "test" | "regtest" | "signet" | "liquidtestnet" | "elementsregtest" => "1",
+                _ => "0",
+            }
+            .to_string()
+        }
+        _ => vars.get(key).map(|v| v.as_str()).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("{{{{{}}}}}", key)),
+    }
+}
+
+const NET_NAMES: &[(&str, &str)] = &[
+    ("main", "Bitcoin Mainnet"), ("test", "Testnet"), ("regtest", "Regtest"), ("signet", "Signet"),
+    ("liquidv1", "Liquid Mainnet"), ("liquidtestnet", "Liquid Testnet"), ("elementsregtest", "Liquid Regtest"),
+];
+
+// ------------------------------------------------------------------ snapshot
+#[derive(Clone, Debug, PartialEq)]
+pub struct Button {
+    pub text: String,
+    pub value: Option<J>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Snapshot {
+    pub template: String,
+    pub legacy_class: String,
+    pub title: String,
+    pub note: String,
+    pub message: String,
+    pub labels: Vec<String>,
+    pub buttons: Vec<Button>,
+    pub popup: bool,
+    pub state: String,
+}
+
+#[derive(Clone, Debug)]
+pub enum Action {
+    Click(String),
+    Pin(String),
+    Text(String),
+    Digits(String),
+    Mnemonic(String),
+    Key(String),
+    Host { request: String, confirm: Option<String> },
+}
+
+impl Action {
+    pub fn kind(&self) -> &'static str {
+        match self {
+            Action::Click(_) => "click",
+            Action::Pin(_) => "pin",
+            Action::Text(_) => "text",
+            Action::Digits(_) => "digits",
+            Action::Mnemonic(_) => "mnemonic",
+            Action::Key(_) => "key",
+            Action::Host { .. } => "host",
+        }
+    }
+}
+
+// -------------------------------------------------------------------- model
+pub struct Model {
+    pub spec: Spec,
+    pub vars: BTreeMap<String, Var>,
+    pub stack: Vec<String>,
+    pub state: String,
+    pub trace: Vec<Snapshot>,
+    pub host_result: Option<String>,
+    pipeline_stages: Vec<String>,
+    pipeline_after: Option<String>,
+    in_host_request: bool,
+    as_popup: bool,
+}
+
+impl Model {
+    pub fn new(spec: Spec, start: &str, variables: BTreeMap<String, Var>) -> Model {
+        let mut vars = BTreeMap::new();
+        for (k, v) in &spec.default_variables {
+            vars.insert(k.clone(), Var::from_json(v));
+        }
+        vars.extend(variables);
+        let mut m = Model {
+            spec,
+            vars,
+            stack: vec![],
+            state: String::new(),
+            trace: vec![],
+            host_result: None,
+            pipeline_stages: vec![],
+            pipeline_after: None,
+            in_host_request: false,
+            as_popup: false,
+        };
+        m.enter(start, 1, "");
+        m
+    }
+
+    pub fn str_var(&self, key: &str) -> String {
+        self.vars.get(key).map(|v| v.as_str()).unwrap_or_default()
+    }
+
+    fn set(&mut self, key: &str, v: Var) {
+        self.vars.insert(key.to_string(), v);
+    }
+
+    fn menu_items(&self, menu: &Menu) -> Vec<MenuItem> {
+        let flags = BTreeMap::new();
+        menu.items.iter().filter(|it| it.when.as_ref().map(|w| eval(w, &self.vars, &flags)).unwrap_or(true)).cloned().collect()
+    }
+
+    /// The buttons of a state: menu entries (with the back button) or the explicit list.
+    pub fn buttons_of(&self, st: &State) -> Vec<Button> {
+        if let Some(mid) = &st.menu {
+            let menu = &self.spec.menus[mid];
+            let mut out = vec![];
+            for it in self.menu_items(menu) {
+                if let Some(rep) = &it.repeat {
+                    let watchonly = rep == "watchonly";
+                    for w in match self.vars.get("wallets") {
+                        Some(Var::List(l)) => l.clone(),
+                        _ => vec![],
+                    } {
+                        // the model stores plain names: every wallet is "ours" unless flagged
+                        if watchonly == w.ends_with(" (watch-only)") {
+                            out.push(Button { text: w.clone(), value: Some(J::from(format!("wallet:{}", w.trim_end_matches(" (watch-only)")))) });
+                        }
+                    }
+                    continue;
+                }
+                if it.section.is_some() {
+                    continue;
+                }
+                out.push(Button { text: template(it.label.as_deref().unwrap_or(""), &self.vars), value: it.value.clone() });
+            }
+            if let Some(back) = &menu.back {
+                let label = back.get("label").and_then(|l| l.as_str()).unwrap_or("\u{F053} Back").to_string();
+                out.push(Button { text: label, value: back.get("value").cloned() });
+            }
+            return out;
+        }
+        st.buttons.iter().map(|b| {
+            let a = alias(b, &self.spec);
+            Button { text: template(&a, &self.vars), value: None }
+        }).collect()
+    }
+
+    fn labels_of(&self, st: &State) -> Vec<String> {
+        let mut out = vec![];
+        if let Some(mid) = &st.menu {
+            for it in self.menu_items(&self.spec.menus[mid]) {
+                if let Some(s) = it.section {
+                    out.push(template(&s, &self.vars).to_uppercase());
+                }
+            }
+        }
+        out
+    }
+
+    pub fn snapshot(&self) -> Snapshot {
+        let st = &self.spec.states[&self.state];
+        let template_id = st.screen.clone().unwrap_or_default();
+        let (title, note) = if let Some(mid) = &st.menu {
+            let m = &self.spec.menus[mid];
+            let t = st.title.clone().or(m.title.clone()).unwrap_or_else(|| "What do you want to do?".into());
+            (t, st.note.clone().or(m.note.clone()))
+        } else {
+            (st.title.clone().unwrap_or_default(), st.note.clone())
+        };
+        Snapshot {
+            legacy_class: self.spec.template_to_legacy_class.get(&template_id).cloned().unwrap_or_else(|| template_id.clone()),
+            template: template_id,
+            title: template(&title, &self.vars),
+            note: note.map(|n| template(&n, &self.vars)).unwrap_or_default(),
+            message: template(st.message.as_deref().unwrap_or(""), &self.vars),
+            labels: self.labels_of(st).iter().map(|l| l.clone()).collect(),
+            buttons: self.buttons_of(st),
+            popup: st.modal || self.as_popup,
+            state: self.state.clone(),
+        }
+    }
+
+    fn emit(&mut self) -> Snapshot {
+        let snap = self.snapshot();
+        self.trace.push(snap.clone());
+        snap
+    }
+
+    fn enter(&mut self, target: &str, depth: usize, pipeline: &str) -> Snapshot {
+        let mut target = target.to_string();
+        if target == "$pop" {
+            let depth = depth.min(self.stack.len()).max(1);
+            target = if self.stack.is_empty() { "menu.main".into() } else { self.stack[self.stack.len() - depth].clone() };
+            for _ in 0..depth {
+                self.stack.pop();
+            }
+            self.as_popup = false;
+        } else if target == "$pipeline" {
+            self.start_pipeline(pipeline);
+            return self.trace.last().unwrap().clone();
+        } else if target == "$self" {
+            target = self.state.clone();
+        } else if target == "error" {
+            let st = State { screen: Some("alert".into()), title: Some("Error!".into()), note: None, message: None,
+                             modal: false, menu: None, buttons: vec!["\u{F053} Back".into()], with_cancel: false };
+            self.spec.states.insert("dyn.error".into(), st);
+            target = "dyn.error".into();
+        }
+        self.state = target;
+        self.in_host_request = false;
+        // automatic transitions (boot)
+        for _ in 0..10 {
+            let auto = self.spec.transitions.iter().find(|t| {
+                t.from == self.state && t.do_ == Some("auto".into()) && t.when.as_ref().map(|w| eval(w, &self.vars, &BTreeMap::new())).unwrap_or(true)
+            }).cloned();
+            match auto {
+                Some(t) => {
+                    if let Some(p) = &t.push {
+                        self.stack.push(p.clone());
+                    }
+                    self.state = t.to.clone().unwrap_or_default();
+                }
+                None => break,
+            }
+        }
+        self.emit()
+    }
+
+    fn start_pipeline(&mut self, name: &str) {
+        let flags = BTreeMap::new();
+        let stages: Vec<String> = self.spec.pipelines[name]["stages"].as_array().map(|a| {
+            a.iter().filter(|s| s.get("when").map(|w| eval(w, &self.vars, &flags)).unwrap_or(true))
+                .filter_map(|s| s["state"].as_str().map(str::to_string)).collect()
+        }).unwrap_or_default();
+        let mut stages = stages;
+        self.state = if stages.is_empty() { "tx.confirm".into() } else { stages.remove(0) };
+        self.pipeline_stages = stages;
+        self.emit();
+    }
+
+    fn next_stage(&mut self) -> Snapshot {
+        if !self.pipeline_stages.is_empty() {
+            self.state = self.pipeline_stages.remove(0);
+            self.emit()
+        } else {
+            self.state = self.pipeline_after.take().unwrap_or_else(|| "alert.tx_signed".into());
+            self.emit()
+        }
+    }
+
+    fn find_transition(&self, action: &Action, pin_overlay: Option<&str>) -> Option<(Transition, BTreeMap<String, Val>, Option<J>)> {
+        let mut flags: BTreeMap<String, Val> = BTreeMap::new();
+        if self.in_host_request {
+            flags.insert("host request".into(), Val::Bool(true));
+        }
+        if let Some(p) = pin_overlay {
+            flags.insert("$pin".into(), Val::Str(p.to_string()));
+        }
+        let label = match action {
+            Action::Click(l) => Some(normalize_label(&alias(l, &self.spec))),
+            _ => None,
+        };
+        let mut value: Option<J> = None;
+        for t in &self.spec.transitions {
+            if t.from != self.state || t.do_ != Some(action.kind().into()) {
+                continue;
+            }
+            match action {
+                Action::Click(_) => {
+                    let want = label.as_deref().unwrap_or("");
+                    let arg = t.arg.clone().unwrap_or_default();
+                    if arg == "title" {
+                        continue;
+                    } else if arg.contains("{{") {
+                        if !self.match_templated(&arg, want, &mut flags, &mut value) {
+                            continue;
+                        }
+                    } else if normalize_label(&alias(&arg, &self.spec)) != want {
+                        continue;
+                    } else {
+                        value = self.menu_value(want);
+                    }
+                }
+                Action::Pin(p) => match t.arg.as_deref() {
+                    Some("correct") => if *p != self.str_var("pin") { continue; },
+                    Some("wrong") => if *p == self.str_var("pin") || self.str_var("pin").is_empty() { continue; },
+                    _ => {}
+                },
+                Action::Text(v) | Action::Mnemonic(v) => { flags.insert("$text".into(), Val::Str(v.clone())); }
+                Action::Key(k) => if t.arg.as_deref() != Some(k.as_str()) { continue; },
+                _ => {}
+            }
+            let guard_vars = self.vars.clone();
+            if !t.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
+                continue;
+            }
+            return Some((t.clone(), flags, value));
+        }
+        None
+    }
+
+    fn menu_value(&self, label: &str) -> Option<J> {
+        let st = &self.spec.states[&self.state];
+        if st.menu.is_some() {
+            for b in self.buttons_of(st) {
+                if normalize_label(&b.text) == label {
+                    return b.value;
+                }
+            }
+        }
+        None
+    }
+
+    fn match_templated(&self, arg: &str, want: &str, flags: &mut BTreeMap<String, Val>, value: &mut Option<J>) -> bool {
+        if arg == "{{keystore.load_button}}" {
+            return want == normalize_label(&self.str_var("keystore.load_button"));
+        }
+        if arg == "{{keystore.storage_button}}" {
+            return want == normalize_label(&self.str_var("keystore.storage_button"));
+        }
+        if arg.starts_with("Switch network") {
+            return want.starts_with("Switchnetwork");
+        }
+        if arg == "{{network item}}" {
+            for (net, name) in NET_NAMES {
+                if want == normalize_label(name) {
+                    flags.insert("$value".into(), Val::Str(net.to_string()));
+                    *value = Some(J::from(*net));
+                    return true;
+                }
+            }
+            return false;
+        }
+        // generic placeholder ({{item}}, {{wallet name}}...): the clicked menu entry is the value
+        *value = self.menu_value(want);
+        true
+    }
+
+    pub fn act(&mut self, action: &Action) -> Result<Snapshot, String> {
+        self.host_result = None;
+        if let Action::Host { request, confirm } = action {
+            return self.host(request, confirm.as_deref());
+        }
+        if let Action::Digits(d) = action {
+            let cur = self.str_var("account_input");
+            self.set("account_input", Var::Str(cur + d));
+            return Ok(self.emit());
+        }
+        let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
+        let prev_state = self.state.clone();
+        let (t, mut flags, value) = self.find_transition(action, overlay)
+            .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
+        flags.insert("$value".into(), value.map(|v| Val::from_json(&v)).unwrap_or(Val::Null));
+        if let Action::Pin(p) = action {
+            flags.insert("$pin".into(), Val::Str(p.clone()));
+        }
+        if let Action::Text(v) | Action::Mnemonic(v) = action {
+            flags.insert("$text".into(), Val::Str(v.clone()));
+        }
+        if let Action::Click(l) = action {
+            flags.insert("$label".into(), Val::Str(l.clone()));
+        }
+        self.apply_set(&t.set, &flags);
+        self.host_result = self.map_host_result(t.host_result.as_deref());
+        let target = t.to.clone().unwrap_or_default();
+        let depth = match &t.depth {
+            J::Number(n) => n.as_i64().unwrap_or(1) as usize,
+            J::String(s) if s.starts_with('$') => self.vars.get(&s[1..]).and_then(|v| if let Var::Int(i) = v { Some(*i as usize) } else { None }).unwrap_or(1),
+            _ => 1,
+        };
+        if let Some(push) = &t.push {
+            self.stack.push(if push == "$from" { prev_state.clone() } else { push.clone() });
+        }
+        if target == "$next" {
+            return Ok(self.next_stage());
+        }
+        if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" && matches!(action, Action::Pin(_)) {
+            // the new PIN was confirmed: it is the PIN from now on (set below after enter)
+        }
+        let snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"));
+        if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" {
+            if let Action::Pin(p) = action {
+                self.set("pin", Var::Str(p.clone()));
+                let max = if let Var::Int(m) = self.vars.get("attempts_max").cloned().unwrap_or(Var::Int(10)) { m } else { 10 };
+                self.set("attempts_left", Var::Int(max));
+            }
+        }
+        Ok(snap)
+    }
+
+    fn map_host_result(&self, result: Option<&str>) -> Option<String> {
+        match result {
+            Some("<base64 signature>") => Some("A".repeat(87) + "="),
+            Some("<wif>") => Some("L".repeat(52)),
+            Some("<label>") => Some(self.str_var("label")),
+            other => other.map(str::to_string),
+        }
+    }
+
+    fn apply_set(&mut self, ops: &[J], flags: &BTreeMap<String, Val>) {
+        for op in ops {
+            let kind = op["op"].as_str().unwrap_or("");
+            let key = op["key"].as_str().unwrap_or("");
+            let fval = |name: &str| flags.get(name).cloned().unwrap_or(Val::Null);
+            match kind {
+                "clear_stack" => self.stack.clear(),
+                "set" => self.set(key, Var::from_json(&op["value"])),
+                "set_from" => {
+                    let from = op["from"].as_str().unwrap_or("");
+                    let v = match from {
+                        "pin" | "text" | "label" => fval(&format!("${}", from)),
+                        "value" => fval("$value"),
+                        "index+1" => Val::Int(self.int_var("index") + 1),
+                        "index-1" => Val::Int((self.int_var("index") - 1).max(0)),
+                        "changed" => Val::Bool(true),
+                        "-1" => Val::Int(self.int_var("attempts_left") - 1),
+                        "attempts_max" => Val::Int(self.int_var("attempts_max")),
+                        "account_input or 0" => Val::Int(self.str_var("account_input").parse::<i64>().unwrap_or(0)),
+                        "account_input or account" => Val::Int(self.str_var("account_input").parse::<i64>().map(|v| if self.str_var("account_input").is_empty() { self.int_var("account") } else { v }).unwrap_or_else(|_| self.int_var("account"))),
+                        "m/$text" => Val::Str(format!("m/{}", self.str_var("account_input"))),
+                        "12 + 6*item for mnemonics" => Val::Int(12 + 6 * self.int_var("bip85.item")),
+                        "derived" => Val::Str("derived mnemonic".into()),
+                        "payload" => Val::Str(String::new()),
+                        "mnemonic" => fval("$text"),
+                        "rename_text" => Val::Str(self.str_var("rename_text")),
+                        "request_label" => Val::Str(self.str_var("label_new")),
+                        "current_label" => Val::Str(self.str_var("current label")),
+                        _ => Val::Null,
+                    };
+                    let var = match v { Val::Str(s) => Var::Str(s), Val::Int(i) => Var::Int(i), Val::Bool(b) => Var::Bool(b), Val::Null => Var::Null };
+                    if key == "wallet.name" && from == "rename_text" {
+                        let old = self.str_var("wallet.name");
+                        let new = self.str_var("rename_text");
+                        if let Some(Var::List(l)) = self.vars.get_mut("wallets") {
+                            for w in l.iter_mut() {
+                                if *w == old { *w = new.clone(); }
+                            }
+                        }
+                    }
+                    self.set(key, var);
+                }
+                "dec" => self.set(key, Var::Int(self.int_var(key) - 1)),
+                "inc" => self.set(key, Var::Int(self.int_var(key) + 1)),
+                "index+1" => self.set(key, Var::Int(self.int_var("index") + 1)),
+                "index-1" => self.set(key, Var::Int((self.int_var("index") - 1).max(0))),
+                "account_from_input" => {
+                    let parsed = self.str_var("account_input").parse::<i64>().ok();
+                    let v = parsed.unwrap_or(match op["fallback"].as_str() {
+                        Some("account") => self.int_var("account"),
+                        _ => 0,
+                    });
+                    self.set(key, Var::Int(v));
+                }
+                "derive_path" => self.set(key, Var::Str(format!("m/{}", self.str_var("account_input")))),
+                "wallet_remove_current" => {
+                    let name = self.str_var(key);
+                    if let Some(Var::List(l)) = self.vars.get_mut("wallets") {
+                        l.retain(|w| *w != name);
+                    }
+                }
+                "wallet_append" => {
+                    let name = self.str_var(key);
+                    if let Some(Var::List(l)) = self.vars.get_mut("wallets") {
+                        l.push(name);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn int_var(&self, key: &str) -> i64 {
+        match self.vars.get(key) {
+            Some(Var::Int(i)) => *i,
+            Some(Var::Str(s)) => s.parse().unwrap_or(0),
+            _ => 0,
+        }
+    }
+
+    // ------------------------------------------------------------ host (USB)
+    fn host(&mut self, request: &str, confirm: Option<&str>) -> Result<Snapshot, String> {
+        let prefix = request.split(' ').next().unwrap_or("");
+        let cmd_id = if self.spec.commands.contains_key(prefix) { prefix.to_string() } else {
+            if prefix.starts_with("cHNi") || prefix.starts_with("UR:") { "sign".into() }
+            else if request.contains('&') || prefix.starts_with("addwallet") { "addwallet".into() }
+            else { "import_mnemonic".into() }
+        };
+        let gui: Vec<String> = self.spec.commands[&cmd_id]["gui"].as_array().map(|a| a.iter().filter_map(|g| g.as_str().map(|s| s.split(" (").next().unwrap_or("").to_string())).collect()).unwrap_or_default();
+        let first_screen = gui.iter().find(|g| self.spec.states.contains_key(*g) && !g.starts_with("prompt.wallet_nokey")).cloned();
+        let confirm = confirm.unwrap_or("Confirm");
+        self.stack.push(self.state.clone());
+        self.in_host_request = true;
+        self.as_popup = true;
+        let snap: Option<Snapshot>;
+        match first_screen.as_deref() {
+            Some("prompt.signmessage") => {
+                self.set("path", Var::Str(request.splitn(3, ' ').nth(1).unwrap_or("").into()));
+                self.state = "prompt.signmessage".into();
+                snap = self.emit().into();
+                self.answer_prompt(confirm)?;
+                Ok(snap.unwrap())
+            }
+            Some("prompt.setlabel") => {
+                let new_label = request.splitn(2, ' ').nth(1).unwrap_or("").to_string();
+                let old_label = self.str_var("label");
+                self.set("label_new", Var::Str(new_label.clone()));
+                self.set("current label", Var::Str(old_label.clone()));
+                self.set("label", Var::Str(new_label.clone()));
+                self.state = "prompt.setlabel".into();
+                snap = self.emit().into();
+                if confirm == "Confirm" { self.host_result = Some(new_label); } else {
+                    self.host_result = Some("error: User cancelled".into());
+                    self.set("label", Var::Str(old_label));
+                }
+                self.enter("$pop", 1, "");
+                Ok(snap.unwrap())
+            }
+            Some("wallet.confirm") => {
+                let name = request.splitn(2, ' ').nth(1).and_then(|r| r.split('&').next()).unwrap_or("Imported").to_string();
+                self.set("new wallet name", Var::Str(name.clone()));
+                self.set("wallet.name", Var::Str(name.clone()));
+                // the model only holds the m/44h/1h/0h xpub of the test mnemonic
+                let foreign = request.contains("/84h/1h/0h]");
+                let mut snap_opt: Option<Snapshot> = None;
+                if foreign {
+                    self.state = "prompt.wallet_nokey".into();
+                    snap_opt = Some(self.emit());
+                    if confirm != "Confirm" {
+                        self.host_result = Some("error: User cancelled".into());
+                        self.enter("$pop", 1, "");
+                        return Ok(snap_opt.unwrap());
+                    }
+                }
+                self.state = "wallet.confirm".into();
+                if snap_opt.is_none() { snap_opt = Some(self.emit()); }
+                let found = self.find_transition(&Action::Click(confirm.into()), None);
+                if std::env::var("SPECTE_DEBUG").is_ok() {
+                    eprintln!("[dbg] addwallet state={} confirm={} found={:?}", self.state, confirm, found.as_ref().map(|(t, _, _)| (t.from.clone(), t.to.clone(), t.host_result.clone())));
+                }
+                let (t, flags, _) = found.ok_or("cannot confirm addwallet")?;
+                self.apply_set(&t.set, &flags);
+                self.host_result = self.map_host_result(t.host_result.as_deref());
+                self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "");
+                Ok(snap_opt.unwrap())
+            }
+            Some("mnemonic.imported") => {
+                self.state = "mnemonic.imported".into();
+                snap = self.emit().into();
+                let a = Action::Click(confirm.into());
+                let (t, flags, _) = self.find_transition(&a, None).ok_or("cannot confirm mnemonic import")?;
+                self.apply_set(&t.set, &flags);
+                self.host_result = self.map_host_result(t.host_result.as_deref());
+                self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "");
+                Ok(snap.unwrap())
+            }
+            Some("prompt.backup") => {
+                self.state = "prompt.backup".into();
+                snap = self.emit().into();
+                self.answer_prompt(confirm)?;
+                Ok(snap.unwrap())
+            }
+            _ if cmd_id == "sign" => {
+                self.set("signed_inputs", Var::Int(0));
+                self.set("num_inputs", Var::Int(1));
+                self.start_pipeline("tx.sign");
+                let snap = self.trace.last().unwrap().clone();
+                let (t, flags, _) = self.find_transition(&Action::Click(confirm.into()), None).ok_or("cannot answer the transaction prompt")?;
+                self.apply_set(&t.set, &flags);
+                if t.to.as_deref() == Some("$pop") {
+                    self.host_result = self.map_host_result(t.host_result.as_deref());
+                    self.pipeline_stages.clear();
+                    self.enter("$pop", 1, "");
+                } else {
+                    self.next_stage();
+                    if self.pipeline_stages.is_empty() && self.state == "alert.tx_signed" {
+                        // the model cannot sign: it answers with the legacy vector of the story
+                        self.host_result = self.spec.commands["sign"]["example"]["response"].as_str().map(str::to_string);
+                        self.enter("$pop", 1, "");
+                    }
+                }
+                Ok(snap)
+            }
+            _ => {
+                self.as_popup = false;
+                self.in_host_request = false;
+                let example = &self.spec.commands[&cmd_id]["example"]["response"];
+                self.host_result = Some(match cmd_id.as_str() {
+                    "fingerprint" => self.spec.test_mnemonic["fingerprint"].clone(),
+                    "listwallets" => {
+                        let names: Vec<String> = match self.vars.get("wallets") { Some(Var::List(l)) => l.clone(), _ => vec![] };
+                        format!("[{}]", names.iter().map(|n| format!("\"{}\"", n)).collect::<Vec<_>>().join(", "))
+                    }
+                    "getlabel" => self.str_var("label"),
+                    _ if example.is_string() => example.as_str().unwrap_or("success").to_string(),
+                    _ => "success".into(),
+                });
+                self.stack.pop();
+                Ok(self.snapshot())
+            }
+        }
+    }
+
+    fn answer_prompt(&mut self, confirm: &str) -> Result<(), String> {
+        let (t, flags, _) = self.find_transition(&Action::Click(confirm.into()), None).ok_or_else(|| format!("cannot answer prompt in {} with {:?}", self.state, confirm))?;
+        self.apply_set(&t.set, &flags);
+        self.host_result = self.map_host_result(t.host_result.as_deref());
+        self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "");
+        Ok(())
+    }
+}

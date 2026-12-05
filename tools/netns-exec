@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Run a command inside a fresh network namespace with loopback up.
+#
+# The legacy MicroPython simulator opens fixed TCP ports (8787 GUI, 8789 USB,
+# 22849 QR) and the unix port walks up to the next free port when one is busy,
+# which would silently break the harness. Shared hosts often have 8787 taken
+# by something else, so the whole Robot run is executed in its own netns:
+#
+#   tools/netns-exec .venv/bin/robot --pythonpath python \
+#       --variable SPECTER_TARGET:legacy_sim tests/robot/generated
+#
+# Needs CAP_SYS_ADMIN (root) and iproute2 (`ip`).
+set -euo pipefail
+if [ $# -eq 0 ]; then
+  echo "usage: $0 <command> [args...]" >&2
+  exit 2
+fi
+if [ "$(id -u)" -ne 0 ] && ! unshare -n true 2>/dev/null; then
+  echo "netns-exec: cannot create a network namespace (need root or CAP_SYS_ADMIN)" >&2
+  exit 1
+fi
+exec unshare -n bash -c 'ip link set lo up || exit 1; exec "$0" "$@"' "$@"

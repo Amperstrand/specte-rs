@@ -1,0 +1,8767 @@
+{
+ "commands": {
+  "addasset": {
+   "example": {},
+   "gui": [],
+   "prefix": "addasset"
+  },
+  "addwallet": {
+   "example": {},
+   "gui": [
+    "wallet.confirm",
+    "prompt.wallet_nokey (only when no key is ours)"
+   ],
+   "prefix": "addwallet"
+  },
+  "backup": {
+   "example": {},
+   "gui": [
+    "prompt.backup (mnemonic table)"
+   ],
+   "prefix": "bip39:"
+  },
+  "coldcard / specter / bluewallet exports": {
+   "example": {},
+   "gui": [],
+   "prefix": "(detected json / txt)"
+  },
+  "dumpassets": {
+   "example": {},
+   "gui": [],
+   "prefix": "dumpassets"
+  },
+  "fingerprint": {
+   "example": {
+    "request": "fingerprint",
+    "response": "73c5da0a"
+   },
+   "gui": [],
+   "prefix": "fingerprint"
+  },
+  "getlabel": {
+   "example": {},
+   "gui": [],
+   "prefix": "getlabel"
+  },
+  "getrandom": {
+   "example": {},
+   "gui": [],
+   "prefix": "getrandom"
+  },
+  "import_mnemonic": {
+   "example": {},
+   "gui": [
+    "mnemonic.imported (MnemonicPrompt)"
+   ],
+   "prefix": "(detected)"
+  },
+  "listwallets": {
+   "example": {
+    "request": "listwallets",
+    "response": "[\"Default\"]"
+   },
+   "gui": [],
+   "prefix": "listwallets"
+  },
+  "set_mnemonic": {
+   "example": {},
+   "gui": [
+    "prompt.set_mnemonic"
+   ],
+   "prefix": "set_mnemonic"
+  },
+  "setlabel": {
+   "example": {},
+   "gui": [
+    "prompt.setlabel"
+   ],
+   "prefix": "setlabel"
+  },
+  "showaddr": {
+   "example": {},
+   "gui": [
+    "wallet.address (popup, Close returns the address)"
+   ],
+   "prefix": "showaddr"
+  },
+  "sign": {
+   "example": {
+    "note": "legacy vector (RFC6979 deterministic partial signatures); the models answer with it, real implementations are compared against it",
+    "request": "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA",
+    "response": "cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAAiAgNdSezNVNAJnkNnYnfHptRiXWEdqIpd9Jv5UXp3kad3pUcwRAIgDf80duROzcio5iPQ/RbThlXHzr2tmqFaIHR1SOMHHT8CIDGUwTINLkmIk6onOGtlFSQYibQfjhIkRxmx1LJa0NNGAQAAAA=="
+   },
+   "gui": [
+    "prompt.sighash",
+    "prompt.already_signed",
+    "prompt.unknown_wallet",
+    "tx.confirm",
+    "alert.tx_signed (QR only)"
+   ],
+   "prefix": "sign"
+  },
+  "signmessage": {
+   "example": {},
+   "gui": [
+    "prompt.signmessage"
+   ],
+   "prefix": "signmessage"
+  },
+  "slip77": {
+   "example": {},
+   "gui": [
+    "prompt.slip77"
+   ],
+   "prefix": "slip77"
+  },
+  "verify_address": {
+   "example": {},
+   "gui": [
+    "wallet.address (popup)"
+   ],
+   "prefix": "(detected)"
+  },
+  "xpub": {
+   "example": {
+    "request": "xpub m/44h/1h/0h",
+    "response": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
+   },
+   "gui": [],
+   "prefix": "xpub"
+  }
+ },
+ "default_variables": {
+  "account": 0,
+  "attempts_left": 10,
+  "attempts_max": 10,
+  "firmware_note": "Firmware version 1.10.5",
+  "first_boot": true,
+  "has_lock": true,
+  "has_show_mnemonic": true,
+  "has_storage_button": true,
+  "host.qr.enabled": true,
+  "host.sd.enabled": true,
+  "host.usb.enabled": false,
+  "keystore.load_button": "Load key",
+  "keystore.storage_button": "Flash & SD card storage",
+  "label": "Specter-DIY",
+  "network": "main",
+  "pin_set": false,
+  "sd_present": false,
+  "wallets": []
+ },
+ "legacy_commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+ "menus": {
+  "bip85.menu": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Mnemonics",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "12-word mnemonic",
+     "section": null,
+     "value": 0,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "18-word mnemonic",
+     "section": null,
+     "value": 1,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "24-word mnemonic",
+     "section": null,
+     "value": 2,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Other stuff",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "WIF key (single private key)",
+     "section": null,
+     "value": 3,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Master private key (xprv)",
+     "section": null,
+     "value": 4,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Raw entropy (16-64 bytes)",
+     "section": null,
+     "value": 5,
+     "when": true
+    }
+   ],
+   "note": "",
+   "source": "src/apps/bip85.py:66 (App.menu)",
+   "title": "What do you want to derive?"
+  },
+  "home.init": {
+   "back": null,
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Key management",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Generate new key",
+     "section": null,
+     "value": 0,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Enter recovery phrase",
+     "section": null,
+     "value": 1,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Import recovery phrase",
+     "section": null,
+     "value": 777,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "{{keystore.load_button}}",
+     "section": null,
+     "value": 2,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Settings",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Device settings",
+     "section": null,
+     "value": 3,
+     "when": true
+    }
+   ],
+   "note": null,
+   "source": "src/specter.py:243 (Specter.initmenu)",
+   "title": "What do you want to do?"
+  },
+  "home.main": {
+   "back": null,
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Applications",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Wallets",
+     "section": null,
+     "value": "app:wallets",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Master public keys",
+     "section": null,
+     "value": "app:xpub",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Deterministic derivation (BIP-85)",
+     "section": null,
+     "value": "app:bip85",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Communication",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Scan QR code",
+     "section": null,
+     "value": "host:qr",
+     "when": [
+      "var",
+      "host.qr.enabled"
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Open SD card file",
+     "section": null,
+     "value": "host:sd",
+     "when": [
+      "var",
+      "host.sd.enabled"
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "More",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Lock device",
+     "section": null,
+     "value": 2,
+     "when": [
+      "var",
+      "has_lock"
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Settings",
+     "section": null,
+     "value": 3,
+     "when": true
+    }
+   ],
+   "note": null,
+   "source": "src/specter.py:334 (Specter.mainmenu)",
+   "title": "What do you want to do?"
+  },
+  "import.source": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Scan QR code",
+     "section": null,
+     "value": "host:qr",
+     "when": [
+      "var",
+      "host.qr.enabled"
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Open SD card file",
+     "section": null,
+     "value": "host:sd",
+     "when": [
+      "var",
+      "host.sd.enabled"
+     ]
+    }
+   ],
+   "note": "\n",
+   "source": "src/specter.py:299 (Specter.import_mnemonic)",
+   "title": "What to use for import?"
+  },
+  "mnemonic.qr_format": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "SeedQR (digits)",
+     "section": null,
+     "value": 1,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Compact SeedQR (binary)",
+     "section": null,
+     "value": 2,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Plaintext",
+     "section": null,
+     "value": 3,
+     "when": true
+    }
+   ],
+   "note": "Compact QR is smaller but not human-readable\n",
+   "source": "src/keystore/ram.py:379 (RAMKeyStore.show_mnemonic)",
+   "title": "Select encoding format"
+  },
+  "sd.qr_format": {
+   "back": null,
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Text",
+     "section": null,
+     "value": 1,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Crypto-psbt",
+     "section": null,
+     "value": 2,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Legacy BCUR",
+     "section": null,
+     "value": 3,
+     "when": true
+    }
+   ],
+   "note": null,
+   "source": "src/hosts/sd.py:165 (SDHost._show_qr)",
+   "title": "What format to use?"
+  },
+  "sd.select_file": {
+   "back": {
+    "label": "Cancel",
+    "value": null
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": ".psbt files",
+     "value": null,
+     "when": true
+    },
+    {
+     "repeat": "wallets"
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": ".txt files",
+     "value": null,
+     "when": true
+    },
+    {
+     "repeat": "wallets"
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": ".json files",
+     "value": null,
+     "when": true
+    },
+    {
+     "repeat": "wallets"
+    }
+   ],
+   "note": null,
+   "source": "src/hosts/sd.py:71 (SDHost.select_file)",
+   "title": "Select a file"
+  },
+  "settings": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Network",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Switch network ({{network_name}})",
+     "section": null,
+     "value": 5,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Key management",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "{{keystore.storage_button}}",
+     "section": null,
+     "value": 1,
+     "when": [
+      "var",
+      "has_storage_button"
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Enter passphrase",
+     "section": null,
+     "value": 2,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Show recovery phrase",
+     "section": null,
+     "value": 3,
+     "when": [
+      "var",
+      "has_show_mnemonic"
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Security",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Device settings",
+     "section": null,
+     "value": 4,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "About",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "About this device",
+     "section": null,
+     "value": 6,
+     "when": true
+    }
+   ],
+   "note": "{{firmware_note}}",
+   "source": "src/specter.py:392 (Specter.settingsmenu)",
+   "title": "What do you want to do?"
+  },
+  "settings.communication": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Communication channels",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "USB communication",
+     "section": null,
+     "value": "host:usb",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "QR scanner",
+     "section": null,
+     "value": "host:qr",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "SD card",
+     "section": null,
+     "value": "host:sd",
+     "when": true
+    }
+   ],
+   "note": "{{firmware_note}}",
+   "source": "src/specter.py:482 (Specter.communication_settings)",
+   "title": "Communication settings"
+  },
+  "settings.device": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Categories",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Communication",
+     "section": null,
+     "value": 1,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Global settings",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "About this device",
+     "section": null,
+     "value": 42,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Change PIN code",
+     "section": null,
+     "value": 777,
+     "when": [
+      "var",
+      "has_lock"
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Reboot",
+     "section": null,
+     "value": 456,
+     "when": true
+    },
+    {
+     "color": "#951E2D",
+     "enabled_when": true,
+     "label": "Wipe the device",
+     "section": null,
+     "value": 123,
+     "when": true
+    }
+   ],
+   "note": "{{firmware_note}}",
+   "source": "src/specter.py:564 (Specter.update_devsettings)",
+   "title": "Device settings"
+  },
+  "settings.network": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Production",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Bitcoin Mainnet",
+     "section": null,
+     "value": "main",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Liquid Mainnet",
+     "section": null,
+     "value": "liquidv1",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Testnets",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Testnet",
+     "section": null,
+     "value": "test",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Signet",
+     "section": null,
+     "value": "signet",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Regtest",
+     "section": null,
+     "value": "regtest",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Liquid Testnet",
+     "section": null,
+     "value": "liquidtestnet",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Liquid Regtest",
+     "section": null,
+     "value": "elementsregtest",
+     "when": true
+    }
+   ],
+   "note": null,
+   "source": "src/specter.py:438 (Specter.select_network)",
+   "title": "What do you want to do?"
+  },
+  "storage.flash": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "{{title}}",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Save key",
+     "section": null,
+     "value": 0,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Load key",
+     "section": null,
+     "value": 1,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Delete key",
+     "section": null,
+     "value": 2,
+     "when": true
+    }
+   ],
+   "note": null,
+   "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu, title='Manage keys on internal flash')",
+   "title": "What do you want to do?"
+  },
+  "storage.media": {
+   "back": {
+    "value": null
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Make your choice",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": [
+      "lit",
+      true
+     ],
+     "label": "Internal flash",
+     "section": null,
+     "value": "flash",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": [
+      "var",
+      "sd_present"
+     ],
+     "label": "SD card",
+     "section": null,
+     "value": "sd",
+     "when": true
+    }
+   ],
+   "note": "Select media",
+   "source": "src/keystore/sdcard.py:39 (SDKeyStore.get_keypath)",
+   "title": "Where to save?"
+  },
+  "storage.select_file": {
+   "back": {
+    "label": "Cancel",
+    "value": null
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Internal storage",
+     "value": null,
+     "when": true
+    },
+    {
+     "repeat": "wallets"
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "SD card",
+     "value": null,
+     "when": [
+      "var",
+      "SDKeyStore"
+     ]
+    },
+    {
+     "repeat": "wallets"
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "No SD card present",
+     "value": null,
+     "when": [
+      "and",
+      [
+       "var",
+       "SDKeyStore"
+      ],
+      [
+       "not",
+       [
+        "var",
+        "sd_present"
+       ]
+      ]
+     ]
+    }
+   ],
+   "note": null,
+   "source": "src/keystore/flash.py:270 / sdcard.py:131 (select_file)",
+   "title": "Select a file"
+  },
+  "storage.smartcard": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Smartcard storage",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": [
+      "var",
+      "card_inserted"
+     ],
+     "label": "Save key to the card",
+     "section": null,
+     "value": 0,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": [
+      "and",
+      [
+       "var",
+       "card_inserted"
+      ],
+      [
+       "var",
+       "key_saved"
+      ]
+     ],
+     "label": "Load key from the card",
+     "section": null,
+     "value": 1,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": [
+      "and",
+      [
+       "var",
+       "card_inserted"
+      ],
+      [
+       "var",
+       "key_saved"
+      ]
+     ],
+     "label": "Delete key from the card",
+     "section": null,
+     "value": 2,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": [
+      "var",
+      "card_inserted"
+     ],
+     "label": "Use a different card",
+     "section": null,
+     "value": 3,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": [
+      "var",
+      "card_inserted"
+     ],
+     "label": " Get card info",
+     "section": null,
+     "value": 4,
+     "when": true
+    }
+   ],
+   "note": "Card fingerprint: {{card hexid}}",
+   "source": "src/keystore/memorycard.py:359 (MemoryCard.storage_menu)",
+   "title": "What do you want to do?"
+  },
+  "wallet.export": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Export options",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Show QR code",
+     "section": null,
+     "value": 1,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": [
+      "var",
+      "sd_present"
+     ],
+     "label": "Save to SD card",
+     "section": null,
+     "value": 2,
+     "when": true
+    }
+   ],
+   "note": null,
+   "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)",
+   "title": "Export wallet {{wallet.name}}"
+  },
+  "wallet.menu": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Show detailed information",
+     "section": null,
+     "value": 3,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Export wallet descriptor",
+     "section": null,
+     "value": 4,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": " Change the name",
+     "section": null,
+     "value": 1,
+     "when": true
+    },
+    {
+     "color": "#951E2D",
+     "enabled_when": true,
+     "label": " Delete wallet",
+     "section": null,
+     "value": 187,
+     "when": true
+    }
+   ],
+   "note": "What do you want to do?",
+   "source": "src/apps/wallets/wallet.py:48 (Wallet.show)",
+   "title": "{{wallet.name}}"
+  },
+  "wallets.list": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Your wallets",
+     "value": null,
+     "when": true
+    },
+    {
+     "repeat": "wallets"
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Watch only wallets",
+     "value": null,
+     "when": [
+      "flag",
+      "any watchonly wallet"
+     ]
+    },
+    {
+     "repeat": "watchonly"
+    }
+   ],
+   "note": null,
+   "source": "src/apps/wallets/manager.py:112 (WalletManager.menu)",
+   "title": "What do you want to do?"
+  },
+  "xpubs.create_wallet": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Recommended",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "{{recommended script}}",
+     "section": null,
+     "value": "desc:recommended",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Other",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Native Segwit",
+     "section": null,
+     "value": "desc:zpub",
+     "when": [
+      "not",
+      [
+       "var",
+       "recommended"
+      ]
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Nested Segwit",
+     "section": null,
+     "value": "desc:ypub",
+     "when": [
+      "not",
+      [
+       "var",
+       "recommended"
+      ]
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Legacy",
+     "section": null,
+     "value": "desc:legacy",
+     "when": [
+      "not",
+      [
+       "var",
+       "recommended"
+      ]
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Taproot",
+     "section": null,
+     "value": "desc:taproot",
+     "when": [
+      "not",
+      [
+       "var",
+       "recommended"
+      ]
+     ]
+    }
+   ],
+   "note": null,
+   "source": "src/apps/xpubs/xpubs.py:311 (XpubApp.create_wallet)",
+   "title": "Select wallet type to create"
+  },
+  "xpubs.menu": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Recommended",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Single key",
+     "section": null,
+     "value": "m/84h/{{coin}}h/{{account}}h",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Multisig",
+     "section": null,
+     "value": "m/48h/{{coin}}h/{{account}}h/2h",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Other keys",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Show more keys",
+     "section": null,
+     "value": 0,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Change account number",
+     "section": null,
+     "value": 2,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Enter custom derivation",
+     "section": null,
+     "value": 1,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Export all keys for this account",
+     "section": null,
+     "value": 3,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Export multiple accounts",
+     "section": null,
+     "value": 4,
+     "when": true
+    }
+   ],
+   "note": "Current account number: {{account}}",
+   "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu, show_all=False)",
+   "title": "Select the key"
+  },
+  "xpubs.menu_more": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Recommended",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Single Native Segwit\nm/84h/{{coin}}h/{{account}}h",
+     "section": null,
+     "value": "m/84h/{{coin}}h/{{account}}h",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Multisig Native Segwit\nm/48h/{{coin}}h/{{account}}h/2h",
+     "section": null,
+     "value": "m/48h/{{coin}}h/{{account}}h/2h",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Other keys",
+     "value": null,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Single Taproot\nm/86h/{{coin}}h/{{account}}h",
+     "section": null,
+     "value": "m/86h/{{coin}}h/{{account}}h",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Single Nested Segwit\nm/49h/{{coin}}h/{{account}}h",
+     "section": null,
+     "value": "m/49h/{{coin}}h/{{account}}h",
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Multisig Nested Segwit\nm/48h/{{coin}}h/{{account}}h/1h",
+     "section": null,
+     "value": "m/48h/{{coin}}h/{{account}}h/1h",
+     "when": true
+    }
+   ],
+   "note": "Current account number: {{account}}",
+   "source": "src/apps/xpubs/xpubs.py:46 (XpubApp.menu, show_all=True)",
+   "title": "Select the key"
+  },
+  "xpubs.save_format": {
+   "back": {
+    "value": 255
+   },
+   "items": [
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Specter-DIY (plaintext)",
+     "section": null,
+     "value": 0,
+     "when": true
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Cold Card (json)",
+     "section": null,
+     "value": 1,
+     "when": true
+    }
+   ],
+   "note": null,
+   "source": "src/apps/xpubs/xpubs.py:390 (XpubApp.save_menu)",
+   "title": "Select a format"
+  }
+ },
+ "network_names": {
+  "elementsregtest": "Liquid Regtest",
+  "liquidtestnet": "Liquid Testnet",
+  "liquidv1": "Liquid Mainnet",
+  "main": "Bitcoin Mainnet",
+  "regtest": "Regtest",
+  "signet": "Signet",
+  "test": "Testnet"
+ },
+ "pipelines": {
+  "tx.sign": {
+   "stages": [
+    {
+     "state": "prompt.sighash",
+     "when": [
+      "flag",
+      "custom sighash flags present"
+     ]
+    },
+    {
+     "state": "prompt.already_signed",
+     "when": [
+      "==",
+      [
+       "var",
+       "signed_inputs"
+      ],
+      [
+       "var",
+       "num_inputs"
+      ]
+     ]
+    },
+    {
+     "state": "prompt.unknown_wallet",
+     "when": [
+      "flag",
+      "an input belongs to no imported wallet"
+     ]
+    },
+    {
+     "state": "tx.confirm",
+     "when": true
+    }
+   ]
+  }
+ },
+ "states": {
+  "alert.about": {
+   "buttons": [
+    "Close"
+   ],
+   "menu": null,
+   "message": "Firmware version {{version}}\n\nRepo: ...\nBranch: ...\nCommit: ...\nFirmware mode: {{mode}}\nRead protection: {{rprot}}\nWrite protection: {{wprot}}\nBuild type: {{build}}",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/specter.py:475 (Specter.show_about)",
+   "title": "About this device",
+   "with_cancel": false
+  },
+  "alert.bip85_saved": {
+   "buttons": [
+    "Close"
+   ],
+   "menu": null,
+   "message": "{{Mnemonic|Data}} is saved as\n\n{{file}}",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/apps/bip85.py:130,181",
+   "title": "Success",
+   "with_cancel": false
+  },
+  "alert.card_info": {
+   "buttons": [
+    " Back"
+   ],
+   "menu": null,
+   "message": "\n#7f8fa4 PLATFORM #\nImplementation: {{platform}}\nVersion: {{applet}} v{{version}}\n\n#7f8fa4 KEY INFO: #\nCard has data: Yes|No\nSame as current key: Yes|No\nEncrypted: Yes|No\nDecryptable: Yes|No",
+   "modal": false,
+   "note": "Card fingerprint: {{hexid}}",
+   "screen": "alert",
+   "source": "src/keystore/memorycard.py:444",
+   "title": "Smartcard info",
+   "with_cancel": false
+  },
+  "alert.card_key_deleted": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Your key is deleted from the smartcard.",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/memorycard.py:400",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "alert.card_key_loaded": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Your key is loaded.",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/memorycard.py:389",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "alert.card_saved": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Your key is stored on the smartcard now.",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/memorycard.py:267",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "alert.card_swap": {
+   "buttons": [
+    "Continue"
+   ],
+   "menu": null,
+   "message": "Now you can insert another card and set it up.",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/memorycard.py:420",
+   "title": "Please swap the card",
+   "with_cancel": false
+  },
+  "alert.critical_wipe": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Critical error, the device will be wiped.\n\nNo more PIN attempts!\nWipe!",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/specter.py:133 (Specter.handle_exception) (shown via gui.alert/gui.error: button_text='OK')",
+   "title": "Error!",
+   "with_cancel": false
+  },
+  "alert.key_deleted": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Your key is deleted.",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/flash.py:352",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "alert.key_loaded": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Key is loaded!",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/specter.py:283 (shown via gui.alert/gui.error: button_text='OK')",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "alert.key_loaded_storage": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Your key is loaded.",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/flash.py:346",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "alert.key_stored": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Your key is stored now.\n\nName: {{name}}",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/flash.py:341",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "alert.mnemonic_saved": {
+   "buttons": [
+    " Back"
+   ],
+   "menu": null,
+   "message": "You mnemonic is saved in plaintext to\n\n{{first word}}.txt\n\nPlease keep it safe.",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/ram.py:409",
+   "title": "Mnemonic is saved!",
+   "with_cancel": false
+  },
+  "alert.pin_attempts_warning": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "You only have {{attempts_left}} of {{attempts_max}} attempts\nto enter correct PIN code!",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/ram.py:278 (RAMKeyStore.init)",
+   "title": "Warning!",
+   "with_cancel": false
+  },
+  "alert.pin_changed": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "PIN code is successfully changed!",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/ram.py:363",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "alert.pin_error": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Invalid PIN!\n{{attempts_left}} of {{attempts_max}} attempts left...",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/flash.py:131 (FlashKeyStore._unlock) (shown via gui.alert/gui.error: button_text='OK')",
+   "title": "PIN error",
+   "with_cancel": false
+  },
+  "alert.pin_mismatch": {
+   "buttons": [
+    " Back"
+   ],
+   "menu": null,
+   "message": "PIN codes are different!",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/keystore/ram.py:348",
+   "title": "Error!",
+   "with_cancel": false
+  },
+  "alert.settings_updated": {
+   "buttons": [
+    "Close"
+   ],
+   "menu": null,
+   "message": "\n\nSettings updated!",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/hosts/core.py:98",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "alert.tx_signed": {
+   "buttons": [
+    "Close"
+   ],
+   "menu": null,
+   "message": "Scan it with your wallet",
+   "modal": false,
+   "note": null,
+   "screen": "qr_alert",
+   "source": "src/apps/wallets/manager.py:220 (meta shown by QRHost.send_data)",
+   "title": "Transaction is signed!",
+   "with_cancel": false
+  },
+  "alert.wallet_exported": {
+   "buttons": [
+    " Back"
+   ],
+   "menu": null,
+   "message": "Wallet descriptor is written to\n\n{{wallet.name}}.json",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/apps/wallets/wallet.py:99",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "alert.xpub_saved": {
+   "buttons": [
+    "Close"
+   ],
+   "menu": null,
+   "message": "Public keys are saved to the file:\n\n{{file}}",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/apps/xpubs/xpubs.py:106",
+   "title": "Saved!",
+   "with_cancel": false
+  },
+  "alert.xpub_saved_single": {
+   "buttons": [
+    "Close"
+   ],
+   "menu": null,
+   "message": "Extended public key is saved to the file:\n\n{{file}}",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/apps/xpubs/xpubs.py:305",
+   "title": "Saved!",
+   "with_cancel": false
+  },
+  "alert.xpubs_saved_all": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "File was successfully saved under:\n\n{{file}}",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/apps/xpubs/xpubs.py:189",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "alert.xpubs_saved_all_cc": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "All accounts are saved to corresponding files.",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/apps/xpubs/xpubs.py:200",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "bip85.menu": {
+   "buttons": [],
+   "menu": "bip85.menu",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/apps/bip85.py:66 (App.menu)",
+   "title": null,
+   "with_cancel": false
+  },
+  "bip85.mnemonic": {
+   "buttons": [
+    "Use now (load to device)",
+    "Show QR code",
+    "Save to SD card",
+    "OK"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "index: {{index}}",
+   "screen": "bip85_mnemonic",
+   "source": "src/apps/bip85.py:24 (Bip85MnemonicScreen)",
+   "title": "Derived {{n}}-word mnemonic",
+   "with_cancel": false
+  },
+  "bip85.qr": {
+   "buttons": [
+    "Close"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "index: {{index}}",
+   "screen": "qr_alert",
+   "source": "src/apps/bip85.py:115",
+   "title": "Derived {{n}}-word mnemonic",
+   "with_cancel": false
+  },
+  "bip85.result": {
+   "buttons": [
+    "Save to SD card",
+    "Close"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "index: {{index}}",
+   "screen": "qr_with_sd",
+   "source": "src/apps/bip85.py:173 (QRWithSD)",
+   "title": "{{Derived private key|Derived master private key|Derived N-byte entropy}}",
+   "with_cancel": false
+  },
+  "boot": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "pseudo state: display init, keystore.init (creates the device secret and the PIN file on first boot), then Specter.unlock()",
+   "screen": null,
+   "source": "src/specter.py:174 (Specter.setup)",
+   "title": null,
+   "with_cancel": false
+  },
+  "derivation.input": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "derivation_input",
+   "source": "src/apps/xpubs/xpubs.py:88 (DerivationScreen)",
+   "title": "Enter derivation path",
+   "with_cancel": false
+  },
+  "host.settings.qr": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "{{scanner version}}",
+   "screen": "host_settings",
+   "source": "src/hosts/qr.py:636 (QRHost.settings_menu)",
+   "title": "QR scanner",
+   "with_cancel": false
+  },
+  "host.settings.sd": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "host_settings",
+   "source": "src/hosts/core.py:86",
+   "title": "SD card",
+   "with_cancel": false
+  },
+  "host.settings.usb": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "host_settings",
+   "source": "src/hosts/core.py:86 (Host.settings_menu)",
+   "title": "USB communication",
+   "with_cancel": false
+  },
+  "import.source": {
+   "buttons": [],
+   "menu": "import.source",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/specter.py:299 (Specter.import_mnemonic)",
+   "title": null,
+   "with_cancel": false
+  },
+  "input.passphrase": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
+   "screen": "input",
+   "source": "src/gui/async_gui.py:76 (AsyncGUI.get_input)",
+   "title": "Enter your passphrase:",
+   "with_cancel": false
+  },
+  "menu.init": {
+   "buttons": [],
+   "menu": "home.init",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/specter.py:243 (Specter.initmenu)",
+   "title": null,
+   "with_cancel": false
+  },
+  "menu.main": {
+   "buttons": [],
+   "menu": "home.main",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/specter.py:334 (Specter.mainmenu)",
+   "title": null,
+   "with_cancel": false
+  },
+  "menu.mnemonic_qr_format": {
+   "buttons": [],
+   "menu": "mnemonic.qr_format",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/keystore/ram.py:379",
+   "title": null,
+   "with_cancel": false
+  },
+  "menu.sd_qr_format": {
+   "buttons": [],
+   "menu": "sd.qr_format",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/hosts/sd.py:165",
+   "title": null,
+   "with_cancel": false
+  },
+  "mnemonic.export": {
+   "buttons": [
+    "Show as QR code",
+    "Save to SD card (plaintext)",
+    "OK"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "mnemonic_export",
+   "source": "src/gui/screens/mnemonic.py:35 (ExportMnemonicScreen)",
+   "title": "Your recovery phrase:",
+   "with_cancel": false
+  },
+  "mnemonic.imported": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "mnemonic_prompt",
+   "source": "src/specter.py:322",
+   "title": "Imported mnemonic:",
+   "with_cancel": false
+  },
+  "mnemonic.new": {
+   "buttons": [
+    " Back",
+    " Done"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "Write it down and never show it to anybody.",
+   "screen": "mnemonic_new",
+   "source": "src/gui/screens/mnemonic.py:49 (NewMnemonicScreen)",
+   "title": "Your recovery phrase:",
+   "with_cancel": false
+  },
+  "mnemonic.recover": {
+   "buttons": [
+    " Back",
+    "Next word",
+    " Done"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "mnemonic_recover",
+   "source": "src/gui/screens/mnemonic.py:167 (RecoverMnemonicScreen)",
+   "title": "Enter your recovery phrase",
+   "with_cancel": false
+  },
+  "modal.mnemonic_exit": {
+   "buttons": [
+    "No, stay here",
+    "Yes, leave"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": true,
+   "note": null,
+   "screen": "exit_dialog",
+   "source": "src/gui/screens/mnemonic.py:346 (confirm_exit)",
+   "title": null,
+   "with_cancel": false
+  },
+  "numeric.account": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "Current account number: {{account}}",
+   "screen": "numeric_input",
+   "source": "src/apps/xpubs/xpubs.py:93",
+   "title": "Enter account number",
+   "with_cancel": false
+  },
+  "numeric.account_end": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "Current account number: {{account}}",
+   "screen": "numeric_input",
+   "source": "src/apps/xpubs/xpubs.py:118",
+   "title": "Enter END account number",
+   "with_cancel": false
+  },
+  "numeric.account_start": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "Current account number: {{account}}",
+   "screen": "numeric_input",
+   "source": "src/apps/xpubs/xpubs.py:112",
+   "title": "Enter START account number",
+   "with_cancel": false
+  },
+  "numeric.bip85_bytes": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "16 <= N <= 64. Default: 32",
+   "screen": "numeric_input",
+   "source": "src/apps/bip85.py:153",
+   "title": "Number of bytes to generate",
+   "with_cancel": false
+  },
+  "numeric.bip85_index": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "Default: 0",
+   "screen": "numeric_input",
+   "source": "src/apps/bip85.py:93",
+   "title": "Enter derivation index",
+   "with_cancel": false
+  },
+  "pin.change.old": {
+   "buttons": [
+    " Cancel",
+    "Next "
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "Do you recognize these words?",
+   "screen": "pin",
+   "source": "src/keystore/ram.py:353 (RAMKeyStore.change_pin)",
+   "title": "First enter your old PIN code",
+   "with_cancel": true
+  },
+  "pin.enter": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "Do you recognize these words?",
+   "screen": "pin",
+   "source": "src/keystore/ram.py:302 (RAMKeyStore.get_pin)",
+   "title": "Enter your PIN code",
+   "with_cancel": false
+  },
+  "pin.setup.choose": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "Remember these words,they will stay the same on this device.",
+   "screen": "pin",
+   "source": "src/keystore/ram.py:322 (RAMKeyStore.setup_pin)",
+   "title": "Choose your PIN code",
+   "with_cancel": false
+  },
+  "pin.setup.confirm": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "Remember these words,they will stay the same on this device.",
+   "screen": "pin",
+   "source": "src/keystore/ram.py:336",
+   "title": "Confirm your PIN code",
+   "with_cancel": false
+  },
+  "progress.card_wait": {
+   "buttons": [],
+   "menu": null,
+   "message": "Please insert the smartcard...",
+   "modal": false,
+   "note": null,
+   "screen": "progress",
+   "source": "src/keystore/memorycard.py:303 (check_card)",
+   "title": "Smartcard is not inserted",
+   "with_cancel": false
+  },
+  "prompt.already_signed": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "\nThe transaction is already signed!\n\n\nAll inputs in this transaction\ncontain final witness or scriptsig.\n\nThere is no need to add any extra signatures.\n\nProceed anyway?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/wallets/manager.py:349",
+   "title": "Warning!",
+   "with_cancel": false
+  },
+  "prompt.backup": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "Mnemonic:",
+   "modal": false,
+   "note": null,
+   "screen": "mnemonic_prompt",
+   "source": "src/apps/backup.py:26",
+   "title": "Load this mnemonic to memory?",
+   "with_cancel": false
+  },
+  "prompt.card_delete": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "\n\nDelete the key from the card?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/keystore/memorycard.py:394",
+   "title": "Are you sure?",
+   "with_cancel": false
+  },
+  "prompt.card_encrypt": {
+   "buttons": [
+    "Encrypt",
+    "Keep as plain text"
+   ],
+   "menu": null,
+   "message": "\nIf you encrypt the secret on the card it will only work with the device you are currently using.\n\nIf you keep it as plain text, it will be readable on any Specter DIY device after you enter the PIN code.\n\nActivating encryption means that if the device is wiped, the stored secret on the card becomes inaccessible.",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/keystore/memorycard.py:248",
+   "title": "Encrypt the secret?",
+   "with_cancel": false
+  },
+  "prompt.card_overwrite": {
+   "buttons": [
+    "Cancel",
+    "Continue"
+   ],
+   "menu": null,
+   "message": "\n{{depends on card content}}\n\nDo you want to continue?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/keystore/memorycard.py:243",
+   "title": "Overwrite data?",
+   "with_cancel": false
+  },
+  "prompt.card_switch": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "To use a different smartcard you need to provide a PIN for current one first!\n\nContinue?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/keystore/memorycard.py:407",
+   "title": "Switching the smartcard",
+   "with_cancel": false
+  },
+  "prompt.file_exists": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "Would you like to overwrite this file?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/keystore/flash.py:230",
+   "title": "\n\nFile already exists: {{name}}\n",
+   "with_cancel": false
+  },
+  "prompt.mnemonic_sd_warning": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "Your mnemonic will be saved as a simple plaintext file.\n\nAnyone with access to it will be able to read your key.\n\nContinue?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/keystore/ram.py:400",
+   "title": "Are you sure?",
+   "with_cancel": false
+  },
+  "prompt.mnemonic_warning": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "You need to confirm your PIN code to display your recovery phrase.\n\nContinue?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/keystore/ram.py:368 (RAMKeyStore.show_mnemonic)",
+   "title": "Warning",
+   "with_cancel": false
+  },
+  "prompt.overwrite_sd": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "File {{file}} already exists on the SD card. Overwrite?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/wallets/wallet.py:94",
+   "title": "Overwrite?",
+   "with_cancel": false
+  },
+  "prompt.reboot": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "\n\nAre you sure?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/specter.py:592",
+   "title": "Reboot the device?",
+   "with_cancel": false
+  },
+  "prompt.reboot_required": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "Settings have been updated and will become active after reboot.\n\nDo you want to reboot now?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/specter.py:501",
+   "title": "Reboot required!",
+   "with_cancel": false
+  },
+  "prompt.sd_saved": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "\n\nProcessed request is saved to\n\n{{file}}\n\nShow as QR code?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/hosts/sd.py:140",
+   "title": "Success!",
+   "with_cancel": false
+  },
+  "prompt.set_mnemonic": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "\nApp requested to load new mnemonic\nDo you want to continue?\n\nYou will need to reboot the device to get back to your current mnemonic.",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/specter.py:229 (cross_app_communicate set_mnemonic)",
+   "title": "Load new mnemonic?",
+   "with_cancel": false
+  },
+  "prompt.setlabel": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "Current device label: {{current label}}",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/label.py:36",
+   "title": "\n\nSet device label to: {{label}}\n",
+   "with_cancel": false
+  },
+  "prompt.sighash": {
+   "buttons": [
+    "{{Only sign ALL|Cancel}}",
+    "Proceed anyway"
+   ],
+   "menu": null,
+   "message": "\nCustom SIGHASH flags are used!\n\n{{custom sighash list}}",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/wallets/manager.py:656 (confirm_sighashes)",
+   "title": "Warning!",
+   "with_cancel": false
+  },
+  "prompt.signmessage": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "Message:\n\n__________________________________\n{{message}}\n__________________________________  (or 'Hex message:\\n\\n<hex>' when not ascii)",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/signmessage/signmessage.py:69",
+   "title": "Sign message with private key at {{path}}?",
+   "with_cancel": false
+  },
+  "prompt.slip77": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "Send master blinding private key\nto the host?\n\nHost is requesting your\nSLIP-77 blinding key.\n\nIt will be able to watch your funds and unblind transactions.",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/blindingkeys/app.py:44",
+   "title": "Confirm the action",
+   "with_cancel": false
+  },
+  "prompt.unknown_wallet": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "\nUnknown wallet in inputs!\n\n\nThe source wallet for some inputs is unknown! This means we can't verify change address.\n\n\nHint:\nYou can cancel this transaction and import the wallet by scanning it's descriptor.\n\nProceed to the transaction confirmation?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/wallets/manager.py:389 (confirm_wallets)",
+   "title": "Warning!",
+   "with_cancel": false
+  },
+  "prompt.wallet_delete": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "You are deleting wallet \"{{wallet.name}}\".\nAre you sure you want to do it?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/wallets/manager.py:128",
+   "title": "Delete wallet?",
+   "with_cancel": false
+  },
+  "prompt.wallet_nokey": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "None of the keys belong to the device.\n\nAre you sure you still want to add the wallet?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/apps/wallets/manager.py:676 (confirm_new_wallet)",
+   "title": "Warning!",
+   "with_cancel": false
+  },
+  "prompt.wipe": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": "This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?",
+   "modal": false,
+   "note": null,
+   "screen": "prompt",
+   "source": "src/specter.py:600",
+   "title": "Wiping the device will erase everything in the internal storage!",
+   "with_cancel": false
+  },
+  "qr.mnemonic": {
+   "buttons": [
+    "Toggle transcribe",
+    "Close"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "qr_alert",
+   "source": "src/keystore/ram.py:396",
+   "title": "Your mnemonic as QR code",
+   "with_cancel": false
+  },
+  "qr.scan": {
+   "buttons": [
+    "Cancel"
+   ],
+   "menu": null,
+   "message": "Point scanner to the QR code",
+   "modal": true,
+   "note": null,
+   "screen": "progress",
+   "source": "src/hosts/qr.py:1064 (show_progress)",
+   "title": "Scanning...",
+   "with_cancel": false
+  },
+  "sd.select_file": {
+   "buttons": [],
+   "menu": "sd.select_file",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/hosts/sd.py:71 (SDHost.select_file)",
+   "title": null,
+   "with_cancel": false
+  },
+  "settings": {
+   "buttons": [],
+   "menu": "settings",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/specter.py:392 (Specter.settingsmenu)",
+   "title": null,
+   "with_cancel": false
+  },
+  "settings.communication": {
+   "buttons": [],
+   "menu": "settings.communication",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/specter.py:482 (Specter.communication_settings)",
+   "title": null,
+   "with_cancel": false
+  },
+  "settings.device": {
+   "buttons": [],
+   "menu": "settings.device",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/specter.py:564 (Specter.update_devsettings)",
+   "title": null,
+   "with_cancel": false
+  },
+  "settings.network": {
+   "buttons": [],
+   "menu": "settings.network",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/specter.py:438 (Specter.select_network)",
+   "title": null,
+   "with_cancel": false
+  },
+  "storage.flash": {
+   "buttons": [],
+   "menu": "storage.flash",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu)",
+   "title": null,
+   "with_cancel": false
+  },
+  "storage.media": {
+   "buttons": [],
+   "menu": "storage.media",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/keystore/sdcard.py:39 (get_keypath, SDKeyStore only)",
+   "title": null,
+   "with_cancel": false
+  },
+  "storage.name": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!",
+   "screen": "input",
+   "source": "src/keystore/flash.py:308 (get_input)",
+   "title": "Enter a name for this seed",
+   "with_cancel": false
+  },
+  "storage.select_file": {
+   "buttons": [],
+   "menu": "storage.select_file",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/keystore/flash.py:270 (FlashKeyStore.select_file)",
+   "title": null,
+   "with_cancel": false
+  },
+  "storage.smartcard": {
+   "buttons": [],
+   "menu": "storage.smartcard",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/keystore/memorycard.py:359 (MemoryCard.storage_menu)",
+   "title": null,
+   "with_cancel": false
+  },
+  "tx.confirm": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "transaction",
+   "source": "src/apps/wallets/manager.py:370 (confirm_transaction_final)",
+   "title": "Inputs:\n{{inputs summary}}",
+   "with_cancel": false
+  },
+  "wallet.address": {
+   "buttons": [
+    "",
+    "",
+    " Settings",
+    "Close"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "{{branch}} address #{{index}}",
+   "screen": "wallet_address",
+   "source": "src/apps/wallets/screens.py:8 (WalletScreen)",
+   "title": "    {{wallet.name}}  #708092 ",
+   "with_cancel": false
+  },
+  "wallet.confirm": {
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "wallet_confirm",
+   "source": "src/apps/wallets/screens.py:173 (ConfirmWalletScreen)",
+   "title": "Add wallet \"{{new wallet name}}\"?",
+   "with_cancel": false
+  },
+  "wallet.export": {
+   "buttons": [],
+   "menu": "wallet.export",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)",
+   "title": null,
+   "with_cancel": false
+  },
+  "wallet.export.qr": {
+   "buttons": [
+    "Close"
+   ],
+   "menu": null,
+   "message": "Scan this QR code with compatible software wallet",
+   "modal": false,
+   "note": null,
+   "screen": "qr_alert",
+   "source": "src/apps/wallets/wallet.py:86",
+   "title": "Export wallet {{wallet.name}}",
+   "with_cancel": false
+  },
+  "wallet.info": {
+   "buttons": [
+    " Back"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "wallet_info",
+   "source": "src/apps/wallets/screens.py:190 (WalletInfoScreen)",
+   "title": "{{wallet.name}}",
+   "with_cancel": false
+  },
+  "wallet.menu": {
+   "buttons": [],
+   "menu": "wallet.menu",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/apps/wallets/wallet.py:48 (Wallet.show)",
+   "title": null,
+   "with_cancel": false
+  },
+  "wallet.name_input": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "",
+   "screen": "input",
+   "source": "src/apps/xpubs/xpubs.py:373",
+   "title": "Name your wallet",
+   "with_cancel": false
+  },
+  "wallet.rename": {
+   "buttons": [],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": "",
+   "screen": "input",
+   "source": "src/apps/wallets/manager.py:137",
+   "title": "Enter new wallet name",
+   "with_cancel": false
+  },
+  "wallets.list": {
+   "buttons": [],
+   "menu": "wallets.list",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/apps/wallets/manager.py:112 (WalletManager.menu)",
+   "title": null,
+   "with_cancel": false
+  },
+  "xpub.show": {
+   "buttons": [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   "menu": null,
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "xpub",
+   "source": "src/apps/xpubs/screens.py:8 (XPubScreen)",
+   "title": "Your master public key",
+   "with_cancel": false
+  },
+  "xpubs.create_wallet": {
+   "buttons": [],
+   "menu": "xpubs.create_wallet",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/apps/xpubs/xpubs.py:311 (create_wallet)",
+   "title": null,
+   "with_cancel": false
+  },
+  "xpubs.menu": {
+   "buttons": [],
+   "menu": "xpubs.menu",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu)",
+   "title": null,
+   "with_cancel": false
+  },
+  "xpubs.menu_more": {
+   "buttons": [],
+   "menu": "xpubs.menu_more",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/apps/xpubs/xpubs.py:46",
+   "title": null,
+   "with_cancel": false
+  },
+  "xpubs.save_format": {
+   "buttons": [],
+   "menu": "xpubs.save_format",
+   "message": null,
+   "modal": false,
+   "note": null,
+   "screen": "menu",
+   "source": "src/apps/xpubs/xpubs.py:390 (save_menu)",
+   "title": null,
+   "with_cancel": false
+  }
+ },
+ "stories": [
+  {
+   "id": "onboarding.new_key",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "expect": {
+      "note": "Remember these words,they will stay the same on this device.",
+      "screen": "pin",
+      "title": "Choose your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<BACK>",
+       "<DONE>"
+      ],
+      "note": "Write it down and never show it to anybody.",
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Deterministic derivation (BIP-85)",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    }
+   ],
+   "tags": [
+    "onboarding",
+    "smoke"
+   ],
+   "title": "First boot: choose a PIN, generate a new key, land on the main menu"
+  },
+  {
+   "id": "onboarding.pin_mismatch",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Choose your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "4321"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<BACK>"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Choose your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "onboarding",
+    "pin"
+   ],
+   "title": "PIN confirmation that does not match restarts the PIN choice"
+  },
+  {
+   "id": "onboarding.recover",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Enter recovery phrase"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<BACK>",
+       "Next word",
+       "<DONE>"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     }
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Settings"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "73c5da0a"
+     },
+     "request": "fingerprint"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
+     },
+     "request": "xpub m/44h/1h/0h"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "[\"Default\"]"
+     },
+     "request": "listwallets"
+    }
+   ],
+   "tags": [
+    "onboarding",
+    "usb",
+    "smoke"
+   ],
+   "title": "First boot: recover the test mnemonic, host sees fingerprint 73c5da0a"
+  },
+  {
+   "id": "onboarding.recover_wrong_pin",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Lock device"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Lock device"
+    },
+    {
+     "expect": {
+      "note": "Do you recognize these words?",
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "Invalid PIN!\n9 of 10 attempts left...",
+      "screen": "alert",
+      "title": "PIN error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "onboarding",
+    "pin"
+   ],
+   "title": "After locking, a wrong PIN costs one attempt and a right one unlocks"
+  },
+  {
+   "id": "settings.navigate",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Device settings"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "Device settings"
+     }
+    },
+    {
+     "action": "click",
+     "label": "About this device"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "screen": "alert",
+      "title": "About this device"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Close"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "note": "legacy: About returns from Device settings to the caller menu (src/specter.py:611 `return`)"
+    },
+    {
+     "action": "click",
+     "label": "Device settings"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Device settings"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Device settings"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Settings"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "settings",
+    "smoke"
+   ],
+   "title": "Settings, network picker, device settings and About are reachable and Back returns to the caller"
+  },
+  {
+   "id": "settings.change_pin",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "label": "Change PIN code"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<CANCEL>",
+       "<NEXT>"
+      ],
+      "screen": "pin",
+      "title": "First enter your old PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Choose your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "4321"
+    },
+    {
+     "action": "pin",
+     "value": "4321"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "message": "PIN code is successfully changed!",
+      "screen": "alert",
+      "title": "Success!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "note": "legacy: Change PIN returns from Device settings to the caller menu"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Lock device"
+    },
+    {
+     "action": "pin",
+     "value": "4321"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "settings",
+    "pin"
+   ],
+   "title": "Change PIN code asks for the old PIN, then a new one twice"
+  },
+  {
+   "id": "wallets.browse_default",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Wallets"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Default",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Default"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<LEFT>",
+       "<RIGHT>",
+       "<SETTINGS>",
+       "Close"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_contains": "Default"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<RIGHT>"
+    },
+    {
+     "expect": {
+      "note": "Receiving address #1",
+      "screen": "wallet_address"
+     },
+     "in_place": true
+    },
+    {
+     "action": "click",
+     "label": "<LEFT>"
+    },
+    {
+     "expect": {
+      "note": "Receiving address #0",
+      "screen": "wallet_address"
+     },
+     "in_place": true
+    },
+    {
+     "action": "click",
+     "label": "<SETTINGS>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Show detailed information",
+       "Export wallet descriptor",
+       "<EDIT>",
+       "<TRASH>",
+       "<BACK>"
+      ],
+      "note": "What do you want to do?",
+      "screen": "menu",
+      "title": "Default"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Show detailed information"
+    },
+    {
+     "expect": {
+      "screen": "wallet_info",
+      "title": "Default"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "screen": "wallet_address"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<SETTINGS>"
+    },
+    {
+     "action": "click",
+     "label": "Export wallet descriptor"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Show QR code",
+       "Save to SD card",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "Export wallet Default"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "screen": "wallet_address"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Close"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Default",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "wallets",
+    "smoke"
+   ],
+   "title": "The Default wallet shows receiving addresses, browses with arrows and offers its menu"
+  },
+  {
+   "id": "wallets.rename",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Wallets"
+    },
+    {
+     "action": "click",
+     "label": "Default"
+    },
+    {
+     "action": "click",
+     "label": "<SETTINGS>"
+    },
+    {
+     "action": "click",
+     "label": "<EDIT>"
+    },
+    {
+     "expect": {
+      "screen": "input",
+      "title": "Enter new wallet name"
+     }
+    },
+    {
+     "action": "text",
+     "value": "Savings"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Savings",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Savings"
+    },
+    {
+     "expect": {
+      "screen": "wallet_address",
+      "title_contains": "Savings"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "[\"Savings\"]"
+     },
+     "request": "listwallets"
+    }
+   ],
+   "tags": [
+    "wallets"
+   ],
+   "title": "Rename a wallet from its menu and see the new name in the list"
+  },
+  {
+   "id": "xpubs.single_key",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Master public keys"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export all keys for this account",
+       "Export multiple accounts",
+       "<BACK>"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Single key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<SAVE>",
+       "<PLUS>",
+       "Close"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Close"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Change account number"
+    },
+    {
+     "expect": {
+      "note": "Current account number: 0",
+      "screen": "numeric_input",
+      "title": "Enter account number"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "note": "Current account number: 1",
+      "screen": "menu",
+      "title": "Select the key"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "xpubs",
+    "smoke"
+   ],
+   "title": "Master public keys: recommended single-key xpub screen, Close returns to the key menu"
+  },
+  {
+   "id": "bip85.derive_mnemonic",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "12-word mnemonic",
+       "18-word mnemonic",
+       "24-word mnemonic",
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       "Raw entropy (16-64 bytes)",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "12-word mnemonic"
+    },
+    {
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     }
+    },
+    {
+     "action": "key",
+     "value": ""
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Use now (load to device)",
+       "Show QR code",
+       "Save to SD card",
+       "OK"
+      ],
+      "note": "index: 0",
+      "screen": "bip85_mnemonic",
+      "title": "Derived 12-word mnemonic"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "bip85",
+    "smoke"
+   ],
+   "title": "BIP-85: derive a 12-word mnemonic at index 0, show it, close back to the derivation menu"
+  },
+  {
+   "id": "host.setlabel",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "Specter-DIY"
+     },
+     "request": "getlabel"
+    },
+    {
+     "action": "host",
+     "confirm": "Confirm",
+     "expect": {
+      "message": "Current device label: Specter-DIY",
+      "response": "Foo",
+      "screen": "prompt",
+      "title": "\n\nSet device label to: Foo\n"
+     },
+     "request": "setlabel Foo"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "Foo"
+     },
+     "request": "getlabel"
+    },
+    {
+     "action": "host",
+     "confirm": "Cancel",
+     "expect": {
+      "response": "error: User cancelled"
+     },
+     "request": "setlabel Bar"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "Foo"
+     },
+     "request": "getlabel"
+    }
+   ],
+   "tags": [
+    "host",
+    "usb"
+   ],
+   "title": "setlabel asks for confirmation on the device, getlabel returns the new label"
+  },
+  {
+   "id": "host.signmessage",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "host",
+     "confirm": "Confirm",
+     "expect": {
+      "response_regex": "^[A-Za-z0-9+/=]{88}$",
+      "screen": "prompt",
+      "title": "Sign message with private key at m/84h/1h/0h/0/0?"
+     },
+     "request": "signmessage m/84h/1h/0h/0/0 ascii:hello specter"
+    },
+    {
+     "action": "host",
+     "confirm": "Cancel",
+     "expect": {
+      "response": "error: User cancelled"
+     },
+     "request": "signmessage m/84h/1h/0h/0/0 ascii:hello specter"
+    }
+   ],
+   "tags": [
+    "host",
+    "usb"
+   ],
+   "title": "signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error"
+  },
+  {
+   "id": "host.addwallet",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "host",
+     "confirm": "Cancel",
+     "expect": {
+      "response": "error: User cancelled",
+      "screen": "wallet_confirm",
+      "title": "Add wallet \"Legacy\"?"
+     },
+     "request": "addwallet Legacy&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "[\"Default\"]"
+     },
+     "request": "listwallets"
+    },
+    {
+     "action": "host",
+     "confirm": "Confirm",
+     "expect": {
+      "response": "success"
+     },
+     "request": "addwallet Legacy&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "[\"Default\", \"Legacy\"]"
+     },
+     "request": "listwallets"
+    },
+    {
+     "action": "click",
+     "label": "Wallets"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Default",
+       "Legacy",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    }
+   ],
+   "tags": [
+    "host",
+    "usb",
+    "wallets"
+   ],
+   "title": "addwallet asks for confirmation; decline is 'error: User cancelled', accept lists the wallet"
+  },
+  {
+   "id": "host.sign_cancel",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "host",
+     "confirm": "Cancel",
+     "expect": {
+      "response": "error: User cancelled",
+      "screen": "transaction",
+      "title_prefix": "Inputs:"
+     },
+     "request": "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA"
+    }
+   ],
+   "tags": [
+    "host",
+    "usb",
+    "signing",
+    "smoke"
+   ],
+   "title": "sign: the transaction confirmation appears; Cancel answers 'error: User cancelled' and signs nothing"
+  },
+  {
+   "id": "host.sign_confirm",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "host",
+     "confirm": "Confirm",
+     "expect": {
+      "response_psbt_sigs_like": "cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAAiAgNdSezNVNAJnkNnYnfHptRiXWEdqIpd9Jv5UXp3kad3pUcwRAIgDf80duROzcio5iPQ/RbThlXHzr2tmqFaIHR1SOMHHT8CIDGUwTINLkmIk6onOGtlFSQYibQfjhIkRxmx1LJa0NNGAQAAAA==",
+      "screen": "transaction"
+     },
+     "request": "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA"
+    }
+   ],
+   "tags": [
+    "host",
+    "usb",
+    "signing"
+   ],
+   "title": "sign: Confirm returns a PSBT carrying the same partial signatures as the legacy vector"
+  },
+  {
+   "id": "host.addwallet_foreign",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "host",
+     "confirm": "Cancel",
+     "expect": {
+      "message": "None of the keys belong to the device.\n\nAre you sure you still want to add the wallet?",
+      "response": "error: User cancelled",
+      "screen": "prompt",
+      "title": "Warning!"
+     },
+     "request": "addwallet Foreign&wpkh([73c5da0a/84h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "[\"Default\"]"
+     },
+     "request": "listwallets"
+    }
+   ],
+   "tags": [
+    "host",
+    "usb",
+    "wallets"
+   ],
+   "title": "addwallet with a key that is not ours asks 'None of the keys belong to the device' before the confirmation"
+  }
+ ],
+ "symbol_aliases": {
+  "<BACK>": " Back",
+  "<CANCEL>": " Cancel",
+  "<DONE>": " Done",
+  "<EDIT>": " Change the name",
+  "<LEFT>": "",
+  "<NEXT>": "Next ",
+  "<PLUS>": " Create wallet",
+  "<RIGHT>": "",
+  "<SAVE>": " Save to SD",
+  "<SETTINGS>": " Settings",
+  "<TRASH>": " Delete wallet"
+ },
+ "template_to_legacy_class": {
+  "alert": "Alert",
+  "bip85_mnemonic": "Bip85MnemonicScreen",
+  "derivation_input": "DerivationScreen",
+  "exit_dialog": "mbox",
+  "host_settings": "HostSettings",
+  "input": "InputScreen",
+  "menu": "Menu",
+  "mnemonic": "MnemonicScreen",
+  "mnemonic_export": "ExportMnemonicScreen",
+  "mnemonic_new": "NewMnemonicScreen",
+  "mnemonic_prompt": "MnemonicPrompt",
+  "mnemonic_recover": "RecoverMnemonicScreen",
+  "numeric_input": "NumericScreen",
+  "pin": "PinScreen",
+  "progress": "Progress",
+  "prompt": "Prompt",
+  "qr_alert": "QRAlert",
+  "qr_with_sd": "QRWithSD",
+  "transaction": "TransactionScreen",
+  "wallet_address": "WalletScreen",
+  "wallet_confirm": "ConfirmWalletScreen",
+  "wallet_info": "WalletInfoScreen",
+  "xpub": "XPubScreen"
+ },
+ "templates": [
+  "alert",
+  "bip85_mnemonic",
+  "derivation_input",
+  "exit_dialog",
+  "host_settings",
+  "input",
+  "menu",
+  "mnemonic",
+  "mnemonic_export",
+  "mnemonic_new",
+  "mnemonic_prompt",
+  "mnemonic_recover",
+  "numeric_input",
+  "pin",
+  "progress",
+  "prompt",
+  "qr_alert",
+  "qr_with_sd",
+  "transaction",
+  "wallet_address",
+  "wallet_confirm",
+  "wallet_info",
+  "xpub"
+ ],
+ "test_mnemonic": {
+  "fingerprint": "73c5da0a",
+  "phrase": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "source": "test/integration/tests/test_basic.py: \"abandon \"*11 + \"about\" (BIP39 vector, entropy 0)",
+  "xpub_m44h1h0h": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
+ },
+ "transitions": [
+  {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "boot",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.init",
+   "set": [],
+   "source": "src/keystore/ram.py:289",
+   "to": "pin.setup.choose",
+   "when": [
+    "not",
+    [
+     "var",
+     "pin_set"
+    ]
+   ]
+  },
+  {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "boot",
+   "host_result": null,
+   "pipeline": null,
+   "push": "pin.enter",
+   "set": [],
+   "source": "src/keystore/ram.py:278",
+   "to": "alert.pin_attempts_warning",
+   "when": [
+    "and",
+    [
+     "and",
+     [
+      "var",
+      "pin_set"
+     ],
+     [
+      "var",
+      "first_boot"
+     ]
+    ],
+    [
+     "<",
+     [
+      "var",
+      "attempts_left"
+     ],
+     [
+      "var",
+      "attempts_max"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": null,
+   "depth": 1,
+   "do": "auto",
+   "error": null,
+   "from": "boot",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.init",
+   "set": [],
+   "source": "src/keystore/ram.py:297",
+   "to": "pin.enter",
+   "when": [
+    "var",
+    "pin_set"
+   ]
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.pin_attempts_warning",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "first_boot",
+     "op": "set",
+     "value": false
+    }
+   ],
+   "source": "src/keystore/ram.py:286",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "any",
+   "depth": 1,
+   "do": "pin",
+   "error": null,
+   "from": "pin.setup.choose",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "pin",
+     "key": "pin_tmp",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/keystore/ram.py:334",
+   "to": "pin.setup.confirm",
+   "when": true
+  },
+  {
+   "arg": "any",
+   "depth": 1,
+   "do": "pin",
+   "error": null,
+   "from": "pin.setup.confirm",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "pin_set",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "pin_ok",
+     "op": "set",
+     "value": true
+    }
+   ],
+   "source": "src/keystore/ram.py:345",
+   "to": "$pop",
+   "when": [
+    "==",
+    [
+     "var",
+     "pin"
+    ],
+    [
+     "var",
+     "pin_tmp"
+    ]
+   ]
+  },
+  {
+   "arg": "any",
+   "depth": 1,
+   "do": "pin",
+   "error": null,
+   "from": "pin.setup.confirm",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:348",
+   "to": "alert.pin_mismatch",
+   "when": [
+    "!=",
+    [
+     "var",
+     "pin"
+    ],
+    [
+     "var",
+     "pin_tmp"
+    ]
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.pin_mismatch",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:349 (recursive setup_pin)",
+   "to": "pin.setup.choose",
+   "when": true
+  },
+  {
+   "arg": "correct",
+   "depth": 1,
+   "do": "pin",
+   "error": null,
+   "from": "pin.enter",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "attempts_max",
+     "key": "attempts_left",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/keystore/flash.py:135",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "wrong",
+   "depth": 1,
+   "do": "pin",
+   "error": null,
+   "from": "pin.enter",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "attempts_left",
+     "op": "dec"
+    }
+   ],
+   "source": "src/keystore/flash.py:131",
+   "to": "alert.pin_error",
+   "when": [
+    ">",
+    [
+     "var",
+     "attempts_left"
+    ],
+    [
+     "lit",
+     1
+    ]
+   ]
+  },
+  {
+   "arg": "wrong",
+   "depth": 1,
+   "do": "pin",
+   "error": null,
+   "from": "pin.enter",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/flash.py:122",
+   "to": "alert.critical_wipe",
+   "when": [
+    "<=",
+    [
+     "var",
+     "attempts_left"
+    ],
+    [
+     "lit",
+     1
+    ]
+   ]
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.pin_error",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:297 (while is_locked)",
+   "to": "pin.enter",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.critical_wipe",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "pin_set",
+     "op": "set",
+     "value": false
+    },
+    {
+     "key": "key_saved",
+     "op": "set",
+     "value": false
+    },
+    {
+     "key": "mnemonic_loaded",
+     "op": "set",
+     "value": false
+    },
+    {
+     "key": "wallets",
+     "op": "set",
+     "value": []
+    },
+    {
+     "from": "attempts_max",
+     "key": "attempts_left",
+     "op": "set_from"
+    },
+    {
+     "key": "first_boot",
+     "op": "set",
+     "value": true
+    }
+   ],
+   "source": "src/specter.py:136 (wipe + reboot)",
+   "to": "boot",
+   "when": true
+  },
+  {
+   "arg": "Generate new key",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.init",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:266",
+   "to": "mnemonic.new",
+   "when": true
+  },
+  {
+   "arg": "Enter recovery phrase",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.init",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:272",
+   "to": "mnemonic.recover",
+   "when": true
+  },
+  {
+   "arg": "Import recovery phrase",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.init",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.init",
+   "set": [],
+   "source": "src/specter.py:289",
+   "to": "import.source",
+   "when": true
+  },
+  {
+   "arg": "{{keystore.load_button}}",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.init",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.init",
+   "set": [],
+   "source": "src/specter.py:280",
+   "to": "storage.select_file",
+   "when": true
+  },
+  {
+   "arg": "Device settings",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.init",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.init",
+   "set": [],
+   "source": "src/specter.py:287",
+   "to": "settings.device",
+   "when": true
+  },
+  {
+   "arg": " Done",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "mnemonic.new",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "mnemonic_loaded",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "wallets",
+     "op": "set",
+     "value": [
+      "Default"
+     ]
+    },
+    {
+     "key": "pin_tmp",
+     "op": "set",
+     "value": null
+    }
+   ],
+   "source": "src/specter.py:269 (set_mnemonic -> mainmenu)",
+   "to": "menu.main",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "mnemonic.new",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:267 (mnetic None -> initmenu again)",
+   "to": "menu.init",
+   "when": true
+  },
+  {
+   "arg": "toggle",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "mnemonic.new",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "words",
+     "op": "set",
+     "value": 24
+    }
+   ],
+   "source": "src/gui/screens/mnemonic.py:85",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": "$mnemonic",
+   "depth": 1,
+   "do": "text",
+   "error": null,
+   "from": "mnemonic.recover",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "text",
+     "key": "recover_text",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/gui/screens/mnemonic.py:338",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": "$mnemonic",
+   "depth": 1,
+   "do": "mnemonic",
+   "error": null,
+   "from": "mnemonic.recover",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "text",
+     "key": "recover_text",
+     "op": "set_from"
+    },
+    {
+     "key": "recover_valid",
+     "op": "set",
+     "value": true
+    }
+   ],
+   "source": "src/gui/screens/mnemonic.py:256-344 (autocomplete taps for every word)",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": " Done",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "mnemonic.recover",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "mnemonic_loaded",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "wallets",
+     "op": "set",
+     "value": [
+      "Default"
+     ]
+    },
+    {
+     "key": "recover_text",
+     "op": "set",
+     "value": ""
+    }
+   ],
+   "source": "src/specter.py:275 (set_mnemonic -> mainmenu)",
+   "to": "menu.main",
+   "when": [
+    "var",
+    "recover_valid"
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "mnemonic.recover",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/gui/screens/mnemonic.py:349",
+   "to": "menu.init",
+   "when": [
+    "==",
+    [
+     "var",
+     "recover_text"
+    ],
+    [
+     "lit",
+     ""
+    ]
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "mnemonic.recover",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/gui/screens/mnemonic.py:353",
+   "to": "modal.mnemonic_exit",
+   "when": [
+    "!=",
+    [
+     "var",
+     "recover_text"
+    ],
+    [
+     "lit",
+     ""
+    ]
+   ]
+  },
+  {
+   "arg": "Yes, leave",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "modal.mnemonic_exit",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "recover_text",
+     "op": "set",
+     "value": ""
+    }
+   ],
+   "source": "src/gui/screens/mnemonic.py:372",
+   "to": "menu.init",
+   "when": true
+  },
+  {
+   "arg": "No, stay here",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "modal.mnemonic_exit",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/gui/screens/mnemonic.py:374",
+   "to": "mnemonic.recover",
+   "when": true
+  },
+  {
+   "arg": "Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "import.source",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:303 (255 -> return)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "mnemonic",
+   "depth": 1,
+   "do": "scan",
+   "error": null,
+   "from": "import.source",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:305-322",
+   "to": "mnemonic.imported",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "mnemonic.imported",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "mnemonic_loaded",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "wallets",
+     "op": "set",
+     "value": [
+      "Default"
+     ]
+    }
+   ],
+   "source": "src/specter.py:326 (set_mnemonic)",
+   "to": "menu.main",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "mnemonic.imported",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:325 (return None -> initmenu)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.select_file",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/flash.py:261 (return False)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "file",
+   "depth": 1,
+   "do": "select",
+   "error": null,
+   "from": "storage.select_file",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.main",
+   "set": [
+    {
+     "key": "mnemonic_loaded",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "wallets",
+     "op": "set",
+     "value": [
+      "Default"
+     ]
+    }
+   ],
+   "source": "src/specter.py:280-285 (load_mnemonic -> mainmenu)",
+   "to": "alert.key_loaded",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.key_loaded",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:283",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Wallets",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.main",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.main",
+   "set": [],
+   "source": "src/specter.py:373 (app.menu)",
+   "to": "wallets.list",
+   "when": true
+  },
+  {
+   "arg": "Master public keys",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.main",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.main",
+   "set": [],
+   "source": "src/specter.py:373",
+   "to": "xpubs.menu",
+   "when": true
+  },
+  {
+   "arg": "Deterministic derivation (BIP-85)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.main",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.main",
+   "set": [],
+   "source": "src/specter.py:373",
+   "to": "bip85.menu",
+   "when": true
+  },
+  {
+   "arg": "Scan QR code",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.main",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.main",
+   "set": [],
+   "source": "src/specter.py:379 (host.get_data)",
+   "to": "qr.scan",
+   "when": true
+  },
+  {
+   "arg": "Open SD card file",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.main",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.main",
+   "set": [],
+   "source": "src/specter.py:379",
+   "to": "sd.select_file",
+   "when": true
+  },
+  {
+   "arg": "Lock device",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.main",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.main",
+   "set": [],
+   "source": "src/specter.py:367 (lock -> unlock -> main loop)",
+   "to": "pin.enter",
+   "when": true
+  },
+  {
+   "arg": "Settings",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.main",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.main",
+   "set": [],
+   "source": "src/specter.py:371 (settingsmenu)",
+   "to": "settings",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:412 (255 -> mainmenu)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Switch network ({{network_name}})",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings",
+   "set": [],
+   "source": "src/specter.py:429",
+   "to": "settings.network",
+   "when": true
+  },
+  {
+   "arg": "{{keystore.storage_button}}",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings",
+   "set": [],
+   "source": "src/specter.py:414 (storage_menu)",
+   "to": "storage.flash",
+   "when": [
+    "or",
+    [
+     "==",
+     [
+      "var",
+      "keystore.storage_button"
+     ],
+     [
+      "lit",
+      "Flash storage"
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "keystore.storage_button"
+     ],
+     [
+      "lit",
+      "Flash & SD card storage"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "{{keystore.storage_button}}",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings",
+   "set": [],
+   "source": "src/specter.py:414",
+   "to": "storage.smartcard",
+   "when": [
+    "==",
+    [
+     "var",
+     "keystore.storage_button"
+    ],
+    [
+     "lit",
+     "Smartcard storage"
+    ]
+   ]
+  },
+  {
+   "arg": "Enter passphrase",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings",
+   "set": [],
+   "source": "src/specter.py:420 (get_input)",
+   "to": "input.passphrase",
+   "when": true
+  },
+  {
+   "arg": "Show recovery phrase",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings",
+   "set": [],
+   "source": "src/specter.py:426 (show_mnemonic)",
+   "to": "prompt.mnemonic_warning",
+   "when": true
+  },
+  {
+   "arg": "Device settings",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings",
+   "set": [],
+   "source": "src/specter.py:427",
+   "to": "settings.device",
+   "when": true
+  },
+  {
+   "arg": "About this device",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings",
+   "set": [
+    {
+     "key": "about_depth",
+     "op": "set",
+     "value": 1
+    }
+   ],
+   "source": "src/specter.py:431-436 (show_about, then the settings menu is shown again)",
+   "to": "alert.about",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.network",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:452 (255)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "{{network item}}",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.network",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "value",
+     "key": "network",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/specter.py:453 (set_network -> back to settingsmenu)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "$text",
+   "depth": 1,
+   "do": "text",
+   "error": null,
+   "from": "input.passphrase",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "text",
+     "key": "passphrase",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/gui/screens/input.py:178",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": " Done",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "input.passphrase",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "passphrase_set",
+     "op": "set",
+     "value": true
+    }
+   ],
+   "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "input.passphrase",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:421 (pwd None -> settingsmenu)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.mnemonic_warning",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:371 (return)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.mnemonic_warning",
+   "host_result": null,
+   "pipeline": null,
+   "push": "mnemonic.export",
+   "set": [],
+   "source": "src/keystore/ram.py:373 (lock, unlock, export loop)",
+   "to": "pin.enter",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "mnemonic.export",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:410 (return -> settingsmenu)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Show as QR code",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "mnemonic.export",
+   "host_result": null,
+   "pipeline": null,
+   "push": "mnemonic.export",
+   "set": [],
+   "source": "src/keystore/ram.py:377",
+   "to": "menu.mnemonic_qr_format",
+   "when": true
+  },
+  {
+   "arg": "Save to SD card (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "mnemonic.export",
+   "host_result": null,
+   "pipeline": null,
+   "push": "mnemonic.export",
+   "set": [],
+   "source": "src/keystore/ram.py:397",
+   "to": "prompt.mnemonic_sd_warning",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 2,
+   "do": "click",
+   "error": null,
+   "from": "menu.mnemonic_qr_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:384 (255 -> return from show_mnemonic -> settingsmenu)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "{{format}}",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.mnemonic_qr_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:386-396",
+   "to": "qr.mnemonic",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "qr.mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:396 (loop -> export screen)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.mnemonic_sd_warning",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:400 (loop)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.mnemonic_sd_warning",
+   "host_result": null,
+   "pipeline": null,
+   "push": "mnemonic.export",
+   "set": [],
+   "source": "src/keystore/ram.py:401-409",
+   "to": "alert.mnemonic_saved",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.mnemonic_saved",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:409 (loop)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.device",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:587 (255 -> return)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Communication",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.device",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings.device",
+   "set": [],
+   "source": "src/specter.py:614",
+   "to": "settings.communication",
+   "when": true
+  },
+  {
+   "arg": "About this device",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.device",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings.device",
+   "set": [
+    {
+     "key": "about_depth",
+     "op": "set",
+     "value": 2
+    }
+   ],
+   "source": "src/specter.py:611-612 (show_about then `return`: leaves the device settings loop, the caller menu is shown again)",
+   "to": "alert.about",
+   "when": true
+  },
+  {
+   "arg": "Change PIN code",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.device",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings.device",
+   "set": [
+    {
+     "key": "pin_flow",
+     "op": "set",
+     "value": "change"
+    }
+   ],
+   "source": "src/specter.py:608",
+   "to": "pin.change.old",
+   "when": true
+  },
+  {
+   "arg": "Reboot",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.device",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings.device",
+   "set": [],
+   "source": "src/specter.py:591",
+   "to": "prompt.reboot",
+   "when": true
+  },
+  {
+   "arg": "Wipe the device",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.device",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings.device",
+   "set": [],
+   "source": "src/specter.py:599",
+   "to": "prompt.wipe",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.communication",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:496 (255 -> return)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "USB communication",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.communication",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings.communication",
+   "set": [],
+   "source": "src/specter.py:498",
+   "to": "host.settings.usb",
+   "when": true
+  },
+  {
+   "arg": "QR scanner",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.communication",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings.communication",
+   "set": [],
+   "source": "src/specter.py:498",
+   "to": "host.settings.qr",
+   "when": true
+  },
+  {
+   "arg": "SD card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "settings.communication",
+   "host_result": null,
+   "pipeline": null,
+   "push": "settings.communication",
+   "set": [],
+   "source": "src/specter.py:498",
+   "to": "host.settings.sd",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "host.settings.usb",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/gui/screens/settings.py:40",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Enable USB communication",
+   "depth": 1,
+   "do": "toggle",
+   "error": null,
+   "from": "host.settings.usb",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/gui/screens/settings.py:15",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "host.settings.usb",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "toggle",
+     "key": "host.usb.enabled",
+     "op": "set_from"
+    },
+    {
+     "from": "changed",
+     "key": "usb_changed",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/hosts/core.py:95",
+   "to": "alert.settings_updated",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.settings_updated",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/core.py:98 -> back to communication menu loop",
+   "to": "$pop",
+   "when": [
+    "not",
+    [
+     "var",
+     "usb_changed"
+    ]
+   ]
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.settings_updated",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "usb_changed",
+     "op": "set",
+     "value": false
+    }
+   ],
+   "source": "src/hosts/usb.py:58 (reboot required)",
+   "to": "prompt.reboot_required",
+   "when": [
+    "var",
+    "usb_changed"
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.reboot_required",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:505 (declined -> menu loop)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.reboot_required",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:506 (reboot)",
+   "to": "boot",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "host.settings.qr",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/qr.py:680",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "host.settings.qr",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/qr.py:680 (save_settings + alert)",
+   "to": "alert.settings_updated",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "host.settings.sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/core.py:95",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "host.settings.sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/core.py:95",
+   "to": "alert.settings_updated",
+   "when": true
+  },
+  {
+   "arg": " Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "pin.change.old",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/ram.py:354 (old_pin None -> return)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "wrong",
+   "depth": 1,
+   "do": "pin",
+   "error": null,
+   "from": "pin.change.old",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "attempts_left",
+     "op": "dec"
+    }
+   ],
+   "source": "src/keystore/ram.py:359 (_unlock raises PinError)",
+   "to": "alert.pin_error",
+   "when": [
+    ">",
+    [
+     "var",
+     "attempts_left"
+    ],
+    [
+     "lit",
+     1
+    ]
+   ]
+  },
+  {
+   "arg": "correct",
+   "depth": 1,
+   "do": "pin",
+   "error": null,
+   "from": "pin.change.old",
+   "host_result": null,
+   "pipeline": null,
+   "push": "alert.pin_changed",
+   "set": [],
+   "source": "src/keystore/ram.py:360 (setup_pin)",
+   "to": "pin.setup.choose",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 2,
+   "do": "click",
+   "error": null,
+   "from": "alert.pin_changed",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "pin_flow",
+     "op": "set",
+     "value": "setup"
+    }
+   ],
+   "source": "src/specter.py:608-610 (change_pin then `return`: leaves the device settings loop, the caller menu is shown again)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.reboot",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:597 (return -> menu loop)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.reboot",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    },
+    {
+     "key": "first_boot",
+     "op": "set",
+     "value": false
+    }
+   ],
+   "source": "src/specter.py:596 (reboot)",
+   "to": "boot",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.wipe",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:607 (return)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.wipe",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    },
+    {
+     "key": "pin_set",
+     "op": "set",
+     "value": false
+    },
+    {
+     "key": "key_saved",
+     "op": "set",
+     "value": false
+    },
+    {
+     "key": "mnemonic_loaded",
+     "op": "set",
+     "value": false
+    },
+    {
+     "key": "wallets",
+     "op": "set",
+     "value": []
+    },
+    {
+     "from": "attempts_max",
+     "key": "attempts_left",
+     "op": "set_from"
+    },
+    {
+     "key": "first_boot",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "host.usb.enabled",
+     "op": "set",
+     "value": false
+    },
+    {
+     "key": "network",
+     "op": "set",
+     "value": "main"
+    }
+   ],
+   "source": "src/specter.py:606 (wipe -> reboot)",
+   "to": "boot",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": "$about_depth",
+   "do": "click",
+   "error": null,
+   "from": "alert.about",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:476 -> returns to the caller",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "qr.scan",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/gui/specter.py:54 (host.abort)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "$payload",
+   "depth": 1,
+   "do": "scan",
+   "error": null,
+   "from": "qr.scan",
+   "host_result": null,
+   "pipeline": "tx.sign",
+   "push": "alert.tx_signed",
+   "set": [],
+   "source": "src/specter.py:385 (process_host_request)",
+   "to": "$pipeline",
+   "when": [
+    "flag",
+    "payload is a signing request"
+   ]
+  },
+  {
+   "arg": "$payload",
+   "depth": 1,
+   "do": "scan",
+   "error": null,
+   "from": "qr.scan",
+   "host_result": null,
+   "pipeline": null,
+   "push": "$pop",
+   "set": [],
+   "source": "src/apps/wallets/manager.py:252",
+   "to": "wallet.confirm",
+   "when": [
+    "flag",
+    "payload is addwallet"
+   ]
+  },
+  {
+   "arg": "$payload",
+   "depth": 1,
+   "do": "scan",
+   "error": null,
+   "from": "qr.scan",
+   "host_result": null,
+   "pipeline": null,
+   "push": "$pop",
+   "set": [],
+   "source": "src/specter.py:703",
+   "to": "mnemonic.imported",
+   "when": [
+    "flag",
+    "payload is a mnemonic"
+   ]
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.confirm",
+   "host_result": "success",
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "new wallet name",
+     "op": "wallet_append"
+    }
+   ],
+   "source": "src/apps/wallets/manager.py:259",
+   "to": "$pop",
+   "when": [
+    "flag",
+    "host request"
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.confirm",
+   "host_result": "error: User cancelled",
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:259",
+   "to": "$pop",
+   "when": [
+    "flag",
+    "host request"
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "sd.select_file",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/sd.py:50 (sd_file None)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "file",
+   "depth": 1,
+   "do": "select",
+   "error": null,
+   "from": "sd.select_file",
+   "host_result": null,
+   "pipeline": "tx.sign",
+   "push": "prompt.sd_saved",
+   "set": [],
+   "source": "src/specter.py:385",
+   "to": "$pipeline",
+   "when": [
+    "flag",
+    "file is a signing request"
+   ]
+  },
+  {
+   "arg": "file",
+   "depth": 1,
+   "do": "select",
+   "error": "Host error: No matching files found on the SD card",
+   "from": "sd.select_file",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/sd.py:80",
+   "to": "error",
+   "when": [
+    "flag",
+    "no matching files"
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.sd_saved",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/sd.py:141 (no QR)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.sd_saved",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/sd.py:165",
+   "to": "menu.sd_qr_format",
+   "when": [
+    "flag",
+    "payload is a psbt"
+   ]
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.sd_saved",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/sd.py:179-187 (text QR)",
+   "to": "alert.tx_signed",
+   "when": [
+    "var",
+    "payload"
+   ]
+  },
+  {
+   "arg": "{{format}}",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.sd_qr_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/sd.py:185-187",
+   "to": "alert.tx_signed",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.signmessage",
+   "host_result": "error: User cancelled",
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/signmessage/signmessage.py:74",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.signmessage",
+   "host_result": "<base64 signature>",
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/signmessage/signmessage.py:76",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.setlabel",
+   "host_result": "error: User cancelled",
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "current_label",
+     "key": "label",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/label.py:41",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.setlabel",
+   "host_result": "<label>",
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "request_label",
+     "key": "label",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/label.py:43",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.slip77",
+   "host_result": "error: User cancelled",
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/blindingkeys/app.py:48",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.slip77",
+   "host_result": "<wif>",
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/blindingkeys/app.py:49",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.backup",
+   "host_result": "error: User cancelled",
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/backup.py:30",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.backup",
+   "host_result": "success",
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "payload",
+     "key": "mnemonic",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/backup.py:31",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:83 (255 -> return False)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Single key",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "key": "derivation",
+     "op": "set",
+     "value": "m/84h/{{coin}}h/{{account}}h"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True)",
+   "to": "xpub.show",
+   "when": true
+  },
+  {
+   "arg": "Multisig",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "key": "derivation",
+     "op": "set",
+     "value": "m/48h/{{coin}}h/{{account}}h/2h"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:137",
+   "to": "xpub.show",
+   "when": true
+  },
+  {
+   "arg": "Show more keys",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:85 (menu show_all=True)",
+   "to": "xpubs.menu_more",
+   "when": true
+  },
+  {
+   "arg": "Change account number",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:92",
+   "to": "numeric.account",
+   "when": true
+  },
+  {
+   "arg": "Enter custom derivation",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.main",
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:87",
+   "to": "derivation.input",
+   "when": true
+  },
+  {
+   "arg": "Export all keys for this account",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:101",
+   "to": "xpubs.save_format",
+   "when": true
+  },
+  {
+   "arg": "Export multiple accounts",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:111",
+   "to": "numeric.account_start",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu_more",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:83 (return False ends the app menu)",
+   "to": "menu.main",
+   "when": true
+  },
+  {
+   "arg": "{{key}}",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.menu_more",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "from": "value",
+     "key": "derivation",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:137",
+   "to": "xpub.show",
+   "when": true
+  },
+  {
+   "arg": "$digits",
+   "depth": 1,
+   "do": "text",
+   "error": null,
+   "from": "numeric.account",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "text",
+     "key": "account_input",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/gui/screens/input.py:461",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.account",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or 0",
+     "key": "account",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:94-100 (menu again)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.account_start",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or account",
+     "key": "from_account",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:126",
+   "to": "numeric.account_end",
+   "when": true
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.account_end",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or account",
+     "key": "to_account",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:132",
+   "to": "xpubs.save_format",
+   "when": true
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "derivation.input",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "from": "m/$text",
+     "key": "derivation",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:89 (return True -> xpubs menu afterwards)",
+   "to": "xpub.show",
+   "when": true
+  },
+  {
+   "arg": "Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "derivation.input",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:139 (der None -> return False)",
+   "to": "menu.main",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:297 (None -> return True/False)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": " Save to SD",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": "$pop",
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:300-309",
+   "to": "alert.xpub_saved_single",
+   "when": true
+  },
+  {
+   "arg": " Create wallet",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpub.show",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:298 (create_wallet)",
+   "to": "xpubs.create_wallet",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.xpub_saved_single",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:305",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:398 (None)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Specter-DIY (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "specter-diy"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:400",
+   "to": "alert.xpub_saved",
+   "when": [
+    "and",
+    [
+     "var",
+     "sd_present"
+    ],
+    [
+     "var",
+     "exporting"
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:402",
+   "to": "alert.xpub_saved",
+   "when": [
+    "and",
+    [
+     "var",
+     "sd_present"
+    ],
+    [
+     "var",
+     "exporting"
+    ]
+   ]
+  },
+  {
+   "arg": "Specter-DIY (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "specter-diy"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:189",
+   "to": "alert.xpubs_saved_all",
+   "when": [
+    "and",
+    [
+     "var",
+     "sd_present"
+    ],
+    [
+     "var",
+     "exporting"
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:200",
+   "to": "alert.xpubs_saved_all_cc",
+   "when": [
+    "and",
+    [
+     "var",
+     "sd_present"
+    ],
+    [
+     "var",
+     "exporting"
+    ]
+   ]
+  },
+  {
+   "arg": "{{format}}",
+   "depth": 1,
+   "do": "click",
+   "error": "Application error: Please insert SD card",
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:150",
+   "to": "error",
+   "when": [
+    "not",
+    [
+     "var",
+     "sd_present"
+    ]
+   ]
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.xpub_saved",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:106 -> menu()",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.xpubs_saved_all",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:189 -> menu()",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.xpubs_saved_all_cc",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:200 -> menu()",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.create_wallet",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:351 (return)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "{{type}}",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.create_wallet",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [
+    {
+     "from": "label",
+     "key": "wallet.type",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:353-377",
+   "to": "wallet.name_input",
+   "when": true
+  },
+  {
+   "arg": "$text",
+   "depth": 1,
+   "do": "text",
+   "error": null,
+   "from": "wallet.name_input",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "text",
+     "key": "new wallet name",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/gui/screens/input.py:178",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": " Done",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "wallet.name_input",
+   "host_result": null,
+   "pipeline": null,
+   "push": "xpubs.menu",
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)",
+   "to": "wallet.confirm",
+   "when": [
+    "var",
+    "new"
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.name_input",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:378 (not name -> return)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "bip85.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:90 (255 -> return False)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "{{item}}",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "bip85.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": "bip85.menu",
+   "set": [
+    {
+     "from": "value",
+     "key": "bip85.item",
+     "op": "set_from"
+    },
+    {
+     "from": "12 + 6*item for mnemonics",
+     "key": "n",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/bip85.py:93",
+   "to": "numeric.bip85_index",
+   "when": true
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.bip85_index",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or 0",
+     "key": "index",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/bip85.py:100-113",
+   "to": "bip85.mnemonic",
+   "when": [
+    "<=",
+    [
+     "var",
+     "bip85.item"
+    ],
+    [
+     "lit",
+     2
+    ]
+   ]
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.bip85_index",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or 0",
+     "key": "index",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/bip85.py:153",
+   "to": "numeric.bip85_bytes",
+   "when": [
+    "==",
+    [
+     "var",
+     "bip85.item"
+    ],
+    [
+     "lit",
+     5
+    ]
+   ]
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.bip85_index",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or 0",
+     "key": "index",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/bip85.py:144-175",
+   "to": "bip85.result",
+   "when": [
+    "or",
+    [
+     "==",
+     [
+      "var",
+      "bip85.item"
+     ],
+     [
+      "lit",
+      3
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "bip85.item"
+     ],
+     [
+      "lit",
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "key",
+   "error": null,
+   "from": "numeric.bip85_bytes",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "account_input or 32",
+     "key": "bytes",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/bip85.py:166-175",
+   "to": "bip85.result",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "bip85.mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:142 (return True -> menu)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Show QR code",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "bip85.mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": "bip85.menu",
+   "set": [],
+   "source": "src/apps/bip85.py:114",
+   "to": "bip85.qr",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "bip85.qr",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:116 -> return True",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Save to SD card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "bip85.mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": "bip85.menu",
+   "set": [],
+   "source": "src/apps/bip85.py:118-136",
+   "to": "alert.bip85_saved",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "bip85.result",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:175 -> return True",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Save to SD card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "bip85.result",
+   "host_result": null,
+   "pipeline": null,
+   "push": "bip85.menu",
+   "set": [],
+   "source": "src/apps/bip85.py:176-187",
+   "to": "alert.bip85_saved",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.bip85_saved",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/bip85.py:130 -> return True",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Use now (load to device)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "bip85.mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": "menu.main",
+   "set": [],
+   "source": "src/apps/bip85.py:138 (communicate set_mnemonic)",
+   "to": "prompt.set_mnemonic",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.set_mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    },
+    {
+     "from": "derived",
+     "key": "mnemonic",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/specter.py:237 (set_mnemonic)",
+   "to": "menu.main",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.set_mnemonic",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/apps/bip85.py:141 (return False)",
+   "to": "menu.main",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.flash",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/flash.py:336 (255 -> return False)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Save key",
+   "depth": 1,
+   "do": "click",
+   "error": "Keystore error: Recovery phrase is not loaded",
+   "from": "storage.flash",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/flash.py:219",
+   "to": "error",
+   "when": [
+    "not",
+    [
+     "var",
+     "mnemonic_loaded"
+    ]
+   ]
+  },
+  {
+   "arg": "Save key",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.flash",
+   "host_result": null,
+   "pipeline": null,
+   "push": "storage.flash",
+   "set": [],
+   "source": "src/keystore/flash.py:223",
+   "to": "storage.name",
+   "when": [
+    "and",
+    [
+     "var",
+     "mnemonic_loaded"
+    ],
+    [
+     "var",
+     "flash"
+    ]
+   ]
+  },
+  {
+   "arg": "Save key",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.flash",
+   "host_result": null,
+   "pipeline": null,
+   "push": "storage.flash",
+   "set": [],
+   "source": "src/keystore/sdcard.py:61",
+   "to": "storage.media",
+   "when": [
+    "and",
+    [
+     "var",
+     "mnemonic_loaded"
+    ],
+    [
+     "var",
+     "sd"
+    ]
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.media",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/sdcard.py:64 (path None)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "{{media}}",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.media",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "value",
+     "key": "media",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/keystore/sdcard.py:66",
+   "to": "storage.name",
+   "when": true
+  },
+  {
+   "arg": "$text",
+   "depth": 1,
+   "do": "text",
+   "error": null,
+   "from": "storage.name",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "text",
+     "key": "seed name",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/gui/screens/input.py:178",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.name",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/flash.py:225 (None -> return)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": " Done",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.name",
+   "host_result": null,
+   "pipeline": null,
+   "push": "storage.flash",
+   "set": [
+    {
+     "key": "key_saved",
+     "op": "set",
+     "value": true
+    }
+   ],
+   "source": "src/keystore/flash.py:238-243",
+   "to": "alert.key_stored",
+   "when": [
+    "not",
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": " Done",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.name",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/flash.py:229",
+   "to": "prompt.file_exists",
+   "when": [
+    "var",
+    "file_exists"
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.file_exists",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/flash.py:235 (return)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.file_exists",
+   "host_result": null,
+   "pipeline": null,
+   "push": "storage.flash",
+   "set": [
+    {
+     "key": "key_saved",
+     "op": "set",
+     "value": true
+    }
+   ],
+   "source": "src/keystore/flash.py:238",
+   "to": "alert.key_stored",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.key_stored",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/flash.py:341 -> storage menu loop",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Load key",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.flash",
+   "host_result": null,
+   "pipeline": null,
+   "push": "alert.key_loaded_storage",
+   "set": [],
+   "source": "src/keystore/flash.py:344-349",
+   "to": "storage.select_file",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.key_loaded_storage",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "mnemonic_loaded",
+     "op": "set",
+     "value": true
+    }
+   ],
+   "source": "src/keystore/flash.py:346 (return True -> init_apps, settings)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Delete key",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.flash",
+   "host_result": null,
+   "pipeline": null,
+   "push": "alert.key_deleted",
+   "set": [],
+   "source": "src/keystore/flash.py:350-353",
+   "to": "storage.select_file",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.key_deleted",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/flash.py:352 -> storage menu loop",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.smartcard",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/memorycard.py:383 (255 -> return False)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Save key to the card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.smartcard",
+   "host_result": null,
+   "pipeline": null,
+   "push": "storage.smartcard",
+   "set": [],
+   "source": "src/keystore/memorycard.py:230-256",
+   "to": "prompt.card_encrypt",
+   "when": [
+    "not",
+    [
+     "var",
+     "card_data"
+    ]
+   ]
+  },
+  {
+   "arg": "Save key to the card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.smartcard",
+   "host_result": null,
+   "pipeline": null,
+   "push": "storage.smartcard",
+   "set": [],
+   "source": "src/keystore/memorycard.py:243",
+   "to": "prompt.card_overwrite",
+   "when": [
+    "var",
+    "card_data"
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.card_overwrite",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/memorycard.py:246",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Continue",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.card_overwrite",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/memorycard.py:248",
+   "to": "prompt.card_encrypt",
+   "when": true
+  },
+  {
+   "arg": "Encrypt",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.card_encrypt",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "encrypted",
+     "op": "set",
+     "value": true
+    },
+    {
+     "key": "key_saved",
+     "op": "set",
+     "value": true
+    }
+   ],
+   "source": "src/keystore/memorycard.py:257-273",
+   "to": "alert.card_saved",
+   "when": true
+  },
+  {
+   "arg": "Keep as plain text",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.card_encrypt",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "encrypted",
+     "op": "set",
+     "value": false
+    },
+    {
+     "key": "key_saved",
+     "op": "set",
+     "value": true
+    }
+   ],
+   "source": "src/keystore/memorycard.py:257-273",
+   "to": "alert.card_saved",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.card_saved",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/memorycard.py:267 -> storage menu loop",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Load key from the card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.smartcard",
+   "host_result": null,
+   "pipeline": null,
+   "push": "$pop",
+   "set": [],
+   "source": "src/keystore/memorycard.py:387-392",
+   "to": "alert.card_key_loaded",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.card_key_loaded",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "mnemonic_loaded",
+     "op": "set",
+     "value": true
+    }
+   ],
+   "source": "src/keystore/memorycard.py:389 (return True)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Delete key from the card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.smartcard",
+   "host_result": null,
+   "pipeline": null,
+   "push": "storage.smartcard",
+   "set": [],
+   "source": "src/keystore/memorycard.py:393-405",
+   "to": "prompt.card_delete",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.card_delete",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/memorycard.py:397",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.card_delete",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "key_saved",
+     "op": "set",
+     "value": false
+    }
+   ],
+   "source": "src/keystore/memorycard.py:398-405",
+   "to": "alert.card_key_deleted",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.card_key_deleted",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/memorycard.py:400 -> storage menu loop",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Use a different card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.smartcard",
+   "host_result": null,
+   "pipeline": null,
+   "push": "storage.smartcard",
+   "set": [],
+   "source": "src/keystore/memorycard.py:406-422",
+   "to": "prompt.card_switch",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.card_switch",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/memorycard.py:414",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.card_switch",
+   "host_result": null,
+   "pipeline": null,
+   "push": "alert.card_swap",
+   "set": [],
+   "source": "src/keystore/memorycard.py:415-417 (lock, unlock, lock)",
+   "to": "pin.enter",
+   "when": true
+  },
+  {
+   "arg": "Continue",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.card_swap",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/memorycard.py:421 (check_card)",
+   "to": "progress.card_wait",
+   "when": true
+  },
+  {
+   "arg": " Get card info",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "storage.smartcard",
+   "host_result": null,
+   "pipeline": null,
+   "push": "storage.smartcard",
+   "set": [],
+   "source": "src/keystore/memorycard.py:423",
+   "to": "alert.card_info",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.card_info",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/keystore/memorycard.py:469 -> storage menu loop",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallets.list",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:119 (255 -> return False)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "{{wallet name}}",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallets.list",
+   "host_result": null,
+   "pipeline": null,
+   "push": "wallets.list",
+   "set": [
+    {
+     "from": "label",
+     "key": "wallet.name",
+     "op": "set_from"
+    },
+    {
+     "key": "index",
+     "op": "set",
+     "value": 0
+    },
+    {
+     "key": "branch",
+     "op": "set",
+     "value": "Receiving"
+    }
+   ],
+   "source": "src/apps/wallets/manager.py:126 (w.show)",
+   "to": "wallet.address",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.address",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/screens.py (Alert release -> None)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.address",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "index+1",
+     "key": "index",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/wallets/screens.py:89 (next)",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": "",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.address",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "index-1",
+     "key": "index",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/wallets/screens.py:93 (prev)",
+   "to": "$self",
+   "when": [
+    ">",
+    [
+     "var",
+     "index"
+    ],
+    [
+     "lit",
+     0
+    ]
+   ]
+  },
+  {
+   "arg": " Settings",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.address",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/screens.py:82 (show_menu -> MENU)",
+   "to": "wallet.menu",
+   "when": true
+  },
+  {
+   "arg": "title",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.address",
+   "host_result": null,
+   "pipeline": null,
+   "push": "wallets.list",
+   "set": [],
+   "source": "src/apps/wallets/screens.py:79 (rename -> EDIT)",
+   "to": "wallet.rename",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:56 (255 -> continue)",
+   "to": "wallet.address",
+   "when": true
+  },
+  {
+   "arg": "Show detailed information",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:58 (INFO)",
+   "to": "wallet.info",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.info",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:62 (continue)",
+   "to": "wallet.address",
+   "when": true
+  },
+  {
+   "arg": "Export wallet descriptor",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:64 (EXPORT)",
+   "to": "wallet.export",
+   "when": true
+  },
+  {
+   "arg": " Change the name",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": "wallets.list",
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:51 (EDIT)",
+   "to": "wallet.rename",
+   "when": true
+  },
+  {
+   "arg": " Delete wallet",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.menu",
+   "host_result": null,
+   "pipeline": null,
+   "push": "wallets.list",
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:53 (DELETE)",
+   "to": "prompt.wallet_delete",
+   "when": true
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.export",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:100 (else -> return -> continue)",
+   "to": "wallet.address",
+   "when": true
+  },
+  {
+   "arg": "Show QR code",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.export",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:85",
+   "to": "wallet.export.qr",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.export.qr",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:87 (loop)",
+   "to": "wallet.export",
+   "when": true
+  },
+  {
+   "arg": "Save to SD card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.export",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:88-99",
+   "to": "alert.wallet_exported",
+   "when": [
+    "and",
+    [
+     "var",
+     "sd_present"
+    ],
+    [
+     "not",
+     [
+      "var",
+      "file_exists"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Save to SD card",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.export",
+   "host_result": null,
+   "pipeline": null,
+   "push": "wallet.export",
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:93-96",
+   "to": "prompt.overwrite_sd",
+   "when": [
+    "and",
+    [
+     "var",
+     "sd_present"
+    ],
+    [
+     "var",
+     "file_exists"
+    ]
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:95 (return)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.overwrite_sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": "wallet.export",
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:97-99",
+   "to": "alert.wallet_exported",
+   "when": true
+  },
+  {
+   "arg": "Save to SD card",
+   "depth": 1,
+   "do": "click",
+   "error": "Wallet error: SD card is not present",
+   "from": "wallet.export",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:90",
+   "to": "error",
+   "when": [
+    "not",
+    [
+     "var",
+     "sd_present"
+    ]
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.wallet_exported",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/wallet.py:99 (loop)",
+   "to": "wallet.export",
+   "when": true
+  },
+  {
+   "arg": "$text",
+   "depth": 1,
+   "do": "text",
+   "error": null,
+   "from": "wallet.rename",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "text",
+     "key": "rename_text",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/gui/screens/input.py:178",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": " Done",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.rename",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "from": "rename_text",
+     "key": "wallet.name",
+     "op": "set_from"
+    }
+   ],
+   "source": "src/apps/wallets/manager.py:144 (save)",
+   "to": "$pop",
+   "when": [
+    "and",
+    [
+     "!=",
+     [
+      "var",
+      "rename_text"
+     ],
+     [
+      "lit",
+      ""
+     ]
+    ],
+    [
+     "!=",
+     [
+      "var",
+      "rename_text"
+     ],
+     [
+      "var",
+      "wallet.name"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": " Done",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.rename",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:144 (ignored)",
+   "to": "$pop",
+   "when": [
+    "or",
+    [
+     "==",
+     [
+      "var",
+      "rename_text"
+     ],
+     [
+      "lit",
+      ""
+     ]
+    ],
+    [
+     "==",
+     [
+      "var",
+      "rename_text"
+     ],
+     [
+      "var",
+      "wallet.name"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.rename",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:143 (None -> return True)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.wallet_delete",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:134",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.wallet_delete",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "wallet.name",
+     "op": "wallet_remove_current"
+    }
+   ],
+   "source": "src/apps/wallets/manager.py:135 (delete_wallet)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.wallet_nokey",
+   "host_result": "error: User cancelled",
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:679",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.wallet_nokey",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:681",
+   "to": "wallet.confirm",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.confirm",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:259 (return False)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "wallet.confirm",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "new wallet name",
+     "op": "wallet_append"
+    }
+   ],
+   "source": "src/apps/wallets/manager.py:258 (add_wallet)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Proceed anyway",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.sighash",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "sighash",
+     "op": "set",
+     "value": "provided"
+    }
+   ],
+   "source": "src/apps/wallets/manager.py:660 (return None)",
+   "to": "$next",
+   "when": true
+  },
+  {
+   "arg": "Only sign ALL",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.sighash",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "sighash",
+     "op": "set",
+     "value": "ALL"
+    }
+   ],
+   "source": "src/apps/wallets/manager.py:669",
+   "to": "$next",
+   "when": [
+    "flag",
+    "some inputs default"
+   ]
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.sighash",
+   "host_result": "error: User cancelled",
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:667 (return False)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.already_signed",
+   "host_result": "error: User cancelled",
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:359",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.already_signed",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:362",
+   "to": "$next",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.unknown_wallet",
+   "host_result": "error: User cancelled",
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:363",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "prompt.unknown_wallet",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:365",
+   "to": "$next",
+   "when": true
+  },
+  {
+   "arg": "Cancel",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "tx.confirm",
+   "host_result": "error: User cancelled",
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/wallets/manager.py:323 (options None)",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Confirm",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "tx.confirm",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "gaps",
+     "op": "set",
+     "value": "updated"
+    }
+   ],
+   "source": "src/apps/wallets/manager.py:329-332 (sign)",
+   "to": "alert.tx_signed",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.tx_signed",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/hosts/qr.py:1089 (qr_alert result)",
+   "to": "$pop",
+   "when": true
+  }
+ ]
+}

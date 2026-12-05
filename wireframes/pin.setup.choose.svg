@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="828" viewBox="0 0 480 828">
+<rect x="0" y="800" width="480" height="28" fill="#0b121a"/>
+<rect width="480" height="800" fill="#192432"/>
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff22" stroke-width="2"/></pattern></defs>
+<text x="445" y="24" font-family="Roboto, Arial, sans-serif" font-size="18" fill="#00D100" text-anchor="middle" font-weight="400" opacity="1.0">█</text>
+<text x="240" y="52" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="600" opacity="1.0">Choose your PIN code</text>
+<text x="240" y="80" font-family="Roboto Mono, monospace" font-size="16" fill="#8B9AA5" text-anchor="middle" font-weight="400" opacity="1.0">using internal storage</text>
+<rect x="20" y="109" width="440" height="31" fill="none" stroke="#ffffff22"/>
+<text x="240" y="133" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">• • • •</text>
+<text x="240" y="160" font-family="Roboto, Arial, sans-serif" font-size="22" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">injury mask</text>
+<text x="240" y="159" font-family="Roboto Mono, monospace" font-size="16" fill="#8B9AA5" text-anchor="middle" font-weight="400" opacity="1.0">Remember these words,they will stay the same on this</text>
+<text x="240" y="179" font-family="Roboto Mono, monospace" font-size="16" fill="#8B9AA5" text-anchor="middle" font-weight="400" opacity="1.0">device.</text>
+<text x="80" y="290" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">3</text>
+<line x1="0" y1="340" x2="480" y2="340" stroke="#ffffff18"/>
+<text x="240" y="290" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">7</text>
+<line x1="0" y1="340" x2="480" y2="340" stroke="#ffffff18"/>
+<text x="400" y="290" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">1</text>
+<line x1="0" y1="340" x2="480" y2="340" stroke="#ffffff18"/>
+<text x="80" y="410" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">9</text>
+<line x1="0" y1="460" x2="480" y2="460" stroke="#ffffff18"/>
+<text x="240" y="410" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">0</text>
+<line x1="0" y1="460" x2="480" y2="460" stroke="#ffffff18"/>
+<text x="400" y="410" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">5</text>
+<line x1="0" y1="460" x2="480" y2="460" stroke="#ffffff18"/>
+<text x="80" y="530" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">2</text>
+<line x1="0" y1="580" x2="480" y2="580" stroke="#ffffff18"/>
+<text x="240" y="530" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">8</text>
+<line x1="0" y1="580" x2="480" y2="580" stroke="#ffffff18"/>
+<text x="400" y="530" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">6</text>
+<line x1="0" y1="580" x2="480" y2="580" stroke="#ffffff18"/>
+<text x="80" y="650" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">✕</text>
+<line x1="0" y1="700" x2="480" y2="700" stroke="#ffffff18"/>
+<text x="240" y="650" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0">4</text>
+<line x1="0" y1="700" x2="480" y2="700" stroke="#ffffff18"/>
+<text x="400" y="650" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="400" opacity="1.0"> </text>
+<line x1="0" y1="700" x2="480" y2="700" stroke="#ffffff18"/>
+<rect x="20" y="700" width="440" height="70" rx="10" fill="#506072" opacity="1"/>
+<text x="240" y="746" font-family="Roboto, Arial, sans-serif" font-size="22" fill="#EEEEEE" text-anchor="middle" font-weight="400" opacity="1.0">Next ▶</text>
+<text x="8" y="819" font-family="Roboto Mono, monospace" font-size="13" fill="#8B9AA5" text-anchor="start" font-weight="400" opacity="1.0">pin.setup.choose</text>
+<text x="472" y="819" font-family="Roboto Mono, monospace" font-size="11" fill="#55606e" text-anchor="end" font-weight="400" opacity="1.0">src/keystore/ram.py:322 (RAMKeyStore.setup_pin)</text>
+</svg>

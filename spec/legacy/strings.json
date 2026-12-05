@@ -1,0 +1,3662 @@
+{
+ "legacy_commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+ "count": 914,
+ "strings": [
+  {
+   "text": "Base app that Specter can run",
+   "source": "src/app.py:1"
+  },
+  {
+   "text": "path is the folder where this app should store data",
+   "source": "src/app.py:22"
+  },
+  {
+   "text": "Checks if the app can process this stream",
+   "source": "src/app.py:28"
+  },
+  {
+   "text": "Gets prefix from the stream (first \"word\")",
+   "source": "src/app.py:33"
+  },
+  {
+   "text": "\n        This method is called when new key is loaded\n        or a different network is selected.\n        `show_loader` is a function that is used to display a loader while processing data\n        `communicate` is an async function that allows cross-app communication with another apps.\n        Pass a readable stream to `communicate` function to simulate host command processing.\n        Optionally you can pass a name of the app to communicate with\n        by calling i.e. `await self.communicate(stream, app=\"wallets\")`\n        ",
+   "source": "src/app.py:46"
+  },
+  {
+   "text": "\n        Delete all the contents of the app\n        including the app folder itself.\n        ",
+   "source": "src/app.py:61"
+  },
+  {
+   "text": "Application error",
+   "source": "src/app.py:78"
+  },
+  {
+   "text": "\nBackup app - can load secrets from a text file or qr code that starts with\nbip39: <recovery phrase>\n",
+   "source": "src/apps/backup.py:1"
+  },
+  {
+   "text": "Allows to load mnemonic from text file / QR code",
+   "source": "src/apps/backup.py:13"
+  },
+  {
+   "text": "Prefix is not valid: %s",
+   "source": "src/apps/backup.py:22"
+  },
+  {
+   "text": "Invalid mnemonic!",
+   "source": "src/apps/backup.py:25"
+  },
+  {
+   "text": "Load this mnemonic to memory?",
+   "source": "src/apps/backup.py:26"
+  },
+  {
+   "text": "Mnemonic:",
+   "source": "src/apps/backup.py:26"
+  },
+  {
+   "text": "index: %d",
+   "source": "src/apps/bip85.py:101"
+  },
+  {
+   "text": "Derived %d-word mnemonic",
+   "source": "src/apps/bip85.py:110"
+  },
+  {
+   "text": "File %s already exists on the SD card. Overwrite?",
+   "source": "src/apps/bip85.py:124"
+  },
+  {
+   "text": "Overwrite?",
+   "source": "src/apps/bip85.py:124"
+  },
+  {
+   "text": "Mnemonic is saved as\n\n%s",
+   "source": "src/apps/bip85.py:133"
+  },
+  {
+   "text": "Derived private key",
+   "source": "src/apps/bip85.py:145"
+  },
+  {
+   "text": "Derived master private key",
+   "source": "src/apps/bip85.py:149"
+  },
+  {
+   "text": "Number of bytes to generate",
+   "source": "src/apps/bip85.py:155"
+  },
+  {
+   "text": "16 <= N <= 64. Default: 32",
+   "source": "src/apps/bip85.py:156"
+  },
+  {
+   "text": "Only 16-64 bytes can be generated with BIP-85",
+   "source": "src/apps/bip85.py:165"
+  },
+  {
+   "text": "Derived %d-byte entropy",
+   "source": "src/apps/bip85.py:166"
+  },
+  {
+   "text": "Not implemented",
+   "source": "src/apps/bip85.py:171"
+  },
+  {
+   "text": "Save to SD card",
+   "source": "src/apps/bip85.py:18"
+  },
+  {
+   "text": "Data is saved as\n\n%s",
+   "source": "src/apps/bip85.py:184"
+  },
+  {
+   "text": "Use now (load to device)",
+   "source": "src/apps/bip85.py:31"
+  },
+  {
+   "text": "Show QR code",
+   "source": "src/apps/bip85.py:37"
+  },
+  {
+   "text": "Save to SD card",
+   "source": "src/apps/bip85.py:39"
+  },
+  {
+   "text": "\n    WalletManager class manages your wallets.\n    It stores public information about the wallets\n    in the folder and signs it with keystore's id key\n    ",
+   "source": "src/apps/bip85.py:57"
+  },
+  {
+   "text": "Deterministic derivation (BIP-85)",
+   "source": "src/apps/bip85.py:63"
+  },
+  {
+   "text": "12-word mnemonic",
+   "source": "src/apps/bip85.py:69"
+  },
+  {
+   "text": "18-word mnemonic",
+   "source": "src/apps/bip85.py:70"
+  },
+  {
+   "text": "24-word mnemonic",
+   "source": "src/apps/bip85.py:71"
+  },
+  {
+   "text": "Other stuff",
+   "source": "src/apps/bip85.py:72"
+  },
+  {
+   "text": "WIF key (single private key)",
+   "source": "src/apps/bip85.py:73"
+  },
+  {
+   "text": "Master private key (xprv)",
+   "source": "src/apps/bip85.py:74"
+  },
+  {
+   "text": "Raw entropy (16-64 bytes)",
+   "source": "src/apps/bip85.py:75"
+  },
+  {
+   "text": "What do you want to derive?",
+   "source": "src/apps/bip85.py:83"
+  },
+  {
+   "text": "Default: 0",
+   "source": "src/apps/bip85.py:94"
+  },
+  {
+   "text": "Enter derivation index",
+   "source": "src/apps/bip85.py:94"
+  },
+  {
+   "text": "\n    WalletManager class manages your wallets.\n    It stores public information about the wallets\n    in the folder and signs it with keystore's id key\n    ",
+   "source": "src/apps/blindingkeys/app.py:10"
+  },
+  {
+   "text": "Blinding key",
+   "source": "src/apps/blindingkeys/app.py:17"
+  },
+  {
+   "text": "Standard SLIP-77 blinding key",
+   "source": "src/apps/blindingkeys/app.py:32"
+  },
+  {
+   "text": "Blinding private key allows your software wallet\nto track your balance.",
+   "source": "src/apps/blindingkeys/app.py:34"
+  },
+  {
+   "text": "Device is locked",
+   "source": "src/apps/blindingkeys/app.py:40"
+  },
+  {
+   "text": "Confirm the action",
+   "source": "src/apps/blindingkeys/app.py:44"
+  },
+  {
+   "text": "Send master blinding private key\nto the host?\n\nHost is requesting your\nSLIP-77 blinding key.\n\nIt will be able to watch your funds and unblind transactions.",
+   "source": "src/apps/blindingkeys/app.py:45"
+  },
+  {
+   "text": "Unknown command",
+   "source": "src/apps/blindingkeys/app.py:50"
+  },
+  {
+   "text": "\nThis app parses data in various format that are not native to Specter\nand converts to commands that Specter will understand.\nAfter processing it sends converted command to a corresponding app.\n",
+   "source": "src/apps/compatibility.py:1"
+  },
+  {
+   "text": "Failed parsing data",
+   "source": "src/apps/compatibility.py:117"
+  },
+  {
+   "text": "%s (%d)",
+   "source": "src/apps/compatibility.py:125"
+  },
+  {
+   "text": "P2WSH-P2SH",
+   "source": "src/apps/compatibility.py:13"
+  },
+  {
+   "text": "addwallet %s&%s",
+   "source": "src/apps/compatibility.py:132"
+  },
+  {
+   "text": "addwallet %s&%s",
+   "source": "src/apps/compatibility.py:139"
+  },
+  {
+   "text": "Parse software export json",
+   "source": "src/apps/compatibility.py:17"
+  },
+  {
+   "text": "Invalid wallet json",
+   "source": "src/apps/compatibility.py:19"
+  },
+  {
+   "text": "Imported wallet",
+   "source": "src/apps/compatibility.py:24"
+  },
+  {
+   "text": "Parse coldcard wallet format",
+   "source": "src/apps/compatibility.py:29"
+  },
+  {
+   "text": "Imported wallet",
+   "source": "src/apps/compatibility.py:30"
+  },
+  {
+   "text": "Invalid file format",
+   "source": "src/apps/compatibility.py:51"
+  },
+  {
+   "text": " of ",
+   "source": "src/apps/compatibility.py:56"
+  },
+  {
+   "text": "Detects if it can process the stream",
+   "source": "src/apps/compatibility.py:89"
+  },
+  {
+   "text": "\nDemo of a single-file app extending Specter functionality.\nThis app allows to query random bytes from on-board TRNG.\n",
+   "source": "src/apps/getrandom.py:1"
+  },
+  {
+   "text": "Allows to query random bytes from on-board TRNG.",
+   "source": "src/apps/getrandom.py:14"
+  },
+  {
+   "text": "\n        If command with one of the prefixes is received\n        it will be passed to this method.\n        Should return a tuple:\n        - stream (file, BytesIO etc)\n        - meta object with title and note\n        ",
+   "source": "src/apps/getrandom.py:19"
+  },
+  {
+   "text": "Prefix is not valid: %s",
+   "source": "src/apps/getrandom.py:30"
+  },
+  {
+   "text": "Seriously? %d bytes? No...",
+   "source": "src/apps/getrandom.py:38"
+  },
+  {
+   "text": "Sorry, 1k bytes max.",
+   "source": "src/apps/getrandom.py:40"
+  },
+  {
+   "text": "%d bytes",
+   "source": "src/apps/getrandom.py:41"
+  },
+  {
+   "text": "Here is your entropy",
+   "source": "src/apps/getrandom.py:41"
+  },
+  {
+   "text": "\nDemo of a single-file app extending Specter functionality.\nThis app allows to set a label for the device.\n",
+   "source": "src/apps/label.py:1"
+  },
+  {
+   "text": "Allows to set a label for the device.",
+   "source": "src/apps/label.py:13"
+  },
+  {
+   "text": "\n        If command with one of the prefixes is received\n        it will be passed to this method.\n        Should return a tuple:\n        - stream (file, BytesIO etc)\n        - meta object with title and note\n        ",
+   "source": "src/apps/label.py:18"
+  },
+  {
+   "text": "Device's label is: %s",
+   "source": "src/apps/label.py:29"
+  },
+  {
+   "text": "Device label cannot be empty",
+   "source": "src/apps/label.py:35"
+  },
+  {
+   "text": "\n\nSet device label to: %s\n",
+   "source": "src/apps/label.py:37"
+  },
+  {
+   "text": "Current device label: %s",
+   "source": "src/apps/label.py:38"
+  },
+  {
+   "text": "New device label: %s",
+   "source": "src/apps/label.py:44"
+  },
+  {
+   "text": "Invalid command",
+   "source": "src/apps/label.py:47"
+  },
+  {
+   "text": "Specter-DIY",
+   "source": "src/apps/label.py:55"
+  },
+  {
+   "text": "Failed to save new label",
+   "source": "src/apps/label.py:62"
+  },
+  {
+   "text": "\nDemo of a simple app that extends Specter with custom functionality.\n",
+   "source": "src/apps/signmessage/signmessage.py:1"
+  },
+  {
+   "text": "\n    This app can sign a text message with a private key.\n    ",
+   "source": "src/apps/signmessage/signmessage.py:16"
+  },
+  {
+   "text": "\n        If command with one of the prefixes is received\n        it will be passed to this method.\n        Should return a tuple:\n        - stream (file, BytesIO etc)\n        - meta object with title and note\n        ",
+   "source": "src/apps/signmessage/signmessage.py:24"
+  },
+  {
+   "text": "Prefix is not valid: %s",
+   "source": "src/apps/signmessage/signmessage.py:35"
+  },
+  {
+   "text": "Invalid data encoding",
+   "source": "src/apps/signmessage/signmessage.py:41"
+  },
+  {
+   "text": "Not my fingerprint",
+   "source": "src/apps/signmessage/signmessage.py:49"
+  },
+  {
+   "text": "Invalid message encoding!",
+   "source": "src/apps/signmessage/signmessage.py:59"
+  },
+  {
+   "text": "Message:\n\n",
+   "source": "src/apps/signmessage/signmessage.py:62"
+  },
+  {
+   "text": "Hex message:\n\n%s",
+   "source": "src/apps/signmessage/signmessage.py:68"
+  },
+  {
+   "text": "Sign message with private key at %s?",
+   "source": "src/apps/signmessage/signmessage.py:70"
+  },
+  {
+   "text": "Address: %s",
+   "source": "src/apps/signmessage/signmessage.py:86"
+  },
+  {
+   "text": "\nDerivation path: %s",
+   "source": "src/apps/signmessage/signmessage.py:87"
+  },
+  {
+   "text": "Message signature:",
+   "source": "src/apps/signmessage/signmessage.py:89"
+  },
+  {
+   "text": "Sign message with private key",
+   "source": "src/apps/signmessage/signmessage.py:95"
+  },
+  {
+   "text": "Loads or creates default wallets for new keystore or network",
+   "source": "src/apps/wallets/app.py:29"
+  },
+  {
+   "text": "Commands coming from the GUI",
+   "source": "src/apps/wallets/commands.py:1"
+  },
+  {
+   "text": "Allow BIP-389 descriptors that mix multipath and fixed-path keys.",
+   "source": "src/apps/wallets/embit_compat.py:10"
+  },
+  {
+   "text": "All branches should have the same length",
+   "source": "src/apps/wallets/embit_compat.py:6"
+  },
+  {
+   "text": "Can't find wallet owning address %s",
+   "source": "src/apps/wallets/liquid/manager.py:123"
+  },
+  {
+   "text": "Invalid number of arguments. Usage: addasset <hex_asset> asset_lbl",
+   "source": "src/apps/wallets/liquid/manager.py:132"
+  },
+  {
+   "text": "Import asset?",
+   "source": "src/apps/wallets/liquid/manager.py:134"
+  },
+  {
+   "text": "\n\nLabel: ",
+   "source": "src/apps/wallets/liquid/manager.py:135"
+  },
+  {
+   "text": "Asset:\n\n",
+   "source": "src/apps/wallets/liquid/manager.py:135"
+  },
+  {
+   "text": "\n        Checks parsed metadata, asks user about unclear options:\n        - label unknown assets?\n        - sign with provided sighashes or only with default?\n        - sign if unknown wallet in inputs?\n        - final tx confirmation\n        Returns dict with options to pass to sign_psbtview function.\n        ",
+   "source": "src/apps/wallets/liquid/manager.py:148"
+  },
+  {
+   "text": "Warning!",
+   "source": "src/apps/wallets/liquid/manager.py:167"
+  },
+  {
+   "text": "\nUnknown assets in the transaction!\n\n\nNumber of unknown assets: %d\n\nDo you want to label them?\nOtherwise they will be rendered\nwith partial hex id.",
+   "source": "src/apps/wallets/liquid/manager.py:168"
+  },
+  {
+   "text": "Asset\n\n",
+   "source": "src/apps/wallets/liquid/manager.py:176"
+  },
+  {
+   "text": "\nChoose a label for unknown asset.\nBetter to keep it short, like LBTC or LDIY",
+   "source": "src/apps/wallets/liquid/manager.py:177"
+  },
+  {
+   "text": "Creates default p2wpkh wallet with name `Default`",
+   "source": "src/apps/wallets/liquid/manager.py:194"
+  },
+  {
+   "text": "Default&",
+   "source": "src/apps/wallets/liquid/manager.py:204"
+  },
+  {
+   "text": "Unknown wallet",
+   "source": "src/apps/wallets/liquid/manager.py:227"
+  },
+  {
+   "text": "%s %s",
+   "source": "src/apps/wallets/liquid/manager.py:231"
+  },
+  {
+   "text": "%s\nfrom \"%s\"",
+   "source": "src/apps/wallets/liquid/manager.py:232"
+  },
+  {
+   "text": "Inputs:\n",
+   "source": "src/apps/wallets/liquid/manager.py:233"
+  },
+  {
+   "text": "Issuance transaction",
+   "source": "src/apps/wallets/liquid/manager.py:235"
+  },
+  {
+   "text": "Reissuance transaction",
+   "source": "src/apps/wallets/liquid/manager.py:237"
+  },
+  {
+   "text": "\n        Processes incoming PSBT, fills missing information and writes to fout.\n        Returns:\n        - wallets in inputs: list of tuples (wallet, amount)\n        - metadata for tx display including warnings that require user confirmation\n        ",
+   "source": "src/apps/wallets/liquid/manager.py:241"
+  },
+  {
+   "text": "Parsing transaction...",
+   "source": "src/apps/wallets/liquid/manager.py:247"
+  },
+  {
+   "text": " | ANYONECANPAY",
+   "source": "src/apps/wallets/liquid/manager.py:26"
+  },
+  {
+   "text": " | RANGEPROOF",
+   "source": "src/apps/wallets/liquid/manager.py:29"
+  },
+  {
+   "text": "Parsing input %d...",
+   "source": "src/apps/wallets/liquid/manager.py:291"
+  },
+  {
+   "text": "\n    WalletManager class manages your wallets.\n    It stores public information about the wallets\n    in the folder and signs it with keystore's id key\n    ",
+   "source": "src/apps/wallets/liquid/manager.py:32"
+  },
+  {
+   "text": "Missing input asset",
+   "source": "src/apps/wallets/liquid/manager.py:373"
+  },
+  {
+   "text": "Unknown wallet",
+   "source": "src/apps/wallets/liquid/manager.py:381"
+  },
+  {
+   "text": " (watch-only)",
+   "source": "src/apps/wallets/liquid/manager.py:387"
+  },
+  {
+   "text": "Doing blinding magic...",
+   "source": "src/apps/wallets/liquid/manager.py:394"
+  },
+  {
+   "text": "Parsing output %d...",
+   "source": "src/apps/wallets/liquid/manager.py:428"
+  },
+  {
+   "text": "Generating asset commtiment %d...",
+   "source": "src/apps/wallets/liquid/manager.py:435"
+  },
+  {
+   "text": "Generating value commtiment %d...",
+   "source": "src/apps/wallets/liquid/manager.py:440"
+  },
+  {
+   "text": "Generating range proof %d...",
+   "source": "src/apps/wallets/liquid/manager.py:461"
+  },
+  {
+   "text": "Verifying output %d...",
+   "source": "src/apps/wallets/liquid/manager.py:489"
+  },
+  {
+   "text": "Loads or creates default wallets for new keystore or network",
+   "source": "src/apps/wallets/liquid/manager.py:53"
+  },
+  {
+   "text": "Commitments in output %d are wrong",
+   "source": "src/apps/wallets/liquid/manager.py:538"
+  },
+  {
+   "text": "L-???",
+   "source": "src/apps/wallets/liquid/manager.py:568"
+  },
+  {
+   "text": "Unknown sighash type: %d!",
+   "source": "src/apps/wallets/liquid/manager.py:60"
+  },
+  {
+   "text": "Helper function to get an address for every output",
+   "source": "src/apps/wallets/liquid/manager.py:65"
+  },
+  {
+   "text": "Legacy wallets are not supported in Liquid",
+   "source": "src/apps/wallets/liquid/manager.py:82"
+  },
+  {
+   "text": "\n        Fills derivation paths in inputs.\n        Returns:\n        - True if all went well\n        - False if wallet doesn't own input\n        ",
+   "source": "src/apps/wallets/liquid/wallet.py:20"
+  },
+  {
+   "text": "Multiple unknown inputs may be from different wallets!",
+   "source": "src/apps/wallets/manager.py:1003"
+  },
+  {
+   "text": "Signing input %d of %d",
+   "source": "src/apps/wallets/manager.py:1020"
+  },
+  {
+   "text": "Helper function to get an address for every output",
+   "source": "src/apps/wallets/manager.py:103"
+  },
+  {
+   "text": "Deletes all wallets info",
+   "source": "src/apps/wallets/manager.py:1041"
+  },
+  {
+   "text": "Your wallets",
+   "source": "src/apps/wallets/manager.py:113"
+  },
+  {
+   "text": "Watch only wallets",
+   "source": "src/apps/wallets/manager.py:116"
+  },
+  {
+   "text": "Loading wallet...",
+   "source": "src/apps/wallets/manager.py:125"
+  },
+  {
+   "text": "Delete wallet?",
+   "source": "src/apps/wallets/manager.py:129"
+  },
+  {
+   "text": "You are deleting wallet \"%s\".\nAre you sure you want to do it?",
+   "source": "src/apps/wallets/manager.py:130"
+  },
+  {
+   "text": "Enter new wallet name",
+   "source": "src/apps/wallets/manager.py:138"
+  },
+  {
+   "text": "Invalid PSBT magic!",
+   "source": "src/apps/wallets/manager.py:216"
+  },
+  {
+   "text": "Transaction is signed!",
+   "source": "src/apps/wallets/manager.py:221"
+  },
+  {
+   "text": "Scan it with your wallet",
+   "source": "src/apps/wallets/manager.py:222"
+  },
+  {
+   "text": "Transaction is signed!",
+   "source": "src/apps/wallets/manager.py:244"
+  },
+  {
+   "text": "Scan it with your wallet",
+   "source": "src/apps/wallets/manager.py:245"
+  },
+  {
+   "text": "Can't verify address with unknown index",
+   "source": "src/apps/wallets/manager.py:264"
+  },
+  {
+   "text": "Too many arguments",
+   "source": "src/apps/wallets/manager.py:283"
+  },
+  {
+   "text": "Invalid path argument",
+   "source": "src/apps/wallets/manager.py:286"
+  },
+  {
+   "text": "Unknown command",
+   "source": "src/apps/wallets/manager.py:292"
+  },
+  {
+   "text": "Invalid PSBT:\n\n%s",
+   "source": "src/apps/wallets/manager.py:315"
+  },
+  {
+   "text": "Signing transaction...",
+   "source": "src/apps/wallets/manager.py:329"
+  },
+  {
+   "text": "\n        Checks parsed metadata, asks user about unclear options:\n        - sign with provided sighashes or only with default?\n        - sign if unknown wallet in inputs?\n        - final tx confirmation\n        Returns dict with options to pass to sign_psbtview function.\n        ",
+   "source": "src/apps/wallets/manager.py:335"
+  },
+  {
+   "text": "Warning!",
+   "source": "src/apps/wallets/manager.py:350"
+  },
+  {
+   "text": "\nThe transaction is already signed!\n\n\nAll inputs in this transaction\ncontain final witness or scriptsig.\n\n\nThere is no need to add any extra signatures.\n\n\nProceed anyway?",
+   "source": "src/apps/wallets/manager.py:351"
+  },
+  {
+   "text": "Unknown wallet",
+   "source": "src/apps/wallets/manager.py:376"
+  },
+  {
+   "text": "%.8f %s\nfrom \"%s\"",
+   "source": "src/apps/wallets/manager.py:380"
+  },
+  {
+   "text": "Inputs:\n",
+   "source": "src/apps/wallets/manager.py:381"
+  },
+  {
+   "text": "Warning!",
+   "source": "src/apps/wallets/manager.py:390"
+  },
+  {
+   "text": "Append an output warning without discarding an earlier warning.",
+   "source": "src/apps/wallets/manager.py:400"
+  },
+  {
+   "text": "Return ``(claim, descriptor)`` pairs matching a PSBT key and path.",
+   "source": "src/apps/wallets/manager.py:410"
+  },
+  {
+   "text": " | ANYONECANPAY",
+   "source": "src/apps/wallets/manager.py:44"
+  },
+  {
+   "text": "Return derivation claims attributable to ``wallet`` for an output.",
+   "source": "src/apps/wallets/manager.py:447"
+  },
+  {
+   "text": "Invalid change metadata! Host claimed this output as wallet change, but it does not match your wallet. Verify the destination.",
+   "source": "src/apps/wallets/manager.py:47"
+  },
+  {
+   "text": "This output goes to your wallet's change address (branch %d, #%d), but the transaction contains unknown inputs. It is being treated as a regular wallet output because it cannot be verified as change. Review the destination.",
+   "source": "src/apps/wallets/manager.py:51"
+  },
+  {
+   "text": "\n    WalletManager class manages your wallets.\n    It stores public information about the wallets\n    in the folder and signs it with keystore's id key\n    ",
+   "source": "src/apps/wallets/manager.py:58"
+  },
+  {
+   "text": "Fill in the wallet-related output metadata shared by all networks.\n\n        Sets the change flag, address, label and warnings. The value and any\n        network-specific fields stay with the caller.\n        ",
+   "source": "src/apps/wallets/manager.py:586"
+  },
+  {
+   "text": "%s change #%d",
+   "source": "src/apps/wallets/manager.py:604"
+  },
+  {
+   "text": "This wallet (%s) %s#%d",
+   "source": "src/apps/wallets/manager.py:610"
+  },
+  {
+   "text": "Derivation index is by %d larger than last known used index %d!",
+   "source": "src/apps/wallets/manager.py:618"
+  },
+  {
+   "text": "Watch-only wallet!",
+   "source": "src/apps/wallets/manager.py:622"
+  },
+  {
+   "text": "Unknown sighash type: %d!",
+   "source": "src/apps/wallets/manager.py:626"
+  },
+  {
+   "text": "\n        Checks if custom sighashes are used, warns the user and asks for confirmation.\n        Returns one of the options:\n        - None - sign with provided sighashes\n        - self.DEFAULT_SIGHASH - sign only with default\n        - False - interrupt signing process (user cancel)\n        ",
+   "source": "src/apps/wallets/manager.py:630"
+  },
+  {
+   "text": "Input %d: %s",
+   "source": "src/apps/wallets/manager.py:647"
+  },
+  {
+   "text": "Only sign %s",
+   "source": "src/apps/wallets/manager.py:652"
+  },
+  {
+   "text": "Warning!",
+   "source": "src/apps/wallets/manager.py:656"
+  },
+  {
+   "text": "\nCustom SIGHASH flags are used!\n\n",
+   "source": "src/apps/wallets/manager.py:657"
+  },
+  {
+   "text": "Proceed anyway",
+   "source": "src/apps/wallets/manager.py:658"
+  },
+  {
+   "text": "Warning!",
+   "source": "src/apps/wallets/manager.py:677"
+  },
+  {
+   "text": "None of the keys belong to the device.\n\nAre you sure you still want to add the wallet?",
+   "source": "src/apps/wallets/manager.py:678"
+  },
+  {
+   "text": "Unsupported script type: %s",
+   "source": "src/apps/wallets/manager.py:699"
+  },
+  {
+   "text": "Invalid number of paths, expected 1",
+   "source": "src/apps/wallets/manager.py:703"
+  },
+  {
+   "text": "Unsupported script type: %s",
+   "source": "src/apps/wallets/manager.py:716"
+  },
+  {
+   "text": "Loads all wallets from path",
+   "source": "src/apps/wallets/manager.py:727"
+  },
+  {
+   "text": "Loads a wallet with particular id",
+   "source": "src/apps/wallets/manager.py:744"
+  },
+  {
+   "text": "Creates default p2wpkh wallet with name `Default`",
+   "source": "src/apps/wallets/manager.py:754"
+  },
+  {
+   "text": "Default&",
+   "source": "src/apps/wallets/manager.py:762"
+  },
+  {
+   "text": "Can't parse descriptor\n\n%s",
+   "source": "src/apps/wallets/manager.py:772"
+  },
+  {
+   "text": "Wallet with this descriptor already exists",
+   "source": "src/apps/wallets/manager.py:774"
+  },
+  {
+   "text": "Some keys don't belong to the %s network!",
+   "source": "src/apps/wallets/manager.py:777"
+  },
+  {
+   "text": "Wallet not found",
+   "source": "src/apps/wallets/manager.py:797"
+  },
+  {
+   "text": "Can't find wallet owning address %s",
+   "source": "src/apps/wallets/manager.py:824"
+  },
+  {
+   "text": "Blue Wallet hack - zeroes in fingerprint should be checked and replaced by our fingerprint",
+   "source": "src/apps/wallets/manager.py:827"
+  },
+  {
+   "text": "Goes through all input scopes and checks if they are already signed",
+   "source": "src/apps/wallets/manager.py:835"
+  },
+  {
+   "text": "Loads or creates default wallets for new keystore or network",
+   "source": "src/apps/wallets/manager.py:84"
+  },
+  {
+   "text": "\n        Processes incoming PSBT, fills missing information and writes to fout.\n        Returns:\n        - wallets in inputs: dict {wallet: amount}\n        - metadata for tx display including warnings that require user confirmation\n        ",
+   "source": "src/apps/wallets/manager.py:851"
+  },
+  {
+   "text": "Parsing transaction...",
+   "source": "src/apps/wallets/manager.py:857"
+  },
+  {
+   "text": "Parsing input %d...",
+   "source": "src/apps/wallets/manager.py:890"
+  },
+  {
+   "text": "Invalid network",
+   "source": "src/apps/wallets/manager.py:91"
+  },
+  {
+   "text": "Unknown wallet",
+   "source": "src/apps/wallets/manager.py:940"
+  },
+  {
+   "text": " (watch-only)",
+   "source": "src/apps/wallets/manager.py:945"
+  },
+  {
+   "text": "Parsing output %d...",
+   "source": "src/apps/wallets/manager.py:960"
+  },
+  {
+   "text": "\n        Populates meta[\"warnings\"] for the transaction confirmation screen.\n        Warns if the transaction spends inputs from multiple different\n        wallets, or if multiple unknown inputs cannot be grouped by wallet\n        (multisig change-address attack mitigation).\n        Appends to existing warnings instead of replacing them.\n        ",
+   "source": "src/apps/wallets/manager.py:990"
+  },
+  {
+   "text": "Mixed inputs from different wallets!",
+   "source": "src/apps/wallets/manager.py:999"
+  },
+  {
+   "text": "Deriving address...",
+   "source": "src/apps/wallets/screens.py:100"
+  },
+  {
+   "text": "%s address #%d",
+   "source": "src/apps/wallets/screens.py:108"
+  },
+  {
+   "text": "This address exceeds the gap limit.\nYour watching wallet may not track balance received to it!",
+   "source": "src/apps/wallets/screens.py:115"
+  },
+  {
+   "text": "This address may have been used before.\nReusing it would diminish your privacy!",
+   "source": "src/apps/wallets/screens.py:121"
+  },
+  {
+   "text": "Policy: ",
+   "source": "src/apps/wallets/screens.py:130"
+  },
+  {
+   "text": "Canonical xpub                     SLIP-132             ",
+   "source": "src/apps/wallets/screens.py:139"
+  },
+  {
+   "text": " (%s)",
+   "source": "src/apps/wallets/screens.py:160"
+  },
+  {
+   "text": "#7ED321 My key%s: #\n%s\n\n",
+   "source": "src/apps/wallets/screens.py:163"
+  },
+  {
+   "text": "#00CAF1 NUMS key%s: #\nNobody knows private key\n\n",
+   "source": "src/apps/wallets/screens.py:165"
+  },
+  {
+   "text": "#F51E2D Private key%s: #\n%s\n\n",
+   "source": "src/apps/wallets/screens.py:167"
+  },
+  {
+   "text": "#F5A623 External key%s:\n# %s\n\n",
+   "source": "src/apps/wallets/screens.py:169"
+  },
+  {
+   "text": "Add wallet \"%s\"?",
+   "source": "src/apps/wallets/screens.py:175"
+  },
+  {
+   "text": "    ",
+   "source": "src/apps/wallets/screens.py:19"
+  },
+  {
+   "text": "  #708092 ",
+   "source": "src/apps/wallets/screens.py:19"
+  },
+  {
+   "text": "%s address #%d",
+   "source": "src/apps/wallets/screens.py:37"
+  },
+  {
+   "text": " Settings",
+   "source": "src/apps/wallets/screens.py:63"
+  },
+  {
+   "text": "Branch %d",
+   "source": "src/apps/wallets/screens.py:77"
+  },
+  {
+   "text": "Checks if the wallet is watch-only (doesn't control the key) or not",
+   "source": "src/apps/wallets/wallet.py:105"
+  },
+  {
+   "text": "Path is not defined",
+   "source": "src/apps/wallets/wallet.py:118"
+  },
+  {
+   "text": "\n        Checks that all the keys belong to the network (version of xpub and network of private key).\n        Returns True if all keys belong to the network, False otherwise.\n        ",
+   "source": "src/apps/wallets/wallet.py:127"
+  },
+  {
+   "text": "I don't know path...",
+   "source": "src/apps/wallets/wallet.py:144"
+  },
+  {
+   "text": "Invalid branch index %d - can be between 0 and %d",
+   "source": "src/apps/wallets/wallet.py:153"
+  },
+  {
+   "text": "Invalid index %d",
+   "source": "src/apps/wallets/wallet.py:155"
+  },
+  {
+   "text": "Returns script_pubkey and gap limit",
+   "source": "src/apps/wallets/wallet.py:159"
+  },
+  {
+   "text": "Fingerprint of the wallet - hash160(descriptor)",
+   "source": "src/apps/wallets/wallet.py:167"
+  },
+  {
+   "text": "\n        Checks that psbt scope belongs to the wallet.\n        ",
+   "source": "src/apps/wallets/wallet.py:171"
+  },
+  {
+   "text": "Fills derivation paths in inputs",
+   "source": "src/apps/wallets/wallet.py:208"
+  },
+  {
+   "text": "Wallet error",
+   "source": "src/apps/wallets/wallet.py:21"
+  },
+  {
+   "text": "Loads wallet from the folder",
+   "source": "src/apps/wallets/wallet.py:323"
+  },
+  {
+   "text": "Native Segwit, ",
+   "source": "src/apps/wallets/wallet.py:342"
+  },
+  {
+   "text": "Nested Segwit, ",
+   "source": "src/apps/wallets/wallet.py:342"
+  },
+  {
+   "text": "Legacy, ",
+   "source": "src/apps/wallets/wallet.py:344"
+  },
+  {
+   "text": "Taproot\n",
+   "source": "src/apps/wallets/wallet.py:351"
+  },
+  {
+   "text": "Native Segwit\n",
+   "source": "src/apps/wallets/wallet.py:353"
+  },
+  {
+   "text": "Nested Segwit\n",
+   "source": "src/apps/wallets/wallet.py:353"
+  },
+  {
+   "text": "Legacy\n",
+   "source": "src/apps/wallets/wallet.py:355"
+  },
+  {
+   "text": "Miniscript:\n",
+   "source": "src/apps/wallets/wallet.py:360"
+  },
+  {
+   "text": "Show detailed information",
+   "source": "src/apps/wallets/wallet.py:49"
+  },
+  {
+   "text": "Export wallet descriptor",
+   "source": "src/apps/wallets/wallet.py:50"
+  },
+  {
+   "text": " Change the name",
+   "source": "src/apps/wallets/wallet.py:51"
+  },
+  {
+   "text": " Delete wallet",
+   "source": "src/apps/wallets/wallet.py:53"
+  },
+  {
+   "text": "What do you want to do?",
+   "source": "src/apps/wallets/wallet.py:55"
+  },
+  {
+   "text": "Export options",
+   "source": "src/apps/wallets/wallet.py:73"
+  },
+  {
+   "text": "Show QR code",
+   "source": "src/apps/wallets/wallet.py:74"
+  },
+  {
+   "text": "Save to SD card",
+   "source": "src/apps/wallets/wallet.py:75"
+  },
+  {
+   "text": "Export wallet %s",
+   "source": "src/apps/wallets/wallet.py:77"
+  },
+  {
+   "text": "Export wallet %s",
+   "source": "src/apps/wallets/wallet.py:86"
+  },
+  {
+   "text": "Scan this QR code with compatible software wallet",
+   "source": "src/apps/wallets/wallet.py:87"
+  },
+  {
+   "text": "SD card is not present",
+   "source": "src/apps/wallets/wallet.py:90"
+  },
+  {
+   "text": "File %s already exists on the SD card. Overwrite?",
+   "source": "src/apps/wallets/wallet.py:94"
+  },
+  {
+   "text": "Overwrite?",
+   "source": "src/apps/wallets/wallet.py:94"
+  },
+  {
+   "text": "Success!",
+   "source": "src/apps/wallets/wallet.py:99"
+  },
+  {
+   "text": "Wallet descriptor is written to\n\n%s",
+   "source": "src/apps/wallets/wallet.py:99"
+  },
+  {
+   "text": "Bitcoin-related screens",
+   "source": "src/apps/xpubs/screens.py:1"
+  },
+  {
+   "text": "Your master public key",
+   "source": "src/apps/xpubs/screens.py:15"
+  },
+  {
+   "text": "Show derivation path",
+   "source": "src/apps/xpubs/screens.py:32"
+  },
+  {
+   "text": "Use SLIP-132",
+   "source": "src/apps/xpubs/screens.py:40"
+  },
+  {
+   "text": " Save to SD",
+   "source": "src/apps/xpubs/screens.py:51"
+  },
+  {
+   "text": " Create wallet",
+   "source": "src/apps/xpubs/screens.py:52"
+  },
+  {
+   "text": "\n        Returns the xpub in the form we want to save\n        (canonical / slip39, with or without derivation)\n        ",
+   "source": "src/apps/xpubs/screens.py:57"
+  },
+  {
+   "text": "Saved!",
+   "source": "src/apps/xpubs/xpubs.py:107"
+  },
+  {
+   "text": "Public keys are saved to the file:\n\n%s",
+   "source": "src/apps/xpubs/xpubs.py:108"
+  },
+  {
+   "text": "Enter START account number",
+   "source": "src/apps/xpubs/xpubs.py:114"
+  },
+  {
+   "text": "Enter END account number",
+   "source": "src/apps/xpubs/xpubs.py:120"
+  },
+  {
+   "text": "\n    WalletManager class manages your wallets.\n    It stores public information about the wallets\n    in the folder and signs it with keystore's id key\n    ",
+   "source": "src/apps/xpubs/xpubs.py:14"
+  },
+  {
+   "text": "Please insert SD card",
+   "source": "src/apps/xpubs/xpubs.py:151"
+  },
+  {
+   "text": "File %s already exists on the SD card. Overwrite?",
+   "source": "src/apps/xpubs/xpubs.py:155"
+  },
+  {
+   "text": "Overwrite?",
+   "source": "src/apps/xpubs/xpubs.py:155"
+  },
+  {
+   "text": "Account number too large",
+   "source": "src/apps/xpubs/xpubs.py:173"
+  },
+  {
+   "text": "File %s already exists on the SD card. Overwrite?",
+   "source": "src/apps/xpubs/xpubs.py:182"
+  },
+  {
+   "text": "Overwrite?",
+   "source": "src/apps/xpubs/xpubs.py:182"
+  },
+  {
+   "text": "Exporting account %d...",
+   "source": "src/apps/xpubs/xpubs.py:187"
+  },
+  {
+   "text": "Success!",
+   "source": "src/apps/xpubs/xpubs.py:191"
+  },
+  {
+   "text": "File was successfully saved under:\n\n%s",
+   "source": "src/apps/xpubs/xpubs.py:192"
+  },
+  {
+   "text": "Exporting account %d...",
+   "source": "src/apps/xpubs/xpubs.py:198"
+  },
+  {
+   "text": "Success!",
+   "source": "src/apps/xpubs/xpubs.py:202"
+  },
+  {
+   "text": "All accounts are saved to corresponding files.",
+   "source": "src/apps/xpubs/xpubs.py:203"
+  },
+  {
+   "text": "dump all keys of one account to a file",
+   "source": "src/apps/xpubs/xpubs.py:209"
+  },
+  {
+   "text": "Master public keys",
+   "source": "src/apps/xpubs/xpubs.py:23"
+  },
+  {
+   "text": "Device is locked",
+   "source": "src/apps/xpubs/xpubs.py:259"
+  },
+  {
+   "text": "Invalid path: \"%s\"",
+   "source": "src/apps/xpubs/xpubs.py:273"
+  },
+  {
+   "text": "Unknown command",
+   "source": "src/apps/xpubs/xpubs.py:278"
+  },
+  {
+   "text": "Deriving the key...",
+   "source": "src/apps/xpubs/xpubs.py:281"
+  },
+  {
+   "text": "Saved!",
+   "source": "src/apps/xpubs/xpubs.py:306"
+  },
+  {
+   "text": "Extended public key is saved to the file:\n\n%s",
+   "source": "src/apps/xpubs/xpubs.py:307"
+  },
+  {
+   "text": "Shows a wallet creation menu and passes descriptor to the wallets app",
+   "source": "src/apps/xpubs/xpubs.py:312"
+  },
+  {
+   "text": "Native Segwit",
+   "source": "src/apps/xpubs/xpubs.py:315"
+  },
+  {
+   "text": "Nested Segwit",
+   "source": "src/apps/xpubs/xpubs.py:316"
+  },
+  {
+   "text": "Select wallet type to create",
+   "source": "src/apps/xpubs/xpubs.py:350"
+  },
+  {
+   "text": "Legacy %d",
+   "source": "src/apps/xpubs/xpubs.py:358"
+  },
+  {
+   "text": "Native %d",
+   "source": "src/apps/xpubs/xpubs.py:360"
+  },
+  {
+   "text": "Nested %d",
+   "source": "src/apps/xpubs/xpubs.py:362"
+  },
+  {
+   "text": "Taproot %d",
+   "source": "src/apps/xpubs/xpubs.py:364"
+  },
+  {
+   "text": "Wallet %d",
+   "source": "src/apps/xpubs/xpubs.py:366"
+  },
+  {
+   "text": "Single key",
+   "source": "src/apps/xpubs/xpubs.py:37"
+  },
+  {
+   "text": "%s (%d)",
+   "source": "src/apps/xpubs/xpubs.py:371"
+  },
+  {
+   "text": "Name your wallet",
+   "source": "src/apps/xpubs/xpubs.py:373"
+  },
+  {
+   "text": "addwallet %s&%s",
+   "source": "src/apps/xpubs/xpubs.py:385"
+  },
+  {
+   "text": "Other keys",
+   "source": "src/apps/xpubs/xpubs.py:39"
+  },
+  {
+   "text": "Cold Card (json)",
+   "source": "src/apps/xpubs/xpubs.py:391"
+  },
+  {
+   "text": "Specter-DIY (plaintext)",
+   "source": "src/apps/xpubs/xpubs.py:391"
+  },
+  {
+   "text": "Select a format",
+   "source": "src/apps/xpubs/xpubs.py:394"
+  },
+  {
+   "text": "Show more keys",
+   "source": "src/apps/xpubs/xpubs.py:40"
+  },
+  {
+   "text": "Change account number",
+   "source": "src/apps/xpubs/xpubs.py:41"
+  },
+  {
+   "text": "Enter custom derivation",
+   "source": "src/apps/xpubs/xpubs.py:42"
+  },
+  {
+   "text": "Export all keys for this account",
+   "source": "src/apps/xpubs/xpubs.py:43"
+  },
+  {
+   "text": "Export multiple accounts",
+   "source": "src/apps/xpubs/xpubs.py:44"
+  },
+  {
+   "text": "Single Native Segwit\nm/84h/%dh/%dh",
+   "source": "src/apps/xpubs/xpubs.py:51"
+  },
+  {
+   "text": "Multisig Native Segwit\nm/48h/%dh/%dh/2h",
+   "source": "src/apps/xpubs/xpubs.py:55"
+  },
+  {
+   "text": "Other keys",
+   "source": "src/apps/xpubs/xpubs.py:57"
+  },
+  {
+   "text": "Single Taproot\nm/86h/%dh/%dh",
+   "source": "src/apps/xpubs/xpubs.py:60"
+  },
+  {
+   "text": "Single Nested Segwit\nm/49h/%dh/%dh",
+   "source": "src/apps/xpubs/xpubs.py:64"
+  },
+  {
+   "text": "Multisig Nested Segwit\nm/48h/%dh/%dh/1h",
+   "source": "src/apps/xpubs/xpubs.py:68"
+  },
+  {
+   "text": "Select the key",
+   "source": "src/apps/xpubs/xpubs.py:75"
+  },
+  {
+   "text": "Current account number: %d",
+   "source": "src/apps/xpubs/xpubs.py:76"
+  },
+  {
+   "text": "Account number too large",
+   "source": "src/apps/xpubs/xpubs.py:95"
+  },
+  {
+   "text": "\n    All generic custom errors inherit from this one\n    ",
+   "source": "src/errors.py:2"
+  },
+  {
+   "text": "What do you want to do?",
+   "source": "src/gui/async_gui.py:124"
+  },
+  {
+   "text": "\n        Creates a menu with buttons.\n        buttons argument should be a list of tuples:\n        (value, text)\n        value is retured when the button is pressed\n        text is the text on the button\n\n        If add_back_button is set to True,\n        < Back button is added to the bottom of the screen\n        and if it is pressed AsyncGUI.BTN_CLOSE is returned (-99)\n        ",
+   "source": "src/gui/async_gui.py:128"
+  },
+  {
+   "text": "Shows an alert",
+   "source": "src/gui/async_gui.py:144"
+  },
+  {
+   "text": "Shows an alert with QR code",
+   "source": "src/gui/async_gui.py:152"
+  },
+  {
+   "text": "Shows an error",
+   "source": "src/gui/async_gui.py:160"
+  },
+  {
+   "text": "Error!",
+   "source": "src/gui/async_gui.py:161"
+  },
+  {
+   "text": "Asks the user to confirm action",
+   "source": "src/gui/async_gui.py:172"
+  },
+  {
+   "text": "\n        Unlocks the GUI\n        ",
+   "source": "src/gui/async_gui.py:26"
+  },
+  {
+   "text": "Please wait until the process is complete.",
+   "source": "src/gui/async_gui.py:34"
+  },
+  {
+   "text": "Processing...",
+   "source": "src/gui/async_gui.py:35"
+  },
+  {
+   "text": "\n        Return a function to show a new screen\n        as a popup or not\n        ",
+   "source": "src/gui/async_gui.py:68"
+  },
+  {
+   "text": "Enter your passphrase:",
+   "source": "src/gui/async_gui.py:87"
+  },
+  {
+   "text": "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
+   "source": "src/gui/async_gui.py:88"
+  },
+  {
+   "text": "\n        Asks the user for a passphrase\n        ",
+   "source": "src/gui/async_gui.py:92"
+  },
+  {
+   "text": "Some commonly used functions, like helpers",
+   "source": "src/gui/common.py:1"
+  },
+  {
+   "text": "Helper functions that creates a title-styled label",
+   "source": "src/gui/common.py:123"
+  },
+  {
+   "text": "Helper function that creates a button with a text label",
+   "source": "src/gui/common.py:141"
+  },
+  {
+   "text": "Helper function that creates a button with a text label",
+   "source": "src/gui/common.py:163"
+  },
+  {
+   "text": "Aligns two buttons in a row",
+   "source": "src/gui/common.py:171"
+  },
+  {
+   "text": "Helper functions that creates a title-styled label",
+   "source": "src/gui/common.py:180"
+  },
+  {
+   "text": "#00D100 ",
+   "source": "src/gui/components/battery.py:35"
+  },
+  {
+   "text": "A keyboard with a hint when you press it",
+   "source": "src/gui/components/keyboard.py:1"
+  },
+  {
+   "text": "mbox with semi-transparent background",
+   "source": "src/gui/components/modal.py:4"
+  },
+  {
+   "text": "QR code density",
+   "source": "src/gui/components/qrcode.py:138"
+  },
+  {
+   "text": "Click to shrink.",
+   "source": "src/gui/components/qrcode.py:237"
+  },
+  {
+   "text": " and control",
+   "source": "src/gui/components/qrcode.py:239"
+  },
+  {
+   "text": "Click to expand%s.",
+   "source": "src/gui/components/qrcode.py:239"
+  },
+  {
+   "text": "QR on screen:",
+   "source": "src/gui/components/qrcode.py:248"
+  },
+  {
+   "text": "Part %d of %d.",
+   "source": "src/gui/components/qrcode.py:273"
+  },
+  {
+   "text": " Click to shrink.",
+   "source": "src/gui/components/qrcode.py:278"
+  },
+  {
+   "text": " Click to expand%s.",
+   "source": "src/gui/components/qrcode.py:280"
+  },
+  {
+   "text": " and control",
+   "source": "src/gui/components/qrcode.py:280"
+  },
+  {
+   "text": "Any callback will contribute to random number pool",
+   "source": "src/gui/decorators.py:22"
+  },
+  {
+   "text": "Handy decorator if you only care about click event",
+   "source": "src/gui/decorators.py:33"
+  },
+  {
+   "text": "Pass arguments to the lv callback",
+   "source": "src/gui/decorators.py:45"
+  },
+  {
+   "text": "\n    Gets a point from the touchscreen\n    and feeds it to random number pool\n    ",
+   "source": "src/gui/decorators.py:7"
+  },
+  {
+   "text": " Back",
+   "source": "src/gui/screens/alert.py:9"
+  },
+  {
+   "text": "\nScreens where user needs to provide input, \nexcept mnemonics - they are in mnemonic.py\n",
+   "source": "src/gui/screens/input.py:1"
+  },
+  {
+   "text": " Back",
+   "source": "src/gui/screens/input.py:103"
+  },
+  {
+   "text": "[    space    ]",
+   "source": "src/gui/screens/input.py:104"
+  },
+  {
+   "text": " Done",
+   "source": "src/gui/screens/input.py:105"
+  },
+  {
+   "text": "Enter your bip-39 password:",
+   "source": "src/gui/screens/input.py:111"
+  },
+  {
+   "text": "It is never stored on the device",
+   "source": "src/gui/screens/input.py:112"
+  },
+  {
+   "text": " Back",
+   "source": "src/gui/screens/input.py:186"
+  },
+  {
+   "text": " non-space",
+   "source": "src/gui/screens/input.py:200"
+  },
+  {
+   "text": "Enter at least %d%s character",
+   "source": "src/gui/screens/input.py:200"
+  },
+  {
+   "text": "Value is too long! Must be between %d and %d characters",
+   "source": "src/gui/screens/input.py:203"
+  },
+  {
+   "text": "Enter your PIN code",
+   "source": "src/gui/screens/input.py:212"
+  },
+  {
+   "text": "Next ",
+   "source": "src/gui/screens/input.py:270"
+  },
+  {
+   "text": " Cancel",
+   "source": "src/gui/screens/input.py:276"
+  },
+  {
+   "text": "Enter derivation path",
+   "source": "src/gui/screens/input.py:339"
+  },
+  {
+   "text": "Enter account number",
+   "source": "src/gui/screens/input.py:416"
+  },
+  {
+   "text": "Current account number: %s",
+   "source": "src/gui/screens/input.py:422"
+  },
+  {
+   "text": " Back",
+   "source": "src/gui/screens/input.py:59"
+  },
+  {
+   "text": "[    space    ]",
+   "source": "src/gui/screens/input.py:60"
+  },
+  {
+   "text": " Done",
+   "source": "src/gui/screens/input.py:61"
+  },
+  {
+   "text": " Back",
+   "source": "src/gui/screens/menu.py:58"
+  },
+  {
+   "text": "What do you want to do?",
+   "source": "src/gui/screens/menu.py:9"
+  },
+  {
+   "text": "Mnemonic-related screens",
+   "source": "src/gui/screens/mnemonic.py:1"
+  },
+  {
+   "text": "Hint: click on any word above to edit it.",
+   "source": "src/gui/screens/mnemonic.py:101"
+  },
+  {
+   "text": "Your recovery phrase:",
+   "source": "src/gui/screens/mnemonic.py:12"
+  },
+  {
+   "text": "Changing word number %d:\n%s (%d in wordlist)",
+   "source": "src/gui/screens/mnemonic.py:124"
+  },
+  {
+   "text": "Changing word number %d:\n%s (%d in wordlist)",
+   "source": "src/gui/screens/mnemonic.py:157"
+  },
+  {
+   "text": "Enter your recovery phrase",
+   "source": "src/gui/screens/mnemonic.py:173"
+  },
+  {
+   "text": " Back",
+   "source": "src/gui/screens/mnemonic.py:219"
+  },
+  {
+   "text": "Next word",
+   "source": "src/gui/screens/mnemonic.py:220"
+  },
+  {
+   "text": " Done",
+   "source": "src/gui/screens/mnemonic.py:221"
+  },
+  {
+   "text": "Your recovery phrase:",
+   "source": "src/gui/screens/mnemonic.py:28"
+  },
+  {
+   "text": "\n        Checks current mnemonic state and\n        disables / enables Next word and Done buttons\n        ",
+   "source": "src/gui/screens/mnemonic.py:282"
+  },
+  {
+   "text": " Back",
+   "source": "src/gui/screens/mnemonic.py:325"
+  },
+  {
+   "text": "Next word",
+   "source": "src/gui/screens/mnemonic.py:329"
+  },
+  {
+   "text": " Done",
+   "source": "src/gui/screens/mnemonic.py:335"
+  },
+  {
+   "text": " Done",
+   "source": "src/gui/screens/mnemonic.py:343"
+  },
+  {
+   "text": "No, stay here",
+   "source": "src/gui/screens/mnemonic.py:368"
+  },
+  {
+   "text": "Yes, leave",
+   "source": "src/gui/screens/mnemonic.py:368"
+  },
+  {
+   "text": "Show as QR code",
+   "source": "src/gui/screens/mnemonic.py:38"
+  },
+  {
+   "text": "\nAre you sure you want to exit?\n\nEverything you entered will be forgotten!\n\n",
+   "source": "src/gui/screens/mnemonic.py:380"
+  },
+  {
+   "text": "Save to SD card (plaintext)",
+   "source": "src/gui/screens/mnemonic.py:40"
+  },
+  {
+   "text": "Your recovery phrase:",
+   "source": "src/gui/screens/mnemonic.py:55"
+  },
+  {
+   "text": "Write it down and never show it to anybody.",
+   "source": "src/gui/screens/mnemonic.py:56"
+  },
+  {
+   "text": " Back",
+   "source": "src/gui/screens/mnemonic.py:67"
+  },
+  {
+   "text": " Done",
+   "source": "src/gui/screens/mnemonic.py:71"
+  },
+  {
+   "text": "Use 24 words",
+   "source": "src/gui/screens/mnemonic.py:76"
+  },
+  {
+   "text": "#00F100 ",
+   "source": "src/gui/screens/progress.py:32"
+  },
+  {
+   "text": "#FF9A00 ",
+   "source": "src/gui/screens/progress.py:33"
+  },
+  {
+   "text": "\n    Shows progress (rotating thingy), also can show\n    percentage of the progress or checkboxes for parts of QR code\n    Use tick() to rotate, set_progress(float or list) to set progress\n    ",
+   "source": "src/gui/screens/progress.py:7"
+  },
+  {
+   "text": "Are you sure?",
+   "source": "src/gui/screens/prompt.py:8"
+  },
+  {
+   "text": "Make a choice",
+   "source": "src/gui/screens/prompt.py:8"
+  },
+  {
+   "text": "QR Alert!",
+   "source": "src/gui/screens/qralert.py:10"
+  },
+  {
+   "text": "Something happened",
+   "source": "src/gui/screens/qralert.py:11"
+  },
+  {
+   "text": "Toggle transcribe",
+   "source": "src/gui/screens/qralert.py:25"
+  },
+  {
+   "text": "\n        Redefine this function to get value entered by the user\n        ",
+   "source": "src/gui/screens/screen.py:44"
+  },
+  {
+   "text": "Please wait until the process is complete.",
+   "source": "src/gui/screens/screen.py:60"
+  },
+  {
+   "text": "Processing...",
+   "source": "src/gui/screens/screen.py:61"
+  },
+  {
+   "text": " OFF                              ON  ",
+   "source": "src/gui/screens/settings.py:26"
+  },
+  {
+   "text": "Device settings",
+   "source": "src/gui/screens/settings.py:44"
+  },
+  {
+   "text": "USB communication",
+   "source": "src/gui/screens/settings.py:49"
+  },
+  {
+   "text": "If USB is enabled the device will be able to talk to your computer. This increases attack surface but sometimes makes it more convenient to use.",
+   "source": "src/gui/screens/settings.py:51"
+  },
+  {
+   "text": " OFF                              ON  ",
+   "source": "src/gui/screens/settings.py:61"
+  },
+  {
+   "text": "Host setttings",
+   "source": "src/gui/screens/settings.py:7"
+  },
+  {
+   "text": "No settings available",
+   "source": "src/gui/screens/settings.py:7"
+  },
+  {
+   "text": " Wipe device",
+   "source": "src/gui/screens/settings.py:87"
+  },
+  {
+   "text": "%d %s",
+   "source": "src/gui/screens/transaction.py:102"
+  },
+  {
+   "text": "%s %s from %s",
+   "source": "src/gui/screens/transaction.py:117"
+  },
+  {
+   "text": "Unknown wallet",
+   "source": "src/gui/screens/transaction.py:117"
+  },
+  {
+   "text": "Locktime disabled",
+   "source": "src/gui/screens/transaction.py:127"
+  },
+  {
+   "text": "RBF \"disabled\"",
+   "source": "src/gui/screens/transaction.py:129"
+  },
+  {
+   "text": "RBF enabled",
+   "source": "src/gui/screens/transaction.py:131"
+  },
+  {
+   "text": "Relative Locktime",
+   "source": "src/gui/screens/transaction.py:133"
+  },
+  {
+   "text": "Non-standard",
+   "source": "src/gui/screens/transaction.py:136"
+  },
+  {
+   "text": "Seq: 0x%08X (%s)",
+   "source": "src/gui/screens/transaction.py:137"
+  },
+  {
+   "text": "%d %s",
+   "source": "src/gui/screens/transaction.py:160"
+  },
+  {
+   "text": "%s %s to %s",
+   "source": "src/gui/screens/transaction.py:172"
+  },
+  {
+   "text": "Fee:  ",
+   "source": "src/gui/screens/transaction.py:200"
+  },
+  {
+   "text": "Transaction Version: %d",
+   "source": "src/gui/screens/transaction.py:207"
+  },
+  {
+   "text": "Locktime: %d",
+   "source": "src/gui/screens/transaction.py:216"
+  },
+  {
+   "text": "All inputs have locktime disabled!",
+   "source": "src/gui/screens/transaction.py:220"
+  },
+  {
+   "text": "No inputs!",
+   "source": "src/gui/screens/transaction.py:220"
+  },
+  {
+   "text": "Locktime: %d (Block Height)",
+   "source": "src/gui/screens/transaction.py:226"
+  },
+  {
+   "text": "Show detailed information                      ",
+   "source": "src/gui/screens/transaction.py:23"
+  },
+  {
+   "text": "Locktime: %d (Timestamp)",
+   "source": "src/gui/screens/transaction.py:232"
+  },
+  {
+   "text": "%04d-%02d-%02d %02d:%02d:%02d UTC",
+   "source": "src/gui/screens/transaction.py:237"
+  },
+  {
+   "text": "%s %s to",
+   "source": "src/gui/screens/transaction.py:260"
+  },
+  {
+   "text": "WARNING! %s",
+   "source": "src/gui/screens/transaction.py:281"
+  },
+  {
+   "text": "%d %s%s",
+   "source": "src/gui/screens/transaction.py:306"
+  },
+  {
+   "text": "%d %s",
+   "source": "src/gui/screens/transaction.py:312"
+  },
+  {
+   "text": "WARNING!\n",
+   "source": "src/gui/screens/transaction.py:70"
+  },
+  {
+   "text": "%d satoshi (%.2f%%)",
+   "source": "src/gui/screens/transaction.py:87"
+  },
+  {
+   "text": "%d satoshi",
+   "source": "src/gui/screens/transaction.py:90"
+  },
+  {
+   "text": "Fee: ",
+   "source": "src/gui/screens/transaction.py:91"
+  },
+  {
+   "text": "Specter-related GUI",
+   "source": "src/gui/specter.py:14"
+  },
+  {
+   "text": "\n        Shows mnemonic on the screen\n        ",
+   "source": "src/gui/specter.py:17"
+  },
+  {
+   "text": "\n        Generates a new mnemonic and shows it on the screen\n        ",
+   "source": "src/gui/specter.py:25"
+  },
+  {
+   "text": "\n        Asks the user for his recovery phrase.\n        checker(mnemonic) - a function that validates recovery phrase\n        lookup(word, num_candidates) - a function that\n                returns num_candidates words starting with word\n        ",
+   "source": "src/gui/specter.py:33"
+  },
+  {
+   "text": "Changes color of the top line on all screens to network color",
+   "source": "src/gui/specter.py:44"
+  },
+  {
+   "text": "\n        Shows progress screen and cancel button\n        to cancel communication with the host\n        ",
+   "source": "src/gui/specter.py:48"
+  },
+  {
+   "text": "\n        Waits for one of two events:\n        - either user presses something on the screen\n        - or host finishes processing\n        Also updates progress screen\n        ",
+   "source": "src/gui/specter.py:57"
+  },
+  {
+   "text": "QUIT!",
+   "source": "src/gui/tcp_gui.py:35"
+  },
+  {
+   "text": "\n    Simulated GUI for testing.\n    User interaction can be provided over telnet on port 8787\n    ",
+   "source": "src/gui/tcp_gui.py:8"
+  },
+  {
+   "text": "Invalid length",
+   "source": "src/helpers.py:102"
+  },
+  {
+   "text": "Failed loading app:",
+   "source": "src/helpers.py:124"
+  },
+  {
+   "text": "Reads from stream until one of the chars",
+   "source": "src/helpers.py:146"
+  },
+  {
+   "text": "Seeks stream to one of the chars",
+   "source": "src/helpers.py:160"
+  },
+  {
+   "text": "Failed to calculate simulator timezone offset",
+   "source": "src/helpers.py:204"
+  },
+  {
+   "text": "Generates a mnemonic with num_words",
+   "source": "src/helpers.py:22"
+  },
+  {
+   "text": "Invalid word count",
+   "source": "src/helpers.py:24"
+  },
+  {
+   "text": "Fixes checksum of invalid mnemonic",
+   "source": "src/helpers.py:28"
+  },
+  {
+   "text": "BIP-Schnorr tag-specific key derivation",
+   "source": "src/helpers.py:34"
+  },
+  {
+   "text": "Encrypt data with bit padding (0x80...)",
+   "source": "src/helpers.py:40"
+  },
+  {
+   "text": "Decrypt data and remove AES_CBC 80... padding",
+   "source": "src/helpers.py:53"
+  },
+  {
+   "text": "Invalid padding",
+   "source": "src/helpers.py:65"
+  },
+  {
+   "text": "\n    Encrypts and authenticates with associated data using key k.\n    output format: <compact-len:associated data><iv><ct><hmac>\n    ",
+   "source": "src/helpers.py:71"
+  },
+  {
+   "text": "\n    Verifies MAC and decrypts ciphertext with associated data.\n    Inverse to aead_encrypt\n    Returns a tuple adata, plaintext\n    ",
+   "source": "src/helpers.py:86"
+  },
+  {
+   "text": "Invalid HMAC",
+   "source": "src/helpers.py:97"
+  },
+  {
+   "text": "\n        Define here what should happen in a loop\n        Like fetch data from uart or usb.\n        ",
+   "source": "src/hosts/core.py:105"
+  },
+  {
+   "text": "What should happen if exception?",
+   "source": "src/hosts/core.py:127"
+  },
+  {
+   "text": "\n    Abstract Host class\n    Manages communication with the host\n    Can be unidirectional like QRHost\n    or bidirectional like USBHost or SDHost\n    ",
+   "source": "src/hosts/core.py:13"
+  },
+  {
+   "text": "\n        What should happen when host enables?\n        Maybe you want to remove all pending data first?\n        ",
+   "source": "src/hosts/core.py:131"
+  },
+  {
+   "text": "\n        What should happen when host disables?\n        ",
+   "source": "src/hosts/core.py:142"
+  },
+  {
+   "text": "Implement how to get transaction from unidirectional host",
+   "source": "src/hosts/core.py:148"
+  },
+  {
+   "text": "Data loading is not implemented for this class",
+   "source": "src/hosts/core.py:149"
+  },
+  {
+   "text": "Implement how to send the signed transaction to the host",
+   "source": "src/hosts/core.py:152"
+  },
+  {
+   "text": "Sending data is not implemented for this class",
+   "source": "src/hosts/core.py:153"
+  },
+  {
+   "text": "\n        Define what should happen if user pressed cancel.\n        Maybe you want to tell the host that user cancelled?\n        ",
+   "source": "src/hosts/core.py:156"
+  },
+  {
+   "text": "\n        Define here what should happen when host is initialized\n        Configure hardware, do selfchecks etc.\n        ",
+   "source": "src/hosts/core.py:57"
+  },
+  {
+   "text": "Enable ",
+   "source": "src/hosts/core.py:89"
+  },
+  {
+   "text": "Host error",
+   "source": "src/hosts/core.py:9"
+  },
+  {
+   "text": "This setting will completely enable or disable this communication channel and remove corresponding button from the main menu",
+   "source": "src/hosts/core.py:90"
+  },
+  {
+   "text": "\n\nSettings updated!",
+   "source": "src/hosts/core.py:98"
+  },
+  {
+   "text": "Success!",
+   "source": "src/hosts/core.py:98"
+  },
+  {
+   "text": "Invalid prefix",
+   "source": "src/hosts/qr.py:1032"
+  },
+  {
+   "text": "Invalid prefix, should be in pMofN format",
+   "source": "src/hosts/qr.py:1052"
+  },
+  {
+   "text": "Invalid prefix",
+   "source": "src/hosts/qr.py:1057"
+  },
+  {
+   "text": "Point scanner to the QR code",
+   "source": "src/hosts/qr.py:1065"
+  },
+  {
+   "text": "Scanning...",
+   "source": "src/hosts/qr.py:1065"
+  },
+  {
+   "text": "Your data:",
+   "source": "src/hosts/qr.py:1076"
+  },
+  {
+   "text": "\n        Returns progress\n        - either as a number between 0 and 1\n        - or a list of True False for checkboxes\n        ",
+   "source": "src/hosts/qr.py:1107"
+  },
+  {
+   "text": "\n    QRHost class.\n    Manages QR code scanner:\n    - scan unsigned transaction and authentications\n    - trigger display of the signed transaction\n    ",
+   "source": "src/hosts/qr.py:116"
+  },
+  {
+   "text": "Scan QR code",
+   "source": "src/hosts/qr.py:126"
+  },
+  {
+   "text": "QR scanner",
+   "source": "src/hosts/qr.py:127"
+  },
+  {
+   "text": "No Scanner Detected",
+   "source": "src/hosts/qr.py:130"
+  },
+  {
+   "text": "QRHost: failed to check reset marker:",
+   "source": "src/hosts/qr.py:158"
+  },
+  {
+   "text": "Connect to 127.0.0.1:22849 to send QR code content",
+   "source": "src/hosts/qr.py:171"
+  },
+  {
+   "text": "Blocking query",
+   "source": "src/hosts/qr.py:213"
+  },
+  {
+   "text": "BCC: Block Check Character (1-byte XOR checksum)",
+   "source": "src/hosts/qr.py:226"
+  },
+  {
+   "text": "BCC: Block Check Character (1-byte XOR checksum)",
+   "source": "src/hosts/qr.py:233"
+  },
+  {
+   "text": "Tries to configure the scanner, returns True on success",
+   "source": "src/hosts/qr.py:323"
+  },
+  {
+   "text": "Tries to configure M3Y scanner, returns True on success",
+   "source": "src/hosts/qr.py:344"
+  },
+  {
+   "text": "Detected M3Y Scanner, SW:",
+   "source": "src/hosts/qr.py:346"
+  },
+  {
+   "text": "Tries to configure GM65 scanner, returns True on success",
+   "source": "src/hosts/qr.py:380"
+  },
+  {
+   "text": " We switch the scanner to continuous mode to initiate scanning and\nto command mode to stop scanning. No external trigger is necessary ",
+   "source": "src/hosts/qr.py:40"
+  },
+  {
+   "text": "Detected GM65 Scanner, SW:",
+   "source": "src/hosts/qr.py:419"
+  },
+  {
+   "text": " After basic scanner configuration (9600 bps) uart is set to 115200 bps\nto support fast scanning of animated qrs ",
+   "source": "src/hosts/qr.py:44"
+  },
+  {
+   "text": "Failed to persist QR host settings:",
+   "source": "src/hosts/qr.py:467"
+  },
+  {
+   "text": "QRHost: automatic factory reset failed, continuing with configuration",
+   "source": "src/hosts/qr.py:530"
+  },
+  {
+   "text": "Not applied",
+   "source": "src/hosts/qr.py:553"
+  },
+  {
+   "text": "Not needed",
+   "source": "src/hosts/qr.py:555"
+  },
+  {
+   "text": "Scanner: {} | Firmware: {} | CompactQR fix: {}",
+   "source": "src/hosts/qr.py:562"
+  },
+  {
+   "text": " After the scanner obtains a scan it waits 100ms and starts a new scan.",
+   "source": "src/hosts/qr.py:57"
+  },
+  {
+   "text": "QRHost: failed to persist reset marker:",
+   "source": "src/hosts/qr.py:574"
+  },
+  {
+   "text": " DELAY_OF_SAME_BARCODES of 5 seconds means scanning the same barcode again\n(and sending it over uart) can happen only when the interval times out or resets\nwhich happens if we scan a different qr code. ",
+   "source": "src/hosts/qr.py:61"
+  },
+  {
+   "text": "Failed to persist QR host settings:",
+   "source": "src/hosts/qr.py:632"
+  },
+  {
+   "text": "QR scanner",
+   "source": "src/hosts/qr.py:636"
+  },
+  {
+   "text": "Enable QR scanner",
+   "source": "src/hosts/qr.py:639"
+  },
+  {
+   "text": "Enable or disable QR scanner and remove corresponding button from the main menu",
+   "source": "src/hosts/qr.py:640"
+  },
+  {
+   "text": "To beep or not to beep?",
+   "source": "src/hosts/qr.py:644"
+  },
+  {
+   "text": "Aim light",
+   "source": "src/hosts/qr.py:647"
+  },
+  {
+   "text": "Laser eyes!",
+   "source": "src/hosts/qr.py:648"
+  },
+  {
+   "text": "Can create blicks on the screen",
+   "source": "src/hosts/qr.py:652"
+  },
+  {
+   "text": "Resetting scanner to defaults...",
+   "source": "src/hosts/qr.py:668"
+  },
+  {
+   "text": "Factory reset",
+   "source": "src/hosts/qr.py:669"
+  },
+  {
+   "text": " Address for software version check.\n(The ability to check firmware version via this memory was removed from newer GM65 type devices, but still lets us identify versions that need a fix)",
+   "source": "src/hosts/qr.py:67"
+  },
+  {
+   "text": " Reset QR Module",
+   "source": "src/hosts/qr.py:674"
+  },
+  {
+   "text": "Success!",
+   "source": "src/hosts/qr.py:686"
+  },
+  {
+   "text": "\n\nScanner restored and settings re-applied.",
+   "source": "src/hosts/qr.py:687"
+  },
+  {
+   "text": "\n\nFailed to factory reset scanner!",
+   "source": "src/hosts/qr.py:695"
+  },
+  {
+   "text": "\n\nFailed to configure scanner!",
+   "source": "src/hosts/qr.py:713"
+  },
+  {
+   "text": "\n\nSettings updated!",
+   "source": "src/hosts/qr.py:715"
+  },
+  {
+   "text": "Success!",
+   "source": "src/hosts/qr.py:715"
+  },
+  {
+   "text": " Some newer GM65 Scanners need to be set to \"RAW\" mode to correctly scan binary QR codes.\n(The address for this is actually undocumented and doesn't seem to work the same on newer varients like the GM805)",
+   "source": "src/hosts/qr.py:72"
+  },
+  {
+   "text": "Send enable/disable command to scanner based on model",
+   "source": "src/hosts/qr.py:721"
+  },
+  {
+   "text": "Exception at check animated",
+   "source": "src/hosts/qr.py:812"
+  },
+  {
+   "text": "Failed to read data from scanner",
+   "source": "src/hosts/qr.py:826"
+  },
+  {
+   "text": "Failed to read data from scanner",
+   "source": "src/hosts/qr.py:837"
+  },
+  {
+   "text": "QR length exceeds READ_BUFFER_LEN=",
+   "source": "src/hosts/qr.py:841"
+  },
+  {
+   "text": "Scanner stopped because no end of line found",
+   "source": "src/hosts/qr.py:842"
+  },
+  {
+   "text": "Returns true when scanning complete",
+   "source": "src/hosts/qr.py:881"
+  },
+  {
+   "text": "Invalid QR code part encoding: %r",
+   "source": "src/hosts/qr.py:938"
+  },
+  {
+   "text": "Invalid QR code part encoding: %r",
+   "source": "src/hosts/qr.py:959"
+  },
+  {
+   "text": "Invalid prefix",
+   "source": "src/hosts/qr.py:963"
+  },
+  {
+   "text": "Checksum mismatch",
+   "source": "src/hosts/qr.py:966"
+  },
+  {
+   "text": "Invalid QR code part encoding: %r",
+   "source": "src/hosts/qr.py:999"
+  },
+  {
+   "text": "\n        Saves transaction in base64 encoding to SD card\n        as psbt.signed.<suffix> file\n        Returns a success message to display\n        ",
+   "source": "src/hosts/sd.py:115"
+  },
+  {
+   "text": "Overwrite?",
+   "source": "src/hosts/sd.py:124"
+  },
+  {
+   "text": "File %s exists. Overwrite?",
+   "source": "src/hosts/sd.py:125"
+  },
+  {
+   "text": "\n\nProcessed request is saved to\n\n%s\n\nShow as QR code?",
+   "source": "src/hosts/sd.py:140"
+  },
+  {
+   "text": "Success!",
+   "source": "src/hosts/sd.py:140"
+  },
+  {
+   "text": "Open SD card file",
+   "source": "src/hosts/sd.py:16"
+  },
+  {
+   "text": "Crypto-psbt",
+   "source": "src/hosts/sd.py:167"
+  },
+  {
+   "text": "Legacy BCUR",
+   "source": "src/hosts/sd.py:168"
+  },
+  {
+   "text": "What format to use?",
+   "source": "src/hosts/sd.py:169"
+  },
+  {
+   "text": "SD card",
+   "source": "src/hosts/sd.py:17"
+  },
+  {
+   "text": "Your data:",
+   "source": "src/hosts/sd.py:171"
+  },
+  {
+   "text": "SD card is not inserted",
+   "source": "src/hosts/sd.py:32"
+  },
+  {
+   "text": "\n        Loads host command from the SD card.\n        ",
+   "source": "src/hosts/sd.py:44"
+  },
+  {
+   "text": "\n\nNo matching files found on the SD card\nAllowed: %s",
+   "source": "src/hosts/sd.py:81"
+  },
+  {
+   "text": " files",
+   "source": "src/hosts/sd.py:88"
+  },
+  {
+   "text": "\n    SDHost class.\n    Manages communication with SD card:\n    - loading unsigned transaction and authentications\n    - saving signed transaction to the card\n    ",
+   "source": "src/hosts/sd.py:9"
+  },
+  {
+   "text": "%s files - No files",
+   "source": "src/hosts/sd.py:95"
+  },
+  {
+   "text": "Select a file",
+   "source": "src/hosts/sd.py:99"
+  },
+  {
+   "text": "\n    USBHost class.\n    Manages USB communication with the host.\n    ",
+   "source": "src/hosts/usb.py:10"
+  },
+  {
+   "text": "\n        Keeps reading from usb to ramdisk until EOL found.\n        Returns None if line is not complete,\n        filename with data if line is read\n        ",
+   "source": "src/hosts/usb.py:104"
+  },
+  {
+   "text": "USB communication",
+   "source": "src/hosts/usb.py:17"
+  },
+  {
+   "text": "Connect to 127.0.0.1:8789 to do USB communication",
+   "source": "src/hosts/usb.py:32"
+  },
+  {
+   "text": "Device is busy",
+   "source": "src/hosts/usb.py:68"
+  },
+  {
+   "text": "Base classes for inheritance",
+   "source": "src/keystore/core.py:1"
+  },
+  {
+   "text": "PIN error",
+   "source": "src/keystore/core.py:10"
+  },
+  {
+   "text": "Generic Keystore",
+   "source": "src/keystore/core.py:14"
+  },
+  {
+   "text": "Base class",
+   "source": "src/keystore/core.py:15"
+  },
+  {
+   "text": "Keystore error",
+   "source": "src/keystore/core.py:6"
+  },
+  {
+   "text": "\n        Unlock the keystore, raises PinError if PIN is invalid.\n        Raises CriticalErrorWipeImmediately if no attempts left.\n        ",
+   "source": "src/keystore/flash.py:110"
+  },
+  {
+   "text": "No more PIN attempts!\nWipe!",
+   "source": "src/keystore/flash.py:122"
+  },
+  {
+   "text": "Invalid PIN!\n%d of %d attempts left...",
+   "source": "src/keystore/flash.py:132"
+  },
+  {
+   "text": "Locks the keystore, requires PIN to unlock",
+   "source": "src/keystore/flash.py:153"
+  },
+  {
+   "text": "Saves PIN state to flash",
+   "source": "src/keystore/flash.py:162"
+  },
+  {
+   "text": "Saves hmac of the PIN code for verification later",
+   "source": "src/keystore/flash.py:175"
+  },
+  {
+   "text": "\n    KeyStore that stores secrets in Flash of the MCU.\n    By default the bitcoin secret is not stored in Flash,\n    so the device operates in amnesic mode.\n    To save the key on the flash\n    you need to call `save_mnemonic` method.\n    At most one mnemonic can be stored.\n    Trezor's security model.\n    ",
+   "source": "src/keystore/flash.py:19"
+  },
+  {
+   "text": "Path to store bitcoin key",
+   "source": "src/keystore/flash.py:192"
+  },
+  {
+   "text": "\n        Waits for keystore media\n        and loads internal secret and PIN state\n        ",
+   "source": "src/keystore/flash.py:196"
+  },
+  {
+   "text": "Keystore is locked",
+   "source": "src/keystore/flash.py:218"
+  },
+  {
+   "text": "Recovery phrase is not loaded",
+   "source": "src/keystore/flash.py:220"
+  },
+  {
+   "text": "\n\nFile already exists: %s\n",
+   "source": "src/keystore/flash.py:231"
+  },
+  {
+   "text": "Would you like to overwrite this file?",
+   "source": "src/keystore/flash.py:232"
+  },
+  {
+   "text": "Keystore is locked",
+   "source": "src/keystore/flash.py:256"
+  },
+  {
+   "text": "Key is not saved",
+   "source": "src/keystore/flash.py:264"
+  },
+  {
+   "text": "Internal storage",
+   "source": "src/keystore/flash.py:272"
+  },
+  {
+   "text": "Select a file",
+   "source": "src/keystore/flash.py:275"
+  },
+  {
+   "text": "No files found",
+   "source": "src/keystore/flash.py:282"
+  },
+  {
+   "text": "Internal storage",
+   "source": "src/keystore/flash.py:29"
+  },
+  {
+   "text": "File not found.",
+   "source": "src/keystore/flash.py:299"
+  },
+  {
+   "text": "Uses internal memory of the microcontroller for all keys.",
+   "source": "src/keystore/flash.py:30"
+  },
+  {
+   "text": "Failed to delete file '%s'",
+   "source": "src/keystore/flash.py:304"
+  },
+  {
+   "text": "Enter a name for this seed",
+   "source": "src/keystore/flash.py:310"
+  },
+  {
+   "text": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!",
+   "source": "src/keystore/flash.py:311"
+  },
+  {
+   "text": "Manage keys on internal flash",
+   "source": "src/keystore/flash.py:320"
+  },
+  {
+   "text": "Manage storage, return True if new key was loaded",
+   "source": "src/keystore/flash.py:321"
+  },
+  {
+   "text": "Save key",
+   "source": "src/keystore/flash.py:325"
+  },
+  {
+   "text": "Load key",
+   "source": "src/keystore/flash.py:326"
+  },
+  {
+   "text": "Delete key",
+   "source": "src/keystore/flash.py:327"
+  },
+  {
+   "text": "Flash storage",
+   "source": "src/keystore/flash.py:33"
+  },
+  {
+   "text": "Load key from internal memory",
+   "source": "src/keystore/flash.py:34"
+  },
+  {
+   "text": "Success!",
+   "source": "src/keystore/flash.py:342"
+  },
+  {
+   "text": "Your key is stored now.\n\nName: %s",
+   "source": "src/keystore/flash.py:342"
+  },
+  {
+   "text": "Success!",
+   "source": "src/keystore/flash.py:347"
+  },
+  {
+   "text": "Your key is loaded.",
+   "source": "src/keystore/flash.py:347"
+  },
+  {
+   "text": "Success!",
+   "source": "src/keystore/flash.py:353"
+  },
+  {
+   "text": "Your key is deleted.",
+   "source": "src/keystore/flash.py:353"
+  },
+  {
+   "text": "Verify file and load PIN state from it",
+   "source": "src/keystore/flash.py:50"
+  },
+  {
+   "text": "Something went terribly wrong!\nDevice is wiped!\n%s",
+   "source": "src/keystore/flash.py:68"
+  },
+  {
+   "text": "Generate new secret and default PIN config",
+   "source": "src/keystore/flash.py:78"
+  },
+  {
+   "text": "JavaCard OS",
+   "source": "src/keystore/javacard/applets/applet.py:18"
+  },
+  {
+   "text": "Card is not present",
+   "source": "src/keystore/javacard/applets/applet.py:29"
+  },
+  {
+   "text": "Public key of the card,\n        in secp256k1 representation",
+   "source": "src/keystore/javacard/applets/secureapplet.py:34"
+  },
+  {
+   "text": "PIN is already set",
+   "source": "src/keystore/javacard/applets/secureapplet.py:84"
+  },
+  {
+   "text": "PIN is not set",
+   "source": "src/keystore/javacard/applets/secureapplet.py:93"
+  },
+  {
+   "text": "Unlock the card first",
+   "source": "src/keystore/javacard/applets/secureapplet.py:95"
+  },
+  {
+   "text": "Wrong HMAC.",
+   "source": "src/keystore/javacard/applets/securechannel.py:103"
+  },
+  {
+   "text": "Signature is invalid.",
+   "source": "src/keystore/javacard/applets/securechannel.py:112"
+  },
+  {
+   "text": "Wrong HMAC.",
+   "source": "src/keystore/javacard/applets/securechannel.py:133"
+  },
+  {
+   "text": "Signature is invalid",
+   "source": "src/keystore/javacard/applets/securechannel.py:141"
+  },
+  {
+   "text": "Encrypts the message for transmission",
+   "source": "src/keystore/javacard/applets/securechannel.py:147"
+  },
+  {
+   "text": "\n    Raised when the card returned an error over secure channel\n    ",
+   "source": "src/keystore/javacard/applets/securechannel.py:16"
+  },
+  {
+   "text": "Decrypts the message received from the card",
+   "source": "src/keystore/javacard/applets/securechannel.py:162"
+  },
+  {
+   "text": "Wrong HMAC.",
+   "source": "src/keystore/javacard/applets/securechannel.py:171"
+  },
+  {
+   "text": "Wrong padding",
+   "source": "src/keystore/javacard/applets/securechannel.py:177"
+  },
+  {
+   "text": "Sends a secure request to the card\n        and returns decrypted result.\n        Raises a SecureError if errorcode returned from the card.\n        ",
+   "source": "src/keystore/javacard/applets/securechannel.py:181"
+  },
+  {
+   "text": "Closes the secure channel",
+   "source": "src/keystore/javacard/applets/securechannel.py:198"
+  },
+  {
+   "text": "\n    Raised when something went wrong with the\n    secure channel (i.e. signature is invalid etc)\n    ",
+   "source": "src/keystore/javacard/applets/securechannel.py:22"
+  },
+  {
+   "text": "\n    Class that implements secure communication with the card.\n    ",
+   "source": "src/keystore/javacard/applets/securechannel.py:29"
+  },
+  {
+   "text": "Pass Card or Simulator instance here",
+   "source": "src/keystore/javacard/applets/securechannel.py:41"
+  },
+  {
+   "text": "Returns static public key of the card.\n        This key doesn't change unless applet is reinstalled.\n        ",
+   "source": "src/keystore/javacard/applets/securechannel.py:53"
+  },
+  {
+   "text": "Derives keys necessary for encryption and authentication",
+   "source": "src/keystore/javacard/applets/securechannel.py:61"
+  },
+  {
+   "text": "Opens a secure channel.\n        Mode can be \"es\" - ephemeral-static\n                 or \"ee\" - ephemeral-ephemenral\n        ",
+   "source": "src/keystore/javacard/applets/securechannel.py:69"
+  },
+  {
+   "text": "\nSimple helper functions to get reader and connection\n",
+   "source": "src/keystore/javacard/util.py:1"
+  },
+  {
+   "text": "Specter card reader",
+   "source": "src/keystore/javacard/util.py:16"
+  },
+  {
+   "text": "\n        Unlock the keystore, raises PinError if PIN is invalid.\n        Raises CriticalErrorWipeImmediately if no attempts left.\n        ",
+   "source": "src/keystore/memorycard.py:113"
+  },
+  {
+   "text": "Invalid PIN!\n%d of %d attempts left...",
+   "source": "src/keystore/memorycard.py:122"
+  },
+  {
+   "text": "No more PIN attempts!\nWipe!",
+   "source": "src/keystore/memorycard.py:127"
+  },
+  {
+   "text": "Serialize secrets for storage on the card",
+   "source": "src/keystore/memorycard.py:156"
+  },
+  {
+   "text": "Parse data stored on the card",
+   "source": "src/keystore/memorycard.py:175"
+  },
+  {
+   "text": "\n    KeyStore that stores secrets on a smartcard\n    using MemoryCard Java applet.\n    Secret is secured by the PIN code,\n    when PIN is entered the secret is moved to\n    RAM of the MCU.\n    ColdCard's security model.\n    ",
+   "source": "src/keystore/memorycard.py:18"
+  },
+  {
+   "text": "Looks like stored data is created on a different device.",
+   "source": "src/keystore/memorycard.py:189"
+  },
+  {
+   "text": "Locks the keystore, requires PIN to unlock",
+   "source": "src/keystore/memorycard.py:206"
+  },
+  {
+   "text": "Sets PIN code for verification later",
+   "source": "src/keystore/memorycard.py:220"
+  },
+  {
+   "text": "PIN is already set",
+   "source": "src/keystore/memorycard.py:222"
+  },
+  {
+   "text": "There is data on the card, but its nature is unknown since we are unable to decrypt it.\n\nThus, we cannot confirm whether a mnemonic is already saved on your card or if it matches the one you are about to save.",
+   "source": "src/keystore/memorycard.py:232"
+  },
+  {
+   "text": "The mnemonic you are about to save is already stored on the smart card.\nIf you proceed, the existing data will be overwritten with the same mnemonic.\n\nThis can be useful if you want to store this mnemonic in a different form (plaintext vs. encrypted) on the card.\n\nCurrently, your mnemonic is saved in {} form on the card.",
+   "source": "src/keystore/memorycard.py:235"
+  },
+  {
+   "text": "A different mnemonic is already saved on the card.\n\nContinuing will replace the existing mnemonic with the one you are about to save.",
+   "source": "src/keystore/memorycard.py:240"
+  },
+  {
+   "text": "Overwrite data?",
+   "source": "src/keystore/memorycard.py:243"
+  },
+  {
+   "text": "\n\nDo you want to continue?",
+   "source": "src/keystore/memorycard.py:244"
+  },
+  {
+   "text": "Irreversibly overwrite the data on the card",
+   "source": "src/keystore/memorycard.py:244"
+  },
+  {
+   "text": "Encrypt the secret?",
+   "source": "src/keystore/memorycard.py:248"
+  },
+  {
+   "text": "\nIf you encrypt the secret on the card it will only work with the device you are currently using.\n\nIf you keep it as plain text, it will be readable on any Specter DIY device after you enter the PIN code.\n\nActivating encryption means that if the device is wiped, the stored secret on the card becomes inaccessible.",
+   "source": "src/keystore/memorycard.py:249"
+  },
+  {
+   "text": "Keep as plain text",
+   "source": "src/keystore/memorycard.py:254"
+  },
+  {
+   "text": "Saving secret to the card...",
+   "source": "src/keystore/memorycard.py:258"
+  },
+  {
+   "text": "Success!",
+   "source": "src/keystore/memorycard.py:269"
+  },
+  {
+   "text": "Your key is stored on the smartcard now.",
+   "source": "src/keystore/memorycard.py:270"
+  },
+  {
+   "text": "Key is not saved",
+   "source": "src/keystore/memorycard.py:282"
+  },
+  {
+   "text": "Loading secret to the card...",
+   "source": "src/keystore/memorycard.py:283"
+  },
+  {
+   "text": "Saves encryption key and Bitcoin key on a PIN-protected external smartcard (requires devkit).\nIn this mode device can only operate when the smartcard is inserted!",
+   "source": "src/keystore/memorycard.py:29"
+  },
+  {
+   "text": "Deleting secret from the card...",
+   "source": "src/keystore/memorycard.py:296"
+  },
+  {
+   "text": "Smartcard is not inserted",
+   "source": "src/keystore/memorycard.py:304"
+  },
+  {
+   "text": "Please insert the smartcard...",
+   "source": "src/keystore/memorycard.py:305"
+  },
+  {
+   "text": "Connecting to the card...",
+   "source": "src/keystore/memorycard.py:317"
+  },
+  {
+   "text": "Failed to communicate with the card.",
+   "source": "src/keystore/memorycard.py:322"
+  },
+  {
+   "text": "Failed to select the applet",
+   "source": "src/keystore/memorycard.py:326"
+  },
+  {
+   "text": "\n        Waits for keystore media\n        and loads internal secret and PIN state\n        ",
+   "source": "src/keystore/memorycard.py:342"
+  },
+  {
+   "text": "Manage storage, return True if new key was loaded",
+   "source": "src/keystore/memorycard.py:360"
+  },
+  {
+   "text": "Smartcard storage",
+   "source": "src/keystore/memorycard.py:364"
+  },
+  {
+   "text": "Save key to the card",
+   "source": "src/keystore/memorycard.py:365"
+  },
+  {
+   "text": "Load key from the card",
+   "source": "src/keystore/memorycard.py:366"
+  },
+  {
+   "text": "Delete key from the card",
+   "source": "src/keystore/memorycard.py:367"
+  },
+  {
+   "text": "Use a different card",
+   "source": "src/keystore/memorycard.py:368"
+  },
+  {
+   "text": " Get card info",
+   "source": "src/keystore/memorycard.py:369"
+  },
+  {
+   "text": "Smartcard storage",
+   "source": "src/keystore/memorycard.py:37"
+  },
+  {
+   "text": "Load key from the card",
+   "source": "src/keystore/memorycard.py:376"
+  },
+  {
+   "text": "Delete key from the card",
+   "source": "src/keystore/memorycard.py:377"
+  },
+  {
+   "text": "Card fingerprint: %s",
+   "source": "src/keystore/memorycard.py:378"
+  },
+  {
+   "text": "Load key from smartcard",
+   "source": "src/keystore/memorycard.py:38"
+  },
+  {
+   "text": "Success!",
+   "source": "src/keystore/memorycard.py:390"
+  },
+  {
+   "text": "Your key is loaded.",
+   "source": "src/keystore/memorycard.py:390"
+  },
+  {
+   "text": "Are you sure?",
+   "source": "src/keystore/memorycard.py:395"
+  },
+  {
+   "text": "\n\nDelete the key from the card?",
+   "source": "src/keystore/memorycard.py:396"
+  },
+  {
+   "text": "Success!",
+   "source": "src/keystore/memorycard.py:401"
+  },
+  {
+   "text": "Your key is deleted from the smartcard.",
+   "source": "src/keystore/memorycard.py:402"
+  },
+  {
+   "text": "Switching the smartcard",
+   "source": "src/keystore/memorycard.py:409"
+  },
+  {
+   "text": "To use a different smartcard you need to provide a PIN for current one first!\n\nContinue?",
+   "source": "src/keystore/memorycard.py:410"
+  },
+  {
+   "text": "Now you can insert another card and set it up.",
+   "source": "src/keystore/memorycard.py:420"
+  },
+  {
+   "text": "Please swap the card",
+   "source": "src/keystore/memorycard.py:420"
+  },
+  {
+   "text": "Invalid menu",
+   "source": "src/keystore/memorycard.py:426"
+  },
+  {
+   "text": "Card fingerprint: %s",
+   "source": "src/keystore/memorycard.py:445"
+  },
+  {
+   "text": "%s v%s",
+   "source": "src/keystore/memorycard.py:446"
+  },
+  {
+   "text": "\n#7f8fa4 PLATFORM #",
+   "source": "src/keystore/memorycard.py:454"
+  },
+  {
+   "text": "Implementation: %s",
+   "source": "src/keystore/memorycard.py:455"
+  },
+  {
+   "text": "Version: %s",
+   "source": "src/keystore/memorycard.py:456"
+  },
+  {
+   "text": "\n#7f8fa4 KEY INFO: #",
+   "source": "src/keystore/memorycard.py:457"
+  },
+  {
+   "text": "Card has data: ",
+   "source": "src/keystore/memorycard.py:458"
+  },
+  {
+   "text": "Same as current key: ",
+   "source": "src/keystore/memorycard.py:462"
+  },
+  {
+   "text": "Encrypted: ",
+   "source": "src/keystore/memorycard.py:463"
+  },
+  {
+   "text": "Decryptable: ",
+   "source": "src/keystore/memorycard.py:465"
+  },
+  {
+   "text": "Smartcard info",
+   "source": "src/keystore/memorycard.py:467"
+  },
+  {
+   "text": "\n        Get anti-phishing word to check\n        integrity of the device and the card.\n        Internal secret, verified card's pubkey and PIN part\n        are used to generate the words.\n        The user should stop entering the PIN if he sees wrong words.\n        It can happen if the device or the card is different.\n        ",
+   "source": "src/keystore/memorycard.py:67"
+  },
+  {
+   "text": "Secure channel is closed.",
+   "source": "src/keystore/memorycard.py:78"
+  },
+  {
+   "text": "\n        Loads data saved with save_aead,\n        returns a tuple (associated data, plaintext)\n        ",
+   "source": "src/keystore/ram.py:102"
+  },
+  {
+   "text": "Pass the key please",
+   "source": "src/keystore/ram.py:109"
+  },
+  {
+   "text": "Keystore is not ready",
+   "source": "src/keystore/ram.py:116"
+  },
+  {
+   "text": "Delete everything in path",
+   "source": "src/keystore/ram.py:127"
+  },
+  {
+   "text": "Try to load a secret from file,\n        create new if doesn't exist",
+   "source": "src/keystore/ram.py:131"
+  },
+  {
+   "text": "Uniquie identifier for the user (unique for card / device)",
+   "source": "src/keystore/ram.py:148"
+  },
+  {
+   "text": "settings key",
+   "source": "src/keystore/ram.py:153"
+  },
+  {
+   "text": "Generate new secret and default PIN config",
+   "source": "src/keystore/ram.py:156"
+  },
+  {
+   "text": "\n    KeyStore that doesn't store your keys.\n    Don't use directly. It's a parent class for inheritance.\n    For PIN verifiction implement\n    _set_pin, _unlock, _change_pin and other pin-related methods.\n    ",
+   "source": "src/keystore/ram.py:16"
+  },
+  {
+   "text": "\n        Get anti-phishing word to check internal secret\n        from part of the PIN so user can stop when he sees wrong words\n        ",
+   "source": "src/keystore/ram.py:166"
+  },
+  {
+   "text": "\n        Override this method!!!\n        with your locking check function\n        ",
+   "source": "src/keystore/ram.py:189"
+  },
+  {
+   "text": "\n        Override this method\n        to detect if the key is stored\n        ",
+   "source": "src/keystore/ram.py:202"
+  },
+  {
+   "text": "\n        Override this property\n        with a function to get number of attempts left.\n        ",
+   "source": "src/keystore/ram.py:210"
+  },
+  {
+   "text": "\n        Override this property\n        with a function to get max number of attempts.\n        ",
+   "source": "src/keystore/ram.py:218"
+  },
+  {
+   "text": "\n        Override this property\n        with a function to get PIN state.\n        ",
+   "source": "src/keystore/ram.py:226"
+  },
+  {
+   "text": "Locks the keystore",
+   "source": "src/keystore/ram.py:233"
+  },
+  {
+   "text": "\n        Implement this.\n        Unlock the keystore, raises PinError if PIN is invalid.\n        Raises CriticalErrorWipeImmediately if no attempts left.\n        ",
+   "source": "src/keystore/ram.py:237"
+  },
+  {
+   "text": "No more PIN attempts!\nWipe!",
+   "source": "src/keystore/ram.py:245"
+  },
+  {
+   "text": "Implement PIN change function",
+   "source": "src/keystore/ram.py:260"
+  },
+  {
+   "text": "Implement PIN set function",
+   "source": "src/keystore/ram.py:264"
+  },
+  {
+   "text": "\n        Waits for keystore media\n        and loads internal secret and PIN state\n        ",
+   "source": "src/keystore/ram.py:268"
+  },
+  {
+   "text": "Warning!",
+   "source": "src/keystore/ram.py:280"
+  },
+  {
+   "text": "You only have %d of %d attempts\nto enter correct PIN code!",
+   "source": "src/keystore/ram.py:281"
+  },
+  {
+   "text": "Setting up PIN code...",
+   "source": "src/keystore/ram.py:293"
+  },
+  {
+   "text": "Verifying PIN code...",
+   "source": "src/keystore/ram.py:299"
+  },
+  {
+   "text": "Enter your PIN code",
+   "source": "src/keystore/ram.py:302"
+  },
+  {
+   "text": "\n        Async version of the PIN screen.\n        Waits for an event that is set in the callback.\n        ",
+   "source": "src/keystore/ram.py:303"
+  },
+  {
+   "text": "Do you recognize these words?",
+   "source": "src/keystore/ram.py:310"
+  },
+  {
+   "text": "using #%s %s #",
+   "source": "src/keystore/ram.py:319"
+  },
+  {
+   "text": "\n        PIN setup screen - first choose, then confirm\n        If PIN codes are the same -> return the PIN\n        If not -> try again\n        ",
+   "source": "src/keystore/ram.py:323"
+  },
+  {
+   "text": "Choose your PIN code",
+   "source": "src/keystore/ram.py:329"
+  },
+  {
+   "text": "Remember these words,they will stay the same on this device.",
+   "source": "src/keystore/ram.py:330"
+  },
+  {
+   "text": "Confirm your PIN code",
+   "source": "src/keystore/ram.py:337"
+  },
+  {
+   "text": "Remember these words,they will stay the same on this device.",
+   "source": "src/keystore/ram.py:338"
+  },
+  {
+   "text": "Error!",
+   "source": "src/keystore/ram.py:348"
+  },
+  {
+   "text": "PIN codes are different!",
+   "source": "src/keystore/ram.py:348"
+  },
+  {
+   "text": "First enter your old PIN code",
+   "source": "src/keystore/ram.py:353"
+  },
+  {
+   "text": "Verifying PIN code...",
+   "source": "src/keystore/ram.py:358"
+  },
+  {
+   "text": "Setting new PIN code...",
+   "source": "src/keystore/ram.py:361"
+  },
+  {
+   "text": "PIN code is successfully changed!",
+   "source": "src/keystore/ram.py:364"
+  },
+  {
+   "text": "Success!",
+   "source": "src/keystore/ram.py:364"
+  },
+  {
+   "text": "You need to confirm your PIN code to display your recovery phrase.\n\nContinue?",
+   "source": "src/keystore/ram.py:369"
+  },
+  {
+   "text": "Compact SeedQR (binary)",
+   "source": "src/keystore/ram.py:379"
+  },
+  {
+   "text": "SeedQR (digits)",
+   "source": "src/keystore/ram.py:379"
+  },
+  {
+   "text": "Select encoding format",
+   "source": "src/keystore/ram.py:381"
+  },
+  {
+   "text": "Compact QR is smaller but not human-readable\n",
+   "source": "src/keystore/ram.py:382"
+  },
+  {
+   "text": "Your mnemonic as QR code",
+   "source": "src/keystore/ram.py:396"
+  },
+  {
+   "text": "SD card is not present",
+   "source": "src/keystore/ram.py:399"
+  },
+  {
+   "text": "Are you sure?",
+   "source": "src/keystore/ram.py:400"
+  },
+  {
+   "text": "Your mnemonic will be saved as a simple plaintext file.\n\nAnyone with access to it will be able to read your key.\n\nContinue?",
+   "source": "src/keystore/ram.py:400"
+  },
+  {
+   "text": "File %s already exists on the SD card. Overwrite?",
+   "source": "src/keystore/ram.py:404"
+  },
+  {
+   "text": "Overwrite?",
+   "source": "src/keystore/ram.py:404"
+  },
+  {
+   "text": "Mnemonic is saved!",
+   "source": "src/keystore/ram.py:409"
+  },
+  {
+   "text": "You mnemonic is saved in plaintext to\n\n%s\n\nPlease keep it safe.",
+   "source": "src/keystore/ram.py:409"
+  },
+  {
+   "text": "Generating keys...",
+   "source": "src/keystore/ram.py:59"
+  },
+  {
+   "text": "Load mnemonic and password and create root key",
+   "source": "src/keystore/ram.py:60"
+  },
+  {
+   "text": "Invalid mnemonic",
+   "source": "src/keystore/ram.py:64"
+  },
+  {
+   "text": "Returns a signature and a recovery flag",
+   "source": "src/keystore/ram.py:84"
+  },
+  {
+   "text": "Encrypts and saves plaintext and associated data to file",
+   "source": "src/keystore/ram.py:91"
+  },
+  {
+   "text": "Pass the key please",
+   "source": "src/keystore/ram.py:95"
+  },
+  {
+   "text": "\n    KeyStore that can store secrets\n    in internal flash or on a removable SD card.\n    SD card is required to unlock the device.\n    Bitcoin key is encrypted with internal MCU secret,\n    so the attacker needs to get both the device and the SD card.\n    When correct PIN is entered the key can be loaded\n    from SD card to the RAM of the MCU.\n    ",
+   "source": "src/keystore/sdcard.py:11"
+  },
+  {
+   "text": "Keystore is locked",
+   "source": "src/keystore/sdcard.py:112"
+  },
+  {
+   "text": "Key is not saved",
+   "source": "src/keystore/sdcard.py:123"
+  },
+  {
+   "text": "Internal storage",
+   "source": "src/keystore/sdcard.py:135"
+  },
+  {
+   "text": "SD card",
+   "source": "src/keystore/sdcard.py:138"
+  },
+  {
+   "text": "No SD card present",
+   "source": "src/keystore/sdcard.py:143"
+  },
+  {
+   "text": "Select a file",
+   "source": "src/keystore/sdcard.py:145"
+  },
+  {
+   "text": "File not found.",
+   "source": "src/keystore/sdcard.py:156"
+  },
+  {
+   "text": "Failed to delete file '%s'",
+   "source": "src/keystore/sdcard.py:161"
+  },
+  {
+   "text": "Manage storage, return True if new key was loaded",
+   "source": "src/keystore/sdcard.py:168"
+  },
+  {
+   "text": "Manage keys on SD card and internal flash",
+   "source": "src/keystore/sdcard.py:169"
+  },
+  {
+   "text": "Internal storage",
+   "source": "src/keystore/sdcard.py:21"
+  },
+  {
+   "text": "Recovery phrase can be stored ecnrypted on the external SD card. Only this device will be able to read it.",
+   "source": "src/keystore/sdcard.py:22"
+  },
+  {
+   "text": "Flash & SD card storage",
+   "source": "src/keystore/sdcard.py:25"
+  },
+  {
+   "text": "Load key",
+   "source": "src/keystore/sdcard.py:26"
+  },
+  {
+   "text": "Select media",
+   "source": "src/keystore/sdcard.py:39"
+  },
+  {
+   "text": "Make your choice",
+   "source": "src/keystore/sdcard.py:47"
+  },
+  {
+   "text": "Internal flash",
+   "source": "src/keystore/sdcard.py:48"
+  },
+  {
+   "text": "SD card",
+   "source": "src/keystore/sdcard.py:49"
+  },
+  {
+   "text": "Keystore is locked",
+   "source": "src/keystore/sdcard.py:57"
+  },
+  {
+   "text": "Recovery phrase is not loaded",
+   "source": "src/keystore/sdcard.py:59"
+  },
+  {
+   "text": "Select media",
+   "source": "src/keystore/sdcard.py:62"
+  },
+  {
+   "text": "Where to save?",
+   "source": "src/keystore/sdcard.py:62"
+  },
+  {
+   "text": "\n\nFile already exists: %s\n",
+   "source": "src/keystore/sdcard.py:77"
+  },
+  {
+   "text": "Would you like to overwrite this file?",
+   "source": "src/keystore/sdcard.py:78"
+  },
+  {
+   "text": "\n    apps: list of apps to load\n    network: default network to operate\n    keystores: list of KeyStore classes that can be used\n    ",
+   "source": "src/main.py:16"
+  },
+  {
+   "text": "A small function to avoid % storage_root everywhere",
+   "source": "src/platform.py:118"
+  },
+  {
+   "text": "Return repository metadata embedded into the firmware build.",
+   "source": "src/platform.py:134"
+  },
+  {
+   "text": "Return boot mode based on the current vector table address.",
+   "source": "src/platform.py:184"
+  },
+  {
+   "text": "Return human readable read protection status.",
+   "source": "src/platform.py:202"
+  },
+  {
+   "text": "not applicable",
+   "source": "src/platform.py:205"
+  },
+  {
+   "text": "enabled (level 2)",
+   "source": "src/platform.py:217"
+  },
+  {
+   "text": "enabled (level 1)",
+   "source": "src/platform.py:218"
+  },
+  {
+   "text": "Return human readable write protection status.",
+   "source": "src/platform.py:222"
+  },
+  {
+   "text": "not applicable",
+   "source": "src/platform.py:225"
+  },
+  {
+   "text": "Returns pointer and size of preallocated memory",
+   "source": "src/platform.py:260"
+  },
+  {
+   "text": "Path is not specified",
+   "source": "src/platform.py:286"
+  },
+  {
+   "text": "\n        Directory is empty - it contains exactly 2 directories -\n        current directory and parent directory (unix) or\n        0 directories (stm32)\n        ",
+   "source": "src/platform.py:304"
+  },
+  {
+   "text": "Failed to delete folder %s",
+   "source": "src/platform.py:312"
+  },
+  {
+   "text": ", usb:",
+   "source": "src/platform.py:326"
+  },
+  {
+   "text": "\n    Blocks map in disco board\n    0: MBR\n    1   - 255:   reserved\n    256 - 447:   internal flash\n    448 - 33215: QSPI\n    ",
+   "source": "src/platform.py:361"
+  },
+  {
+   "text": "\n    This exception should be raised when device needs to be wiped\n    because something terrible happened\n    ",
+   "source": "src/platform.py:38"
+  },
+  {
+   "text": "\n        Checks if SD card is inserted\n        ",
+   "source": "src/platform.py:66"
+  },
+  {
+   "text": "Mounts SD card",
+   "source": "src/platform.py:75"
+  },
+  {
+   "text": "SD card is not present",
+   "source": "src/platform.py:77"
+  },
+  {
+   "text": "Unmounts SD card",
+   "source": "src/platform.py:96"
+  },
+  {
+   "text": "UR:BYTES/",
+   "source": "src/qrencoder.py:101"
+  },
+  {
+   "text": "UR:BYTES/%dOF%d/%s/%s",
+   "source": "src/qrencoder.py:104"
+  },
+  {
+   "text": "Temp file is required for this encoder",
+   "source": "src/qrencoder.py:14"
+  },
+  {
+   "text": "A simple encoder that just splits the data into chunks",
+   "source": "src/qrencoder.py:8"
+  },
+  {
+   "text": "p%dof%d %s",
+   "source": "src/qrencoder.py:82"
+  },
+  {
+   "text": "UR:BYTES/",
+   "source": "src/qrencoder.py:97"
+  },
+  {
+   "text": "TRNG returned no entropy",
+   "source": "src/rng.py:100"
+  },
+  {
+   "text": "Raised when the hardware TRNG output fails a basic sanity check.",
+   "source": "src/rng.py:19"
+  },
+  {
+   "text": "RNG Error",
+   "source": "src/rng.py:21"
+  },
+  {
+   "text": "Expected number of distinct byte values in nbytes of healthy output.\n\n    256 * (1 - (255/256)**nbytes), floored. Computed in fixed point rather\n    than floats so the threshold is identical on every build - MicroPython on\n    the F469 is single precision, CPython in the tests is double.\n    ",
+   "source": "src/rng.py:28"
+  },
+  {
+   "text": "Detect a stalled or failed TRNG.\n\n    rng_get() in the STM32 port returns 0 on timeout (ports/stm32/rng.c) and\n    os.urandom() calls it once per byte, so a dead peripheral surfaces as\n    all-zero output - or, more generally, as a single repeated byte. A\n    peripheral that stalls only intermittently surfaces as mostly-repeated\n    output with a few live bytes mixed in, so a plain \"all bytes equal\" test\n    is not enough. Two checks:\n\n    1. No single byte value may cover more than half the buffer. This is what\n       catches a partial stall - 25 zeros and 7 live bytes in 32 is obviously\n       broken, yet has enough distinct values to pass a counting test.\n    2. The number of distinct values must be at least half of what healthy\n       output gives (_expected_distinct). Scaling with the expectation matters\n       because distinct values saturate at 256: a fixed threshold that is safe\n       for 16 bytes accepts a 75%-dead 1000-byte buffer.\n\n    Both are far from the healthy distribution, so a false rejection is below\n    2^-24 for the shortest checked buffer and below 2^-40 from 16 bytes up\n    (16 bytes is a 12-word seed, 32 a 24-word one).\n\n    This is a liveness check, not a proof of health: no cheap check can\n    distinguish a healthy TRNG from a subtly biased one. It only catches the\n    failure mode where the peripheral stops responding, which is currently\n    silent.\n\n    The check is skipped for very small requests, where a repeated byte can\n    occur legitimately and is not evidence of failure.\n    ",
+   "source": "src/rng.py:46"
+  },
+  {
+   "text": "Write protection: %s",
+   "source": "src/specter.py:101"
+  },
+  {
+   "text": "Write protection: Unknown",
+   "source": "src/specter.py:103"
+  },
+  {
+   "text": "Build type: Unknown",
+   "source": "src/specter.py:108"
+  },
+  {
+   "text": "Build type: %s",
+   "source": "src/specter.py:110"
+  },
+  {
+   "text": "\n        Handle exception, show proper error message\n        and return next function to call and await\n        ",
+   "source": "src/specter.py:126"
+  },
+  {
+   "text": "Critical error, the device will be wiped.\n\n%s",
+   "source": "src/specter.py:135"
+  },
+  {
+   "text": "Wiping the device...",
+   "source": "src/specter.py:136"
+  },
+  {
+   "text": "Something unexpected happened...\n\n",
+   "source": "src/specter.py:150"
+  },
+  {
+   "text": "set_mnemonic ",
+   "source": "src/specter.py:228"
+  },
+  {
+   "text": "Load new mnemonic?",
+   "source": "src/specter.py:230"
+  },
+  {
+   "text": "\nApp requested to load new mnemonic\nDo you want to continue?\n\nYou will need to reboot the device to get back to your current mnemonic.",
+   "source": "src/specter.py:231"
+  },
+  {
+   "text": "Invalid command '%s'",
+   "source": "src/specter.py:240"
+  },
+  {
+   "text": "Key management",
+   "source": "src/specter.py:253"
+  },
+  {
+   "text": "Generate new key",
+   "source": "src/specter.py:254"
+  },
+  {
+   "text": "Enter recovery phrase",
+   "source": "src/specter.py:255"
+  },
+  {
+   "text": "Import recovery phrase",
+   "source": "src/specter.py:256"
+  },
+  {
+   "text": "Device settings",
+   "source": "src/specter.py:260"
+  },
+  {
+   "text": "Key is loaded!",
+   "source": "src/specter.py:283"
+  },
+  {
+   "text": "Success!",
+   "source": "src/specter.py:283"
+  },
+  {
+   "text": "menu is not implemented yet",
+   "source": "src/specter.py:296"
+  },
+  {
+   "text": "Not implemented",
+   "source": "src/specter.py:297"
+  },
+  {
+   "text": "Invalid data: %r",
+   "source": "src/specter.py:321"
+  },
+  {
+   "text": "Imported mnemonic:",
+   "source": "src/specter.py:322"
+  },
+  {
+   "text": "Specter error",
+   "source": "src/specter.py:33"
+  },
+  {
+   "text": "Lock device",
+   "source": "src/specter.py:360"
+  },
+  {
+   "text": "Specter class.\n    Call .start() method to register in the event loop\n    It will then call the .setup() and .main() functions to display the GUI\n    ",
+   "source": "src/specter.py:37"
+  },
+  {
+   "text": "Not implemented",
+   "source": "src/specter.py:390"
+  },
+  {
+   "text": "Switch network (%s)",
+   "source": "src/specter.py:397"
+  },
+  {
+   "text": "Key management",
+   "source": "src/specter.py:398"
+  },
+  {
+   "text": "Enter passphrase",
+   "source": "src/specter.py:402"
+  },
+  {
+   "text": "Show recovery phrase",
+   "source": "src/specter.py:404"
+  },
+  {
+   "text": "Device settings",
+   "source": "src/specter.py:405"
+  },
+  {
+   "text": "About this device",
+   "source": "src/specter.py:406"
+  },
+  {
+   "text": "Not implemented",
+   "source": "src/specter.py:435"
+  },
+  {
+   "text": "Bitcoin Mainnet",
+   "source": "src/specter.py:441"
+  },
+  {
+   "text": "Liquid Mainnet",
+   "source": "src/specter.py:442"
+  },
+  {
+   "text": "Liquid Testnet",
+   "source": "src/specter.py:447"
+  },
+  {
+   "text": "Liquid Regtest",
+   "source": "src/specter.py:448"
+  },
+  {
+   "text": "About this device",
+   "source": "src/specter.py:477"
+  },
+  {
+   "text": "Communication channels",
+   "source": "src/specter.py:484"
+  },
+  {
+   "text": "Communication settings",
+   "source": "src/specter.py:492"
+  },
+  {
+   "text": "Reboot required!",
+   "source": "src/specter.py:502"
+  },
+  {
+   "text": "Settings have been updated and will become active after reboot.\n\nDo you want to reboot now?",
+   "source": "src/specter.py:503"
+  },
+  {
+   "text": "Not implemented",
+   "source": "src/specter.py:509"
+  },
+  {
+   "text": "Taproot support only for single-key wallets\nwithout tap script trees",
+   "source": "src/specter.py:539"
+  },
+  {
+   "text": "Experimental features",
+   "source": "src/specter.py:545"
+  },
+  {
+   "text": "Experimental features are unstable,\nonly enable them if you really want to try.\nReport developers in case of any issues.",
+   "source": "src/specter.py:546"
+  },
+  {
+   "text": "Global settings",
+   "source": "src/specter.py:572"
+  },
+  {
+   "text": "About this device",
+   "source": "src/specter.py:573"
+  },
+  {
+   "text": "Change PIN code",
+   "source": "src/specter.py:576"
+  },
+  {
+   "text": "Wipe the device",
+   "source": "src/specter.py:579"
+  },
+  {
+   "text": "Device settings",
+   "source": "src/specter.py:583"
+  },
+  {
+   "text": "Reboot the device?",
+   "source": "src/specter.py:593"
+  },
+  {
+   "text": "\n\nAre you sure?",
+   "source": "src/specter.py:594"
+  },
+  {
+   "text": "Wiping the device will erase everything in the internal storage!",
+   "source": "src/specter.py:601"
+  },
+  {
+   "text": "This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?",
+   "source": "src/specter.py:602"
+  },
+  {
+   "text": "Not implemented",
+   "source": "src/specter.py:618"
+  },
+  {
+   "text": "Firmware version %s",
+   "source": "src/specter.py:62"
+  },
+  {
+   "text": "\n        - setup PIN if not set\n        - enter PIN if set\n        ",
+   "source": "src/specter.py:638"
+  },
+  {
+   "text": "Invalid data: %r",
+   "source": "src/specter.py:670"
+  },
+  {
+   "text": "Data looks like a %s mnemonic.\nDo you want to use it?",
+   "source": "src/specter.py:672"
+  },
+  {
+   "text": "Imported mnemonic:",
+   "source": "src/specter.py:672"
+  },
+  {
+   "text": "\n        This method is called whenever we got data from the host.\n        It tries to find a proper app and pass the stream with data to it.\n        ",
+   "source": "src/specter.py:680"
+  },
+  {
+   "text": "Processing host data...",
+   "source": "src/specter.py:684"
+  },
+  {
+   "text": "Can't find matching app for this request:\n\n %r",
+   "source": "src/specter.py:707"
+  },
+  {
+   "text": "Not sure what app to use...\n\nThere are %d",
+   "source": "src/specter.py:711"
+  },
+  {
+   "text": "Repo: %s",
+   "source": "src/specter.py:72"
+  },
+  {
+   "text": "Branch: %s",
+   "source": "src/specter.py:74"
+  },
+  {
+   "text": "Commit: %s",
+   "source": "src/specter.py:76"
+  },
+  {
+   "text": "Firmware mode: %s",
+   "source": "src/specter.py:87"
+  },
+  {
+   "text": "Firmware mode: Unknown",
+   "source": "src/specter.py:89"
+  },
+  {
+   "text": "Read protection: %s",
+   "source": "src/specter.py:94"
+  },
+  {
+   "text": "Read protection: Unknown",
+   "source": "src/specter.py:96"
+  }
+ ]
+}

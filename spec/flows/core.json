@@ -1,0 +1,1179 @@
+{
+  "$comment": "Core navigation of the legacy firmware as a state machine: boot, PIN, home menus, settings, device settings. States reference layout templates from spec/screens.json and item lists from spec/menus.json. Transitions are user actions (`do`): click a button by its label, enter a PIN, type text, press a keyboard key, answer a modal. `to` is a state id, `$pop` (return to the state on the call stack, legacy 'Back returns to the caller') or `$self`. `push` names the state to remember for a later $pop. `set` assigns model variables; `when` is a guard over them. Every record cites the legacy code that implements it.",
+  "id": "core",
+  "states": {
+    "boot": {
+      "screen": null,
+      "note": "pseudo state: display init, keystore.init (creates the device secret and the PIN file on first boot), then Specter.unlock()",
+      "source": "src/specter.py:174 (Specter.setup)"
+    },
+    "alert.pin_attempts_warning": {
+      "screen": "alert",
+      "title": "Warning!",
+      "message": "You only have {{attempts_left}} of {{attempts_max}} attempts\nto enter correct PIN code!",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/keystore/ram.py:278 (RAMKeyStore.init)"
+    },
+    "pin.setup.choose": {
+      "screen": "pin",
+      "title": "Choose your PIN code",
+      "note": "Remember these words,they will stay the same on this device.",
+      "subtitle": "using #{{keystore.color}} {{keystore.name}} #",
+      "source": "src/keystore/ram.py:322 (RAMKeyStore.setup_pin)"
+    },
+    "pin.setup.confirm": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "note": "Remember these words,they will stay the same on this device.",
+      "subtitle": "using #{{keystore.color}} {{keystore.name}} #",
+      "source": "src/keystore/ram.py:336"
+    },
+    "alert.pin_mismatch": {
+      "screen": "alert",
+      "title": "Error!",
+      "message": "PIN codes are different!",
+      "buttons": [
+        " Back"
+      ],
+      "source": "src/keystore/ram.py:348"
+    },
+    "pin.enter": {
+      "screen": "pin",
+      "title": "Enter your PIN code",
+      "note": "Do you recognize these words?",
+      "subtitle": "using #{{keystore.color}} {{keystore.name}} #",
+      "source": "src/keystore/ram.py:302 (RAMKeyStore.get_pin)"
+    },
+    "alert.pin_error": {
+      "screen": "alert",
+      "title": "PIN error",
+      "message": "Invalid PIN!\n{{attempts_left}} of {{attempts_max}} attempts left...",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/keystore/flash.py:131 (FlashKeyStore._unlock) (shown via gui.alert/gui.error: button_text='OK')"
+    },
+    "alert.critical_wipe": {
+      "screen": "alert",
+      "title": "Error!",
+      "message": "Critical error, the device will be wiped.\n\nNo more PIN attempts!\nWipe!",
+      "buttons": [
+        "OK"
+      ],
+      "then": "device wiped, reboot",
+      "source": "src/specter.py:133 (Specter.handle_exception) (shown via gui.alert/gui.error: button_text='OK')"
+    },
+    "menu.init": {
+      "screen": "menu",
+      "menu": "home.init",
+      "source": "src/specter.py:243 (Specter.initmenu)"
+    },
+    "mnemonic.new": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "note": "Write it down and never show it to anybody.",
+      "buttons": [
+        " Back",
+        " Done"
+      ],
+      "source": "src/gui/screens/mnemonic.py:49 (NewMnemonicScreen)"
+    },
+    "mnemonic.recover": {
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase",
+      "buttons": [
+        " Back",
+        "Next word",
+        " Done"
+      ],
+      "source": "src/gui/screens/mnemonic.py:167 (RecoverMnemonicScreen)"
+    },
+    "modal.mnemonic_exit": {
+      "screen": "exit_dialog",
+      "modal": true,
+      "buttons": [
+        "No, stay here",
+        "Yes, leave"
+      ],
+      "source": "src/gui/screens/mnemonic.py:346 (confirm_exit)"
+    },
+    "import.source": {
+      "screen": "menu",
+      "menu": "import.source",
+      "source": "src/specter.py:299 (Specter.import_mnemonic)"
+    },
+    "mnemonic.imported": {
+      "screen": "mnemonic_prompt",
+      "title": "Imported mnemonic:",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/specter.py:322"
+    },
+    "storage.select_file": {
+      "screen": "menu",
+      "menu": "storage.select_file",
+      "source": "src/keystore/flash.py:270 (FlashKeyStore.select_file)"
+    },
+    "alert.key_loaded": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "Key is loaded!",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/specter.py:283 (shown via gui.alert/gui.error: button_text='OK')"
+    },
+    "menu.main": {
+      "screen": "menu",
+      "menu": "home.main",
+      "source": "src/specter.py:334 (Specter.mainmenu)"
+    },
+    "settings": {
+      "screen": "menu",
+      "menu": "settings",
+      "source": "src/specter.py:392 (Specter.settingsmenu)"
+    },
+    "settings.network": {
+      "screen": "menu",
+      "menu": "settings.network",
+      "source": "src/specter.py:438 (Specter.select_network)"
+    },
+    "input.passphrase": {
+      "screen": "input",
+      "title": "Enter your passphrase:",
+      "note": "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
+      "source": "src/gui/async_gui.py:76 (AsyncGUI.get_input)"
+    },
+    "prompt.mnemonic_warning": {
+      "screen": "prompt",
+      "title": "Warning",
+      "message": "You need to confirm your PIN code to display your recovery phrase.\n\nContinue?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/keystore/ram.py:368 (RAMKeyStore.show_mnemonic)"
+    },
+    "mnemonic.export": {
+      "screen": "mnemonic_export",
+      "title": "Your recovery phrase:",
+      "buttons": [
+        "Show as QR code",
+        "Save to SD card (plaintext)",
+        "OK"
+      ],
+      "source": "src/gui/screens/mnemonic.py:35 (ExportMnemonicScreen)"
+    },
+    "menu.mnemonic_qr_format": {
+      "screen": "menu",
+      "menu": "mnemonic.qr_format",
+      "source": "src/keystore/ram.py:379"
+    },
+    "qr.mnemonic": {
+      "screen": "qr_alert",
+      "title": "Your mnemonic as QR code",
+      "buttons": [
+        "Toggle transcribe",
+        "Close"
+      ],
+      "source": "src/keystore/ram.py:396"
+    },
+    "prompt.mnemonic_sd_warning": {
+      "screen": "prompt",
+      "title": "Are you sure?",
+      "message": "Your mnemonic will be saved as a simple plaintext file.\n\nAnyone with access to it will be able to read your key.\n\nContinue?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/keystore/ram.py:400"
+    },
+    "alert.mnemonic_saved": {
+      "screen": "alert",
+      "title": "Mnemonic is saved!",
+      "message": "You mnemonic is saved in plaintext to\n\n{{first word}}.txt\n\nPlease keep it safe.",
+      "buttons": [
+        " Back"
+      ],
+      "source": "src/keystore/ram.py:409"
+    },
+    "settings.device": {
+      "screen": "menu",
+      "menu": "settings.device",
+      "source": "src/specter.py:564 (Specter.update_devsettings)"
+    },
+    "settings.communication": {
+      "screen": "menu",
+      "menu": "settings.communication",
+      "source": "src/specter.py:482 (Specter.communication_settings)"
+    },
+    "host.settings.usb": {
+      "screen": "host_settings",
+      "title": "USB communication",
+      "controls": [
+        {
+          "label": "Enable USB communication",
+          "hint": "This setting will completely enable or disable this communication channel and remove corresponding button from the main menu"
+        }
+      ],
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/hosts/core.py:86 (Host.settings_menu)"
+    },
+    "host.settings.qr": {
+      "screen": "host_settings",
+      "title": "QR scanner",
+      "note": "{{scanner version}}",
+      "controls": [
+        {
+          "label": "Enable QR scanner",
+          "hint": "Enable or disable QR scanner and remove corresponding button from the main menu"
+        },
+        {
+          "label": "Sound",
+          "hint": "To beep or not to beep?"
+        },
+        {
+          "label": "Aim light",
+          "hint": "Laser eyes!"
+        },
+        {
+          "label": "Flashlight",
+          "hint": "Can create blicks on the screen"
+        }
+      ],
+      "extra_button": " Reset QR Module",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/hosts/qr.py:636 (QRHost.settings_menu)"
+    },
+    "host.settings.sd": {
+      "screen": "host_settings",
+      "title": "SD card",
+      "controls": [
+        {
+          "label": "Enable SD card",
+          "hint": "This setting will completely enable or disable this communication channel and remove corresponding button from the main menu"
+        }
+      ],
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/hosts/core.py:86"
+    },
+    "alert.settings_updated": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "\n\nSettings updated!",
+      "buttons": [
+        "Close"
+      ],
+      "source": "src/hosts/core.py:98"
+    },
+    "prompt.reboot_required": {
+      "screen": "prompt",
+      "title": "Reboot required!",
+      "message": "Settings have been updated and will become active after reboot.\n\nDo you want to reboot now?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/specter.py:501"
+    },
+    "pin.change.old": {
+      "screen": "pin",
+      "title": "First enter your old PIN code",
+      "note": "Do you recognize these words?",
+      "with_cancel": true,
+      "buttons": [
+        " Cancel",
+        "Next "
+      ],
+      "source": "src/keystore/ram.py:353 (RAMKeyStore.change_pin)"
+    },
+    "alert.pin_changed": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "PIN code is successfully changed!",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/keystore/ram.py:363"
+    },
+    "prompt.reboot": {
+      "screen": "prompt",
+      "title": "Reboot the device?",
+      "message": "\n\nAre you sure?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/specter.py:592"
+    },
+    "prompt.wipe": {
+      "screen": "prompt",
+      "title": "Wiping the device will erase everything in the internal storage!",
+      "message": "This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/specter.py:600"
+    },
+    "alert.about": {
+      "screen": "alert",
+      "title": "About this device",
+      "message": "Firmware version {{version}}\n\nRepo: ...\nBranch: ...\nCommit: ...\nFirmware mode: {{mode}}\nRead protection: {{rprot}}\nWrite protection: {{wprot}}\nBuild type: {{build}}",
+      "buttons": [
+        "Close"
+      ],
+      "source": "src/specter.py:475 (Specter.show_about)"
+    }
+  },
+  "transitions": [
+    {
+      "from": "boot",
+      "do": "auto",
+      "when": "not pin_set",
+      "to": "pin.setup.choose",
+      "push": "menu.init",
+      "source": "src/keystore/ram.py:289"
+    },
+    {
+      "from": "boot",
+      "do": "auto",
+      "when": "pin_set and first_boot and attempts_left < attempts_max",
+      "to": "alert.pin_attempts_warning",
+      "push": "pin.enter",
+      "source": "src/keystore/ram.py:278"
+    },
+    {
+      "from": "boot",
+      "do": "auto",
+      "when": "pin_set",
+      "to": "pin.enter",
+      "push": "menu.init",
+      "source": "src/keystore/ram.py:297"
+    },
+    {
+      "from": "alert.pin_attempts_warning",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "set": {
+        "first_boot": false
+      },
+      "source": "src/keystore/ram.py:286"
+    },
+    {
+      "from": "pin.setup.choose",
+      "do": "pin",
+      "arg": "any",
+      "to": "pin.setup.confirm",
+      "set": {
+        "pin_tmp": "$pin"
+      },
+      "source": "src/keystore/ram.py:334"
+    },
+    {
+      "from": "pin.setup.confirm",
+      "do": "pin",
+      "arg": "any",
+      "when": "pin == pin_tmp",
+      "to": "$pop",
+      "set": {
+        "pin_set": true,
+        "pin_ok": true
+      },
+      "source": "src/keystore/ram.py:345"
+    },
+    {
+      "from": "pin.setup.confirm",
+      "do": "pin",
+      "arg": "any",
+      "when": "pin != pin_tmp",
+      "to": "alert.pin_mismatch",
+      "source": "src/keystore/ram.py:348"
+    },
+    {
+      "from": "alert.pin_mismatch",
+      "do": "click",
+      "arg": " Back",
+      "to": "pin.setup.choose",
+      "source": "src/keystore/ram.py:349 (recursive setup_pin)"
+    },
+    {
+      "from": "pin.enter",
+      "do": "pin",
+      "arg": "correct",
+      "to": "$pop",
+      "set": {
+        "attempts_left": "$attempts_max"
+      },
+      "source": "src/keystore/flash.py:135"
+    },
+    {
+      "from": "pin.enter",
+      "do": "pin",
+      "arg": "wrong",
+      "when": "attempts_left > 1",
+      "to": "alert.pin_error",
+      "set": {
+        "attempts_left": "-1"
+      },
+      "source": "src/keystore/flash.py:131"
+    },
+    {
+      "from": "pin.enter",
+      "do": "pin",
+      "arg": "wrong",
+      "when": "attempts_left <= 1",
+      "to": "alert.critical_wipe",
+      "source": "src/keystore/flash.py:122"
+    },
+    {
+      "from": "alert.pin_error",
+      "do": "click",
+      "arg": "OK",
+      "to": "pin.enter",
+      "source": "src/keystore/ram.py:297 (while is_locked)"
+    },
+    {
+      "from": "alert.critical_wipe",
+      "do": "click",
+      "arg": "OK",
+      "to": "boot",
+      "set": {
+        "pin_set": false,
+        "key_saved": false,
+        "mnemonic_loaded": false,
+        "wallets": [],
+        "attempts_left": "$attempts_max",
+        "first_boot": true
+      },
+      "source": "src/specter.py:136 (wipe + reboot)"
+    },
+    {
+      "from": "menu.init",
+      "do": "click",
+      "arg": "Generate new key",
+      "to": "mnemonic.new",
+      "source": "src/specter.py:266"
+    },
+    {
+      "from": "menu.init",
+      "do": "click",
+      "arg": "Enter recovery phrase",
+      "to": "mnemonic.recover",
+      "source": "src/specter.py:272"
+    },
+    {
+      "from": "menu.init",
+      "do": "click",
+      "arg": "Import recovery phrase",
+      "to": "import.source",
+      "push": "menu.init",
+      "source": "src/specter.py:289"
+    },
+    {
+      "from": "menu.init",
+      "do": "click",
+      "arg": "{{keystore.load_button}}",
+      "to": "storage.select_file",
+      "push": "menu.init",
+      "source": "src/specter.py:280"
+    },
+    {
+      "from": "menu.init",
+      "do": "click",
+      "arg": "Device settings",
+      "to": "settings.device",
+      "push": "menu.init",
+      "source": "src/specter.py:287"
+    },
+    {
+      "from": "mnemonic.new",
+      "do": "click",
+      "arg": " Done",
+      "to": "menu.main",
+      "set": {
+        "mnemonic_loaded": true,
+        "wallets": [
+          "Default"
+        ],
+        "pin_tmp": null
+      },
+      "source": "src/specter.py:269 (set_mnemonic -> mainmenu)"
+    },
+    {
+      "from": "mnemonic.new",
+      "do": "click",
+      "arg": " Back",
+      "to": "menu.init",
+      "source": "src/specter.py:267 (mnetic None -> initmenu again)"
+    },
+    {
+      "from": "mnemonic.new",
+      "do": "click",
+      "arg": "toggle",
+      "arg2": "Use 24 words",
+      "to": "$self",
+      "set": {
+        "words": 24
+      },
+      "source": "src/gui/screens/mnemonic.py:85"
+    },
+    {
+      "from": "mnemonic.recover",
+      "do": "text",
+      "arg": "$mnemonic",
+      "to": "$self",
+      "set": {
+        "recover_text": "$text"
+      },
+      "source": "src/gui/screens/mnemonic.py:338"
+    },
+    {
+      "from": "mnemonic.recover",
+      "do": "mnemonic",
+      "arg": "$mnemonic",
+      "to": "$self",
+      "set": {
+        "recover_text": "$text",
+        "recover_valid": true
+      },
+      "source": "src/gui/screens/mnemonic.py:256-344 (autocomplete taps for every word)"
+    },
+    {
+      "from": "mnemonic.recover",
+      "do": "click",
+      "arg": " Done",
+      "when": "recover_valid",
+      "to": "menu.main",
+      "set": {
+        "mnemonic_loaded": true,
+        "wallets": [
+          "Default"
+        ],
+        "recover_text": ""
+      },
+      "source": "src/specter.py:275 (set_mnemonic -> mainmenu)"
+    },
+    {
+      "from": "mnemonic.recover",
+      "do": "click",
+      "arg": " Back",
+      "when": "recover_text == ''",
+      "to": "menu.init",
+      "source": "src/gui/screens/mnemonic.py:349"
+    },
+    {
+      "from": "mnemonic.recover",
+      "do": "click",
+      "arg": " Back",
+      "when": "recover_text != ''",
+      "to": "modal.mnemonic_exit",
+      "source": "src/gui/screens/mnemonic.py:353"
+    },
+    {
+      "from": "modal.mnemonic_exit",
+      "do": "click",
+      "arg": "Yes, leave",
+      "to": "menu.init",
+      "set": {
+        "recover_text": ""
+      },
+      "source": "src/gui/screens/mnemonic.py:372"
+    },
+    {
+      "from": "modal.mnemonic_exit",
+      "do": "click",
+      "arg": "No, stay here",
+      "to": "mnemonic.recover",
+      "source": "src/gui/screens/mnemonic.py:374"
+    },
+    {
+      "from": "import.source",
+      "do": "click",
+      "arg": "Back",
+      "to": "$pop",
+      "source": "src/specter.py:303 (255 -> return)"
+    },
+    {
+      "from": "import.source",
+      "do": "scan",
+      "arg": "mnemonic",
+      "to": "mnemonic.imported",
+      "source": "src/specter.py:305-322"
+    },
+    {
+      "from": "mnemonic.imported",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "menu.main",
+      "set": {
+        "mnemonic_loaded": true,
+        "wallets": [
+          "Default"
+        ]
+      },
+      "source": "src/specter.py:326 (set_mnemonic)"
+    },
+    {
+      "from": "mnemonic.imported",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/specter.py:325 (return None -> initmenu)"
+    },
+    {
+      "from": "storage.select_file",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/keystore/flash.py:261 (return False)"
+    },
+    {
+      "from": "storage.select_file",
+      "do": "select",
+      "arg": "file",
+      "to": "alert.key_loaded",
+      "push": "menu.main",
+      "set": {
+        "mnemonic_loaded": true,
+        "wallets": [
+          "Default"
+        ]
+      },
+      "source": "src/specter.py:280-285 (load_mnemonic -> mainmenu)"
+    },
+    {
+      "from": "alert.key_loaded",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "source": "src/specter.py:283"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Wallets",
+      "to": "wallets.list",
+      "push": "menu.main",
+      "source": "src/specter.py:373 (app.menu)"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Master public keys",
+      "to": "xpubs.menu",
+      "push": "menu.main",
+      "source": "src/specter.py:373"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Deterministic derivation (BIP-85)",
+      "to": "bip85.menu",
+      "push": "menu.main",
+      "source": "src/specter.py:373"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Scan QR code",
+      "to": "qr.scan",
+      "push": "menu.main",
+      "source": "src/specter.py:379 (host.get_data)"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Open SD card file",
+      "to": "sd.select_file",
+      "push": "menu.main",
+      "source": "src/specter.py:379"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Lock device",
+      "to": "pin.enter",
+      "push": "menu.main",
+      "source": "src/specter.py:367 (lock -> unlock -> main loop)"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Settings",
+      "to": "settings",
+      "push": "menu.main",
+      "source": "src/specter.py:371 (settingsmenu)"
+    },
+    {
+      "from": "settings",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/specter.py:412 (255 -> mainmenu)"
+    },
+    {
+      "from": "settings",
+      "do": "click",
+      "arg": "Switch network ({{network_name}})",
+      "to": "settings.network",
+      "push": "settings",
+      "source": "src/specter.py:429"
+    },
+    {
+      "from": "settings",
+      "do": "click",
+      "arg": "{{keystore.storage_button}}",
+      "to": "storage.flash",
+      "push": "settings",
+      "when": "keystore.storage_button == 'Flash storage' or keystore.storage_button == 'Flash & SD card storage'",
+      "source": "src/specter.py:414 (storage_menu)"
+    },
+    {
+      "from": "settings",
+      "do": "click",
+      "arg": "{{keystore.storage_button}}",
+      "to": "storage.smartcard",
+      "push": "settings",
+      "when": "keystore.storage_button == 'Smartcard storage'",
+      "source": "src/specter.py:414"
+    },
+    {
+      "from": "settings",
+      "do": "click",
+      "arg": "Enter passphrase",
+      "to": "input.passphrase",
+      "push": "settings",
+      "source": "src/specter.py:420 (get_input)"
+    },
+    {
+      "from": "settings",
+      "do": "click",
+      "arg": "Show recovery phrase",
+      "to": "prompt.mnemonic_warning",
+      "push": "settings",
+      "source": "src/specter.py:426 (show_mnemonic)"
+    },
+    {
+      "from": "settings",
+      "do": "click",
+      "arg": "Device settings",
+      "to": "settings.device",
+      "push": "settings",
+      "source": "src/specter.py:427"
+    },
+    {
+      "from": "settings",
+      "do": "click",
+      "arg": "About this device",
+      "to": "alert.about",
+      "push": "settings",
+      "source": "src/specter.py:431-436 (show_about, then the settings menu is shown again)",
+      "set": {
+        "about_depth": 1
+      }
+    },
+    {
+      "from": "settings.network",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/specter.py:452 (255)"
+    },
+    {
+      "from": "settings.network",
+      "do": "click",
+      "arg": "{{network item}}",
+      "to": "$pop",
+      "set": {
+        "network": "$value"
+      },
+      "source": "src/specter.py:453 (set_network -> back to settingsmenu)"
+    },
+    {
+      "from": "input.passphrase",
+      "do": "text",
+      "arg": "$text",
+      "to": "$self",
+      "set": {
+        "passphrase": "$text"
+      },
+      "source": "src/gui/screens/input.py:178"
+    },
+    {
+      "from": "input.passphrase",
+      "do": "click",
+      "arg": " Done",
+      "to": "$pop",
+      "set": {
+        "passphrase_set": true
+      },
+      "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu)"
+    },
+    {
+      "from": "input.passphrase",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/specter.py:421 (pwd None -> settingsmenu)"
+    },
+    {
+      "from": "prompt.mnemonic_warning",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/keystore/ram.py:371 (return)"
+    },
+    {
+      "from": "prompt.mnemonic_warning",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "pin.enter",
+      "push": "mnemonic.export",
+      "source": "src/keystore/ram.py:373 (lock, unlock, export loop)"
+    },
+    {
+      "from": "mnemonic.export",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "source": "src/keystore/ram.py:410 (return -> settingsmenu)"
+    },
+    {
+      "from": "mnemonic.export",
+      "do": "click",
+      "arg": "Show as QR code",
+      "to": "menu.mnemonic_qr_format",
+      "push": "mnemonic.export",
+      "source": "src/keystore/ram.py:377"
+    },
+    {
+      "from": "mnemonic.export",
+      "do": "click",
+      "arg": "Save to SD card (plaintext)",
+      "to": "prompt.mnemonic_sd_warning",
+      "push": "mnemonic.export",
+      "source": "src/keystore/ram.py:397"
+    },
+    {
+      "from": "menu.mnemonic_qr_format",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "depth": 2,
+      "source": "src/keystore/ram.py:384 (255 -> return from show_mnemonic -> settingsmenu)"
+    },
+    {
+      "from": "menu.mnemonic_qr_format",
+      "do": "click",
+      "arg": "{{format}}",
+      "to": "qr.mnemonic",
+      "source": "src/keystore/ram.py:386-396"
+    },
+    {
+      "from": "qr.mnemonic",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/keystore/ram.py:396 (loop -> export screen)"
+    },
+    {
+      "from": "prompt.mnemonic_sd_warning",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/keystore/ram.py:400 (loop)"
+    },
+    {
+      "from": "prompt.mnemonic_sd_warning",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "alert.mnemonic_saved",
+      "push": "mnemonic.export",
+      "source": "src/keystore/ram.py:401-409"
+    },
+    {
+      "from": "alert.mnemonic_saved",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/keystore/ram.py:409 (loop)"
+    },
+    {
+      "from": "settings.device",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/specter.py:587 (255 -> return)"
+    },
+    {
+      "from": "settings.device",
+      "do": "click",
+      "arg": "Communication",
+      "to": "settings.communication",
+      "push": "settings.device",
+      "source": "src/specter.py:614"
+    },
+    {
+      "from": "settings.device",
+      "do": "click",
+      "arg": "About this device",
+      "to": "alert.about",
+      "push": "settings.device",
+      "source": "src/specter.py:611-612 (show_about then `return`: leaves the device settings loop, the caller menu is shown again)",
+      "set": {
+        "about_depth": 2
+      }
+    },
+    {
+      "from": "settings.device",
+      "do": "click",
+      "arg": "Change PIN code",
+      "to": "pin.change.old",
+      "push": "settings.device",
+      "set": {
+        "pin_flow": "change"
+      },
+      "source": "src/specter.py:608"
+    },
+    {
+      "from": "settings.device",
+      "do": "click",
+      "arg": "Reboot",
+      "to": "prompt.reboot",
+      "push": "settings.device",
+      "source": "src/specter.py:591"
+    },
+    {
+      "from": "settings.device",
+      "do": "click",
+      "arg": "Wipe the device",
+      "to": "prompt.wipe",
+      "push": "settings.device",
+      "source": "src/specter.py:599"
+    },
+    {
+      "from": "settings.communication",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/specter.py:496 (255 -> return)"
+    },
+    {
+      "from": "settings.communication",
+      "do": "click",
+      "arg": "USB communication",
+      "to": "host.settings.usb",
+      "push": "settings.communication",
+      "source": "src/specter.py:498"
+    },
+    {
+      "from": "settings.communication",
+      "do": "click",
+      "arg": "QR scanner",
+      "to": "host.settings.qr",
+      "push": "settings.communication",
+      "source": "src/specter.py:498"
+    },
+    {
+      "from": "settings.communication",
+      "do": "click",
+      "arg": "SD card",
+      "to": "host.settings.sd",
+      "push": "settings.communication",
+      "source": "src/specter.py:498"
+    },
+    {
+      "from": "host.settings.usb",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/gui/screens/settings.py:40"
+    },
+    {
+      "from": "host.settings.usb",
+      "do": "toggle",
+      "arg": "Enable USB communication",
+      "to": "$self",
+      "source": "src/gui/screens/settings.py:15"
+    },
+    {
+      "from": "host.settings.usb",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "alert.settings_updated",
+      "set": {
+        "host.usb.enabled": "$toggle",
+        "usb_changed": "$changed"
+      },
+      "source": "src/hosts/core.py:95"
+    },
+    {
+      "from": "alert.settings_updated",
+      "do": "click",
+      "arg": "Close",
+      "when": "not usb_changed",
+      "to": "$pop",
+      "source": "src/hosts/core.py:98 -> back to communication menu loop"
+    },
+    {
+      "from": "alert.settings_updated",
+      "do": "click",
+      "arg": "Close",
+      "when": "usb_changed",
+      "to": "prompt.reboot_required",
+      "set": {
+        "usb_changed": false
+      },
+      "source": "src/hosts/usb.py:58 (reboot required)"
+    },
+    {
+      "from": "prompt.reboot_required",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/specter.py:505 (declined -> menu loop)"
+    },
+    {
+      "from": "prompt.reboot_required",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "boot",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:506 (reboot)"
+    },
+    {
+      "from": "host.settings.qr",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/hosts/qr.py:680"
+    },
+    {
+      "from": "host.settings.qr",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "alert.settings_updated",
+      "source": "src/hosts/qr.py:680 (save_settings + alert)"
+    },
+    {
+      "from": "host.settings.sd",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/hosts/core.py:95"
+    },
+    {
+      "from": "host.settings.sd",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "alert.settings_updated",
+      "source": "src/hosts/core.py:95"
+    },
+    {
+      "from": "pin.change.old",
+      "do": "click",
+      "arg": " Cancel",
+      "to": "$pop",
+      "source": "src/keystore/ram.py:354 (old_pin None -> return)"
+    },
+    {
+      "from": "pin.change.old",
+      "do": "pin",
+      "arg": "wrong",
+      "when": "attempts_left > 1",
+      "to": "alert.pin_error",
+      "set": {
+        "attempts_left": "-1"
+      },
+      "source": "src/keystore/ram.py:359 (_unlock raises PinError)"
+    },
+    {
+      "from": "pin.change.old",
+      "do": "pin",
+      "arg": "correct",
+      "to": "pin.setup.choose",
+      "push": "alert.pin_changed",
+      "source": "src/keystore/ram.py:360 (setup_pin)"
+    },
+    {
+      "from": "alert.pin_changed",
+      "do": "click",
+      "arg": "OK",
+      "to": "$pop",
+      "set": {
+        "pin_flow": "setup"
+      },
+      "source": "src/specter.py:608-610 (change_pin then `return`: leaves the device settings loop, the caller menu is shown again)",
+      "depth": 2
+    },
+    {
+      "from": "prompt.reboot",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/specter.py:597 (return -> menu loop)"
+    },
+    {
+      "from": "prompt.reboot",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "boot",
+      "set": {
+        "stack": "clear",
+        "first_boot": false
+      },
+      "source": "src/specter.py:596 (reboot)"
+    },
+    {
+      "from": "prompt.wipe",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/specter.py:607 (return)"
+    },
+    {
+      "from": "prompt.wipe",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "boot",
+      "set": {
+        "stack": "clear",
+        "pin_set": false,
+        "key_saved": false,
+        "mnemonic_loaded": false,
+        "wallets": [],
+        "attempts_left": "$attempts_max",
+        "first_boot": true,
+        "host.usb.enabled": false,
+        "network": "main"
+      },
+      "source": "src/specter.py:606 (wipe -> reboot)"
+    },
+    {
+      "from": "alert.about",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/specter.py:476 -> returns to the caller",
+      "depth": "$about_depth",
+      "note": "returns to the screen that opened it: 1 level from the Settings menu, 2 levels from Device settings (which returns to its own caller)"
+    }
+  ]
+}

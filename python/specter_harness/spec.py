@@ -1,0 +1,820 @@
+"""Spec loader and model interpreter for the specter-diy user experience.
+
+The spec (spec/*.json) is the source of truth for the Rust rewrite. This module
+turns it into something executable:
+
+  - `load_spec()` merges screens, menus, flows and stories.
+  - `SpecModel` is a pure-Python interpreter of the flow state machine: feed it
+    the same user actions as a real device (click, pin, text, host request) and
+    it yields screen snapshots in the wire format of
+    tools/legacy_sim/trace_sim.py. That lets the Robot suites run against the
+    spec itself (target=spec) before any implementation exists, and against the
+    legacy simulator or the Rust build afterwards with no change.
+
+Nothing here knows LVGL or the legacy code: only the JSON.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+SPEC_ROOT = Path(__file__).resolve().parents[2] / "spec"
+
+TEMPLATE_TO_LEGACY_CLASS = {
+    "menu": "Menu", "alert": "Alert", "prompt": "Prompt", "qr_alert": "QRAlert",
+    "progress": "Progress", "host_settings": "HostSettings", "input": "InputScreen",
+    "pin": "PinScreen", "derivation_input": "DerivationScreen", "numeric_input": "NumericScreen",
+    "mnemonic": "MnemonicScreen", "mnemonic_new": "NewMnemonicScreen",
+    "mnemonic_recover": "RecoverMnemonicScreen", "mnemonic_export": "ExportMnemonicScreen",
+    "mnemonic_prompt": "MnemonicPrompt", "transaction": "TransactionScreen",
+    "wallet_address": "WalletScreen", "xpub": "XPubScreen", "wallet_confirm": "ConfirmWalletScreen",
+    "wallet_info": "WalletInfoScreen", "bip85_mnemonic": "Bip85MnemonicScreen",
+    "qr_with_sd": "QRWithSD", "exit_dialog": "mbox",
+}
+LEGACY_CLASS_TO_TEMPLATE = {v: k for k, v in TEMPLATE_TO_LEGACY_CLASS.items()}
+
+SYMBOL_ALIASES = {
+    "<BACK>": "\uf053 Back", "<DONE>": "\uf00c Done", "<CANCEL>": "\uf053 Cancel",
+    "<NEXT>": "Next \uf054", "<SETTINGS>": "\uf013 Settings", "<SAVE>": "\uf0c7 Save to SD",
+    "<PLUS>": "\uf067 Create wallet", "<EDIT>": "\uf040 Change the name",
+    "<TRASH>": "\uf014 Delete wallet", "<LEFT>": "\uf053", "<RIGHT>": "\uf054",
+}
+
+DEFAULT_VARS = {
+    "pin_set": False, "first_boot": True, "attempts_left": 10, "attempts_max": 10,
+    "pin": None, "pin_tmp": None, "pin_flow": "setup",
+    "network": "main", "account": 0, "account_input": "", "wallets": [], "wallet.name": "",
+    "mnemonic_loaded": False, "key_saved": False, "has_lock": True, "has_show_mnemonic": True,
+    "has_storage_button": True, "sd_present": False, "index": 0, "branch": "Receiving",
+    "host.usb.enabled": False, "host.qr.enabled": True, "host.sd.enabled": True,
+    "usb_changed": False, "usb_pre_enabled": False, "recover_text": "", "recover_valid": False,
+    "rename_text": "", "label": "Specter-DIY", "passphrase": "",
+    "keystore.name": "internal storage", "keystore.color": "FF9A00",
+    "keystore.storage_button": "Flash & SD card storage", "keystore.load_button": "Load key",
+    "firmware_note": "Firmware version 1.10.5", "card_inserted": False, "card_data": False,
+    "words": 12, "bip85.item": None, "n": 12, "bytes": 32, "file": "", "new wallet name": "", "about_depth": 1,
+    "first word": "abandon", "label": "Specter-DIY",
+}
+
+NETWORK_NAMES = {
+    "main": "Bitcoin Mainnet", "test": "Testnet", "regtest": "Regtest", "signet": "Signet",
+    "liquidv1": "Liquid Mainnet", "liquidtestnet": "Liquid Testnet", "elementsregtest": "Liquid Regtest",
+}
+BIP32_COIN = {"main": "0", "test": "1", "regtest": "1", "signet": "1", "liquidv1": "0",
+              "liquidtestnet": "1", "elementsregtest": "1"}
+
+
+def _load(path: Path) -> dict:
+    return json.loads(Path(path).read_text())
+
+
+def load_spec(root: Path | str = SPEC_ROOT) -> dict:
+    """Merge every spec file into one dict (screens, menus, flows, theme, stories, host)."""
+    root = Path(root)
+    spec = {
+        "theme": _load(root / "theme.json"),
+        "screens": _load(root / "screens.json"),
+        "menus": _load(root / "menus.json"),
+    }
+    states: dict[str, dict] = {}
+    transitions: list[dict] = []
+    pipelines: dict[str, dict] = {}
+    for f in sorted((root / "flows").glob("*.json")):
+        part = _load(f)
+        for sid, st in part.get("states", {}).items():
+            if sid in states:
+                raise ValueError(f"duplicate state {sid!r} in {f.name}")
+            st = dict(st)
+            st["file"] = f.name
+            states[sid] = st
+        for tr in part.get("transitions", []):
+            tr = dict(tr)
+            tr.setdefault("file", f.name)
+            transitions.append(tr)
+        pipelines.update(part.get("pipeline", {}))
+    spec["states"] = states
+    spec["transitions"] = transitions
+    spec["pipelines"] = pipelines
+    spec["commands"] = {}
+    for f in sorted((root / "flows").glob("*.json")):
+        for cmd in _load(f).get("commands", []):
+            spec["commands"][cmd["id"]] = cmd
+    stories: list[dict] = []
+    meta: dict[str, Any] = {}
+    for f in sorted((root / "stories").glob("*.json")):
+        part = _load(f)
+        for k, v in part.items():
+            if k != "stories":
+                meta[k] = v
+        for s in part.get("stories", []):
+            s = dict(s)
+            s["file"] = f.name
+            stories.append(s)
+    spec["stories"] = stories
+    spec["story_meta"] = meta
+    return spec
+
+
+class SpecError(Exception):
+    pass
+
+
+# --------------------------------------------------------------------- helpers
+def alias(label: str) -> str:
+    return SYMBOL_ALIASES.get(label, label)
+
+
+def normalize_label(label: str | None) -> str:
+    """Comparable form of a button label: LVGL symbols and layout whitespace removed.
+
+    A label that consists only of symbols (the bare arrow buttons of the
+    address browser) is kept verbatim so left and right stay distinguishable."""
+    if label is None:
+        return ""
+    stripped = re.sub(r"[\uf000-\uf0ff\s]+", " ", label).strip()
+    return stripped if stripped else label
+
+
+def template(text: Any, variables: dict) -> Any:
+    """Fill {{name}} placeholders; unresolved placeholders stay visible."""
+    if not isinstance(text, str):
+        return text
+
+    def sub(m):
+        key = m.group(1).strip()
+        if key == "network_name":
+            return NETWORK_NAMES.get(variables.get("network", "main"), str(variables.get("network")))
+        if key == "coin":
+            return BIP32_COIN.get(variables.get("network", "main"), "0")
+        if key in variables and not isinstance(variables[key], (list, dict)) and variables[key] is not None:
+            return str(variables[key])
+        return m.group(0)
+
+    return re.sub(r"\{\{\s*([^}]+?)\s*\}\}", sub, text)
+
+
+def menu_items(menu: dict, variables: dict) -> list[dict]:
+    """Expand a menu definition into the ordered list of visible entries."""
+    items: list[dict] = []
+    src = list(menu.get("items", [])) + list(menu.get("then", []))
+    for it in src:
+        if "repeat" in it:
+            if it["repeat"].startswith("wallets where watchonly"):
+                for w in variables.get("wallets", []):
+                    if isinstance(w, dict) and w.get("watchonly"):
+                        items.append({"label": w["name"], "value": "wallet:" + w["name"]})
+            else:
+                for w in variables.get("wallets", []):
+                    name = w["name"] if isinstance(w, dict) else w
+                    items.append({"label": name, "value": "wallet:" + name})
+            continue
+        if it.get("when") and not eval_expr(it["when"], variables, {}):
+            continue
+        items.append(it)
+    return items
+
+
+def menu_buttons(menu: dict, variables: dict) -> list[dict]:
+    out = []
+    for it in menu_items(menu, variables):
+        if "section" in it:
+            continue
+        enabled = True
+        if it.get("enabled_when"):
+            enabled = bool(eval_expr(it["enabled_when"], variables, {}))
+        out.append({"text": template(it["label"], variables), "value": it.get("value"),
+                    "has_value": True, "enabled": enabled})
+    back = menu.get("back")
+    if back is not None:
+        out.append({"text": "\uf053 Back" if back.get("label") in (None, "Back") else back["label"],
+                    "value": back.get("value"), "has_value": True, "enabled": True})
+    return out
+
+
+_TOKEN = re.compile(r"\s*(>=|<=|==|!=|>|<|\(|\)|!|and\b|or\b|not\b|\"[^\"]*\"|'[^']*'|[A-Za-z_][\w.]*|-?\d+)")
+
+
+def eval_expr(expr: str | None, variables: dict, flags: dict) -> bool:
+    """Tiny boolean evaluator over the model variables and action flags.
+
+    Supports comparisons, and/or/not, parentheses, dotted variable names,
+    string/number literals. Prose guards ("payload is a signing request") are
+    looked up in `flags`; unknown prose is False so unmodelled paths never fire.
+    """
+    if not expr:
+        return True
+    # a guard made of plain words ("host request", "payload is addwallet") names an action flag
+    if not re.search(r">=|<=|==|!=|>|<|\(|\)|\band\b|\bor\b|\bnot\b|!", expr) and " " in expr.strip():
+        return bool(flags.get(expr.strip(), False))
+    text = expr
+    tokens = []
+    pos = 0
+    while pos < len(text):
+        m = _TOKEN.match(text, pos)
+        if not m:
+            if text[pos:].strip() == "":
+                break
+            # prose: the rest of the expression is a flag name
+            rest = text[pos:].strip()
+            if rest.endswith(")"):
+                rest = rest[:-1]
+            tokens.append(("prose", rest))
+            break
+        tokens.append(("tok", m.group(1)))
+        pos = m.end()
+
+    def value(tok):
+        kind, t = tok
+        if kind == "prose":
+            return bool(flags.get(t, False))
+        if t[0] in "\"'":
+            return t[1:-1]
+        if re.fullmatch(r"-?\d+", t):
+            return int(t)
+        if t in variables:
+            return variables[t]
+        if flags.get(t):
+            return True
+        return flags.get(t, None)
+
+    # shunting-yard to respect parentheses / precedence: not > comparison > and > or
+    def parse_or(i):
+        v, i = parse_and(i)
+        while i < len(tokens) and tokens[i] == ("tok", "or"):
+            r, i = parse_and(i + 1)
+            v = bool(v) or bool(r)
+        return v, i
+
+    def parse_and(i):
+        v, i = parse_cmp(i)
+        while i < len(tokens) and tokens[i] == ("tok", "and"):
+            r, i = parse_cmp(i + 1)
+            v = bool(v) and bool(r)
+        return v, i
+
+    def parse_cmp(i):
+        v, i = parse_atom(i)
+        while i < len(tokens) and tokens[i][0] == "tok" and tokens[i][1] in (">=", "<=", "==", "!=", ">", "<"):
+            op = tokens[i][1]
+            r, i = parse_atom(i + 1)
+            v = _cmp(v, op, r)
+        return v, i
+
+    def parse_atom(i):
+        kind, t = tokens[i]
+        if t in ("not", "!"):
+            v, i = parse_atom(i + 1)
+            return (not bool(v)), i
+        if t == "(":
+            v, i = parse_or(i + 1)
+            if i < len(tokens) and tokens[i] == ("tok", ")"):
+                i += 1
+            return v, i
+        return value(tokens[i]), i + 1
+
+    try:
+        if not tokens:
+            return True
+        if len(tokens) == 1 and tokens[0][0] == "prose" and not expr.strip().startswith("not "):
+            return bool(flags.get(tokens[0][1], False))
+        v, _ = parse_or(0)
+        return bool(v)
+    except (IndexError, TypeError, ValueError):
+        # comparisons between None and ints etc. -> treat as "not equal / false"
+        return False
+
+
+def _cmp(a, op, b):
+    try:
+        if op == "==":
+            return a == b
+        if op == "!=":
+            return a != b
+        if a is None or b is None:
+            return False
+        if op == ">":
+            return a > b
+        if op == "<":
+            return a < b
+        if op == ">=":
+            return a >= b
+        if op == "<=":
+            return a <= b
+    except TypeError:
+        return False
+    return False
+
+
+# ------------------------------------------------------------------ the model
+class SpecModel:
+    """Interpreter of the navigation spec. Produces snapshot dicts shaped like
+    the legacy simulator's (event/screen/popup/title/note/buttons/seq)."""
+
+    def __init__(self, spec: dict, start: str = "boot", variables: dict | None = None):
+        self.spec = spec
+        self.states = spec["states"]
+        self.vars: dict[str, Any] = copy.deepcopy(DEFAULT_VARS)
+        if variables:
+            self.vars.update(variables)
+        self.stack: list[str] = []
+        self.seq = 0
+        self.state: str | None = None
+        self.trace: list[dict] = []
+        self.pipeline_stages: list[str] = []
+        self.pipeline_after: str | None = None
+        self.in_host_request = False
+        self.pending_confirm: str | None = None
+        self.as_popup = False   # screens opened by a host request are popups (legacy show_screen(popup=True))
+        self.host_result: str | None = None
+        self.error: str | None = None
+        self._enter(start)
+
+    # ------------------------------------------------------------- rendering
+    def _buttons_of(self, st: dict) -> list[dict]:
+        if st.get("menu"):
+            menu = self.spec["menus"]["menus"][st["menu"]]
+            return menu_buttons(menu, self.vars)
+        out = []
+        for b in st.get("buttons", []) or []:
+            label = template(alias(str(b)), self.vars)
+            out.append({"text": label, "has_value": False, "enabled": True})
+        return out
+
+    def snapshot(self, popup: bool | None = None) -> dict:
+        st = self.states[self.state]
+        template_id = st.get("screen")
+        title, note = st.get("title"), st.get("note")
+        if st.get("menu"):
+            menu = self.spec["menus"]["menus"][st["menu"]]
+            title = title or menu.get("title") or "What do you want to do?"
+            note = note if note is not None else menu.get("note")
+        snap = {
+            "event": "screen", "seq": self.seq, "screen": TEMPLATE_TO_LEGACY_CLASS.get(template_id, template_id),
+            "template": template_id, "popup": (bool(st.get("modal")) or self.as_popup) if popup is None else popup,
+            "title": template(title, self.vars), "note": template(note, self.vars),
+            "message": template(st.get("message"), self.vars),
+            "labels": [template(l, self.vars) for l in self._labels_of(st)],
+            "buttons": self._buttons_of(st), "widgets": [], "state": self.state,
+        }
+        return snap
+
+    def _labels_of(self, st: dict) -> list[str]:
+        out = []
+        if st.get("menu"):
+            for it in menu_items(self.spec["menus"]["menus"][st["menu"]], self.vars):
+                if "section" in it:
+                    out.append(template(it["section"], self.vars).upper())
+        return out
+
+    def _emit(self) -> dict:
+        self.seq += 1
+        snap = self.snapshot()
+        self.trace.append(snap)
+        return snap
+
+    def _enter(self, target: str, flags: dict | None = None) -> None:
+        """Move to `target` and follow automatic transitions until a visible screen."""
+        flags = flags or {}
+        if target == "$pop":
+            depth = max(1, int(flags.pop("$depth", 1)))
+            depth = min(depth, len(self.stack))
+            target = self.stack[-depth] if self.stack else "menu.main"
+            for _ in range(depth):
+                if self.stack:
+                    self.stack.pop()
+        elif target == "$pipeline":
+            self._start_pipeline(flags.pop("$pipeline", "tx.sign"))
+            return
+        elif target == "error":
+            self._show_error(flags.get("$error", "Unknown error"))
+            return
+        elif target == "$self":
+            target = self.state
+        self.state = target
+        self.in_host_request = False
+        if target == "$pop":
+            self.as_popup = False
+        # automatic transitions (boot)
+        for _ in range(10):
+            auto = [t for t in self.spec["transitions"]
+                    if t["from"] == self.state and t.get("do") == "auto"
+                    and eval_expr(t.get("when"), self.vars, {})]
+            if not auto:
+                break
+            t = auto[0]
+            if t.get("push"):
+                self.stack.append(t["push"])
+            self.state = t["to"]
+        self._emit()
+
+    def _start_pipeline(self, name: str) -> None:
+        pipe = self.spec["pipelines"][name]
+        self.pipeline_stages = [s["state"] for s in pipe["stages"]
+                                if s.get("when", "always") == "always" or eval_expr(s["when"], self.vars, {})]
+        self.state = self.pipeline_stages.pop(0) if self.pipeline_stages else "tx.confirm"
+        self._emit()
+
+    def _show_error(self, message: str) -> None:
+        title, _, rest = message.partition(": ")
+        self.state = "dyn.error"
+        self.states.setdefault("dyn.error", {"screen": "alert", "title": title, "buttons": ["\uf053 Back"],
+                                             "source": "dynamic: Specter.handle_exception -> gui.alert(e.NAME, str(e))"})
+        self._emit()
+        # legacy: an alert returns the coroutine to the enclosing menu loop
+        self.stack = [s for s in self.stack if s != "dyn.error"]
+
+    def _next_stage(self) -> None:
+        if self.pipeline_stages:
+            self.state = self.pipeline_stages.pop(0)
+            self._emit()
+        else:
+            after = self.pipeline_after or "alert.tx_signed"
+            self.pipeline_after = None
+            self.state = after
+            self._emit()
+
+    # --------------------------------------------------------------- actions
+    def _guard_vars(self, action: dict) -> dict:
+        """Model variables as seen by guards: the PIN being typed shadows the stored one."""
+        if action.get("do") == "pin":
+            v = dict(self.vars)
+            v["pin"] = action.get("value")
+            return v
+        return self.vars
+
+    def _find_transition(self, action: dict) -> dict | None:
+        flags = dict(action.get("flags", {}))
+        if self.in_host_request:
+            flags["host request"] = True
+        label = action.get("label")
+        guard_vars = self._guard_vars(action)
+        for t in self.spec["transitions"]:
+            if t["from"] != self.state or t.get("do") != action["do"]:
+                continue
+            arg = t.get("arg")
+            if action["do"] == "click":
+                want = normalize_label(alias(label))
+                if arg == "title":
+                    if label != "title":
+                        continue
+                elif arg and "{{" in arg:
+                    # templated label (e.g. keystore.load_button, network item, file)
+                    if not self._match_templated(arg, label, flags):
+                        continue
+                elif normalize_label(alias(arg)) != want:
+                    continue
+                if arg and "{{" not in arg and arg != "title":
+                    flags["$value"] = self._menu_value(label)
+            elif action["do"] == "pin":
+                if arg == "any":
+                    pass
+                elif arg == "correct" and action.get("value") != self.vars.get("pin"):
+                    continue
+                elif arg == "wrong" and (action.get("value") == self.vars.get("pin") or self.vars.get("pin") is None):
+                    continue
+            elif action["do"] in ("text", "digits", "mnemonic"):
+                flags["$text"] = action.get("value", "")
+            elif action["do"] == "key":
+                if arg != action.get("value"):
+                    continue
+            if not eval_expr(t.get("when"), guard_vars, flags):
+                continue
+            t = dict(t)
+            t["_flags"] = flags
+            return t
+        return None
+
+    def _menu_value(self, label: str) -> Any:
+        st = self.states[self.state]
+        if st.get("menu"):
+            for b in menu_buttons(self.spec["menus"]["menus"][st["menu"]], self.vars):
+                if normalize_label(b["text"]) == normalize_label(alias(label)):
+                    return b.get("value")
+        return label
+
+    def _match_templated(self, arg: str, label: str, flags: dict) -> bool:
+        want = normalize_label(alias(label))
+        if arg == "{{keystore.load_button}}":
+            return want == normalize_label(self.vars["keystore.load_button"])
+        if arg == "{{keystore.storage_button}}":
+            return want == normalize_label(self.vars["keystore.storage_button"])
+        if arg.startswith("Switch network"):
+            return want.startswith("Switch network")
+        if arg == "{{network item}}":
+            for net, name in NETWORK_NAMES.items():
+                if want == normalize_label(name):
+                    flags["$value"] = net
+                    return True
+            return False
+        if arg in ("{{wallet name}}", "{{item}}", "{{key}}", "{{type}}", "{{format}}", "{{media}}", "{{wallet.name}}"):
+            flags["$value"] = self._menu_value(label)
+            return True
+        return False
+
+    def act(self, action: dict) -> dict:
+        """Apply one user action and return the screen snapshot that follows."""
+        self.error = None
+        self.host_result = None
+        flags = {}
+        if action["do"] == "host":
+            return self._host(action)
+        if action["do"] == "digits":
+            # numeric keypads have no per-key transitions in the flow tables:
+            # typing only changes the value shown, the screen stays the same
+            self.vars["account_input"] = (self.vars.get("account_input") or "") + str(action.get("value", ""))
+            self.seq += 1
+            self.trace.append(self.snapshot())
+            return self.trace[-1]
+        t = self._find_transition(action)
+        if t is None:
+            raise SpecError(f"no transition for {action} in state {self.state!r}")
+        flags = t.get("_flags", {})
+        self._apply_set(t.get("set"), action, flags)
+        self.host_result = self._host_result_from(t.get("host_result"))
+        target = t["to"]
+        if target == "$next":
+            self._next_stage()
+            return self.trace[-1]
+        depth = t.get("depth", 1)
+        if isinstance(depth, str) and depth.startswith("$"):
+            depth = int(self.vars.get(depth[1:], 1))
+        flags["$depth"] = depth
+        if t.get("push"):
+            self.stack.append(template(t["push"], self.vars) if "{{" in str(t["push"]) else t["push"])
+        if target == "$pipeline":
+            flags["$pipeline"] = t.get("pipeline", "tx.sign")
+            self.pipeline_after = self.stack.pop() if self.stack and self._pushed_after(t) else None
+        if target == "error":
+            flags["$error"] = t.get("error", "Unknown error")
+        self._enter(target, flags)
+        return self.trace[-1]
+
+    def _host_result_from(self, result: Any) -> Any:
+        """Map the placeholder answers of the flow tables to concrete strings."""
+        if result == "<base64 signature>":
+            # the model cannot sign: 65 recoverable-signature bytes -> 88 base64 chars
+            return "A" * 87 + "="
+        if result == "<wif>":
+            return "L" * 52
+        if result == "<label>":
+            return self.vars.get("label") or "Specter-DIY"
+        return result
+
+    def _pushed_after(self, t: dict) -> bool:
+        # the pushed state for a pipeline is the "after" screen, not a return target
+        return t.get("to") == "$pipeline"
+
+    def _apply_set(self, assigns: dict | None, action: dict, flags: dict) -> None:
+        if not assigns:
+            return
+        for key, val in assigns.items():
+            if key == "stack" and val == "clear":
+                self.stack = []
+                continue
+            if key == "wallet.name" and isinstance(val, str) and val == "$rename_text":
+                old = self.vars.get("wallet.name")
+                new = self.vars.get("rename_text")
+                if old in self.vars.get("wallets", []):
+                    self.vars["wallets"] = [new if w == old else w for w in self.vars["wallets"]]
+            if key == "wallets" and isinstance(val, list):
+                self.vars[key] = list(val)
+                continue
+            if key == "wallets":
+                if isinstance(val, str) and val.startswith("remove"):
+                    name = self.vars.get("wallet.name")
+                    self.vars["wallets"] = [w for w in self.vars["wallets"] if (w["name"] if isinstance(w, dict) else w) != name]
+                elif isinstance(val, str) and val.startswith("add"):
+                    name = self.vars.get("new wallet name") or "Untitled"
+                    self.vars["wallets"].append(name)
+                continue
+            self.vars[key] = self._value_of(val, action, flags)
+
+    def _value_of(self, val: Any, action: dict, flags: dict) -> Any:
+        if isinstance(val, str):
+            if val == "$pin":
+                return action.get("value")
+            if val == "$text":
+                return action.get("value", "")
+            if val == "$value":
+                return flags.get("$value")
+            if val == "$label":
+                return action.get("label")
+            if val == "$rename_text":
+                return self.vars.get("rename_text")
+            if val == "$request_label":
+                return self.vars.get("label_new")
+            if val == "$current_label":
+                return self.vars.get("current label")
+            if val == "$changed":
+                return True
+            if val == "-1":
+                return (self.vars.get("attempts_left") or 0) - 1
+            if val == "$index+1":
+                return (self.vars.get("index") or 0) + 1
+            if val == "$index-1":
+                return max(0, (self.vars.get("index") or 0) - 1)
+            if val == "$attempts_max":
+                return self.vars.get("attempts_max")
+            if val == "$account_input or 0":
+                try:
+                    return int(self.vars.get("account_input") or 0)
+                except ValueError:
+                    return 0
+            if val == "$account_input or account":
+                try:
+                    return int(self.vars.get("account_input") or self.vars.get("account") or 0)
+                except ValueError:
+                    return self.vars.get("account", 0)
+            if val == "m/$text":
+                return "m/" + (self.vars.get("account_input") or "")
+            if val == "12 + 6*item for mnemonics":
+                return 12 + 6 * int(self.vars.get("bip85.item") or 0)
+            if val == "$derived":
+                return "derived mnemonic"
+            if val == "$payload":
+                return action.get("payload", "")
+            if val == "$mnemonic":
+                return action.get("value", "")
+            return val
+        return val
+
+    def _host(self, action: dict) -> dict:
+        request = action.get("request", "")
+        prefix = request.split(" ", 1)[0]
+        self.vars["mnemonic"] = self.vars.get("mnemonic")
+        payload_is_mnemonic = False
+        cmd_id = prefix if prefix in self.spec["commands"] else None
+        if cmd_id is None:
+            # sniffed payloads: PSBT base64, descriptor, bip39 text
+            if prefix.startswith("cHNi") or prefix.startswith("UR:"):
+                cmd_id = "sign"
+            elif "&" in request or prefix.startswith(("wpkh(", "wsh(", "sh(", "tr(")) or prefix.startswith("addwallet"):
+                cmd_id = "addwallet"
+            else:
+                cmd_id = "import_mnemonic"
+                payload_is_mnemonic = True
+        cmd = self.spec["commands"].get(cmd_id, {})
+        gui = cmd.get("gui", [])
+        first_screen = None
+        for g in gui:
+            base = re.sub(r" \(.*", "", g)
+            if base in self.states and not base.startswith("prompt.wallet_nokey"):
+                first_screen = base
+                break
+        self.stack.append(self.state)
+        confirm = action.get("confirm") or "Confirm"
+        snap = None
+        stop = action.get("stop_at_prompt", False)
+        self.as_popup = True
+        if stop and first_screen:
+            # USB protocol emulation: show the popup, let the caller click, answer later
+            self.in_host_request = True
+            self.as_popup = True
+            self.vars["path"] = request.split(" ", 2)[1] if first_screen == "prompt.signmessage" else ""
+            if first_screen == "prompt.setlabel":
+                self.vars["current label"] = self.vars.get("label") or "Specter-DIY"
+                self.vars["label_new"] = request.split(" ", 1)[1]
+                self.vars["label"] = self.vars["label_new"]
+            if first_screen == "wallet.confirm":
+                self.vars["new wallet name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
+                self.vars["wallet.name"] = self.vars["new wallet name"]
+                origin = re.search(r"\[[0-9a-f]{8}(/[0-9h/]+)\]", request)
+                if origin and origin.group(1) != "/44h/1h/0h":
+                    first_screen = "prompt.wallet_nokey"  # key not ours: warning first
+            if cmd_id == "sign":
+                self.vars["signed_inputs"] = 0
+                self.vars["num_inputs"] = 1
+                self._start_pipeline("tx.sign")
+            else:
+                self.state = first_screen
+                self._emit()
+            self.pending_confirm = (cmd_id, request)
+            return self.trace[-1]
+        if first_screen == "prompt.signmessage":
+            self.vars["path"] = request.split(" ", 2)[1]
+            self.state = first_screen
+            snap = self._emit()
+            self._answer_prompt(confirm, "Confirm", "Cancel")
+            return snap
+        if first_screen == "prompt.setlabel":
+            new_label = request.split(" ", 1)[1]
+            old_label = self.vars.get("label") or "Specter-DIY"
+            self.vars["label_new"] = new_label
+            self.vars["label"] = new_label          # title shows the proposed label
+            self.vars["current label"] = old_label  # message shows the current one
+            self.state = first_screen
+            snap = self._emit()
+            if confirm == "Confirm":
+                self.host_result = new_label
+            else:
+                self.host_result = "error: User cancelled"
+                self.vars["label"] = old_label
+            self._enter("$pop")
+            return snap
+        if first_screen == "wallet.confirm":
+            self.vars["new wallet name"] = request.split(" ", 1)[1].split("&", 1)[0] if "&" in request else "Imported"
+            self.vars["wallet.name"] = self.vars["new wallet name"]
+            # the model only holds the m/44h/1h/0h xpub of the test mnemonic: any
+            # other origin path in the descriptor is a key that is not ours
+            origin = re.search(r"\[[0-9a-f]{8}(/[0-9h/]+)\]", request)
+            foreign = bool(origin) and origin.group(1) != "/44h/1h/0h"
+            if foreign:
+                self.state = "prompt.wallet_nokey"
+                snap = self._emit()
+                t = self._find_transition({"do": "click", "label": confirm, "flags": {"host request": True}})
+                if t is None:
+                    raise SpecError("cannot answer the foreign-key warning")
+                if confirm != "Confirm":
+                    self.host_result = "error: User cancelled"
+                    self._enter("$pop")
+                    return snap
+                self.state = first_screen
+                snap = self._emit()
+            else:
+                self.state = first_screen
+                snap = self._emit()
+            t = self._find_transition({"do": "click", "label": confirm, "flags": {"host request": True}})
+            if t is None:
+                raise SpecError(f"cannot confirm addwallet in {self.state}")
+            self._apply_set(t.get("set"), {"label": confirm}, {"host request": True})
+            self.host_result = t.get("host_result")
+            self._enter("$pop")
+            return snap
+        if first_screen == "mnemonic.imported":
+            self.state = first_screen
+            snap = self._emit()
+            self._find_and_apply({"do": "click", "label": confirm})
+            return snap
+        if cmd_id == "sign":
+            # the plain regtest vector: one unsigned input from the Default wallet, default sighash
+            self.vars["signed_inputs"] = 0
+            self.vars["num_inputs"] = 1
+            self._start_pipeline("tx.sign")
+            snap = self.trace[-1]
+            t = self._find_transition({"do": "click", "label": confirm, "flags": {}})
+            if t is None:
+                raise SpecError(f"cannot answer {self.state}")
+            self._apply_set(t.get("set"), {"label": confirm}, {})
+            if t["to"] == "$pop":
+                self.host_result = t.get("host_result")
+                self.pipeline_stages = []
+                self._enter("$pop")
+            else:
+                self._next_stage()
+                if not self.pipeline_stages and self.state == "alert.tx_signed":
+                    self.host_result = self.spec["commands"]["sign"]["example"]["response"]
+                    self._enter("$pop")
+            return snap
+        if first_screen == "prompt.backup":
+            self.state = first_screen
+            snap = self._emit()
+            self._answer_prompt(confirm, "Confirm", "Cancel")
+            return snap
+        # no GUI: answer from the command examples / simple derivations
+        example = cmd.get("example", {})
+        if cmd_id == "fingerprint":
+            self.host_result = self.spec["story_meta"]["test_mnemonic"]["fingerprint"] if self.vars.get("test_mnemonic") else "73c5da0a"
+        elif cmd_id == "listwallets":
+            names = [(w["name"] if isinstance(w, dict) else w) for w in self.vars.get("wallets", [])]
+            self.host_result = json.dumps(names)
+        elif cmd_id == "getlabel":
+            self.host_result = self.vars.get("label", "Specter-DIY")
+        elif example.get("response"):
+            self.host_result = example["response"]
+        else:
+            self.host_result = "success"
+        return snap or {"event": "host", "screen": None, "host_result": self.host_result}
+
+    def _answer_prompt(self, confirm: str | None, yes: str, no: str) -> None:
+        label = confirm or yes
+        t = self._find_transition({"do": "click", "label": label, "flags": {"host request": True}})
+        if t is None:
+            raise SpecError(f"cannot answer prompt in {self.state} with {label!r}")
+        self._apply_set(t.get("set"), {"label": label}, {"host request": True})
+        self.host_result = self._host_result_from(t.get("host_result"))
+        self._enter("$pop")
+
+    def _find_and_apply(self, action: dict) -> None:
+        t = self._find_transition(action)
+        if t is None:
+            raise SpecError(f"no transition for {action} in {self.state!r}")
+        flags = t.get("_flags", {})
+        self._apply_set(t.get("set"), action, flags)
+        self.host_result = t.get("host_result")
+        self._enter(t["to"], flags)
+
+    # PIN special cases: the typed PIN is remembered for confirmation and unlock
+    def act_pin(self, value: str) -> dict:
+        prev = self.state
+        if prev == "pin.setup.confirm":
+            self.vars["pin_tmp_ok"] = (value == self.vars.get("pin_tmp"))
+        snap = self.act({"do": "pin", "value": value})
+        if prev == "pin.setup.confirm" and self.state != "alert.pin_mismatch":
+            # the new PIN was confirmed: it is the PIN from now on
+            self.vars["pin"] = value
+            self.vars["attempts_left"] = self.vars.get("attempts_max")
+        return snap

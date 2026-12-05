@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="828" viewBox="0 0 480 828">
+<rect x="0" y="800" width="480" height="28" fill="#0b121a"/>
+<rect width="480" height="800" fill="#192432"/>
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff22" stroke-width="2"/></pattern></defs>
+<rect x="0" y="0" width="480" height="5" fill="#00CAF1" opacity="0.8"/>
+<text x="445" y="24" font-family="Roboto, Arial, sans-serif" font-size="18" fill="#00D100" text-anchor="middle" font-weight="400" opacity="1.0">█</text>
+<text x="240" y="52" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="600" opacity="1.0">What do you want to derive?</text>
+<text x="28" y="88" font-family="Roboto Mono, monospace" font-size="16" fill="#7F8FA4" text-anchor="start" font-weight="400" opacity="1.0">MNEMONICS</text>
+<rect x="20" y="105" width="440" height="70" rx="10" fill="#506072" opacity="1"/>
+<text x="240" y="151" font-family="Roboto, Arial, sans-serif" font-size="22" fill="#EEEEEE" text-anchor="middle" font-weight="400" opacity="1.0">12-word mnemonic</text>
+<rect x="20" y="190" width="440" height="70" rx="10" fill="#506072" opacity="1"/>
+<text x="240" y="236" font-family="Roboto, Arial, sans-serif" font-size="22" fill="#EEEEEE" text-anchor="middle" font-weight="400" opacity="1.0">18-word mnemonic</text>
+<rect x="20" y="275" width="440" height="70" rx="10" fill="#506072" opacity="1"/>
+<text x="240" y="321" font-family="Roboto, Arial, sans-serif" font-size="22" fill="#EEEEEE" text-anchor="middle" font-weight="400" opacity="1.0">24-word mnemonic</text>
+<text x="28" y="388" font-family="Roboto Mono, monospace" font-size="16" fill="#7F8FA4" text-anchor="start" font-weight="400" opacity="1.0">OTHER STUFF</text>
+<rect x="20" y="405" width="440" height="70" rx="10" fill="#506072" opacity="1"/>
+<text x="240" y="451" font-family="Roboto, Arial, sans-serif" font-size="22" fill="#EEEEEE" text-anchor="middle" font-weight="400" opacity="1.0">WIF key (single private key)</text>
+<rect x="20" y="490" width="440" height="70" rx="10" fill="#506072" opacity="1"/>
+<text x="240" y="536" font-family="Roboto, Arial, sans-serif" font-size="22" fill="#EEEEEE" text-anchor="middle" font-weight="400" opacity="1.0">Master private key (xprv)</text>
+<rect x="20" y="575" width="440" height="70" rx="10" fill="#506072" opacity="1"/>
+<text x="240" y="621" font-family="Roboto, Arial, sans-serif" font-size="22" fill="#EEEEEE" text-anchor="middle" font-weight="400" opacity="1.0">Raw entropy (16-64 bytes)</text>
+<rect x="20" y="700" width="440" height="70" rx="10" fill="#506072" opacity="1"/>
+<text x="240" y="746" font-family="Roboto, Arial, sans-serif" font-size="22" fill="#EEEEEE" text-anchor="middle" font-weight="400" opacity="1.0">◀ Back</text>
+<text x="8" y="819" font-family="Roboto Mono, monospace" font-size="13" fill="#8B9AA5" text-anchor="start" font-weight="400" opacity="1.0">bip85.menu</text>
+<text x="472" y="819" font-family="Roboto Mono, monospace" font-size="11" fill="#55606e" text-anchor="end" font-weight="400" opacity="1.0">src/apps/bip85.py:66 (App.menu)</text>
+</svg>

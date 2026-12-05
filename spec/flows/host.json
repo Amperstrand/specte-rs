@@ -1,0 +1,544 @@
+{
+  "$comment": "Host communication: how data arrives (USB, QR scanner, SD card) and what each command does, which screens it opens and what it answers. Routing: Specter.process_host_request (src/specter.py:679) asks every app `can_process(stream)` by looking at the first word (prefix); WalletManager additionally sniffs PSBT / UR / descriptor / bitcoin: URI payloads (src/apps/wallets/manager.py:153). USB wire format (src/hosts/usb.py): host sends one line terminated by CR LF, device answers 'ACK' + CRLF, then either the payload + CRLF, 'success' + CRLF, or 'error: <reason>' + CRLF (user declined -> 'error: User cancelled').",
+  "id": "host",
+  "transport": {
+    "usb": {
+      "request": "<command> <args> CRLF",
+      "ack": "ACK CRLF",
+      "success": "success CRLF",
+      "cancelled": "error: User cancelled CRLF",
+      "error": "error: <message> CRLF",
+      "busy": "error: Device is busy CRLF",
+      "unknown": "error: Unknown error CRLF",
+      "enabled_by_default": false,
+      "source": "src/hosts/usb.py:66"
+    },
+    "qr": {
+      "request": "animated QR (bc-ur UR:BYTES/...) or plain text from the scanner",
+      "response": "animated QR on screen (QRAlert) with the result payload",
+      "enabled_by_default": true,
+      "source": "src/hosts/qr.py:1064"
+    },
+    "sd": {
+      "request": "file selected on the card; a .psbt file is prefixed with 'sign ' unless it already starts with it",
+      "response": "written next to the input as <name>.signed.<fingerprint>.<ext>, then 'Show as QR code?' prompt",
+      "enabled_by_default": true,
+      "source": "src/hosts/sd.py:43"
+    }
+  },
+  "commands": [
+    {
+      "id": "fingerprint",
+      "app": "xpub",
+      "prefix": "fingerprint",
+      "request": "fingerprint",
+      "response": "<8 hex chars of the master fingerprint>",
+      "gui": [],
+      "example": {
+        "request": "fingerprint",
+        "response": "73c5da0a"
+      },
+      "source": "src/apps/xpubs/xpubs.py:263"
+    },
+    {
+      "id": "xpub",
+      "app": "xpub",
+      "prefix": "xpub",
+      "request": "xpub m/44h/1h/0h",
+      "response": "<base58 xpub for the selected network>",
+      "gui": [],
+      "errors": {
+        "bad path": "error: Invalid path: \"...\""
+      },
+      "example": {
+        "request": "xpub m/44h/1h/0h",
+        "response": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
+      },
+      "source": "src/apps/xpubs/xpubs.py:267"
+    },
+    {
+      "id": "listwallets",
+      "app": "wallets",
+      "prefix": "listwallets",
+      "request": "listwallets",
+      "response": "JSON array of wallet names",
+      "gui": [],
+      "example": {
+        "request": "listwallets",
+        "response": "[\"Default\"]"
+      },
+      "source": "src/apps/wallets/manager.py:249"
+    },
+    {
+      "id": "addwallet",
+      "app": "wallets",
+      "prefix": "addwallet",
+      "request": "addwallet <name>&<descriptor>  (also detected without prefix: payload containing & tr( wsh( sh( and no ?)",
+      "response": "success | error: User cancelled | error: Wallet error: ...",
+      "gui": [
+        "wallet.confirm",
+        "prompt.wallet_nokey (only when no key is ours)"
+      ],
+      "errors": {
+        "duplicate": "error: Wallet error: Wallet with this descriptor already exists",
+        "network": "error: Wallet error: Some keys don't belong to the <network> network!",
+        "parse": "error: Wallet error: Can't parse descriptor"
+      },
+      "source": "src/apps/wallets/manager.py:252"
+    },
+    {
+      "id": "sign",
+      "app": "wallets",
+      "prefix": "sign",
+      "request": "sign <base64 psbt>  (also raw PSBT: magic 'psbt' + 0xFF, base64 starting 'cHNi', or bc-ur 'UR:BYTES/')",
+      "response": "<signed psbt, same encoding> CRLF | error: User cancelled",
+      "gui": [
+        "prompt.sighash",
+        "prompt.already_signed",
+        "prompt.unknown_wallet",
+        "tx.confirm",
+        "alert.tx_signed (QR only)"
+      ],
+      "errors": {
+        "invalid": "error: Wallet error: Invalid PSBT:",
+        "no sigs": "error: Wallet error: We didn't add any signatures!"
+      },
+      "source": "src/apps/wallets/manager.py:209",
+      "example": {
+        "request": "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA",
+        "response": "cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAAiAgNdSezNVNAJnkNnYnfHptRiXWEdqIpd9Jv5UXp3kad3pUcwRAIgDf80duROzcio5iPQ/RbThlXHzr2tmqFaIHR1SOMHHT8CIDGUwTINLkmIk6onOGtlFSQYibQfjhIkRxmx1LJa0NNGAQAAAA==",
+        "note": "legacy vector (RFC6979 deterministic partial signatures); the models answer with it, real implementations are compared against it"
+      }
+    },
+    {
+      "id": "showaddr",
+      "app": "wallets",
+      "prefix": "showaddr",
+      "request": "showaddr <script_type> <path>[,<path2>...] [<redeem script hex>]  (script_type: wpkh | sh-wpkh | pkh | wsh | sh-wsh | sh)",
+      "response": "<address>",
+      "gui": [
+        "wallet.address (popup, Close returns the address)"
+      ],
+      "source": "src/apps/wallets/manager.py:275"
+    },
+    {
+      "id": "verify_address",
+      "app": "wallets",
+      "prefix": "(detected)",
+      "request": "bitcoin:<address>?index=N  (or a bare payload containing index=)",
+      "response": "success",
+      "gui": [
+        "wallet.address (popup)"
+      ],
+      "errors": {
+        "no index": "error: Wallet error: Can't verify address with unknown index",
+        "unknown": "error: Wallet error: Can't find wallet owning address <addr>"
+      },
+      "source": "src/apps/wallets/manager.py:260"
+    },
+    {
+      "id": "signmessage",
+      "app": "message",
+      "prefix": "signmessage",
+      "request": "signmessage <derivation path> <ascii:|base64:><message>",
+      "response": "<base64 recoverable signature (compact, header 27+4+recid)> CRLF",
+      "gui": [
+        "prompt.signmessage"
+      ],
+      "errors": {
+        "fingerprint": "error: Application error: Not my fingerprint",
+        "encoding": "error: Application error: Invalid message encoding!"
+      },
+      "source": "src/apps/signmessage/signmessage.py:23"
+    },
+    {
+      "id": "getrandom",
+      "app": "random",
+      "prefix": "getrandom",
+      "request": "getrandom [n]",
+      "response": "<hex entropy, 32 bytes by default, max 1000>",
+      "gui": [],
+      "errors": {
+        "negative": "error: Application error: Seriously? -1 bytes? No...",
+        "too many": "error: Application error: Sorry, 1k bytes max."
+      },
+      "source": "src/apps/getrandom.py:18"
+    },
+    {
+      "id": "getlabel",
+      "app": "label",
+      "prefix": "getlabel",
+      "request": "getlabel",
+      "response": "<device label, default 'Specter-DIY'>",
+      "gui": [],
+      "source": "src/apps/label.py:27"
+    },
+    {
+      "id": "setlabel",
+      "app": "label",
+      "prefix": "setlabel",
+      "request": "setlabel <label>",
+      "response": "<label> | error: User cancelled",
+      "gui": [
+        "prompt.setlabel"
+      ],
+      "errors": {
+        "empty": "error: Application error: Device label cannot be empty"
+      },
+      "source": "src/apps/label.py:32"
+    },
+    {
+      "id": "slip77",
+      "app": "blindingkeys",
+      "prefix": "slip77",
+      "request": "slip77",
+      "response": "<WIF of the master blinding key>",
+      "gui": [
+        "prompt.slip77"
+      ],
+      "source": "src/apps/blindingkeys/app.py:38"
+    },
+    {
+      "id": "backup",
+      "app": "backup",
+      "prefix": "bip39:",
+      "request": "bip39: <recovery phrase>",
+      "response": "success | error: User cancelled",
+      "gui": [
+        "prompt.backup (mnemonic table)"
+      ],
+      "errors": {
+        "invalid": "error: Application error: Invalid mnemonic!"
+      },
+      "source": "src/apps/backup.py:17"
+    },
+    {
+      "id": "import_mnemonic",
+      "app": "(root)",
+      "prefix": "(detected)",
+      "request": "<12-24 words | 16-32 raw bytes | 48-96 digits (4 per wordlist index)>",
+      "response": "success",
+      "gui": [
+        "mnemonic.imported (MnemonicPrompt)"
+      ],
+      "note": "fallback when no app claims the payload (Specter.maybe_import_mnemonic)",
+      "source": "src/specter.py:650"
+    },
+    {
+      "id": "set_mnemonic",
+      "app": "(root, cross-app only)",
+      "prefix": "set_mnemonic",
+      "request": "set_mnemonic <mnemonic>",
+      "response": "True",
+      "gui": [
+        "prompt.set_mnemonic"
+      ],
+      "source": "src/specter.py:224"
+    },
+    {
+      "id": "addasset",
+      "app": "wallets (liquid)",
+      "prefix": "addasset",
+      "request": "addasset <hex asset> <label>",
+      "source": "src/apps/wallets/liquid/manager.py:38"
+    },
+    {
+      "id": "dumpassets",
+      "app": "wallets (liquid)",
+      "prefix": "dumpassets",
+      "request": "dumpassets",
+      "source": "src/apps/wallets/liquid/manager.py:38"
+    },
+    {
+      "id": "coldcard / specter / bluewallet exports",
+      "app": "compatibility",
+      "prefix": "(detected json / txt)",
+      "request": "software wallet export json or Coldcard wallet text",
+      "response": "converted to addwallet / showaddr and re-routed",
+      "source": "src/apps/compatibility.py"
+    }
+  ],
+  "states": {
+    "qr.scan": {
+      "screen": "progress",
+      "modal": true,
+      "title": "Scanning...",
+      "message": "Point scanner to the QR code",
+      "buttons": [
+        "Cancel"
+      ],
+      "source": "src/hosts/qr.py:1064 (show_progress)"
+    },
+    "sd.select_file": {
+      "screen": "menu",
+      "menu": "sd.select_file",
+      "source": "src/hosts/sd.py:71 (SDHost.select_file)"
+    },
+    "prompt.sd_saved": {
+      "screen": "prompt",
+      "title": "Success!",
+      "message": "\n\nProcessed request is saved to\n\n{{file}}\n\nShow as QR code?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/hosts/sd.py:140"
+    },
+    "menu.sd_qr_format": {
+      "screen": "menu",
+      "menu": "sd.qr_format",
+      "source": "src/hosts/sd.py:165"
+    },
+    "prompt.signmessage": {
+      "screen": "prompt",
+      "title": "Sign message with private key at {{path}}?",
+      "message": "Message:\n\n__________________________________\n{{message}}\n__________________________________  (or 'Hex message:\\n\\n<hex>' when not ascii)",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/signmessage/signmessage.py:69"
+    },
+    "prompt.setlabel": {
+      "screen": "prompt",
+      "title": "\n\nSet device label to: {{label}}\n",
+      "message": "Current device label: {{current label}}",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/label.py:36"
+    },
+    "prompt.slip77": {
+      "screen": "prompt",
+      "title": "Confirm the action",
+      "message": "Send master blinding private key\nto the host?\n\nHost is requesting your\nSLIP-77 blinding key.\n\nIt will be able to watch your funds and unblind transactions.",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/blindingkeys/app.py:44"
+    },
+    "prompt.backup": {
+      "screen": "mnemonic_prompt",
+      "title": "Load this mnemonic to memory?",
+      "message": "Mnemonic:",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/backup.py:26"
+    }
+  },
+  "pipeline": {
+    "tx.sign": {
+      "comment": "Sequential confirmations before TransactionScreen; a stage whose guard is false is skipped. Any Cancel ends the host request with 'error: User cancelled'. Loaders shown meanwhile: 'Parsing transaction...', 'Parsing input N...', 'Parsing output N...', 'Signing transaction...', 'Signing input N of M'.",
+      "stages": [
+        {
+          "state": "prompt.sighash",
+          "when": "custom sighash flags present"
+        },
+        {
+          "state": "prompt.already_signed",
+          "when": "signed_inputs == num_inputs"
+        },
+        {
+          "state": "prompt.unknown_wallet",
+          "when": "an input belongs to no imported wallet"
+        },
+        {
+          "state": "tx.confirm",
+          "when": "always"
+        }
+      ],
+      "after_confirm": "alert.tx_signed (QR) | prompt.sd_saved (SD) | raw response (USB)"
+    }
+  },
+  "transitions": [
+    {
+      "from": "qr.scan",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/gui/specter.py:54 (host.abort)"
+    },
+    {
+      "from": "qr.scan",
+      "do": "scan",
+      "arg": "$payload",
+      "when": "payload is a signing request",
+      "to": "$pipeline",
+      "pipeline": "tx.sign",
+      "push": "alert.tx_signed",
+      "source": "src/specter.py:385 (process_host_request)"
+    },
+    {
+      "from": "qr.scan",
+      "do": "scan",
+      "arg": "$payload",
+      "when": "payload is addwallet",
+      "to": "wallet.confirm",
+      "push": "$pop",
+      "source": "src/apps/wallets/manager.py:252"
+    },
+    {
+      "from": "qr.scan",
+      "do": "scan",
+      "arg": "$payload",
+      "when": "payload is a mnemonic",
+      "to": "mnemonic.imported",
+      "push": "$pop",
+      "source": "src/specter.py:703"
+    },
+    {
+      "from": "wallet.confirm",
+      "do": "click",
+      "arg": "Confirm",
+      "when": "host request",
+      "to": "$pop",
+      "host_result": "success",
+      "set": {
+        "wallets": "add new wallet name"
+      },
+      "source": "src/apps/wallets/manager.py:259"
+    },
+    {
+      "from": "wallet.confirm",
+      "do": "click",
+      "arg": "Cancel",
+      "when": "host request",
+      "to": "$pop",
+      "host_result": "error: User cancelled",
+      "source": "src/apps/wallets/manager.py:259"
+    },
+    {
+      "from": "sd.select_file",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/hosts/sd.py:50 (sd_file None)"
+    },
+    {
+      "from": "sd.select_file",
+      "do": "select",
+      "arg": "file",
+      "when": "file is a signing request",
+      "to": "$pipeline",
+      "pipeline": "tx.sign",
+      "push": "prompt.sd_saved",
+      "source": "src/specter.py:385"
+    },
+    {
+      "from": "sd.select_file",
+      "do": "select",
+      "arg": "file",
+      "when": "no matching files",
+      "to": "error",
+      "error": "Host error: No matching files found on the SD card",
+      "source": "src/hosts/sd.py:80"
+    },
+    {
+      "from": "prompt.sd_saved",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/hosts/sd.py:141 (no QR)"
+    },
+    {
+      "from": "prompt.sd_saved",
+      "do": "click",
+      "arg": "Confirm",
+      "when": "payload is a psbt",
+      "to": "menu.sd_qr_format",
+      "source": "src/hosts/sd.py:165"
+    },
+    {
+      "from": "prompt.sd_saved",
+      "do": "click",
+      "arg": "Confirm",
+      "when": "payload is not a psbt",
+      "to": "alert.tx_signed",
+      "source": "src/hosts/sd.py:179-187 (text QR)"
+    },
+    {
+      "from": "menu.sd_qr_format",
+      "do": "click",
+      "arg": "{{format}}",
+      "to": "alert.tx_signed",
+      "source": "src/hosts/sd.py:185-187"
+    },
+    {
+      "from": "prompt.signmessage",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "host_result": "error: User cancelled",
+      "source": "src/apps/signmessage/signmessage.py:74"
+    },
+    {
+      "from": "prompt.signmessage",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "$pop",
+      "host_result": "<base64 signature>",
+      "source": "src/apps/signmessage/signmessage.py:76"
+    },
+    {
+      "from": "prompt.setlabel",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "host_result": "error: User cancelled",
+      "source": "src/apps/label.py:41",
+      "set": {
+        "label": "$current_label"
+      }
+    },
+    {
+      "from": "prompt.setlabel",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "$pop",
+      "host_result": "<label>",
+      "set": {
+        "label": "$request_label"
+      },
+      "source": "src/apps/label.py:43"
+    },
+    {
+      "from": "prompt.slip77",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "host_result": "error: User cancelled",
+      "source": "src/apps/blindingkeys/app.py:48"
+    },
+    {
+      "from": "prompt.slip77",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "$pop",
+      "host_result": "<wif>",
+      "source": "src/apps/blindingkeys/app.py:49"
+    },
+    {
+      "from": "prompt.backup",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "host_result": "error: User cancelled",
+      "source": "src/apps/backup.py:30"
+    },
+    {
+      "from": "prompt.backup",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "$pop",
+      "host_result": "success",
+      "set": {
+        "mnemonic": "$payload"
+      },
+      "source": "src/apps/backup.py:31"
+    }
+  ]
+}

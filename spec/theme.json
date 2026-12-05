@@ -1,0 +1,155 @@
+{
+  "$comment": "Visual constants of the legacy firmware (MicroPython + LVGL 6, 480x800 portrait panel). Colors/fonts come from src/gui/common.py init_styles() and the live widget snapshots recorded by tools/legacy_sim/trace_sim.py. ARGB values on the wire are 0xFFrrggbb. Symbol code points were read from lv.SYMBOL of the legacy unix build (tools/probe), not from an LVGL table.",
+  "legacy_commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+  "display": {
+    "width": 480,
+    "height": 800,
+    "orientation": "portrait"
+  },
+  "colors": {
+    "background": "#192432",
+    "text": "#FFFFFF",
+    "text_secondary": "#8B9AA5",
+    "text_button": "#EEEEEE",
+    "button": "#506072",
+    "button_pressed": "#405062",
+    "button_map_pressed": "#313E50",
+    "button_map_background": "#192432",
+    "warning": "#FF9A00",
+    "danger": "#951E2D",
+    "success": "#00D100",
+    "error": "#F10000",
+    "key_my": "#7ED321",
+    "key_nums": "#00CAF1",
+    "key_private": "#F51E2D",
+    "key_external": "#F5A623",
+    "section_header": "#7F8FA4",
+    "disabled_text_opacity": 80
+  },
+  "network_colors": {
+    "main": "#FF9A00",
+    "test": "#00F100",
+    "regtest": "#00CAF1",
+    "signet": "#BD10E0",
+    "liquidv1": "#46B4A5",
+    "elementsregtest": "#00CAF1",
+    "liquidtestnet": "#C0F100"
+  },
+  "fonts": {
+    "roboto_12": {
+      "family": "Roboto",
+      "px": 12,
+      "line_height": 14
+    },
+    "roboto_16": {
+      "family": "Roboto",
+      "px": 16,
+      "line_height": 18
+    },
+    "roboto_22": {
+      "family": "Roboto",
+      "px": 22,
+      "line_height": 24
+    },
+    "roboto_28": {
+      "family": "Roboto",
+      "px": 28,
+      "line_height": 31
+    },
+    "roboto_mono_16": {
+      "family": "Roboto Mono",
+      "px": 16,
+      "line_height": 18
+    },
+    "roboto_mono_22": {
+      "family": "Roboto Mono",
+      "px": 22,
+      "line_height": 24
+    },
+    "roboto_mono_28": {
+      "family": "Roboto Mono",
+      "px": 28,
+      "line_height": 31
+    }
+  },
+  "styles": {
+    "title": {
+      "font": "roboto_28",
+      "color": "#FFFFFF",
+      "align": "center",
+      "width": 440
+    },
+    "hint": {
+      "font": "roboto_mono_16",
+      "color": "#8B9AA5",
+      "align": "center",
+      "width": 440
+    },
+    "small": {
+      "font": "roboto_mono_16",
+      "color": "#FFFFFF",
+      "align": "center"
+    },
+    "warning": {
+      "font": "roboto_22",
+      "color": "#FF9A00"
+    },
+    "body": {
+      "font": "roboto_22",
+      "color": "#FFFFFF",
+      "align": "center",
+      "width": 440
+    }
+  },
+  "layout": {
+    "padding": 20,
+    "button_height": 70,
+    "button_radius": 10,
+    "button_row_pitch": 85,
+    "button_pair_width": 210,
+    "button_pair_x": [
+      20,
+      250
+    ],
+    "section_title_pitch": 45,
+    "menu_spacer": 40,
+    "menu_first_y": 60,
+    "qr_padding": 40,
+    "qr_default_width": 350,
+    "topbar_height": 5,
+    "battery_anchor": {
+      "align": "top-right",
+      "dx": -20,
+      "dy": 10
+    },
+    "keyboard_height": 320,
+    "pin_keypad_size": 480,
+    "pin_keypad_bottom_offset": 100
+  },
+  "lvgl_symbols": {
+    "LEFT": "",
+    "RIGHT": "",
+    "UP": "",
+    "DOWN": "",
+    "OK": "",
+    "CLOSE": "",
+    "WARNING": "",
+    "EDIT": "",
+    "TRASH": "",
+    "SETTINGS": "",
+    "SAVE": "",
+    "PLUS": "",
+    "REFRESH": "",
+    "CHARGE": "",
+    "BATTERY_FULL": "",
+    "BATTERY_3": "",
+    "BATTERY_2": "",
+    "BATTERY_1": "",
+    "BATTERY_EMPTY": ""
+  },
+  "back_button": {
+    "label": " Back",
+    "symbol": "",
+    "text": "Back"
+  }
+}

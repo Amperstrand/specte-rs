@@ -1,0 +1,500 @@
+{
+  "$comment": "Wallet flows: wallet list, receive address browser, per-wallet menu, export, rename, delete, and the host-triggered wallet commands (addwallet, address verification, PSBT signing). Command routing lives in WalletManager.parse_stream (src/apps/wallets/manager.py:153).",
+  "id": "wallets",
+  "states": {
+    "wallets.list": {
+      "screen": "menu",
+      "menu": "wallets.list",
+      "source": "src/apps/wallets/manager.py:112 (WalletManager.menu)"
+    },
+    "wallet.address": {
+      "screen": "wallet_address",
+      "title": "    {{wallet.name}}  #708092 ",
+      "note": "{{branch}} address #{{index}}",
+      "buttons": [
+        "",
+        "",
+        " Settings",
+        "Close"
+      ],
+      "source": "src/apps/wallets/screens.py:8 (WalletScreen)"
+    },
+    "wallet.menu": {
+      "screen": "menu",
+      "menu": "wallet.menu",
+      "source": "src/apps/wallets/wallet.py:48 (Wallet.show)"
+    },
+    "wallet.info": {
+      "screen": "wallet_info",
+      "title": "{{wallet.name}}",
+      "buttons": [
+        " Back"
+      ],
+      "source": "src/apps/wallets/screens.py:190 (WalletInfoScreen)"
+    },
+    "wallet.export": {
+      "screen": "menu",
+      "menu": "wallet.export",
+      "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)"
+    },
+    "wallet.export.qr": {
+      "screen": "qr_alert",
+      "title": "Export wallet {{wallet.name}}",
+      "message": "Scan this QR code with compatible software wallet",
+      "buttons": [
+        "Close"
+      ],
+      "source": "src/apps/wallets/wallet.py:86"
+    },
+    "prompt.overwrite_sd": {
+      "screen": "prompt",
+      "title": "Overwrite?",
+      "message": "File {{file}} already exists on the SD card. Overwrite?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/wallets/wallet.py:94"
+    },
+    "alert.wallet_exported": {
+      "screen": "alert",
+      "title": "Success!",
+      "message": "Wallet descriptor is written to\n\n{{wallet.name}}.json",
+      "buttons": [
+        " Back"
+      ],
+      "source": "src/apps/wallets/wallet.py:99"
+    },
+    "wallet.rename": {
+      "screen": "input",
+      "title": "Enter new wallet name",
+      "note": "",
+      "suggestion": "{{wallet.name}}",
+      "source": "src/apps/wallets/manager.py:137"
+    },
+    "prompt.wallet_delete": {
+      "screen": "prompt",
+      "title": "Delete wallet?",
+      "message": "You are deleting wallet \"{{wallet.name}}\".\nAre you sure you want to do it?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/wallets/manager.py:128"
+    },
+    "prompt.wallet_nokey": {
+      "screen": "prompt",
+      "title": "Warning!",
+      "message": "None of the keys belong to the device.\n\nAre you sure you still want to add the wallet?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/wallets/manager.py:676 (confirm_new_wallet)"
+    },
+    "wallet.confirm": {
+      "screen": "wallet_confirm",
+      "title": "Add wallet \"{{new wallet name}}\"?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/wallets/screens.py:173 (ConfirmWalletScreen)"
+    },
+    "prompt.sighash": {
+      "screen": "prompt",
+      "title": "Warning!",
+      "message": "\nCustom SIGHASH flags are used!\n\n{{custom sighash list}}",
+      "buttons": [
+        "{{Only sign ALL|Cancel}}",
+        "Proceed anyway"
+      ],
+      "source": "src/apps/wallets/manager.py:656 (confirm_sighashes)"
+    },
+    "prompt.already_signed": {
+      "screen": "prompt",
+      "title": "Warning!",
+      "message": "\nThe transaction is already signed!\n\n\nAll inputs in this transaction\ncontain final witness or scriptsig.\n\nThere is no need to add any extra signatures.\n\nProceed anyway?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/wallets/manager.py:349"
+    },
+    "prompt.unknown_wallet": {
+      "screen": "prompt",
+      "title": "Warning!",
+      "message": "\nUnknown wallet in inputs!\n\n\nThe source wallet for some inputs is unknown! This means we can't verify change address.\n\n\nHint:\nYou can cancel this transaction and import the wallet by scanning it's descriptor.\n\nProceed to the transaction confirmation?",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/wallets/manager.py:389 (confirm_wallets)"
+    },
+    "tx.confirm": {
+      "screen": "transaction",
+      "title": "Inputs:\n{{inputs summary}}",
+      "buttons": [
+        "Cancel",
+        "Confirm"
+      ],
+      "source": "src/apps/wallets/manager.py:370 (confirm_transaction_final)"
+    },
+    "alert.tx_signed": {
+      "screen": "qr_alert",
+      "title": "Transaction is signed!",
+      "message": "Scan it with your wallet",
+      "buttons": [
+        "Close"
+      ],
+      "source": "src/apps/wallets/manager.py:220 (meta shown by QRHost.send_data)"
+    }
+  },
+  "transitions": [
+    {
+      "from": "wallets.list",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/apps/wallets/manager.py:119 (255 -> return False)"
+    },
+    {
+      "from": "wallets.list",
+      "do": "click",
+      "arg": "{{wallet name}}",
+      "to": "wallet.address",
+      "push": "wallets.list",
+      "set": {
+        "wallet.name": "$label",
+        "index": 0,
+        "branch": "Receiving"
+      },
+      "source": "src/apps/wallets/manager.py:126 (w.show)"
+    },
+    {
+      "from": "wallet.address",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/wallets/screens.py (Alert release -> None)"
+    },
+    {
+      "from": "wallet.address",
+      "do": "click",
+      "arg": "",
+      "to": "$self",
+      "set": {
+        "index": "$index+1"
+      },
+      "source": "src/apps/wallets/screens.py:89 (next)"
+    },
+    {
+      "from": "wallet.address",
+      "do": "click",
+      "arg": "",
+      "when": "index > 0",
+      "to": "$self",
+      "set": {
+        "index": "$index-1"
+      },
+      "source": "src/apps/wallets/screens.py:93 (prev)"
+    },
+    {
+      "from": "wallet.address",
+      "do": "click",
+      "arg": " Settings",
+      "to": "wallet.menu",
+      "source": "src/apps/wallets/screens.py:82 (show_menu -> MENU)"
+    },
+    {
+      "from": "wallet.address",
+      "do": "click",
+      "arg": "title",
+      "to": "wallet.rename",
+      "push": "wallets.list",
+      "source": "src/apps/wallets/screens.py:79 (rename -> EDIT)"
+    },
+    {
+      "from": "wallet.menu",
+      "do": "click",
+      "arg": " Back",
+      "to": "wallet.address",
+      "source": "src/apps/wallets/wallet.py:56 (255 -> continue)"
+    },
+    {
+      "from": "wallet.menu",
+      "do": "click",
+      "arg": "Show detailed information",
+      "to": "wallet.info",
+      "source": "src/apps/wallets/wallet.py:58 (INFO)"
+    },
+    {
+      "from": "wallet.info",
+      "do": "click",
+      "arg": " Back",
+      "to": "wallet.address",
+      "source": "src/apps/wallets/wallet.py:62 (continue)"
+    },
+    {
+      "from": "wallet.menu",
+      "do": "click",
+      "arg": "Export wallet descriptor",
+      "to": "wallet.export",
+      "source": "src/apps/wallets/wallet.py:64 (EXPORT)"
+    },
+    {
+      "from": "wallet.menu",
+      "do": "click",
+      "arg": " Change the name",
+      "to": "wallet.rename",
+      "push": "wallets.list",
+      "source": "src/apps/wallets/wallet.py:51 (EDIT)"
+    },
+    {
+      "from": "wallet.menu",
+      "do": "click",
+      "arg": " Delete wallet",
+      "to": "prompt.wallet_delete",
+      "push": "wallets.list",
+      "source": "src/apps/wallets/wallet.py:53 (DELETE)"
+    },
+    {
+      "from": "wallet.export",
+      "do": "click",
+      "arg": " Back",
+      "to": "wallet.address",
+      "source": "src/apps/wallets/wallet.py:100 (else -> return -> continue)"
+    },
+    {
+      "from": "wallet.export",
+      "do": "click",
+      "arg": "Show QR code",
+      "to": "wallet.export.qr",
+      "source": "src/apps/wallets/wallet.py:85"
+    },
+    {
+      "from": "wallet.export.qr",
+      "do": "click",
+      "arg": "Close",
+      "to": "wallet.export",
+      "source": "src/apps/wallets/wallet.py:87 (loop)"
+    },
+    {
+      "from": "wallet.export",
+      "do": "click",
+      "arg": "Save to SD card",
+      "when": "sd_present and not file_exists",
+      "to": "alert.wallet_exported",
+      "source": "src/apps/wallets/wallet.py:88-99"
+    },
+    {
+      "from": "wallet.export",
+      "do": "click",
+      "arg": "Save to SD card",
+      "when": "sd_present and file_exists",
+      "to": "prompt.overwrite_sd",
+      "push": "wallet.export",
+      "source": "src/apps/wallets/wallet.py:93-96"
+    },
+    {
+      "from": "prompt.overwrite_sd",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/apps/wallets/wallet.py:95 (return)"
+    },
+    {
+      "from": "prompt.overwrite_sd",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "alert.wallet_exported",
+      "push": "wallet.export",
+      "source": "src/apps/wallets/wallet.py:97-99"
+    },
+    {
+      "from": "wallet.export",
+      "do": "click",
+      "arg": "Save to SD card",
+      "when": "not sd_present",
+      "to": "error",
+      "error": "Wallet error: SD card is not present",
+      "source": "src/apps/wallets/wallet.py:90"
+    },
+    {
+      "from": "alert.wallet_exported",
+      "do": "click",
+      "arg": " Back",
+      "to": "wallet.export",
+      "source": "src/apps/wallets/wallet.py:99 (loop)"
+    },
+    {
+      "from": "wallet.rename",
+      "do": "text",
+      "arg": "$text",
+      "to": "$self",
+      "set": {
+        "rename_text": "$text"
+      },
+      "source": "src/gui/screens/input.py:178"
+    },
+    {
+      "from": "wallet.rename",
+      "do": "click",
+      "arg": " Done",
+      "when": "rename_text != '' and rename_text != wallet.name",
+      "to": "$pop",
+      "set": {
+        "wallet.name": "$rename_text"
+      },
+      "source": "src/apps/wallets/manager.py:144 (save)"
+    },
+    {
+      "from": "wallet.rename",
+      "do": "click",
+      "arg": " Done",
+      "when": "rename_text == '' or rename_text == wallet.name",
+      "to": "$pop",
+      "source": "src/apps/wallets/manager.py:144 (ignored)"
+    },
+    {
+      "from": "wallet.rename",
+      "do": "click",
+      "arg": " Back",
+      "to": "$pop",
+      "source": "src/apps/wallets/manager.py:143 (None -> return True)"
+    },
+    {
+      "from": "prompt.wallet_delete",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/apps/wallets/manager.py:134"
+    },
+    {
+      "from": "prompt.wallet_delete",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "$pop",
+      "set": {
+        "wallets": "remove wallet.name"
+      },
+      "source": "src/apps/wallets/manager.py:135 (delete_wallet)"
+    },
+    {
+      "from": "prompt.wallet_nokey",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/apps/wallets/manager.py:679",
+      "host_result": "error: User cancelled"
+    },
+    {
+      "from": "prompt.wallet_nokey",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "wallet.confirm",
+      "source": "src/apps/wallets/manager.py:681"
+    },
+    {
+      "from": "wallet.confirm",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "source": "src/apps/wallets/manager.py:259 (return False)"
+    },
+    {
+      "from": "wallet.confirm",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "$pop",
+      "set": {
+        "wallets": "add new wallet name"
+      },
+      "source": "src/apps/wallets/manager.py:258 (add_wallet)"
+    },
+    {
+      "from": "prompt.sighash",
+      "do": "click",
+      "arg": "Proceed anyway",
+      "to": "$next",
+      "set": {
+        "sighash": "provided"
+      },
+      "source": "src/apps/wallets/manager.py:660 (return None)"
+    },
+    {
+      "from": "prompt.sighash",
+      "do": "click",
+      "arg": "Only sign ALL",
+      "when": "some inputs default",
+      "to": "$next",
+      "set": {
+        "sighash": "ALL"
+      },
+      "source": "src/apps/wallets/manager.py:669"
+    },
+    {
+      "from": "prompt.sighash",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "host_result": "error: User cancelled",
+      "source": "src/apps/wallets/manager.py:667 (return False)"
+    },
+    {
+      "from": "prompt.already_signed",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "host_result": "error: User cancelled",
+      "source": "src/apps/wallets/manager.py:359"
+    },
+    {
+      "from": "prompt.already_signed",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "$next",
+      "source": "src/apps/wallets/manager.py:362"
+    },
+    {
+      "from": "prompt.unknown_wallet",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "host_result": "error: User cancelled",
+      "source": "src/apps/wallets/manager.py:363"
+    },
+    {
+      "from": "prompt.unknown_wallet",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "$next",
+      "source": "src/apps/wallets/manager.py:365"
+    },
+    {
+      "from": "tx.confirm",
+      "do": "click",
+      "arg": "Cancel",
+      "to": "$pop",
+      "host_result": "error: User cancelled",
+      "source": "src/apps/wallets/manager.py:323 (options None)"
+    },
+    {
+      "from": "tx.confirm",
+      "do": "click",
+      "arg": "Confirm",
+      "to": "alert.tx_signed",
+      "set": {
+        "gaps": "updated"
+      },
+      "source": "src/apps/wallets/manager.py:329-332 (sign)"
+    },
+    {
+      "from": "alert.tx_signed",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/hosts/qr.py:1089 (qr_alert result)"
+    }
+  ]
+}

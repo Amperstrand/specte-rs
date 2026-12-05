@@ -1,0 +1,140 @@
+# Navigation of specter-diy as extracted from the legacy code (tools/render_wireframes.py)
+stateDiagram-v2
+    direction LR
+    [*] --> boot
+    boot --> pin.setup.choose: auto [not pin_set]
+    boot --> alert.pin_attempts_warning: auto [pin_set and first_boot and attempts_left < attempts_max]
+    boot --> pin.enter: auto [pin_set]
+    pin.setup.choose --> pin.setup.confirm: any
+    pin.setup.confirm --> alert.pin_mismatch: any [pin != pin_tmp]
+    alert.pin_mismatch --> pin.setup.choose: Back
+    pin.enter --> alert.pin_error: wrong [attempts_left > 1]
+    pin.enter --> alert.critical_wipe: wrong [attempts_left <= 1]
+    alert.pin_error --> pin.enter: OK
+    alert.critical_wipe --> boot: OK
+    menu.init --> mnemonic.new: Generate new key
+    menu.init --> mnemonic.recover: Enter recovery phrase
+    menu.init --> import.source: Import recovery phrase
+    menu.init --> storage.select_file: {{keystore.load_button}}
+    menu.init --> settings.device: Device settings
+    mnemonic.new --> menu.main: Done
+    mnemonic.new --> menu.init: Back
+    mnemonic.recover --> menu.main: Done [recover_valid]
+    mnemonic.recover --> menu.init: Back [recover_text == '']
+    mnemonic.recover --> modal.mnemonic_exit: Back [recover_text != '']
+    modal.mnemonic_exit --> menu.init: Yes, leave
+    modal.mnemonic_exit --> mnemonic.recover: No, stay here
+    import.source --> mnemonic.imported: mnemonic
+    mnemonic.imported --> menu.main: Confirm
+    storage.select_file --> alert.key_loaded: file
+    menu.main --> wallets.list: Wallets
+    menu.main --> xpubs.menu: Master public keys
+    menu.main --> bip85.menu: Deterministic derivation (BIP-85)
+    menu.main --> qr.scan: Scan QR code
+    menu.main --> sd.select_file: Open SD card file
+    menu.main --> pin.enter: Lock device
+    menu.main --> settings: Settings
+    settings --> settings.network: Switch network ({{network_name}})
+    settings --> storage.flash: {{keystore.storage_button}} [keystore.storage_button == 'Flash storage' or keystore.storage_button == 'Flash & SD card storage']
+    settings --> storage.smartcard: {{keystore.storage_button}} [keystore.storage_button == 'Smartcard storage']
+    settings --> input.passphrase: Enter passphrase
+    settings --> prompt.mnemonic_warning: Show recovery phrase
+    settings --> settings.device: Device settings
+    settings --> alert.about: About this device
+    prompt.mnemonic_warning --> pin.enter: Confirm
+    mnemonic.export --> menu.mnemonic_qr_format: Show as QR code
+    mnemonic.export --> prompt.mnemonic_sd_warning: Save to SD card (plaintext)
+    menu.mnemonic_qr_format --> qr.mnemonic: {{format}}
+    prompt.mnemonic_sd_warning --> alert.mnemonic_saved: Confirm
+    settings.device --> settings.communication: Communication
+    settings.device --> alert.about: About this device
+    settings.device --> pin.change.old: Change PIN code
+    settings.device --> prompt.reboot: Reboot
+    settings.device --> prompt.wipe: Wipe the device
+    settings.communication --> host.settings.usb: USB communication
+    settings.communication --> host.settings.qr: QR scanner
+    settings.communication --> host.settings.sd: SD card
+    host.settings.usb --> alert.settings_updated: Confirm
+    alert.settings_updated --> prompt.reboot_required: Close [usb_changed]
+    prompt.reboot_required --> boot: Confirm
+    host.settings.qr --> alert.settings_updated: Confirm
+    host.settings.sd --> alert.settings_updated: Confirm
+    pin.change.old --> alert.pin_error: wrong [attempts_left > 1]
+    pin.change.old --> pin.setup.choose: correct
+    prompt.reboot --> boot: Confirm
+    prompt.wipe --> boot: Confirm
+    qr.scan --> wallet.confirm: $payload [payload is addwallet]
+    qr.scan --> mnemonic.imported: $payload [payload is a mnemonic]
+    prompt.sd_saved --> menu.sd_qr_format: Confirm [payload is a psbt]
+    prompt.sd_saved --> alert.tx_signed: Confirm [payload is not a psbt]
+    menu.sd_qr_format --> alert.tx_signed: {{format}}
+    xpubs.menu --> xpub.show: Single key
+    xpubs.menu --> xpub.show: Multisig
+    xpubs.menu --> xpubs.menu_more: Show more keys
+    xpubs.menu --> numeric.account: Change account number
+    xpubs.menu --> derivation.input: Enter custom derivation
+    xpubs.menu --> xpubs.save_format: Export all keys for this account
+    xpubs.menu --> numeric.account_start: Export multiple accounts
+    xpubs.menu_more --> menu.main: Back
+    xpubs.menu_more --> xpub.show: {{key}}
+    numeric.account_start --> numeric.account_end: 
+    numeric.account_end --> xpubs.save_format: 
+    derivation.input --> xpub.show: 
+    derivation.input --> menu.main: Back
+    xpub.show --> alert.xpub_saved_single: Save to SD
+    xpub.show --> xpubs.create_wallet: Create wallet
+    xpubs.save_format --> alert.xpub_saved: Specter-DIY (plaintext) [sd_present and exporting one account]
+    xpubs.save_format --> alert.xpub_saved: Cold Card (json) [sd_present and exporting one account]
+    xpubs.save_format --> alert.xpubs_saved_all: Specter-DIY (plaintext) [sd_present and exporting range]
+    xpubs.save_format --> alert.xpubs_saved_all_cc: Cold Card (json) [sd_present and exporting range]
+    xpubs.create_wallet --> wallet.name_input: {{type}}
+    wallet.name_input --> wallet.confirm: Done [new wallet name != '']
+    bip85.menu --> numeric.bip85_index: {{item}}
+    numeric.bip85_index --> bip85.mnemonic:  [bip85.item <= 2]
+    numeric.bip85_index --> numeric.bip85_bytes:  [bip85.item == 5]
+    numeric.bip85_index --> bip85.result:  [bip85.item == 3 or bip85.item == 4]
+    numeric.bip85_bytes --> bip85.result: 
+    bip85.mnemonic --> bip85.qr: Show QR code
+    bip85.mnemonic --> alert.bip85_saved: Save to SD card
+    bip85.result --> alert.bip85_saved: Save to SD card
+    bip85.mnemonic --> prompt.set_mnemonic: Use now (load to device)
+    prompt.set_mnemonic --> menu.main: Confirm
+    prompt.set_mnemonic --> menu.main: Cancel
+    storage.flash --> storage.name: Save key [mnemonic_loaded and flash keystore]
+    storage.flash --> storage.media: Save key [mnemonic_loaded and sd keystore]
+    storage.media --> storage.name: {{media}}
+    storage.name --> alert.key_stored: Done [not file_exists]
+    storage.name --> prompt.file_exists: Done [file_exists]
+    prompt.file_exists --> alert.key_stored: Confirm
+    storage.flash --> storage.select_file: Load key
+    storage.flash --> storage.select_file: Delete key
+    storage.smartcard --> prompt.card_encrypt: Save key to the card [not card_data]
+    storage.smartcard --> prompt.card_overwrite: Save key to the card [card_data]
+    prompt.card_overwrite --> prompt.card_encrypt: Continue
+    prompt.card_encrypt --> alert.card_saved: Encrypt
+    prompt.card_encrypt --> alert.card_saved: Keep as plain text
+    storage.smartcard --> alert.card_key_loaded: Load key from the card
+    storage.smartcard --> prompt.card_delete: Delete key from the card
+    prompt.card_delete --> alert.card_key_deleted: Confirm
+    storage.smartcard --> prompt.card_switch: Use a different card
+    prompt.card_switch --> pin.enter: Confirm
+    alert.card_swap --> progress.card_wait: Continue
+    storage.smartcard --> alert.card_info: Get card info
+    wallets.list --> wallet.address: {{wallet name}}
+    wallet.address --> wallet.menu: Settings
+    wallet.address --> wallet.rename: title
+    wallet.menu --> wallet.address: Back
+    wallet.menu --> wallet.info: Show detailed information
+    wallet.info --> wallet.address: Back
+    wallet.menu --> wallet.export: Export wallet descriptor
+    wallet.menu --> wallet.rename: Change the name
+    wallet.menu --> prompt.wallet_delete: Delete wallet
+    wallet.export --> wallet.address: Back
+    wallet.export --> wallet.export.qr: Show QR code
+    wallet.export.qr --> wallet.export: Close
+    wallet.export --> alert.wallet_exported: Save to SD card [sd_present and not file_exists]
+    wallet.export --> prompt.overwrite_sd: Save to SD card [sd_present and file_exists]
+    prompt.overwrite_sd --> alert.wallet_exported: Confirm
+    alert.wallet_exported --> wallet.export: Back
+    prompt.wallet_nokey --> wallet.confirm: Confirm
+    tx.confirm --> alert.tx_signed: Confirm
