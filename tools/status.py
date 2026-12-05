@@ -74,6 +74,8 @@ def last_gate() -> list[str]:
     for l in lines:
         m = re.match(r"== Robot: target=(\w+)", l)
         if m:
+            if target and summary:  # two Robot steps in a row: close the previous one
+                out.append(f"  robot {target}: {summary}")
             target, summary = m.group(1), None
         elif target and re.match(r"^\d+ tests, \d+ passed, \d+ failed", l):
             summary = l
