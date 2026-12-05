@@ -1,0 +1,19 @@
+# Smoke configuration: migrate examples/sample with the cheap model and check behaviour.
+root = "."
+include = ["sample/test_*.py"]
+golden = [
+    "golden/test_calc.py", "golden/test_calc.robot",
+    "golden/test_strutil.py", "golden/test_strutil.robot",
+]
+max_repairs = 3
+jobs = 2
+run_cmd = ["/root/rewrite/.venv/bin/robot", "--log", "NONE", "--report", "NONE", "--name", "migrated", "{file}"]
+source_run_cmd = ["/root/rewrite/.venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "{path}"]
+
+[backend]
+name = "opencode"
+provider = "zai-coding-plan"
+model = "glm-5.3-flash"
+base_url = "http://127.0.0.1:4199"
+autostart = true
+lean = true

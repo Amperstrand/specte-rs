@@ -1,0 +1,19 @@
+attempt 0: run gate ok=False | migrated suite did not pass | 13 failure(s) | rig 17s
+   - test 'test_wpkh': Evaluating expression 'ns.update(desc1=Descriptor.from_string(d1), desc2=Descriptor.from_string(d2))' failed: NameError: name 'ns' is not defined nor importable as module
+   - test 'test_sh_wpkh': Evaluating expression 'ns.update(desc1=Descriptor.from_string(d1), desc2=Descriptor.from_string(d2))' failed: NameError: name 'ns' is not defined nor importable as module
+   - test 'test_strange_derivation': Evaluating expression 'ns.update(desc1=Descriptor.from_string(d1), desc2=Descriptor.from_string(d2))' failed: NameError: name 'ns' is not defined nor importable as module
+   repair call: 73s tokens_in=21921 tokens_out=10452 tools=0 error=None
+attempt 1: run gate ok=False | migrated suite did not pass | 13 failure(s) | rig 22s
+   - test 'test_wpkh': Evaluating expression 'b"Can\'t find wallet" in success' failed: NameError: name 'success' is not defined nor importable as module
+   - test 'test_sh_wpkh': Evaluating expression 'b"Can\'t find wallet" in success' failed: NameError: name 'success' is not defined nor importable as module
+   - test 'test_strange_derivation': Evaluating expression 'b"Can\'t find wallet" in success' failed: NameError: name 'success' is not defined nor importable as module
+   repair call: 56s tokens_in=22018 tokens_out=8575 tools=0 error=None
+attempt 2: run gate ok=False | migrated suite did not pass | 13 failure(s) | rig 35s
+   - test 'test_wpkh': Evaluating expression 'cHNidP8BAHECAAAAAdsW+2eKvXDzG70iS343oeelKw4BCHno3mSb//wETvupAQAAAAD9////Ajx+lQAAAAAAFgAUaKj93jik1TJfovmxzccWc3zAhTdADQMAAAAAABYAFDgSgmE9GIZaCcHPjSX2ZUayVfnMAAAAAAABAR+AlpgAAAAAABY
+   - test 'test_sh_wpkh': Evaluating expression 'cHNidP8BAHICAAAAAYd5XHAouJ4AU0CpPGlyaSjWr5oTGps5CjTIAs1cMoOHAAAAAAD9////Alx8lQAAAAAAF6kUh4G5bbGmiT05vtr5Ko5IZJdyJECHQA0DAAAAAAAWABSPtrHU0XuZGk1cNHe3YgS2SYLFeQAAAAAAAQEggJaYAAAA
+   - test 'test_strange_derivation': Evaluating expression 'cHNidP8BAHECAAAAAV/PHhUuRbNRlLeciO9Tg+gv+UC0dZ39f5KrpI6cOztoAAAAAAD9////AkANAwAAAAAAFgAUDS6pPwZyxyr8m/uDFz2Ar2Kx8dA8fpUAAAAAABYAFC8X1ZmVwkoC3z9dNo516Mjuu6YlAAAAAAABA
+   repair call: 103s tokens_in=23376 tokens_out=9366 tools=0 error=None
+attempt 3: run gate ok=False | migrated suite did not pass | 1 failure(s) | rig 45s
+   - test 'test_miniscript': Evaluating expression 'rpc.createwallet(wname, True, True, "", False, False)' failed: NameError: name 'wname' is not defined nor importable as module
+spike finished
+spike rc=0

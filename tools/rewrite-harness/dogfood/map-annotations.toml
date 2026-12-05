@@ -1,0 +1,24 @@
+# The only hand-written input of the migration map (dogfood/map.toml).
+#
+# A person can declare: done, stubbed, skipped, blocked.
+# generated, stuck and not-started are what the harness ledger says; they cannot be declared.
+#
+# `legacy` is a path in the old repo, optionally `path::symbol`.
+# With `axis` it attaches to a unit the harness discovered for that axis. Without `axis`
+# it is an entry of its own (kind defaults to feature), for anything that is not a file
+# the harness migrates: one test, a flow, a protocol command, a feature.
+#
+# done and stubbed must name a `target`. A target is a path in the new repo, or a row of
+# its spec as the companion map port/map.json names it: spec:states:<id>, spec:menus:<id>,
+# spec:commands:<id>. skipped needs a note.
+
+[[entry]]
+legacy = "test/integration/tests/test_basic.py"
+axis = "tests-to-robot"
+note = "The generated suite is the one of spike 002b (label lib-1): 8 calls of the SpecterSim keyword library, 2 Evaluate lines instead of 18. It runs only with spikes/002b-keyword-library/lib on the import path."
+
+[[entry]]
+legacy = "test/integration/tests/test_with_rpc.py::RPCTest::test_miniscript"
+kind = "test"
+status = "blocked"
+note = "Timelocked miniscript wallets: the legacy coverage of the feature is this one test. It is the residual of every loop (spikes 001, 002b, 003, 004): 12 of the 13 tests of the file pass on the firmware simulator without it. Its failures are semantic (the expected error '*Exception*' against RpcError: non-BIP68-final), and escalating to glm-5.4 did not help. Needs a person, or a suite written against the specte-rs keyword library."

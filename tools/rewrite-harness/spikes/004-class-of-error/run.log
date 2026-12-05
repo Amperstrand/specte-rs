@@ -1,0 +1,19 @@
+attempt 0: run gate ok=False | migrated suite did not pass | 13 failure(s) | rig 65s
+   - test 'test_wpkh': Evaluating expression 'ns.update(desc1=Descriptor.from_string(d1), desc2=Descriptor.from_string(d2))' failed: NameError: name 'ns' is not defined nor importable as module
+   - test 'test_sh_wpkh': Evaluating expression 'ns.update(desc1=Descriptor.from_string(d1), desc2=Descriptor.from_string(d2))' failed: NameError: name 'ns' is not defined nor importable as module
+   - test 'test_strange_derivation': Evaluating expression 'ns.update(desc1=Descriptor.from_string(d1), desc2=Descriptor.from_string(d2))' failed: NameError: name 'ns' is not defined nor importable as module
+   repair call: 147s tokens_in=21992 tokens_out=12247 tools=0 model=zai-coding-plan/glm-5.3-flash error=None
+attempt 1: run gate ok=False | migrated suite did not pass | 13 failure(s) | rig 68s
+   - test 'test_wpkh': Evaluating expression 'b"Can\'t find wallet" in success' failed: NameError: name 'success' is not defined nor importable as module
+   - test 'test_sh_wpkh': Evaluating expression 'b"Can\'t find wallet" in success' failed: NameError: name 'success' is not defined nor importable as module
+   - test 'test_strange_derivation': Evaluating expression 'b"Can\'t find wallet" in success' failed: NameError: name 'success' is not defined nor importable as module
+   repair call: 60s tokens_in=22089 tokens_out=8939 tools=0 model=zai-coding-plan/glm-5.3-flash error=None
+attempt 2: run gate ok=False | migrated suite did not pass | 13 failure(s) | rig 76s
+   - test 'test_wpkh': Evaluating expression 'psbtd["psbt"]' failed: NameError: name 'psbtd' is not defined nor importable as module
+   - test 'test_sh_wpkh': Evaluating expression 'psbtd["psbt"]' failed: NameError: name 'psbtd' is not defined nor importable as module
+   - test 'test_strange_derivation': Evaluating expression 'psbtd["psbt"]' failed: NameError: name 'psbtd' is not defined nor importable as module
+   repair call: 118s tokens_in=22257 tokens_out=9844 tools=0 model=zai-coding-plan/glm-5.3-flash error=None
+attempt 3: run gate ok=False | migrated suite did not pass | 1 failure(s) | rig 89s
+   - test 'test_miniscript': Evaluating expression 'PSBT.from_base64(w.converttopsbt(tx))' failed: NameError: name 'tx' is not defined nor importable as module
+spike finished
+004 rc=0
