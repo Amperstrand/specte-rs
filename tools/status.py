@@ -133,9 +133,22 @@ def port() -> list[str]:
             "port: states proven on every executor = the coverage numbers above (the Rust model interprets all states)"]
 
 
+def legacy() -> list[str]:
+    """One line for the old -> new map (tools/legacy_map.py); says so when the committed map is stale."""
+    import legacy_map
+    m = legacy_map.build()
+    t = m["summary"]["total"]
+    fresh = legacy_map.OUT.exists() and legacy_map.OUT.read_text(encoding="utf-8") == legacy_map.render(m)
+    r, p = m["summary"]["renderer"], m["summary"]["port_map"]
+    return ["legacy map: " + f"{t['total']} UX items -> " + ", ".join(f"{s} {t[s]}" for s in legacy_map.STATUSES)
+            + ("" if fresh else " (spec/legacy-map.json is stale: run tools/legacy_map.py --write)")
+            + f"; screen templates rendered completely {r['rendered_completely']}/{r['templates']}; "
+            + "port/map.json rows: " + ", ".join(f"{n} {s}" for s, n in p.items())]
+
+
 def main() -> int:
     spec = load_spec()
-    lines = git() + spec_counts(spec) + last_gate() + coverage() + crawl() + port()
+    lines = git() + spec_counts(spec) + last_gate() + coverage() + crawl() + port() + legacy()
     print("\n".join(lines))
     return 0
 

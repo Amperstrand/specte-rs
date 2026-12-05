@@ -26,6 +26,20 @@ from specter_harness.spec import load_spec  # noqa: E402
 MAP = ROOT / "port" / "map.json"
 
 
+def row_status(e: dict | None, stories: set) -> str:
+    """One port map row: unmapped -> no module -> no ui element -> no test -> done.
+    Shared with tools/legacy_map.py, which reports the rows per legacy item."""
+    if e is None:
+        return "unmapped"
+    if not e.get("rust"):
+        return "no module"
+    if not e.get("ui"):
+        return "no ui element"
+    if not any(t in stories for t in e.get("tests", [])):
+        return "no test"
+    return "done"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true")
@@ -44,20 +58,10 @@ def main() -> int:
                 errors.append(f"{table}: unknown id {key!r}")
         for sid in sorted(ids):
             e = entries.get(sid)
-            if e is None:
-                rows[(table, sid)] = "unmapped"
-                continue
-            for t in e.get("tests", []):
+            for t in (e or {}).get("tests", []):
                 if t not in stories:
                     errors.append(f"{table} {sid}: unknown story {t!r}")
-            if not e.get("rust"):
-                rows[(table, sid)] = "no module"
-            elif not e.get("ui"):
-                rows[(table, sid)] = "no ui element"
-            elif not e.get("tests"):
-                rows[(table, sid)] = "no test"
-            else:
-                rows[(table, sid)] = "done"
+            rows[(table, sid)] = row_status(e, stories)
     done = sum(1 for v in rows.values() if v == "done")
     for table in tables:
         total = len(tables[table])
