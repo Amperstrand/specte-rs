@@ -1,0 +1,60 @@
+// specte-rs: generic, data-driven device screen.
+//
+// The view model is the harness snapshot (template + texts + buttons) laid out
+// by the spec: `labels` and `buttons` come with their boxes, styles and colors
+// from the compiled spec (rust/model/spec.json), so this file holds no theme
+// values and no per-screen code. Another toolkit (embedded-graphics) renders
+// the same view model; the Robot suites assert the snapshot, not the toolkit.
+export struct Lbl {
+    x: length, y: length, w: length, h: length,
+    text: string, size: length, color: color, center: bool, wrap: bool,
+}
+export struct Btn {
+    x: length, y: length, w: length, h: length,
+    text: string, color: color, text-color: color, enabled: bool,
+}
+
+export component DeviceWindow inherits Window {
+    width: 480px;
+    height: 800px;
+    in property <color> bg;
+    in property <color> topbar;
+    in property <[Lbl]> labels;
+    in property <[Btn]> buttons;
+    callback button-clicked(int);
+
+    background: bg;
+    // network color bar (regtest blue, mainnet orange, ...)
+    Rectangle { x: 0; y: 0; width: parent.width; height: 5px; background: topbar; }
+
+    // labels fill their box from the spec: a Text without explicit size fills its parent
+    for l in labels: Rectangle {
+        x: l.x; y: l.y; width: l.w; height: l.h;
+        Text {
+            text: l.text;
+            font-size: l.size;
+            color: l.color;
+            horizontal-alignment: l.center ? TextHorizontalAlignment.center : TextHorizontalAlignment.left;
+            vertical-alignment: TextVerticalAlignment.top;
+            overflow: elide;
+        }
+    }
+    for b[i] in buttons: Rectangle {
+        x: b.x; y: b.y; width: b.w; height: b.h;
+        border-radius: 10px;
+        background: b.color;
+        opacity: b.enabled ? 1 : 0.5;
+        Text {
+            text: b.text;
+            font-size: 22px;
+            color: b.text-color;
+            horizontal-alignment: TextHorizontalAlignment.center;
+            vertical-alignment: TextVerticalAlignment.center;
+            overflow: elide;
+        }
+        TouchArea {
+            enabled: b.enabled;
+            clicked => { root.button-clicked(i); }
+        }
+    }
+}

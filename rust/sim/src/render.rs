@@ -1,0 +1,117 @@
+//! The Slint adapter. One generic window (ui/app.slint) renders the view model
+//! that `specte_model::snapshot_widgets` derives from the spec (template +
+//! theme) and the snapshot. Nothing here knows about individual screens: the
+//! layout comes from the compiled spec, so a change in spec/ changes the
+//! rendering without touching Rust. Another toolkit renders the same data.
+
+use slint::{ComponentHandle, Model, ModelRc, VecModel};
+use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
+use slint::platform::{Platform, PlatformError, WindowAdapter};
+use specte_model::ScreenWidgets;
+use std::cell::RefCell;
+use std::rc::Rc;
+
+slint::include_modules!();
+
+/// No windowing system: frames are rendered on demand into a pixel buffer.
+struct Headless {
+    window: Rc<MinimalSoftwareWindow>,
+}
+
+impl Platform for Headless {
+    fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, PlatformError> {
+        Ok(self.window.clone())
+    }
+}
+
+pub struct Renderer {
+    ui: DeviceWindow,
+    window: Rc<MinimalSoftwareWindow>,
+}
+
+thread_local! {
+    static RENDERER: RefCell<Option<Renderer>> = const { RefCell::new(None) };
+}
+
+fn color(hex: &str) -> slint::Color {
+    let n = |i: usize| u32::from_str_radix(hex.get(i..i + 2).unwrap_or("00"), 16).unwrap_or(0) as u8;
+    match hex.as_bytes() {
+        [b'#', r1, r2, g1, g2, b1, b2, ..] if r1.is_ascii_hexdigit() && g2.is_ascii_hexdigit() && b2.is_ascii_hexdigit() => {
+            let _ = (r2, g1, b1);
+            slint::Color::from_rgb_u8(n(1), n(3), n(5))
+        }
+        _ => slint::Color::from_rgb_u8(0, 0, 0),
+    }
+}
+
+/// Must run on the main thread (Slint requires it).
+pub fn init(width: u32, height: u32) {
+    let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+    window.set_size(slint::LogicalSize::new(width as f32, height as f32));
+    slint::platform::set_platform(Box::new(Headless { window: window.clone() })).expect("Slint platform");
+    let ui = DeviceWindow::new().expect("DeviceWindow");
+    ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
+    ui.show().expect("show");
+    let weak = ui.as_weak();
+    ui.on_button_clicked(move |i| {
+        // on-screen buttons act through the same queue as harness clicks
+        if let Some(u) = weak.upgrade() {
+            if let Some(b) = u.get_buttons().row_data(i.max(0) as usize) {
+                crate::QUEUE.with(|q| q.borrow_mut().push_back(b.text.to_string()));
+            }
+        }
+    });
+    RENDERER.with(|r| *r.borrow_mut() = Some(Renderer { ui, window }));
+}
+
+pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
+    let labels: Vec<Lbl> = vm.labels.iter().map(|l| Lbl {
+        x: l.x as f32, y: l.y as f32, w: l.w as f32, h: l.h as f32,
+        text: l.text.clone().into(), size: l.size as f32, color: color(&l.color),
+        center: l.center, wrap: l.wrap,
+    }).collect();
+    let buttons: Vec<Btn> = vm.buttons.iter().map(|b| Btn {
+        x: b.x as f32, y: b.y as f32, w: b.w as f32, h: b.h as f32,
+        text: b.text.clone().into(), color: color(&b.color), text_color: color(&b.text_color), enabled: b.enabled,
+    }).collect();
+    RENDERER.with(|r| {
+        if let Some(r) = r.borrow_mut().as_mut() {
+            r.ui.set_bg(color(&vm.background));
+            r.ui.set_topbar(color(&vm.topbar));
+            r.ui.set_labels(ModelRc::new(VecModel::from(labels)));
+            r.ui.set_buttons(ModelRc::new(VecModel::from(buttons)));
+            r.window.set_size(slint::LogicalSize::new(width as f32, height as f32));
+            r.window.request_redraw();
+            slint::platform::update_timers_and_animations();
+            if std::env::var_os("SPECTE_DEBUG_VM").is_some() {
+                let n = r.ui.get_labels().row_count();
+                eprintln!("[slint] labels in model: {n} buttons: {} first={:?} size={:?}", r.ui.get_buttons().row_count(),
+                    r.ui.get_labels().row_data(0).map(|l| (l.x, l.y, l.w, l.h, l.size, l.text.to_string())),
+                    r.window.size());
+            }
+        }
+    });
+}
+
+/// PNG screenshot of the current frame.
+pub fn screenshot(path: &str, width: u32, height: u32) -> Result<(), String> {
+    let mut drawn = false;
+    let mut buffer = slint::SharedPixelBuffer::<slint::Rgb8Pixel>::new(width, height);
+    RENDERER.with(|r| {
+        if let Some(r) = r.borrow_mut().as_mut() {
+            r.window.request_redraw();
+            drawn = r.window.draw_if_needed(|renderer| {
+                renderer.render(buffer.make_mut_slice(), width as usize);
+            });
+        }
+    });
+    if !drawn {
+        return Err("renderer not initialised or nothing to draw".into());
+    }
+    std::fs::write(path, crate::png::encode(width, height, 3, buffer.as_bytes())).map_err(|e| e.to_string())
+}
+
+/// Label of an on-screen button press, consumed by the command loop.
+pub fn take_clicked() -> Option<String> {
+    crate::QUEUE.with(|q| q.borrow_mut().pop_front())
+}

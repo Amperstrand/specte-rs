@@ -42,6 +42,7 @@ SYMBOL_ALIASES = {
     "<NEXT>": "Next \uf054", "<SETTINGS>": "\uf013 Settings", "<SAVE>": "\uf0c7 Save to SD",
     "<PLUS>": "\uf067 Create wallet", "<EDIT>": "\uf040 Change the name",
     "<TRASH>": "\uf014 Delete wallet", "<LEFT>": "\uf053", "<RIGHT>": "\uf054",
+    "<OK>": "\uf00c",
 }
 
 DEFAULT_VARS = {

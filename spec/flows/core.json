@@ -21,14 +21,20 @@
       "title": "Choose your PIN code",
       "note": "Remember these words,they will stay the same on this device.",
       "subtitle": "using #{{keystore.color}} {{keystore.name}} #",
-      "source": "src/keystore/ram.py:322 (RAMKeyStore.setup_pin)"
+      "source": "src/keystore/ram.py:322 (RAMKeyStore.setup_pin)",
+      "buttons": [
+        "Next "
+      ]
     },
     "pin.setup.confirm": {
       "screen": "pin",
       "title": "Confirm your PIN code",
       "note": "Remember these words,they will stay the same on this device.",
       "subtitle": "using #{{keystore.color}} {{keystore.name}} #",
-      "source": "src/keystore/ram.py:336"
+      "source": "src/keystore/ram.py:336",
+      "buttons": [
+        "Next "
+      ]
     },
     "alert.pin_mismatch": {
       "screen": "alert",
@@ -44,7 +50,10 @@
       "title": "Enter your PIN code",
       "note": "Do you recognize these words?",
       "subtitle": "using #{{keystore.color}} {{keystore.name}} #",
-      "source": "src/keystore/ram.py:302 (RAMKeyStore.get_pin)"
+      "source": "src/keystore/ram.py:302 (RAMKeyStore.get_pin)",
+      "buttons": [
+        "Next "
+      ]
     },
     "alert.pin_error": {
       "screen": "alert",
@@ -295,8 +304,8 @@
       "note": "Do you recognize these words?",
       "with_cancel": true,
       "buttons": [
-        " Cancel",
-        "Next "
+        "Next ",
+        " Cancel"
       ],
       "source": "src/keystore/ram.py:353 (RAMKeyStore.change_pin)"
     },

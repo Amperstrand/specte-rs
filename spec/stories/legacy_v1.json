@@ -20,7 +20,8 @@
     "<EDIT>": " Change the name",
     "<TRASH>": " Delete wallet",
     "<LEFT>": "",
-    "<RIGHT>": ""
+    "<RIGHT>": "",
+    "<OK>": ""
   },
   "stories": [
     {

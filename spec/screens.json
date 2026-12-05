@@ -4,9 +4,40 @@
     "legacy_class": "Screen",
     "module": "src/gui/screens/screen.py",
     "widgets": [
-      { "role": "topbar", "type": "obj", "box": [0, 0, 480, 5], "color": "{{network_color}}", "note": "5 px network colour bar at the very top, opacity 200" },
-      { "role": "battery", "type": "obj", "box": [430, 10, 30, 20], "note": "battery level icon (top-right), only drawn when the platform reports a battery" },
-      { "role": "loader", "type": "mbox", "box": [40, 200, 400, 0], "note": "modal 'Processing...' message box with 50% black overlay, shown by show_loader() while derivations run" }
+      {
+        "role": "topbar",
+        "type": "obj",
+        "box": [
+          0,
+          0,
+          480,
+          5
+        ],
+        "color": "{{network_color}}",
+        "note": "5 px network colour bar at the very top, opacity 200"
+      },
+      {
+        "role": "battery",
+        "type": "obj",
+        "box": [
+          430,
+          10,
+          30,
+          20
+        ],
+        "note": "battery level icon (top-right), only drawn when the platform reports a battery"
+      },
+      {
+        "role": "loader",
+        "type": "mbox",
+        "box": [
+          40,
+          200,
+          400,
+          0
+        ],
+        "note": "modal 'Processing...' message box with 50% black overlay, shown by show_loader() while derivations run"
+      }
     ],
     "result": "Screen.set_value(v) releases the coroutine; `await scr.result()` returns get_value()"
   },
@@ -17,15 +48,91 @@
       "base": "Screen",
       "purpose": "Vertical list of full-width buttons with optional section headers and a pinned Back button.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "{{title}}" },
-        { "role": "note", "type": "label", "style": "hint", "box": [20, 56, 440, 18], "text": "{{note}}", "optional": true },
-        { "role": "page", "type": "page", "box": [0, 60, 480, 720], "note": "scrollable; height = 800 - y0 - 20 (- 100 when a Back button is pinned)" },
-        { "role": "item", "type": "btn", "style": "button", "box": [20, 60, 440, 70], "text": "{{label}}", "repeat": "items", "pitch": 85, "note": "buttons are stacked at y = 60 + 85*i; a section header (hint style, UPPERCASE) takes 45 px, a None/None spacer 40 px" },
-        { "role": "section", "type": "label", "style": "hint", "box": [20, 70, 440, 18], "text": "{{SECTION}}", "repeat": "sections", "pitch": 45 },
-        { "role": "back", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "\uf053 Back", "optional": true }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{title}}"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            56,
+            440,
+            18
+          ],
+          "text": "{{note}}",
+          "optional": true
+        },
+        {
+          "role": "page",
+          "type": "page",
+          "box": [
+            0,
+            60,
+            480,
+            720
+          ],
+          "note": "scrollable; height = 800 - y0 - 20 (- 100 when a Back button is pinned)"
+        },
+        {
+          "role": "item",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            60,
+            440,
+            70
+          ],
+          "text": "{{label}}",
+          "repeat": "items",
+          "pitch": 85,
+          "note": "buttons are stacked at y = 60 + 85*i; a section header (hint style, UPPERCASE) takes 45 px, a None/None spacer 40 px"
+        },
+        {
+          "role": "section",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            70,
+            440,
+            18
+          ],
+          "text": "{{SECTION}}",
+          "repeat": "sections",
+          "pitch": 45
+        },
+        {
+          "role": "back",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": " Back",
+          "optional": true
+        }
       ],
       "result": "value attached to the pressed button ((value, text, [enabled, color]) tuples); disabled buttons have no callback; returns BTN_CLOSE (-99) only for the legacy back constant, callers pass their own back value (255/None)",
-      "inputs": ["click item", "click back", "scroll page"],
+      "inputs": [
+        "click item",
+        "click back",
+        "scroll page"
+      ],
       "source": "src/gui/screens/menu.py:11"
     },
     "alert": {
@@ -34,14 +141,71 @@
       "base": "Screen",
       "purpose": "Title, free text and one dismiss button.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "{{title}}" },
-        { "role": "note", "type": "label", "style": "hint", "box": [20, 56, 440, 18], "text": "{{note}}", "optional": true },
-        { "role": "page", "type": "page", "box": [0, 60, 480, 600], "note": "scrollable text area" },
-        { "role": "message", "type": "label", "style": "body", "box": [20, 60, 440, 0], "text": "{{message}}" },
-        { "role": "close", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "{{button_text|\uf053 Back}}" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{title}}"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            56,
+            440,
+            18
+          ],
+          "text": "{{note}}",
+          "optional": true
+        },
+        {
+          "role": "page",
+          "type": "page",
+          "box": [
+            0,
+            60,
+            480,
+            600
+          ],
+          "note": "scrollable text area"
+        },
+        {
+          "role": "message",
+          "type": "label",
+          "style": "body",
+          "box": [
+            20,
+            60,
+            440,
+            0
+          ],
+          "text": "{{message}}"
+        },
+        {
+          "role": "close",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": "{{button_text| Back}}"
+        }
       ],
       "result": "None (release)",
-      "inputs": ["click close"],
+      "inputs": [
+        "click close"
+      ],
       "source": "src/gui/screens/alert.py:6"
     },
     "prompt": {
@@ -50,17 +214,110 @@
       "base": "Screen",
       "purpose": "Yes/No confirmation with a message and a Cancel/Confirm button pair.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "{{title}}" },
-        { "role": "note", "type": "label", "style": "hint", "box": [20, 56, 440, 18], "text": "{{note}}", "optional": true },
-        { "role": "icon", "type": "label", "box": [110, 20, 30, 31], "text": "\uf071", "optional": true, "note": "warning symbol left of the title, only with `warning`" },
-        { "role": "page", "type": "page", "box": [0, 60, 480, 600] },
-        { "role": "message", "type": "label", "style": "body", "box": [20, 60, 440, 0], "text": "{{message}}" },
-        { "role": "warning", "type": "label", "style": "warning", "box": [20, 640, 440, 24], "text": "{{warning}}", "optional": true, "note": "orange line just above the buttons" },
-        { "role": "cancel", "type": "btn", "style": "button", "box": [20, 700, 210, 70], "text": "{{cancel_text|Cancel}}" },
-        { "role": "confirm", "type": "btn", "style": "button", "box": [250, 700, 210, 70], "text": "{{confirm_text|Confirm}}" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{title}}"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            56,
+            440,
+            18
+          ],
+          "text": "{{note}}",
+          "optional": true
+        },
+        {
+          "role": "icon",
+          "type": "label",
+          "box": [
+            110,
+            20,
+            30,
+            31
+          ],
+          "text": "",
+          "optional": true,
+          "note": "warning symbol left of the title, only with `warning`"
+        },
+        {
+          "role": "page",
+          "type": "page",
+          "box": [
+            0,
+            60,
+            480,
+            600
+          ]
+        },
+        {
+          "role": "message",
+          "type": "label",
+          "style": "body",
+          "box": [
+            20,
+            60,
+            440,
+            0
+          ],
+          "text": "{{message}}"
+        },
+        {
+          "role": "warning",
+          "type": "label",
+          "style": "warning",
+          "box": [
+            20,
+            640,
+            440,
+            24
+          ],
+          "text": "{{warning}}",
+          "optional": true,
+          "note": "orange line just above the buttons"
+        },
+        {
+          "role": "cancel",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            210,
+            70
+          ],
+          "text": "{{cancel_text|Cancel}}"
+        },
+        {
+          "role": "confirm",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            250,
+            700,
+            210,
+            70
+          ],
+          "text": "{{confirm_text|Confirm}}"
+        }
       ],
       "result": "True (confirm) | False (cancel) | None (HostSettings/DevSettings override)",
-      "inputs": ["click cancel", "click confirm"],
+      "inputs": [
+        "click cancel",
+        "click confirm"
+      ],
       "source": "src/gui/screens/prompt.py:6"
     },
     "qr_alert": {
@@ -69,13 +326,61 @@
       "base": "alert",
       "purpose": "Alert whose message is also shown as a QR code.",
       "widgets": [
-        { "role": "qr", "type": "qrcode", "box": [65, 80, 350, 350], "text": "{{qr_message}}", "note": "QR_PADDING=40 below the page top, width 350 unless overridden" },
-        { "role": "message", "type": "label", "style": "body", "box": [20, 450, 440, 0], "text": "{{message}}" },
-        { "role": "transcribe", "type": "btn", "style": "button", "box": [20, 610, 440, 70], "text": "Toggle transcribe", "optional": true },
-        { "role": "close", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "{{button_text|Close}}" }
+        {
+          "role": "qr",
+          "type": "qrcode",
+          "box": [
+            65,
+            80,
+            350,
+            350
+          ],
+          "text": "{{qr_message}}",
+          "note": "QR_PADDING=40 below the page top, width 350 unless overridden"
+        },
+        {
+          "role": "message",
+          "type": "label",
+          "style": "body",
+          "box": [
+            20,
+            450,
+            440,
+            0
+          ],
+          "text": "{{message}}"
+        },
+        {
+          "role": "transcribe",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            610,
+            440,
+            70
+          ],
+          "text": "Toggle transcribe",
+          "optional": true
+        },
+        {
+          "role": "close",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": "{{button_text|Close}}"
+        }
       ],
       "result": "None (close)",
-      "inputs": ["click close", "click transcribe"],
+      "inputs": [
+        "click close",
+        "click transcribe"
+      ],
       "source": "src/gui/screens/qralert.py:6"
     },
     "progress": {
@@ -84,13 +389,60 @@
       "base": "alert",
       "purpose": "Spinning arc with a message and a live progress read-out (percent or per-part check marks); used for host transfers.",
       "widgets": [
-        { "role": "arc", "type": "arc", "box": [140, 150, 200, 200], "note": "30 degree arc segment rotating clockwise, centred 150 px above the screen centre" },
-        { "role": "message", "type": "label", "style": "body", "box": [20, 470, 440, 0], "text": "{{message}}" },
-        { "role": "progress", "type": "label", "style": "title", "box": [20, 524, 440, 31], "text": "{{progress}}", "note": "recolor enabled: '#00F100 \uf00c# ' ok / '#FF9A00 \uf00d# ' missing parts, or 'NN%'" },
-        { "role": "close", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "{{button_text|Cancel}}", "optional": true }
+        {
+          "role": "arc",
+          "type": "arc",
+          "box": [
+            140,
+            150,
+            200,
+            200
+          ],
+          "note": "30 degree arc segment rotating clockwise, centred 150 px above the screen centre"
+        },
+        {
+          "role": "message",
+          "type": "label",
+          "style": "body",
+          "box": [
+            20,
+            470,
+            440,
+            0
+          ],
+          "text": "{{message}}"
+        },
+        {
+          "role": "progress",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            524,
+            440,
+            31
+          ],
+          "text": "{{progress}}",
+          "note": "recolor enabled: '#00F100 # ' ok / '#FF9A00 # ' missing parts, or 'NN%'"
+        },
+        {
+          "role": "close",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": "{{button_text|Cancel}}",
+          "optional": true
+        }
       ],
       "result": "None (cancel) or released by the host task when the transfer ends",
-      "inputs": ["click cancel"],
+      "inputs": [
+        "click cancel"
+      ],
       "source": "src/gui/screens/progress.py:6"
     },
     "host_settings": {
@@ -99,14 +451,73 @@
       "base": "prompt",
       "purpose": "List of labelled switches (communication channel settings).",
       "widgets": [
-        { "role": "control_label", "type": "label", "box": [20, 100, 440, 24], "text": "{{label}}", "repeat": "controls", "pitch": 140 },
-        { "role": "control_hint", "type": "label", "style": "hint", "box": [20, 130, 440, 36], "text": "{{hint}}" },
-        { "role": "switch", "type": "sw", "box": [190, 180, 100, 30], "note": "ON/OFF switch with an ' OFF ... ON ' label centred over it" },
-        { "role": "cancel", "type": "btn", "style": "button", "box": [20, 700, 210, 70], "text": "Cancel" },
-        { "role": "confirm", "type": "btn", "style": "button", "box": [250, 700, 210, 70], "text": "Confirm" }
+        {
+          "role": "control_label",
+          "type": "label",
+          "box": [
+            20,
+            100,
+            440,
+            24
+          ],
+          "text": "{{label}}",
+          "repeat": "controls",
+          "pitch": 140
+        },
+        {
+          "role": "control_hint",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            130,
+            440,
+            36
+          ],
+          "text": "{{hint}}"
+        },
+        {
+          "role": "switch",
+          "type": "sw",
+          "box": [
+            190,
+            180,
+            100,
+            30
+          ],
+          "note": "ON/OFF switch with an ' OFF ... ON ' label centred over it"
+        },
+        {
+          "role": "cancel",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            210,
+            70
+          ],
+          "text": "Cancel"
+        },
+        {
+          "role": "confirm",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            250,
+            700,
+            210,
+            70
+          ],
+          "text": "Confirm"
+        }
       ],
       "result": "[switch states] (confirm) | None (cancel)",
-      "inputs": ["toggle switch", "click cancel", "click confirm"],
+      "inputs": [
+        "toggle switch",
+        "click cancel",
+        "click confirm"
+      ],
       "source": "src/gui/screens/settings.py:5"
     },
     "input": {
@@ -115,14 +526,119 @@
       "base": "Screen",
       "purpose": "Free text entry with an on-screen QWERTY keyboard (lowercase, shift, symbol page).",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "{{title}}" },
-        { "role": "note", "type": "label", "style": "hint", "box": [20, 56, 440, 36], "text": "{{note}}", "optional": true },
-        { "role": "ta", "type": "ta", "style": "input", "box": [20, 170, 440, 31], "text": "{{suggestion}}", "note": "single line, centred, roboto_28" },
-        { "role": "warning", "type": "label", "style": "hint", "box": [20, 211, 440, 18], "text": "{{validation message}}", "optional": true },
-        { "role": "kb", "type": "btnm", "box": [0, 480, 480, 320], "note": "4 rows; row 4: \uf053 Back | [    space    ] | \uf00c Done; '#@' opens the symbol page, 'aA' returns; \uf077 toggles case", "keys": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "#@", "a", "s", "d", "f", "g", "h", "j", "k", "l", "\uf077", "z", "x", "c", "v", "b", "n", "m", "\uf053", "\uf053 Back", "[    space    ]", "\uf00c Done"] }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{title}}"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            56,
+            440,
+            36
+          ],
+          "text": "{{note}}",
+          "optional": true
+        },
+        {
+          "role": "ta",
+          "type": "ta",
+          "style": "input",
+          "box": [
+            20,
+            170,
+            440,
+            31
+          ],
+          "text": "{{suggestion}}",
+          "note": "single line, centred, roboto_28"
+        },
+        {
+          "role": "warning",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            211,
+            440,
+            18
+          ],
+          "text": "{{validation message}}",
+          "optional": true
+        },
+        {
+          "role": "kb",
+          "type": "btnm",
+          "box": [
+            0,
+            480,
+            480,
+            320
+          ],
+          "note": "4 rows; row 4:  Back | [    space    ] |  Done; '#@' opens the symbol page, 'aA' returns;  toggles case",
+          "keys": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "0",
+            "q",
+            "w",
+            "e",
+            "r",
+            "t",
+            "y",
+            "u",
+            "i",
+            "o",
+            "p",
+            "#@",
+            "a",
+            "s",
+            "d",
+            "f",
+            "g",
+            "h",
+            "j",
+            "k",
+            "l",
+            "",
+            "z",
+            "x",
+            "c",
+            "v",
+            "b",
+            "n",
+            "m",
+            "",
+            " Back",
+            "[    space    ]",
+            " Done"
+          ]
+        }
       ],
       "result": "text (Done, after min/max length validation) | None (Back)",
-      "inputs": ["tap key", "click back", "click done"],
+      "inputs": [
+        "tap key",
+        "click back",
+        "click done"
+      ],
       "source": "src/gui/screens/input.py:14"
     },
     "pin": {
@@ -131,17 +647,115 @@
       "base": "Screen",
       "purpose": "PIN entry with a shuffled keypad, masked digits and anti-phishing words. No network top bar.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "{{title}}" },
-        { "role": "subtitle", "type": "label", "style": "hint", "box": [20, 61, 440, 18], "text": "using #{{color}} {{keystore name}} #", "optional": true, "note": "recolor enabled" },
-        { "role": "note", "type": "label", "style": "hint", "box": [20, 141, 440, 18], "text": "{{note}}", "optional": true },
-        { "role": "pin", "type": "ta", "box": [20, 109, 440, 31], "note": "password mode, bullets never shown (pwd_show_time 0), roboto_28, letter spacing 15" },
-        { "role": "words", "type": "label", "style": "body", "box": [20, 171, 440, 24], "text": "{{anti-phishing words}}", "optional": true, "note": "one word per digit typed so far" },
-        { "role": "keypad", "type": "btnm", "box": [0, 220, 480, 480], "note": "3x4 shuffled digits + \uf00d (clear) and a blank; no press feedback (side channel)" },
-        { "role": "next_button", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "Next \uf054" },
-        { "role": "cancel_button", "type": "btn", "style": "button", "box": [20, 700, 210, 70], "text": "\uf053 Cancel", "optional": true, "note": "when with_cancel, Next shrinks to the right half" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{title}}"
+        },
+        {
+          "role": "subtitle",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            61,
+            440,
+            18
+          ],
+          "text": "using #{{color}} {{keystore name}} #",
+          "optional": true,
+          "note": "recolor enabled"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            141,
+            440,
+            18
+          ],
+          "text": "{{note}}",
+          "optional": true
+        },
+        {
+          "role": "pin",
+          "type": "ta",
+          "box": [
+            20,
+            109,
+            440,
+            31
+          ],
+          "note": "password mode, bullets never shown (pwd_show_time 0), roboto_28, letter spacing 15"
+        },
+        {
+          "role": "words",
+          "type": "label",
+          "style": "body",
+          "box": [
+            20,
+            171,
+            440,
+            24
+          ],
+          "text": "{{anti-phishing words}}",
+          "optional": true,
+          "note": "one word per digit typed so far"
+        },
+        {
+          "role": "keypad",
+          "type": "btnm",
+          "box": [
+            0,
+            220,
+            480,
+            480
+          ],
+          "note": "3x4 shuffled digits +  (clear) and a blank; no press feedback (side channel) digits 0-9 are shuffled with the RNG on every screen (anti-fingerprinting, input.py:232-236); the submit button is 'Next <RIGHT>' (input.py:268), optional '<LEFT> Cancel'"
+        },
+        {
+          "role": "next_button",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": "Next "
+        },
+        {
+          "role": "cancel_button",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            210,
+            70
+          ],
+          "text": " Cancel",
+          "optional": true,
+          "note": "when with_cancel, Next shrinks to the right half"
+        }
       ],
       "result": "PIN string (Next) | None (Cancel)",
-      "inputs": ["tap digit", "tap clear", "click next", "click cancel"],
+      "inputs": [
+        "tap digit",
+        "tap clear",
+        "click next",
+        "click cancel"
+      ],
       "source": "src/gui/screens/input.py:208"
     },
     "derivation_input": {
@@ -150,13 +764,73 @@
       "base": "Screen",
       "purpose": "BIP-32 derivation path entry with a dedicated keypad.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "{{title}}" },
-        { "role": "prefix", "type": "label", "style": "title", "box": [20, 170, 40, 31], "text": "m/" },
-        { "role": "ta", "type": "ta", "box": [60, 170, 400, 31] },
-        { "role": "kb", "type": "btnm", "box": [0, 400, 480, 400], "keys": ["1", "2", "3", "\uf053", "4", "5", "6", "h", "7", "8", "9", "/", "Back", "0", "\uf00d", "\uf00c"] }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{title}}"
+        },
+        {
+          "role": "prefix",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            170,
+            40,
+            31
+          ],
+          "text": "m/"
+        },
+        {
+          "role": "ta",
+          "type": "ta",
+          "box": [
+            60,
+            170,
+            400,
+            31
+          ]
+        },
+        {
+          "role": "kb",
+          "type": "btnm",
+          "box": [
+            0,
+            400,
+            480,
+            400
+          ],
+          "keys": [
+            "1",
+            "2",
+            "3",
+            "",
+            "4",
+            "5",
+            "6",
+            "h",
+            "7",
+            "8",
+            "9",
+            "/",
+            "Back",
+            "0",
+            "",
+            ""
+          ]
+        }
       ],
       "result": "'m/' + path (OK) | None (Back). Rules: 'h' only after a digit (inserts 'h/'), '/' only after a digit or 'h'",
-      "inputs": ["tap key"],
+      "inputs": [
+        "tap key"
+      ],
       "source": "src/gui/screens/input.py:315"
     },
     "numeric_input": {
@@ -165,13 +839,69 @@
       "base": "Screen",
       "purpose": "Non-negative integer entry (account number, BIP-85 index, byte count).",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "{{title}}" },
-        { "role": "note", "type": "label", "style": "hint", "box": [20, 56, 440, 18], "text": "{{note}}" },
-        { "role": "ta", "type": "ta", "box": [60, 170, 400, 31] },
-        { "role": "kb", "type": "btnm", "box": [0, 400, 480, 400], "keys": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "\uf053", "0", "\uf00c"] }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{title}}"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            56,
+            440,
+            18
+          ],
+          "text": "{{note}}"
+        },
+        {
+          "role": "ta",
+          "type": "ta",
+          "box": [
+            60,
+            170,
+            400,
+            31
+          ]
+        },
+        {
+          "role": "kb",
+          "type": "btnm",
+          "box": [
+            0,
+            400,
+            480,
+            400
+          ],
+          "keys": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "",
+            "0",
+            ""
+          ]
+        }
       ],
       "result": "digits as text (OK) - may be empty; there is NO back/cancel key",
-      "inputs": ["tap key"],
+      "inputs": [
+        "tap key"
+      ],
       "source": "src/gui/screens/input.py:394"
     },
     "mnemonic": {
@@ -180,13 +910,59 @@
       "base": "Screen",
       "purpose": "Shows a 12/24 word recovery phrase in a two-column table.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "{{title}}" },
-        { "role": "note", "type": "label", "style": "hint", "box": [20, 56, 440, 18], "text": "{{note}}", "optional": true },
-        { "role": "table", "type": "table", "box": [20, 81, 440, 312], "note": "4 columns 40/180/40/180 x 12 rows; index numbers at 40% opacity, words roboto_22" },
-        { "role": "close", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "OK" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{title}}"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            56,
+            440,
+            18
+          ],
+          "text": "{{note}}",
+          "optional": true
+        },
+        {
+          "role": "table",
+          "type": "table",
+          "box": [
+            20,
+            81,
+            440,
+            312
+          ],
+          "note": "4 columns 40/180/40/180 x 12 rows; index numbers at 40% opacity, words roboto_22"
+        },
+        {
+          "role": "close",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": "OK"
+        }
       ],
       "result": "None (release)",
-      "inputs": ["click close"],
+      "inputs": [
+        "click close"
+      ],
       "source": "src/gui/screens/mnemonic.py:9"
     },
     "mnemonic_new": {
@@ -195,18 +971,133 @@
       "base": "mnemonic",
       "purpose": "Freshly generated 12-word phrase; tap a word to change it with a bit keyboard; switch to 24 words.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "Your recovery phrase:" },
-        { "role": "note", "type": "label", "style": "hint", "box": [20, 56, 440, 18], "text": "Write it down and never show it to anybody." },
-        { "role": "table", "type": "table", "box": [20, 101, 440, 312], "note": "clickable: tapping a word opens the bit keyboard for that word" },
-        { "role": "switch_label", "type": "label", "box": [120, 453, 160, 24], "text": "Use 24 words" },
-        { "role": "switch", "type": "sw", "box": [300, 448, 60, 30], "note": "regenerates the phrase with 12/24 words" },
-        { "role": "kb", "type": "btnm", "box": [20, 418, 480, 100], "hidden": true, "keys": ["1", "2", "4", "8", "16", "32", "64", "128", "256", "512", "1024"], "note": "toggle bits = wordlist index of the selected word" },
-        { "role": "instruction", "type": "label", "style": "hint", "box": [20, 640, 440, 36], "text": "Hint: click on any word above to edit it." },
-        { "role": "close", "type": "btn", "style": "button", "box": [20, 700, 210, 70], "text": "\uf053 Back" },
-        { "role": "done", "type": "btn", "style": "button", "box": [250, 700, 210, 70], "text": "\uf00c Done" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "Your recovery phrase:"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            56,
+            440,
+            18
+          ],
+          "text": "Write it down and never show it to anybody."
+        },
+        {
+          "role": "table",
+          "type": "table",
+          "box": [
+            20,
+            101,
+            440,
+            312
+          ],
+          "note": "clickable: tapping a word opens the bit keyboard for that word"
+        },
+        {
+          "role": "switch_label",
+          "type": "label",
+          "box": [
+            120,
+            453,
+            160,
+            24
+          ],
+          "text": "Use 24 words"
+        },
+        {
+          "role": "switch",
+          "type": "sw",
+          "box": [
+            300,
+            448,
+            60,
+            30
+          ],
+          "note": "regenerates the phrase with 12/24 words"
+        },
+        {
+          "role": "kb",
+          "type": "btnm",
+          "box": [
+            20,
+            418,
+            480,
+            100
+          ],
+          "hidden": true,
+          "keys": [
+            "1",
+            "2",
+            "4",
+            "8",
+            "16",
+            "32",
+            "64",
+            "128",
+            "256",
+            "512",
+            "1024"
+          ],
+          "note": "toggle bits = wordlist index of the selected word"
+        },
+        {
+          "role": "instruction",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            640,
+            440,
+            36
+          ],
+          "text": "Hint: click on any word above to edit it."
+        },
+        {
+          "role": "close",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            210,
+            70
+          ],
+          "text": " Back"
+        },
+        {
+          "role": "done",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            250,
+            700,
+            210,
+            70
+          ],
+          "text": " Done"
+        }
       ],
       "result": "mnemonic string (Done) | None (Back)",
-      "inputs": ["click word", "toggle bit", "toggle switch", "click back", "click done"],
+      "inputs": [
+        "click word",
+        "toggle bit",
+        "toggle switch",
+        "click back",
+        "click done"
+      ],
       "source": "src/gui/screens/mnemonic.py:49"
     },
     "mnemonic_recover": {
@@ -215,15 +1106,110 @@
       "base": "mnemonic",
       "purpose": "Type a recovery phrase with autocomplete; Done is enabled only for a valid checksum.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "Enter your recovery phrase" },
-        { "role": "table", "type": "table", "box": [20, 61, 440, 312] },
-        { "role": "autocomplete", "type": "btnm", "box": [0, 490, 480, 50], "note": "up to 4 wordlist candidates for the partial last word" },
-        { "role": "kb", "type": "btnm", "box": [0, 540, 480, 260], "keys": ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "A", "S", "D", "F", "G", "H", "J", "K", "L", "Z", "X", "C", "V", "B", "N", "M", "\uf053", "\uf053 Back", "Next word", "\uf00c Done"], "note": "Next word is inactive until the partial word is unambiguous; Done is inactive until the phrase has a valid checksum" },
-        { "role": "fix", "type": "btn", "box": [-380, 0, 55, 30], "hidden": true, "text": "fix", "note": "pops next to the last word of a 12/18/24 word phrase with a wrong checksum: replaces it so the checksum becomes valid" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "Enter your recovery phrase"
+        },
+        {
+          "role": "table",
+          "type": "table",
+          "box": [
+            20,
+            61,
+            440,
+            312
+          ]
+        },
+        {
+          "role": "autocomplete",
+          "type": "btnm",
+          "box": [
+            0,
+            490,
+            480,
+            50
+          ],
+          "note": "up to 4 wordlist candidates for the partial last word"
+        },
+        {
+          "role": "kb",
+          "type": "btnm",
+          "box": [
+            0,
+            540,
+            480,
+            260
+          ],
+          "keys": [
+            "Q",
+            "W",
+            "E",
+            "R",
+            "T",
+            "Y",
+            "U",
+            "I",
+            "O",
+            "P",
+            "A",
+            "S",
+            "D",
+            "F",
+            "G",
+            "H",
+            "J",
+            "K",
+            "L",
+            "Z",
+            "X",
+            "C",
+            "V",
+            "B",
+            "N",
+            "M",
+            "",
+            " Back",
+            "Next word",
+            " Done"
+          ],
+          "note": "Next word is inactive until the partial word is unambiguous; Done is inactive until the phrase has a valid checksum"
+        },
+        {
+          "role": "fix",
+          "type": "btn",
+          "box": [
+            -380,
+            0,
+            55,
+            30
+          ],
+          "hidden": true,
+          "text": "fix",
+          "note": "pops next to the last word of a 12/18/24 word phrase with a wrong checksum: replaces it so the checksum becomes valid"
+        }
       ],
       "result": "mnemonic (Done) | None (Back on an empty table, or 'Yes, leave' in the exit dialog)",
-      "inputs": ["tap key", "tap candidate", "click back", "click done"],
-      "modal": { "text": "\nAre you sure you want to exit?\n\nEverything you entered will be forgotten!\n\n", "buttons": ["No, stay here", "Yes, leave"] },
+      "inputs": [
+        "tap key",
+        "tap candidate",
+        "click back",
+        "click done"
+      ],
+      "modal": {
+        "text": "\nAre you sure you want to exit?\n\nEverything you entered will be forgotten!\n\n",
+        "buttons": [
+          "No, stay here",
+          "Yes, leave"
+        ]
+      },
       "source": "src/gui/screens/mnemonic.py:167"
     },
     "mnemonic_export": {
@@ -232,14 +1218,69 @@
       "base": "mnemonic",
       "purpose": "Shows the loaded recovery phrase and offers QR / SD export.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "Your recovery phrase:" },
-        { "role": "table", "type": "table", "box": [20, 81, 440, 312] },
-        { "role": "show_qr", "type": "btn", "style": "button", "box": [20, 401, 440, 70], "text": "Show as QR code" },
-        { "role": "save_sd", "type": "btn", "style": "button", "box": [20, 481, 440, 70], "text": "Save to SD card (plaintext)" },
-        { "role": "close", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "OK" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "Your recovery phrase:"
+        },
+        {
+          "role": "table",
+          "type": "table",
+          "box": [
+            20,
+            81,
+            440,
+            312
+          ]
+        },
+        {
+          "role": "show_qr",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            401,
+            440,
+            70
+          ],
+          "text": "Show as QR code"
+        },
+        {
+          "role": "save_sd",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            481,
+            440,
+            70
+          ],
+          "text": "Save to SD card (plaintext)"
+        },
+        {
+          "role": "close",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": "OK"
+        }
       ],
       "result": "1 QR | 2 SD | None (OK)",
-      "inputs": ["click button"],
+      "inputs": [
+        "click button"
+      ],
       "source": "src/gui/screens/mnemonic.py:35"
     },
     "mnemonic_prompt": {
@@ -248,14 +1289,71 @@
       "base": "prompt",
       "purpose": "Confirm an imported mnemonic shown in a table.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "{{title}}" },
-        { "role": "note", "type": "label", "style": "hint", "box": [20, 56, 440, 18], "text": "{{note}}", "optional": true },
-        { "role": "table", "type": "table", "box": [20, 101, 440, 312] },
-        { "role": "cancel", "type": "btn", "style": "button", "box": [20, 700, 210, 70], "text": "Cancel" },
-        { "role": "confirm", "type": "btn", "style": "button", "box": [250, 700, 210, 70], "text": "Confirm" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{title}}"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            56,
+            440,
+            18
+          ],
+          "text": "{{note}}",
+          "optional": true
+        },
+        {
+          "role": "table",
+          "type": "table",
+          "box": [
+            20,
+            101,
+            440,
+            312
+          ]
+        },
+        {
+          "role": "cancel",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            210,
+            70
+          ],
+          "text": "Cancel"
+        },
+        {
+          "role": "confirm",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            250,
+            700,
+            210,
+            70
+          ],
+          "text": "Confirm"
+        }
       ],
       "result": "True | False",
-      "inputs": ["click cancel", "click confirm"],
+      "inputs": [
+        "click cancel",
+        "click confirm"
+      ],
       "source": "src/gui/screens/mnemonic.py:27"
     },
     "transaction": {
@@ -264,16 +1362,95 @@
       "base": "prompt",
       "purpose": "Final signing confirmation: summary page (outputs + fee) and a details page (inputs, sequences, sighash flags, addresses, locktime).",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 62], "text": "Inputs:\n{{amount}} {{unit}}\nfrom \"{{wallet}}\"" },
-        { "role": "details_label", "type": "label", "style": "body", "box": [20, 90, 440, 24], "text": "Show detailed information" },
-        { "role": "details_switch", "type": "sw", "box": [330, 87, 60, 30], "note": "forced ON when the tx has sighash flags, unknown values or issuances" },
-        { "role": "page", "type": "page", "box": [0, 114, 480, 576], "note": "summary page: WARNING block, then 'NN.NNNNNNNN BTC to' + address blocks, 'Fee: N satoshi (P.PP%)' in roboto_mono_28" },
-        { "role": "page2", "type": "page", "box": [0, 114, 480, 576], "note": "details page: 'N INPUTS' with value/asset/wallet, 'Seq: 0x........ (meaning)', sighash warning, 'N OUTPUTS' with address and warnings, fee, 'Transaction Version: N', locktime" },
-        { "role": "cancel", "type": "btn", "style": "button", "box": [20, 700, 210, 70], "text": "Cancel" },
-        { "role": "confirm", "type": "btn", "style": "button", "box": [250, 700, 210, 70], "text": "Confirm" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            62
+          ],
+          "text": "Inputs:\n{{amount}} {{unit}}\nfrom \"{{wallet}}\""
+        },
+        {
+          "role": "details_label",
+          "type": "label",
+          "style": "body",
+          "box": [
+            20,
+            90,
+            440,
+            24
+          ],
+          "text": "Show detailed information"
+        },
+        {
+          "role": "details_switch",
+          "type": "sw",
+          "box": [
+            330,
+            87,
+            60,
+            30
+          ],
+          "note": "forced ON when the tx has sighash flags, unknown values or issuances"
+        },
+        {
+          "role": "page",
+          "type": "page",
+          "box": [
+            0,
+            114,
+            480,
+            576
+          ],
+          "note": "summary page: WARNING block, then 'NN.NNNNNNNN BTC to' + address blocks, 'Fee: N satoshi (P.PP%)' in roboto_mono_28"
+        },
+        {
+          "role": "page2",
+          "type": "page",
+          "box": [
+            0,
+            114,
+            480,
+            576
+          ],
+          "note": "details page: 'N INPUTS' with value/asset/wallet, 'Seq: 0x........ (meaning)', sighash warning, 'N OUTPUTS' with address and warnings, fee, 'Transaction Version: N', locktime"
+        },
+        {
+          "role": "cancel",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            210,
+            70
+          ],
+          "text": "Cancel"
+        },
+        {
+          "role": "confirm",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            250,
+            700,
+            210,
+            70
+          ],
+          "text": "Confirm"
+        }
       ],
       "result": "True (sign) | False (cancel)",
-      "inputs": ["toggle details", "scroll", "click cancel", "click confirm"],
+      "inputs": [
+        "toggle details",
+        "scroll",
+        "click cancel",
+        "click confirm"
+      ],
       "source": "src/gui/screens/transaction.py:8"
     },
     "wallet_address": {
@@ -282,19 +1459,137 @@
       "base": "qr_alert",
       "purpose": "Receive address of a wallet at a given index with QR, prev/next browsing and wallet menu.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "    {{wallet name}}  #708092 \uf040", "note": "clickable: tapping the title renames the wallet (EDIT)" },
-        { "role": "policy", "type": "label", "style": "hint", "box": [20, 55, 440, 18], "text": "{{policy}}" },
-        { "role": "note", "type": "label", "style": "hint", "box": [20, 80, 440, 18], "text": "{{Receiving|Change|Branch N}} address #{{index}}" },
-        { "role": "qr", "type": "qrcode", "box": [65, 113, 350, 350], "text": "bitcoin:{{address}}" },
-        { "role": "message", "type": "label", "box": [20, 478, 440, 48], "text": "{{address grouped by 6}}", "style": "roboto_mono_22" },
-        { "role": "warning", "type": "label", "box": [20, 526, 440, 36], "color": "#FF9A00", "text": "{{gap limit / reuse warning}}", "optional": true },
-        { "role": "prev", "type": "btn", "style": "button", "box": [0, 253, 70, 70], "text": "\uf053", "note": "disabled at index 0" },
-        { "role": "next", "type": "btn", "style": "button", "box": [410, 253, 70, 70], "text": "\uf054" },
-        { "role": "menubtn", "type": "btn", "style": "button", "box": [20, 610, 440, 70], "text": "\uf013 Settings" },
-        { "role": "close", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "Close" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "    {{wallet name}}  #708092 ",
+          "note": "clickable: tapping the title renames the wallet (EDIT)"
+        },
+        {
+          "role": "policy",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            55,
+            440,
+            18
+          ],
+          "text": "{{policy}}"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            80,
+            440,
+            18
+          ],
+          "text": "{{Receiving|Change|Branch N}} address #{{index}}"
+        },
+        {
+          "role": "qr",
+          "type": "qrcode",
+          "box": [
+            65,
+            113,
+            350,
+            350
+          ],
+          "text": "bitcoin:{{address}}"
+        },
+        {
+          "role": "message",
+          "type": "label",
+          "box": [
+            20,
+            478,
+            440,
+            48
+          ],
+          "text": "{{address grouped by 6}}",
+          "style": "roboto_mono_22"
+        },
+        {
+          "role": "warning",
+          "type": "label",
+          "box": [
+            20,
+            526,
+            440,
+            36
+          ],
+          "color": "#FF9A00",
+          "text": "{{gap limit / reuse warning}}",
+          "optional": true
+        },
+        {
+          "role": "prev",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            0,
+            253,
+            70,
+            70
+          ],
+          "text": "",
+          "note": "disabled at index 0"
+        },
+        {
+          "role": "next",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            410,
+            253,
+            70,
+            70
+          ],
+          "text": ""
+        },
+        {
+          "role": "menubtn",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            610,
+            440,
+            70
+          ],
+          "text": " Settings"
+        },
+        {
+          "role": "close",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": "Close"
+        }
       ],
       "result": "2 MENU | 1 EDIT (title tap) | 187 DELETE (not offered here) | None (Close)",
-      "inputs": ["click prev", "click next", "click title", "click settings", "click close"],
+      "inputs": [
+        "click prev",
+        "click next",
+        "click title",
+        "click settings",
+        "click close"
+      ],
       "source": "src/apps/wallets/screens.py:8"
     },
     "xpub": {
@@ -303,19 +1598,132 @@
       "base": "qr_alert",
       "purpose": "Extended public key as QR and text, with derivation/SLIP-132 toggles, SD export and wallet creation.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "Your master public key" },
-        { "role": "qr", "type": "qrcode", "box": [80, 80, 320, 320] },
-        { "role": "message", "type": "label", "style": "small", "box": [20, 420, 440, 48], "text": "{{[fingerprint/path]xpub}}" },
-        { "role": "prefix_label", "type": "label", "box": [40, 500, 200, 24], "text": "Show derivation path", "optional": true },
-        { "role": "prefix_switch", "type": "sw", "box": [370, 497, 60, 30], "on": true, "optional": true },
-        { "role": "slip_label", "type": "label", "box": [40, 560, 200, 24], "text": "Use SLIP-132", "optional": true },
-        { "role": "slip_switch", "type": "sw", "box": [370, 557, 60, 30], "on": true, "optional": true },
-        { "role": "save", "type": "btn", "style": "button", "box": [20, 610, 210, 70], "text": "\uf0c7 Save to SD" },
-        { "role": "create", "type": "btn", "style": "button", "box": [250, 610, 210, 70], "text": "\uf067 Create wallet" },
-        { "role": "close", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "Close" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "Your master public key"
+        },
+        {
+          "role": "qr",
+          "type": "qrcode",
+          "box": [
+            80,
+            80,
+            320,
+            320
+          ]
+        },
+        {
+          "role": "message",
+          "type": "label",
+          "style": "small",
+          "box": [
+            20,
+            420,
+            440,
+            48
+          ],
+          "text": "{{[fingerprint/path]xpub}}"
+        },
+        {
+          "role": "prefix_label",
+          "type": "label",
+          "box": [
+            40,
+            500,
+            200,
+            24
+          ],
+          "text": "Show derivation path",
+          "optional": true
+        },
+        {
+          "role": "prefix_switch",
+          "type": "sw",
+          "box": [
+            370,
+            497,
+            60,
+            30
+          ],
+          "on": true,
+          "optional": true
+        },
+        {
+          "role": "slip_label",
+          "type": "label",
+          "box": [
+            40,
+            560,
+            200,
+            24
+          ],
+          "text": "Use SLIP-132",
+          "optional": true
+        },
+        {
+          "role": "slip_switch",
+          "type": "sw",
+          "box": [
+            370,
+            557,
+            60,
+            30
+          ],
+          "on": true,
+          "optional": true
+        },
+        {
+          "role": "save",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            610,
+            210,
+            70
+          ],
+          "text": " Save to SD"
+        },
+        {
+          "role": "create",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            250,
+            610,
+            210,
+            70
+          ],
+          "text": " Create wallet"
+        },
+        {
+          "role": "close",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": "Close"
+        }
       ],
       "result": "1 CREATE_WALLET | text to save (Save to SD) | None (Close)",
-      "inputs": ["toggle switch", "click save", "click create", "click close"],
+      "inputs": [
+        "toggle switch",
+        "click save",
+        "click create",
+        "click close"
+      ],
       "source": "src/apps/xpubs/screens.py:8"
     },
     "wallet_confirm": {
@@ -324,16 +1732,94 @@
       "base": "prompt",
       "purpose": "Ask to add a wallet: policy line and coloured key list (mine / NUMS / private / external).",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "Add wallet \"{{name}}\"?" },
-        { "role": "policy", "type": "label", "box": [20, 75, 440, 24], "text": "Policy: {{policy}}" },
-        { "role": "slip_label", "type": "label", "box": [20, 135, 440, 24], "text": "Canonical xpub                     SLIP-132", "optional": true },
-        { "role": "slip_switch", "type": "sw", "box": [210, 135, 60, 30], "optional": true },
-        { "role": "page", "type": "page", "box": [0, 0, 480, 500], "note": "message: one block per key '#7ED321 My key: #' / '#00CAF1 NUMS key: #' / '#F51E2D Private key: #' / '#F5A623 External key: #'" },
-        { "role": "cancel", "type": "btn", "style": "button", "box": [20, 700, 210, 70], "text": "Cancel" },
-        { "role": "confirm", "type": "btn", "style": "button", "box": [250, 700, 210, 70], "text": "Confirm" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "Add wallet \"{{name}}\"?"
+        },
+        {
+          "role": "policy",
+          "type": "label",
+          "box": [
+            20,
+            75,
+            440,
+            24
+          ],
+          "text": "Policy: {{policy}}"
+        },
+        {
+          "role": "slip_label",
+          "type": "label",
+          "box": [
+            20,
+            135,
+            440,
+            24
+          ],
+          "text": "Canonical xpub                     SLIP-132",
+          "optional": true
+        },
+        {
+          "role": "slip_switch",
+          "type": "sw",
+          "box": [
+            210,
+            135,
+            60,
+            30
+          ],
+          "optional": true
+        },
+        {
+          "role": "page",
+          "type": "page",
+          "box": [
+            0,
+            0,
+            480,
+            500
+          ],
+          "note": "message: one block per key '#7ED321 My key: #' / '#00CAF1 NUMS key: #' / '#F51E2D Private key: #' / '#F5A623 External key: #'"
+        },
+        {
+          "role": "cancel",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            210,
+            70
+          ],
+          "text": "Cancel"
+        },
+        {
+          "role": "confirm",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            250,
+            700,
+            210,
+            70
+          ],
+          "text": "Confirm"
+        }
       ],
       "result": "True | False",
-      "inputs": ["toggle switch", "click cancel", "click confirm"],
+      "inputs": [
+        "toggle switch",
+        "click cancel",
+        "click confirm"
+      ],
       "source": "src/apps/wallets/screens.py:173"
     },
     "wallet_info": {
@@ -342,13 +1828,56 @@
       "base": "alert",
       "purpose": "Same key list as ConfirmWalletScreen but read-only.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "{{wallet name}}" },
-        { "role": "policy", "type": "label", "box": [20, 75, 440, 24], "text": "Policy: {{policy}}" },
-        { "role": "page", "type": "page", "box": [0, 135, 480, 500] },
-        { "role": "close", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "\uf053 Back" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "{{wallet name}}"
+        },
+        {
+          "role": "policy",
+          "type": "label",
+          "box": [
+            20,
+            75,
+            440,
+            24
+          ],
+          "text": "Policy: {{policy}}"
+        },
+        {
+          "role": "page",
+          "type": "page",
+          "box": [
+            0,
+            135,
+            480,
+            500
+          ]
+        },
+        {
+          "role": "close",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": " Back"
+        }
       ],
       "result": "None",
-      "inputs": ["click close"],
+      "inputs": [
+        "click close"
+      ],
       "source": "src/apps/wallets/screens.py:190"
     },
     "bip85_mnemonic": {
@@ -357,16 +1886,93 @@
       "base": "mnemonic",
       "purpose": "BIP-85 derived mnemonic with load / QR / SD actions.",
       "widgets": [
-        { "role": "title", "type": "label", "style": "title", "box": [20, 20, 440, 31], "text": "Derived {{n}}-word mnemonic" },
-        { "role": "note", "type": "label", "style": "hint", "box": [20, 56, 440, 18], "text": "index: {{i}}" },
-        { "role": "table", "type": "table", "box": [20, 81, 440, 312] },
-        { "role": "load", "type": "btn", "style": "button", "box": [20, 403, 440, 70], "text": "Use now (load to device)" },
-        { "role": "show_qr", "type": "btn", "style": "button", "box": [20, 483, 210, 70], "text": "Show QR code" },
-        { "role": "save_sd", "type": "btn", "style": "button", "box": [250, 483, 210, 70], "text": "Save to SD card" },
-        { "role": "close", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "OK" }
+        {
+          "role": "title",
+          "type": "label",
+          "style": "title",
+          "box": [
+            20,
+            20,
+            440,
+            31
+          ],
+          "text": "Derived {{n}}-word mnemonic"
+        },
+        {
+          "role": "note",
+          "type": "label",
+          "style": "hint",
+          "box": [
+            20,
+            56,
+            440,
+            18
+          ],
+          "text": "index: {{i}}"
+        },
+        {
+          "role": "table",
+          "type": "table",
+          "box": [
+            20,
+            81,
+            440,
+            312
+          ]
+        },
+        {
+          "role": "load",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            403,
+            440,
+            70
+          ],
+          "text": "Use now (load to device)"
+        },
+        {
+          "role": "show_qr",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            483,
+            210,
+            70
+          ],
+          "text": "Show QR code"
+        },
+        {
+          "role": "save_sd",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            250,
+            483,
+            210,
+            70
+          ],
+          "text": "Save to SD card"
+        },
+        {
+          "role": "close",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": "OK"
+        }
       ],
       "result": "1 QR | 2 SD | 3 LOAD | None (OK)",
-      "inputs": ["click button"],
+      "inputs": [
+        "click button"
+      ],
       "source": "src/apps/bip85.py:24"
     },
     "qr_with_sd": {
@@ -375,13 +1981,56 @@
       "base": "qr_alert",
       "purpose": "QR alert with an extra 'Save to SD card' button above Close.",
       "widgets": [
-        { "role": "qr", "type": "qrcode", "box": [65, 80, 350, 350] },
-        { "role": "message", "type": "label", "style": "body", "box": [20, 450, 440, 24] },
-        { "role": "save_sd", "type": "btn", "style": "button", "box": [20, 610, 440, 70], "text": "Save to SD card" },
-        { "role": "close", "type": "btn", "style": "button", "box": [20, 700, 440, 70], "text": "Close" }
+        {
+          "role": "qr",
+          "type": "qrcode",
+          "box": [
+            65,
+            80,
+            350,
+            350
+          ]
+        },
+        {
+          "role": "message",
+          "type": "label",
+          "style": "body",
+          "box": [
+            20,
+            450,
+            440,
+            24
+          ]
+        },
+        {
+          "role": "save_sd",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            610,
+            440,
+            70
+          ],
+          "text": "Save to SD card"
+        },
+        {
+          "role": "close",
+          "type": "btn",
+          "style": "button",
+          "box": [
+            20,
+            700,
+            440,
+            70
+          ],
+          "text": "Close"
+        }
       ],
       "result": "1 SAVE | None (Close)",
-      "inputs": ["click button"],
+      "inputs": [
+        "click button"
+      ],
       "source": "src/apps/bip85.py:13"
     },
     "exit_dialog": {
@@ -390,12 +2039,32 @@
       "base": "modal",
       "purpose": "Modal confirmation drawn over the current screen with a 50% dark overlay.",
       "widgets": [
-        { "role": "mbox", "type": "mbox", "box": [40, 300, 400, 0], "text": "\nAre you sure you want to exit?\n\nEverything you entered will be forgotten!\n\n" },
-        { "role": "btn_no", "type": "btn", "text": "No, stay here" },
-        { "role": "btn_yes", "type": "btn", "text": "Yes, leave" }
+        {
+          "role": "mbox",
+          "type": "mbox",
+          "box": [
+            40,
+            300,
+            400,
+            0
+          ],
+          "text": "\nAre you sure you want to exit?\n\nEverything you entered will be forgotten!\n\n"
+        },
+        {
+          "role": "btn_no",
+          "type": "btn",
+          "text": "No, stay here"
+        },
+        {
+          "role": "btn_yes",
+          "type": "btn",
+          "text": "Yes, leave"
+        }
       ],
       "result": "'Yes, leave' -> None; 'No, stay here' -> dialog closed",
-      "inputs": ["click button"],
+      "inputs": [
+        "click button"
+      ],
       "source": "src/gui/screens/mnemonic.py:346"
     }
   }

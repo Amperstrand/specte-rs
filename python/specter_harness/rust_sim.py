@@ -3,8 +3,8 @@
 `SPECTER_TARGET:rust_sim` starts the `specte-sim` binary, which runs the Rust
 spec interpreter (`rust/model`) and speaks the harness protocol on the same
 ports as the legacy simulator: 8787 for UI snapshots, 8789 for the host
-protocol. There is no renderer behind it yet, so screenshots are refused; every
-structural check of the Robot suites works unchanged.
+protocol. Frames are rendered by Slint's software renderer (headless) and the
+`screenshot` command returns them as PNG.
 
 The binary is taken from $SPECTER_RUST_SIM, else from the cargo target
 directory (`cargo build` in rust/ builds it).
@@ -121,4 +121,8 @@ class RustSim:
         self.proc = None
 
     def capture(self, path: Path) -> Path:
-        raise NotImplementedError("rust_sim has no renderer yet; structural checks only")
+        """PNG of the current frame, rendered by the Slint software renderer."""
+        if self.gui is None:
+            raise AssertionError("rust_sim is not running")
+        self.gui.command({"cmd": "screenshot", "path": str(path)}, timeout=10)
+        return path

@@ -2,8 +2,14 @@
 name = "specte-sim"
 version = "0.1.0"
 edition = "2021"
-description = "specte-rs core driven over the harness snapshot protocol (target rust_sim); no renderer yet"
+description = "specte-rs core driven over the harness snapshot protocol, rendered with Slint (target rust_sim)"
+license = "MIT"
+publish = false
 
 [dependencies]
 specte-model = { path = "../model" }
 serde_json = "1"
+slint = { version = "=1.15.1", default-features = false, features = ["std", "renderer-software", "compat-1-2"] }
+
+[build-dependencies]
+slint-build = "=1.15.1"

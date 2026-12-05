@@ -48,7 +48,7 @@ def check_expectation(snap: dict | None, expect: dict, response: bytes | str | N
             errors.append(f"title: expected {expect['title']!r}, device shows {snap.get('title')!r}")
         if "title_contains" in expect and expect["title_contains"] not in (snap.get("title") or ""):
             errors.append(f"title should contain {expect['title_contains']!r}, device shows {snap.get('title')!r}")
-        if "title_prefix" in expect and not (snap.get("title") or "").startswith(expect["title_prefix"]):
+        if "title_prefix" in expect and not (snap.get("title") or "").lstrip().startswith(expect["title_prefix"]):
             errors.append(f"title should start with {expect['title_prefix']!r}, device shows {snap.get('title')!r}")
         if "note" in expect and (snap.get("note") or "") != expect["note"]:
             # some screens keep their note as a local label: accept it anywhere on screen

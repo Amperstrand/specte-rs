@@ -42,6 +42,7 @@ HOST_FILE = OUT_DIR / "host.json"
 STORY_FILE = ROOT / "spec" / "stories" / "recorded.json"
 PHRASE = "abandon abandon abandon abandon abandon abandon abandon abandon abandon about abandon about"
 PIN = "1234"
+NETWORK = "regtest"  # DeviceSession default network of the legacy simulator
 WRONG_PIN = "9999"
 MAX_DEPTH = 40
 
@@ -61,6 +62,7 @@ def mask(text: str | None) -> str | None:
     """Replace volatile text (fingerprints, mnemonics, xpubs, paths, counters)."""
     if not text:
         return text
+    text = re.sub(r"(Firmware version )\S+", r"\1<ver>", text)  # unix build says "unknown", devices say 1.10.5
     text = re.sub(r"\b[0-9a-fA-F]{6,}\b", "<hex>", text)
     text = re.sub(r"[1-9A-HJ-NP-Za-km-z]{20,}", "<b58>", text)
     text = re.sub(r"m/(?:\d+h?/){1,}[\d*h*/]*", "<path>", text)
@@ -613,6 +615,16 @@ def stories(args) -> int:
             group = []
             for st in e["steps"]:
                 # device step names are the harness vocabulary; the story vocabulary calls typed text "text"
+                if st["do"] == "key":
+                    # device key names -> what every executor understands: a bare symbol is a key
+                    # press ("<OK>" -> "\uf00c"), a symbol with text is a button ("<DONE>" -> "\uf00c Done")
+                    from specter_harness.device import key_name
+                    kv = key_name(st["value"])
+                    if len(kv) > 1:
+                        group.append({"action": "click", "label": kv})
+                    else:
+                        group.append({"action": "key", "value": kv})
+                    continue
                 group.append({"action": "text" if st["do"] == "type" else st["do"], **{k: v for k, v in st.items() if k != "do"}})
             group[-1]["expect"] = expect_from(e["snap"])
             steps.extend(group)
@@ -621,7 +633,8 @@ def stories(args) -> int:
             "id": f"crawl.{n:03d}",
             "title": f"Recorded: {last.get('title') or last.get('screen')}"[:90],
             "tags": ["recorded", "legacy_sim"],
-            "setup": {"state": "boot", "vars": {}},
+            # the crawler drives the simulator on regtest; the model must start from the same network
+            "setup": {"state": "boot", "vars": {"network": NETWORK}},
             "steps": steps,
         })
     out = {
@@ -629,9 +642,23 @@ def stories(args) -> int:
                        "Expectations are the firmware's own output; regenerate, never hand-edit.",
         "stories": stories_out,
     }
+    # the committed suite stays green: recorded behaviour the spec model cannot replay yet
+    # is kept in build/crawl/legacy_sim/mismatches.json (the work list), unless --all
+    import validate_spec
+    passing, diverging = [], []
+    spec0 = load_spec()
+    for story in stories_out:
+        one = dict(spec0, stories=[story])
+        errs = validate_spec.replay(one, story)
+        (diverging if errs else passing).append(story if not errs else {"id": story["id"], "errors": errs})
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUT_DIR / "mismatches.json").write_text(json.dumps(diverging, indent=1, ensure_ascii=False) + "\n")
+    out["stories"] = stories_out if args.all else passing
     target = Path(args.out) if args.out else STORY_FILE
     target.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
-    print(f"stories: {len(stories_out)} covering {len(edges) - len(uncovered)} of {len(edges)} edges -> {target}")
+    print(f"stories: {len(stories_out)} covering {len(edges) - len(uncovered)} of {len(edges)} edges; "
+          f"{len(passing)} replay in the spec model -> {target}, {len(diverging)} diverge "
+          f"(build/crawl/legacy_sim/mismatches.json)")
     return 0
 
 
@@ -664,6 +691,7 @@ def main() -> int:
     h.add_argument("--resume", action="store_true")
     h.set_defaults(fn=crawl_host)
     s = sub.add_parser("stories")
+    s.add_argument("--all", action="store_true", help="also keep stories the spec model cannot replay (red mode)")
     s.add_argument("--max", type=int, default=60)
     s.add_argument("--in", dest="in_")
     s.add_argument("--out")

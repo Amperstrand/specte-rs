@@ -2,69 +2,81 @@
 
 Research project: a Rust re-implementation of the [specter-diy](https://github.com/Amperstrand/specter-diy)
 hardware wallet whose behaviour is indistinguishable from the legacy MicroPython firmware
-(same screens, same texts, same flows, same host protocol). specter-diy is the first project
-to prototype a general method: extract an existing firmware's UX into a machine-readable
-spec, then build the replacement against that spec with the same tests on both sides.
+to a user: same screens, same texts, same flows, same host protocol. specter-diy is the first project
+to prototype a general method (see `docs/framework.md`): extract an existing firmware's UX into a
+machine-readable spec, then build the replacement against that spec with the same tests on both
+sides. Krux and SeedSigner are the intended next targets.
+
+Pixel identity is not a goal. Same text and same UX with a different rendering toolkit is the
+target (`docs/parity.md`). The UI is rendered by Slint first; embedded-graphics can render the
+same view model later.
 
 Private while it is a research project. The behaviour mirrors specter-diy (MIT); the spec and
 wireframes are derived from it and would be published under the same license.
 
 ## Method
 
-Everything is data in `spec/`. Three executors run the same generated Robot suites:
+Everything is data in `spec/`. The same generated Robot suites run against every executor:
 
 | executor | what it is | status |
 |---|---|---|
-| `spec` | pure-Python interpreter of the spec (`python/specter_harness/spec.py`) | 16/16 stories |
-| `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation, compared to the spec | 16/16 stories |
-| `rust` | `rust/model`: the same interpreter in Rust, the navigation core the firmware will use | 16/16 stories (`cargo test`) |
-| `rust_sim` | `rust/sim`: that core as a process speaking the snapshot protocol (no renderer yet) | 16/16 stories |
+| `spec` | pure-Python interpreter of the spec (`python/specter_harness/spec.py`) | 23/23 stories |
+| `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation: the oracle | 23/23 stories |
+| `rust_sim` | `rust/sim`: Rust navigation core (`rust/model`) + Slint renderer, same snapshot protocol | 23/23 stories (structural); keypads, QR and mnemonic grids not rendered yet |
+| `serial` | STM32F469 hardware over the `feature/hil` test console | planned |
 
-The Rust firmware target (`rust_sim`, then STM32F469 hardware) plugs into the same
-keywords (`python/specter_harness/keywords.py`) through the snapshot protocol of
-`python/specter_harness/device.py`.
+The unit of parity is the **snapshot** (template, title, note, message, labels, buttons). The
+legacy firmware emits it, the spec model produces it, the port renders it. `port/map.json` links
+every spec row to the Rust module that implements it and the stories that prove it.
+
+The recording crawler (`tools/crawl_legacy.py`) walks the legacy firmware like a user and turns
+what it records into stories (`spec/stories/recorded.json`). A recorded path the spec model
+cannot replay is a wrong or missing spec row: those stay in
+`build/crawl/legacy_sim/mismatches.json` until the spec is fixed.
 
 ## Layout
 
     spec/                 single source of truth (never edit generated files)
       theme.json          colors, fonts, metrics, LVGL symbol code points
-      screens.json        23 layout templates
+      screens.json        23 layout templates (widget trees with boxes)
       menus.json          22 menus with guards and source citations
       flows/*.json        103 states, 246 transitions, host commands, signing pipeline
-      stories/            user stories = the acceptance suite
+      stories/            user stories = the acceptance suite (hand-written + recorded)
       legacy/             AST inventory and strings of the legacy tree
-    rust/model/           Rust interpreter + `spec.json` (compiled, do not edit)
+    rust/model/           Rust interpreter of the spec + the toolkit-neutral view model
+    rust/sim/             specte-sim binary: navigation + Slint renderer + snapshot protocol
     python/specter_harness/  Robot library, spec model, device session, image comparison
     tests/robot/generated generated suites (regenerate, never hand-edit)
     tests/baselines/      golden screenshots of the legacy simulator
+    port/map.json         spec row -> Rust module -> proving stories
     wireframes/           SVG mockups of every state + gallery (index.html)
-    tools/                validators, generators, compiler, legacy simulator tap
-    docs/                 research notes and spike results
+    tools/                validators, generators, compiler, crawler, legacy simulator tap
+    docs/                 framework, parity, research notes, spike results, agent briefs
 
 ## Commands
 
     .venv/bin/python tools/compile_spec.py          spec -> rust/model/spec.json (--check in CI)
     .venv/bin/python tools/gen_robot.py             stories -> tests/robot/generated (--check in CI)
     .venv/bin/python tools/validate_spec.py         integrity + story replay in the model
-    .venv/bin/python tools/render_wireframes.py     states -> wireframes/*.svg, flow.mmd
-    tools/gate.sh                                   all gates (quick = without the simulator)
+    .venv/bin/python tools/coverage.py              what the stories actually exercise
+    .venv/bin/python tools/port_map.py              progress of the Rust port
+    tools/netns-exec .venv/bin/python tools/crawl_legacy.py crawl --seconds 1500   # record
+    .venv/bin/python tools/crawl_legacy.py stories --max 40   # recording -> suite + work list
+    tools/gate.sh                                   all gates (quick = without the legacy simulator)
     tools/netns-exec .venv/bin/robot --pythonpath python \
-        --variable SPECTER_TARGET:legacy_sim tests/robot/generated
+        --variable SPECTER_TARGET:rust_sim tests/robot/generated
 
-The legacy simulator needs the legacy tree at `/root/src/specter-diy` (unix build) and runs in a
-private network namespace (GUI port 8787, USB port 8789).
+The simulators run in a private network namespace (`tools/netns-exec`): GUI port 8787,
+USB port 8789. The legacy simulator needs the legacy tree at `/root/src/specter-diy` (unix build).
 
-## Status and next steps
+## Status
 
-- Behaviour parity is the contract (see `docs/parity.md`): same screens, texts,
-  buttons, flows and host answers on every target. Look and feel comes from
-  `spec/theme.json`; the renderer is a swappable backend (Slint first, then
-  embedded-graphics). Pixels are not a gate.
-- Structure parity is proven for the hand-written stories. Coverage of the
-  simulator-testable spec: `tools/coverage.py` (currently 32% of transitions).
-- `tools/crawl_legacy.py` records the firmware itself (every reachable path,
-  every host command) and turns the recordings into `spec/stories/recorded.json`;
-  `tools/port_map.py` reports how much of the spec the Rust port implements.
-- Next: coverage above 80% from recordings, `rust_sim` target with the Slint
-  backend, supervisor and agent briefs for the unattended phase, STM32F469
-  hardware, then the same pipeline for Krux (`docs/framework.md`).
+- Structure parity is proven for 23 stories (16 hand-written, 7 recorded) across the spec model,
+  the legacy firmware, the Rust model and the Rust binary with the Slint renderer.
+- The Slint window (`rust/sim/ui/app.slint`) is generic and data-driven: it holds no strings and
+  no theme values; menus, alerts and prompts come entirely from the spec. Pixel notes from the
+  earlier spike are in `docs/spikes/pixel-parity.md` (reference, not a gate).
+- The recording crawler found and fixed two spec gaps in its first run (the PIN screen's
+  "Next" button, key aliases); five recorded paths still diverge and are the current work list.
+- Next: longer crawl for coverage, triage the mismatches, render the pending widget types
+  (keypad, QR, mnemonic grid, progress, transaction), hardware target, then Krux.

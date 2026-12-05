@@ -3,8 +3,10 @@
 //! The same Robot suites that run against the legacy firmware and the spec
 //! model run against this binary (`--variable SPECTER_TARGET:rust_sim`). It is
 //! the first executable piece of the port: the navigation core, without a
-//! renderer. A renderer (Slint, embedded-graphics) is attached later to the
-//! same UI model that is projected here into screen events.
+//! renderer, plus the Slint adapter (src/render.rs, ui/app.slint). The renderer
+//! draws the toolkit-neutral view model that specte-model derives from the spec
+//! (template widget tree + theme), so another toolkit can render the same data.
+//! Set SPECTER_RENDER=0 to run without it.
 //!
 //! GUI port 8787: JSON lines. Commands in: {"cmd":"click","text":"Wallets"},
 //! {"cmd":"pin","value":"1234"}, {"cmd":"key","value":"<OK>"}, {"cmd":"type"},
@@ -21,6 +23,15 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+mod png;
+mod render;
+
+thread_local! {
+    /// labels of on-screen button presses (desktop variant), consumed by the command loop
+    static QUEUE: std::cell::RefCell<std::collections::VecDeque<String>> =
+        const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
+}
+
 const GUI_PORT: u16 = 8787;
 const USB_PORT: u16 = 8789;
 const PLACEHOLDER_SIGNED: &str = "SIGNED-PSBT-PLACEHOLDER";
@@ -29,6 +40,23 @@ struct App {
     model: Model,
     seq: u64,
     gui: Mutex<Option<Sender<String>>>,
+    render: bool,
+    width: u32,
+    height: u32,
+}
+
+/// Push the snapshot to the renderer (main thread only: Slint requires it).
+fn present(app: &App, snap: &Snapshot) {
+    if app.render {
+        let vm = specte_model::snapshot_widgets(&app.model.spec, &app.model, snap);
+        if std::env::var_os("SPECTE_DEBUG_VM").is_some() {
+            eprintln!("[vm] state={} template={} labels={} buttons={}", snap.state, snap.template, vm.labels.len(), vm.buttons.len());
+            for l in vm.labels.iter().take(6) {
+                eprintln!("[vm]   label ({},{},{},{}) size={} color={} center={} {:?}", l.x, l.y, l.w, l.h, l.size, l.color, l.center, l.text);
+            }
+        }
+        render::show(&vm, app.width, app.height);
+    }
 }
 
 fn screen_event(app: &App, snap: &Snapshot) -> String {
@@ -65,6 +93,13 @@ fn run_command(app: &mut App, cmd: &J) -> Option<String> {
             }
         }
         "screen" => Ok(app.model.snapshot()),
+        "screenshot" => {
+            let path = cmd["path"].as_str().unwrap_or("").to_string();
+            return Some(match render::screenshot(&path, app.width, app.height) {
+                Ok(()) => ack(&kind, app.seq, true, None),
+                Err(e) => ack(&kind, app.seq, false, Some(&e)),
+            });
+        }
         "cancel" => app.model.act(&Action::Click("\u{F053} Cancel".into())),
         "quit" => return Some("quit".into()),
         other => return Some(ack(other, app.seq, false, Some("unknown command"))),
@@ -72,6 +107,7 @@ fn run_command(app: &mut App, cmd: &J) -> Option<String> {
     match result {
         Ok(snap) => {
             app.seq += 1;
+            present(app, &snap);
             let ev = screen_event(app, &snap);
             Some(ev + "\n" + &ack(&kind, app.seq, true, None))
         }
@@ -192,7 +228,13 @@ fn main() {
     vars.insert("network".to_string(), Var::Str(std::env::var("SPECTER_NETWORK").unwrap_or_else(|_| "regtest".into())));
     vars.insert("pin_set".to_string(), Var::Bool(false));
     vars.insert("first_boot".to_string(), Var::Bool(true));
-    let app = Arc::new(Mutex::new(App { model: Model::new(spec, "boot", vars), seq: 0, gui: Mutex::new(None) }));
+    let width = spec.theme["display"]["width"].as_u64().unwrap_or(480) as u32;
+    let height = spec.theme["display"]["height"].as_u64().unwrap_or(800) as u32;
+    let do_render = std::env::var("SPECTER_RENDER").map(|v| v != "0").unwrap_or(true);
+    if do_render {
+        render::init(width, height);
+    }
+    let app = Arc::new(Mutex::new(App { model: Model::new(spec, "boot", vars), seq: 0, gui: Mutex::new(None), render: do_render, width, height }));
     let gui = TcpListener::bind(("127.0.0.1", GUI_PORT)).expect("GUI port 8787 (run inside a network namespace)");
     let usb = TcpListener::bind(("127.0.0.1", USB_PORT)).expect("USB port 8789");
     let a2 = app.clone();

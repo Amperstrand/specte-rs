@@ -2095,8 +2095,8 @@
   },
   "pin.change.old": {
    "buttons": [
-    " Cancel",
-    "Next "
+    "Next ",
+    " Cancel"
    ],
    "menu": null,
    "message": null,
@@ -2108,7 +2108,9 @@
    "with_cancel": true
   },
   "pin.enter": {
-   "buttons": [],
+   "buttons": [
+    "Next "
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2119,7 +2121,9 @@
    "with_cancel": false
   },
   "pin.setup.choose": {
-   "buttons": [],
+   "buttons": [
+    "Next "
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2130,7 +2134,9 @@
    "with_cancel": false
   },
   "pin.setup.confirm": {
-   "buttons": [],
+   "buttons": [
+    "Next "
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -4272,6 +4278,752 @@
     "wallets"
    ],
    "title": "addwallet with a key that is not ours asks 'None of the keys belong to the device' before the confirmation"
+  },
+  {
+   "id": "crawl.001",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Wallets"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": "Default"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Show detailed information",
+       "Export wallet descriptor",
+       " Change the name",
+       " Delete wallet",
+       " Back"
+      ],
+      "note": "What do you want to do?",
+      "screen": "menu",
+      "title": "Default"
+     },
+     "label": " Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "screen": "wallet_info",
+      "title": "Default"
+     },
+     "label": "Show detailed information"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Default"
+  },
+  {
+   "id": "crawl.002",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Native Segwit",
+       "Nested Segwit",
+       "Legacy",
+       "Taproot",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "Select wallet type to create"
+     },
+     "label": " Create wallet"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "input",
+      "title": "Name your wallet"
+     },
+     "label": "Native Segwit"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Name your wallet"
+  },
+  {
+   "id": "crawl.004",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to derive?"
+     },
+     "label": "Deterministic derivation (BIP-85)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "note": "Default: 0",
+      "screen": "numeric_input",
+      "title": "Enter derivation index"
+     },
+     "label": "12-word mnemonic"
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "OK",
+       "Use now (load to device)",
+       "Show QR code",
+       "Save to SD card",
+       "Show QR code",
+       "Save to SD card"
+      ],
+      "screen": "bip85_mnemonic",
+      "title_prefix": "Derived"
+     },
+     "value": ""
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Derived 12-word mnemonic"
+  },
+  {
+   "id": "crawl.007",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Default",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Wallets"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #0",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": "Default"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ],
+      "note": "Receiving address #1",
+      "screen": "wallet_address",
+      "title_prefix": "Default  #"
+     },
+     "label": ""
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded:     Default  #708092 "
+  },
+  {
+   "id": "crawl.008",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "screen": "alert",
+      "title": "Saved!"
+     },
+     "label": " Save to SD"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Saved!"
+  },
+  {
+   "id": "crawl.011",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "USB communication",
+       "QR scanner",
+       "SD card",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Communication settings"
+     },
+     "label": "Communication"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "host_settings",
+      "title": "SD card"
+     },
+     "label": "SD card"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: SD card"
+  },
+  {
+   "id": "crawl.012",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "screen": "alert",
+      "title": "About this device"
+     },
+     "label": "About this device"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: About this device"
   }
  ],
  "symbol_aliases": {
@@ -4312,36 +5064,1688 @@
   "wallet_info": "WalletInfoScreen",
   "xpub": "XPubScreen"
  },
- "templates": [
-  "alert",
-  "bip85_mnemonic",
-  "derivation_input",
-  "exit_dialog",
-  "host_settings",
-  "input",
-  "menu",
-  "mnemonic",
-  "mnemonic_export",
-  "mnemonic_new",
-  "mnemonic_prompt",
-  "mnemonic_recover",
-  "numeric_input",
-  "pin",
-  "progress",
-  "prompt",
-  "qr_alert",
-  "qr_with_sd",
-  "transaction",
-  "wallet_address",
-  "wallet_confirm",
-  "wallet_info",
-  "xpub"
- ],
+ "templates": {
+  "alert": {
+   "legacy_class": "Alert",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      18
+     ],
+     "optional": true,
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      0,
+      60,
+      480,
+      600
+     ],
+     "role": "page",
+     "type": "page"
+    },
+    {
+     "box": [
+      20,
+      60,
+      440,
+      0
+     ],
+     "role": "message",
+     "style": "body",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "role": "close",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "bip85_mnemonic": {
+   "legacy_class": "Bip85MnemonicScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      18
+     ],
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      81,
+      440,
+      312
+     ],
+     "role": "table",
+     "type": "table"
+    },
+    {
+     "box": [
+      20,
+      403,
+      440,
+      70
+     ],
+     "role": "load",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      20,
+      483,
+      210,
+      70
+     ],
+     "role": "show_qr",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      250,
+      483,
+      210,
+      70
+     ],
+     "role": "save_sd",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "role": "close",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "derivation_input": {
+   "legacy_class": "DerivationScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      170,
+      40,
+      31
+     ],
+     "role": "prefix",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      60,
+      170,
+      400,
+      31
+     ],
+     "role": "ta",
+     "type": "ta"
+    },
+    {
+     "box": [
+      0,
+      400,
+      480,
+      400
+     ],
+     "role": "kb",
+     "type": "btnm"
+    }
+   ]
+  },
+  "exit_dialog": {
+   "legacy_class": "lv.mbox (inline in RecoverMnemonicScreen.confirm_exit)",
+   "widgets": [
+    {
+     "box": [
+      40,
+      300,
+      400,
+      0
+     ],
+     "role": "mbox",
+     "type": "mbox"
+    },
+    {
+     "role": "btn_no",
+     "type": "btn"
+    },
+    {
+     "role": "btn_yes",
+     "type": "btn"
+    }
+   ]
+  },
+  "host_settings": {
+   "legacy_class": "HostSettings",
+   "widgets": [
+    {
+     "box": [
+      20,
+      100,
+      440,
+      24
+     ],
+     "pitch": 140,
+     "repeat": "controls",
+     "role": "control_label",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      130,
+      440,
+      36
+     ],
+     "role": "control_hint",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      190,
+      180,
+      100,
+      30
+     ],
+     "role": "switch",
+     "type": "sw"
+    },
+    {
+     "box": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "role": "cancel",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      250,
+      700,
+      210,
+      70
+     ],
+     "role": "confirm",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "input": {
+   "legacy_class": "InputScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      36
+     ],
+     "optional": true,
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      170,
+      440,
+      31
+     ],
+     "role": "ta",
+     "style": "input",
+     "type": "ta"
+    },
+    {
+     "box": [
+      20,
+      211,
+      440,
+      18
+     ],
+     "optional": true,
+     "role": "warning",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      0,
+      480,
+      480,
+      320
+     ],
+     "role": "kb",
+     "type": "btnm"
+    }
+   ]
+  },
+  "menu": {
+   "legacy_class": "Menu",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      18
+     ],
+     "optional": true,
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      0,
+      60,
+      480,
+      720
+     ],
+     "role": "page",
+     "type": "page"
+    },
+    {
+     "box": [
+      20,
+      60,
+      440,
+      70
+     ],
+     "pitch": 85,
+     "repeat": "items",
+     "role": "item",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      20,
+      70,
+      440,
+      18
+     ],
+     "pitch": 45,
+     "repeat": "sections",
+     "role": "section",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "optional": true,
+     "role": "back",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "mnemonic": {
+   "legacy_class": "MnemonicScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      18
+     ],
+     "optional": true,
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      81,
+      440,
+      312
+     ],
+     "role": "table",
+     "type": "table"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "role": "close",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "mnemonic_export": {
+   "legacy_class": "ExportMnemonicScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      81,
+      440,
+      312
+     ],
+     "role": "table",
+     "type": "table"
+    },
+    {
+     "box": [
+      20,
+      401,
+      440,
+      70
+     ],
+     "role": "show_qr",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      20,
+      481,
+      440,
+      70
+     ],
+     "role": "save_sd",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "role": "close",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "mnemonic_new": {
+   "legacy_class": "NewMnemonicScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      18
+     ],
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      101,
+      440,
+      312
+     ],
+     "role": "table",
+     "type": "table"
+    },
+    {
+     "box": [
+      120,
+      453,
+      160,
+      24
+     ],
+     "role": "switch_label",
+     "type": "label"
+    },
+    {
+     "box": [
+      300,
+      448,
+      60,
+      30
+     ],
+     "role": "switch",
+     "type": "sw"
+    },
+    {
+     "box": [
+      20,
+      418,
+      480,
+      100
+     ],
+     "role": "kb",
+     "type": "btnm"
+    },
+    {
+     "box": [
+      20,
+      640,
+      440,
+      36
+     ],
+     "role": "instruction",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "role": "close",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      250,
+      700,
+      210,
+      70
+     ],
+     "role": "done",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "mnemonic_prompt": {
+   "legacy_class": "MnemonicPrompt",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      18
+     ],
+     "optional": true,
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      101,
+      440,
+      312
+     ],
+     "role": "table",
+     "type": "table"
+    },
+    {
+     "box": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "role": "cancel",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      250,
+      700,
+      210,
+      70
+     ],
+     "role": "confirm",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "mnemonic_recover": {
+   "legacy_class": "RecoverMnemonicScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      61,
+      440,
+      312
+     ],
+     "role": "table",
+     "type": "table"
+    },
+    {
+     "box": [
+      0,
+      490,
+      480,
+      50
+     ],
+     "role": "autocomplete",
+     "type": "btnm"
+    },
+    {
+     "box": [
+      0,
+      540,
+      480,
+      260
+     ],
+     "role": "kb",
+     "type": "btnm"
+    },
+    {
+     "box": [
+      -380,
+      0,
+      55,
+      30
+     ],
+     "role": "fix",
+     "type": "btn"
+    }
+   ]
+  },
+  "numeric_input": {
+   "legacy_class": "NumericScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      18
+     ],
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      60,
+      170,
+      400,
+      31
+     ],
+     "role": "ta",
+     "type": "ta"
+    },
+    {
+     "box": [
+      0,
+      400,
+      480,
+      400
+     ],
+     "role": "kb",
+     "type": "btnm"
+    }
+   ]
+  },
+  "pin": {
+   "legacy_class": "PinScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      61,
+      440,
+      18
+     ],
+     "optional": true,
+     "role": "subtitle",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      141,
+      440,
+      18
+     ],
+     "optional": true,
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      109,
+      440,
+      31
+     ],
+     "role": "pin",
+     "type": "ta"
+    },
+    {
+     "box": [
+      20,
+      171,
+      440,
+      24
+     ],
+     "optional": true,
+     "role": "words",
+     "style": "body",
+     "type": "label"
+    },
+    {
+     "box": [
+      0,
+      220,
+      480,
+      480
+     ],
+     "role": "keypad",
+     "type": "btnm"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "role": "next_button",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "optional": true,
+     "role": "cancel_button",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "progress": {
+   "legacy_class": "Progress",
+   "widgets": [
+    {
+     "box": [
+      140,
+      150,
+      200,
+      200
+     ],
+     "role": "arc",
+     "type": "arc"
+    },
+    {
+     "box": [
+      20,
+      470,
+      440,
+      0
+     ],
+     "role": "message",
+     "style": "body",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      524,
+      440,
+      31
+     ],
+     "role": "progress",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "optional": true,
+     "role": "close",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "prompt": {
+   "legacy_class": "Prompt",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      18
+     ],
+     "optional": true,
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      110,
+      20,
+      30,
+      31
+     ],
+     "optional": true,
+     "role": "icon",
+     "type": "label"
+    },
+    {
+     "box": [
+      0,
+      60,
+      480,
+      600
+     ],
+     "role": "page",
+     "type": "page"
+    },
+    {
+     "box": [
+      20,
+      60,
+      440,
+      0
+     ],
+     "role": "message",
+     "style": "body",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      640,
+      440,
+      24
+     ],
+     "optional": true,
+     "role": "warning",
+     "style": "warning",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "role": "cancel",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      250,
+      700,
+      210,
+      70
+     ],
+     "role": "confirm",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "qr_alert": {
+   "legacy_class": "QRAlert",
+   "widgets": [
+    {
+     "box": [
+      65,
+      80,
+      350,
+      350
+     ],
+     "role": "qr",
+     "type": "qrcode"
+    },
+    {
+     "box": [
+      20,
+      450,
+      440,
+      0
+     ],
+     "role": "message",
+     "style": "body",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      610,
+      440,
+      70
+     ],
+     "optional": true,
+     "role": "transcribe",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "role": "close",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "qr_with_sd": {
+   "legacy_class": "QRWithSD",
+   "widgets": [
+    {
+     "box": [
+      65,
+      80,
+      350,
+      350
+     ],
+     "role": "qr",
+     "type": "qrcode"
+    },
+    {
+     "box": [
+      20,
+      450,
+      440,
+      24
+     ],
+     "role": "message",
+     "style": "body",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      610,
+      440,
+      70
+     ],
+     "role": "save_sd",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "role": "close",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "transaction": {
+   "legacy_class": "TransactionScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      62
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      90,
+      440,
+      24
+     ],
+     "role": "details_label",
+     "style": "body",
+     "type": "label"
+    },
+    {
+     "box": [
+      330,
+      87,
+      60,
+      30
+     ],
+     "role": "details_switch",
+     "type": "sw"
+    },
+    {
+     "box": [
+      0,
+      114,
+      480,
+      576
+     ],
+     "role": "page",
+     "type": "page"
+    },
+    {
+     "box": [
+      0,
+      114,
+      480,
+      576
+     ],
+     "role": "page2",
+     "type": "page"
+    },
+    {
+     "box": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "role": "cancel",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      250,
+      700,
+      210,
+      70
+     ],
+     "role": "confirm",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "wallet_address": {
+   "legacy_class": "WalletScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      55,
+      440,
+      18
+     ],
+     "role": "policy",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      80,
+      440,
+      18
+     ],
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      65,
+      113,
+      350,
+      350
+     ],
+     "role": "qr",
+     "type": "qrcode"
+    },
+    {
+     "box": [
+      20,
+      478,
+      440,
+      48
+     ],
+     "role": "message",
+     "style": "roboto_mono_22",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      526,
+      440,
+      36
+     ],
+     "optional": true,
+     "role": "warning",
+     "type": "label"
+    },
+    {
+     "box": [
+      0,
+      253,
+      70,
+      70
+     ],
+     "role": "prev",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      410,
+      253,
+      70,
+      70
+     ],
+     "role": "next",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      20,
+      610,
+      440,
+      70
+     ],
+     "role": "menubtn",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "role": "close",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "wallet_confirm": {
+   "legacy_class": "ConfirmWalletScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      75,
+      440,
+      24
+     ],
+     "role": "policy",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      135,
+      440,
+      24
+     ],
+     "optional": true,
+     "role": "slip_label",
+     "type": "label"
+    },
+    {
+     "box": [
+      210,
+      135,
+      60,
+      30
+     ],
+     "optional": true,
+     "role": "slip_switch",
+     "type": "sw"
+    },
+    {
+     "box": [
+      0,
+      0,
+      480,
+      500
+     ],
+     "role": "page",
+     "type": "page"
+    },
+    {
+     "box": [
+      20,
+      700,
+      210,
+      70
+     ],
+     "role": "cancel",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      250,
+      700,
+      210,
+      70
+     ],
+     "role": "confirm",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "wallet_info": {
+   "legacy_class": "WalletInfoScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      75,
+      440,
+      24
+     ],
+     "role": "policy",
+     "type": "label"
+    },
+    {
+     "box": [
+      0,
+      135,
+      480,
+      500
+     ],
+     "role": "page",
+     "type": "page"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "role": "close",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  },
+  "xpub": {
+   "legacy_class": "XPubScreen",
+   "widgets": [
+    {
+     "box": [
+      20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      80,
+      80,
+      320,
+      320
+     ],
+     "role": "qr",
+     "type": "qrcode"
+    },
+    {
+     "box": [
+      20,
+      420,
+      440,
+      48
+     ],
+     "role": "message",
+     "style": "small",
+     "type": "label"
+    },
+    {
+     "box": [
+      40,
+      500,
+      200,
+      24
+     ],
+     "optional": true,
+     "role": "prefix_label",
+     "type": "label"
+    },
+    {
+     "box": [
+      370,
+      497,
+      60,
+      30
+     ],
+     "optional": true,
+     "role": "prefix_switch",
+     "type": "sw"
+    },
+    {
+     "box": [
+      40,
+      560,
+      200,
+      24
+     ],
+     "optional": true,
+     "role": "slip_label",
+     "type": "label"
+    },
+    {
+     "box": [
+      370,
+      557,
+      60,
+      30
+     ],
+     "optional": true,
+     "role": "slip_switch",
+     "type": "sw"
+    },
+    {
+     "box": [
+      20,
+      610,
+      210,
+      70
+     ],
+     "role": "save",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      250,
+      610,
+      210,
+      70
+     ],
+     "role": "create",
+     "style": "button",
+     "type": "btn"
+    },
+    {
+     "box": [
+      20,
+      700,
+      440,
+      70
+     ],
+     "role": "close",
+     "style": "button",
+     "type": "btn"
+    }
+   ]
+  }
+ },
  "test_mnemonic": {
   "fingerprint": "73c5da0a",
   "phrase": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
   "source": "test/integration/tests/test_basic.py: \"abandon \"*11 + \"about\" (BIP39 vector, entropy 0)",
   "xpub_m44h1h0h": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
+ },
+ "theme": {
+  "colors": {
+   "background": "#192432",
+   "button": "#506072",
+   "button_map_background": "#192432",
+   "button_map_pressed": "#313E50",
+   "button_pressed": "#405062",
+   "danger": "#951E2D",
+   "disabled_text_opacity": 80,
+   "error": "#F10000",
+   "key_external": "#F5A623",
+   "key_my": "#7ED321",
+   "key_nums": "#00CAF1",
+   "key_private": "#F51E2D",
+   "section_header": "#7F8FA4",
+   "success": "#00D100",
+   "text": "#FFFFFF",
+   "text_button": "#EEEEEE",
+   "text_secondary": "#8B9AA5",
+   "warning": "#FF9A00"
+  },
+  "display": {
+   "height": 800,
+   "orientation": "portrait",
+   "width": 480
+  },
+  "fonts": {
+   "roboto_12": {
+    "family": "Roboto",
+    "line_height": 14,
+    "px": 12
+   },
+   "roboto_16": {
+    "family": "Roboto",
+    "line_height": 18,
+    "px": 16
+   },
+   "roboto_22": {
+    "family": "Roboto",
+    "line_height": 24,
+    "px": 22
+   },
+   "roboto_28": {
+    "family": "Roboto",
+    "line_height": 31,
+    "px": 28
+   },
+   "roboto_mono_16": {
+    "family": "Roboto Mono",
+    "line_height": 18,
+    "px": 16
+   },
+   "roboto_mono_22": {
+    "family": "Roboto Mono",
+    "line_height": 24,
+    "px": 22
+   },
+   "roboto_mono_28": {
+    "family": "Roboto Mono",
+    "line_height": 31,
+    "px": 28
+   }
+  },
+  "layout": {
+   "battery_anchor": {
+    "align": "top-right",
+    "dx": -20,
+    "dy": 10
+   },
+   "button_height": 70,
+   "button_pair_width": 210,
+   "button_pair_x": [
+    20,
+    250
+   ],
+   "button_radius": 10,
+   "button_row_pitch": 85,
+   "keyboard_height": 320,
+   "menu_first_y": 60,
+   "menu_spacer": 40,
+   "padding": 20,
+   "pin_keypad_bottom_offset": 100,
+   "pin_keypad_size": 480,
+   "qr_default_width": 350,
+   "qr_padding": 40,
+   "section_title_pitch": 45,
+   "topbar_height": 5
+  },
+  "network_colors": {
+   "elementsregtest": "#00CAF1",
+   "liquidtestnet": "#C0F100",
+   "liquidv1": "#46B4A5",
+   "main": "#FF9A00",
+   "regtest": "#00CAF1",
+   "signet": "#BD10E0",
+   "test": "#00F100"
+  },
+  "styles": {
+   "body": {
+    "align": "center",
+    "color": "#FFFFFF",
+    "font": "roboto_22",
+    "width": 440
+   },
+   "hint": {
+    "align": "center",
+    "color": "#8B9AA5",
+    "font": "roboto_mono_16",
+    "width": 440
+   },
+   "small": {
+    "align": "center",
+    "color": "#FFFFFF",
+    "font": "roboto_mono_16"
+   },
+   "title": {
+    "align": "center",
+    "color": "#FFFFFF",
+    "font": "roboto_28",
+    "width": 440
+   },
+   "warning": {
+    "color": "#FF9A00",
+    "font": "roboto_22"
+   }
+  }
  },
  "transitions": [
   {

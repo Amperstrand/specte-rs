@@ -118,6 +118,10 @@ pub struct Spec {
     pub pipelines: BTreeMap<String, J>,
     pub commands: BTreeMap<String, J>,
     pub symbol_aliases: BTreeMap<String, String>,
+    #[serde(default)]
+    pub theme: J,
+    #[serde(default)]
+    pub templates: BTreeMap<String, J>,
     pub stories: Vec<Story>,
     pub test_mnemonic: BTreeMap<String, String>,
 }
@@ -447,7 +451,7 @@ impl Model {
         self.vars.insert(key.to_string(), v);
     }
 
-    fn menu_items(&self, menu: &Menu) -> Vec<MenuItem> {
+    pub fn menu_items(&self, menu: &Menu) -> Vec<MenuItem> {
         let flags = BTreeMap::new();
         menu.items.iter().filter(|it| it.when.as_ref().map(|w| eval(w, &self.vars, &flags)).unwrap_or(true)).cloned().collect()
     }
@@ -962,4 +966,130 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "");
         Ok(())
     }
+}
+
+// ------------------------------------------------------------- view model
+/// What a renderer draws: plain positioned widgets derived from the spec.
+/// Toolkit-agnostic on purpose: Slint and embedded-graphics both render this.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Lbl {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub text: String, pub size: i64, pub color: String, pub center: bool, pub wrap: bool,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct BtnVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub text: String, pub color: String, pub text_color: String, pub enabled: bool,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ScreenWidgets {
+    pub template: String,
+    pub labels: Vec<Lbl>,
+    pub buttons: Vec<BtnVm>,
+    pub background: String,
+    pub topbar: String,
+}
+
+fn jstr(v: &J, key: &str) -> String {
+    v[key].as_str().unwrap_or("").to_string()
+}
+
+fn jint(v: &J, key: &str, default: i64) -> i64 {
+    v[key].as_i64().unwrap_or(default)
+}
+
+/// Display text: private-use glyphs (LVGL symbols) have no font outside LVGL.
+pub fn plain(text: &str) -> String {
+    text.chars().filter(|c| !is_symbol(*c)).collect::<String>().trim().to_string()
+}
+
+pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
+    let theme = &spec.theme;
+    let colors = &theme["colors"];
+    let layout = &theme["layout"];
+    let s = |v: &J, k: &str| jstr(v, k);
+    let background = s(colors, "background");
+    let net = model.str_var("network");
+    let topbar = theme["network_names"].get(&net).or(theme["network_colors"].get(&net)).and_then(|c| c.as_str()).unwrap_or("#000000").to_string();
+    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], background, topbar };
+    let style_of = |name: &str| -> (i64, String, bool) {
+        let st = &theme["styles"][name];
+        let font = &theme["fonts"][st["font"].as_str().unwrap_or("roboto_22")];
+        (jint(font, "px", 22), s(st, "color"), st["align"].as_str() == Some("center"))
+    };
+    let st = match spec.states.get(&snap.state) { Some(st) => st, None => return out };
+    let push_label = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, style: &str, wrap: bool| {
+        let (size, color, center) = style_of(style);
+        out.labels.push(Lbl { x, y, w, h, text: text.to_string(), size, color, center, wrap });
+    };
+    if let Some(mid) = &st.menu {
+        let menu = &spec.menus[mid];
+        let pad = jint(layout, "padding", 20);
+        let bh = jint(layout, "button_height", 70);
+        let pitch = jint(layout, "button_row_pitch", 85);
+        let width = jint(&theme["display"], "width", 480) - 2 * pad;
+        let mut y = jint(layout, "menu_first_y", 60);
+        if !snap.title.is_empty() { push_label(&mut out, pad, 20, width, 31, snap.title.as_str(), "title", false); }
+        if let Some(n) = st.note.as_ref().filter(|n| !n.is_empty()).or(menu.note.as_ref()) {
+            push_label(&mut out, pad, 56, width, 18, &template(n, &model.vars), "hint", false);
+        }
+        let button_color = s(colors, "button");
+        let text_button = s(colors, "text_button");
+        for it in model.menu_items(menu) {
+            if it.section.is_some() {
+                let text = template(it.section.as_deref().unwrap_or(""), &model.vars).to_uppercase();
+                push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
+                y += jint(layout, "section_title_pitch", 45);
+                continue;
+            }
+            let Some(label) = &it.label else { y += jint(layout, "menu_spacer", 40); continue };
+            let text = plain(&template(label, &model.vars));
+            out.buttons.push(BtnVm { x: pad, y, w: width, h: bh, text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
+            y += pitch;
+        }
+        if menu.back.is_some() {
+            let text = plain(&menu.back.as_ref().and_then(|b| b.get("label")).and_then(|l| l.as_str()).unwrap_or("\u{F053} Back").to_string());
+            out.buttons.push(BtnVm { x: pad, y: 700, w: width, h: bh, text, color: button_color, text_color: text_button, enabled: true });
+        }
+        return out;
+    }
+    let Some(tpl) = &st.screen else { return out };
+    let widgets = spec.templates.get(tpl).map(|t| t["widgets"].as_array().cloned().unwrap_or_default()).unwrap_or_default();
+    let pad = jint(layout, "padding", 20);
+    let width = jint(&theme["display"], "width", 480) - 2 * pad;
+    let box_of = |w: &J| -> [i64; 4] {
+        let b = w["box"].as_array().map(|a| a.iter().map(|v| v.as_i64().unwrap_or(0)).collect::<Vec<_>>()).unwrap_or_default();
+        [b.first().copied().unwrap_or(pad), b.get(1).copied().unwrap_or(0), b.get(2).copied().unwrap_or(width), b.get(3).copied().unwrap_or(0)]
+    };
+    let button_color = s(colors, "button");
+    let text_button = s(colors, "text_button");
+    for w in &widgets {
+        let [x, y, ww, h] = box_of(w);
+        match (s(w, "type").as_str(), s(w, "role").as_str()) {
+            ("label", "title") => if !snap.title.is_empty() { push_label(&mut out, x, y, ww, h.max(31), snap.title.as_str(), &s(w, "style"), false) },
+            ("label", "note") => if !snap.note.is_empty() { push_label(&mut out, x, y, ww, h.max(18), &snap.note, &s(w, "style"), false) },
+            ("label", "message") => if !snap.message.is_empty() { push_label(&mut out, x, y, ww, h, snap.message.as_str(), &s(w, "style"), true) },
+            ("btn", _) => {
+                // buttons of the state fill the template's button boxes in order
+                let idx = out.buttons.len();
+                let text = snap.buttons.get(idx).map(|b| plain(&b.text)).filter(|t| !t.is_empty())
+                    .or_else(|| w["text"].as_str().map(plain).filter(|t| !t.is_empty()));
+                if let Some(text) = text {
+                    out.buttons.push(BtnVm { x, y, w: ww, h: h.max(70), text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
+                }
+            }
+            _ => {}
+        }
+    }
+    // state buttons without a template box: stacked from the bottom
+    let placed = out.buttons.len();
+    for (i, b) in snap.buttons.iter().skip(placed).enumerate() {
+        let text = plain(&b.text);
+        if !text.is_empty() {
+            out.buttons.push(BtnVm { x: pad, y: 700 - (i as i64) * 85, w: width, h: 70, text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
+        }
+    }
+    out
 }

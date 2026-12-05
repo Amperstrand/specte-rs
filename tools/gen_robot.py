@@ -14,6 +14,7 @@ never edited by hand: change the JSON and regenerate. Run them with:
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import sys
 from pathlib import Path
@@ -35,6 +36,10 @@ def rf_str(text: str) -> str:
                .replace("\uf067", "\\uf067").replace("\uf044", "\\uf044").replace("\uf1f8", "\\uf1f8")
                .replace("#", "\\#").replace("@", "\\@").replace("*", "\\*").replace("$", "\\$").replace(":", "\\:")
                .replace("=", "\\=").replace("${", "\\${"))
+    # a run of two spaces is Robot's argument separator: escape the spaces
+    escaped = re.sub(r" {2,}", lambda m: "\\ " * len(m.group(0)), escaped)
+    # every private-use glyph (LVGL symbols) as a Robot \uXXXX escape: a raw one splits arguments
+    escaped = re.sub(r"([\ue000-\uf8ff])", lambda m: "\\u%04x" % ord(m.group(1)), escaped)
     if escaped.startswith("- ") or escaped.startswith("+ ") or escaped.endswith(" "):
         escaped = escaped.rstrip() if escaped.endswith(" ") and not text.endswith(" ") else escaped
     return escaped

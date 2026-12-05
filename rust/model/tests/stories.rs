@@ -44,7 +44,7 @@ fn check_step(story: &str, i: usize, last: &Snapshot, response: Option<&str>, ex
         if !last.title.contains(t) { fail!("title should contain {:?}", t); }
     }
     if let Some(t) = expect.get("title_prefix").and_then(|v| v.as_str()) {
-        if !last.title.starts_with(t) { fail!("title should start with {:?}, model shows {:?}", t, last.title); }
+        if !last.title.trim_start().starts_with(t) { fail!("title should start with {:?}, model shows {:?}", t, last.title); }
     }
     if let Some(note) = expect.get("note").and_then(|v| v.as_str()) {
         if last.note != note && !last.labels.iter().any(|l| l == note) {

@@ -178,7 +178,12 @@ def compile_spec(spec: dict) -> dict:
         })
     return {
         "legacy_commit": spec["theme"]["legacy_commit"],
-        "templates": sorted(spec["screens"]["screens"]),
+        # what a renderer needs: the display, the design tokens and every template's widget tree
+        "theme": {k: spec["theme"].get(k) for k in ("display", "colors", "network_colors", "fonts", "styles", "layout")},
+        "templates": {tid: {"legacy_class": t.get("legacy_class"),
+                            "widgets": [{k: w[k] for k in ("role", "type", "style", "box", "repeat", "pitch", "optional") if k in w}
+                                        for w in t.get("widgets", [])]}
+                      for tid, t in sorted(spec["screens"]["screens"].items())},
         "template_to_legacy_class": {"menu": "Menu", "alert": "Alert", "prompt": "Prompt", "qr_alert": "QRAlert",
                                      "progress": "Progress", "host_settings": "HostSettings", "input": "InputScreen",
                                      "pin": "PinScreen", "derivation_input": "DerivationScreen", "numeric_input": "NumericScreen",

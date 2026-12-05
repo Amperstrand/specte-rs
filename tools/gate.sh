@@ -18,6 +18,10 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   .venv/bin/python tools/compile_spec.py --check || fail "compile_spec --check"
   step "generated Robot suites are up to date"
   .venv/bin/python tools/gen_robot.py --check || fail "gen_robot --check"
+  step "port map has no dangling references"
+  .venv/bin/python tools/port_map.py --check | tee -a "$LOG" || fail "port_map --check"
+  step "coverage of the spec by the stories (informational)"
+  .venv/bin/python tools/coverage.py | tee -a "$LOG"
   step "spec integrity + story replay in the spec model"
   .venv/bin/python tools/validate_spec.py | tee -a "$LOG" | tail -1
   grep -q "integrity errors: 0, stories failed: 0/" "$LOG" || fail "validate_spec"

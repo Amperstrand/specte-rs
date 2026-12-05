@@ -183,7 +183,7 @@ class DeviceSession:
             self.usb = backend.usb
         elif target == "rust_sim":
             # the Rust core (rust/sim): no renderer yet, same protocol
-            backend = RustSim(network=network, fresh=fresh,
+            backend = RustSim(network=network, fresh=fresh, screenshots=screenshots,
                               log_path=log_path or (self.artifacts / "rust-sim.log"))
             backend.start()
             self._backend = backend
@@ -351,7 +351,9 @@ class DeviceSession:
         path = self.artifacts / "screens" / f"{name}.png"
         path.parent.mkdir(parents=True, exist_ok=True)
         backend = self._backend
-        if backend is None or not hasattr(backend, "capture") or getattr(backend, "xvfb", None) is None:
+        # legacy_sim needs Xvfb; rust_sim renders on demand (screenshots flag only gates the intent)
+        if backend is None or not hasattr(backend, "capture") or (
+                getattr(backend, "xvfb", None) is None and not getattr(backend, "screenshots", False)):
             raise AssertionError("this target cannot capture screenshots (start it with screenshots=True)")
         backend.capture(path)
         return path
