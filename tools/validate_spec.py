@@ -110,7 +110,12 @@ def replay(spec: dict, story: dict, verbose: bool = False) -> list[str]:
                 elif action in ("text", "digits", "mnemonic"):
                     last = model.act({"do": action, "value": st["value"]})
                 elif action == "key":
-                    last = model.act({"do": "key", "value": st["value"]})
+                    key = SYMBOL_ALIASES.get(st["value"], st["value"])
+                    try:
+                        last = model.act({"do": "key", "value": key})
+                    except SpecError:
+                        # the firmware's key '<DONE>' is the spec's click on '\uf00c Done'
+                        last = model.act({"do": "click", "label": key})
                 elif action == "host":
                     last = model.act({"do": "host", "request": st["request"], "confirm": st.get("confirm"), "expect": expect})
                     response = model.host_result
