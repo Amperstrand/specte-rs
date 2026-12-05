@@ -128,9 +128,17 @@ def port() -> list[str]:
                for tid, t in screens.items()}
     partial = {k: v for k, v in pending.items() if v}
     kinds = sorted({t for v in partial.values() for t in v})
-    return [f"port: templates fully rendered by the Slint window: {len(screens) - len(partial)}/{len(screens)}; "
-            f"pending widget types: {', '.join(kinds)}",
-            "port: states proven on every executor = the coverage numbers above (the Rust model interprets all states)"]
+    lines = [f"port: templates fully rendered by the Slint window: {len(screens) - len(partial)}/{len(screens)}; "
+             f"pending widget types: {', '.join(kinds)}",
+             "port: states proven on every executor = the coverage numbers above (the Rust model interprets all states)"]
+    ev = {}
+    if (ROOT / "port/map.json").exists():
+        ev = json.loads((ROOT / "port/map.json").read_text(encoding="utf-8")).get("evidence") or {}
+    if ev.get("rows_by_status"):
+        lines.append("port map: " + ", ".join(f"{n} {s}" for s, n in ev["rows_by_status"].items())
+                     + f"; proven by the gate run at {ev.get('gate_run', 'unknown')}; "
+                     + f"{ev.get('done_not_rendered', 0)} done rows sit on a screen the Slint window does not fully draw")
+    return lines
 
 
 def legacy() -> list[str]:
