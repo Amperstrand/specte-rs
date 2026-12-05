@@ -27,7 +27,9 @@ Everything is data in `spec/`. The same generated Robot suites run against every
 
 The unit of parity is the **snapshot** (template, title, note, message, labels, buttons). The
 legacy firmware emits it, the spec model produces it, the port renders it. `port/map.json` links
-every spec row to the Rust module that implements it and the stories that prove it.
+every spec row to the Rust module that implements it and the stories that prove it;
+`tools/gen_port_map.py` writes its rows from the stories' replay and the last gate run,
+so a row is done only when a story that passed on every executor exercises it.
 
 The recording crawler (`tools/crawl_legacy.py`) walks the legacy firmware like a user and turns
 what it records into stories (`spec/stories/recorded.json`). A recorded path the spec model
@@ -60,6 +62,7 @@ cannot replay is a wrong or missing spec row: those stay in
     .venv/bin/python tools/validate_spec.py         integrity + story replay in the model
     .venv/bin/python tools/coverage.py              what the stories actually exercise
     .venv/bin/python tools/port_map.py              progress of the Rust port
+    .venv/bin/python tools/gen_port_map.py         port/map.json rows from the last gate run
     tools/netns-exec .venv/bin/python tools/crawl_legacy.py crawl --seconds 1500   # record
     .venv/bin/python tools/crawl_legacy.py stories --max 40   # recording -> suite + work list
     tools/gate.sh                                   all gates (quick = without the legacy simulator)
