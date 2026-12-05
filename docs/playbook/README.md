@@ -129,7 +129,15 @@ should be rare. If it appears, it is a real question, not a permission dialog.
   Check syntax with `ast.parse` on the source text instead.
 - The task file itself contained a false premise and a check that could not match. Both were
   caught during the run, not before it. Read the agent's "Blockers" section for corrections to
-  your own text before reusing a task file.
+  your own text before reusing a task file. Before launching Part 05 the supervisor re-checked
+  its task file and found a fifth checkout of the GPL firmware that the clean-room rule had not
+  named. Check every path, rule and licence a task file asserts before an agent starts.
+- The host has no spare disk space, and one of its "scratch" places is a trap:
+  - `/root/.local/share/opencode/opencode.db` holds 48.8 GB of live session data (zero free
+    pages; it cannot be shrunk in place, and it grows while sessions run).
+  - `/srv/opencode_scratch` is a 150 GB sparse image **on the same full disk**. A 200 MB write
+    test there cost 200 MB of root space; `fstrim /srv/opencode_scratch` gave it back. Agents
+    must never use it.
 
 ## Rules every part inherits
 
@@ -141,6 +149,10 @@ should be rare. If it appears, it is a real question, not a permission dialog.
 - No secrets in files or logs. Test credentials are generated per run and never printed.
 - Nothing a part runs may write outside its own directory, its scratch directory and its worktree.
   Point every tool that has a data directory at one of those, even for a version check.
+- The root disk is nearly full. Every build sets `CARGO_TARGET_DIR` to a directory under the
+  part's scratch directory, checks free space before each build, and stops below 2.5 GB free.
+  `/srv/opencode_scratch` is never used: it is a sparse image on the same disk. Nothing is
+  installed: no toolchain, target, component or package.
 - A check that cannot decide fails loudly. A failed probe or a load error is never turned into a
   skip. A skip is allowed only with a stated reason the supervisor can reproduce.
 - When listing processes, show pid, executable and start time, never the command lines of other

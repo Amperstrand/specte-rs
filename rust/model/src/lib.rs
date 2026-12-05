@@ -398,6 +398,7 @@ pub struct Model {
     pipeline_after: Option<String>,
     in_host_request: bool,
     as_popup: bool,
+    host_cmd: Option<String>,
 }
 
 impl Model {
@@ -418,9 +419,24 @@ impl Model {
             pipeline_after: None,
             in_host_request: false,
             as_popup: false,
+            host_cmd: None,
         };
         m.enter(start, 1, "");
         m
+    }
+
+    /// True while a host request is waiting for the user to answer a popup.
+    pub fn in_host_request(&self) -> bool {
+        self.in_host_request
+    }
+
+    pub fn host_cmd(&self) -> &str {
+        self.host_cmd.as_deref().unwrap_or("")
+    }
+
+    /// Close the popup of a finished host request (what "OK" on the last alert does).
+    pub fn close_host_popup(&mut self) -> Snapshot {
+        self.enter("$pop", 1, "")
     }
 
     pub fn str_var(&self, key: &str) -> String {
@@ -522,6 +538,7 @@ impl Model {
                 self.stack.pop();
             }
             self.as_popup = false;
+            self.in_host_request = false;
         } else if target == "$pipeline" {
             self.start_pipeline(pipeline);
             return self.trace.last().unwrap().clone();
@@ -534,7 +551,6 @@ impl Model {
             target = "dyn.error".into();
         }
         self.state = target;
-        self.in_host_request = false;
         // automatic transitions (boot)
         for _ in 0..10 {
             let auto = self.spec.transitions.iter().find(|t| {
@@ -804,127 +820,139 @@ impl Model {
         }
     }
 
+
+/// The popup a host request showed first (later screens of the same request are not reported).
+fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot {
+    for s in &model.trace {
+        if s.state == first_state && s.popup {
+            return s.clone();
+        }
+    }
+    latest.clone()
+}
+
     // ------------------------------------------------------------ host (USB)
-    fn host(&mut self, request: &str, confirm: Option<&str>) -> Result<Snapshot, String> {
-        let prefix = request.split(' ').next().unwrap_or("");
-        let cmd_id = if self.spec.commands.contains_key(prefix) { prefix.to_string() } else {
-            if prefix.starts_with("cHNi") || prefix.starts_with("UR:") { "sign".into() }
-            else if request.contains('&') || prefix.starts_with("addwallet") { "addwallet".into() }
-            else { "import_mnemonic".into() }
-        };
-        let gui: Vec<String> = self.spec.commands[&cmd_id]["gui"].as_array().map(|a| a.iter().filter_map(|g| g.as_str().map(|s| s.split(" (").next().unwrap_or("").to_string())).collect()).unwrap_or_default();
-        let first_screen = gui.iter().find(|g| self.spec.states.contains_key(*g) && !g.starts_with("prompt.wallet_nokey")).cloned();
-        let confirm = confirm.unwrap_or("Confirm");
+    /// Which row of the command table handles this request.
+    fn cmd_of(&self, request: &str) -> String {
+        let prefix = request.split(' ').next().unwrap_or("").to_string();
+        if self.spec.commands.contains_key(&prefix) {
+            prefix
+        } else if request.starts_with("cHNi") || request.starts_with("UR:") {
+            "sign".into()
+        } else if request.contains('&') || prefix.starts_with("addwallet") {
+            "addwallet".into()
+        } else {
+            "import_mnemonic".into()
+        }
+    }
+
+    /// First screen the command table names for this command, if any.
+    fn host_first_screen(&self, cmd_id: &str) -> Option<String> {
+        let gui: Vec<String> = self.spec.commands[cmd_id]["gui"].as_array().map(|a| {
+            a.iter().filter_map(|g| g.as_str().map(|x| x.split(" (").next().unwrap_or("").to_string())).collect()
+        }).unwrap_or_default();
+        gui.iter().find(|g| self.spec.states.contains_key(g.as_str()) && !g.starts_with("prompt.wallet_nokey")).cloned()
+    }
+
+    /// Answer of a command that needs no interaction (fingerprint, listwallets, ...).
+    fn table_answer(&self, _request: &str, cmd_id: &str) -> String {
+        match cmd_id {
+            "fingerprint" => self.spec.test_mnemonic["fingerprint"].clone(),
+            "listwallets" => {
+                let names: Vec<String> = match self.vars.get("wallets") { Some(Var::List(l)) => l.clone(), _ => vec![] };
+                format!("[{}]", names.iter().map(|n| format!("\"{}\"", n)).collect::<Vec<_>>().join(", "))
+            }
+            "getlabel" => { let l = self.str_var("label"); if l.is_empty() { "Specter-DIY".into() } else { l } }
+            _ => {
+                let example = &self.spec.commands[cmd_id]["example"]["response"];
+                example.as_str().unwrap_or("success").to_string()
+            }
+        }
+    }
+
+    /// Show a host-opened screen above the current one.
+    fn open_host(&mut self, state: &str) -> Snapshot {
         self.stack.push(self.state.clone());
         self.in_host_request = true;
         self.as_popup = true;
-        let snap: Option<Snapshot>;
-        match first_screen.as_deref() {
+        self.state = state.to_string();
+        self.emit()
+    }
+
+    /// Begin a host request. `Some(snapshot)` is the first popup the user must
+    /// answer on the device; `None` means the answer comes from the tables.
+    pub fn host_begin(&mut self, request: &str) -> Option<Snapshot> {
+        let cmd_id = self.cmd_of(request);
+        self.host_result = None;
+        self.host_cmd = Some(cmd_id.clone());
+        self.in_host_request = false;
+        self.as_popup = false;
+        let first = self.host_first_screen(&cmd_id);
+        match first.as_deref() {
             Some("prompt.signmessage") => {
                 self.set("path", Var::Str(request.splitn(3, ' ').nth(1).unwrap_or("").into()));
-                self.state = "prompt.signmessage".into();
-                snap = self.emit().into();
-                self.answer_prompt(confirm)?;
-                Ok(snap.unwrap())
+                Some(self.open_host("prompt.signmessage"))
             }
             Some("prompt.setlabel") => {
                 let new_label = request.splitn(2, ' ').nth(1).unwrap_or("").to_string();
                 let old_label = self.str_var("label");
                 self.set("label_new", Var::Str(new_label.clone()));
-                self.set("current label", Var::Str(old_label.clone()));
-                self.set("label", Var::Str(new_label.clone()));
-                self.state = "prompt.setlabel".into();
-                snap = self.emit().into();
-                if confirm == "Confirm" { self.host_result = Some(new_label); } else {
-                    self.host_result = Some("error: User cancelled".into());
-                    self.set("label", Var::Str(old_label));
-                }
-                self.enter("$pop", 1, "");
-                Ok(snap.unwrap())
+                self.set("current label", Var::Str(old_label));
+                self.set("label", Var::Str(new_label));
+                Some(self.open_host("prompt.setlabel"))
             }
             Some("wallet.confirm") => {
                 let name = request.splitn(2, ' ').nth(1).and_then(|r| r.split('&').next()).unwrap_or("Imported").to_string();
                 self.set("new wallet name", Var::Str(name.clone()));
-                self.set("wallet.name", Var::Str(name.clone()));
+                self.set("wallet.name", Var::Str(name));
                 // the model only holds the m/44h/1h/0h xpub of the test mnemonic
-                let foreign = request.contains("/84h/1h/0h]");
-                let mut snap_opt: Option<Snapshot> = None;
-                if foreign {
-                    self.state = "prompt.wallet_nokey".into();
-                    snap_opt = Some(self.emit());
-                    if confirm != "Confirm" {
-                        self.host_result = Some("error: User cancelled".into());
-                        self.enter("$pop", 1, "");
-                        return Ok(snap_opt.unwrap());
-                    }
+                if request.contains("/84h/1h/0h]") {
+                    Some(self.open_host("prompt.wallet_nokey"))
+                } else {
+                    Some(self.open_host("wallet.confirm"))
                 }
-                self.state = "wallet.confirm".into();
-                if snap_opt.is_none() { snap_opt = Some(self.emit()); }
-                let found = self.find_transition(&Action::Click(confirm.into()), None);
-                if std::env::var("SPECTE_DEBUG").is_ok() {
-                    eprintln!("[dbg] addwallet state={} confirm={} found={:?}", self.state, confirm, found.as_ref().map(|(t, _, _)| (t.from.clone(), t.to.clone(), t.host_result.clone())));
-                }
-                let (t, flags, _) = found.ok_or("cannot confirm addwallet")?;
-                self.apply_set(&t.set, &flags);
-                self.host_result = self.map_host_result(t.host_result.as_deref());
-                self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "");
-                Ok(snap_opt.unwrap())
             }
-            Some("mnemonic.imported") => {
-                self.state = "mnemonic.imported".into();
-                snap = self.emit().into();
-                let a = Action::Click(confirm.into());
-                let (t, flags, _) = self.find_transition(&a, None).ok_or("cannot confirm mnemonic import")?;
-                self.apply_set(&t.set, &flags);
-                self.host_result = self.map_host_result(t.host_result.as_deref());
-                self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "");
-                Ok(snap.unwrap())
-            }
-            Some("prompt.backup") => {
-                self.state = "prompt.backup".into();
-                snap = self.emit().into();
-                self.answer_prompt(confirm)?;
-                Ok(snap.unwrap())
-            }
+            Some("mnemonic.imported") => Some(self.open_host("mnemonic.imported")),
+            Some("prompt.backup") => Some(self.open_host("prompt.backup")),
             _ if cmd_id == "sign" => {
                 self.set("signed_inputs", Var::Int(0));
                 self.set("num_inputs", Var::Int(1));
+                self.stack.push(self.state.clone());
+                self.in_host_request = true;
+                self.as_popup = true;
                 self.start_pipeline("tx.sign");
-                let snap = self.trace.last().unwrap().clone();
-                let (t, flags, _) = self.find_transition(&Action::Click(confirm.into()), None).ok_or("cannot answer the transaction prompt")?;
-                self.apply_set(&t.set, &flags);
-                if t.to.as_deref() == Some("$pop") {
-                    self.host_result = self.map_host_result(t.host_result.as_deref());
-                    self.pipeline_stages.clear();
-                    self.enter("$pop", 1, "");
-                } else {
-                    self.next_stage();
-                    if self.pipeline_stages.is_empty() && self.state == "alert.tx_signed" {
-                        // the model cannot sign: it answers with the legacy vector of the story
-                        self.host_result = self.spec.commands["sign"]["example"]["response"].as_str().map(str::to_string);
-                        self.enter("$pop", 1, "");
-                    }
-                }
-                Ok(snap)
+                Some(self.trace.last().unwrap().clone())
             }
             _ => {
-                self.as_popup = false;
-                self.in_host_request = false;
-                let example = &self.spec.commands[&cmd_id]["example"]["response"];
-                self.host_result = Some(match cmd_id.as_str() {
-                    "fingerprint" => self.spec.test_mnemonic["fingerprint"].clone(),
-                    "listwallets" => {
-                        let names: Vec<String> = match self.vars.get("wallets") { Some(Var::List(l)) => l.clone(), _ => vec![] };
-                        format!("[{}]", names.iter().map(|n| format!("\"{}\"", n)).collect::<Vec<_>>().join(", "))
-                    }
-                    "getlabel" => self.str_var("label"),
-                    _ if example.is_string() => example.as_str().unwrap_or("success").to_string(),
-                    _ => "success".into(),
-                });
-                self.stack.pop();
-                Ok(self.snapshot())
+                self.host_result = Some(self.table_answer(request, &cmd_id));
+                None
             }
         }
+    }
+
+    /// A host request driven to its end by always tapping `confirm`, as the stories do.
+    fn host(&mut self, request: &str, confirm: Option<&str>) -> Result<Snapshot, String> {
+        let confirm = confirm.unwrap_or("Confirm").to_string();
+        let Some(first) = self.host_begin(request) else { return Ok(self.snapshot()) };
+        let first_state = self.state.clone();
+        let mut snap = first;
+        for _ in 0..16 {
+            if !self.in_host_request || self.host_result.is_some() || self.state == "alert.tx_signed" {
+                break;
+            }
+            self.act(&Action::Click(confirm.clone()))?;
+            snap = self.trace.last().unwrap().clone();
+        }
+        if first_state == "prompt.setlabel" && self.host_result.as_deref() == Some("error: User cancelled") {
+            let old = self.str_var("current label");
+            self.set("label", Var::Str(old));
+        }
+        if self.host_cmd.as_deref() == Some("sign") && self.state == "alert.tx_signed" {
+            // USB answers with the PSBT itself: the model declares the legacy vector
+            self.host_result = self.spec.commands["sign"]["example"]["response"].as_str().map(str::to_string);
+            self.enter("$pop", 1, "");
+        }
+        Ok(Self::first_popup(&snap, &first_state, self))
     }
 
     fn answer_prompt(&mut self, confirm: &str) -> Result<(), String> {

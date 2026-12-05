@@ -28,6 +28,14 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   step "Rust model replays the stories"
   (cd rust && cargo test -q 2>&1 | grep -E "test result|FAILED|  - " | tee -a "$LOG")
   grep -q "test result: ok. 1 passed" "$LOG" || fail "cargo test"
+  step "Robot: target=rust_sim (Rust core over the harness protocol, private netns)"
+  (cd rust && cargo build -q 2>&1 | grep -E "^error" -A 6 | tee -a "$LOG")
+  grep -q "^error" "$LOG" && fail "cargo build specte-sim"
+  rm -rf build/robot-rust
+  timeout 400 tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE \
+    --outputdir build/robot-rust --variable SPECTER_TARGET:rust_sim tests/robot/generated 2>&1 \
+    | grep -E "FAIL \||tests," | tail -20 | tee -a "$LOG"
+  grep -qE "^[0-9]+ tests, [0-9]+ passed, 0 failed" "$LOG" || fail "robot rust_sim"
 fi
 
 if [[ "$mode" == all || "$mode" == legacy ]]; then

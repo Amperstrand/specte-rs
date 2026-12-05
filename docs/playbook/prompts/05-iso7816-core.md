@@ -1,5 +1,12 @@
 # Task: permissive ISO 7816 smartcard protocol core (Part 05)
 
+> **SUSPENDED, do not run (owner directive, 2026-12-05 afternoon).** Licensing is not a
+> constraint for now and existing code is to be preferred. The ISO 7816 / CCID stack already
+> exists in `/root/src/ccid-firmware-rs` (`crates/ccid-core`, `crates/card-interface`,
+> `crates/ccid-protocol`, `crates/boards`) and is the primary firmware for the Specter shield on
+> the F469. Adopt it. This file stays as the description of a clean-room rewrite, in case one is
+> wanted later.
+
 You are an embedded-Rust engineer. Goal: a `no_std`, sans-IO crate that speaks ISO 7816-3 to a
 contact smartcard (the protocol layer a card reader or a card client needs), under a permissive
 licence, written clean-room. Start your first reply with one line naming this task file.

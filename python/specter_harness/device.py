@@ -20,6 +20,7 @@ from typing import Any, Callable
 from .expectations import snapshot_template
 from .images import ImageDiff, compare_images
 from .legacy_sim import LegacySim
+from .rust_sim import RustSim
 from .spec_driver import SpecBackend
 
 # special keys accepted by Press Key (LVGL symbols live in a private use area)
@@ -180,8 +181,16 @@ class DeviceSession:
             self._backend = backend
             self.gui = backend.gui
             self.usb = backend.usb
+        elif target == "rust_sim":
+            # the Rust core (rust/sim): no renderer yet, same protocol
+            backend = RustSim(network=network, fresh=fresh,
+                              log_path=log_path or (self.artifacts / "rust-sim.log"))
+            backend.start()
+            self._backend = backend
+            self.gui = backend.gui
+            self.usb = backend.usb
         else:
-            raise ValueError(f"unknown target {target!r}; implemented: spec, legacy_sim. Planned: rust_sim, serial")
+            raise ValueError(f"unknown target {target!r}; implemented: spec, legacy_sim, rust_sim. Planned: serial")
 
     # ------------------------------------------------------------------ core
     def close(self) -> None:
@@ -313,12 +322,15 @@ class DeviceSession:
         """
         deadline = time.monotonic() + timeout
         while True:
+            marker = self._marker()
             try:
                 ack = self.gui.command({"cmd": "screen"}, timeout=5)
             except TimeoutError:
                 ack = None
             if ack is not None and ack.get("ok"):
-                ev = self.gui.wait_screen(None, timeout=5)
+                # only the snapshot answer counts: a re-emitted screen left in the
+                # queue by an earlier request must not be mistaken for the current one
+                ev = self.gui.wait_screen(None, timeout=5, after_seq=marker)
                 if ev is not None:
                     self._record_screen(ev)
                     return ev

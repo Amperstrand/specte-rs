@@ -18,6 +18,7 @@ Everything is data in `spec/`. Three executors run the same generated Robot suit
 | `spec` | pure-Python interpreter of the spec (`python/specter_harness/spec.py`) | 16/16 stories |
 | `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation, compared to the spec | 16/16 stories |
 | `rust` | `rust/model`: the same interpreter in Rust, the navigation core the firmware will use | 16/16 stories (`cargo test`) |
+| `rust_sim` | `rust/sim`: that core as a process speaking the snapshot protocol (no renderer yet) | 16/16 stories |
 
 The Rust firmware target (`rust_sim`, then STM32F469 hardware) plugs into the same
 keywords (`python/specter_harness/keywords.py`) through the snapshot protocol of

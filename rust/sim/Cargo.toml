@@ -1,0 +1,9 @@
+[package]
+name = "specte-sim"
+version = "0.1.0"
+edition = "2021"
+description = "specte-rs core driven over the harness snapshot protocol (target rust_sim); no renderer yet"
+
+[dependencies]
+specte-model = { path = "../model" }
+serde_json = "1"
