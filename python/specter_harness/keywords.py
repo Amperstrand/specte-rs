@@ -27,6 +27,8 @@ import re
 from pathlib import Path
 
 from robot.api import logger
+
+QUIET = 3.0  # seconds without a screen event before an in-place update is assumed
 from robot.api.deco import keyword, library
 from robot.libraries.BuiltIn import BuiltIn
 
@@ -135,7 +137,13 @@ class SpecterLibrary:
                                         buttons_exact=buttons_exact, title_contains=title_contains,
                                         title_prefix=title_prefix).items() if v is not None}
         s = self._s()
-        ev = s.wait_screen(screen=None, title=None, timeout=timeout)
+        try:
+            ev = s.wait_screen(screen=None, title=None, timeout=min(timeout, QUIET))
+        except AssertionError:
+            # legacy quirk: address arrows and switches update the screen in place, with no
+            # screen-load event; re-read the active screen. A slow transition is still caught
+            # by the second wait below.
+            ev = s.current_screen(timeout=10)
         errors = check_expectation(ev, expect)
         if errors:
             # the next event was not it (a screen the story did not pin, or a

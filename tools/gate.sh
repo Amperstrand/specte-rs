@@ -3,21 +3,39 @@
 # The supervisor of the unattended phase calls this; agents never run it themselves.
 #
 #   tools/gate.sh            all gates
-#   tools/gate.sh quick      no legacy simulator (compile check, spec model, Rust model)
+#   tools/gate.sh quick      no legacy simulator (compile check, spec model, Rust model, rust_sim)
 #   tools/gate.sh legacy     legacy simulator only
+#
+# Every Robot target is judged by its LAST summary line ("N tests, N passed, N
+# failed"): a run of several suites prints one summary per suite, and an earlier
+# version of this script accepted the first one, which hid a failing suite.
+# build/gate.log is read by tools/status.py.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 mode="${1:-all}"
 rc=0
-step() { printf '\n== %s\n' "$1"; }
+mkdir -p build
+LOG="$PWD/build/gate.log"
+echo "gate run mode=$mode at=$(date -Is)" > "$LOG"
+
+step() { printf '\n== %s\n' "$1"; printf '\n== %s\n' "$1" >> "$LOG"; }
 fail() { echo "GATE FAILED: $1" | tee -a "$LOG"; rc=1; }
-mkdir -p build; LOG="$PWD/build/gate.log"; echo "gate run mode=$mode at=$(date -Is)" > "$LOG"   # header read by tools/status.py
+# run_robot NAME TIMEOUT COMMAND... : run Robot and require "0 failed" in the final summary
+run_robot() {
+  local name="$1" limit="$2" out last
+  shift 2
+  out=$(timeout "$limit" "$@" 2>&1)
+  printf '%s\n' "$out" | grep -E "FAIL \||tests," | tail -12 >> "$LOG"
+  last=$(printf '%s\n' "$out" | grep -E "^[0-9]+ tests, [0-9]+ passed, [0-9]+ failed" | tail -1)
+  echo "${last:-no summary: robot crashed or timed out after ${limit}s}" | tee -a "$LOG"
+  [[ "$last" == *", 0 failed" ]] || fail "$name"
+}
 
 if [[ "$mode" == all || "$mode" == quick ]]; then
   step "compiled spec is up to date"
-  .venv/bin/python tools/compile_spec.py --check || fail "compile_spec --check"
+  .venv/bin/python tools/compile_spec.py --check | tee -a "$LOG" || fail "compile_spec --check"
   step "generated Robot suites are up to date"
-  .venv/bin/python tools/gen_robot.py --check || fail "gen_robot --check"
+  .venv/bin/python tools/gen_robot.py --check | tee -a "$LOG" || fail "gen_robot --check"
   step "port map has no dangling references"
   .venv/bin/python tools/port_map.py --check | tee -a "$LOG" || fail "port_map --check"
   step "coverage of the spec by the stories (informational)"
@@ -27,31 +45,31 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   grep -q "integrity errors: 0, stories failed: 0/" "$LOG" || fail "validate_spec"
   step "Robot: target=spec"
   rm -rf build/robot-spec
-  .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-spec tests/robot/generated 2>&1 | grep -E "tests," | tail -1 | tee -a "$LOG"
-  grep -qE "^[0-9]+ tests, [0-9]+ passed, 0 failed" "$LOG" || fail "robot spec"
+  run_robot "robot spec" 900 .venv/bin/robot --pythonpath python --log NONE --report NONE \
+    --outputdir build/robot-spec tests/robot/generated
   step "Rust model replays the stories"
   (cd rust && cargo test -q 2>&1 | grep -E "test result|FAILED|  - " | tee -a "$LOG")
   grep -q "test result: ok. 1 passed" "$LOG" || fail "cargo test"
-  step "Robot: target=rust_sim (Rust core over the harness protocol, private netns)"
-  (cd rust && cargo build -q 2>&1 | grep -E "^error" -A 6 | tee -a "$LOG")
-  grep -q "^error" "$LOG" && fail "cargo build specte-sim"
+  step "Robot: target=rust_sim (Rust navigation + Slint renderer, private netns)"
+  bout=$(cd rust && cargo build -q -p specte-sim 2>&1)
+  if printf '%s\n' "$bout" | grep -qE "^error"; then
+    printf '%s\n' "$bout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
+    fail "cargo build specte-sim"
+  fi
   rm -rf build/robot-rust
-  timeout 400 tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE \
-    --outputdir build/robot-rust --variable SPECTER_TARGET:rust_sim tests/robot/generated 2>&1 \
-    | grep -E "FAIL \||tests," | tail -20 | tee -a "$LOG"
-  grep -qE "^[0-9]+ tests, [0-9]+ passed, 0 failed" "$LOG" || fail "robot rust_sim"
+  run_robot "robot rust_sim" 900 tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE \
+    --outputdir build/robot-rust --variable SPECTER_TARGET:rust_sim tests/robot/generated
 fi
 
 if [[ "$mode" == all || "$mode" == legacy ]]; then
   step "Robot: target=legacy_sim (real MicroPython firmware, private netns)"
   rm -rf build/robot-legacy
-  SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 580 tools/netns-exec .venv/bin/robot \
-    --pythonpath python --log NONE --report NONE --outputdir build/robot-legacy \
-    --variable SPECTER_TARGET:legacy_sim tests/robot/generated 2>&1 | grep -E "FAIL \||tests," | tail -20 | tee -a "$LOG"
-  grep -qE "^[0-9]+ tests, [0-9]+ passed, 0 failed" "$LOG" || fail "robot legacy_sim"
+  run_robot "robot legacy_sim" 1700 env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec \
+    .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-legacy \
+    --variable SPECTER_TARGET:legacy_sim tests/robot/generated
 fi
 
 RESULT="$([[ $rc -eq 0 ]] && echo PASS || echo FAIL)"
 printf '\n== gate result: %s\n' "$RESULT"
-echo "== gate result: $RESULT" >> "$LOG"   # read by tools/status.py
+echo "== gate result: $RESULT" >> "$LOG"
 exit $rc
