@@ -3,8 +3,8 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-06T11:31:37+01:00",
-  "stories": 110,
+  "gate_run": "2026-12-06T11:39:50+01:00",
+  "stories": 112,
   "proven_stories": 55,
   "rows_by_status": {
    "done": 86,
@@ -214,7 +214,7 @@
     "crawl.037",
     "edge.014"
    ],
-   "source": "src/hosts/sd.py:80-82 (SDHost.select_file raises HostError when no file matches, text at :81, before the 'Select a file' menu of :99); the error escapes Specter.import_mnemonic (src/specter.py:299) to Specter.handle_exception (src/specter.py:125; the recorded title and button are those of its gui.error alert at :135 -> src/gui/async_gui.py:161: Alert, button_text='OK'); title 'Host error' = HostError.prefix (src/hosts/core.py:9)",
+   "source": "src/hosts/sd.py:80-82 (SDHost.select_file raises HostError when no file matches, text at :81, before the 'Select a file' menu of :99); the error escapes Specter.import_mnemonic (src/specter.py:299) or Specter.mainmenu (src/specter.py:379) to Specter.handle_exception (src/specter.py:125; the recorded title and button are those of its gui.error alert at :135 -> src/gui/async_gui.py:161: Alert, button_text='OK'); title 'Host error' = HostError.prefix (src/hosts/core.py:9)",
    "rendered": true
   },
   "alert.settings_confirm_error": {
@@ -497,6 +497,8 @@
     "edge.016",
     "edge.017",
     "edge.018",
+    "edge.019",
+    "edge.020",
     "edge.021",
     "edge.022",
     "edge.023",
@@ -770,6 +772,8 @@
     "edge.016",
     "edge.017",
     "edge.018",
+    "edge.019",
+    "edge.020",
     "edge.021",
     "edge.022",
     "edge.023",
@@ -1431,6 +1435,8 @@
     "edge.016",
     "edge.017",
     "edge.018",
+    "edge.019",
+    "edge.020",
     "edge.021",
     "edge.022",
     "edge.023",
@@ -1610,6 +1616,8 @@
     "edge.016",
     "edge.017",
     "edge.018",
+    "edge.019",
+    "edge.020",
     "edge.021",
     "edge.022",
     "edge.023",
@@ -1777,7 +1785,8 @@
     "crawl.035"
    ],
    "exercised_by": [
-    "crawl.035"
+    "crawl.035",
+    "edge.019"
    ],
    "source": "src/specter.py:592",
    "rendered": true
@@ -1877,7 +1886,8 @@
     "crawl.036"
    ],
    "exercised_by": [
-    "crawl.036"
+    "crawl.036",
+    "edge.020"
    ],
    "source": "src/specter.py:600",
    "rendered": true
@@ -2017,6 +2027,8 @@
     "edge.016",
     "edge.017",
     "edge.018",
+    "edge.019",
+    "edge.020",
     "edge.031",
     "edge.032",
     "edge.033",
@@ -2755,6 +2767,8 @@
     "edge.016",
     "edge.017",
     "edge.018",
+    "edge.019",
+    "edge.020",
     "edge.021",
     "edge.022",
     "edge.023",
@@ -3087,6 +3101,8 @@
     "edge.016",
     "edge.017",
     "edge.018",
+    "edge.019",
+    "edge.020",
     "edge.031",
     "edge.032",
     "edge.033",

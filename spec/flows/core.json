@@ -714,9 +714,20 @@
       "from": "menu.main",
       "do": "click",
       "arg": "Open SD card file",
+      "to": "alert.sd_no_files",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:379 (Specter.mainmenu: host.get_data, src/hosts/sd.py:43 SDHost.get_data -> :71 SDHost.select_file) and src/hosts/sd.py:80-82 (HostError raised before the 'Select a file' menu of :99 when no file on the card has an allowed extension) -> Specter.handle_exception (src/specter.py:125, gui.error at :135 -> src/gui/async_gui.py:161: Alert, button_text='OK'). Recorded (edge.024 step 4, key in RAM): 'Host error' with the single button 'OK', no menu in between. The exception unwinds to the main loop, so the navigation stack is gone"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Open SD card file",
+      "when": "the SD card has a file with an allowed extension",
       "to": "sd.select_file",
       "push": "menu.main",
-      "source": "src/specter.py:379"
+      "source": "src/specter.py:379 (host.get_data) and src/hosts/sd.py:99 (the 'Select a file' menu is only built when a file on the card has an allowed extension). Not recorded: the legacy simulator emulates a card without matching files, so this path never fires in the models (prose guard)"
     },
     {
       "from": "menu.main",

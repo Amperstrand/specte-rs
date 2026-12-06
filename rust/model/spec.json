@@ -1796,7 +1796,7 @@
    "modal": false,
    "note": null,
    "screen": "alert",
-   "source": "src/hosts/sd.py:80-82 (SDHost.select_file raises HostError when no file matches, text at :81, before the 'Select a file' menu of :99); the error escapes Specter.import_mnemonic (src/specter.py:299) to Specter.handle_exception (src/specter.py:125; the recorded title and button are those of its gui.error alert at :135 -> src/gui/async_gui.py:161: Alert, button_text='OK'); title 'Host error' = HostError.prefix (src/hosts/core.py:9)",
+   "source": "src/hosts/sd.py:80-82 (SDHost.select_file raises HostError when no file matches, text at :81, before the 'Select a file' menu of :99); the error escapes Specter.import_mnemonic (src/specter.py:299) or Specter.mainmenu (src/specter.py:379) to Specter.handle_exception (src/specter.py:125; the recorded title and button are those of its gui.error alert at :135 -> src/gui/async_gui.py:161: Alert, button_text='OK'); title 'Host error' = HostError.prefix (src/hosts/core.py:9)",
    "title": "Host error",
    "with_cancel": false
   },
@@ -17338,11 +17338,32 @@
    "from": "menu.main",
    "host_result": null,
    "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:379 (Specter.mainmenu: host.get_data, src/hosts/sd.py:43 SDHost.get_data -> :71 SDHost.select_file) and src/hosts/sd.py:80-82 (HostError raised before the 'Select a file' menu of :99 when no file on the card has an allowed extension) -> Specter.handle_exception (src/specter.py:125, gui.error at :135 -> src/gui/async_gui.py:161: Alert, button_text='OK'). Recorded (edge.024 step 4, key in RAM): 'Host error' with the single button 'OK', no menu in between. The exception unwinds to the main loop, so the navigation stack is gone",
+   "to": "alert.sd_no_files",
+   "when": true
+  },
+  {
+   "arg": "Open SD card file",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.main",
+   "host_result": null,
+   "pipeline": null,
    "push": "menu.main",
    "set": [],
-   "source": "src/specter.py:379",
+   "source": "src/specter.py:379 (host.get_data) and src/hosts/sd.py:99 (the 'Select a file' menu is only built when a file on the card has an allowed extension). Not recorded: the legacy simulator emulates a card without matching files, so this path never fires in the models (prose guard)",
    "to": "sd.select_file",
-   "when": true
+   "when": [
+    "flag",
+    "the SD card has a file with an allowed extension"
+   ]
   },
   {
    "arg": "Lock device",
@@ -18456,6 +18477,23 @@
      "var",
      "mnemonic_loaded"
     ]
+   ]
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.sd_no_files",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:212 (the exception unwinds to the main loop, which shows the main menu again when a key is in RAM, as after set_mnemonic at src/specter.py:269). The alert is recorded with a key in RAM (edge.024 step 4, from the main menu); the OK click itself is not recorded there. From the source, not recorded",
+   "to": "menu.main",
+   "when": [
+    "var",
+    "mnemonic_loaded"
    ]
   },
   {

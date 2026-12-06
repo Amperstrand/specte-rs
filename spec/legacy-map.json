@@ -50,7 +50,7 @@
   "stories": 112,
   "states": 105,
   "states_exercised": 66,
-  "transitions": 252,
+  "transitions": 254,
   "transitions_exercised": 111,
   "renderer": {
    "templates": 23,
