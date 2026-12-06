@@ -1,0 +1,844 @@
+{
+ "trace_summary": "docs/research/exp/a/trace-summary.json (run 4 of 2026-12-06: 55 of 55 tests passed under the tracer)",
+ "caveat": "A module is 'observed' when a call of one of its functions through a module attribute, or of one of its methods, was recorded. The tracer wraps module attributes and class methods. A name bound with `from x import y` before the sweep keeps the original function, so a module can be executed and still be absent here. The list of modules never observed mixes code the stories do not reach with code they call through early-bound names; separating the two (by patching every namespace that holds the same function object) is the next step of EXP-A.",
+ "firmware_modules": 77,
+ "firmware_modules_observed": [
+  "app",
+  "apps.compatibility",
+  "apps.label",
+  "apps.wallets.app",
+  "apps.wallets.liquid.wallet",
+  "apps.wallets.manager",
+  "apps.xpubs.screens",
+  "gui.async_gui",
+  "gui.components",
+  "gui.components.battery",
+  "gui.components.modal",
+  "gui.screens.input",
+  "gui.screens.mnemonic",
+  "gui.screens.qralert",
+  "gui.screens.transaction",
+  "gui.specter",
+  "gui.tcp_gui",
+  "helpers",
+  "hosts",
+  "hosts.sd",
+  "hosts.usb",
+  "keystore",
+  "keystore.memorycard",
+  "main",
+  "platform",
+  "rng",
+  "specter"
+ ],
+ "firmware_modules_never_observed": [
+  "apps.bip85",
+  "apps.blindingkeys.app",
+  "apps.signmessage.signmessage",
+  "apps.wallets.embit_compat",
+  "apps.wallets.liquid.manager",
+  "apps.wallets.screens",
+  "apps.wallets.wallet",
+  "apps.xpubs.xpubs",
+  "gui.common",
+  "gui.components.keyboard",
+  "gui.components.mnemonic",
+  "gui.components.qrcode",
+  "gui.core",
+  "gui.decorators",
+  "gui.screens.alert",
+  "gui.screens.menu",
+  "gui.screens.progress",
+  "gui.screens.prompt",
+  "gui.screens.screen",
+  "gui.screens.settings",
+  "hosts.core",
+  "hosts.qr",
+  "keystore.core",
+  "keystore.flash",
+  "keystore.javacard.applets.applet",
+  "keystore.javacard.applets.memorycard",
+  "keystore.javacard.applets.secureapplet",
+  "keystore.javacard.applets.securechannel",
+  "keystore.javacard.util",
+  "keystore.ram",
+  "keystore.sdcard",
+  "qrencoder"
+ ],
+ "embit_modules": 49,
+ "embit_modules_observed": [
+  "embit.base58",
+  "embit.bech32",
+  "embit.bip32",
+  "embit.bip39",
+  "embit.compact",
+  "embit.descriptor.checksum",
+  "embit.descriptor.descriptor",
+  "embit.descriptor.miniscript",
+  "embit.ec",
+  "embit.hashes",
+  "embit.liquid.descriptor",
+  "embit.liquid.psetview",
+  "embit.liquid.slip77",
+  "embit.misc",
+  "embit.script"
+ ],
+ "embit_modules_never_observed": [
+  "embit",
+  "embit.base",
+  "embit.bip85",
+  "embit.descriptor",
+  "embit.descriptor.arguments",
+  "embit.descriptor.base",
+  "embit.descriptor.errors",
+  "embit.descriptor.taptree",
+  "embit.finalizer",
+  "embit.liquid",
+  "embit.liquid.addresses",
+  "embit.liquid.blech32",
+  "embit.liquid.blip32",
+  "embit.liquid.finalizer",
+  "embit.liquid.networks",
+  "embit.liquid.pset",
+  "embit.liquid.transaction",
+  "embit.networks",
+  "embit.psbt",
+  "embit.psbtview",
+  "embit.slip39",
+  "embit.transaction",
+  "embit.util",
+  "embit.util.ctypes_secp256k1",
+  "embit.util.key",
+  "embit.util.py_ripemd160",
+  "embit.util.py_secp256k1",
+  "embit.util.secp256k1",
+  "embit.wordlists",
+  "embit.wordlists.base",
+  "embit.wordlists.bip39",
+  "embit.wordlists.slip39",
+  "embit.wordlists.ubip39",
+  "embit.wordlists.uslip39"
+ ],
+ "other_modules_observed": [
+  "lvqr"
+ ],
+ "per_module": {
+  "config_default": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "qrencoder": {
+   "functions": 25,
+   "methods": 25,
+   "classes": 4
+  },
+  "helpers": {
+   "functions": 16,
+   "methods": 16,
+   "classes": 0
+  },
+  "errors": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 1
+  },
+  "git_info": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "platform": {
+   "functions": 29,
+   "methods": 29,
+   "classes": 2
+  },
+  "specter": {
+   "functions": 12,
+   "methods": 13,
+   "classes": 2
+  },
+  "rng": {
+   "functions": 5,
+   "methods": 3,
+   "classes": 1
+  },
+  "app": {
+   "functions": 6,
+   "methods": 6,
+   "classes": 2
+  },
+  "main": {
+   "functions": 1,
+   "methods": 1,
+   "classes": 0
+  },
+  "gui": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "gui.tcp_gui": {
+   "functions": 2,
+   "methods": 2,
+   "classes": 1
+  },
+  "gui.common": {
+   "functions": 8,
+   "methods": 8,
+   "classes": 0
+  },
+  "gui.decorators": {
+   "functions": 7,
+   "methods": 7,
+   "classes": 0
+  },
+  "gui.specter": {
+   "functions": 1,
+   "methods": 1,
+   "classes": 1
+  },
+  "gui.async_gui": {
+   "functions": 7,
+   "methods": 7,
+   "classes": 1
+  },
+  "gui.core": {
+   "functions": 3,
+   "methods": 3,
+   "classes": 0
+  },
+  "gui.components": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "gui.components.theme": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "gui.components.modal": {
+   "functions": 2,
+   "methods": 2,
+   "classes": 1
+  },
+  "gui.components.qrcode": {
+   "functions": 23,
+   "methods": 23,
+   "classes": 1
+  },
+  "gui.components.keyboard": {
+   "functions": 4,
+   "methods": 4,
+   "classes": 1
+  },
+  "gui.components.battery": {
+   "functions": 2,
+   "methods": 2,
+   "classes": 1
+  },
+  "gui.components.mnemonic": {
+   "functions": 8,
+   "methods": 8,
+   "classes": 1
+  },
+  "gui.screens.settings": {
+   "functions": 5,
+   "methods": 5,
+   "classes": 2
+  },
+  "gui.screens.screen": {
+   "functions": 6,
+   "methods": 6,
+   "classes": 1
+  },
+  "gui.screens": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "gui.screens.prompt": {
+   "functions": 1,
+   "methods": 1,
+   "classes": 1
+  },
+  "gui.screens.alert": {
+   "functions": 1,
+   "methods": 1,
+   "classes": 1
+  },
+  "gui.screens.qralert": {
+   "functions": 2,
+   "methods": 2,
+   "classes": 1
+  },
+  "gui.screens.progress": {
+   "functions": 3,
+   "methods": 3,
+   "classes": 1
+  },
+  "gui.screens.transaction": {
+   "functions": 5,
+   "methods": 5,
+   "classes": 1
+  },
+  "gui.screens.input": {
+   "functions": 13,
+   "methods": 13,
+   "classes": 4
+  },
+  "gui.screens.mnemonic": {
+   "functions": 16,
+   "methods": 19,
+   "classes": 5
+  },
+  "gui.screens.menu": {
+   "functions": 2,
+   "methods": 2,
+   "classes": 1
+  },
+  "hosts.qr": {
+   "functions": 44,
+   "methods": 46,
+   "classes": 1
+  },
+  "hosts": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "hosts.sd": {
+   "functions": 6,
+   "methods": 6,
+   "classes": 1
+  },
+  "hosts.usb": {
+   "functions": 7,
+   "methods": 7,
+   "classes": 1
+  },
+  "hosts.core": {
+   "functions": 9,
+   "methods": 9,
+   "classes": 2
+  },
+  "keystore": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "keystore.ram": {
+   "functions": 29,
+   "methods": 29,
+   "classes": 1
+  },
+  "keystore.memorycard": {
+   "functions": 19,
+   "methods": 19,
+   "classes": 1
+  },
+  "keystore.sdcard": {
+   "functions": 3,
+   "methods": 3,
+   "classes": 1
+  },
+  "keystore.core": {
+   "functions": 1,
+   "methods": 1,
+   "classes": 3
+  },
+  "keystore.flash": {
+   "functions": 19,
+   "methods": 19,
+   "classes": 1
+  },
+  "keystore.javacard": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "keystore.javacard.util": {
+   "functions": 3,
+   "methods": 3,
+   "classes": 0
+  },
+  "keystore.javacard.applets": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "keystore.javacard.applets.blindoracle": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "keystore.javacard.applets.applet": {
+   "functions": 3,
+   "methods": 3,
+   "classes": 3
+  },
+  "keystore.javacard.applets.securechannel": {
+   "functions": 8,
+   "methods": 8,
+   "classes": 3
+  },
+  "keystore.javacard.applets.secureapplet": {
+   "functions": 17,
+   "methods": 17,
+   "classes": 1
+  },
+  "keystore.javacard.applets.memorycard": {
+   "functions": 4,
+   "methods": 4,
+   "classes": 1
+  },
+  "apps.bip85": {
+   "functions": 6,
+   "methods": 6,
+   "classes": 3
+  },
+  "apps.getrandom": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 1
+  },
+  "apps": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "apps.label": {
+   "functions": 2,
+   "methods": 2,
+   "classes": 1
+  },
+  "apps.compatibility": {
+   "functions": 3,
+   "methods": 2,
+   "classes": 1
+  },
+  "apps.backup": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 1
+  },
+  "apps.xpubs": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "apps.xpubs.screens": {
+   "functions": 4,
+   "methods": 4,
+   "classes": 1
+  },
+  "apps.xpubs.xpubs": {
+   "functions": 3,
+   "methods": 3,
+   "classes": 1
+  },
+  "apps.blindingkeys": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "apps.blindingkeys.app": {
+   "functions": 3,
+   "methods": 3,
+   "classes": 1
+  },
+  "apps.signmessage.signmessage": {
+   "functions": 1,
+   "methods": 1,
+   "classes": 1
+  },
+  "apps.signmessage": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "apps.wallets": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "apps.wallets.screens": {
+   "functions": 16,
+   "methods": 15,
+   "classes": 3
+  },
+  "apps.wallets.embit_compat": {
+   "functions": 2,
+   "methods": 2,
+   "classes": 0
+  },
+  "apps.wallets.wallet": {
+   "functions": 28,
+   "methods": 28,
+   "classes": 2
+  },
+  "apps.wallets.commands": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "apps.wallets.app": {
+   "functions": 7,
+   "methods": 7,
+   "classes": 1
+  },
+  "apps.wallets.manager": {
+   "functions": 24,
+   "methods": 24,
+   "classes": 1
+  },
+  "apps.wallets.liquid": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "apps.wallets.liquid.wallet": {
+   "functions": 2,
+   "methods": 2,
+   "classes": 2
+  },
+  "apps.wallets.liquid.manager": {
+   "functions": 16,
+   "methods": 16,
+   "classes": 1
+  },
+  "embit.bip85": {
+   "functions": 5,
+   "methods": 5,
+   "classes": 1
+  },
+  "embit.base": {
+   "functions": 17,
+   "methods": 17,
+   "classes": 3
+  },
+  "embit.ec": {
+   "functions": 43,
+   "methods": 43,
+   "classes": 5
+  },
+  "embit.base58": {
+   "functions": 4,
+   "methods": 4,
+   "classes": 0
+  },
+  "embit": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "embit.finalizer": {
+   "functions": 2,
+   "methods": 2,
+   "classes": 0
+  },
+  "embit.bip39": {
+   "functions": 6,
+   "methods": 6,
+   "classes": 0
+  },
+  "embit.bip32": {
+   "functions": 28,
+   "methods": 28,
+   "classes": 2
+  },
+  "embit.misc": {
+   "functions": 6,
+   "methods": 6,
+   "classes": 0
+  },
+  "embit.hashes": {
+   "functions": 6,
+   "methods": 6,
+   "classes": 0
+  },
+  "embit.networks": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "embit.slip39": {
+   "functions": 18,
+   "methods": 16,
+   "classes": 2
+  },
+  "embit.bech32": {
+   "functions": 9,
+   "methods": 9,
+   "classes": 1
+  },
+  "embit.compact": {
+   "functions": 3,
+   "methods": 3,
+   "classes": 0
+  },
+  "embit.script": {
+   "functions": 27,
+   "methods": 27,
+   "classes": 2
+  },
+  "embit.transaction": {
+   "functions": 26,
+   "methods": 26,
+   "classes": 5
+  },
+  "embit.psbtview": {
+   "functions": 38,
+   "methods": 38,
+   "classes": 2
+  },
+  "embit.psbt": {
+   "functions": 52,
+   "methods": 52,
+   "classes": 7
+  },
+  "embit.wordlists.ubip39": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "embit.wordlists.base": {
+   "functions": 5,
+   "methods": 5,
+   "classes": 1
+  },
+  "embit.wordlists": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "embit.wordlists.bip39": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "embit.wordlists.slip39": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "embit.wordlists.uslip39": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "embit.util": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "embit.util.py_ripemd160": {
+   "functions": 4,
+   "methods": 4,
+   "classes": 0
+  },
+  "embit.util.ctypes_secp256k1": {
+   "functions": 58,
+   "methods": 8,
+   "classes": 0
+  },
+  "embit.util.key": {
+   "functions": 37,
+   "methods": 37,
+   "classes": 3
+  },
+  "embit.util.py_secp256k1": {
+   "functions": 30,
+   "methods": 30,
+   "classes": 0
+  },
+  "embit.util.secp256k1": {
+   "functions": 0,
+   "methods": 1,
+   "classes": 0
+  },
+  "embit.liquid.blech32": {
+   "functions": 9,
+   "methods": 9,
+   "classes": 0
+  },
+  "embit.liquid": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "embit.liquid.finalizer": {
+   "functions": 2,
+   "methods": 2,
+   "classes": 0
+  },
+  "embit.liquid.networks": {
+   "functions": 1,
+   "methods": 1,
+   "classes": 0
+  },
+  "embit.liquid.blip32": {
+   "functions": 1,
+   "methods": 1,
+   "classes": 1
+  },
+  "embit.liquid.pset": {
+   "functions": 29,
+   "methods": 29,
+   "classes": 3
+  },
+  "embit.liquid.slip77": {
+   "functions": 2,
+   "methods": 2,
+   "classes": 0
+  },
+  "embit.liquid.addresses": {
+   "functions": 4,
+   "methods": 4,
+   "classes": 0
+  },
+  "embit.liquid.descriptor": {
+   "functions": 28,
+   "methods": 28,
+   "classes": 3
+  },
+  "embit.liquid.psetview": {
+   "functions": 21,
+   "methods": 21,
+   "classes": 2
+  },
+  "embit.liquid.transaction": {
+   "functions": 40,
+   "methods": 40,
+   "classes": 10
+  },
+  "embit.descriptor.base": {
+   "functions": 3,
+   "methods": 3,
+   "classes": 1
+  },
+  "embit.descriptor.miniscript": {
+   "functions": 123,
+   "methods": 124,
+   "classes": 38
+  },
+  "embit.descriptor": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 0
+  },
+  "embit.descriptor.taptree": {
+   "functions": 18,
+   "methods": 18,
+   "classes": 2
+  },
+  "embit.descriptor.errors": {
+   "functions": 0,
+   "methods": 0,
+   "classes": 4
+  },
+  "embit.descriptor.arguments": {
+   "functions": 59,
+   "methods": 59,
+   "classes": 8
+  },
+  "embit.descriptor.descriptor": {
+   "functions": 27,
+   "methods": 27,
+   "classes": 1
+  },
+  "embit.descriptor.checksum": {
+   "functions": 3,
+   "methods": 3,
+   "classes": 0
+  }
+ },
+ "counting": "A module counts as having code when it has at least one `def` or `async def` at any indentation.",
+ "firmware_modules_with_a_def": 58,
+ "firmware_modules_without_any_def": [
+  "apps.__init__",
+  "apps.blindingkeys.__init__",
+  "apps.signmessage.__init__",
+  "apps.wallets.__init__",
+  "apps.wallets.commands",
+  "apps.wallets.liquid.__init__",
+  "apps.xpubs.__init__",
+  "config_default",
+  "errors",
+  "git_info",
+  "gui.__init__",
+  "gui.components.__init__",
+  "gui.components.theme",
+  "gui.screens.__init__",
+  "hosts.__init__",
+  "keystore.__init__",
+  "keystore.javacard.__init__",
+  "keystore.javacard.applets.__init__",
+  "keystore.javacard.applets.blindoracle"
+ ],
+ "firmware_modules_observed_with_a_def": [
+  "app",
+  "apps.compatibility",
+  "apps.label",
+  "apps.wallets.app",
+  "apps.wallets.liquid.wallet",
+  "apps.wallets.manager",
+  "apps.xpubs.screens",
+  "gui.async_gui",
+  "gui.components.battery",
+  "gui.components.modal",
+  "gui.screens.input",
+  "gui.screens.mnemonic",
+  "gui.screens.qralert",
+  "gui.screens.transaction",
+  "gui.specter",
+  "gui.tcp_gui",
+  "helpers",
+  "hosts.sd",
+  "hosts.usb",
+  "keystore.memorycard",
+  "main",
+  "platform",
+  "rng",
+  "specter"
+ ],
+ "firmware_modules_with_a_def_never_observed": [
+  "apps.backup",
+  "apps.bip85",
+  "apps.blindingkeys.app",
+  "apps.getrandom",
+  "apps.signmessage.signmessage",
+  "apps.wallets.embit_compat",
+  "apps.wallets.liquid.manager",
+  "apps.wallets.screens",
+  "apps.wallets.wallet",
+  "apps.xpubs.xpubs",
+  "gui.common",
+  "gui.components.keyboard",
+  "gui.components.mnemonic",
+  "gui.components.qrcode",
+  "gui.core",
+  "gui.decorators",
+  "gui.screens.alert",
+  "gui.screens.menu",
+  "gui.screens.progress",
+  "gui.screens.prompt",
+  "gui.screens.screen",
+  "gui.screens.settings",
+  "hosts.core",
+  "hosts.qr",
+  "keystore.core",
+  "keystore.flash",
+  "keystore.javacard.applets.applet",
+  "keystore.javacard.applets.memorycard",
+  "keystore.javacard.applets.secureapplet",
+  "keystore.javacard.applets.securechannel",
+  "keystore.javacard.util",
+  "keystore.ram",
+  "keystore.sdcard",
+  "qrencoder"
+ ],
+ "embit_modules_with_a_def": 38,
+ "embit_modules_with_a_def_observed": 15
+}

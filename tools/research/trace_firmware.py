@@ -25,7 +25,8 @@ named by SPECTER_TRACE_FILE:
   {"m": module, "f": function, "a": [args], "k": {kwargs}, "r": result, "t": ticks}
   {"m": ..., "f": ..., "a": ..., "x": "TypeError: ...", "t": ticks}     a call that raised
   {"mark": command, "arg": value, "t": ticks, "w": wall clock ms}       a host command
-  {"hb": ticks, "w": wall clock ms, "calls": n, "dropped": n}           heartbeat, twice a second
+  {"boot": ticks, "w": wall clock ms, "heap": free bytes}               once per simulator start
+  {"hb": ticks, "w": wall clock ms, "calls": n, "dropped": n, "free": n} heartbeat, twice a second
 
 Arguments are plain values when they are None, bool, int, float or a string of at
 most 160 characters; anything else is reduced (a list to its first four items, an
@@ -242,6 +243,9 @@ def _tr_mark(name, cmd):
         pass
 
 
+if _TR_FILE:
+    _tr_emit(_tjson.dumps({"boot": _tr_now(), "w": _tr_wall(), "heap": _tgc.mem_free()}))
+
 if _TR_FILE and _tthread is not None:
     try:
         _tthread.start_new_thread(_tr_sweep, (), stack_size=8192)
@@ -296,9 +300,14 @@ HEX = re.compile(r"\b[0-9a-fA-F]{32,}\b")
 DIGITS = re.compile(r"^\d{4,9}$")
 
 
+BASE58 = re.compile(r"\b[123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz]{40,}\b")
+PLACEHOLDER = re.compile(r"^(<[^>]*>|bytes\(\d+\)|\.\.\.\(\d+\))$")
+
+
 def mask(v):
     if isinstance(v, str):
         v = KEY.sub("<extended key>", v)
+        v = BASE58.sub("<base58>", v)
         v = MNEMONIC.sub("<mnemonic>", v)
         v = HEX.sub("<hex>", v)
         if DIGITS.match(v):
@@ -312,7 +321,11 @@ def mask(v):
 
 
 def plain(v):
-    return v is None or isinstance(v, (bool, int, float)) or isinstance(v, str) and len(v) <= 160
+    """A value the trace recorded as it is: None, bool, int, float, or a string that is neither a
+    placeholder the tracer put in for something larger nor a truncation of a longer text."""
+    if v is None or isinstance(v, (bool, int, float)):
+        return True
+    return isinstance(v, str) and len(v) <= 160 and not PLACEHOLDER.match(v)
 
 
 def ticks_to_wall(heartbeats, t):
@@ -328,6 +341,11 @@ def summary(trace: Path, robot: Path | None) -> dict:
     funcs: dict = {}
     marks = []
     heartbeats = []
+    last_hb = {}
+    min_free = None
+    processes = 0
+    calls_total = 0
+    prev_tick = -1
     records = bad = 0
     with open(trace) as f:
         for line in f:
@@ -336,8 +354,19 @@ def summary(trace: Path, robot: Path | None) -> dict:
             except Exception:
                 bad += 1
                 continue
+            if "boot" in rec:
+                processes += 1
+                continue
             if "hb" in rec:
-                heartbeats.append((rec["t"], rec["w"]))
+                heartbeats.append((rec["hb"], rec["w"]))
+                if (rec.get("calls") or 0) < (last_hb.get("calls") or 0):   # the counter went backwards: a new simulator process
+                    if processes == 0:      # a trace from before the tracer wrote boot lines
+                        processes += 1
+                    calls_total += last_hb.get("calls") or 0
+                prev_tick = rec["hb"]
+                last_hb = rec
+                if rec.get("free") is not None:
+                    min_free = rec["free"] if min_free is None else min(min_free, rec["free"])
                 continue
             if "mark" in rec:
                 marks.append(rec)
@@ -364,20 +393,14 @@ def summary(trace: Path, robot: Path | None) -> dict:
            "functions": len(funcs), "modules": len({e["module"] for e in funcs.values()}), "commands": dict(Counter(m["mark"] for m in marks))}
     if heartbeats:
         out["duration_s"] = round((heartbeats[-1][0] - heartbeats[0][0]) / 1000, 1)
-    # the last heartbeat carries the true total of calls, including those beyond the cap
-    with open(trace, "rb") as f:
-        f.seek(0, 2)
-        size = f.tell()
-        f.seek(max(0, size - 4000))
-        for line in f.read().decode("utf-8", "replace").splitlines():
-            try:
-                rec = json.loads(line)
-            except Exception:
-                continue
-            if "hb" in rec:
-                out["calls_total_including_beyond_cap"] = rec.get("calls")
-                out["dropped"] = rec.get("dropped")
-                out["wrapped_functions"] = rec.get("wraps")
+    # the last heartbeat carries the true total of calls, including those beyond the cap,
+    # and every heartbeat the free heap of the simulator
+    out["simulator_processes"] = processes
+    out["process_count_basis"] = "boot lines of the tracer" if any("boot" in json.loads(l) for l in open(trace) if l.startswith('{"boot"')) else "counted by a call counter that went backwards (traces from before the tracer wrote boot lines; a lower bound)"
+    out["calls_total_including_beyond_cap"] = calls_total + (last_hb.get("calls") or 0)
+    out["dropped"] = last_hb.get("dropped")
+    out["wrapped_functions"] = last_hb.get("wraps")
+    out["min_free_heap_bytes"] = min_free
     unstable = []
     rows = []
     for key, e in funcs.items():
@@ -407,7 +430,7 @@ def summary(trace: Path, robot: Path | None) -> dict:
 
 def report(out: dict) -> str:
     lines = [f"records {out['call_records']} | functions {out['functions']} in {out['modules']} modules | heartbeats {out['heartbeats']} | duration {out.get('duration_s')} s",
-             f"calls including beyond the cap: {out.get('calls_total_including_beyond_cap')} | dropped {out.get('dropped')} | wrapped functions {out.get('wrapped_functions')} | unparsable lines {out['unparsable_lines']}",
+             f"calls including beyond the cap: {out.get('calls_total_including_beyond_cap')} over {out.get('simulator_processes')} simulator processes | dropped {out.get('dropped')} | wrapped functions {out.get('wrapped_functions')} in the last process | min free heap {out.get('min_free_heap_bytes')} | unparsable lines {out['unparsable_lines']}",
              f"functions with plain scalar calls: {out['functions_with_plain_scalar_calls']} | functions that raised: {len(out['functions_raising'])} | same arguments, different results: {len(out['same_args_different_results'])}",
              "commands: " + json.dumps(out["commands"]),
              "by module: " + json.dumps(out["by_module"])]

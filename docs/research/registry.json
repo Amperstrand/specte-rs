@@ -1,7 +1,7 @@
 {
  "$comment": "Research registry of the standing mission (docs/research/mission.md). One entry per paper, tool or page. `status` says how far an entry was taken: listed < metadata-verified < abstract-read < full-text-read < artifact-inspected < reproduced. `basis` says where the statements of an entry come from; `applicability` is a hypothesis until an experiment records evidence. Never raise a status without writing the evidence into the entry. Validate with: python3 tools/research_registry.py check",
  "schema_version": 1,
- "updated": "2026-12-06T22:28Z",
+ "updated": "2026-12-06T22:42Z",
  "mission": "docs/research/mission.md",
  "tracks": {
   "1": "Repository-level program translation",
@@ -1443,8 +1443,9 @@
     "2412.14234",
     "pynguin"
    ],
-   "evidence": "2026-12-06T22:28Z: tracer built (tools/research/trace_firmware.py: a traced copy of the launcher, swapped into the working tree for one run); the legacy_sim story suite of 55 tests is running once under it. Results will be under docs/research/exp/a/.",
-   "note": "The OpenCode generative-migration lane (worktree specte-rs-genmigrate, its E1 and E2) generates stories from the spec model. EXP-A records the firmware itself; the two do not share files."
+   "evidence": "2026-12-06T22:42Z: step 1 done. Four runs. Default heap of 2 MB: the firmware runs out of memory under the tracer, every test fails. 16 MB heap: run 4 passes 55 of 55 (33,449 call records, 274 functions in 43 modules, 7 functions with plain scalar calls, one function that raises: main.SDKeyStore.load_aead with ENOENT). Run 3 lost crawl.011 to a 20 s wait and an alert; not repeated. Module coverage: 58 of 77 firmware modules have a def, 24 of them observed; the 34 others mix unreached code with names bound by from-import, which the tracer does not see. Next: patch the aliases, record bytes as hex, emit contracts for the functions with a counterpart in rust/model.",
+   "note": "The OpenCode generative-migration lane (worktree specte-rs-genmigrate, its E1 and E2) generates stories from the spec model. EXP-A records the firmware itself; the two do not share files.",
+   "result": "docs/research/exp/a/README.md"
   },
   {
    "id": "EXP-B",
@@ -1710,7 +1711,8 @@
    {
     "technique": "observation-based contracts recorded while system tests run",
     "item": "meta-observation-based-fse2024",
-    "experiment": "EXP-A"
+    "experiment": "EXP-A",
+    "first_measurement": "docs/research/exp/a/README.md: 274 functions observed; contract yield small until bytes are recorded as values"
    },
    {
     "technique": "assured-improvement filter on amplified tests",
@@ -1740,7 +1742,7 @@
   {
    "id": "Q2",
    "question": "Can the MicroPython firmware be traced from outside the tree (launcher plus sweeper) without changing test outcomes?",
-   "status": "open",
+   "status": "answered 2026-12-06 for the suite: 55 of 55 tests pass under the tracer with a 16 MB heap (run 4); one earlier run lost one test to a 20 s wait (run 3, not repeated); with the default 2 MB heap the firmware runs out of memory under the tracer (run 1). Evidence: docs/research/exp/a/README.md",
    "experiment": "EXP-A"
   },
   {
