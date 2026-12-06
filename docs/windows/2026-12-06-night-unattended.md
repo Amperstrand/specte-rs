@@ -91,3 +91,24 @@ wallet crate, IMP-020, every change to a file that judges or reports the work.
 ## Wake ledger
 
 - 2026-12-06T21:18Z open. Full gate started in this checkout. Nothing armed yet.
+- 2026-12-06T21:16Z to 21:30Z: full gate PASS in this checkout, both maps regenerated and
+  pushed (`3cd7a14`). Unit `arc` and `mbox` built in the worktree `specte-rs-hermes-widgets`
+  under the unit rules: `cargo test` 15 passed, a render test checks the pixels of both frames,
+  full gate PASS there, landed on `main` as `402d6e7`.
+- 2026-12-06T21:33Z: gate on `main` after the landing: PASS, 55 tests on the spec model,
+  `rust_sim` and `legacy_sim`. Two PRs wait for the owner: #5 (the supervisor's own copy of the
+  drawn widget types) and #6 (`tools/status.py` constant, maps regenerated: 23 of 23 templates,
+  `ported` 6, 0 done rows on an undrawn screen). The supervisor is not armed: its only queue
+  unit is `divergence:text-saved`, the path of the OpenCode IMP-020 lane; W1 is watching.
+  Watchers running: W1 `proc_8cf82102b851`; ticks `proc_ae69f81fb5a0` (22:40Z),
+  `proc_db6a72d67668` (00:10Z), `proc_b7671b06c356` (01:40Z), `proc_431f7df5a550` (03:10Z),
+  `proc_1aebe24d2226` (04:10Z).
+
+## Findings of the window
+
+- The view model skips a label whose role is not title, note, message or progress: 17 label
+  rows in 11 templates (`derivation_input`, `host_settings`, `mnemonic_new`, `pin`, `prompt`,
+  `transaction`, `wallet_address`, `wallet_confirm`, `xpub` and others; the list is in PR #6).
+  The compiled spec keeps only the box of a label, not its text, so these rows need their text
+  carried the way the message box now takes it from theme layout. Until then `label` counts as
+  drawn and the maps over-state these templates.
