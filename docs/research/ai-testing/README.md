@@ -21,8 +21,8 @@ does it lose truth and time". One lane, one day, found the following, in order o
 | 1 | Long legacy sessions die: the tap kept every visited screen alive, free heap fell by 43 KB per cycle on average (a cycle opens the master-public-key screen once), the simulator was dead in the 6th cycle. Fixed, with a red-then-green regression story; gate PASS. | verified |
 | 2 | The tap is not a finger where a screen re-installs callbacks: `Confirm` on the three communication settings screens produces an unhandled `TypeError` alert through the tap and `Settings updated!` through a real pointer click (2 of 3). The committed crawl carries these as 3 false crash edges. Elsewhere real clicks agreed with the tap on 23 of 23 edges. | verified |
 | 3 | The crawler cannot type: `perform()` rejects `do: "type"`, so all 5 text-input screens are dead ends and the whole story corpus contains exactly one text step. | verified |
-| 4 | The oracle is cheap and the agents are not allowed to use it: the legacy suite costs 70-82 s for 55-60 tests, the gate is about 15% of a supervisor cycle, yet lane agents are told the legacy tree "cannot be opened" and must not run the gate. | verified |
-| 5 | 30 of 38 red supervisor units in the ledger came from one worktree-setup bug; more supervisor time is lost to infrastructure than to the port. | verified (ledger) |
+| 4 | The oracle is cheap and the agents are not allowed to use it: the legacy suite costs 70-82 s for 55-60 tests and the whole gate 1.3-2.7 minutes, yet lane agents are told the legacy tree "cannot be opened" and must not run the gate. | verified |
+| 5 | 31 of 38 red supervisor units in the ledger came from one worktree-setup bug, 35 of 38 from infrastructure altogether; more supervisor time goes to its own setup than to the port. | verified (ledger) |
 | 6 | QR input and QR output are both drivable and checkable today (inject on the harness's scanner channel, capture the payload in the snapshot, decode the pixels with zbarimg), and no story uses it. | verified |
 | 7 | Crawls do not converge: 80 sessions gave 68 screens/173 edges, 120 gave 72/223 and 73/226, still growing at session 120. | verified |
 
@@ -75,17 +75,20 @@ hard-coded sleep is 54% of the 1.18 s median; a step costs about 29 ms. The two 
 (7.2-7.3 s) are `Device Should Show` waiting out its full 3.0 s quiet period on screens that
 update in place.
 
-### 3.3 The supervisor spends most red units on itself [verified, ledger read at 14:30 CET]
+### 3.3 The supervisor spends most red units on itself [verified, ledger of 2026-12-06]
 
-`build/supervisor/ledger.jsonl`: 55 entries, 38 red, 2 parked, 15 green.
+`build/supervisor/ledger.jsonl`, 58 entries, last one at 15:00 CET: 38 red, 2 parked, 18 green.
 
-- 30 reds: `worktree setup failed: [Errno 17] File exists: .venv` (one bug, since fixed).
+- 31 reds: the `.venv` link setup for the new worktree failed (30 x `worktree setup failed:
+  [Errno 17] File exists`, 1 x `FileExistsError` on the same link). One bug, since fixed.
 - 1 false red from the proof run touching protected paths (`rust/model/spec.json`, `.venv`),
   fixed in `4b5110f`.
-- Remaining reds: 2 supervisor bugs (`git add ... :(exclude).venv` exit status, a rebase
-  conflict), 1 protected-path edit (`tools/status.py`), 2 genuine gate failures.
-- Green units: first attempt 11 of 15; duration min 485 s, median 840 s, max 1430 s. The agent
-  takes 5.5-22.6 minutes, the gate 1.3-2.7 minutes.
+- Remaining reds: 3 supervisor errors (`git add ... :(exclude).venv` exit status, a rebase
+  conflict, a `git fetch` killed by SIGTERM), 1 protected-path edit by an agent
+  (`tools/status.py`), 2 genuine gate failures (`port_map --check`, `cargo test`).
+- So 35 of the 38 reds were infrastructure. Green units: 15 of 18 on the first attempt; duration
+  min 485 s, median 937 s, max 1430 s. On the first 15 green units the agent took 5.5-22.6
+  minutes and the gate 1.3-2.7 minutes.
 
 ### 3.4 The crawler does not converge and cannot type [verified]
 
@@ -106,9 +109,10 @@ InputScreen steps it generates use `do: "type"`, so every text input raises
 `ValueError: unknown step` and is a dead end: `Name your wallet`, `Enter a name for this seed`,
 `Enter derivation path`, `Enter your passphrase:`, `Enter new wallet name`.
 
-Two further dead ends are real firmware behaviour: `NumericScreen` (`Enter account number`,
-`Enter derivation index`, `Enter START account number`) has only a keypad, no Cancel, so the only
-way out is to confirm a value.
+Not a dead end for the crawler, but one for any walk that must not change state: `NumericScreen`
+(`Enter account number`, `Enter END account number`, `Enter START account number`, `Enter
+derivation index`) has only a keypad and no Cancel. The crawler leaves it by typing digits and
+confirming, which changes the account number or the derivation index.
 
 ## 4. Findings in detail
 
@@ -120,7 +124,7 @@ way out is to confirm a value.
 | Tap | Free heap after boot+PIN | Per cycle | Registries after 5 cycles | Outcome |
 |---|---|---|---|---|
 | before the fix (`8c60cd2`) | 303,904 B | 43 KB on average (individual cycles -13 to -73 KB; three other runs -41 to -53 KB) | buttons 25, labels 25, callback entries 156 + 127 | dead in cycle 5, the 6th (`memory allocation failed`, then `OSError: 4`) |
-| after the fix (`477424f`, final form) | 303,104 B | -4 B per cycle over 25 cycles | 4, 4, 15 + 15, constant | alive after 25 cycles |
+| after the fix (`cae64ca`) | 303,104 B | -4 B per cycle over 25 cycles | 4, 4, 15 + 15, constant | alive after 25 cycles |
 
 Cause: `tools/legacy_sim/trace_sim.py` keeps `_ON_RELEASE_INNER`, `_CB_ARGS`, `SCREEN_BTNS` and
 `SCREEN_LBLS` as dicts keyed by `id()` holding strong references to every callback wrapper,
@@ -212,8 +216,8 @@ does (0.12 s).
 
 ## 5. Experiment F: one behaviour through the whole loop [verified]
 
-1. A guided session (`e2_heap.py`) found the heap collapse of 4.1 while trying to walk further
-   than any story goes.
+1. A tap-driven exploratory walk (`e1_real_replay.py`) died at the sixth master-public-key
+   screen; `e2_heap.py` isolated and quantified the collapse (4.1).
 2. The observation became a story, `spec/stories/research.json` `edge.xpub-repeat`: boot, PIN,
    `Generate new key`, then 8 x (`Master public keys`, `Single key`, `Close`, `Back`), every
    expectation copied from a recorded edge story that already passes on all executors.
@@ -240,12 +244,15 @@ does (0.12 s).
 
 Residual risk of the fix [hypothesis]: a class that keeps two live instances alive and shows them
 alternately without re-registering buttons would lose the hidden instance's buttons. The gate, the
-nightly tier and the 120-session crawl cover 73 screens and saw no such case. A stricter variant
-is possible if `weakref` is ever enabled in the simulator build.
+nightly tier and the 120-session crawl cover 73 screens and saw no such case, and the legacy GUI
+layer has no such pattern: of its 13 direct `load_screen` call sites, 12 construct a fresh instance
+and the 13th is `close_popup`, which reloads the same instance; no screen reloads itself. The
+apps' screen decorators were not traced line by line. A stricter variant is possible if `weakref`
+is ever enabled in the simulator build.
 
 ## 6. Recommendations, in order of return
 
-1. **Adopt the tap fix (`477424f`) and the regression story.** Cost: a cherry-pick. Return: long
+1. **Adopt the tap fix (`477424f` and `cae64ca`) and the regression story.** Cost: a cherry-pick. Return: long
    sessions become possible, which is the precondition for stateful and property-based testing
    on the oracle. [proposed, patch ready]
 2. **Fix the crawler's `type` step and re-crawl.** One token in a tuple. Return: five screens
@@ -253,14 +260,16 @@ is possible if `weakref` is ever enabled in the simulator build.
 3. **Make the tap honest on re-installed callbacks.** Either route presses through
    `lv.event_send` (availability in this binding untested), or keep the tap and add a small
    real-pointer replay lane as a cross-check (the real-click part of `scripts/e1_real_replay.py`
-   is about 30 lines: `xdotool` into the private Xvfb at the snapshot's coordinates) for the classes listed in 4.2, and correct the three false edges. Exposing switch
-   state and keyboard-key geometry in the snapshot is the same piece of work. [proposed]
+   is about 30 lines: `xdotool` into the private Xvfb at the snapshot's coordinates) for the classes listed in 4.2, and
+   correct the three false edges. Exposing switch state and keyboard-key geometry in the snapshot
+   is the same piece of work. [proposed]
 4. **Give lane agents the oracle.** Read-only access to `/root/src/specter-diy` at the pinned
-   commit plus one legacy Robot run (70-82 s) would cost about 10% of a median unit's wall-clock (840 s) by
+   commit plus one legacy Robot run (70-82 s) would cost 8-9% of a median green unit (937 s) by
    the ledger's own numbers; today the brief forbids both and the agents say so themselves.
    [proposed]
-5. **Supervisor: check protected paths and worktree state before the unit starts.** At least 31 of
-   38 reds were the supervisor's own; each costs a full unit slot. [proposed]
+5. **Supervisor: check protected paths and worktree state before the unit starts.** 35 of 38
+   reds were infrastructure (31 `.venv` link setups, 1 proof run, 3 supervisor errors); each
+   costs a full unit slot. [proposed]
 6. **Add QR stories.** Scanner injection and payload capture exist in `scripts/make_research_tap.py`
    (a short hook); a story `scan PSBT > Confirm > payload equals the USB sign response and
    decodes from the pixels` would cover UI and host paths that no story touches today. Decide
@@ -278,7 +287,7 @@ is possible if `weakref` is ever enabled in the simulator build.
 - Real: measurement. The heap slope, the suite timings, the ledger statistics and the trace
   differential were each a small script; none needed a model change.
 - Not real yet: the supervisor. Its units cannot see the oracle, so they write stories from
-  recordings and the inventory, and 11 of 15 green units needed more than one attempt.
+  recordings and the inventory, and 3 of 18 green units needed more than one attempt.
 - Not addressed: hardware-only rows (58 transitions, 25 states) and the Slint renderer (27
   state rows are "done" on a screen the Slint window does not fully draw).
 
@@ -299,17 +308,16 @@ is possible if `weakref` is ever enabled in the simulator build.
 | `tools/navgraph.py` | self-contained navigation graph of a crawl: `--list`, `--selftest`, `--base`, `--portmap`; HTML + pan/zoom/click |
 | `navgraph-crawl-2026-12-06.html` / `.png` | rendered graph of the `8c60cd2` stock-tap crawl (72 screens, 223 edges) |
 | `scripts/` | the experiment scripts, as run (`h.py` is the shared helper) |
-| `evidence/e2-stock.json`, `e2-noretain.json` | heap per cycle, both taps |
+| `evidence/e2-stock.json`, `e2-noretain.json`, `e2-fixed-tap.json` | heap per cycle: before the fix, research prototype, final form (25 cycles) |
 | `evidence/e1-tap.json`, `e1-real.json` | the two walks of 4.2 (edges, screens, geometry) |
 | `evidence/*.png` | tap Confirm traceback, real Confirm success (USB, SD), real Confirm scanner error, signed-transaction QR |
 | `evidence/gate2.log`, `gate-final-tap.log` | gate PASS with the 16-generation form and with the final form |
 | `evidence/crawl-tap-k16.log`, `crawl-tap-final.log` | 120-session crawls with both forms of the fix |
-| `evidence/e2-fixed-tap.json` | heap per cycle with the final form of the fix (25 cycles) |
 | `evidence/nightly-*-final-tap.log` | nightly tier with the final form: 60/60 on legacy_sim and rust_sim |
 | `evidence/output-xpub-repeat-red.xml`, `-green.xml` | Robot output of the regression story before and after the fix |
 | `evidence/cd/` | Experiment C/D driver, trace comparison script and progress log (suite timings, trace differential) |
 | `spec/stories/research.json` | story `edge.xpub-repeat` (nightly tier) |
-| commits `c1fef27`, `477424f` | on `research/ai-testing`, not pushed |
+| commits `c1fef27` to `cae64ca` | on `research/ai-testing`, not pushed: navgraph, tap fix and story, report, scripts and evidence |
 
 Reproduce the main claim from the worktree root:
 
