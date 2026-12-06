@@ -113,6 +113,12 @@ wallet crate, IMP-020, every change to a file that judges or reports the work.
   first message claimed a rule that was not in the file). EXP-A started with
   `tools/research/trace_firmware.py`: the traced run of the 55 stories is in flight
   (background `proc_cb269ff07431`, scratch `/root/.hermes/cache/scratch/rw-exp-a/`).
+- 2026-12-06T22:42Z: EXP-A step 1 done and pushed (`7616099` on top of the tracer commits): the 55 stories
+  run under the tracer with a 16 MB heap, 55 of 55 pass (run 4); 274 functions observed;
+  `docs/research/exp/a/`. Hermes cron job `specte-rs-research-wake` (`09ef0643d3cf`, daily
+  06:40 CET, branch and PR only) created at the owner's "integrate into the wake mechanism"
+  and test-fired at 22:35Z with a small EXP-E step; its result is question Q4 of the
+  registry until `cronjob list` shows a status.
 
 ## Findings of the window
 
