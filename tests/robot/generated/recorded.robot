@@ -242,6 +242,21 @@ crawl.011
     Press Key    \uf00c
     Device Should Show    screen=numeric_input    title=Enter END account number    note=Current account number\: 0
 
+crawl.012
+    [Documentation]    Recorded: Scanning...
+    [Tags]    recorded    legacy_sim
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/crawl.012.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Import recovery phrase
+    Device Should Show    screen=menu    title=What to use for import?    note=\n    buttons=["Scan QR code", "Open SD card file", " Back"]
+    Click Button    Scan QR code
+    Device Should Show    screen=progress    title=Scanning...    buttons=["Cancel"]
+
 crawl.014
     [Documentation]    Recorded: Default
     [Tags]    recorded    legacy_sim

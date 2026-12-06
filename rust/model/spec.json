@@ -5844,6 +5844,73 @@
    "title": "Recorded: Enter END account number"
   },
   {
+   "id": "crawl.012",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Scan QR code",
+       "Open SD card file",
+       " Back"
+      ],
+      "note": "\n",
+      "screen": "menu",
+      "title": "What to use for import?"
+     },
+     "label": "Import recovery phrase"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel"
+      ],
+      "screen": "progress",
+      "title": "Scanning..."
+     },
+     "label": "Scan QR code"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Scanning..."
+  },
+  {
    "id": "crawl.014",
    "setup": {
     "state": "boot",
@@ -9116,6 +9183,89 @@
     "edge"
    ],
    "title": "Recorded: Your master public key"
+  },
+  {
+   "id": "edge.010",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Scan QR code",
+       "Open SD card file",
+       " Back"
+      ],
+      "note": "\n",
+      "screen": "menu",
+      "title": "What to use for import?"
+     },
+     "label": "Import recovery phrase"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel"
+      ],
+      "screen": "progress",
+      "title": "Scanning..."
+     },
+     "label": "Scan QR code"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Cancel"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
   },
   {
    "id": "edge.011",
