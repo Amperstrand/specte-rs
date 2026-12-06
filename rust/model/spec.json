@@ -872,9 +872,37 @@
      "color": null,
      "enabled_when": true,
      "label": null,
-     "section": "{{title}}",
+     "section": "Manage keys on SD card and internal flash",
      "value": null,
-     "when": true
+     "when": [
+      "==",
+      [
+       "var",
+       "keystore.storage_button"
+      ],
+      [
+       "lit",
+       "Flash & SD card storage"
+      ]
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Manage keys on internal flash",
+     "value": null,
+     "when": [
+      "==",
+      [
+       "var",
+       "keystore.storage_button"
+      ],
+      [
+       "lit",
+       "Flash storage"
+      ]
+     ]
     },
     {
      "color": null,
@@ -17988,7 +18016,7 @@
    "pipeline": null,
    "push": "storage.flash",
    "set": [],
-   "source": "src/keystore/flash.py:223",
+   "source": "src/keystore/flash.py:223 (FlashKeyStore.save_mnemonic -> get_input); keystore told apart by storage_button: flash.py:33 'Flash storage', sdcard.py:25 'Flash & SD card storage'",
    "to": "storage.name",
    "when": [
     "and",
@@ -17997,8 +18025,15 @@
      "mnemonic_loaded"
     ],
     [
-     "var",
-     "flash"
+     "==",
+     [
+      "var",
+      "keystore.storage_button"
+     ],
+     [
+      "lit",
+      "Flash storage"
+     ]
     ]
    ]
   },
@@ -18012,7 +18047,7 @@
    "pipeline": null,
    "push": "storage.flash",
    "set": [],
-   "source": "src/keystore/sdcard.py:61",
+   "source": "src/keystore/sdcard.py:61 (SDKeyStore.save_mnemonic -> get_keypath('Where to save?', 'Select media') at :62, Menu at :51); keystore told apart by storage_button: sdcard.py:25 'Flash & SD card storage', flash.py:33 'Flash storage'",
    "to": "storage.media",
    "when": [
     "and",
@@ -18021,8 +18056,15 @@
      "mnemonic_loaded"
     ],
     [
-     "var",
-     "sd"
+     "==",
+     [
+      "var",
+      "keystore.storage_button"
+     ],
+     [
+      "lit",
+      "Flash & SD card storage"
+     ]
     ]
    ]
   },

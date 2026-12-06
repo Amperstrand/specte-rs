@@ -796,19 +796,19 @@
       "from": "storage.flash",
       "do": "click",
       "arg": "Save key",
-      "when": "mnemonic_loaded and flash keystore",
+      "when": "mnemonic_loaded and keystore.storage_button == 'Flash storage'",
       "to": "storage.name",
       "push": "storage.flash",
-      "source": "src/keystore/flash.py:223"
+      "source": "src/keystore/flash.py:223 (FlashKeyStore.save_mnemonic -> get_input); keystore told apart by storage_button: flash.py:33 'Flash storage', sdcard.py:25 'Flash & SD card storage'"
     },
     {
       "from": "storage.flash",
       "do": "click",
       "arg": "Save key",
-      "when": "mnemonic_loaded and sd keystore",
+      "when": "mnemonic_loaded and keystore.storage_button == 'Flash & SD card storage'",
       "to": "storage.media",
       "push": "storage.flash",
-      "source": "src/keystore/sdcard.py:61"
+      "source": "src/keystore/sdcard.py:61 (SDKeyStore.save_mnemonic -> get_keypath('Where to save?', 'Select media') at :62, Menu at :51); keystore told apart by storage_button: sdcard.py:25 'Flash & SD card storage', flash.py:33 'Flash storage'"
     },
     {
       "from": "storage.media",

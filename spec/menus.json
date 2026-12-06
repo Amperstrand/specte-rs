@@ -545,10 +545,15 @@
       "title": "What do you want to do?",
       "note": null,
       "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu, title='Manage keys on internal flash')",
-      "items_comment": "The first entry is a section header carrying the menu title: 'Manage keys on internal flash' (SDKeyStore passes 'Manage keys on SD card and internal flash').",
+      "items_comment": "The first entry is a section header carrying the title the caller passes: FlashKeyStore.storage_menu's default 'Manage keys on internal flash' (flash.py:320), while SDKeyStore.storage_menu passes 'Manage keys on SD card and internal flash' (sdcard.py:169). The keystore class is told apart by storage_button (flash.py:33 'Flash storage', sdcard.py:25 'Flash & SD card storage'); '{{title}}' alone never resolved, so the header was drawn literally.",
       "items": [
         {
-          "section": "{{title}}"
+          "section": "Manage keys on SD card and internal flash",
+          "when": "keystore.storage_button == 'Flash & SD card storage'"
+        },
+        {
+          "section": "Manage keys on internal flash",
+          "when": "keystore.storage_button == 'Flash storage'"
         },
         {
           "value": 0,
