@@ -622,10 +622,10 @@
     },
     {
       "from": "import.source",
-      "do": "scan",
-      "arg": "mnemonic",
-      "to": "mnemonic.imported",
-      "source": "src/specter.py:305-322"
+      "do": "click",
+      "arg": "Scan QR code",
+      "to": "qr.scan",
+      "source": "src/specter.py:300 (Specter.import_mnemonic: the 'Scan QR code' button starts the QR host scan) and src/hosts/qr.py:1060-1065 (QRHost.get_data -> show_progress('Scanning...', 'Point scanner to the QR code'): the same screen as from the main menu). No push: the scan runs inside import_mnemonic (src/specter.py:299), so Cancel pops to the entry import.source itself pushed (menu.init), not back to 'What to use for import?'. Recorded: 'Scan QR code' -> 'Scanning...' [Cancel], 'Cancel' -> 'What do you want to do?' (init buttons). A scanned mnemonic then follows the qr.scan rows to mnemonic.imported (src/specter.py:305-322). No camera on the simulator: the screen stays until Cancel, as recorded"
     },
     {
       "from": "mnemonic.imported",

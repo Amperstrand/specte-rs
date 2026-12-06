@@ -3,8 +3,8 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "unknown",
-  "stories": 99,
+  "gate_run": "2026-12-06T10:14:18+01:00",
+  "stories": 100,
   "proven_stories": 50,
   "rows_by_status": {
    "done": 80,
@@ -494,6 +494,7 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "edge.055",
     "edge.056",
     "edge.057",
     "edge.058",
@@ -738,6 +739,7 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "edge.055",
     "edge.056",
     "edge.057",
     "edge.058",
@@ -871,6 +873,7 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "edge.055",
     "edge.056",
     "edge.057",
     "edge.058",
@@ -1038,6 +1041,7 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "edge.055",
     "edge.056",
     "edge.057",
     "edge.058",
@@ -1374,6 +1378,7 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "edge.055",
     "edge.056",
     "edge.057",
     "edge.058",
@@ -1537,6 +1542,7 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "edge.055",
     "edge.056",
     "edge.057",
     "edge.058",
@@ -2279,6 +2285,7 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "edge.055",
     "xpubs.single_key"
    ],
    "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu)",
@@ -2309,7 +2316,8 @@
    "ui": "screen:menu",
    "tests": [],
    "exercised_by": [
-    "edge.037"
+    "edge.037",
+    "edge.055"
    ],
    "source": "src/apps/xpubs/xpubs.py:390 (save_menu)",
    "rendered": true
@@ -2644,6 +2652,7 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "edge.055",
     "edge.056",
     "edge.057",
     "edge.058",
@@ -2777,6 +2786,7 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "edge.055",
     "edge.056",
     "edge.057",
     "edge.058",
@@ -3134,6 +3144,7 @@
     "edge.052",
     "edge.053",
     "edge.054",
+    "edge.055",
     "xpubs.single_key"
    ],
    "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu, show_all=False)",
@@ -3164,7 +3175,8 @@
    "ui": "screen:menu",
    "tests": [],
    "exercised_by": [
-    "edge.037"
+    "edge.037",
+    "edge.055"
    ],
    "source": "src/apps/xpubs/xpubs.py:390 (XpubApp.save_menu)",
    "rendered": true
