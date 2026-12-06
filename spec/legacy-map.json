@@ -47,7 +47,7 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 97,
+  "stories": 99,
   "states": 104,
   "states_exercised": 62,
   "transitions": 246,
@@ -71,8 +71,8 @@
    ]
   },
   "port_map": {
-   "done": 75,
-   "no test": 68,
+   "done": 80,
+   "no test": 63,
    "no ui element": 1
   }
  },
@@ -111,7 +111,8 @@
       "onboarding.pin_mismatch",
       "onboarding.recover_wrong_pin",
       "settings.change_pin",
-      "settings.navigate"
+      "settings.navigate",
+      "settings.network_label"
      ]
     },
     "new": {
@@ -719,6 +720,7 @@
       "edge.054",
       "edge.056",
       "edge.057",
+      "edge.058",
       "edge.059",
       "edge.060",
       "host.addwallet",
@@ -732,6 +734,7 @@
       "onboarding.recover_wrong_pin",
       "settings.change_pin",
       "settings.navigate",
+      "settings.network_label",
       "wallets.browse_default",
       "wallets.rename",
       "xpubs.single_key"
@@ -956,6 +959,7 @@
       "edge.054",
       "edge.056",
       "edge.057",
+      "edge.058",
       "edge.059",
       "edge.060",
       "host.setlabel",
@@ -963,6 +967,7 @@
       "onboarding.recover_wrong_pin",
       "settings.change_pin",
       "settings.navigate",
+      "settings.network_label",
       "wallets.browse_default",
       "wallets.rename",
       "xpubs.single_key"
@@ -1153,6 +1158,7 @@
       "edge.054",
       "edge.056",
       "edge.057",
+      "edge.058",
       "edge.059",
       "edge.060",
       "host.addwallet",
@@ -1167,6 +1173,7 @@
       "onboarding.recover_wrong_pin",
       "settings.change_pin",
       "settings.navigate",
+      "settings.network_label",
       "wallets.browse_default",
       "wallets.rename",
       "xpubs.single_key"
@@ -2003,13 +2010,13 @@
       "states:alert.key_deleted": "no test",
       "states:alert.key_loaded_storage": "no test",
       "states:alert.key_stored": "no test",
-      "states:storage.flash": "no test",
-      "menus:storage.flash": "no test"
+      "states:storage.flash": "done",
+      "menus:storage.flash": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 5 no test"
+     "port/map.json: 3 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -2309,6 +2316,7 @@
       "edge.054",
       "edge.056",
       "edge.057",
+      "edge.058",
       "edge.059",
       "edge.060",
       "host.addwallet",
@@ -2322,6 +2330,7 @@
       "onboarding.recover_wrong_pin",
       "settings.change_pin",
       "settings.navigate",
+      "settings.network_label",
       "wallets.browse_default",
       "wallets.rename",
       "xpubs.single_key"
@@ -2442,6 +2451,7 @@
       "edge.054",
       "edge.056",
       "edge.057",
+      "edge.058",
       "edge.059",
       "edge.060",
       "host.addwallet",
@@ -2455,6 +2465,7 @@
       "onboarding.recover_wrong_pin",
       "settings.change_pin",
       "settings.navigate",
+      "settings.network_label",
       "wallets.browse_default",
       "wallets.rename",
       "xpubs.single_key"
@@ -2530,9 +2541,11 @@
       "edge.049",
       "edge.056",
       "edge.057",
+      "edge.058",
       "edge.059",
       "edge.060",
-      "settings.navigate"
+      "settings.navigate",
+      "settings.network_label"
      ]
     },
     "new": {

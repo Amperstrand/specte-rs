@@ -113,17 +113,39 @@ def systemd_ok() -> bool:
 
 
 # ------------------------------------------------------------------- queue
+def root_cause(err: str) -> str:
+    """One key per cause. Recorded paths that fail for the same reason are one unit:
+    19 paths were 8 causes, and every unit spent its first minutes on rediscovery."""
+    m = re.search(r"no transition for \{[^}]*\} in state '([^']+)'", err)
+    if m:
+        return f"transition@{m.group(1)}"
+    m = re.search(r"button '([^']+)' missing", err)
+    if m:
+        return f"button:{m.group(1)}"
+    m = re.search(r"device shows '\{\{(\w+)\}\}'", err)
+    if m:
+        return f"var:{m.group(1)}"
+    m = re.search(r"(?:title|note|screen|message): expected '[^']*', device shows '([^']*)'", err)
+    if m:
+        return f"text:{m.group(1)[:40]}"
+    return "other:" + err[:60]
+
+
 def units_from_worklist() -> list[dict]:
     if not MISMATCHES.exists():
         return []
-    out = []
+    groups: dict[str, dict] = {}
     for it in json.loads(MISMATCHES.read_text()):
-        sid = it["id"]
-        out.append({
-            "key": f"divergence:{sid}", "kind": "divergence", "story": sid,
-            "errors": it.get("errors", []),
+        errs = it.get("errors", [])
+        cause = root_cause(errs[0]) if errs else "other:no error text"
+        unit = groups.setdefault(cause, {
+            "key": f"divergence:{slug(cause)}", "kind": "divergence", "story": it["id"],
+            "cause": cause, "stories": [], "errors": [],
         })
-    return out
+        unit["stories"].append(it["id"])
+        unit["errors"].append(f"{it['id']}: {errs[0] if errs else 'no error text'}"
+                              + (f"   (also: {errs[1][:110]})" if len(errs) > 1 else ""))
+    return list(groups.values())
 
 
 def units_from_widgets() -> list[dict]:
@@ -163,8 +185,13 @@ def pending_units(rows: list[dict]) -> list[dict]:
 def task_text(unit: dict) -> tuple[str, str]:
     if unit["kind"] == "divergence":
         errs = "\n".join(f"- {e}" for e in unit["errors"][:6])
-        task = (f"Make the recorded story `{unit['story']}` replay in the spec model WITHOUT changing the story.\n"
+        paths = ", ".join(f"`{s}`" for s in unit.get("stories", [unit["story"]])[:8])
+        task = (f"Make these recorded stories replay in the spec model WITHOUT changing the stories: {paths}.\n"
+                f"They fail for one shared cause (`{unit.get('cause', '')}`): fix the cause once, not one path at a time.\n"
                 f"The legacy firmware showed:\n{errs}\n\n"
+                "The context packs at the end of this brief show, per path, the recorded screen at the first diverging step,\n"
+                "what the model shows instead, the state, its transitions, the guard variables and the legacy sources.\n"
+                "Start there; regenerate them with `.venv/bin/python tools/divergence_context.py <story ids>` after a change.\n\n"
                 "Fix the spec: the states, transitions or menus in spec/flows/*.json and spec/menus.json, or the\n"
                 "spec model python/specter_harness/spec.py when the model logic itself is wrong (a return depth, a\n"
                 "missing template function, a guard). When the difference comes from absent hardware (no SD card,\n"
@@ -199,6 +226,21 @@ def previous_summary(key: str) -> str:
     return out
 
 
+def context_packs(unit: dict, wt: Path) -> str:
+    """Generated context for a divergence unit: the discovery an agent would otherwise
+    repeat, printed by tools/divergence_context.py in the unit's own worktree."""
+    if unit.get("kind") != "divergence" or not (ROOT / "tools/divergence_context.py").exists():
+        return ""
+    try:
+        r = sh([".venv/bin/python", "tools/divergence_context.py", *unit.get("stories", [unit["story"]])[:4]], wt, 240)
+        if not r.stdout.strip():
+            return f"(context packs unavailable: {r.stderr[-300:]})\n"
+        return ("## Context packs (generated: recorded screen, the model's answer, state, transitions, "
+                "guard variables, legacy sources)\n\n" + r.stdout[-9000:].rstrip() + "\n\n")
+    except Exception as e:  # noqa: BLE001 - a brief is written even without its context
+        return f"(context packs unavailable: {type(e).__name__}: {e})\n"
+
+
 def render_brief(unit: dict, wt: Path, branch: str, resume: bool = False) -> str:
     task, files = task_text(unit)
     text = BRIEF_TEMPLATE.read_text()
@@ -209,7 +251,8 @@ def render_brief(unit: dict, wt: Path, branch: str, resume: bool = False) -> str
                 "\n\nRead that diff first, then continue from it: re-check its claims against the legacy source "
                 "and the recordings, finish what is missing, run the checks. Start over only if the diff is wrong.\n")
     subs = {"__UNIT__": unit["key"], "__ATTEMPT__": str(unit["attempt"]), "__WORKTREE__": str(wt), "__BRANCH__": branch,
-            "__TASK__": task, "__FILES__": files, "__PREV__": prev}
+            "__TASK__": task, "__FILES__": files, "__PREV__": prev,
+            "__CONTEXT__": context_packs(unit, wt)}
     for k, v in subs.items():
         text = text.replace(k, v)
     return text
@@ -284,6 +327,15 @@ def recover_dirty(wt: Path, key: str) -> None:
             log(f"{key}: uncommitted work found in {wt.name}, committed to its branch")
     except Exception as e:  # noqa: BLE001
         log(f"{key}: could not bank the work left in {wt.name}: {e}")
+
+
+def restore_worklist() -> None:
+    """A unit that did not land must not leave its own work list behind: an agent that
+    regenerated the stories inside the unit rewrote the shared mismatches.json against
+    its unmerged spec. The copy taken before the agent ran is put back."""
+    before = OUT / "mismatches.before.json"
+    if before.exists() and MISMATCHES.exists():
+        shutil.copy(before, MISMATCHES)
 
 
 def record_infra(key: str, lane: int, attempt: int, note: str, **extra) -> None:
@@ -483,6 +535,11 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
             else:
                 log(f"lane {lane}: {key}: resuming from the work the previous attempt banked")
         link_venv(wt)
+        (wt / "build" / "crawl").mkdir(parents=True, exist_ok=True)
+        if not (wt / "build" / "crawl" / "legacy_sim").exists():
+            os.symlink(ROOT / "build" / "crawl" / "legacy_sim", wt / "build" / "crawl" / "legacy_sim")
+        if MISMATCHES.exists():   # a story regeneration inside the unit rewrites the shared work list
+            shutil.copy(MISMATCHES, OUT / "mismatches.before.json")
     except Exception as e:  # noqa: BLE001
         record_infra(key, lane, unit["attempt"], f"worktree setup failed: {e}")
         return "red"
@@ -512,6 +569,7 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
         ledger(unit=key, outcome="no-change", lane=lane, attempt=unit["attempt"], agent_rc=rc, log=str(log_path),
                note="agent left no changes", agent_tail=tail[-600:])
         git("worktree", "remove", "--force", str(wt), check=False)
+        restore_worklist()
         return "no-change"
     # bank the work on the branch FIRST: whatever the classification below says, nothing is lost
     sh([".venv/bin/python", "tools/compile_spec.py"], wt, 120)
@@ -523,6 +581,7 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
         ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], agent_rc=rc, log=str(log_path), branch=branch,
                note=f"touched protected paths: {forbidden[:6]} (kept on the branch)", changed=changed[:30], agent_tail=tail[-600:])
         git("worktree", "remove", "--force", str(wt), check=False)
+        restore_worklist()
         return "red"
     ok, summary, fails = gate(wt)
     if not ok and fails and set(fails) <= {"gen_port_map --check", "port_map --check"}:
@@ -541,12 +600,14 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
         ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], agent_rc=rc, gate=summary,
                branch=branch, log=str(log_path), duration_s=duration, changed=changed[:30])
         git("worktree", "remove", "--force", str(wt), check=False)   # the branch keeps the work
+        restore_worklist()
         return "red"
     merged, note = integrate(wt, f"agent: {key}")
     if not merged:
         ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], agent_rc=rc, gate="PASS", note=note,
                branch=branch, log=str(log_path), duration_s=duration)
         git("worktree", "remove", "--force", str(wt), check=False)
+        restore_worklist()
         return "red"
     head = git("rev-parse", "--short", "HEAD", cwd=wt).stdout.strip()
     ledger(unit=key, outcome="green", lane=lane, attempt=unit["attempt"], agent_rc=rc, gate=summary, commit=head,

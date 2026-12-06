@@ -66,6 +66,9 @@ def mask(text: str | None) -> str | None:
     if not text:
         return text
     text = re.sub(r"(Firmware version )\S+", r"\1<ver>", text)  # unix build says "unknown", devices say 1.10.5
+    # a session's network is changed by whatever ran before in it (a device recorded on Liquid
+    # Regtest, a simulator on regtest): the label names that hidden state, so it is volatile
+    text = re.sub(r"Switch network \([^)]*\)", "Switch network (<network>)", text)
     text = re.sub(r"\b[0-9a-fA-F]{6,}\b", "<hex>", text)
     text = re.sub(r"[1-9A-HJ-NP-Za-km-z]{20,}", "<b58>", text)
     text = re.sub(r"m/(?:\d+h?/){1,}[\d*h*/]*", "<path>", text)
@@ -590,14 +593,18 @@ def expect_from(snap: dict) -> dict:
     return e
 
 
-def stories(args) -> int:
-    ctx = json.loads((Path(args.in_) if args.in_ else CRAWL_FILE).read_text())
+def recorded_stories(ctx: dict, max_stories: int = 40, max_edges: int = 60) -> tuple[list[dict], dict]:
+    """Every candidate story the recording yields: `crawl.NNN` (one story per screen,
+    shortest path to it) then `edge.NNN` (one per recorded edge on no shortest path).
+    Deterministic for a recording, so an id names the same path here as in the suites
+    and in the work list; tools/divergence_context.py rebuilds a diverging path by id
+    through this. Returns the stories and what the `stories` command reports."""
     paths = bfs_paths(ctx, ctx["root"])
     edges = ctx["edges"]
     uncovered = {id(e) for e in edges if e.get("to")}
     cover: list[list[dict]] = []
     options = sorted((p for p in paths.values() if p), key=len, reverse=True)
-    while uncovered and len(cover) < args.max:
+    while uncovered and len(cover) < max_stories:
         best, best_gain = None, 0
         for p in options:
             gain = sum(1 for e in p if id(e) in uncovered)
@@ -647,13 +654,21 @@ def stories(args) -> int:
     covered = {id(e) for p in cover for e in p}
     edge_out = []
     for e in edges:
-        if len(edge_out) >= args.edge_max:
+        if len(edge_out) >= max_edges:
             break
         src = paths.get(e["from"])
         if id(e) in covered or not e.get("to") or src is None:
             continue
         edge_out.append(story(f"edge.{len(edge_out) + 1:03d}", src + [e], ["recorded", "legacy_sim", "edge"]))
 
+    return stories_out + edge_out, {"edges": len(edges), "uncovered": len(uncovered), "nodes": len(ctx["nodes"])}
+
+
+def stories(args) -> int:
+    ctx = json.loads((Path(args.in_) if args.in_ else CRAWL_FILE).read_text())
+    candidates, info = recorded_stories(ctx, args.max, args.edge_max)
+    stories_out = [s for s in candidates if s["id"].startswith("crawl.")]
+    edge_out = [s for s in candidates if s["id"].startswith("edge.")]
     import validate_spec
     spec0 = load_spec()
     mismatches: list[dict] = []
@@ -672,14 +687,14 @@ def stories(args) -> int:
     (OUT_DIR / "mismatches.json").write_text(json.dumps(mismatches, indent=1, ensure_ascii=False) + "\n")
     header = {"description": "Stories recorded from the legacy simulator by tools/crawl_legacy.py. "
                              "Expectations are the firmware's own output; regenerate, never hand-edit.",
-              "source": {"crawl": "build/crawl/legacy_sim/crawl.json", "edges": len(edges), "screens": len(ctx["nodes"])}}
+              "source": {"crawl": "build/crawl/legacy_sim/crawl.json", "edges": info["edges"], "screens": info["nodes"]}}
     target = Path(args.out) if args.out else STORY_FILE
     target.write_text(json.dumps({**header, "stories": tier1}, indent=1, ensure_ascii=False) + "\n")
     etarget = Path(args.edges_out) if args.edges_out else EDGE_FILE
     if True:
         etarget.write_text(json.dumps({**header, "tier": "edges: nightly suite (tests/robot/nightly)",
                                        "stories": tier2}, indent=1, ensure_ascii=False) + "\n")
-    print(f"stories: {len(stories_out)} covering {len(edges) - len(uncovered)} of {len(edges)} edges, "
+    print(f"stories: {len(stories_out)} covering {info["edges"] - info["uncovered"]} of {info["edges"]} edges, "
           f"{len(tier1)} replay in the spec model -> {target}")
     print(f"edge stories: {len(edge_out)} candidates, {len(tier2)} replay -> {etarget}; "
           f"{len(mismatches)} diverge (build/crawl/legacy_sim/mismatches.json)")

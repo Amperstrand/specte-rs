@@ -323,3 +323,36 @@ host.addwallet_foreign
     Click Button    <DONE>
     Host Request And Confirm    addwallet Foreign&wpkh([73c5da0a/84h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/\*)    Cancel    screen=prompt    title=Warning!    message=None of the keys belong to the device.\n\nAre you sure you still want to add the wallet?    response=error\: User cancelled
     Host Request Should Return    listwallets    ["Default"]
+
+settings.network_label
+    [Documentation]    Settings names the network by its short name: Mainnet and Liquid after the picker, Regtest restored
+    [Tags]    legacy_v1    settings
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/settings.network_label.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Device settings
+    Device Should Show    screen=menu    title=Device settings    buttons=["Communication", "About this device", "Change PIN code", "Reboot", "Wipe the device", "<BACK>"]
+    Click Button    About this device
+    Device Should Show    screen=alert    title=About this device    buttons=["Close"]
+    Click Button    Close
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Device settings"]
+    Click Button    Device settings
+    Device Should Show    screen=menu    title=Device settings
+    Click Button    <BACK>
+    Device Should Show    screen=menu    buttons=["Generate new key", "Device settings"]
+    Click Button    Generate new key
+    Click Button    <DONE>
+    Click Button    Settings
+    Device Should Show    screen=menu    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+    Click Button    Switch network (Regtest)
+    Device Should Show    screen=menu    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", "<BACK>"]
+    Click Button    Bitcoin Mainnet
+    Device Should Show    screen=menu    buttons=["Switch network (Mainnet)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+    Click Button    Switch network (Mainnet)
+    Click Button    Liquid Mainnet
+    Device Should Show    screen=menu    buttons=["Switch network (Liquid)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+    Click Button    Switch network (Liquid)
+    Click Button    Regtest
+    Device Should Show    screen=menu    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]

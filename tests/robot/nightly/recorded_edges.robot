@@ -349,11 +349,11 @@ edge.025
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Bitcoin Mainnet
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Mainnet)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Mainnet)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
 
@@ -372,11 +372,11 @@ edge.026
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Liquid Mainnet
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Liquid)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Liquid)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
 
@@ -395,11 +395,11 @@ edge.027
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Testnet
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Testnet)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Testnet)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
 
@@ -418,11 +418,11 @@ edge.028
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Signet
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Signet)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Signet)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
 
@@ -441,11 +441,11 @@ edge.029
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Regtest
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
 
 edge.030
     [Documentation]    Recorded: Enter your PIN code
@@ -724,7 +724,7 @@ edge.046
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Device settings
     Device Should Show    screen=menu    title=Device settings    buttons=["Communication", "About this device", "Change PIN code", "Reboot", "Wipe the device", " Back"]
 
@@ -743,7 +743,7 @@ edge.047
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    About this device
     Device Should Show    screen=alert    title=About this device    buttons=["Close"]
 
@@ -762,7 +762,7 @@ edge.048
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Show recovery phrase
     Device Should Show    screen=prompt    title=Warning    buttons=["Cancel", "Confirm", "Cancel", "Confirm"]
     Click Button    Confirm
@@ -783,7 +783,7 @@ edge.049
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    \uf053 Back
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
 
@@ -907,11 +907,11 @@ edge.056
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Liquid Testnet
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Liquid Testnet)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Liquid Testnet)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
 
@@ -930,13 +930,34 @@ edge.057
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Liquid Regtest
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Liquid Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Liquid Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
+
+edge.058
+    [Documentation]    Recorded: What do you want to do?
+    [Tags]    recorded    legacy_sim    edge
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/edge.058.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Generate new key
+    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=[" Back", " Done"]
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Settings
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Click Button    Switch network (Regtest)
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
+    Click Button    \uf053 Back
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
 
 edge.059
     [Documentation]    Recorded: What do you want to do?
@@ -953,11 +974,11 @@ edge.059
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Liquid Regtest
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Liquid Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Flash & SD card storage
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", " Back"]
 
@@ -976,7 +997,7 @@ edge.060
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Flash & SD card storage
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", " Back"]
     Click Button    Load key

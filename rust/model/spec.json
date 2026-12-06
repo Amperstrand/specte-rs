@@ -4375,6 +4375,208 @@
    "title": "addwallet with a key that is not ours asks 'None of the keys belong to the device' before the confirmation"
   },
   {
+   "id": "settings.network_label",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Device settings"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "Device settings"
+     }
+    },
+    {
+     "action": "click",
+     "label": "About this device"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "screen": "alert",
+      "title": "About this device"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Close"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "note": "legacy: About returns from Device settings to the caller menu (src/specter.py:611 `return`)"
+    },
+    {
+     "action": "click",
+     "label": "Device settings"
+    },
+    {
+     "expect": {
+      "screen": "menu",
+      "title": "Device settings"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Device settings"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Settings"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Bitcoin Mainnet"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Switch network (Mainnet)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Switch network (Mainnet)"
+    },
+    {
+     "action": "click",
+     "label": "Liquid Mainnet"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Switch network (Liquid)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Switch network (Liquid)"
+    },
+    {
+     "action": "click",
+     "label": "Regtest"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "legacy_v1",
+    "settings"
+   ],
+   "title": "Settings names the network by its short name: Mainnet and Liquid after the picker, Regtest restored"
+  },
+  {
    "id": "crawl.001",
    "setup": {
     "state": "boot",
@@ -4845,7 +5047,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -4881,7 +5082,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Liquid)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -5211,7 +5411,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -6576,7 +6775,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -6612,7 +6810,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Mainnet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -6700,7 +6897,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -6736,7 +6932,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Testnet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -6824,7 +7019,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -6860,7 +7054,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Signet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -6948,7 +7141,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -6984,7 +7176,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Liquid Testnet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -7072,7 +7263,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -7108,7 +7298,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Liquid Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -7392,7 +7581,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -7489,7 +7677,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -9807,7 +9994,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -9843,7 +10029,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Mainnet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -9950,7 +10135,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -9986,7 +10170,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Liquid)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -10093,7 +10276,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -10129,7 +10311,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Testnet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -10236,7 +10417,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -10272,7 +10452,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Signet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -10379,7 +10558,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -10415,7 +10593,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -11883,7 +12060,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -11989,7 +12165,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -12089,7 +12264,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -12203,7 +12377,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -12889,7 +13062,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -12925,7 +13097,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Liquid Testnet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -13032,7 +13203,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -13068,7 +13238,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Liquid Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -13099,6 +13268,129 @@
       "title": "What do you want to do?"
      },
      "label": "Switch network (Liquid Regtest)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.058",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
     }
    ],
    "tags": [
@@ -13175,7 +13467,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -13211,7 +13502,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Liquid Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -13314,7 +13604,6 @@
      "action": "click",
      "expect": {
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",

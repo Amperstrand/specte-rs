@@ -1514,6 +1514,209 @@
           }
         }
       ]
+    },
+    {
+      "id": "settings.network_label",
+      "title": "Settings names the network by its short name: Mainnet and Liquid after the picker, Regtest restored",
+      "tags": [
+        "legacy_v1",
+        "settings"
+      ],
+      "source": "src/specter.py:394-397 (NETWORKS[self.network]['name'] in the Switch network label), specter.py:440-448 (picker lists the long names)",
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Device settings"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Device settings",
+            "buttons": [
+              "Communication",
+              "About this device",
+              "Change PIN code",
+              "Reboot",
+              "Wipe the device",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "About this device"
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "About this device",
+            "buttons": [
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Device settings"
+            ]
+          },
+          "note": "legacy: About returns from Device settings to the caller menu (src/specter.py:611 `return`)"
+        },
+        {
+          "action": "click",
+          "label": "Device settings"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Device settings"
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Generate new key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "click",
+          "label": "Settings"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Switch network (Regtest)",
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Switch network (Regtest)"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Bitcoin Mainnet",
+              "Liquid Mainnet",
+              "Testnet",
+              "Signet",
+              "Regtest",
+              "Liquid Testnet",
+              "Liquid Regtest",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Bitcoin Mainnet"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Switch network (Mainnet)",
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Switch network (Mainnet)"
+        },
+        {
+          "action": "click",
+          "label": "Liquid Mainnet"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Switch network (Liquid)",
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Switch network (Liquid)"
+        },
+        {
+          "action": "click",
+          "label": "Regtest"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "buttons": [
+              "Switch network (Regtest)",
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              "<BACK>"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

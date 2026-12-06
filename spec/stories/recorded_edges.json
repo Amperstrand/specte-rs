@@ -1792,7 +1792,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -1828,7 +1827,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Mainnet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -1935,7 +1933,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -1971,7 +1968,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Liquid)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -2078,7 +2074,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -2114,7 +2109,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Testnet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -2221,7 +2215,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -2257,7 +2250,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Signet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -2364,7 +2356,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -2400,7 +2391,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -3868,7 +3858,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -3974,7 +3963,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -4074,7 +4062,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -4188,7 +4175,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -4874,7 +4860,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -4910,7 +4895,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Liquid Testnet)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -5017,7 +5001,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -5053,7 +5036,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Liquid Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -5077,6 +5059,129 @@
        "Regtest",
        "Liquid Testnet",
        "Liquid Regtest",
+       " Back"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "edge.058",
+   "title": "Recorded: What do you want to do?",
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Switch network (Regtest)",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Back",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
        " Back"
       ]
      }
@@ -5160,7 +5265,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -5196,7 +5300,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Liquid Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",
@@ -5299,7 +5402,6 @@
       "title": "What do you want to do?",
       "note_prefix": "Firmware version",
       "buttons": [
-       "Switch network (Regtest)",
        "Flash & SD card storage",
        "Enter passphrase",
        "Show recovery phrase",

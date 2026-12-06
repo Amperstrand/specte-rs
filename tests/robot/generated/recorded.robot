@@ -99,11 +99,11 @@ crawl.004
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Liquid Mainnet
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Liquid)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    \uf053 Back
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Blinding key", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
 
@@ -164,7 +164,7 @@ crawl.007
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Flash & SD card storage
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", " Back"]
     Click Button    Save key
@@ -420,11 +420,11 @@ crawl.021
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Bitcoin Mainnet
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Mainnet)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
 
 crawl.022
     [Documentation]    Recorded: What do you want to do?
@@ -441,11 +441,11 @@ crawl.022
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Testnet
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Testnet)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
 
 crawl.023
     [Documentation]    Recorded: What do you want to do?
@@ -462,11 +462,11 @@ crawl.023
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Signet
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Signet)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
 
 crawl.024
     [Documentation]    Recorded: What do you want to do?
@@ -483,11 +483,11 @@ crawl.024
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Liquid Testnet
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Liquid Testnet)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
 
 crawl.025
     [Documentation]    Recorded: What do you want to do?
@@ -504,11 +504,11 @@ crawl.025
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Switch network (Regtest)
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
     Click Button    Liquid Regtest
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Liquid Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
 
 crawl.026
     [Documentation]    Recorded: Select the key
@@ -563,7 +563,7 @@ crawl.028
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Enter passphrase
     Device Should Show    screen=input    title=Enter your passphrase\:    note=This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!
 
@@ -582,7 +582,7 @@ crawl.029
     Click Button    \uf00c Done
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
     Click Button    Settings
-    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
     Click Button    Show recovery phrase
     Device Should Show    screen=prompt    title=Warning    buttons=["Cancel", "Confirm", "Cancel", "Confirm"]
 

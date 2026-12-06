@@ -3,15 +3,15 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-06T08:55:31+01:00",
-  "stories": 96,
-  "proven_stories": 48,
+  "gate_run": "unknown",
+  "stories": 99,
+  "proven_stories": 50,
   "rows_by_status": {
-   "done": 75,
-   "no test": 68,
+   "done": 80,
+   "no test": 63,
    "no ui element": 1
   },
-  "done_not_rendered": 24
+  "done_not_rendered": 25
  },
  "targets": {
   "core": "rust/model (navigation, guards) + crates yet to be created",
@@ -35,13 +35,15 @@
    "ui": "screen:alert",
    "tests": [
     "crawl.033",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "exercised_by": [
     "crawl.033",
     "edge.011",
     "edge.047",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "source": "src/specter.py:475 (Specter.show_about)",
    "rendered": true
@@ -369,6 +371,7 @@
     "crawl.004",
     "crawl.005",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -407,6 +410,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -419,6 +423,7 @@
     "crawl.004",
     "crawl.005",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -491,6 +496,7 @@
     "edge.054",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
     "edge.060",
     "host.addwallet",
@@ -505,6 +511,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -609,6 +616,7 @@
     "crawl.004",
     "crawl.005",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -646,6 +654,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -658,6 +667,7 @@
     "crawl.004",
     "crawl.005",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -730,6 +740,7 @@
     "edge.054",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
     "edge.060",
     "host.addwallet",
@@ -743,6 +754,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -760,6 +772,7 @@
     "crawl.003",
     "crawl.004",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -791,6 +804,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -802,6 +816,7 @@
     "crawl.003",
     "crawl.004",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -858,6 +873,7 @@
     "edge.054",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
     "edge.060",
     "host.addwallet",
@@ -871,6 +887,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -928,6 +945,7 @@
     "crawl.003",
     "crawl.004",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -953,6 +971,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -964,6 +983,7 @@
     "crawl.003",
     "crawl.004",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -1020,6 +1040,7 @@
     "edge.054",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
     "edge.060",
     "host.setlabel",
@@ -1027,6 +1048,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1229,6 +1251,7 @@
     "crawl.004",
     "crawl.005",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -1267,6 +1290,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1279,6 +1303,7 @@
     "crawl.004",
     "crawl.005",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -1351,6 +1376,7 @@
     "edge.054",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
     "edge.060",
     "host.addwallet",
@@ -1365,6 +1391,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1387,6 +1414,7 @@
     "crawl.004",
     "crawl.005",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -1425,6 +1453,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1437,6 +1466,7 @@
     "crawl.004",
     "crawl.005",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -1509,6 +1539,7 @@
     "edge.054",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
     "edge.060",
     "host.addwallet",
@@ -1523,6 +1554,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1782,6 +1814,7 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.004",
+    "crawl.007",
     "crawl.021",
     "crawl.022",
     "crawl.023",
@@ -1789,10 +1822,12 @@
     "crawl.025",
     "crawl.028",
     "crawl.029",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "exercised_by": [
     "crawl.004",
+    "crawl.007",
     "crawl.021",
     "crawl.022",
     "crawl.023",
@@ -1811,9 +1846,11 @@
     "edge.049",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
     "edge.060",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "source": "src/specter.py:392 (Specter.settingsmenu)",
    "rendered": true
@@ -1848,7 +1885,8 @@
     "crawl.035",
     "crawl.036",
     "settings.change_pin",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "exercised_by": [
     "crawl.005",
@@ -1867,7 +1905,8 @@
     "edge.033",
     "edge.046",
     "settings.change_pin",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "source": "src/specter.py:564 (Specter.update_devsettings)",
    "rendered": true
@@ -1882,7 +1921,8 @@
     "crawl.023",
     "crawl.024",
     "crawl.025",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "exercised_by": [
     "crawl.004",
@@ -1898,8 +1938,10 @@
     "edge.029",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "source": "src/specter.py:438 (Specter.select_network)",
    "rendered": true
@@ -1907,8 +1949,11 @@
   "storage.flash": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
+   "tests": [
+    "crawl.007"
+   ],
    "exercised_by": [
+    "crawl.007",
     "edge.059",
     "edge.060"
    ],
@@ -1918,16 +1963,24 @@
   "storage.media": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "crawl.007"
+   ],
+   "exercised_by": [
+    "crawl.007"
+   ],
    "source": "src/keystore/sdcard.py:39 (get_keypath, SDKeyStore only)",
    "rendered": true
   },
   "storage.name": {
    "rust": "rust/model",
    "ui": "screen:input",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "crawl.007"
+   ],
+   "exercised_by": [
+    "crawl.007"
+   ],
    "source": "src/keystore/flash.py:308 (get_input)",
    "rendered": false,
    "pending_widget_types": [
@@ -2469,6 +2522,7 @@
     "crawl.004",
     "crawl.005",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -2506,6 +2560,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -2518,6 +2573,7 @@
     "crawl.004",
     "crawl.005",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -2590,6 +2646,7 @@
     "edge.054",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
     "edge.060",
     "host.addwallet",
@@ -2603,6 +2660,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -2620,6 +2678,7 @@
     "crawl.003",
     "crawl.004",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -2651,6 +2710,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -2662,6 +2722,7 @@
     "crawl.003",
     "crawl.004",
     "crawl.006",
+    "crawl.007",
     "crawl.008",
     "crawl.009",
     "crawl.011",
@@ -2718,6 +2779,7 @@
     "edge.054",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
     "edge.060",
     "host.addwallet",
@@ -2731,6 +2793,7 @@
     "onboarding.recover_wrong_pin",
     "settings.change_pin",
     "settings.navigate",
+    "settings.network_label",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -2777,6 +2840,7 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.004",
+    "crawl.007",
     "crawl.021",
     "crawl.022",
     "crawl.023",
@@ -2784,10 +2848,12 @@
     "crawl.025",
     "crawl.028",
     "crawl.029",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "exercised_by": [
     "crawl.004",
+    "crawl.007",
     "crawl.021",
     "crawl.022",
     "crawl.023",
@@ -2806,9 +2872,11 @@
     "edge.049",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
     "edge.060",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "source": "src/specter.py:392 (Specter.settingsmenu)",
    "rendered": true
@@ -2843,7 +2911,8 @@
     "crawl.035",
     "crawl.036",
     "settings.change_pin",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "exercised_by": [
     "crawl.005",
@@ -2862,7 +2931,8 @@
     "edge.033",
     "edge.046",
     "settings.change_pin",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "source": "src/specter.py:564 (Specter.update_devsettings)",
    "rendered": true
@@ -2877,7 +2947,8 @@
     "crawl.023",
     "crawl.024",
     "crawl.025",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "exercised_by": [
     "crawl.004",
@@ -2893,8 +2964,10 @@
     "edge.029",
     "edge.056",
     "edge.057",
+    "edge.058",
     "edge.059",
-    "settings.navigate"
+    "settings.navigate",
+    "settings.network_label"
    ],
    "source": "src/specter.py:438 (Specter.select_network)",
    "rendered": true
@@ -2902,8 +2975,11 @@
   "storage.flash": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
+   "tests": [
+    "crawl.007"
+   ],
    "exercised_by": [
+    "crawl.007",
     "edge.059",
     "edge.060"
    ],
@@ -2913,8 +2989,12 @@
   "storage.media": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "crawl.007"
+   ],
+   "exercised_by": [
+    "crawl.007"
+   ],
    "source": "src/keystore/sdcard.py:39 (SDKeyStore.get_keypath)",
    "rendered": true
   },
