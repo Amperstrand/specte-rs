@@ -436,6 +436,23 @@ edge.023
     Click Button    Scan QR code
     Device Should Show    screen=progress    title=Scanning...    buttons=["Cancel"]
 
+edge.024
+    [Documentation]    Recorded: Host error
+    [Tags]    recorded    legacy_sim    edge
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/edge.024.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Generate new key
+    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=[" Back", " Done"]
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Open SD card file
+    Device Should Show    screen=alert    title=Host error    buttons=["OK"]
+
 edge.025
     [Documentation]    Recorded: What do you want to do?
     [Tags]    recorded    legacy_sim    edge
