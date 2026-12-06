@@ -1,0 +1,501 @@
+#!/usr/bin/env python3
+"""Supervisor of the unattended phase: one agent lane per work unit, gates are the only judge.
+
+  python3 tools/supervisor.py --dry-run                       # show the queue and exit
+  python3 tools/supervisor.py --once --lanes 1                # one unit, then exit (proof run)
+  systemd-run --user --unit=specte-supervisor --property=Restart=on-failure \\
+      --setenv=HOME=/root --working-directory=/root/rewrite/specte-rs \\
+      /usr/bin/python3 tools/supervisor.py --until 2026-12-06T14:30:00Z --lanes 2
+
+A work unit is either a recorded path the spec model does not replay (the work
+list in build/crawl/legacy_sim/mismatches.json) or, once that list is drained,
+a screen template with widget types the Slint port does not render yet.
+
+Per unit: a fresh git worktree on a branch from origin/main, one bounded
+`opencode run` with the brief docs/prompts/supervisor-brief.md, then the FULL
+gate inside the worktree. A green unit is rebased onto origin/main and pushed
+to main (fast-forward only); a red unit keeps its branch for inspection. After
+a green merge the recorded stories are regenerated from the crawl recording so
+paths that now replay join the suite and leave the work list. Every step is a
+line in build/supervisor/ledger.jsonl; the closeout goes to
+build/supervisor/closeout.md and to the window notes in docs/windows/.
+
+Agents never commit, never push and never run the gates. The supervisor never
+trusts an agent's summary: it reads the working tree and the gate output.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "build" / "supervisor"
+LEDGER = OUT / "ledger.jsonl"
+LOGS = OUT / "logs"
+BRIEFS = OUT / "briefs"
+WORKTREES = Path("/root/src/worktrees")
+OPENCODE = "/root/.opencode/bin/opencode"
+BRIEF_TEMPLATE = ROOT / "docs" / "prompts" / "supervisor-brief.md"
+RUNBOOK_GLOB = "docs/windows/*-unattended.md"
+MISMATCHES = ROOT / "build" / "crawl" / "legacy_sim" / "mismatches.json"
+
+# paths an agent may change; everything else in its diff makes the unit red
+ALLOWED_PREFIXES = ("spec/", "python/specter_harness/", "rust/", "tools/", "docs/", "port/", "wireframes/", "tests/baselines/")
+NEVER_TOUCH = (
+    "docs/playbook/", "spec/stories/", "tests/robot/", "rust/model/spec.json",
+    "tools/gate.sh", "tools/supervisor.py", "tools/validate_spec.py", "tools/compile_spec.py",
+    "tools/gen_robot.py", "tools/coverage.py", "tools/status.py", "tools/crawl_legacy.py", "tools/ab_report.py",
+    "python/specter_harness/keywords.py", "python/specter_harness/expectations.py",
+    "python/specter_harness/device.py", "python/specter_harness/legacy_sim.py",
+    "python/specter_harness/rust_sim.py", "python/specter_harness/spec_driver.py",
+    "port/map.json", "README.md", "docs/prompts/", "docs/windows/",
+)
+RENDERED_WIDGET_TYPES = {"label", "btn", "page"}
+AGENT_TIMEOUT = 1500      # one agent run, seconds
+GATE_TIMEOUT = 2400       # one full gate, seconds
+MAX_ATTEMPTS = 3
+PARK_FILE = OUT / "park_until"   # ISO instant: no dispatches before it (provider usage limit)
+
+
+def utc() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def log(msg: str) -> None:
+    print(f"[{utc()}] {msg}", flush=True)
+
+
+def ledger(**row) -> None:
+    row["ts"] = utc()
+    OUT.mkdir(parents=True, exist_ok=True)
+    with LEDGER.open("a") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def read_ledger() -> list[dict]:
+    if not LEDGER.exists():
+        return []
+    return [json.loads(l) for l in LEDGER.read_text().splitlines() if l.strip()]
+
+
+def git(*args: str, cwd: Path = ROOT, check: bool = True, timeout: int = 120) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, timeout=timeout, check=check)
+
+
+def sh(cmd: list[str], cwd: Path, timeout: int, env: dict | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:50]
+
+
+def systemd_ok() -> bool:
+    try:
+        return sh(["systemctl", "--user", "show", "--property=Version", "--value"], ROOT, 10).returncode == 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+# ------------------------------------------------------------------- queue
+def units_from_worklist() -> list[dict]:
+    if not MISMATCHES.exists():
+        return []
+    out = []
+    for it in json.loads(MISMATCHES.read_text()):
+        sid = it["id"]
+        out.append({
+            "key": f"divergence:{sid}", "kind": "divergence", "story": sid,
+            "errors": it.get("errors", []),
+        })
+    return out
+
+
+def units_from_widgets() -> list[dict]:
+    screens = json.loads((ROOT / "spec" / "screens.json").read_text())["screens"]
+    stories = [s for f in sorted((ROOT / "spec" / "stories").glob("*.json")) for s in json.loads(f.read_text()).get("stories", [])]
+    out = []
+    for tid, t in sorted(screens.items()):
+        pending = sorted({w["type"] for w in t.get("widgets", []) if w["type"] not in RENDERED_WIDGET_TYPES})
+        if not pending:
+            continue
+        visitors = [s["id"] for s in stories if any((st.get("expect") or {}).get("screen") == tid for st in s["steps"])]
+        out.append({"key": f"widget:{tid}", "kind": "widget", "template": tid, "pending": pending,
+                    "visitors": visitors[:6], "legacy": t.get("source")})
+    out.sort(key=lambda u: -len(u["visitors"]))
+    return out
+
+
+def pending_units(rows: list[dict]) -> list[dict]:
+    """Units not green and not stuck yet, in order; each with its attempt count."""
+    done = {r["unit"] for r in rows if r.get("outcome") == "green"}
+    attempts: dict[str, int] = {}
+    for r in rows:
+        if r.get("outcome") in ("red", "no-change"):
+            attempts[r["unit"]] = attempts.get(r["unit"], 0) + 1
+    queue = []
+    for u in units_from_worklist() or []:
+        if u["key"] not in done and attempts.get(u["key"], 0) < MAX_ATTEMPTS:
+            queue.append({**u, "attempt": attempts.get(u["key"], 0) + 1})
+    if not any(u["kind"] == "divergence" for u in queue):
+        for u in units_from_widgets():
+            if u["key"] not in done and attempts.get(u["key"], 0) < MAX_ATTEMPTS:
+                queue.append({**u, "attempt": attempts.get(u["key"], 0) + 1})
+    return queue
+
+
+# ------------------------------------------------------------------- brief
+def task_text(unit: dict) -> tuple[str, str]:
+    if unit["kind"] == "divergence":
+        errs = "\n".join(f"- {e}" for e in unit["errors"][:6])
+        task = (f"Make the recorded story `{unit['story']}` replay in the spec model WITHOUT changing the story.\n"
+                f"The legacy firmware showed:\n{errs}\n\n"
+                "Fix the spec: the states, transitions or menus in spec/flows/*.json and spec/menus.json, or the\n"
+                "spec model python/specter_harness/spec.py when the model logic itself is wrong (a return depth, a\n"
+                "missing template function, a guard). When the difference comes from absent hardware (no SD card,\n"
+                "no camera), model the behaviour the firmware shows without that hardware and cite the legacy source\n"
+                "that produces it. Then run `.venv/bin/python tools/compile_spec.py` so rust/model/spec.json is\n"
+                "regenerated, and confirm with `.venv/bin/python tools/validate_spec.py` (0 failures over all stories).")
+        return task, f"spec/stories/recorded.json (story {unit['story']}), spec/flows/*.json, python/specter_harness/spec.py"
+    task = (f"Render the pending widget types {unit['pending']} of the screen template `{unit['template']}` "
+            f"(spec/screens.json, legacy: {unit['legacy']}) in the port.\n"
+            "Extend the toolkit-neutral view model `specte_model::snapshot_widgets` in rust/model/src/lib.rs and the\n"
+            "generic Slint window rust/sim/ui/app.slint. Data-driven only: no screen strings and no theme values in the\n"
+            f".slint file; geometry and styles come from the compiled spec. Stories that visit this template: {unit['visitors']}.\n"
+            "They must still pass: `cd rust && cargo test` and `.venv/bin/python tools/validate_spec.py` report 0 failures,\n"
+            "and `cd rust && cargo build -p specte-sim` succeeds. Slint 1.15 facts: a Text with an explicit width or height\n"
+            "inside a `for` loop drew nothing (leave its size implicit); `Rgb8Pixel`, `Color::from_rgb_u8`, feature `compat-1-2`.\n"
+            "Keypad presses arrive through the existing protocol commands (pin, digits, key); on-screen buttons report\n"
+            "through the `button-clicked` callback of the window.")
+    return task, f"spec/screens.json (template {unit['template']}), rust/model/src/lib.rs, rust/sim/ui/app.slint"
+
+
+def render_brief(unit: dict, wt: Path, branch: str) -> str:
+    task, files = task_text(unit)
+    text = BRIEF_TEMPLATE.read_text()
+    subs = {"__UNIT__": unit["key"], "__ATTEMPT__": str(unit["attempt"]), "__WORKTREE__": str(wt), "__BRANCH__": branch,
+            "__TASK__": task, "__FILES__": files}
+    for k, v in subs.items():
+        text = text.replace(k, v)
+    return text
+
+
+# ------------------------------------------------------------------- one unit
+def classify_agent_log(log_path: Path) -> str:
+    tail = log_path.read_text(errors="replace")[-4000:] if log_path.exists() else ""
+    if "Usage limit reached" in tail or "limit will reset" in tail:
+        return "usage-limit"
+    if "Rate limit reached" in tail:
+        return "rate-limit"
+    return "ok"
+
+
+def run_agent(brief: str, wt: Path, log_path: Path, title: str) -> int:
+    cmd = [OPENCODE, "run", "--title", title]
+    if systemd_ok():
+        cmd = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=6G", "-p", "MemorySwapMax=0",
+               f"--unit=specte-lane-{slug(title)}", *cmd]
+    env = dict(os.environ, HOME="/root", TERM="dumb", NO_COLOR="1")
+    with open(log_path, "wb") as logf:
+        p = subprocess.Popen(cmd, cwd=wt, stdin=subprocess.PIPE, stdout=logf, stderr=subprocess.STDOUT,
+                             env=env, start_new_session=True)
+        try:
+            p.communicate(input=brief.encode(), timeout=AGENT_TIMEOUT)
+            return p.returncode
+        except subprocess.TimeoutExpired:
+            log(f"agent {title}: timeout after {AGENT_TIMEOUT}s, killing")
+            try:
+                os.killpg(p.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                p.wait(timeout=60)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(p.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            return -9
+
+
+def gate(wt: Path) -> tuple[bool, str]:
+    """The full gate in the worktree. Returns (pass, summary lines)."""
+    try:
+        r = sh(["tools/gate.sh"], wt, GATE_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return False, "gate timed out"
+    lines = [l for l in r.stdout.splitlines() if re.match(r"^\d+ tests, ", l) or l.startswith(("== gate result", "GATE FAILED"))]
+    ok = r.returncode == 0 and any("gate result: PASS" in l for l in lines)
+    return ok, " | ".join(lines[-8:])
+
+
+def integrate(wt: Path, msg_if_dirty: str) -> tuple[bool, str]:
+    """Rebase the worktree HEAD onto origin/main and push it as a fast-forward to main."""
+    try:
+        git("fetch", "origin", cwd=wt)
+        git("rebase", "origin/main", cwd=wt)
+    except subprocess.CalledProcessError as e:
+        git("rebase", "--abort", cwd=wt, check=False)
+        return False, f"rebase conflict: {e.stderr[-300:]}"
+    # a rebase can invalidate the result: re-run the fast checks on the rebased tree
+    v = sh([".venv/bin/python", "tools/validate_spec.py"], wt, 300)
+    if v.returncode != 0 or "stories failed: 0/" not in v.stdout:
+        return False, f"validator failed after rebase: {v.stdout[-300:]}"
+    c = sh(["cargo", "test", "-q"], wt / "rust", 600)
+    if c.returncode != 0:
+        return False, "cargo test failed after rebase"
+    p = subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=wt, capture_output=True, text=True, timeout=120)
+    if p.returncode != 0:
+        return False, f"push rejected: {p.stderr[-300:]}"
+    subprocess.run(["git", "merge", "--ff-only", "origin/main"], cwd=ROOT, capture_output=True, text=True)  # best effort
+    return True, p.stderr.strip().splitlines()[-1] if p.stderr.strip() else "pushed"
+
+
+def reconcile_recorded_stories() -> int:
+    """After a spec fix, paths recorded from the firmware may replay now: regenerate the
+    recorded stories on a clean checkout of origin/main and commit them. The crawl
+    recording (build/crawl/legacy_sim) is shared with the main checkout, so the work
+    list there is refreshed by the same run. Returns stories added, or -1 on failure."""
+    wt = WORKTREES / "specte-rs-reconcile"
+    try:
+        git("fetch", "origin")
+        git("worktree", "remove", "--force", str(wt), check=False)
+        git("worktree", "add", "--detach", str(wt), "origin/main")
+        if not (wt / ".venv").exists():
+            os.symlink(ROOT / ".venv", wt / ".venv")
+        (wt / "build" / "crawl").mkdir(parents=True, exist_ok=True)
+        os.symlink(ROOT / "build" / "crawl" / "legacy_sim", wt / "build" / "crawl" / "legacy_sim")
+        before = len(json.loads((wt / "spec/stories/recorded.json").read_text()).get("stories", []))
+        sh([".venv/bin/python", "tools/crawl_legacy.py", "stories", "--max", "40"], wt, 300)
+        after = len(json.loads((wt / "spec/stories/recorded.json").read_text()).get("stories", []))
+        if not sh(["git", "status", "--porcelain"], wt, 30).stdout.strip():
+            return 0
+        sh([".venv/bin/python", "tools/compile_spec.py"], wt, 120)
+        sh([".venv/bin/python", "tools/gen_robot.py"], wt, 120)
+        git("add", "spec/stories", "tests/robot", "rust/model/spec.json", cwd=wt)
+        git("-c", "user.name=specte-supervisor", "-c", "user.email=supervisor@amperstrand.local",
+            "commit", "-q", "-m", f"supervisor: recorded stories that replay after the latest spec fixes ({after - len(json.loads((ROOT / 'spec/stories/recorded.json').read_text()).get('stories', [])):+d} on this base)", cwd=wt)
+        p = subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=wt, capture_output=True, text=True, timeout=120)
+        if p.returncode != 0:
+            ledger(unit="reconcile", outcome="red", note=f"push rejected: {p.stderr[-200:]}")
+            return -1
+        subprocess.run(["git", "merge", "--ff-only", "origin/main"], cwd=ROOT, capture_output=True, text=True)
+        return max(0, after - before)
+    except Exception as e:  # noqa: BLE001
+        ledger(unit="reconcile", outcome="red", note=f"{type(e).__name__}: {e}")
+        return -1
+    finally:
+        git("worktree", "remove", "--force", str(wt), check=False)
+
+
+def run_unit(unit: dict, lane: int, state: dict) -> str:
+    key = unit["key"]
+    branch = f"agent/{slug(key)}"
+    wt = WORKTREES / f"specte-rs-{slug(key)}"
+    LOGS.mkdir(parents=True, exist_ok=True)
+    BRIEFS.mkdir(parents=True, exist_ok=True)
+    log_path = LOGS / f"{slug(key)}-a{unit['attempt']}.log"
+    started = time.time()
+    try:
+        git("fetch", "origin")
+        git("worktree", "remove", "--force", str(wt), check=False)
+        git("branch", "-D", branch, check=False)
+        git("worktree", "add", "-B", branch, str(wt), "origin/main")
+        if not (wt / ".venv").exists():
+            os.symlink(ROOT / ".venv", wt / ".venv")
+    except Exception as e:  # noqa: BLE001
+        ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], note=f"worktree setup failed: {e}")
+        return "red"
+    brief = render_brief(unit, wt, branch)
+    (BRIEFS / f"{slug(key)}-a{unit['attempt']}.md").write_text(brief)
+    log(f"lane {lane}: unit {key} attempt {unit['attempt']} -> agent (log {log_path.name})")
+    rc = run_agent(brief, wt, log_path, f"specte-{slug(key)}")
+    sig = classify_agent_log(log_path)
+    if sig != "ok":
+        git("worktree", "remove", "--force", str(wt), check=False)
+        if sig == "usage-limit":
+            until = (datetime.now(timezone.utc) + timedelta(minutes=60)).isoformat(timespec="seconds")
+            PARK_FILE.write_text(until)
+            log(f"provider usage limit: no dispatches before {until}")
+        else:
+            state[f"backoff_lane_{lane}"] = time.time() + 600
+        ledger(unit=key, outcome="parked", lane=lane, attempt=unit["attempt"], agent_rc=rc, note=sig, log=str(log_path))
+        return "parked"
+    changed = [l[3:].strip() for l in sh(["git", "status", "--porcelain"], wt, 30).stdout.splitlines() if l.strip()]
+    forbidden = [c for c in changed if any(c.startswith(p) for p in NEVER_TOUCH)
+                 or not any(c.startswith(p) for p in ALLOWED_PREFIXES)]
+    if not changed:
+        ledger(unit=key, outcome="no-change", lane=lane, attempt=unit["attempt"], agent_rc=rc, log=str(log_path),
+               note="agent left no changes")
+        git("worktree", "remove", "--force", str(wt), check=False)
+        return "no-change"
+    if forbidden:
+        ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], agent_rc=rc, log=str(log_path),
+               note=f"touched protected paths: {forbidden[:6]}", changed=changed[:30])
+        git("worktree", "remove", "--force", str(wt), check=False)
+        return "red"
+    # bank the work on the branch, then let the gate judge it
+    sh([".venv/bin/python", "tools/compile_spec.py"], wt, 120)
+    sh([".venv/bin/python", "tools/gen_robot.py"], wt, 120)
+    git("add", "-A", cwd=wt)
+    git("-c", "user.name=specte-agent", "-c", "user.email=agent@amperstrand.local",
+        "commit", "-q", "-m", f"agent: {key} (attempt {unit['attempt']})", cwd=wt)
+    ok, summary = gate(wt)
+    duration = int(time.time() - started)
+    if not ok:
+        ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], agent_rc=rc, gate=summary,
+               branch=branch, log=str(log_path), duration_s=duration, changed=changed[:30])
+        git("worktree", "remove", "--force", str(wt), check=False)   # the branch keeps the work
+        return "red"
+    merged, note = integrate(wt, f"agent: {key}")
+    if not merged:
+        ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], agent_rc=rc, gate="PASS", note=note,
+               branch=branch, log=str(log_path), duration_s=duration)
+        git("worktree", "remove", "--force", str(wt), check=False)
+        return "red"
+    head = git("rev-parse", "--short", "HEAD", cwd=wt).stdout.strip()
+    ledger(unit=key, outcome="green", lane=lane, attempt=unit["attempt"], agent_rc=rc, gate=summary, commit=head,
+           branch=branch, log=str(log_path), duration_s=duration, changed=changed[:30])
+    git("worktree", "remove", "--force", str(wt), check=False)
+    git("branch", "-D", branch, check=False)
+    if unit["kind"] == "divergence":
+        state["reconcile"] = True
+    return "green"
+
+
+# ------------------------------------------------------------------- loop
+def parked_until() -> float:
+    try:
+        return datetime.fromisoformat(PARK_FILE.read_text().strip()).timestamp()
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def closeout(args, reason: str) -> None:
+    rows = read_ledger()
+    mine = [r for r in rows if r.get("unit") not in ("reconcile",) and r.get("ts", "") >= args.started]
+    green = sorted({r["unit"] for r in mine if r.get("outcome") == "green"})
+    red = sorted({r["unit"] for r in mine if r.get("outcome") == "red"})
+    parked = sorted({r["unit"] for r in mine if r.get("outcome") == "parked"})
+    head = subprocess.run(["git", "log", "--oneline", "-8", "origin/main"], cwd=ROOT, capture_output=True, text=True).stdout
+    queue = pending_units(rows)
+    head_q = "\n".join(f"- {q['key']} (attempt {q['attempt']})" for q in queue[:30]) or "- (empty)"
+    text = (f"# Closeout of the unattended window ({reason})\n\nWritten {utc()} from live state: ledger, origin/main, the work list.\n\n"
+            f"## Outcome\n\n- units green and merged: {len(green)} {green}\n- units red (branch kept): {len(red)} {red}\n"
+            f"- units parked on provider limits: {len(parked)} {parked}\n\n"
+            f"## State\n\norigin/main:\n```\n{head}```\n"
+            f"Full gate: run `tools/status.py` in the repo (last run per target).\n\n"
+            f"## Validation\n\nEvery green unit passed the full gate in its worktree before the fast-forward push "
+            f"(spec model, Rust model, rust_sim, legacy firmware) and the validator again after rebase.\n\n"
+            f"## Blockers\n\n- {reason}\n\n"
+            f"## Next\n\nRemaining queue at closeout:\n{head_q}\n"
+            f"First steps: `.venv/bin/python tools/status.py`; inspect red branches with "
+            f"`git log --oneline origin/main..agent/<unit>`; re-arm with the systemd-run command in tools/supervisor.py.\n")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "closeout.md").write_text(text)
+    notes = sorted(ROOT.glob(RUNBOOK_GLOB))
+    if notes:
+        with notes[-1].open("a") as f:
+            f.write(f"\n\n## Closeout ({utc()})\n\n{text.split(chr(10), 1)[1]}")
+    log(f"closeout written to {OUT / 'closeout.md'}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--until", help="ISO instant (UTC) when the window ends; no new unit starts in the last 80 minutes")
+    ap.add_argument("--hours", type=float, help="alternative to --until: window length from now")
+    ap.add_argument("--lanes", type=int, default=1)
+    ap.add_argument("--once", action="store_true", help="one unit per lane, then exit")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+    args.started = utc()
+    now = datetime.now(timezone.utc)
+    if args.until:
+        end = datetime.fromisoformat(args.until.replace("Z", "+00:00"))
+    else:
+        end = now + timedelta(hours=args.hours or 1)
+    rows = read_ledger()
+    queue = pending_units(rows)
+    print(f"window: now {utc()} until {end.isoformat()}; lanes {args.lanes}")
+    print("queue:")
+    for q in queue:
+        print(f"  - {q['key']} attempt {q['attempt']} ({q['kind']})")
+    if not queue:
+        print("  (empty)")
+    if args.dry_run:
+        return 0
+    OUT.mkdir(parents=True, exist_ok=True)
+    lock = (OUT / "lock").open("w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("another supervisor is running (build/supervisor/lock)")
+        return 2
+    state: dict = {"stop": False}
+    results: list[str] = []
+    lock_q = threading.Lock()
+
+    def worker(lane: int) -> None:
+        if lane > 1:
+            time.sleep(90)  # stagger: boot-time bursts hit the provider's request rate limit
+        while not state["stop"]:
+            if datetime.now(timezone.utc) + timedelta(minutes=80) > end:
+                log(f"lane {lane}: inside the last 80 minutes, no new unit")
+                break
+            park = parked_until()
+            if park > time.time():
+                log(f"lane {lane}: parked until {PARK_FILE.read_text().strip()}")
+                break
+            back = state.get(f"backoff_lane_{lane}", 0)
+            if back > time.time():
+                time.sleep(min(60, back - time.time()))
+                continue
+            with lock_q:
+                if state.get("reconcile"):
+                    state["reconcile"] = False
+                    n = reconcile_recorded_stories()
+                    log(f"lane {lane}: reconcile recorded stories -> {n}")
+                queue = pending_units(read_ledger())
+                claimed = state.setdefault("claimed", set())
+                unit = next((q for q in queue if q["key"] not in claimed), None)
+                if unit is None:
+                    state["stop"] = True
+                    log(f"lane {lane}: queue empty")
+                    break
+                claimed.add(unit["key"])
+            try:
+                outcome = run_unit(unit, lane, state)
+            except Exception as e:  # noqa: BLE001
+                ledger(unit=unit["key"], outcome="red", lane=lane, attempt=unit["attempt"], note=f"supervisor error: {type(e).__name__}: {e}")
+                outcome = "red"
+            results.append(f"{unit['key']}={outcome}")
+            log(f"lane {lane}: {unit['key']} -> {outcome}")
+            state["claimed"].discard(unit["key"])
+            if args.once:
+                break
+
+    threads = [threading.Thread(target=worker, args=(i + 1,), daemon=True) for i in range(args.lanes)]
+    for t in threads:
+        t.start()
+    deadline = time.time() + max(0, (end - datetime.now(timezone.utc)).total_seconds()) + 1800
+    for t in threads:
+        t.join(timeout=max(1, deadline - time.time()))
+    closeout(args, "window ended" if not args.once else "single proof run")
+    log("summary: " + ", ".join(results))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
