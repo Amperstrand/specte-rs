@@ -2133,6 +2133,7 @@
   },
   "mnemonic.recover": {
    "buttons": [
+    "fix",
     " Back",
     "Next word",
     " Done"

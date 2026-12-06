@@ -3,12 +3,12 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-06T11:04:59+01:00",
-  "stories": 106,
-  "proven_stories": 53,
+  "gate_run": "2026-12-06T11:15:19+01:00",
+  "stories": 108,
+  "proven_stories": 54,
   "rows_by_status": {
-   "done": 85,
-   "no test": 59,
+   "done": 86,
+   "no test": 58,
    "no ui element": 1
   },
   "done_not_rendered": 27
@@ -207,8 +207,13 @@
   "alert.sd_no_files": {
    "rust": "rust/model",
    "ui": "screen:alert",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "crawl.037"
+   ],
+   "exercised_by": [
+    "crawl.037",
+    "edge.014"
+   ],
    "source": "src/hosts/sd.py:80-82 (SDHost.select_file raises HostError when no file matches, text at :81, before the 'Select a file' menu of :99); the error escapes Specter.import_mnemonic (src/specter.py:299) to Specter.handle_exception (src/specter.py:125; the recorded title and button are those of its gui.error alert at :135 -> src/gui/async_gui.py:161: Alert, button_text='OK'); title 'Host error' = HostError.prefix (src/hosts/core.py:9)",
    "rendered": true
   },
@@ -414,6 +419,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "crawl.037",
     "crawl.038",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -469,6 +475,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "crawl.037",
     "crawl.038",
     "edge.001",
     "edge.002",
@@ -482,6 +489,7 @@
     "edge.011",
     "edge.012",
     "edge.013",
+    "edge.014",
     "edge.015",
     "edge.016",
     "edge.017",
@@ -613,11 +621,14 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
-    "crawl.012"
+    "crawl.012",
+    "crawl.037"
    ],
    "exercised_by": [
     "crawl.012",
+    "crawl.037",
     "edge.010",
+    "edge.014",
     "edge.015"
    ],
    "source": "src/specter.py:299 (Specter.import_mnemonic)",
@@ -679,6 +690,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "crawl.037",
     "crawl.038",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -733,6 +745,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "crawl.037",
     "crawl.038",
     "edge.001",
     "edge.002",
@@ -746,6 +759,7 @@
     "edge.011",
     "edge.012",
     "edge.013",
+    "edge.014",
     "edge.015",
     "edge.016",
     "edge.017",
@@ -1330,6 +1344,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "crawl.037",
     "crawl.038",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -1385,6 +1400,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "crawl.037",
     "crawl.038",
     "edge.001",
     "edge.002",
@@ -1398,6 +1414,7 @@
     "edge.011",
     "edge.012",
     "edge.013",
+    "edge.014",
     "edge.015",
     "edge.016",
     "edge.017",
@@ -1503,6 +1520,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "crawl.037",
     "crawl.038",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -1558,6 +1576,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "crawl.037",
     "crawl.038",
     "edge.001",
     "edge.002",
@@ -1571,6 +1590,7 @@
     "edge.011",
     "edge.012",
     "edge.013",
+    "edge.014",
     "edge.015",
     "edge.016",
     "edge.017",
@@ -2643,6 +2663,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "crawl.037",
     "crawl.038",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -2697,6 +2718,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "crawl.037",
     "crawl.038",
     "edge.001",
     "edge.002",
@@ -2710,6 +2732,7 @@
     "edge.011",
     "edge.012",
     "edge.013",
+    "edge.014",
     "edge.015",
     "edge.016",
     "edge.017",
@@ -2910,11 +2933,14 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
-    "crawl.012"
+    "crawl.012",
+    "crawl.037"
    ],
    "exercised_by": [
     "crawl.012",
+    "crawl.037",
     "edge.010",
+    "edge.014",
     "edge.015"
    ],
    "source": "src/specter.py:299 (Specter.import_mnemonic)",

@@ -93,10 +93,12 @@
       "screen": "mnemonic_recover",
       "title": "Enter your recovery phrase",
       "buttons": [
+        "fix",
         " Back",
         "Next word",
         " Done"
       ],
+      "legacy_quirk": "'fix' is a real button of RecoverMnemonicScreen that the firmware keeps hidden: it is the screen's only live button made with add_button in RecoverMnemonicScreen.__init__ (src/gui/screens/mnemonic.py:172; the 'OK' button of MnemonicScreen.__init__, :12, is deleted right away), it sits off-screen at x=-380 (spec/screens.json, mnemonic_recover widget role 'fix', hidden) and is only shown next to the last word of a 12/18/24 word phrase with a wrong checksum, where a tap replaces that word so the checksum becomes valid (fix_cb, src/gui/screens/mnemonic.py:252). The legacy snapshot lists it first, before the keyboard keys, so this row lists it first too: recorded as the first button of 'Enter your recovery phrase' (crawl.039 step 2, edge.009 steps 2 and 3, and the legacy_sim trace of onboarding.recover). The model has no transition for a click on 'fix': no recorded path shows the button, and the crawler never presses it (tools/crawl_legacy.py candidates). Back, Next word and Done are keys of the keyboard map (src/gui/screens/mnemonic.py:187-223); Next word and Done are inactive until the partial word is unambiguous and the checksum valid (check_buttons, src/gui/screens/mnemonic.py:281)",
       "source": "src/gui/screens/mnemonic.py:167 (RecoverMnemonicScreen)"
     },
     "modal.mnemonic_exit": {
