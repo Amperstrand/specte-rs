@@ -3,15 +3,15 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-06T08:45:10+01:00",
-  "stories": 93,
-  "proven_stories": 47,
+  "gate_run": "2026-12-06T08:55:31+01:00",
+  "stories": 96,
+  "proven_stories": 48,
   "rows_by_status": {
-   "done": 73,
-   "no test": 70,
+   "done": 75,
+   "no test": 68,
    "no ui element": 1
   },
-  "done_not_rendered": 23
+  "done_not_rendered": 24
  },
  "targets": {
   "core": "rust/model (navigation, guards) + crates yet to be created",
@@ -203,8 +203,14 @@
   "alert.settings_confirm_error": {
    "rust": "rust/model",
    "ui": "screen:alert",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "crawl.005"
+   ],
+   "exercised_by": [
+    "crawl.005",
+    "edge.002",
+    "edge.017"
+   ],
    "source": "src/specter.py:150-152 (Specter.handle_exception -> gui.error('Something unexpected happened...\\n\\n' + traceback)); title 'Error!' and button 'OK' come from src/gui/async_gui.py:161 (AsyncGUI.error); for the TypeError raised at src/hosts/core.py:96 (Host.settings_menu), reached from src/hosts/usb.py:50 (USBHost.settings_menu) and from the SD card settings",
    "rendered": true
   },
@@ -361,6 +367,7 @@
     "crawl.002",
     "crawl.003",
     "crawl.004",
+    "crawl.005",
     "crawl.006",
     "crawl.008",
     "crawl.009",
@@ -410,6 +417,7 @@
     "crawl.002",
     "crawl.003",
     "crawl.004",
+    "crawl.005",
     "crawl.006",
     "crawl.008",
     "crawl.009",
@@ -438,6 +446,7 @@
     "crawl.036",
     "crawl.038",
     "edge.001",
+    "edge.002",
     "edge.003",
     "edge.004",
     "edge.005",
@@ -448,6 +457,7 @@
     "edge.012",
     "edge.013",
     "edge.015",
+    "edge.017",
     "edge.018",
     "edge.021",
     "edge.022",
@@ -536,6 +546,7 @@
    ],
    "exercised_by": [
     "crawl.031",
+    "edge.017",
     "edge.033"
    ],
    "source": "src/hosts/core.py:86",
@@ -547,8 +558,12 @@
   "host.settings.usb": {
    "rust": "rust/model",
    "ui": "screen:host_settings",
-   "tests": [],
+   "tests": [
+    "crawl.005"
+   ],
    "exercised_by": [
+    "crawl.005",
+    "edge.002",
     "edge.031"
    ],
    "source": "src/hosts/core.py:86 (Host.settings_menu)",
@@ -592,6 +607,7 @@
     "crawl.002",
     "crawl.003",
     "crawl.004",
+    "crawl.005",
     "crawl.006",
     "crawl.008",
     "crawl.009",
@@ -640,6 +656,7 @@
     "crawl.002",
     "crawl.003",
     "crawl.004",
+    "crawl.005",
     "crawl.006",
     "crawl.008",
     "crawl.009",
@@ -668,6 +685,7 @@
     "crawl.036",
     "crawl.038",
     "edge.001",
+    "edge.002",
     "edge.003",
     "edge.004",
     "edge.005",
@@ -678,6 +696,7 @@
     "edge.012",
     "edge.013",
     "edge.015",
+    "edge.017",
     "edge.018",
     "edge.021",
     "edge.022",
@@ -1208,6 +1227,7 @@
     "crawl.002",
     "crawl.003",
     "crawl.004",
+    "crawl.005",
     "crawl.006",
     "crawl.008",
     "crawl.009",
@@ -1257,6 +1277,7 @@
     "crawl.002",
     "crawl.003",
     "crawl.004",
+    "crawl.005",
     "crawl.006",
     "crawl.008",
     "crawl.009",
@@ -1285,6 +1306,7 @@
     "crawl.036",
     "crawl.038",
     "edge.001",
+    "edge.002",
     "edge.003",
     "edge.004",
     "edge.005",
@@ -1295,6 +1317,7 @@
     "edge.012",
     "edge.013",
     "edge.015",
+    "edge.017",
     "edge.018",
     "edge.021",
     "edge.022",
@@ -1362,6 +1385,7 @@
     "crawl.002",
     "crawl.003",
     "crawl.004",
+    "crawl.005",
     "crawl.006",
     "crawl.008",
     "crawl.009",
@@ -1411,6 +1435,7 @@
     "crawl.002",
     "crawl.003",
     "crawl.004",
+    "crawl.005",
     "crawl.006",
     "crawl.008",
     "crawl.009",
@@ -1439,6 +1464,7 @@
     "crawl.036",
     "crawl.038",
     "edge.001",
+    "edge.002",
     "edge.003",
     "edge.004",
     "edge.005",
@@ -1449,6 +1475,7 @@
     "edge.012",
     "edge.013",
     "edge.015",
+    "edge.017",
     "edge.018",
     "edge.021",
     "edge.022",
@@ -1795,10 +1822,14 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
+    "crawl.005",
     "crawl.031"
    ],
    "exercised_by": [
+    "crawl.005",
     "crawl.031",
+    "edge.002",
+    "edge.017",
     "edge.018",
     "edge.031",
     "edge.033"
@@ -1810,6 +1841,7 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
+    "crawl.005",
     "crawl.031",
     "crawl.033",
     "crawl.034",
@@ -1819,14 +1851,17 @@
     "settings.navigate"
    ],
    "exercised_by": [
+    "crawl.005",
     "crawl.031",
     "crawl.033",
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "edge.002",
     "edge.011",
     "edge.012",
     "edge.013",
+    "edge.017",
     "edge.018",
     "edge.031",
     "edge.033",
@@ -2432,6 +2467,7 @@
     "crawl.002",
     "crawl.003",
     "crawl.004",
+    "crawl.005",
     "crawl.006",
     "crawl.008",
     "crawl.009",
@@ -2480,6 +2516,7 @@
     "crawl.002",
     "crawl.003",
     "crawl.004",
+    "crawl.005",
     "crawl.006",
     "crawl.008",
     "crawl.009",
@@ -2508,6 +2545,7 @@
     "crawl.036",
     "crawl.038",
     "edge.001",
+    "edge.002",
     "edge.003",
     "edge.004",
     "edge.005",
@@ -2518,6 +2556,7 @@
     "edge.012",
     "edge.013",
     "edge.015",
+    "edge.017",
     "edge.018",
     "edge.021",
     "edge.022",
@@ -2778,10 +2817,14 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
+    "crawl.005",
     "crawl.031"
    ],
    "exercised_by": [
+    "crawl.005",
     "crawl.031",
+    "edge.002",
+    "edge.017",
     "edge.018",
     "edge.031",
     "edge.033"
@@ -2793,6 +2836,7 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
+    "crawl.005",
     "crawl.031",
     "crawl.033",
     "crawl.034",
@@ -2802,14 +2846,17 @@
     "settings.navigate"
    ],
    "exercised_by": [
+    "crawl.005",
     "crawl.031",
     "crawl.033",
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "edge.002",
     "edge.011",
     "edge.012",
     "edge.013",
+    "edge.017",
     "edge.018",
     "edge.031",
     "edge.033",
