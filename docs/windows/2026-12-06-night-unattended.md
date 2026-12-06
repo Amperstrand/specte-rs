@@ -119,6 +119,9 @@ wallet crate, IMP-020, every change to a file that judges or reports the work.
   06:40 CET, branch and PR only) created at the owner's "integrate into the wake mechanism"
   and test-fired at 22:35Z with a small EXP-E step; its result is question Q4 of the
   registry until `cronjob list` shows a status.
+- 2026-12-06T22:43Z: the test fire of the research wake ended with status ok: it opened PR #7 (EXP-E step 0) from
+  its own branch and removed its worktree. I have not reviewed the numbers of PR #7. Its branch was
+  cut before the EXP-A commits, so `registry.json` may conflict when it is merged.
 
 ## Findings of the window
 

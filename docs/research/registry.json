@@ -1,7 +1,7 @@
 {
  "$comment": "Research registry of the standing mission (docs/research/mission.md). One entry per paper, tool or page. `status` says how far an entry was taken: listed < metadata-verified < abstract-read < full-text-read < artifact-inspected < reproduced. `basis` says where the statements of an entry come from; `applicability` is a hypothesis until an experiment records evidence. Never raise a status without writing the evidence into the entry. Validate with: python3 tools/research_registry.py check",
  "schema_version": 1,
- "updated": "2026-12-06T22:42Z",
+ "updated": "2026-12-06T22:43Z",
  "mission": "docs/research/mission.md",
  "tracks": {
   "1": "Repository-level program translation",
@@ -1754,7 +1754,7 @@
   {
    "id": "Q4",
    "question": "Does the agent-driven Hermes cron wake work on this host? Three agent jobs failed today with an idle timeout at initialisation.",
-   "status": "open",
+   "status": "answered 2026-12-06 for one fire: the agent-driven cron wake `specte-rs-research-wake` (09ef0643d3cf) ran from 22:35Z to 22:38Z with status ok, worked in its own worktree, opened PR #7 and removed the worktree. Three other agent jobs of another project failed the same day with an idle timeout at initialisation, so one success is not a proof. PR #7's numbers were not reviewed by the night window.",
    "experiment": null
   },
   {
