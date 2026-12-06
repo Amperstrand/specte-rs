@@ -1787,6 +1787,19 @@
    "title": "Error!",
    "with_cancel": false
   },
+  "alert.sd_no_files": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/hosts/sd.py:80-82 (SDHost.select_file raises HostError when no file matches, text at :81, before the 'Select a file' menu of :99); the error escapes Specter.import_mnemonic (src/specter.py:299) to Specter.handle_exception (src/specter.py:125; the recorded title and button are those of its gui.error alert at :135 -> src/gui/async_gui.py:161: Alert, button_text='OK'); title 'Host error' = HostError.prefix (src/hosts/core.py:9)",
+   "title": "Host error",
+   "with_cancel": false
+  },
   "alert.settings_confirm_error": {
    "buttons": [
     "OK"
@@ -17959,6 +17972,44 @@
    "when": [
     "flag",
     "no matching files"
+   ]
+  },
+  {
+   "arg": "Open SD card file",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "import.source",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/specter.py:299 (Specter.import_mnemonic: the 'Open SD card file' choice runs the SD host, src/hosts/sd.py:43 SDHost.get_data -> :71 SDHost.select_file) and src/hosts/sd.py:80-82 (HostError raised before the 'Select a file' menu of :99 when no file on the card has an allowed extension). Recorded (crawl.037 step 3): 'Host error' with the single button 'OK', no menu in between. The exception unwinds to the main loop, so the navigation stack is gone",
+   "to": "alert.sd_no_files",
+   "when": true
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.sd_no_files",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: OK -> 'What do you want to do?' with the init menu buttons). Only the path without a key in RAM is recorded, so it is the only one modelled.",
+   "to": "menu.init",
+   "when": [
+    "not",
+    [
+     "var",
+     "mnemonic_loaded"
+    ]
    ]
   },
   {

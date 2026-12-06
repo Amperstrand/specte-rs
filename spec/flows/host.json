@@ -274,6 +274,17 @@
       "menu": "sd.select_file",
       "source": "src/hosts/sd.py:71 (SDHost.select_file)"
     },
+    "alert.sd_no_files": {
+      "screen": "alert",
+      "title": "Host error",
+      "message": "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json",
+      "buttons": [
+        "OK"
+      ],
+      "then": "OK -> the main loop shows the top-level menu again, the navigation stack is gone (recorded without a key in RAM: the init menu, 'What do you want to do?'; the path with a key in RAM is not recorded, the model has no transition for it)",
+      "legacy_quirk": "The 'Select a file' menu (sd.select_file) is only built when a file on the card has an allowed extension (src/hosts/sd.py:99). With none, SDHost.select_file raises before any menu is shown and the user gets a 'Host error' alert instead. The legacy simulator emulates an SD card without matching files, so both recorded 'Open SD card file' clicks land on this alert (crawl.037 step 3 from 'What to use for import?'; edge.024 from the main menu, not modelled here yet). The path with a matching file on the card is not recorded and the model has no transition for it",
+      "source": "src/hosts/sd.py:80-82 (SDHost.select_file raises HostError when no file matches, text at :81, before the 'Select a file' menu of :99); the error escapes Specter.import_mnemonic (src/specter.py:299) to Specter.handle_exception (src/specter.py:125; the recorded title and button are those of its gui.error alert at :135 -> src/gui/async_gui.py:161: Alert, button_text='OK'); title 'Host error' = HostError.prefix (src/hosts/core.py:9)"
+    },
     "prompt.sd_saved": {
       "screen": "prompt",
       "title": "Success!",
@@ -436,6 +447,24 @@
       "to": "error",
       "error": "Host error: No matching files found on the SD card",
       "source": "src/hosts/sd.py:80"
+    },
+    {
+      "from": "import.source",
+      "do": "click",
+      "arg": "Open SD card file",
+      "to": "alert.sd_no_files",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:299 (Specter.import_mnemonic: the 'Open SD card file' choice runs the SD host, src/hosts/sd.py:43 SDHost.get_data -> :71 SDHost.select_file) and src/hosts/sd.py:80-82 (HostError raised before the 'Select a file' menu of :99 when no file on the card has an allowed extension). Recorded (crawl.037 step 3): 'Host error' with the single button 'OK', no menu in between. The exception unwinds to the main loop, so the navigation stack is gone"
+    },
+    {
+      "from": "alert.sd_no_files",
+      "do": "click",
+      "arg": "OK",
+      "when": "not mnemonic_loaded",
+      "to": "menu.init",
+      "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: OK -> 'What do you want to do?' with the init menu buttons). Only the path without a key in RAM is recorded, so it is the only one modelled."
     },
     {
       "from": "prompt.sd_saved",

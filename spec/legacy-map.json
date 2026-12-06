@@ -48,9 +48,9 @@
    "total": 47
   },
   "stories": 106,
-  "states": 104,
+  "states": 105,
   "states_exercised": 65,
-  "transitions": 250,
+  "transitions": 252,
   "transitions_exercised": 107,
   "renderer": {
    "templates": 23,
@@ -71,7 +71,7 @@
    ]
   },
   "port_map": {
-   "done": 84,
+   "done": 85,
    "no test": 59,
    "no ui element": 1
   }
@@ -2194,12 +2194,11 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:host.settings.qr": "no test"
+      "states:host.settings.qr": "done"
      }
     },
     "open": [
-     "no screen template in the spec",
-     "port/map.json: 1 no test"
+     "no screen template in the spec"
     ],
     "legacy_quirks": 0,
     "notes": [
