@@ -8,8 +8,9 @@
 
 The registry separates what was read (`status`, `basis`) from what is only assumed
 (`applicability` is a hypothesis until an experiment records evidence). `check` refuses:
-a duplicate id, an unknown status or track, a reproduced entry without evidence, an
-experiment that links to an unknown item, an entry past `listed` without a title.
+a duplicate id, an unknown status or track, an experiment that links to an unknown item
+or has no measure, an entry past `listed` without a title, and a reproduced entry
+without a result file (`result`).
 """
 from __future__ import annotations
 
@@ -44,8 +45,8 @@ def check(reg: dict) -> list[str]:
             problems.append(f"{it['id']}: unknown status {it['status']!r}")
         if str(it["track"]) not in reg["tracks"]:
             problems.append(f"{it['id']}: unknown track {it['track']!r}")
-        if it["status"] == "reproduced" and not it.get("evidence"):
-            problems.append(f"{it['id']}: reproduced without evidence")
+        if it["status"] == "reproduced" and not it.get("result"):
+            problems.append(f"{it['id']}: reproduced without a result file (`result` must point under docs/research/)")
         if it["status"] in ORDER[2:] and not it.get("basis"):
             problems.append(f"{it['id']}: status {it['status']} without a basis")
     exp_ids = [e["id"] for e in reg["experiments"]]
