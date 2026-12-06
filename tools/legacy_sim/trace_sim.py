@@ -74,7 +74,7 @@ _CB_ARGS = {}            # id(cb_with_args closure) -> (callback, args, kwargs)
 SCREEN_BTNS = {}         # id(screen) -> [{"btn": obj, "text": str, "value": obj, "has_value": bool}]
 SCREEN_LBLS = {}         # id(screen) -> [{"lbl": obj, "text": str, "style": str}]
 _CB_TAIL = []            # (gen, dict, key): callback-wrapper entries, newest per key, see _prune
-_CB_KEEP_GEN = 16        # a callback entry is dropped this many screen generations after its creation
+_CB_KEEP_GEN = 1         # callback entries survive this many earlier screen generations (see _prune)
 _STATE = {"last_screen": None, "container_owner": {},   # widget -> owning screen (see _resolve_owner)
           "gen": 0,      # screen generation: widgets registered during the construction of screen N carry gen N
           "prev_instance": {}}   # screen class name -> id of the previous instance that was loaded
@@ -99,7 +99,9 @@ def _prune(scr):
     # XPubScreen with its QR data costs ~40 KB per visit; the simulator died in
     # the 6th cycle of  Master public keys > Single key > Close > Back).
     # 1. callback wrapper entries are read exactly once, in _register() at button
-    #    registration, so entries older than _CB_KEEP_GEN generations are dead.
+    #    registration, which happens in the same screen generation as the wrapper's
+    #    creation (a screen builds all its buttons before it is loaded). Entries from
+    #    earlier generations than the previous one are dead.
     newest = {}
     for g, dct, key in _CB_TAIL:
         newest[(id(dct), key)] = (g, dct, key)

@@ -94,7 +94,8 @@ update in place.
 | committed `build/crawl/legacy_sim/crawl.json` | 80 | 685 | 68 | 173 |
 | `8c60cd2` crawler, stock tap | 120 | 1103 | 72 | 223 |
 | `c0091bf` crawler, stock tap | 120 | 1119 | 73 | 226 |
-| `8c60cd2` crawler, tap of commit `477424f` | 120 | 1124 | 73 | 226 |
+| `8c60cd2` crawler, fixed tap, 16-generation form | 120 | 1124 | 73 | 226 |
+| `8c60cd2` crawler, fixed tap, final form | 120 | 1123 | 73 | 226 |
 
 The last session of each 120-session run still adds edges (1 and 3). Two runs differ by one screen and
 three edges, so the graph is not a fixpoint and "fresh versus committed" drift (this lane measured
@@ -116,10 +117,10 @@ way out is to confirm a value.
 `e2_heap.py` runs `Master public keys > Single key > Close > Back` in one session and reads
 `gc.mem_free()` after an explicit collection at every return to the main menu.
 
-| | Free heap after boot+PIN | Per cycle | Registries after 5 cycles | Outcome |
+| Tap | Free heap after boot+PIN | Per cycle | Registries after 5 cycles | Outcome |
 |---|---|---|---|---|
-| stock tap | 303,904 B | 43 KB on average (individual cycles -13 to -73 KB; three other runs -41 to -53 KB) | buttons 25, labels 25, callback entries 156 + 127 | dead in cycle 5, the 6th (`memory allocation failed`, then `OSError: 4`) |
-| non-retaining tap | 304,576 B | -73 B per cycle over 25 cycles | 4, 4, 15 + 15, constant | alive after 25 cycles |
+| before the fix (`8c60cd2`) | 303,904 B | 43 KB on average (individual cycles -13 to -73 KB; three other runs -41 to -53 KB) | buttons 25, labels 25, callback entries 156 + 127 | dead in cycle 5, the 6th (`memory allocation failed`, then `OSError: 4`) |
+| after the fix (`477424f`, final form) | 303,104 B | -4 B per cycle over 25 cycles | 4, 4, 15 + 15, constant | alive after 25 cycles |
 
 Cause: `tools/legacy_sim/trace_sim.py` keeps `_ON_RELEASE_INNER`, `_CB_ARGS`, `SCREEN_BTNS` and
 `SCREEN_LBLS` as dicts keyed by `id()` holding strong references to every callback wrapper,
@@ -221,16 +222,21 @@ does (0.12 s).
 3. Red on the oracle: `robot --variable SPECTER_TARGET:legacy_sim
    tests/robot/nightly/research.robot` failed at the 4th opening with `Alert 'Error!'` (the
    firmware's exception handler catching `MemoryError`).
-4. Fix in `tools/legacy_sim/trace_sim.py` (commit `477424f`, 34 lines): callback-wrapper entries
-   are dropped 16 screen generations after creation; a screen class drops the widget bucket of
-   its previous instance when a new instance is loaded.
+4. Fix in `tools/legacy_sim/trace_sim.py` (commit `477424f` and its follow-up, about 40 lines):
+   callback-wrapper entries are dropped one screen generation after creation (a screen builds
+   its buttons before it is loaded, so the entry is consumed in the generation it was made in);
+   a screen class drops the widget bucket of its previous instance when a new instance is
+   loaded. A first version kept callback entries for 16 generations: it passed every suite but
+   still lost 30 KB per cycle for the first cycles, so the window was cut to one generation
+   and everything below was re-run on the final form.
    The story is tagged `edge` (nightly tier). Its expectations are copied from a recorded story
    and every step was executed on the oracle, but D03 (the legacy approves stories) is the
    owner's call; nothing here changes the gate's own suite.
 5. Green: the story passes on legacy_sim; nightly 60/60 on legacy_sim and rust_sim;
    `tools/gate.sh all` PASS with 55/55 on spec, rust_sim and legacy_sim and a regenerated
-   `port/map.json` (`evidence/gate2.log`); a 120-session crawl with the fixed tap reaches 73
-   screens and 226 edges, the same range as the two stock-tap crawls.
+   `port/map.json` (`evidence/gate-final-tap.log`); a 120-session crawl with the final tap
+   reaches 73 screens and 226 edges in 1123 s, the same as with the stock tap and with the
+   16-generation form (`evidence/crawl-tap-final.log`).
 
 Residual risk of the fix [hypothesis]: a class that keeps two live instances alive and shows them
 alternately without re-registering buttons would lose the hidden instance's buttons. The gate, the
@@ -296,7 +302,10 @@ is possible if `weakref` is ever enabled in the simulator build.
 | `evidence/e2-stock.json`, `e2-noretain.json` | heap per cycle, both taps |
 | `evidence/e1-tap.json`, `e1-real.json` | the two walks of 4.2 (edges, screens, geometry) |
 | `evidence/*.png` | tap Confirm traceback, real Confirm success (USB, SD), real Confirm scanner error, signed-transaction QR |
-| `evidence/gate2.log`, `crawl_fixedtap.log` | gate PASS with the fix; 120-session crawl with the fix |
+| `evidence/gate2.log`, `gate-final-tap.log` | gate PASS with the 16-generation form and with the final form |
+| `evidence/crawl-tap-k16.log`, `crawl-tap-final.log` | 120-session crawls with both forms of the fix |
+| `evidence/e2-fixed-tap.json` | heap per cycle with the final form of the fix (25 cycles) |
+| `evidence/nightly-*-final-tap.log` | nightly tier with the final form: 60/60 on legacy_sim and rust_sim |
 | `evidence/output-xpub-repeat-red.xml`, `-green.xml` | Robot output of the regression story before and after the fix |
 | `evidence/cd/` | Experiment C/D driver, trace comparison script and progress log (suite timings, trace differential) |
 | `spec/stories/research.json` | story `edge.xpub-repeat` (nightly tier) |
