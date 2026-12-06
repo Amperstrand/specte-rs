@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -227,6 +228,22 @@ def classify_agent_log(log_path: Path) -> str:
 ACTIVE_SCOPES: list[str] = []
 
 
+SELF_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
+def reload_if_changed() -> None:
+    """A supervisor fixed while it runs takes effect at the next unit boundary:
+    this process is replaced by the new file between units (same pid, lock held)."""
+    try:
+        if ACTIVE_SCOPES:
+            return   # another lane's agent is running
+        if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != SELF_HASH:
+            log("tools/supervisor.py changed on disk: restarting the supervisor between units")
+            os.execv(sys.executable, [sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]])
+    except Exception as e:  # noqa: BLE001
+        log(f"could not reload the supervisor: {e}")
+
+
 def stop_active_scopes() -> None:
     """Agents run in user scopes so that a memory cap holds; they outlive this
     process unless stopped, so every exit path comes through here."""
@@ -270,17 +287,31 @@ def run_agent(brief: str, wt: Path, log_path: Path, title: str) -> int:
 
 
 def gate(wt: Path) -> tuple[bool, str, list[str]]:
-    """The full gate in the worktree. Returns (pass, summary lines, names of failed gates)."""
+    """The full gate in the worktree, then the edge stories on rust_sim: the gate
+    suite keeps one story per screen, the nightly tier guards the rest of the
+    paths. Returns (pass, summary lines, names of failed gates)."""
     try:
         r = sh(["tools/gate.sh"], wt, GATE_TIMEOUT)
     except subprocess.TimeoutExpired:
         return False, "gate timed out", ["timeout"]
     lines = [l for l in r.stdout.splitlines() if re.match(r"^\d+ tests, ", l) or l.startswith(("== gate result", "GATE FAILED"))]
     ok = r.returncode == 0 and any("gate result: PASS" in l for l in lines)
+    summary = " | ".join(lines[-8:])
     fails = [l.replace("GATE FAILED:", "").strip() for l in lines if l.startswith("GATE FAILED")]
-    return ok, " | ".join(lines[-8:]), fails
-
-
+    if ok:
+        failed = -1
+        try:
+            r = sh(["tools/netns-exec", ".venv/bin/robot", "--pythonpath", "python", "--log", "NONE", "--report", "NONE",
+                    "--outputdir", "build/robot-nightly-rust", "--variable", "SPECTER_TARGET:rust_sim",
+                    "tests/robot/nightly"], wt, 900)
+            m = re.findall(r"^(\d+) tests, (\d+) passed, (\d+) failed", r.stdout, re.M)
+            failed = int(m[-1][2]) if m else -1
+            summary += " | " + (m[-1] and f"nightly rust_sim: {m[-1][0]} tests, {m[-1][1]} passed, {m[-1][2]} failed" or "nightly rust_sim: no summary")
+        except subprocess.TimeoutExpired:
+            summary += " | nightly rust_sim timed out"
+        if failed != 0:
+            return False, summary, fails + ["nightly rust_sim"]
+    return ok, summary, fails
 def integrate(wt: Path, msg_if_dirty: str) -> tuple[bool, str]:
     """Rebase the worktree HEAD onto origin/main and push it as a fast-forward to main."""
     try:
@@ -324,7 +355,9 @@ def reconcile_recorded_stories() -> int:
             return 0
         sh([".venv/bin/python", "tools/compile_spec.py"], wt, 120)
         sh([".venv/bin/python", "tools/gen_robot.py"], wt, 120)
-        git("add", "spec/stories", "tests/robot", "rust/model/spec.json", cwd=wt)
+        # the legacy map lists the stories that prove each item: it changes with them
+        sh([".venv/bin/python", "tools/legacy_map.py", "--write"], wt, 120)
+        git("add", "spec/stories", "tests/robot", "rust/model/spec.json", "spec/legacy-map.json", cwd=wt)
         git("-c", "user.name=specte-supervisor", "-c", "user.email=supervisor@amperstrand.local",
             "commit", "-q", "-m", f"supervisor: recorded stories that replay after the latest spec fixes ({after - len(json.loads((ROOT / 'spec/stories/recorded.json').read_text()).get('stories', [])):+d} on this base)", cwd=wt)
         p = subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=wt, capture_output=True, text=True, timeout=120)
@@ -522,6 +555,8 @@ def main() -> int:
         if lane > 1:
             time.sleep(150)  # stagger: boot-time bursts hit the provider's request rate limit
         while not state["stop"]:
+            if lane == 1:
+                reload_if_changed()
             if not args.once and datetime.now(timezone.utc) + timedelta(minutes=80) > end:
                 log(f"lane {lane}: inside the last 80 minutes, no new unit")
                 break
