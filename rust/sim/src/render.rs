@@ -70,6 +70,15 @@ pub fn init(width: u32, height: u32) {
             }
         }
     });
+    let weak = ui.as_weak();
+    ui.on_key_clicked(move |i| {
+        // a keypad tap queues the key as the harness names it: the value of a `digits` (a digit) or `key` command
+        if let Some(u) = weak.upgrade() {
+            if let Some(k) = u.get_keys().row_data(i.max(0) as usize) {
+                crate::QUEUE.with(|q| q.borrow_mut().push_back(k.key.to_string()));
+            }
+        }
+    });
     RENDERER.with(|r| *r.borrow_mut() = Some(Renderer { ui, window }));
 }
 
@@ -87,13 +96,24 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
         x: sw.x as f32, y: sw.y as f32, w: sw.w as f32, h: sw.h as f32,
         is_on: sw.on, track: color(&sw.track), track_on: color(&sw.track_on), knob: color(&sw.knob),
         action: sw.action.clone().into(),
-    }).collect();    RENDERER.with(|r| {
+    }).collect();
+    let areas: Vec<Ta> = vm.areas.iter().map(|ta| Ta {
+        x: ta.x as f32, y: ta.y as f32, w: ta.w as f32, h: ta.h as f32,
+        text: ta.text.clone().into(), size: ta.size as f32, color: color(&ta.color),
+    }).collect();
+    let keys: Vec<PadKey> = vm.keys.iter().map(|k| PadKey {
+        x: k.x as f32, y: k.y as f32, w: k.w as f32, h: k.h as f32,
+        key: k.key.clone().into(), text: k.text.clone().into(), size: k.size as f32, color: color(&k.color), text_color: color(&k.text_color),
+    }).collect();
+    RENDERER.with(|r| {
         if let Some(r) = r.borrow_mut().as_mut() {
             r.ui.set_bg(color(&vm.background));
             r.ui.set_topbar(color(&vm.topbar));
             r.ui.set_labels(ModelRc::new(VecModel::from(labels)));
             r.ui.set_buttons(ModelRc::new(VecModel::from(buttons)));
             r.ui.set_switches(ModelRc::new(VecModel::from(switches)));
+            r.ui.set_areas(ModelRc::new(VecModel::from(areas)));
+            r.ui.set_keys(ModelRc::new(VecModel::from(keys)));
             r.window.set_size(slint::LogicalSize::new(width as f32, height as f32));
             r.window.request_redraw();
             slint::platform::update_timers_and_animations();

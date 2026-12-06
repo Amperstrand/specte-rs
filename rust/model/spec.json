@@ -16703,6 +16703,25 @@
    "button_radius": 10,
    "button_row_pitch": 85,
    "keyboard_height": 320,
+   "keypads": {
+    "numeric_input": {
+     "cols": 3,
+     "keys": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "",
+      "0",
+      ""
+     ]
+    }
+   },
    "menu_first_y": 60,
    "menu_spacer": 40,
    "padding": 20,
@@ -16711,6 +16730,10 @@
    "qr_default_width": 350,
    "qr_padding": 40,
    "section_title_pitch": 45,
+   "symbol_glyphs": {
+    "": "✓",
+    "": "←"
+   },
    "table_col_widths": [
     40,
     180,

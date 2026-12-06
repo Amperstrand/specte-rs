@@ -1,5 +1,5 @@
 {
-  "$comment": "Visual constants of the legacy firmware (MicroPython + LVGL 6, 480x800 portrait panel). Colors/fonts come from src/gui/common.py init_styles() and the live widget snapshots recorded by tools/legacy_sim/trace_sim.py. ARGB values on the wire are 0xFFrrggbb. Symbol code points were read from lv.SYMBOL of the legacy unix build (tools/probe), not from an LVGL table. table_col_widths, table_rows and table_index_opacity are the mnemonic word table of MnemonicScreen (src/gui/screens/mnemonic.py:9): the values of its 'table' widget row in screens.json.",
+  "$comment": "Visual constants of the legacy firmware (MicroPython + LVGL 6, 480x800 portrait panel). Colors/fonts come from src/gui/common.py init_styles() and the live widget snapshots recorded by tools/legacy_sim/trace_sim.py. ARGB values on the wire are 0xFFrrggbb. Symbol code points were read from lv.SYMBOL of the legacy unix build (tools/probe), not from an LVGL table. table_col_widths, table_rows and table_index_opacity are the mnemonic word table of MnemonicScreen (src/gui/screens/mnemonic.py:9): the values of its 'table' widget row in screens.json. layout.keypads[<template>] carries the keys and the column count of a button map (the 'keys' of its 'btnm' widget row in screens.json, which tools/compile_spec.py does not forward): NumericScreen (src/gui/screens/input.py:394) fills its map row by row with NUMERIC_CHARSET (input.py:397: three digits per row, then SYMBOL.LEFT, 0, SYMBOL.OK). layout.symbol_glyphs maps an LVGL symbol to the standard Unicode character of the same meaning that renderers without the LVGL symbol font draw instead.",
   "legacy_commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
   "display": {
     "width": 480,
@@ -132,7 +132,30 @@
       40,
       180
     ],
-    "table_rows": 12
+    "table_rows": 12,
+    "keypads": {
+      "numeric_input": {
+        "cols": 3,
+        "keys": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "",
+          "0",
+          ""
+        ]
+      }
+    },
+    "symbol_glyphs": {
+      "": "←",
+      "": "✓"
+    }
   },
   "lvgl_symbols": {
     "LEFT": "",

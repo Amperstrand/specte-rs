@@ -984,12 +984,29 @@ pub struct SwVm {
     pub on: bool, pub track: String, pub track_on: String, pub knob: String, pub action: String,
 }
 
+/// A single-line text area: the text typed so far, centred in its box.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TaVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub text: String, pub size: i64, pub color: String,
+}
+
+/// One key of a button map (keypad). `key` is what a tap sends, as the harness names it
+/// (a digit, or the LVGL symbol of OK / backspace); `text` is what is drawn on the key.
+#[derive(Clone, Debug, PartialEq)]
+pub struct KeyVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub key: String, pub text: String, pub size: i64, pub color: String, pub text_color: String,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ScreenWidgets {
     pub template: String,
     pub labels: Vec<Lbl>,
     pub buttons: Vec<BtnVm>,
     pub switches: Vec<SwVm>,
+    pub areas: Vec<TaVm>,
+    pub keys: Vec<KeyVm>,
     pub background: String,
     pub topbar: String,
 }
@@ -1031,12 +1048,16 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let background = s(colors, "background");
     let net = model.str_var("network");
     let topbar = theme["network_names"].get(&net).or(theme["network_colors"].get(&net)).and_then(|c| c.as_str()).unwrap_or("#000000").to_string();
-    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], background, topbar };
+    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], areas: vec![], keys: vec![], background, topbar };
+    let px_of = |font: &str| jint(&theme["fonts"][font], "px", 22);
     let style_of = |name: &str| -> (i64, String, bool) {
         let st = &theme["styles"][name];
-        let font = &theme["fonts"][st["font"].as_str().unwrap_or("roboto_22")];
-        (jint(font, "px", 22), s(st, "color"), st["align"].as_str() == Some("center"))
+        (px_of(st["font"].as_str().unwrap_or("roboto_22")), s(st, "color"), st["align"].as_str() == Some("center"))
     };
+    // the theme font whose line height fills a box of this height (a 31 px text area is roboto_28);
+    // no font fits: the generic text size
+    let font_filling = |h: i64| theme["fonts"].as_object().and_then(|fs| fs.iter().find(|(_, f)| jint(f, "line_height", 0) == h))
+        .map(|(name, _)| px_of(name)).unwrap_or_else(|| style_of("body").0);
     let st = match spec.states.get(&snap.state) { Some(st) => st, None => return out };
     let push_label = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, style: &str, wrap: bool| {
         let (size, color, center) = style_of(style);
@@ -1169,6 +1190,30 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                     out.buttons.push(BtnVm { x, y, w: ww, h: h.max(70), text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
                 }
             }
+            ("ta", _) => {
+                // single line text area: the digits typed so far (the buffer Action::Digits fills)
+                let (_, color, _) = style_of("body");
+                out.areas.push(TaVm { x, y, w: ww, h, text: model.str_var("account_input"), size: font_filling(h), color });
+            }
+            ("btnm", _) => {
+                // button map: the keys and the column count of this template's keypad (theme layout),
+                // the map box split evenly like lv.btnm does: `cols` keys of one width per row
+                if let Some(kb) = layout["keypads"].get(tpl) {
+                    let keys: Vec<&str> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str()).collect()).unwrap_or_default();
+                    let cols = jint(kb, "cols", 1).max(1);
+                    let rows = ((keys.len() as i64) + cols - 1) / cols;
+                    let (kw, kh) = (ww / cols, h / rows);
+                    let (size, _, _) = style_of("body");
+                    let color = s(colors, "button_map_background");
+                    let glyphs = &layout["symbol_glyphs"];
+                    for (i, key) in keys.iter().enumerate() {
+                        // a symbol key (no font outside LVGL) draws the standard glyph of the same meaning
+                        let text = glyphs.get(key).and_then(|g| g.as_str()).map(str::to_string).unwrap_or_else(|| plain(key));
+                        out.keys.push(KeyVm { x: x + (i as i64 % cols) * kw, y: y + (i as i64 / cols) * kh, w: kw, h: kh,
+                                              key: (*key).to_string(), text, size, color: color.clone(), text_color: text_button.clone() });
+                    }
+                }
+            }
             _ => {}
         }
     }
@@ -1226,6 +1271,31 @@ mod view_model_tests {
         assert!(vm.switches[0].on);
         // the model holds the 12-word test vector: the toggle does not invent the 12 missing words
         assert_eq!(vm.labels.iter().filter(|l| l.w == 180 && l.x == 240).count(), 0);
+    }
+
+    #[test]
+    fn numeric_input_text_area_and_keypad() {
+        let (mut model, vm) = vm_of("numeric.account");
+        assert_eq!(vm.template, "numeric_input");
+        // title and note of the state, no buttons: the template has no button box
+        assert_eq!(vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["Enter account number", "Current account number: 0"]);
+        assert!(vm.buttons.is_empty() && vm.switches.is_empty());
+        // the text area starts empty, in the font whose line height fills its 31 px box (roboto_28)
+        assert_eq!(vm.areas.len(), 1);
+        assert_eq!((vm.areas[0].x, vm.areas[0].y, vm.areas[0].w, vm.areas[0].h, vm.areas[0].size, vm.areas[0].text.as_str()), (60, 170, 400, 31, 28, ""));
+        // the keypad: 3 columns over the 480x400 map = 12 keys of 160x100, row by row:
+        // digits, then backspace, 0, OK (the LVGL symbols as the harness names them)
+        assert_eq!(vm.keys.len(), 12);
+        let boxes: Vec<(i64, i64, i64, i64)> = vm.keys.iter().map(|k| (k.x, k.y, k.w, k.h)).collect();
+        assert_eq!(&boxes[..3], &[(0, 400, 160, 100), (160, 400, 160, 100), (320, 400, 160, 100)]);
+        assert_eq!(&boxes[9..], &[(0, 700, 160, 100), (160, 700, 160, 100), (320, 700, 160, 100)]);
+        assert_eq!(vm.keys.iter().map(|k| k.key.as_str()).collect::<Vec<_>>(), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "\u{F053}", "0", "\u{F00C}"]);
+        // digits draw as themselves, the symbol keys as the standard glyph of the same meaning
+        assert_eq!(vm.keys.iter().map(|k| k.text.as_str()).collect::<Vec<_>>(), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "\u{2190}", "0", "\u{2713}"]);
+        // the digits typed so far show in the text area
+        model.act(&Action::Digits("12".into())).expect("digits row of numeric.account");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.areas[0].text, "12");
     }
 
     #[test]

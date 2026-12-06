@@ -18,6 +18,15 @@ export struct Sw {
     is-on: bool, track: color, track-on: color, knob: color, action: string,
 }
 
+export struct Ta {
+    x: length, y: length, w: length, h: length,
+    text: string, size: length, color: color,
+}
+export struct PadKey {
+    x: length, y: length, w: length, h: length,
+    key: string, text: string, size: length, color: color, text-color: color,
+}
+
 export component DeviceWindow inherits Window {
     width: 480px;
     height: 800px;
@@ -26,8 +35,11 @@ export component DeviceWindow inherits Window {
     in property <[Lbl]> labels;
     in property <[Btn]> buttons;
     in property <[Sw]> switches;
+    in property <[Ta]> areas;
+    in property <[PadKey]> keys;
     callback button-clicked(int);
     callback switch-clicked(int);
+    callback key-clicked(int);
 
     background: bg;
     // network color bar (regtest blue, mainnet orange, ...)
@@ -60,6 +72,34 @@ export component DeviceWindow inherits Window {
         // a tap goes the same way as a button press; the view model names the row it repeats
         if sw.action != "": TouchArea {
             clicked => { root.switch-clicked(i); }
+        }
+    }
+    // text area: the text typed so far, centred in its box
+    for ta in areas: Rectangle {
+        x: ta.x; y: ta.y; width: ta.w; height: ta.h;
+        Text {
+            text: ta.text;
+            font-size: ta.size;
+            color: ta.color;
+            horizontal-alignment: TextHorizontalAlignment.center;
+            vertical-alignment: TextVerticalAlignment.center;
+            overflow: elide;
+        }
+    }
+    // button map (keypad): flat keys that tile the map box, each reporting its index
+    for k[i] in keys: Rectangle {
+        x: k.x; y: k.y; width: k.w; height: k.h;
+        background: k.color;
+        Text {
+            text: k.text;
+            font-size: k.size;
+            color: k.text-color;
+            horizontal-alignment: TextHorizontalAlignment.center;
+            vertical-alignment: TextVerticalAlignment.center;
+            overflow: elide;
+        }
+        TouchArea {
+            clicked => { root.key-clicked(i); }
         }
     }
     for b[i] in buttons: Rectangle {
