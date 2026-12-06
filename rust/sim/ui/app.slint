@@ -32,6 +32,16 @@ export struct Qr {
     mx: length, my: length, ms: length,
     image: image,
 }
+// spinner arc: a ring with a 30 degree segment, the first frame of the legacy animation
+export struct Spinner {
+    x: length, y: length, w: length, h: length,
+    width: length, color: color, track: color,
+}
+// message box: a panel with its text over a dark overlay (`overlay` = 0..1)
+export struct Mbox {
+    x: length, y: length, w: length, h: length,
+    text: string, size: length, color: color, panel: color, radius: length, overlay: float,
+}
 
 export component DeviceWindow inherits Window {
     width: 480px;
@@ -44,6 +54,8 @@ export component DeviceWindow inherits Window {
     in property <[Ta]> areas;
     in property <[PadKey]> keys;
     in property <[Qr]> qrs;
+    in property <[Spinner]> arcs;
+    in property <[Mbox]> mboxes;
     callback button-clicked(int);
     callback switch-clicked(int);
     callback key-clicked(int);
@@ -126,6 +138,50 @@ export component DeviceWindow inherits Window {
         }
         if k.key != "": TouchArea {
             clicked => { root.key-clicked(i); }
+        }
+    }
+    // spinner (lv.arc): the ring in the box with a 30 degree segment at the top right,
+    // the first frame of the legacy animation (progress.py:19: angles 0 to 30);
+    // the viewbox is 200 x 200, the ring 90 from the centre, stroke `width`
+    for a in arcs: Rectangle {
+        x: a.x; y: a.y; width: a.w; height: a.h;
+        Path {
+            width: 100%; height: 100%;
+            viewbox-width: 200; viewbox-height: 200;
+            fill: transparent;
+            stroke: a.track; stroke-width: a.width;
+            commands: "M 10 100 A 90 90 0 1 1 190 100 A 90 90 0 1 1 10 100";
+        }
+        Path {
+            width: 100%; height: 100%;
+            viewbox-width: 200; viewbox-height: 200;
+            fill: transparent;
+            stroke: a.color; stroke-width: a.width;
+            commands: "M 190 100 A 90 90 0 0 0 177.94 55";
+        }
+    }
+    // message box: a dark overlay over the screen, then the panel with its text; the
+    // buttons of the box are drawn after it, on top, in a row under the text
+    for m in mboxes: Rectangle {
+        x: 0; y: 0; width: parent.width; height: parent.height;
+        Rectangle {
+            x: 0; y: 0; width: 100%; height: 100%;
+            background: #000000;
+            opacity: m.overlay;
+        }
+        Rectangle {
+            x: m.x; y: m.y; width: m.w; height: m.h;
+            border-radius: m.radius;
+            background: m.panel;
+            Text {
+                x: 20px; y: 20px; width: parent.width - 40px; height: parent.height - 40px;
+                text: m.text;
+                font-size: m.size;
+                color: m.color;
+                wrap: word-wrap;
+                overflow: elide;
+                vertical-alignment: TextVerticalAlignment.top;
+            }
         }
     }
     for b[i] in buttons: Rectangle {

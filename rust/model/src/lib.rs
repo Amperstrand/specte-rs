@@ -1265,6 +1265,25 @@ pub struct QrVm {
     pub zoom: i64, pub quiet: i64, pub mx: i64, pub my: i64, pub ms: i64,
 }
 
+/// A spinner arc (lv.arc, progress.py:17-21): a ring in its box with a 30 degree
+/// segment, the first frame of the legacy animation (angles 0 to 30). `width` is the
+/// thickness of the ring; `track` is the ring, `color` the segment.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ArcVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub width: i64, pub color: String, pub track: String,
+}
+
+/// A message box (lv.mbox, mnemonic.py:378-387): a panel of the box's width holding its
+/// text; `overlay` is the opacity in percent of the dark screen behind it. The buttons
+/// the box adds come after it in `buttons`, in a row under the text.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MboxVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub text: String, pub size: i64, pub color: String, pub panel: String,
+    pub radius: i64, pub overlay: i64,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ScreenWidgets {
     pub template: String,
@@ -1274,6 +1293,8 @@ pub struct ScreenWidgets {
     pub areas: Vec<TaVm>,
     pub keys: Vec<KeyVm>,
     pub qrs: Vec<QrVm>,
+    pub arcs: Vec<ArcVm>,
+    pub mboxes: Vec<MboxVm>,
     pub background: String,
     pub topbar: String,
 }
@@ -1331,7 +1352,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let background = s(colors, "background");
     let net = model.str_var("network");
     let topbar = theme["network_names"].get(&net).or(theme["network_colors"].get(&net)).and_then(|c| c.as_str()).unwrap_or("#000000").to_string();
-    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], areas: vec![], keys: vec![], qrs: vec![], background, topbar };
+    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], areas: vec![], keys: vec![], qrs: vec![], arcs: vec![], mboxes: vec![], background, topbar };
     let px_of = |font: &str| jint(&theme["fonts"][font], "px", 22);
     let style_of = |name: &str| -> (i64, String, bool) {
         let st = &theme["styles"][name];
@@ -1468,6 +1489,8 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let caption_rows: Vec<usize> = switch_ranks.iter().copied()
         .filter(|&i| i > 0 && plain_row(&widgets[i - 1]) && s(&switch_meta(&widgets[i]).unwrap_or(J::Null), "label") != "")
         .map(|i| i - 1).collect();
+    // the buttons a message box adds: (x, y, width, button height, buttons placed so far)
+    let mut mbox_row: Option<[i64; 5]> = None;
     for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w["repeat"].as_str() != Some("controls")) {
         if caption_rows.contains(&wi) { continue; }
         let [x, y, ww, h] = box_of(w);
@@ -1518,7 +1541,11 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                     // (theme button_pair_x / button_pair_width) and this one takes the right half:
                     // "when with_cancel, Next shrinks to the right half" (PinScreen)
                     let mut bx = [x, y, ww, h.max(70)];
-                    if st.with_cancel && widgets[wi + 1..].iter().any(|n| n["type"] == "btn" && n["optional"].as_bool() == Some(true)) {
+                    // the buttons a message box adds take a row under its text, side by side (lv.mbox.add_btns)
+                    if let Some(row) = &mut mbox_row {
+                        bx = [row[0] + row[4] * (row[2] / 2), row[1], row[2] / 2, row[3]];
+                        row[4] += 1;
+                    } else if st.with_cancel && widgets[wi + 1..].iter().any(|n| n["type"] == "btn" && n["optional"].as_bool() == Some(true)) {
                         let xs: Vec<i64> = layout["button_pair_x"].as_array().map(|a| a.iter().filter_map(|v| v.as_i64()).collect()).unwrap_or_default();
                         bx = [xs.get(1).copied().unwrap_or(x), y, jint(layout, "button_pair_width", ww), h.max(70)];
                     }
@@ -1580,6 +1607,39 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                     });
                 }
             }
+            ("arc", _) => {
+                // spinner (lv.arc): the ring in the box and a 30 degree segment of it, the first
+                // frame of the legacy animation (progress.py:19-21: angles 0 to 30)
+                let d = ww.max(h).max(1);
+                out.arcs.push(ArcVm { x: x + (ww - d) / 2, y: y + (h - d) / 2, w: d, h: d, width: jint(layout, "arc_width", 20),
+                                      color: knob.clone(), track: button_color.clone() });
+            }
+            ("mbox", _) => {
+                // message box: the text the theme carries for this template (layout.mboxes: the compiled
+                // spec keeps only the box), in a panel of the box's width; a box without a height is
+                // centred on the screen like the legacy (mnemonic.py:387). The overlay darkens the
+                // screen by half (mnemonic.py:359); the buttons after it take a row under the text
+                let meta = &layout["mboxes"][tpl.as_str()];
+                let text = if !snap.message.is_empty() { snap.message.clone() } else { s(meta, "text") };
+                let (size, color, _) = style_of("body");
+                let line_h = jint(&theme["fonts"][theme["styles"]["body"]["font"].as_str().unwrap_or("roboto_22")], "line_height", 24);
+                let inner = (ww - 2 * pad).max(1);
+                let text = text.trim_matches('\n').to_string();
+                // a line of the text at this font: about 11 px of width per 20 of size, like the
+                // roboto label it stands for; an empty line is a blank line
+                let lines: i64 = text.split('\n').map(|l| if l.is_empty() { 1 } else { ((l.chars().count() as i64 * size * 11 / 20) + inner - 1) / inner }).sum::<i64>();
+                let button_h = jint(layout, "button_height", 70);
+                let panel_h = lines * line_h + 2 * pad + button_h + pad;
+                let top = if h > 0 { y } else { jint(&theme["display"], "height", 800) / 2 - panel_h / 2 };
+                mbox_row = Some([x, top + lines * line_h + 2 * pad, ww, button_h, 0]);
+                out.mboxes.push(MboxVm { x, y: top, w: ww, h: panel_h, text, size, color, panel: button_color.clone(),
+                                         radius: jint(layout, "mbox_radius", 10), overlay: 50 });
+            }
+            ("label", role) => {
+                // a label of another role shows the state variable of its name (the progress read-out)
+                let text = model.str_var(role);
+                if !text.is_empty() { push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false); }
+            }
             _ => {}
         }
     }
@@ -1609,6 +1669,38 @@ mod view_model_tests {
         let mut out: Vec<_> = vm.labels.iter().filter(|l| l.y == y && l.w != 440).map(|l| (l.x, l.opacity, l.text.as_str())).collect();
         out.sort();
         out
+    }
+
+    #[test]
+    fn progress_screen_arc_and_read_out() {
+        // the spinner of the progress screen: one ring in its box (progress.py:19, centred 150 px above the middle)
+        let (mut model, vm) = vm_of("progress.card_wait");
+        assert_eq!(vm.template, "progress");
+        assert_eq!(vm.arcs.len(), 1);
+        assert_eq!((vm.arcs[0].x, vm.arcs[0].y, vm.arcs[0].w, vm.arcs[0].h), (140, 150, 200, 200));
+        // the read-out under the message: nothing until the host sets it
+        assert!(!vm.labels.iter().any(|l| l.y == 524));
+        model.vars.insert("progress".into(), Var::Str("42%".into()));
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert!(vm.labels.iter().any(|l| l.y == 524 && l.text == "42%"), "{:?}", vm.labels);
+    }
+
+    #[test]
+    fn exit_dialog_mbox_and_its_buttons() {
+        // the exit dialog: the text of the theme in a panel of the box's width, and its two
+        // buttons in a row under the text, side by side (mnemonic.py:378-387)
+        let (_, vm) = vm_of("modal.mnemonic_exit");
+        assert_eq!(vm.template, "exit_dialog");
+        assert_eq!(vm.mboxes.len(), 1);
+        let mb = &vm.mboxes[0];
+        assert_eq!((mb.x, mb.w, mb.overlay), (40, 400, 50));
+        assert!(mb.text.starts_with("Are you sure you want to exit?"), "{}", mb.text);
+        assert!(mb.text.contains('\n'));
+        assert_eq!(vm.buttons.len(), 2);
+        let (a, b) = (&vm.buttons[0], &vm.buttons[1]);
+        assert_eq!((a.text.as_str(), b.text.as_str()), ("No, stay here", "Yes, leave"));
+        assert_eq!((a.y, b.y), (mb.y + mb.h - 90, mb.y + mb.h - 90));
+        assert_eq!((a.x, a.w, b.x, b.w), (40, 200, 240, 200));
     }
 
     #[test]

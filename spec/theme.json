@@ -116,6 +116,12 @@
     ],
     "section_title_pitch": 45,
     "menu_spacer": 40,
+    "mboxes": {
+      "exit_dialog": {
+        "text": "\nAre you sure you want to exit?\n\nEverything you entered will be forgotten!\n\n",
+        "source": "src/gui/screens/mnemonic.py:380 (confirm_exit)"
+      }
+    },
     "menu_first_y": 60,
     "qr_padding": 40,
     "qr_default_width": 350,

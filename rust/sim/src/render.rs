@@ -132,6 +132,15 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
         mx: qr.mx as f32, my: qr.my as f32, ms: qr.ms as f32,
         image: slint::Image::from_rgb8(qr_image(qr)),
     }).collect();
+    let arcs: Vec<Spinner> = vm.arcs.iter().map(|a| Spinner {
+        x: a.x as f32, y: a.y as f32, w: a.w as f32, h: a.h as f32,
+        width: a.width as f32, color: color(&a.color), track: color(&a.track),
+    }).collect();
+    let mboxes: Vec<Mbox> = vm.mboxes.iter().map(|m| Mbox {
+        x: m.x as f32, y: m.y as f32, w: m.w as f32, h: m.h as f32,
+        text: m.text.clone().into(), size: m.size as f32, color: color(&m.color), panel: color(&m.panel),
+        radius: m.radius as f32, overlay: m.overlay as f32 / 100.0,
+    }).collect();
     RENDERER.with(|r| {
         if let Some(r) = r.borrow_mut().as_mut() {
             r.ui.set_bg(color(&vm.background));
@@ -142,6 +151,8 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
             r.ui.set_areas(ModelRc::new(VecModel::from(areas)));
             r.ui.set_keys(ModelRc::new(VecModel::from(keys)));
             r.ui.set_qrs(ModelRc::new(VecModel::from(qrs)));
+            r.ui.set_arcs(ModelRc::new(VecModel::from(arcs)));
+            r.ui.set_mboxes(ModelRc::new(VecModel::from(mboxes)));
             r.window.set_size(slint::LogicalSize::new(width as f32, height as f32));
             r.window.request_redraw();
             slint::platform::update_timers_and_animations();
@@ -158,7 +169,14 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
 /// PNG screenshot of the current frame.
 pub fn screenshot(path: &str, width: u32, height: u32) -> Result<(), String> {
     let mut drawn = false;
+    let buffer = frame(width, height)?;
+    std::fs::write(path, crate::png::encode(width, height, 3, buffer.as_bytes())).map_err(|e| e.to_string())
+}
+
+/// The current frame, rendered on demand into a pixel buffer (what `screenshot` writes).
+pub fn frame(width: u32, height: u32) -> Result<slint::SharedPixelBuffer<slint::Rgb8Pixel>, String> {
     let mut buffer = slint::SharedPixelBuffer::<slint::Rgb8Pixel>::new(width, height);
+    let mut drawn = false;
     RENDERER.with(|r| {
         if let Some(r) = r.borrow_mut().as_mut() {
             r.window.request_redraw();
@@ -170,10 +188,71 @@ pub fn screenshot(path: &str, width: u32, height: u32) -> Result<(), String> {
     if !drawn {
         return Err("renderer not initialised or nothing to draw".into());
     }
-    std::fs::write(path, crate::png::encode(width, height, 3, buffer.as_bytes())).map_err(|e| e.to_string())
+    Ok(buffer)
 }
 
 /// Label of an on-screen button press, consumed by the command loop.
 pub fn take_clicked() -> Option<String> {
     crate::QUEUE.with(|q| q.borrow_mut().pop_front())
+}
+
+#[cfg(test)]
+mod render_tests {
+    use super::*;
+    use specte_model::{Model, Spec, Var};
+
+    fn rgb(frame: &slint::SharedPixelBuffer<slint::Rgb8Pixel>, x: usize, y: usize) -> [u8; 3] {
+        let p = frame.as_bytes();
+        let i = (y * frame.width() as usize + x) * 3;
+        [p[i], p[i + 1], p[i + 2]]
+    }
+
+    fn hex(s: &str) -> [u8; 3] {
+        [u8::from_str_radix(&s[1..3], 16).unwrap(), u8::from_str_radix(&s[3..5], 16).unwrap(), u8::from_str_radix(&s[5..7], 16).unwrap()]
+    }
+
+    /// A drawn colour against its theme colour: the software renderer blends at 8 bit per channel.
+    fn near(a: [u8; 3], b: [u8; 3]) -> bool {
+        a.iter().zip(b).all(|(x, y)| x.abs_diff(y) <= 3)
+    }
+
+    #[test]
+    fn draws_the_spinner_and_the_exit_dialog() {
+        // the two widget types the window lacked: the arc of the progress screen (progress.py:19:
+        // angles 0 to 30, a box of 200 centred 150 px above the middle) and the message box of the
+        // exit dialog (mnemonic.py:359: the screen under it darkened by half; mnemonic.py:380-387)
+        let theme = Spec::load().theme["colors"].clone();
+        let (w, h) = (480u32, 800u32);
+        std::fs::create_dir_all("build/render-test").expect("build dir");
+        init(w, h);
+        let background = hex(theme["background"].as_str().unwrap());
+        let surface = hex(theme["button"].as_str().unwrap());
+        let text = hex(theme["text"].as_str().unwrap());
+        for state in ["progress.card_wait", "modal.mnemonic_exit"] {
+            let spec = Spec::load();
+            let mut vars = std::collections::BTreeMap::new();
+            vars.insert("network".to_string(), Var::Str("regtest".into()));
+            let mut model = Model::new(spec, state, vars);
+            let vm = specte_model::snapshot_widgets(&model.spec, &model, &model.snapshot());
+            show(&vm, w, h);
+            let path = format!("build/render-test/{}.png", state.replace('.', "_"));
+            screenshot(&path, w, h).expect("screenshot");
+            let frame = frame(w, h).expect("frame");
+            if state.starts_with("progress") {
+                // the ring at the left of the box is the track, the segment at its right the text
+                // colour, the middle of the box the background
+                assert!(near(rgb(&frame, 150, 250), surface), "ring {:?}", rgb(&frame, 150, 250));
+                assert!(near(rgb(&frame, 328, 234), text), "segment {:?}", rgb(&frame, 328, 234));
+                assert!(near(rgb(&frame, 240, 250), background), "middle {:?}", rgb(&frame, 240, 250));
+            } else {
+                // the screen around the box is the background darkened by half, the box is the
+                // surface colour, and its buttons lie in a row under the text
+                let dim = background.map(|c| c / 2);
+                assert!(near(rgb(&frame, 240, 100), dim), "overlay {:?} against {:?}", rgb(&frame, 240, 100), dim);
+                assert!(near(rgb(&frame, 60, 300), surface), "panel {:?}", rgb(&frame, 60, 300));
+                assert_eq!(vm.buttons.len(), 2);
+                assert!(vm.buttons[1].x > vm.buttons[0].x && vm.buttons[1].y == vm.buttons[0].y);
+            }
+        }
+    }
 }
