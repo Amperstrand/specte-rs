@@ -255,6 +255,25 @@ edge.015
     Click Button    \uf053 Back
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
 
+edge.016
+    [Documentation]    Recorded: Error!
+    [Tags]    recorded    legacy_sim    edge
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/edge.016.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Device settings
+    Device Should Show    screen=menu    title=Device settings    buttons=["Communication", "About this device", "Change PIN code", "Reboot", "Wipe the device", " Back"]
+    Click Button    Communication
+    Device Should Show    screen=menu    title=Communication settings    buttons=["USB communication", "QR scanner", "SD card", " Back"]
+    Click Button    QR scanner
+    Device Should Show    screen=host_settings    title=QR scanner    note=No Scanner Detected    buttons=["Cancel", "Confirm", "Cancel", "Confirm"]
+    Click Button    Confirm
+    Device Should Show    screen=alert    title=Error!    buttons=["OK"]
+
 edge.017
     [Documentation]    Recorded: Error!
     [Tags]    recorded    legacy_sim    edge
@@ -499,6 +518,25 @@ edge.031
     Device Should Show    screen=menu    title=Communication settings    buttons=["USB communication", "QR scanner", "SD card", " Back"]
     Click Button    USB communication
     Device Should Show    screen=host_settings    title=USB communication    buttons=["Cancel", "Confirm", "Cancel", "Confirm"]
+    Click Button    Cancel
+    Device Should Show    screen=menu    title=Communication settings    buttons=["USB communication", "QR scanner", "SD card", " Back"]
+
+edge.032
+    [Documentation]    Recorded: Communication settings
+    [Tags]    recorded    legacy_sim    edge
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/edge.032.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Device settings
+    Device Should Show    screen=menu    title=Device settings    buttons=["Communication", "About this device", "Change PIN code", "Reboot", "Wipe the device", " Back"]
+    Click Button    Communication
+    Device Should Show    screen=menu    title=Communication settings    buttons=["USB communication", "QR scanner", "SD card", " Back"]
+    Click Button    QR scanner
+    Device Should Show    screen=host_settings    title=QR scanner    note=No Scanner Detected    buttons=["Cancel", "Confirm", "Cancel", "Confirm"]
     Click Button    Cancel
     Device Should Show    screen=menu    title=Communication settings    buttons=["USB communication", "QR scanner", "SD card", " Back"]
 

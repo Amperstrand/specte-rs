@@ -32,26 +32,26 @@
    },
    "menu": {
     "ported": 0,
-    "stubbed": 11,
+    "stubbed": 12,
     "specified": 2,
-    "hardware-only": 1,
+    "hardware-only": 0,
     "missing": 3,
     "total": 17
    }
   },
   "total": {
    "ported": 1,
-   "stubbed": 33,
+   "stubbed": 34,
    "specified": 6,
-   "hardware-only": 1,
+   "hardware-only": 0,
    "missing": 6,
    "total": 47
   },
-  "stories": 103,
+  "stories": 106,
   "states": 104,
-  "states_exercised": 63,
+  "states_exercised": 65,
   "transitions": 250,
-  "transitions_exercised": 104,
+  "transitions_exercised": 107,
   "renderer": {
    "templates": 23,
    "rendered_completely": 4,
@@ -106,6 +106,7 @@
       "edge.002",
       "edge.007",
       "edge.011",
+      "edge.016",
       "edge.017",
       "edge.047",
       "edge.060",
@@ -513,10 +514,13 @@
      ],
      "stories": [
       "crawl.005",
+      "crawl.030",
       "crawl.031",
       "edge.002",
+      "edge.016",
       "edge.017",
       "edge.031",
+      "edge.032",
       "edge.033"
      ]
     },
@@ -670,6 +674,7 @@
       "crawl.027",
       "crawl.028",
       "crawl.029",
+      "crawl.030",
       "crawl.031",
       "crawl.032",
       "crawl.033",
@@ -690,6 +695,7 @@
       "edge.012",
       "edge.013",
       "edge.015",
+      "edge.016",
       "edge.017",
       "edge.018",
       "edge.021",
@@ -702,6 +708,7 @@
       "edge.029",
       "edge.030",
       "edge.031",
+      "edge.032",
       "edge.033",
       "edge.034",
       "edge.035",
@@ -1114,6 +1121,7 @@
       "crawl.027",
       "crawl.028",
       "crawl.029",
+      "crawl.030",
       "crawl.031",
       "crawl.032",
       "crawl.033",
@@ -1134,6 +1142,7 @@
       "edge.012",
       "edge.013",
       "edge.015",
+      "edge.016",
       "edge.017",
       "edge.018",
       "edge.021",
@@ -1146,6 +1155,7 @@
       "edge.029",
       "edge.030",
       "edge.031",
+      "edge.032",
       "edge.033",
       "edge.034",
       "edge.035",
@@ -2151,7 +2161,7 @@
    {
     "id": "src/hosts/qr.py:QRHost.settings_menu",
     "kind": "menu",
-    "status": "hardware-only",
+    "status": "stubbed",
     "legacy": {
      "file": "src/hosts/qr.py",
      "line": 635,
@@ -2168,7 +2178,11 @@
       "host.settings.qr: click Cancel",
       "host.settings.qr: click Confirm"
      ],
-     "stories": []
+     "stories": [
+      "crawl.030",
+      "edge.016",
+      "edge.032"
+     ]
     },
     "new": {
      "model": "rust/model",
@@ -2183,7 +2197,10 @@
       "states:host.settings.qr": "no test"
      }
     },
-    "open": [],
+    "open": [
+     "no screen template in the spec",
+     "port/map.json: 1 no test"
+    ],
     "legacy_quirks": 0,
     "notes": [
      "No Scanner Detected"
@@ -2280,6 +2297,7 @@
       "crawl.027",
       "crawl.028",
       "crawl.029",
+      "crawl.030",
       "crawl.031",
       "crawl.032",
       "crawl.033",
@@ -2300,6 +2318,7 @@
       "edge.012",
       "edge.013",
       "edge.015",
+      "edge.016",
       "edge.017",
       "edge.018",
       "edge.021",
@@ -2312,6 +2331,7 @@
       "edge.029",
       "edge.030",
       "edge.031",
+      "edge.032",
       "edge.033",
       "edge.034",
       "edge.035",

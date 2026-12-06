@@ -626,6 +626,23 @@ crawl.029
     Click Button    Show recovery phrase
     Device Should Show    screen=prompt    title=Warning    buttons=["Cancel", "Confirm", "Cancel", "Confirm"]
 
+crawl.030
+    [Documentation]    Recorded: QR scanner
+    [Tags]    recorded    legacy_sim
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/crawl.030.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Device settings
+    Device Should Show    screen=menu    title=Device settings    buttons=["Communication", "About this device", "Change PIN code", "Reboot", "Wipe the device", " Back"]
+    Click Button    Communication
+    Device Should Show    screen=menu    title=Communication settings    buttons=["USB communication", "QR scanner", "SD card", " Back"]
+    Click Button    QR scanner
+    Device Should Show    screen=host_settings    title=QR scanner    note=No Scanner Detected    buttons=["Cancel", "Confirm", "Cancel", "Confirm"]
+
 crawl.031
     [Documentation]    Recorded: SD card
     [Tags]    recorded    legacy_sim
