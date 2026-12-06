@@ -296,6 +296,8 @@ is possible if `weakref` is ever enabled in the simulator build.
 | `evidence/e1-tap.json`, `e1-real.json` | the two walks of 4.2 (edges, screens, geometry) |
 | `evidence/*.png` | tap Confirm traceback, real Confirm success (USB, SD), real Confirm scanner error, signed-transaction QR |
 | `evidence/gate2.log`, `crawl_fixedtap.log` | gate PASS with the fix; 120-session crawl with the fix |
+| `evidence/output-xpub-repeat-red.xml`, `-green.xml` | Robot output of the regression story before and after the fix |
+| `evidence/cd/` | Experiment C/D driver, trace comparison script and progress log (suite timings, trace differential) |
 | `spec/stories/research.json` | story `edge.xpub-repeat` (nightly tier) |
 | commits `c1fef27`, `477424f` | on `research/ai-testing`, not pushed |
 

@@ -1,0 +1,538 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.5.1 (Python 3.12.3 on linux)" generated="2026-12-06T15:49:31.056734" rpa="false" schemaversion="5">
+<suite id="s1" name="Research" source="/root/src/worktrees/specte-rs-research/tests/robot/nightly/research.robot">
+<test id="s1-t1" name="edge.xpub-repeat" line="11">
+<kw name="Start Device" owner="specter_harness.keywords.SpecterLibrary" type="SETUP">
+<msg time="2026-12-06T15:49:31.098842" level="INFO">Starting device target=legacy_sim network=regtest</msg>
+<msg time="2026-12-06T15:49:31.429646" level="INFO">Device up: PinScreen 'Choose your PIN code'</msg>
+<arg>target=${SPECTER_TARGET}</arg>
+<arg>network=${SPECTER_NETWORK}</arg>
+<doc>Boot a device to interact with. `target` selects the implementation.</doc>
+<status status="PASS" start="2026-12-06T15:49:31.098633" elapsed="0.331111"/>
+</kw>
+<kw name="Enter PIN" owner="specter_harness.keywords.SpecterLibrary">
+<arg>1234</arg>
+<status status="PASS" start="2026-12-06T15:49:31.429900" elapsed="0.031622"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:31.503224" level="INFO">Screen ok: PinScreen 'Confirm your PIN code'</msg>
+<arg>screen=pin</arg>
+<arg>title=Confirm your PIN code</arg>
+<arg>buttons=["Next "]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:31.461729" elapsed="0.041563"/>
+</kw>
+<kw name="Enter PIN" owner="specter_harness.keywords.SpecterLibrary">
+<arg>1234</arg>
+<status status="PASS" start="2026-12-06T15:49:31.503391" elapsed="0.019019"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:31.579845" level="INFO">Screen ok: Menu 'What do you want to do?'</msg>
+<arg>screen=menu</arg>
+<arg>title=What do you want to do?</arg>
+<arg>buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:31.522579" elapsed="0.057360"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Generate new key</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:31.580100" elapsed="0.002888"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:31.624212" level="INFO">Screen ok: NewMnemonicScreen 'Your recovery phrase:'</msg>
+<arg>screen=mnemonic_new</arg>
+<arg>title=Your recovery phrase\:</arg>
+<arg>buttons=[" Back", " Done"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:31.583111" elapsed="0.041206"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>\uf00c Done</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:31.624466" elapsed="0.037475"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:31.703174" level="INFO">Screen ok: Menu 'What do you want to do?'</msg>
+<arg>screen=menu</arg>
+<arg>title=What do you want to do?</arg>
+<arg>buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:31.662095" elapsed="0.041186"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Master public keys</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:31.703428" elapsed="0.023298"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:31.767163" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:31.726856" elapsed="0.040378"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Single key</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:31.767337" elapsed="0.020083"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:31.828149" level="INFO">Screen ok: XPubScreen 'Your master public key'</msg>
+<arg>screen=xpub</arg>
+<arg>title=Your master public key</arg>
+<arg>buttons=["Close", " Save to SD", " Create wallet", " Save to SD", " Create wallet"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:31.787580" elapsed="0.040652"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Close</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:31.828360" elapsed="0.038158"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:31.907179" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:31.866713" elapsed="0.040545"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>\uf053 Back</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:31.907371" elapsed="0.020942"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:31.969201" level="INFO">Screen ok: Menu 'What do you want to do?'</msg>
+<arg>screen=menu</arg>
+<arg>title=What do you want to do?</arg>
+<arg>buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:31.928501" elapsed="0.040808"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Master public keys</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:31.969467" elapsed="0.020775"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.032255" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:31.990362" elapsed="0.041975"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Single key</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.032456" elapsed="0.021237"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.094164" level="INFO">Screen ok: XPubScreen 'Your master public key'</msg>
+<arg>screen=xpub</arg>
+<arg>title=Your master public key</arg>
+<arg>buttons=["Close", " Save to SD", " Create wallet", " Save to SD", " Create wallet"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.053844" elapsed="0.040401"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Close</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.094366" elapsed="0.039373"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.174188" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.133866" elapsed="0.040400"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>\uf053 Back</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.174378" elapsed="0.019736"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.234144" level="INFO">Screen ok: Menu 'What do you want to do?'</msg>
+<arg>screen=menu</arg>
+<arg>title=What do you want to do?</arg>
+<arg>buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.194295" elapsed="0.039924"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Master public keys</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.234323" elapsed="0.019165"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.294187" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.253677" elapsed="0.040592"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Single key</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.294384" elapsed="0.019480"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.354199" level="INFO">Screen ok: XPubScreen 'Your master public key'</msg>
+<arg>screen=xpub</arg>
+<arg>title=Your master public key</arg>
+<arg>buttons=["Close", " Save to SD", " Create wallet", " Save to SD", " Create wallet"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.314005" elapsed="0.040265"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Close</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.354377" elapsed="0.042684"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.438182" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.397230" elapsed="0.041059"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>\uf053 Back</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.438402" elapsed="0.019785"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.500183" level="INFO">Screen ok: Menu 'What do you want to do?'</msg>
+<arg>screen=menu</arg>
+<arg>title=What do you want to do?</arg>
+<arg>buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.458314" elapsed="0.041995"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Master public keys</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.500466" elapsed="0.018635"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.559209" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.519261" elapsed="0.040026"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Single key</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.559395" elapsed="0.021683"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.621161" level="INFO">Screen ok: XPubScreen 'Your master public key'</msg>
+<arg>screen=xpub</arg>
+<arg>title=Your master public key</arg>
+<arg>buttons=["Close", " Save to SD", " Create wallet", " Save to SD", " Create wallet"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.581202" elapsed="0.040031"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Close</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.621340" elapsed="0.034281"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.696174" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.655775" elapsed="0.040470"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>\uf053 Back</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.696387" elapsed="0.019879"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.757185" level="INFO">Screen ok: Menu 'What do you want to do?'</msg>
+<arg>screen=menu</arg>
+<arg>title=What do you want to do?</arg>
+<arg>buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.716437" elapsed="0.040821"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Master public keys</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.757367" elapsed="0.019182"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.817208" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.776671" elapsed="0.040615"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Single key</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.817398" elapsed="0.019205"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.877223" level="INFO">Screen ok: XPubScreen 'Your master public key'</msg>
+<arg>screen=xpub</arg>
+<arg>title=Your master public key</arg>
+<arg>buttons=["Close", " Save to SD", " Create wallet", " Save to SD", " Create wallet"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.836729" elapsed="0.040591"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Close</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.877441" elapsed="0.041089"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:32.959210" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.918723" elapsed="0.040557"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>\uf053 Back</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:32.959385" elapsed="0.019369"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.019221" level="INFO">Screen ok: Menu 'What do you want to do?'</msg>
+<arg>screen=menu</arg>
+<arg>title=What do you want to do?</arg>
+<arg>buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:32.978874" elapsed="0.040446"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Master public keys</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.019438" elapsed="0.020383"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.080166" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.039946" elapsed="0.040288"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Single key</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.080340" elapsed="0.019524"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.143082" level="INFO">Screen ok: XPubScreen 'Your master public key'</msg>
+<arg>screen=xpub</arg>
+<arg>title=Your master public key</arg>
+<arg>buttons=["Close", " Save to SD", " Create wallet", " Save to SD", " Create wallet"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.099987" elapsed="0.043172"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Close</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.143268" elapsed="0.040533"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.224227" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.183923" elapsed="0.040375"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>\uf053 Back</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.224404" elapsed="0.021253"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.287146" level="INFO">Screen ok: Menu 'What do you want to do?'</msg>
+<arg>screen=menu</arg>
+<arg>title=What do you want to do?</arg>
+<arg>buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.245779" elapsed="0.041437"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Master public keys</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.287351" elapsed="0.020522"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.348168" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.308013" elapsed="0.040221"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Single key</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.348338" elapsed="0.019391"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.411353" level="INFO">Screen ok: XPubScreen 'Your master public key'</msg>
+<arg>screen=xpub</arg>
+<arg>title=Your master public key</arg>
+<arg>buttons=["Close", " Save to SD", " Create wallet", " Save to SD", " Create wallet"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.367848" elapsed="0.043571"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Close</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.411518" elapsed="0.042019"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.494161" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.453656" elapsed="0.040578"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>\uf053 Back</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.494339" elapsed="0.020183"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.555210" level="INFO">Screen ok: Menu 'What do you want to do?'</msg>
+<arg>screen=menu</arg>
+<arg>title=What do you want to do?</arg>
+<arg>buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.514640" elapsed="0.040691"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Master public keys</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.555500" elapsed="0.018758"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.615157" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.574435" elapsed="0.040793"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Single key</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.615335" elapsed="0.021259"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.678171" level="INFO">Screen ok: XPubScreen 'Your master public key'</msg>
+<arg>screen=xpub</arg>
+<arg>title=Your master public key</arg>
+<arg>buttons=["Close", " Save to SD", " Create wallet", " Save to SD", " Create wallet"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.636712" elapsed="0.041554"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>Close</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.678413" elapsed="0.041403"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.761211" level="INFO">Screen ok: Menu 'Select the key'</msg>
+<arg>screen=menu</arg>
+<arg>title=Select the key</arg>
+<arg>note=Current account number\: 0</arg>
+<arg>buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", " Back"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.719997" elapsed="0.041286"/>
+</kw>
+<kw name="Click Button" owner="specter_harness.keywords.SpecterLibrary">
+<arg>\uf053 Back</arg>
+<doc>Tap the button whose caption is `label` (aliases: &lt;BACK&gt;, &lt;DONE&gt;, &lt;LEFT&gt;, &lt;RIGHT&gt;, &lt;SETTINGS&gt;...).</doc>
+<status status="PASS" start="2026-12-06T15:49:33.761395" elapsed="0.021317"/>
+</kw>
+<kw name="Device Should Show" owner="specter_harness.keywords.SpecterLibrary">
+<msg time="2026-12-06T15:49:33.824227" level="INFO">Screen ok: Menu 'What do you want to do?'</msg>
+<arg>screen=menu</arg>
+<arg>title=What do you want to do?</arg>
+<arg>buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]</arg>
+<doc>Wait for the screen that follows the last action and check it.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.782846" elapsed="0.041457"/>
+</kw>
+<kw name="Run Keywords" owner="BuiltIn" type="TEARDOWN">
+<kw name="Save Story Trace" owner="specter_harness.keywords.SpecterLibrary">
+<arg>${OUTPUT DIR}/traces/${SPECTER_TARGET}/edge.xpub-repeat.json</arg>
+<doc>Write the normalized story trace (actions + screens) of the current session.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.824902" elapsed="0.001181"/>
+</kw>
+<kw name="Stop Device" owner="specter_harness.keywords.SpecterLibrary">
+<status status="PASS" start="2026-12-06T15:49:33.826200" elapsed="0.301152"/>
+</kw>
+<arg>Save Story Trace</arg>
+<arg>${OUTPUT DIR}/traces/${SPECTER_TARGET}/edge.xpub-repeat.json</arg>
+<arg>AND</arg>
+<arg>Stop Device</arg>
+<doc>Executes all the given keywords in a sequence.</doc>
+<status status="PASS" start="2026-12-06T15:49:33.824521" elapsed="0.302894"/>
+</kw>
+<doc>Edge: master public key screen can be reopened repeatedly in one session</doc>
+<tag>edge</tag>
+<tag>legacy_sim</tag>
+<tag>long-session</tag>
+<status status="PASS" start="2026-12-06T15:49:31.097883" elapsed="3.029575"/>
+</test>
+<kw name="Stop Device" owner="specter_harness.keywords.SpecterLibrary" type="TEARDOWN">
+<status status="PASS" start="2026-12-06T15:49:34.127869" elapsed="0.000115"/>
+</kw>
+<doc>Generated from spec/stories/research.json by tools/gen_robot.py - do not edit.</doc>
+<status status="PASS" start="2026-12-06T15:49:31.057432" elapsed="3.070584"/>
+</suite>
+<statistics>
+<total>
+<stat pass="1" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+<stat pass="1" fail="0" skip="0">edge</stat>
+<stat pass="1" fail="0" skip="0">legacy_sim</stat>
+<stat pass="1" fail="0" skip="0">long-session</stat>
+</tag>
+<suite>
+<stat name="Research" id="s1" pass="1" fail="0" skip="0">Research</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>
