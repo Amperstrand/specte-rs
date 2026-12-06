@@ -16720,10 +16720,31 @@
       "0",
       ""
      ]
+    },
+    "pin": {
+     "cols": 3,
+     "keys": [
+      "3",
+      "7",
+      "1",
+      "9",
+      "0",
+      "5",
+      "2",
+      "8",
+      "6",
+      "",
+      "4",
+      ""
+     ],
+     "shuffle": true
     }
    },
    "menu_first_y": 60,
    "menu_spacer": 40,
+   "no_topbar": [
+    "pin"
+   ],
    "padding": 20,
    "pin_keypad_bottom_offset": 100,
    "pin_keypad_size": 480,
@@ -16732,6 +16753,7 @@
    "section_title_pitch": 45,
    "symbol_glyphs": {
     "": "✓",
+    "": "✕",
     "": "←"
    },
    "table_col_widths": [
@@ -16741,6 +16763,13 @@
     180
    ],
    "table_rows": 12,
+   "text_areas": {
+    "pin": {
+     "buffer": "pin_input",
+     "letter_spacing": 15,
+     "mask": "●"
+    }
+   },
    "topbar_height": 5
   },
   "network_colors": {

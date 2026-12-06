@@ -396,6 +396,10 @@ pub struct Model {
     in_host_request: bool,
     as_popup: bool,
     host_cmd: Option<String>,
+    /// keys of the screen's button map in the order they are shown (a shuffled keypad changes
+    /// them every time the screen is shown), empty when the spec order is used
+    pad: Vec<String>,
+    pad_seq: u64,
 }
 
 impl Model {
@@ -417,6 +421,8 @@ impl Model {
             in_host_request: false,
             as_popup: false,
             host_cmd: None,
+            pad: vec![],
+            pad_seq: 0,
         };
         m.enter(start, 1, "");
         m
@@ -563,7 +569,46 @@ impl Model {
                 None => break,
             }
         }
+        self.show_screen();
         self.emit()
+    }
+
+    /// The spec row that completes the text area of this state's template, when it has one.
+    fn text_area(&self, state: &str) -> J {
+        let tpl = self.spec.states.get(state).and_then(|st| st.screen.as_deref()).unwrap_or("");
+        self.spec.theme["layout"]["text_areas"][tpl].clone()
+    }
+
+    /// The model variable a text area of this state shows and that the keypad and the
+    /// `digits` command fill (the spec names it; numeric screens use "account_input").
+    fn input_buffer(&self, state: &str) -> String {
+        self.text_area(state)["buffer"].as_str().unwrap_or("account_input").to_string()
+    }
+
+    /// What a screen shows the moment it is entered: a masked entry (the PIN) starts empty,
+    /// and a shuffled keypad gets a new order from the generator.
+    fn show_screen(&mut self) {
+        let ta = self.text_area(&self.state);
+        if ta["mask"].is_string() {
+            let buf = ta["buffer"].as_str().unwrap_or("account_input").to_string();
+            self.set(&buf, Var::Str(String::new()));
+        }
+        self.pad = vec![];
+        let tpl = self.spec.states.get(&self.state).and_then(|st| st.screen.clone()).unwrap_or_default();
+        let kb = &self.spec.theme["layout"]["keypads"][tpl.as_str()];
+        let mut keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
+        if kb["shuffle"].as_bool() == Some(true) && !keys.is_empty() {
+            self.pad_seq += 1;
+            let clock = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0);
+            // the digits change cells, the clear key and the blank keep theirs
+            let digits: Vec<usize> = (0..keys.len()).filter(|&i| !keys[i].is_empty() && keys[i].chars().all(|c| c.is_ascii_digit())).collect();
+            let mut rolled: Vec<String> = digits.iter().map(|&i| keys[i].clone()).collect();
+            rolled = shuffle_keys(&rolled, clock ^ self.pad_seq.wrapping_mul(0x9E3779B97F4A7C15));
+            for (i, &cell) in digits.iter().enumerate() {
+                keys[cell] = rolled[i].clone();
+            }
+            self.pad = keys;
+        }
     }
 
     fn start_pipeline(&mut self, name: &str) {
@@ -681,9 +726,19 @@ impl Model {
             return self.host(request, confirm.as_deref());
         }
         if let Action::Digits(d) = action {
-            let cur = self.str_var("account_input");
-            self.set("account_input", Var::Str(cur + d));
+            let buf = self.input_buffer(&self.state);
+            let cur = self.str_var(&buf);
+            self.set(&buf, Var::Str(cur + d));
             return Ok(self.emit());
+        }
+        // the clear key of a masked keypad (LVGL SYMBOL.CLOSE, PinScreen.reset): the entry starts
+        // over and the screen stays; the flow tables have no row for it
+        if let Action::Key(k) = action {
+            if k == "\u{F00D}" && self.pad.iter().any(|p| p == k) && self.text_area(&self.state)["mask"].is_string() {
+                let buf = self.input_buffer(&self.state);
+                self.set(&buf, Var::Str(String::new()));
+                return Ok(self.emit());
+            }
         }
         let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
         let prev_state = self.state.clone();
@@ -717,6 +772,10 @@ impl Model {
             // the new PIN was confirmed: it is the PIN from now on (set below after enter)
         }
         let snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"));
+        if self.text_area(&prev_state)["mask"].is_string() {
+            let buf = self.input_buffer(&prev_state);
+            self.set(&buf, Var::Str(String::new()));
+        }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" {
             if let Action::Pin(p) = action {
                 self.set("pin", Var::Str(p.clone()));
@@ -984,15 +1043,17 @@ pub struct SwVm {
     pub on: bool, pub track: String, pub track_on: String, pub knob: String, pub action: String,
 }
 
-/// A single-line text area: the text typed so far, centred in its box.
+/// A single-line text area: the text typed so far, centred in its box. `spacing` is the letter
+/// space in px; a masked area (a PIN) holds one mask character per character typed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TaVm {
     pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    pub text: String, pub size: i64, pub color: String,
+    pub text: String, pub size: i64, pub color: String, pub spacing: i64,
 }
 
 /// One key of a button map (keypad). `key` is what a tap sends, as the harness names it
 /// (a digit, or the LVGL symbol of OK / backspace); `text` is what is drawn on the key.
+/// A blank cell has both empty and takes no tap.
 #[derive(Clone, Debug, PartialEq)]
 pub struct KeyVm {
     pub x: i64, pub y: i64, pub w: i64, pub h: i64,
@@ -1017,6 +1078,22 @@ fn jstr(v: &J, key: &str) -> String {
 
 fn jint(v: &J, key: &str, default: i64) -> i64 {
     v[key].as_i64().unwrap_or(default)
+}
+
+/// `keys` in a new order: a Fisher-Yates shuffle driven by a counter-based generator
+/// (splitmix64), the way the legacy screen shuffles its keypad with the RNG.
+pub fn shuffle_keys(keys: &[String], seed: u64) -> Vec<String> {
+    let mut out: Vec<String> = keys.to_vec();
+    let mut x = seed;
+    for i in (1..out.len()).rev() {
+        x = x.wrapping_add(0x9E3779B97F4A7C15);
+        let mut z = x;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB);
+        z ^= z >> 31;
+        out.swap(i, (z % (i as u64 + 1)) as usize);
+    }
+    out
 }
 
 /// Display text: private-use glyphs (LVGL symbols) have no font outside LVGL.
@@ -1157,7 +1234,11 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
         let (size, color, center) = style_of("body");
         out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap: false, opacity });
     };
-    for w in widgets.iter().filter(|w| w["repeat"].as_str() != Some("controls")) {
+    // a template without the network colour bar (PinScreen.network = None) draws it in the background colour
+    if layout["no_topbar"].as_array().map(|a| a.iter().any(|t| t.as_str() == Some(tpl.as_str()))).unwrap_or(false) {
+        out.topbar = out.background.clone();
+    }
+    for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w["repeat"].as_str() != Some("controls")) {
         let [x, y, ww, h] = box_of(w);
         match (s(w, "type").as_str(), s(w, "role").as_str()) {
             ("label", "title") => if !snap.title.is_empty() { push_label(&mut out, x, y, ww, h.max(31), snap.title.as_str(), &s(w, "style"), false) },
@@ -1187,19 +1268,38 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                 let text = snap.buttons.get(idx).map(|b| plain(&b.text)).filter(|t| !t.is_empty())
                     .or_else(|| w["text"].as_str().map(plain).filter(|t| !t.is_empty()));
                 if let Some(text) = text {
-                    out.buttons.push(BtnVm { x, y, w: ww, h: h.max(70), text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
+                    // a state with `with_cancel` shows the optional button beside this one as a pair
+                    // (theme button_pair_x / button_pair_width) and this one takes the right half:
+                    // "when with_cancel, Next shrinks to the right half" (PinScreen)
+                    let mut bx = [x, y, ww, h.max(70)];
+                    if st.with_cancel && widgets[wi + 1..].iter().any(|n| n["type"] == "btn" && n["optional"].as_bool() == Some(true)) {
+                        let xs: Vec<i64> = layout["button_pair_x"].as_array().map(|a| a.iter().filter_map(|v| v.as_i64()).collect()).unwrap_or_default();
+                        bx = [xs.get(1).copied().unwrap_or(x), y, jint(layout, "button_pair_width", ww), h.max(70)];
+                    }
+                    out.buttons.push(BtnVm { x: bx[0], y: bx[1], w: bx[2], h: bx[3], text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
                 }
             }
             ("ta", _) => {
-                // single line text area: the digits typed so far (the buffer Action::Digits fills)
+                // single line text area: the text typed so far, in the buffer the spec names for this
+                // template (the account number, the PIN); a masked area draws one mask character per
+                // character typed, with the letter space the spec gives it
+                let ta = &layout["text_areas"][tpl.as_str()];
                 let (_, color, _) = style_of("body");
-                out.areas.push(TaVm { x, y, w: ww, h, text: model.str_var("account_input"), size: font_filling(h), color });
+                let typed = model.str_var(ta["buffer"].as_str().unwrap_or("account_input"));
+                let text = match ta["mask"].as_str() {
+                    Some(mask) => typed.chars().map(|_| mask).collect::<String>(),
+                    None => typed,
+                };
+                out.areas.push(TaVm { x, y, w: ww, h, text, size: font_filling(h), color, spacing: jint(ta, "letter_spacing", 0) });
             }
             ("btnm", _) => {
                 // button map: the keys and the column count of this template's keypad (theme layout),
                 // the map box split evenly like lv.btnm does: `cols` keys of one width per row
-                if let Some(kb) = layout["keypads"].get(tpl) {
-                    let keys: Vec<&str> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str()).collect()).unwrap_or_default();
+                if let Some(kb) = layout["keypads"].get(tpl.as_str()) {
+                    // a shuffled keypad is drawn in the order the model rolled for this showing
+                    let spec_keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
+                    let rolled: Vec<String> = if kb["shuffle"].as_bool() == Some(true) && model.pad.len() == spec_keys.len() { model.pad.clone() } else { spec_keys };
+                    let keys: Vec<&str> = rolled.iter().map(String::as_str).collect();
                     let cols = jint(kb, "cols", 1).max(1);
                     let rows = ((keys.len() as i64) + cols - 1) / cols;
                     let (kw, kh) = (ww / cols, h / rows);
@@ -1296,6 +1396,76 @@ mod view_model_tests {
         model.act(&Action::Digits("12".into())).expect("digits row of numeric.account");
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!(vm.areas[0].text, "12");
+    }
+
+    #[test]
+    fn pin_screen_masked_area_and_shuffled_keypad() {
+        let (mut model, vm) = vm_of("pin.setup.choose");
+        assert_eq!(vm.template, "pin");
+        // title and note of the state; a PIN screen has no network bar
+        assert_eq!(vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["Choose your PIN code", "Remember these words,they will stay the same on this device."]);
+        assert_eq!((vm.topbar.as_str(), vm.background.as_str()), ("#192432", "#192432"));
+        // the PIN text area starts empty in roboto_28 (31 px box); every digit typed is one bullet
+        assert_eq!(vm.areas.len(), 1);
+        assert_eq!((vm.areas[0].x, vm.areas[0].y, vm.areas[0].w, vm.areas[0].h, vm.areas[0].size, vm.areas[0].spacing, vm.areas[0].text.as_str()), (20, 109, 440, 31, 28, 15, ""));
+        model.act(&Action::Digits("1234".into())).expect("digits on the PIN screen");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!((model.state.as_str(), vm.areas[0].text.as_str()), ("pin.setup.choose", "\u{25cf}\u{25cf}\u{25cf}\u{25cf}"));
+        // the clear key starts the entry over and the screen stays
+        model.act(&Action::Key("\u{F00D}".into())).expect("clear key of the PIN keypad");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!((model.state.as_str(), vm.areas[0].text.as_str()), ("pin.setup.choose", ""));
+        // the keypad: 3 columns over the 480x480 map = 12 cells of 160x120 holding the ten digits,
+        // the clear key and a blank; the digits sit in a new order on every showing, so the set is asserted
+        assert_eq!(vm.keys.len(), 12);
+        let boxes: Vec<(i64, i64, i64, i64)> = vm.keys.iter().map(|k| (k.x, k.y, k.w, k.h)).collect();
+        assert_eq!(&boxes[..3], &[(0, 220, 160, 120), (160, 220, 160, 120), (320, 220, 160, 120)]);
+        assert_eq!(&boxes[9..], &[(0, 580, 160, 120), (160, 580, 160, 120), (320, 580, 160, 120)]);
+        let mut keys: Vec<&str> = vm.keys.iter().map(|k| k.key.as_str()).collect();
+        keys.sort();
+        assert_eq!(keys, ["", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "\u{F00D}"]);
+        // the clear key and the blank cell keep their cells (row 4, first and last); the digit between
+        // them is one of the ten
+        assert_eq!((vm.keys[9].key.as_str(), vm.keys[11].key.as_str(), vm.keys[11].text.as_str()), ("\u{F00D}", "", ""));
+        assert!(vm.keys[10].key.chars().all(|c| c.is_ascii_digit()));
+        assert_eq!(vm.keys[9].text, "\u{2715}");
+        // Next fills the button box of the template
+        assert_eq!(vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.text.as_str())).collect::<Vec<_>>(), [(20, 700, 440, "Next")]);
+    }
+
+    #[test]
+    fn pin_screen_with_cancel_shows_the_button_pair() {
+        let (mut model, _) = vm_of("settings.device");
+        model.act(&Action::Click("Change PIN code".into())).expect("Change PIN code row");
+        assert_eq!(model.state, "pin.change.old");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        // Cancel takes its box on the left, Next shrinks to the right half of the pair
+        assert_eq!(vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.h, b.text.as_str())).collect::<Vec<_>>(),
+                   [(250, 700, 210, 70, "Next"), (20, 700, 210, 70, "Cancel")]);
+    }
+
+    #[test]
+    fn a_submitted_pin_does_not_stay_in_the_entry() {
+        let (mut model, _) = vm_of("pin.setup.choose");
+        model.act(&Action::Digits("1234".into())).expect("digits on the PIN screen");
+        model.act(&Action::Pin("1234".into())).expect("pin row of pin.setup.choose");
+        assert_eq!(model.state, "pin.setup.confirm");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.areas[0].text, "");
+        assert_eq!(model.str_var("pin_input"), "");
+    }
+
+    #[test]
+    fn shuffle_keys_keeps_the_keys_and_follows_the_seed() {
+        let keys: Vec<String> = ('0'..='9').map(|d| d.to_string()).collect();
+        let a = shuffle_keys(&keys, 1);
+        let b = shuffle_keys(&keys, 2);
+        let mut sorted = a.clone();
+        sorted.sort();
+        assert_eq!(sorted, keys);
+        assert_eq!(shuffle_keys(&keys, 1), a);
+        assert_ne!(a, b);
+        assert_ne!(a, keys);
     }
 
     #[test]

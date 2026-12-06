@@ -20,7 +20,7 @@ export struct Sw {
 
 export struct Ta {
     x: length, y: length, w: length, h: length,
-    text: string, size: length, color: color,
+    text: string, size: length, color: color, spacing: length,
 }
 export struct PadKey {
     x: length, y: length, w: length, h: length,
@@ -84,9 +84,11 @@ export component DeviceWindow inherits Window {
             horizontal-alignment: TextHorizontalAlignment.center;
             vertical-alignment: TextVerticalAlignment.center;
             overflow: elide;
+            letter-spacing: ta.spacing;
         }
     }
-    // button map (keypad): flat keys that tile the map box, each reporting its index
+    // button map (keypad): flat keys that tile the map box, each reporting its index;
+    // a blank cell (no key) takes no tap
     for k[i] in keys: Rectangle {
         x: k.x; y: k.y; width: k.w; height: k.h;
         background: k.color;
@@ -98,7 +100,7 @@ export component DeviceWindow inherits Window {
             vertical-alignment: TextVerticalAlignment.center;
             overflow: elide;
         }
-        TouchArea {
+        if k.key != "": TouchArea {
             clicked => { root.key-clicked(i); }
         }
     }

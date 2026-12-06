@@ -1,5 +1,5 @@
 {
-  "$comment": "Visual constants of the legacy firmware (MicroPython + LVGL 6, 480x800 portrait panel). Colors/fonts come from src/gui/common.py init_styles() and the live widget snapshots recorded by tools/legacy_sim/trace_sim.py. ARGB values on the wire are 0xFFrrggbb. Symbol code points were read from lv.SYMBOL of the legacy unix build (tools/probe), not from an LVGL table. table_col_widths, table_rows and table_index_opacity are the mnemonic word table of MnemonicScreen (src/gui/screens/mnemonic.py:9): the values of its 'table' widget row in screens.json. layout.keypads[<template>] carries the keys and the column count of a button map (the 'keys' of its 'btnm' widget row in screens.json, which tools/compile_spec.py does not forward): NumericScreen (src/gui/screens/input.py:394) fills its map row by row with NUMERIC_CHARSET (input.py:397: three digits per row, then SYMBOL.LEFT, 0, SYMBOL.OK). layout.symbol_glyphs maps an LVGL symbol to the standard Unicode character of the same meaning that renderers without the LVGL symbol font draw instead.",
+  "$comment": "Visual constants of the legacy firmware (MicroPython + LVGL 6, 480x800 portrait panel). Colors/fonts come from src/gui/common.py init_styles() and the live widget snapshots recorded by tools/legacy_sim/trace_sim.py. ARGB values on the wire are 0xFFrrggbb. Symbol code points were read from lv.SYMBOL of the legacy unix build (tools/probe), not from an LVGL table. table_col_widths, table_rows and table_index_opacity are the mnemonic word table of MnemonicScreen (src/gui/screens/mnemonic.py:9): the values of its 'table' widget row in screens.json. layout.keypads[<template>] carries the keys and the column count of a button map (the 'keys' of its 'btnm' widget row in screens.json, which tools/compile_spec.py does not forward): NumericScreen (src/gui/screens/input.py:394) fills its map row by row with NUMERIC_CHARSET (input.py:397: three digits per row, then SYMBOL.LEFT, 0, SYMBOL.OK). layout.symbol_glyphs maps an LVGL symbol to the standard Unicode character of the same meaning that renderers without the LVGL symbol font draw instead. The PIN keypad (PinScreen, src/gui/screens/input.py:208) lists its cells in row-major order with cols 3: nine digits, SYMBOL.CLOSE (input.py:283 reset), the tenth digit and a blank cell; shuffle true means the digits change places with the RNG every time the screen is shown (input.py:232-236), so the order here is only one shuffle. layout.text_areas[<template>] completes a ta row: buffer is the model variable holding the text typed so far (account_input unless named), mask the character drawn in place of each one (the PIN text area is in password mode with pwd_show_time 0, input.py:212), letter_spacing its letter space. layout.no_topbar lists the templates without the network colour bar (PinScreen.network = None, input.py:208-212).",
   "legacy_commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
   "display": {
     "width": 480,
@@ -150,12 +150,41 @@
           "0",
           ""
         ]
+      },
+      "pin": {
+        "cols": 3,
+        "shuffle": true,
+        "keys": [
+          "3",
+          "7",
+          "1",
+          "9",
+          "0",
+          "5",
+          "2",
+          "8",
+          "6",
+          "",
+          "4",
+          ""
+        ]
       }
     },
     "symbol_glyphs": {
+      "": "✕",
       "": "←",
       "": "✓"
-    }
+    },
+    "text_areas": {
+      "pin": {
+        "buffer": "pin_input",
+        "mask": "●",
+        "letter_spacing": 15
+      }
+    },
+    "no_topbar": [
+      "pin"
+    ]
   },
   "lvgl_symbols": {
     "LEFT": "",

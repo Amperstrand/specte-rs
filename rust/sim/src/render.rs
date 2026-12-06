@@ -99,7 +99,7 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
     }).collect();
     let areas: Vec<Ta> = vm.areas.iter().map(|ta| Ta {
         x: ta.x as f32, y: ta.y as f32, w: ta.w as f32, h: ta.h as f32,
-        text: ta.text.clone().into(), size: ta.size as f32, color: color(&ta.color),
+        text: ta.text.clone().into(), size: ta.size as f32, color: color(&ta.color), spacing: ta.spacing as f32,
     }).collect();
     let keys: Vec<PadKey> = vm.keys.iter().map(|k| PadKey {
         x: k.x as f32, y: k.y as f32, w: k.w as f32, h: k.h as f32,
