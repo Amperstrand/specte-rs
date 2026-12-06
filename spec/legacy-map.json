@@ -71,8 +71,8 @@
    ]
   },
   "port_map": {
-   "done": 73,
-   "no test": 70,
+   "done": 75,
+   "no test": 68,
    "no ui element": 1
   }
  },
@@ -2050,12 +2050,11 @@
      },
      "port_map": {
       "states:host.settings.sd": "done",
-      "states:host.settings.usb": "no test"
+      "states:host.settings.usb": "done"
      }
     },
     "open": [
-     "no screen template in the spec",
-     "port/map.json: 1 no test"
+     "no screen template in the spec"
     ],
     "legacy_quirks": 0,
     "notes": []
