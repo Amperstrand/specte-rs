@@ -1,7 +1,7 @@
 {
  "$comment": "Research registry of the standing mission (docs/research/mission.md). One entry per paper, tool or page. `status` says how far an entry was taken: listed < metadata-verified < abstract-read < full-text-read < artifact-inspected < reproduced. `basis` says where the statements of an entry come from; `applicability` is a hypothesis until an experiment records evidence. Never raise a status without writing the evidence into the entry. Validate with: python3 tools/research_registry.py check",
  "schema_version": 1,
- "updated": "2026-12-06T22:23Z",
+ "updated": "2026-12-06T22:28Z",
  "mission": "docs/research/mission.md",
  "tracks": {
   "1": "Repository-level program translation",
@@ -1421,7 +1421,7 @@
   {
    "id": "EXP-A",
    "title": "Function-level Rust test contracts from the legacy firmware's calls while the Robot stories run",
-   "status": "proposed",
+   "status": "running",
    "priority": 1,
    "question": "Which legacy functions do the 55 stories execute, with which arguments and results, and which of them can become a Rust test contract (serialisable input, recorded output)?",
    "method": [
@@ -1443,7 +1443,7 @@
     "2412.14234",
     "pynguin"
    ],
-   "evidence": null,
+   "evidence": "2026-12-06T22:28Z: tracer built (tools/research/trace_firmware.py: a traced copy of the launcher, swapped into the working tree for one run); the legacy_sim story suite of 55 tests is running once under it. Results will be under docs/research/exp/a/.",
    "note": "The OpenCode generative-migration lane (worktree specte-rs-genmigrate, its E1 and E2) generates stories from the spec model. EXP-A records the firmware itself; the two do not share files."
   },
   {
