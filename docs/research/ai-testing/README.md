@@ -35,8 +35,9 @@ the full gate, in under an hour. Section 5 gives the exact steps.
 All runs used the harness from the worktree through `tools/netns-exec` (port 8787 is taken in the
 root namespace), with a private cargo target (`CARGO_TARGET_DIR=/tmp/opencode/specte-research/cargo-target`)
 so the supervisor's binary under test was never touched. Scripts are in `scripts/`, raw results in
-`evidence/`. The scripts are scratch quality: paths under `/tmp/opencode/specte-research` are
-hard-coded unless noted (`RESEARCH_WT`, `RESEARCH_OUT`).
+`evidence/`. The scripts are scratch quality. Run them from the worktree root as
+`RESEARCH_WT=$PWD tools/netns-exec .venv/bin/python docs/research/ai-testing/scripts/<name>.py`;
+outputs go to `RESEARCH_OUT` (default `/tmp/opencode/specte-research/out`, created on demand).
 
 Experiment map:
 
