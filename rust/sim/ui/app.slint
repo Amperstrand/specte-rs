@@ -26,6 +26,12 @@ export struct PadKey {
     x: length, y: length, w: length, h: length,
     key: string, text: string, size: length, color: color, text-color: color,
 }
+export struct Qr {
+    x: length, y: length, w: length, h: length,
+    card: color, radius: length,
+    mx: length, my: length, ms: length,
+    image: image,
+}
 
 export component DeviceWindow inherits Window {
     width: 480px;
@@ -37,6 +43,7 @@ export component DeviceWindow inherits Window {
     in property <[Sw]> switches;
     in property <[Ta]> areas;
     in property <[PadKey]> keys;
+    in property <[Qr]> qrs;
     callback button-clicked(int);
     callback switch-clicked(int);
     callback key-clicked(int);
@@ -56,6 +63,18 @@ export component DeviceWindow inherits Window {
             horizontal-alignment: l.center ? TextHorizontalAlignment.center : TextHorizontalAlignment.left;
             vertical-alignment: TextVerticalAlignment.top;
             overflow: elide;
+        }
+    }
+    // qr code: a card in the spec box; the modules are rasterised by the adapter and fill
+    // the square the view model centres in the card (quiet zone in the card colour)
+    for qr in qrs: Rectangle {
+        x: qr.x; y: qr.y; width: qr.w; height: qr.h;
+        border-radius: qr.radius;
+        background: qr.card;
+        Image {
+            x: qr.mx - qr.x; y: qr.my - qr.y;
+            width: qr.ms; height: qr.ms;
+            source: qr.image;
         }
     }
     // switch: a pill-shaped track from the spec box, the knob on the left (off) or right (on)

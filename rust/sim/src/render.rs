@@ -44,6 +44,27 @@ fn color(hex: &str) -> slint::Color {
     }
 }
 
+fn rgb(hex: &str) -> slint::Rgb8Pixel {
+    let n = |i: usize| u32::from_str_radix(hex.get(i..i + 2).unwrap_or("00"), 16).unwrap_or(0) as u8;
+    slint::Rgb8Pixel::new(n(1), n(3), n(5))
+}
+
+/// The modules of a QR code as a square of whole pixels: `zoom` px per module, the quiet zone
+/// around the code in the card colour.
+fn qr_image(qr: &specte_model::QrVm) -> slint::SharedPixelBuffer<slint::Rgb8Pixel> {
+    let (side, zoom) = (qr.ms.max(0) as u32, qr.zoom.max(1) as u32);
+    let mut buffer = slint::SharedPixelBuffer::<slint::Rgb8Pixel>::new(side, side);
+    let (card, dark) = (rgb(&qr.card), rgb(&qr.module));
+    let (lo, hi) = (qr.quiet as u32, qr.quiet as u32 + qr.n as u32);
+    for (i, px) in buffer.make_mut_slice().iter_mut().enumerate() {
+        let (x, y) = ((i as u32 % side) / zoom, (i as u32 / side) / zoom);
+        let on = (lo..hi).contains(&x) && (lo..hi).contains(&y)
+            && qr.modules[((y - lo) * qr.n as u32 + (x - lo)) as usize];
+        *px = if on { dark } else { card };
+    }
+    buffer
+}
+
 /// Must run on the main thread (Slint requires it).
 pub fn init(width: u32, height: u32) {
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
@@ -105,6 +126,12 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
         x: k.x as f32, y: k.y as f32, w: k.w as f32, h: k.h as f32,
         key: k.key.clone().into(), text: k.text.clone().into(), size: k.size as f32, color: color(&k.color), text_color: color(&k.text_color),
     }).collect();
+    let qrs: Vec<Qr> = vm.qrs.iter().map(|qr| Qr {
+        x: qr.x as f32, y: qr.y as f32, w: qr.w as f32, h: qr.h as f32,
+        card: color(&qr.card), radius: qr.radius as f32,
+        mx: qr.mx as f32, my: qr.my as f32, ms: qr.ms as f32,
+        image: slint::Image::from_rgb8(qr_image(qr)),
+    }).collect();
     RENDERER.with(|r| {
         if let Some(r) = r.borrow_mut().as_mut() {
             r.ui.set_bg(color(&vm.background));
@@ -114,6 +141,7 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
             r.ui.set_switches(ModelRc::new(VecModel::from(switches)));
             r.ui.set_areas(ModelRc::new(VecModel::from(areas)));
             r.ui.set_keys(ModelRc::new(VecModel::from(keys)));
+            r.ui.set_qrs(ModelRc::new(VecModel::from(qrs)));
             r.window.set_size(slint::LogicalSize::new(width as f32, height as f32));
             r.window.request_redraw();
             slint::platform::update_timers_and_animations();

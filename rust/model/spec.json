@@ -16638,6 +16638,8 @@
    "key_my": "#7ED321",
    "key_nums": "#00CAF1",
    "key_private": "#F51E2D",
+   "qr_card": "#FFFFFF",
+   "qr_module": "#000000",
    "section_header": "#7F8FA4",
    "success": "#00D100",
    "table_index_opacity": 40,
@@ -16750,6 +16752,13 @@
    "pin_keypad_size": 480,
    "qr_default_width": 350,
    "qr_padding": 40,
+   "qr_quiet_zone": 4,
+   "qr_radius": 10,
+   "qrs": {
+    "wallet_address": {
+     "text": "bitcoin:{{address}}"
+    }
+   },
    "section_title_pitch": 45,
    "symbol_glyphs": {
     "": "✓",

@@ -1019,6 +1019,194 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
     }
 }
 
+// ------------------------------------------------------------------ qr code
+/// QR encoder of the `qrcode` widget rows (ISO/IEC 18004: byte mode, error correction level M,
+/// versions 1-10, mask 0). Versions 1-10 carry up to 213 bytes, more than a "bitcoin:" address
+/// URI or an xpub; a longer payload gives an empty matrix and no code is drawn.
+pub mod qr {
+    /// level M, per version: error correction codewords per block, then blocks and data codewords of group 1 and 2
+    const BLOCKS: [[usize; 5]; 10] = [
+        [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0],
+        [16, 4, 27, 0, 0], [18, 4, 31, 0, 0], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44],
+    ];
+    /// centres of the alignment patterns, per version
+    const ALIGN: [&[usize]; 10] = [&[], &[6, 18], &[6, 22], &[6, 26], &[6, 30], &[6, 34], &[6, 22, 38], &[6, 24, 42], &[6, 26, 46], &[6, 28, 50]];
+
+    fn gf_mul(mut a: u8, mut b: u8) -> u8 {
+        let mut p = 0;
+        while b != 0 {
+            if b & 1 != 0 { p ^= a; }
+            b >>= 1;
+            a = (a << 1) ^ if a & 0x80 != 0 { 0x1d } else { 0 };
+        }
+        p
+    }
+
+    /// the error correction codewords of one block (Reed-Solomon over GF(2^8), polynomial 0x11d)
+    fn ecc(data: &[u8], count: usize) -> Vec<u8> {
+        let mut gen = vec![1u8];
+        let mut root = 1u8;
+        for _ in 0..count {
+            let mut next = vec![0u8; gen.len() + 1];
+            for (k, &g) in gen.iter().enumerate() {
+                next[k] ^= gf_mul(g, root);
+                next[k + 1] ^= g;
+            }
+            gen = next;
+            root = gf_mul(root, 2);
+        }
+        let mut rem = vec![0u8; count];
+        for &b in data {
+            let f = b ^ rem[0];
+            rem.remove(0);
+            rem.push(0);
+            // the register holds the remainder by falling degree: slot k is degree count-1-k
+            for (k, r) in rem.iter_mut().enumerate() { *r ^= gf_mul(gen[count - 1 - k], f); }
+        }
+        rem
+    }
+
+    fn put(bits: &mut Vec<bool>, val: usize, len: usize) {
+        for k in (0..len).rev() { bits.push(val >> k & 1 == 1); }
+    }
+
+    /// one module of a function pattern; outside the code: ignored
+    fn set(dark: &mut [bool], used: &mut [bool], n: usize, x: i64, y: i64, v: bool) {
+        if x >= 0 && y >= 0 && (x as usize) < n && (y as usize) < n {
+            let i = y as usize * n + x as usize;
+            used[i] = true;
+            dark[i] = v;
+        }
+    }
+
+    /// the format information of level M and a mask, in both copies around the finders
+    fn format(dark: &mut [bool], used: &mut [bool], n: usize, mask: usize) {
+        let mut rem = mask;
+        for _ in 0..10 { rem = (rem << 1) ^ ((rem >> 9) * 0x537); }
+        let bits = ((mask << 10) | rem) ^ 0x5412;
+        let b = |k: i64| bits >> k & 1 == 1;
+        for k in 0..6 { set(dark, used, n, 8, k, b(k)); }
+        set(dark, used, n, 8, 7, b(6));
+        set(dark, used, n, 8, 8, b(7));
+        set(dark, used, n, 7, 8, b(8));
+        for k in 9..15 { set(dark, used, n, 14 - k, 8, b(k)); }
+        for k in 0..8 { set(dark, used, n, n as i64 - 1 - k, 8, b(k)); }
+        for k in 8..15 { set(dark, used, n, 8, n as i64 - 15 + k, b(k)); }
+        set(dark, used, n, 8, n as i64 - 8, true);
+    }
+
+    /// The code as rows of modules (true = dark); empty for no payload or one that does not fit.
+    pub fn encode(text: &str) -> Vec<Vec<bool>> {
+        let bytes = text.as_bytes();
+        if bytes.is_empty() { return vec![]; }
+        let Some((vi, _)) = BLOCKS.iter().enumerate().find(|(i, b)| {
+            let dcw = b[1] * b[2] + b[3] * b[4];
+            8 * bytes.len() + 4 + if *i >= 9 { 16 } else { 8 } <= 8 * dcw
+        }) else { return vec![] };
+        let [ec, n1, d1, n2, d2] = BLOCKS[vi];
+        let dcw = n1 * d1 + n2 * d2;
+        // the bit stream: mode, character count, the bytes, the terminator, then padding to the capacity
+        let mut bits: Vec<bool> = Vec::new();
+        put(&mut bits, 4, 4);
+        put(&mut bits, bytes.len(), if vi >= 9 { 16 } else { 8 });
+        for &b in bytes { put(&mut bits, b as usize, 8); }
+        let terminator = (8 * dcw - bits.len()).min(4);
+        put(&mut bits, 0, terminator);
+        while bits.len() % 8 != 0 { bits.push(false); }
+        let mut fill = 0xecu8;
+        while bits.len() < 8 * dcw {
+            put(&mut bits, fill as usize, 8);
+            fill ^= 0xec ^ 0x11;
+        }
+        let data: Vec<u8> = bits.chunks(8).map(|c| c.iter().fold(0u8, |a, &b| a << 1 | b as u8)).collect();
+        // the blocks, interleaved: the data of every block by position, then the error correction
+        let mut blocks: Vec<&[u8]> = Vec::new();
+        let mut at = 0;
+        for (count, len) in [(n1, d1), (n2, d2)] {
+            for _ in 0..count {
+                blocks.push(&data[at..at + len]);
+                at += len;
+            }
+        }
+        let eccs: Vec<Vec<u8>> = blocks.iter().map(|b| ecc(b, ec)).collect();
+        let mut words: Vec<u8> = Vec::new();
+        for i in 0..d1.max(d2) {
+            for b in &blocks {
+                if let Some(&w) = b.get(i) { words.push(w); }
+            }
+        }
+        for i in 0..ec {
+            for e in &eccs { words.push(e[i]); }
+        }
+        // function patterns: timing, finders with their separators (over the timing at their ends),
+        // alignment, format, version
+        let n = 21 + 4 * vi;
+        let mut dark = vec![false; n * n];
+        let mut used = vec![false; n * n];
+        for i in 0..n as i64 {
+            set(&mut dark, &mut used, n, 6, i, i % 2 == 0);
+            set(&mut dark, &mut used, n, i, 6, i % 2 == 0);
+        }
+        for (cx, cy) in [(3i64, 3i64), (n as i64 - 4, 3), (3, n as i64 - 4)] {
+            for dy in -4i64..=4 {
+                for dx in -4i64..=4 {
+                    let d = dx.abs().max(dy.abs());
+                    set(&mut dark, &mut used, n, cx + dx, cy + dy, d != 2 && d != 4);
+                }
+            }
+        }
+        let last = ALIGN[vi].len().saturating_sub(1);
+        for (i, &py) in ALIGN[vi].iter().enumerate() {
+            for (j, &px) in ALIGN[vi].iter().enumerate() {
+                if i == 0 && j == 0 || i == 0 && j == last || i == last && j == 0 { continue; }
+                for dy in -2i64..=2 {
+                    for dx in -2i64..=2 {
+                        set(&mut dark, &mut used, n, px as i64 + dx, py as i64 + dy, dx.abs().max(dy.abs()) != 1);
+                    }
+                }
+            }
+        }
+        format(&mut dark, &mut used, n, 0);
+        if vi >= 6 {
+            let v = vi + 1;
+            let mut rem = v;
+            for _ in 0..12 { rem = (rem << 1) ^ ((rem >> 11) * 0x1f25); }
+            let bits = v << 12 | rem;
+            for k in 0..18 {
+                let (a, b) = (n as i64 - 11 + (k % 3) as i64, (k / 3) as i64);
+                set(&mut dark, &mut used, n, a, b, bits >> k & 1 == 1);
+                set(&mut dark, &mut used, n, b, a, bits >> k & 1 == 1);
+            }
+        }
+        // the codewords in two-column strips, bottom-up and top-down by turns, mask 0 over them
+        let total = words.len() * 8;
+        let mut i = 0;
+        let mut right = n as i64 - 1;
+        while right >= 1 {
+            if right == 6 { right = 5; }
+            for vert in 0..n as i64 {
+                for j in 0..2 {
+                    let (x, y) = (right - j, if (right + 1) & 2 == 0 { n as i64 - 1 - vert } else { vert });
+                    let idx = y as usize * n + x as usize;
+                    if !used[idx] && i < total {
+                        dark[idx] = words[i / 8] >> (7 - i % 8) & 1 == 1;
+                        i += 1;
+                    }
+                }
+            }
+            right -= 2;
+        }
+        for y in 0..n {
+            for x in 0..n {
+                let idx = y * n + x;
+                if !used[idx] { dark[idx] ^= (x + y) % 2 == 0; }
+            }
+        }
+        format(&mut dark, &mut used, n, 0);
+        dark.chunks(n).map(<[bool]>::to_vec).collect()
+    }
+}
+
 // ------------------------------------------------------------- view model
 /// What a renderer draws: plain positioned widgets derived from the spec.
 /// Toolkit-agnostic on purpose: Slint and embedded-graphics both render this.
@@ -1061,6 +1249,20 @@ pub struct KeyVm {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+pub struct QrVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    /// the payload of the row with the model variables filled in
+    pub text: String,
+    /// modules per side; `modules` is the code row-major, true = dark
+    pub n: usize,
+    pub modules: Vec<bool>,
+    /// the card (box) and the dark modules, and the radius of the card
+    pub card: String, pub module: String, pub radius: i64,
+    /// the square the code fills (quiet zone included), whole modules like lvgl: `zoom` px per module
+    pub zoom: i64, pub quiet: i64, pub mx: i64, pub my: i64, pub ms: i64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct ScreenWidgets {
     pub template: String,
     pub labels: Vec<Lbl>,
@@ -1068,6 +1270,7 @@ pub struct ScreenWidgets {
     pub switches: Vec<SwVm>,
     pub areas: Vec<TaVm>,
     pub keys: Vec<KeyVm>,
+    pub qrs: Vec<QrVm>,
     pub background: String,
     pub topbar: String,
 }
@@ -1125,7 +1328,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let background = s(colors, "background");
     let net = model.str_var("network");
     let topbar = theme["network_names"].get(&net).or(theme["network_colors"].get(&net)).and_then(|c| c.as_str()).unwrap_or("#000000").to_string();
-    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], areas: vec![], keys: vec![], background, topbar };
+    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], areas: vec![], keys: vec![], qrs: vec![], background, topbar };
     let px_of = |font: &str| jint(&theme["fonts"][font], "px", 22);
     let style_of = |name: &str| -> (i64, String, bool) {
         let st = &theme["styles"][name];
@@ -1314,6 +1517,26 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                     }
                 }
             }
+            ("qrcode", _) => {
+                // qr code: the payload of the row (layout.qrs of the template; model variables filled in,
+                // nothing stripped: the legacy passes "bitcoin:"+address verbatim) as modules, in the card
+                // of the box; the code fills the shorter side with whole modules, centred, the quiet zone
+                // in the card colour
+                let text = template(&layout["qrs"][tpl.as_str()]["text"].as_str().unwrap_or(""), &model.vars, spec);
+                let modules = qr::encode(&text);
+                if !modules.is_empty() {
+                    let n = modules.len();
+                    let quiet = jint(layout, "qr_quiet_zone", 4);
+                    let total = n as i64 + 2 * quiet;
+                    let zoom = (ww.min(h) / total).max(1);
+                    let ms = zoom * total;
+                    out.qrs.push(QrVm {
+                        x, y, w: ww, h, text, n, modules: modules.into_iter().flatten().collect(),
+                        card: s(colors, "qr_card"), module: s(colors, "qr_module"), radius: jint(layout, "qr_radius", 10),
+                        zoom, quiet, mx: x + (ww - ms) / 2, my: y + (h - ms) / 2, ms,
+                    });
+                }
+            }
             _ => {}
         }
     }
@@ -1473,5 +1696,99 @@ mod view_model_tests {
         let (_, vm) = vm_of("wallet.confirm");
         assert_eq!(vm.switches.len(), 1);
         assert_eq!((vm.switches[0].on, vm.switches[0].action.as_str()), (false, ""));
+    }
+
+    #[test]
+    fn wallet_address_qr_code() {
+        let (_, vm) = vm_of("wallet.address");
+        assert_eq!(vm.template, "wallet_address");
+        // one code in the box of the qr row (src/apps/wallets/screens.py:22 qr_width=350):
+        // the payload of the row, in the white card of the legacy QRCode component with dark modules
+        assert_eq!(vm.qrs.len(), 1);
+        let qr = &vm.qrs[0];
+        assert_eq!((qr.x, qr.y, qr.w, qr.h), (65, 113, 350, 350));
+        assert!(qr.text.starts_with("bitcoin:"), "{}", qr.text);
+        assert_eq!((qr.card.as_str(), qr.module.as_str(), qr.radius), ("#FFFFFF", "#000000", 10));
+        // 20 bytes fit version 2 (25 modules); with the quiet zone of 4 that is 33 modules of
+        // 10 px = 330 px, centred in the 350 px box
+        assert_eq!((qr.n, qr.modules.len()), (25, 625));
+        assert_eq!((qr.zoom, qr.quiet, qr.mx, qr.my, qr.ms), (10, 4, 75, 123, 330));
+        // the code changes with the payload: the next address is another code in the same box
+        let (mut model, _) = vm_of("wallet.address");
+        model.vars.insert("address".into(), Var::Str("bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080".into()));
+        model.act(&Action::Click("\u{F054}".into())).expect("next row of wallet.address");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.qrs[0].text, "bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080");
+        assert_ne!(vm.qrs[0].modules, qr.modules);
+        assert_eq!((vm.qrs[0].x, vm.qrs[0].y, vm.qrs[0].w, vm.qrs[0].h), (65, 113, 350, 350));
+    }
+
+    #[test]
+    fn qr_encoder_draws_the_standard_patterns() {
+        // the finder patterns with their separators, and the timing pattern, on every code
+        // (the 132-byte mnemonic needs version 8, the version information included)
+        for (text, n) in [("a", 21), ("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", 41)] {
+            let code = qr::encode(text);
+            assert_eq!(code.len(), n);
+            let at = |x: usize, y: usize| code[y][x];
+            for (fx, fy) in [(0usize, 0usize), (n - 7, 0), (0, n - 7)] {
+                for dy in 0..7 {
+                    for dx in 0..7 {
+                        // the light ring is the set of modules at distance 2 from the centre
+                        let m = (dx as i64 - 3).abs().max((dy as i64 - 3).abs());
+                        assert_eq!(at(fx + dx, fy + dy), m != 2, "{text} finder {fx},{fy} +{dx},{dy}");
+                    }
+                }
+            }
+            for i in 8..n - 8 {
+                assert_eq!(at(6, i), i % 2 == 0);
+                assert_eq!(at(i, 6), i % 2 == 0);
+            }
+        }
+        // format information of level M with mask 0 = 101010000010010 (ISO/IEC 18004 Annex C),
+        // most significant bit next to the top-left finder
+        let code = qr::encode("a");
+        let mut bits = 0usize;
+        for k in (0..15).rev() {
+            let b = match k {
+                0..=5 => code[k][8],
+                6 => code[7][8],
+                7 => code[8][8],
+                8 => code[8][7],
+                _ => code[8][14 - k],
+            };
+            bits = bits << 1 | b as usize;
+        }
+        assert_eq!(bits, 0b101010000010010);
+        // the dark module and the quiet zone are not part of the code: 25 modules for version 2
+        assert!(code[21 - 8][8]);
+        // version 1-M of "a" as a whole: the code the zbarimg decoder reads "a" from
+        let shown: Vec<String> = qr::encode("a").iter().map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect()).collect();
+        assert_eq!(shown.join("\n"), concat!(
+            "#######.....#.#######\n",
+            "#.....#.###.#.#.....#\n",
+            "#.###.#...##..#.###.#\n",
+            "#.###.#..#..#.#.###.#\n",
+            "#.###.#.#.#.#.#.###.#\n",
+            "#.....#..##.#.#.....#\n",
+            "#######.#.#.#.#######\n",
+            "...........##........\n",
+            "#.#.#.#..#.#....#..#.\n",
+            ".##..#.####...#...##.\n",
+            "...#.##.#...#...#...#\n",
+            "#.......##....#...#..\n",
+            "#....##.#...#.#.#.#.#\n",
+            "........#..#.#.#.#.##\n",
+            "#######....#.###.####\n",
+            "#.....#..#.###.###...\n",
+            "#.###.#.#..#.###.##.#\n",
+            "#.###.#.......#...##.\n",
+            "#.###.#.#...#...#...#\n",
+            "#.....#..##...#...##.\n",
+            "#######.##..#.#.#.###\n",
+        ).trim_end());
+        // a payload beyond version 10 gives no code
+        assert!(qr::encode(&"a".repeat(214)).is_empty());
+        assert_eq!(qr::encode(&"a".repeat(213)).len(), 57);
     }
 }
