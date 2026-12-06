@@ -1,5 +1,5 @@
 {
-  "$comment": "Visual constants of the legacy firmware (MicroPython + LVGL 6, 480x800 portrait panel). Colors/fonts come from src/gui/common.py init_styles() and the live widget snapshots recorded by tools/legacy_sim/trace_sim.py. ARGB values on the wire are 0xFFrrggbb. Symbol code points were read from lv.SYMBOL of the legacy unix build (tools/probe), not from an LVGL table.",
+  "$comment": "Visual constants of the legacy firmware (MicroPython + LVGL 6, 480x800 portrait panel). Colors/fonts come from src/gui/common.py init_styles() and the live widget snapshots recorded by tools/legacy_sim/trace_sim.py. ARGB values on the wire are 0xFFrrggbb. Symbol code points were read from lv.SYMBOL of the legacy unix build (tools/probe), not from an LVGL table. table_col_widths, table_rows and table_index_opacity are the mnemonic word table of MnemonicScreen (src/gui/screens/mnemonic.py:9): the values of its 'table' widget row in screens.json.",
   "legacy_commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
   "display": {
     "width": 480,
@@ -24,7 +24,8 @@
     "key_private": "#F51E2D",
     "key_external": "#F5A623",
     "section_header": "#7F8FA4",
-    "disabled_text_opacity": 80
+    "disabled_text_opacity": 80,
+    "table_index_opacity": 40
   },
   "network_colors": {
     "main": "#FF9A00",
@@ -124,7 +125,14 @@
     },
     "keyboard_height": 320,
     "pin_keypad_size": 480,
-    "pin_keypad_bottom_offset": 100
+    "pin_keypad_bottom_offset": 100,
+    "table_col_widths": [
+      40,
+      180,
+      40,
+      180
+    ],
+    "table_rows": 12
   },
   "lvgl_symbols": {
     "LEFT": "",

@@ -16640,6 +16640,7 @@
    "key_private": "#F51E2D",
    "section_header": "#7F8FA4",
    "success": "#00D100",
+   "table_index_opacity": 40,
    "text": "#FFFFFF",
    "text_button": "#EEEEEE",
    "text_secondary": "#8B9AA5",
@@ -16710,6 +16711,13 @@
    "qr_default_width": 350,
    "qr_padding": 40,
    "section_title_pitch": 45,
+   "table_col_widths": [
+    40,
+    180,
+    40,
+    180
+   ],
+   "table_rows": 12,
    "topbar_height": 5
   },
   "network_colors": {

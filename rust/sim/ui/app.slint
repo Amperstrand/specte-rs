@@ -7,7 +7,7 @@
 // the same view model; the Robot suites assert the snapshot, not the toolkit.
 export struct Lbl {
     x: length, y: length, w: length, h: length,
-    text: string, size: length, color: color, center: bool, wrap: bool,
+    text: string, size: length, color: color, center: bool, wrap: bool, opacity: float,
 }
 export struct Btn {
     x: length, y: length, w: length, h: length,
@@ -15,7 +15,7 @@ export struct Btn {
 }
 export struct Sw {
     x: length, y: length, w: length, h: length,
-    is-on: bool, track: color, track-on: color, knob: color,
+    is-on: bool, track: color, track-on: color, knob: color, action: string,
 }
 
 export component DeviceWindow inherits Window {
@@ -27,6 +27,7 @@ export component DeviceWindow inherits Window {
     in property <[Btn]> buttons;
     in property <[Sw]> switches;
     callback button-clicked(int);
+    callback switch-clicked(int);
 
     background: bg;
     // network color bar (regtest blue, mainnet orange, ...)
@@ -39,13 +40,14 @@ export component DeviceWindow inherits Window {
             text: l.text;
             font-size: l.size;
             color: l.color;
+            opacity: l.opacity;
             horizontal-alignment: l.center ? TextHorizontalAlignment.center : TextHorizontalAlignment.left;
             vertical-alignment: TextVerticalAlignment.top;
             overflow: elide;
         }
     }
     // switch: a pill-shaped track from the spec box, the knob on the left (off) or right (on)
-    for sw in switches: Rectangle {
+    for sw[i] in switches: Rectangle {
         x: sw.x; y: sw.y; width: sw.w; height: sw.h;
         border-radius: sw.h / 2;
         background: sw.is-on ? sw.track-on : sw.track;
@@ -54,6 +56,10 @@ export component DeviceWindow inherits Window {
             width: sw.h; height: sw.h;
             border-radius: sw.h / 2;
             background: sw.knob;
+        }
+        // a tap goes the same way as a button press; the view model names the row it repeats
+        if sw.action != "": TouchArea {
+            clicked => { root.switch-clicked(i); }
         }
     }
     for b[i] in buttons: Rectangle {

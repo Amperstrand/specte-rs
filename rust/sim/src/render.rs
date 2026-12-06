@@ -61,6 +61,15 @@ pub fn init(width: u32, height: u32) {
             }
         }
     });
+    let weak = ui.as_weak();
+    ui.on_switch_clicked(move |i| {
+        // a tap on a switch repeats the toggle row of its state, through the same queue
+        if let Some(u) = weak.upgrade() {
+            if let Some(sw) = u.get_switches().row_data(i.max(0) as usize) {
+                crate::QUEUE.with(|q| q.borrow_mut().push_back(sw.action.to_string()));
+            }
+        }
+    });
     RENDERER.with(|r| *r.borrow_mut() = Some(Renderer { ui, window }));
 }
 
@@ -68,7 +77,7 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
     let labels: Vec<Lbl> = vm.labels.iter().map(|l| Lbl {
         x: l.x as f32, y: l.y as f32, w: l.w as f32, h: l.h as f32,
         text: l.text.clone().into(), size: l.size as f32, color: color(&l.color),
-        center: l.center, wrap: l.wrap,
+        center: l.center, wrap: l.wrap, opacity: l.opacity as f32 / 100.0,
     }).collect();
     let buttons: Vec<Btn> = vm.buttons.iter().map(|b| Btn {
         x: b.x as f32, y: b.y as f32, w: b.w as f32, h: b.h as f32,
@@ -77,8 +86,8 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
     let switches: Vec<Sw> = vm.switches.iter().map(|sw| Sw {
         x: sw.x as f32, y: sw.y as f32, w: sw.w as f32, h: sw.h as f32,
         is_on: sw.on, track: color(&sw.track), track_on: color(&sw.track_on), knob: color(&sw.knob),
-    }).collect();
-    RENDERER.with(|r| {
+        action: sw.action.clone().into(),
+    }).collect();    RENDERER.with(|r| {
         if let Some(r) = r.borrow_mut().as_mut() {
             r.ui.set_bg(color(&vm.background));
             r.ui.set_topbar(color(&vm.topbar));

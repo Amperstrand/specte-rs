@@ -963,10 +963,11 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
 // ------------------------------------------------------------- view model
 /// What a renderer draws: plain positioned widgets derived from the spec.
 /// Toolkit-agnostic on purpose: Slint and embedded-graphics both render this.
+/// `opacity` is the text opacity in percent (100 = plain).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lbl {
     pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    pub text: String, pub size: i64, pub color: String, pub center: bool, pub wrap: bool,
+    pub text: String, pub size: i64, pub color: String, pub center: bool, pub wrap: bool, pub opacity: i64,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -976,10 +977,11 @@ pub struct BtnVm {
 }
 
 /// An ON/OFF switch: the track fills the box, the knob is a square of the box height.
+/// `action` is the click label a tap sends (the toggle row of the state); empty = no row, no tap.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SwVm {
     pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    pub on: bool, pub track: String, pub track_on: String, pub knob: String,
+    pub on: bool, pub track: String, pub track_on: String, pub knob: String, pub action: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -1038,7 +1040,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let st = match spec.states.get(&snap.state) { Some(st) => st, None => return out };
     let push_label = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, style: &str, wrap: bool| {
         let (size, color, center) = style_of(style);
-        out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap });
+        out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap, opacity: 100 });
     };
     if let Some(mid) = &st.menu {
         let menu = &spec.menus[mid];
@@ -1081,31 +1083,83 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     };
     let button_color = s(colors, "button");
     let text_button = s(colors, "text_button");
-    let controls: Vec<String> = spec.transitions.iter()
+    // toggle rows of the state (a `toggle` action, or a click on "toggle"): a switch is ON while
+    // the variables its row sets already hold that value, and a tap repeats the row's action
+    let toggles: Vec<&Transition> = spec.transitions.iter()
+        .filter(|t| t.from == snap.state && matches!(t.do_.as_deref(), Some("toggle") | Some("click"))
+            && (t.do_.as_deref() == Some("toggle") || t.arg.as_deref() == Some("toggle")))
+        .collect();
+    let switch_is_on = |t: Option<&Transition>| -> bool {
+        t.filter(|t| !t.set.is_empty()).map(|t| t.set.iter().all(|op| {
+            op["op"].as_str() == Some("set")
+                && model.vars.get(op["key"].as_str().unwrap_or("")).map(|v| *v == Var::from_json(&op["value"])).unwrap_or(false)
+        })).unwrap_or(false)
+    };
+    let toggle_action = |t: Option<&Transition>| -> String {
+        t.map(|t| if t.do_.as_deref() == Some("click") { t.arg.clone().unwrap_or_default() } else { "toggle".into() }).unwrap_or_default()
+    };
+    let controls: Vec<(&Transition, String)> = spec.transitions.iter()
         .filter(|t| t.from == snap.state && t.do_ == Some("toggle".into()))
-        .map(|t| template(t.arg.as_deref().unwrap_or(""), &model.vars, spec))
+        .map(|t| (t, template(t.arg.as_deref().unwrap_or(""), &model.vars, spec)))
         .collect();
     let switch_on = s(colors, "success");
     let knob = s(colors, "text");
     for w in widgets.iter().filter(|w| w["repeat"].as_str() == Some("controls")) {
         let [x, y, ww, h] = box_of(w);
         let pitch = w["pitch"].as_i64().unwrap_or(0);
-        for (i, text) in controls.iter().enumerate() {
+        for (i, (row, text)) in controls.iter().enumerate() {
             let y = y + i as i64 * pitch;
             match s(w, "type").as_str() {
                 "label" => push_label(&mut out, x, y, ww, h, text, w["style"].as_str().unwrap_or("body"), false),
-                "sw" => out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on: w["on"].as_bool().unwrap_or(false),
+                "sw" => out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on: switch_is_on(Some(row)), action: toggle_action(Some(row)),
                                                   track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() }),
                 _ => {}
             }
         }
     }
+    // table: the mnemonic word table (index | word pairs over 12 rows), filled with the phrase the
+    // model holds: what the user typed on a state that takes a mnemonic, else the mnemonic variable
+    // when it is a phrase, else the test vector (the key of the model device)
+    let table_cols: Vec<i64> = layout["table_col_widths"].as_array().map(|a| a.iter().map(|v| v.as_i64().unwrap_or(0)).collect())
+        .unwrap_or_else(|| vec![40, 180, 40, 180]);
+    let table_rows = jint(layout, "table_rows", 12).max(1);
+    let index_opacity = jint(colors, "table_index_opacity", 100);
+    let typed = spec.transitions.iter().any(|t| t.from == snap.state && t.do_ == Some("mnemonic".into()));
+    let phrase = if typed { model.str_var("recover_text") } else {
+        [model.str_var("mnemonic"), spec.test_mnemonic.get("phrase").cloned().unwrap_or_default()]
+            .into_iter().find(|p| p.split_whitespace().count() >= 12).unwrap_or_default()
+    };
+    let mut words: Vec<&str> = phrase.split_whitespace().collect();
+    let count = model.int_var("words");
+    if count > 0 { words.truncate(count as usize); }
+    let push_cell = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, opacity: i64| {
+        let (size, color, center) = style_of("body");
+        out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap: false, opacity });
+    };
     for w in widgets.iter().filter(|w| w["repeat"].as_str() != Some("controls")) {
         let [x, y, ww, h] = box_of(w);
         match (s(w, "type").as_str(), s(w, "role").as_str()) {
             ("label", "title") => if !snap.title.is_empty() { push_label(&mut out, x, y, ww, h.max(31), snap.title.as_str(), &s(w, "style"), false) },
             ("label", "note") => if !snap.note.is_empty() { push_label(&mut out, x, y, ww, h.max(18), &snap.note, &s(w, "style"), false) },
             ("label", "message") => if !snap.message.is_empty() { push_label(&mut out, x, y, ww, h, snap.message.as_str(), &s(w, "style"), true) },
+            ("sw", _) => {
+                // one switch: its state and its tap come from the toggle row of the state
+                let row = toggles.first().copied();
+                out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on: switch_is_on(row), action: toggle_action(row),
+                                         track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() });
+            }
+            ("table", _) if table_cols.len() >= 2 => {
+                let (iw, wd) = (table_cols[0], table_cols[1]);
+                let row_h = if h > 0 { h / table_rows } else { 26 };
+                for (i, word) in words.iter().enumerate() {
+                    let pair = i / table_rows as usize;
+                    if pair * 2 + 1 >= table_cols.len() { break; }
+                    let cx = x + pair as i64 * (iw + wd);
+                    let cy = y + (i % table_rows as usize) as i64 * row_h;
+                    push_cell(&mut out, cx, cy, iw, row_h, &(i + 1).to_string(), index_opacity);
+                    push_cell(&mut out, cx + iw, cy, wd, row_h, word, 100);
+                }
+            }
             ("btn", _) => {
                 // buttons of the state fill the template's button boxes in order
                 let idx = out.buttons.len();
@@ -1127,4 +1181,57 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
         }
     }
     out
+}
+
+#[cfg(test)]
+mod view_model_tests {
+    use super::*;
+
+    fn vm_of(state: &str) -> (Model, ScreenWidgets) {
+        let spec = Spec::load();
+        let mut model = Model::new(spec, state, BTreeMap::new());
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        (model, vm)
+    }
+
+    fn cells(vm: &ScreenWidgets, y: i64) -> Vec<(i64, i64, &str)> {
+        let mut out: Vec<_> = vm.labels.iter().filter(|l| l.y == y && l.w != 440).map(|l| (l.x, l.opacity, l.text.as_str())).collect();
+        out.sort();
+        out
+    }
+
+    #[test]
+    fn mnemonic_new_table_switch_and_buttons() {
+        let (_, vm) = vm_of("mnemonic.new");
+        // title and note of the state, then the word table: 12 rows of (index | word) in the first pair of columns
+        assert_eq!(vm.template, "mnemonic_new");
+        assert_eq!(vm.labels.iter().filter(|l| l.w == 440).map(|l| l.text.as_str()).collect::<Vec<_>>(), ["Your recovery phrase:", "Write it down and never show it to anybody."]);
+        let table = &vm.labels.iter().filter(|l| l.w == 40 || l.w == 180).collect::<Vec<_>>();
+        assert_eq!(table.len(), 24);
+        assert_eq!(cells(&vm, 101), vec![(20, 40, "1"), (60, 100, "abandon")]);
+        assert_eq!(cells(&vm, 101 + 11 * 26), vec![(20, 40, "12"), (60, 100, "about")]);
+        // one switch from its spec box, off, and a tap repeats the toggle row of the state
+        assert_eq!(vm.switches.len(), 1);
+        assert_eq!((vm.switches[0].x, vm.switches[0].y, vm.switches[0].w, vm.switches[0].h), (300, 448, 60, 30));
+        assert_eq!((vm.switches[0].on, vm.switches[0].action.as_str()), (false, "toggle"));
+        // the buttons of the state fill the two button boxes; the hidden bit keyboard draws nothing
+        assert_eq!(vm.buttons.iter().map(|b| (b.x, b.text.as_str())).collect::<Vec<_>>(), vec![(20, "Back"), (250, "Done")]);
+    }
+
+    #[test]
+    fn mnemonic_new_switch_follows_the_toggled_variable() {
+        let (mut model, _) = vm_of("mnemonic.new");
+        model.act(&Action::Click("toggle".into())).expect("toggle row of mnemonic.new");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert!(vm.switches[0].on);
+        // the model holds the 12-word test vector: the toggle does not invent the 12 missing words
+        assert_eq!(vm.labels.iter().filter(|l| l.w == 180 && l.x == 240).count(), 0);
+    }
+
+    #[test]
+    fn switch_without_toggle_row_is_off_and_untappable() {
+        let (_, vm) = vm_of("wallet.confirm");
+        assert_eq!(vm.switches.len(), 1);
+        assert_eq!((vm.switches[0].on, vm.switches[0].action.as_str()), (false, ""));
+    }
 }
