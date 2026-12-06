@@ -29,8 +29,10 @@ named by SPECTER_TRACE_FILE:
   {"hb": ticks, "w": wall clock ms, "calls": n, "dropped": n, "free": n} heartbeat, twice a second
 
 Arguments are plain values when they are None, bool, int, float or a string of at
-most 160 characters; anything else is reduced (a list to its first four items, an
-object to its type name). Calls are recorded up to a per function cap (2000; `gui`
+most 160 characters; byte strings are recorded as hex (at most 96 bytes, then a
+length mark); anything else is reduced (a list to its first four items, an object to
+its type name). The same function reached under another name (from x import y) is
+traced once and every namespace that holds it is pointed at the same wrapper. Calls are recorded up to a per function cap (2000; `gui`
 300, `embit` 500); beyond it only the count in the heartbeat advances.
 
 The raw trace contains what the simulator held while the stories ran (the mnemonic
@@ -42,9 +44,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -73,11 +77,16 @@ _TR_TOP = ("app", "apps", "config_default", "errors", "git_info", "helpers", "ma
            "specter", "fs", "gui", "hosts", "keystore", "bcur", "embit", "lvqr", "microur", "uscard")
 # not traced: pyb and tcphost (the IO glue, called in every loop of the event pump)
 _TR_CAP = 2000
-_TR_DONE = set()
+_TR_WRAP = {}       # id(original function) -> its wrapper
+_TR_ISW = set()     # ids of the wrappers themselves
 _TR_COUNT = {}
 _TR_BUF = []
 _TR_ST = {"calls": 0, "dropped": 0, "wraps": 0}
 _TR_LAST = [0]
+_TR_MODULES = __MODULES__
+_TR_IMPORT_ERRORS = []
+_TR_DEBUG = _env("SPECTER_TRACE_DEBUG", "") != ""
+_TR_WATCH = ("gui.common", "gui.decorators", "gui.core", "gui.screens.menu", "gui.screens.screen", "gui.screens.settings", "hosts.qr", "qrencoder", "keystore.ram")
 
 
 def _tr_now():
@@ -104,7 +113,9 @@ def _tr_val(v):
         if isinstance(v, str):
             return v if len(v) <= 160 else v[:160] + "...(%d)" % len(v)
         if isinstance(v, (bytes, bytearray)):
-            return "bytes(%d)" % len(v)
+            if len(v) <= 96:
+                return "hex:" + v.hex()
+            return "hex:" + v[:96].hex() + "..(%d)" % len(v)
         if isinstance(v, (list, tuple)):
             out = [_tr_val(x) for x in v[:4]]
             if len(v) > 4:
@@ -138,7 +149,6 @@ def _tr_emit(line):
 
 def _tr_wrap(modname, fname, fn, cap):
     key = id(fn)
-    _TR_DONE.add(key)
     _TR_COUNT[key] = 0
 
     def wrapper(*args, **kwargs):
@@ -146,6 +156,8 @@ def _tr_wrap(modname, fname, fn, cap):
         n = _TR_COUNT[key] + 1
         _TR_COUNT[key] = n
         _TR_ST["calls"] += 1
+        if _TR_DEBUG and n == 1:
+            _tr_emit(_tjson.dumps({"fc": modname, "f": fname, "t": _tr_now()}))
         if n > cap:
             return fn(*args, **kwargs)
         rec = {"m": modname, "f": fname}
@@ -178,6 +190,28 @@ def _tr_wrap(modname, fname, fn, cap):
     return wrapper
 
 
+def _tr_named(modname, fname, holder, att, fn, cap):
+    """Wrap `fn` under `holder.att`, or point that name at the wrapper the function already has
+    (the same function object bound under another name by `from x import y`)."""
+    k = id(fn)
+    if k in _TR_ISW:
+        return
+    if k in _TR_WRAP:
+        w = _TR_WRAP[k]
+    else:
+        w = _tr_wrap(modname, fname, fn, cap)
+        _TR_WRAP[k] = w
+        _TR_ISW.add(id(w))
+        _TR_ST["wraps"] += 1
+    try:
+        setattr(holder, att, w)
+        if _TR_DEBUG:
+            _tr_emit(_tjson.dumps({"wrap": modname, "f": fname, "holder": getattr(holder, "__name__", type(holder).__name__), "att": att, "t": _tr_now()}))
+    except Exception as e:
+        if _TR_DEBUG:
+            _tr_emit(_tjson.dumps({"wrapx": modname, "f": fname, "err": str(e)[:100]}))
+
+
 def _tr_module(mod):
     name = getattr(mod, "__name__", "")
     top = name.split(".")[0]
@@ -190,13 +224,10 @@ def _tr_module(mod):
         except Exception:
             continue
         tn = type(obj).__name__
-        if tn == "function":
-            if id(obj) not in _TR_DONE:
-                try:
-                    setattr(mod, att, _tr_wrap(name, att, obj, cap))
-                    _TR_ST["wraps"] += 1
-                except Exception:
-                    pass
+        if tn == "function" or tn == "closure":
+            # MicroPython has two types: "function" and "closure" (a function that closes over
+            # outer variables). The launcher's own replacements are closures.
+            _tr_named(name, att, mod, att, obj, cap)
         elif tn == "type":
             for ma in list(dir(obj)):
                 if ma.startswith("_") or ma.startswith("<"):
@@ -205,16 +236,15 @@ def _tr_module(mod):
                     fn = getattr(obj, ma)
                 except Exception:
                     continue
-                if type(fn).__name__ == "function" and id(fn) not in _TR_DONE:
-                    try:
-                        setattr(obj, ma, _tr_wrap(name, att + "." + ma, fn, cap))
-                        _TR_ST["wraps"] += 1
-                    except Exception:
-                        pass
+                tfn = type(fn).__name__
+                if tfn == "function" or tfn == "closure":
+                    _tr_named(name, att + "." + ma, obj, ma, fn, cap)
 
 
 def _tr_sweep():
     seen = {}
+    if _TR_DEBUG:
+        _tr_emit(_tjson.dumps({"sweep0": _tr_now()}))
     while True:
         try:
             for mn in list(_tsys.modules):
@@ -223,6 +253,13 @@ def _tr_sweep():
                     if seen.get(mn) != id(mod):
                         _tr_module(mod)
                         seen[mn] = id(mod)
+                        if _TR_DEBUG and (mn in _TR_WATCH or mn.startswith("gui.screens")):
+                            try:
+                                _tr_emit(_tjson.dumps({"seen": mn, "t": _tr_now(), "attrs": len(dir(mod)),
+                                                       "types": {a: type(getattr(mod, a)).__name__ for a in dir(mod)
+                                                                 if a in ("add_label", "add_button", "on_release", "cb_with_args")}}))
+                            except Exception as e:
+                                _tr_emit(_tjson.dumps({"seenx": mn, "err": str(e)[:80]}))
             now = _tr_now()
             if _ttime.ticks_diff(now, _TR_LAST[0]) >= 500:
                 _TR_LAST[0] = now
@@ -245,6 +282,26 @@ def _tr_mark(name, cmd):
 
 if _TR_FILE:
     _tr_emit(_tjson.dumps({"boot": _tr_now(), "w": _tr_wall(), "heap": _tgc.mem_free()}))
+    if _TR_MODULES:
+        # wrap before the firmware boots: import the firmware modules here, in the main
+        # thread, then wrap them; every name the firmware binds afterwards is a wrapper
+        _pi0 = _tr_now()
+        _pi_ok = 0
+        for _m in _TR_MODULES:
+            try:
+                __import__(_m)
+                _pi_ok += 1
+            except Exception as _e:
+                _TR_IMPORT_ERRORS.append((_m, str(_e)[:60]))
+        for _mn in list(_tsys.modules):
+            if _mn.split(".")[0] in _TR_TOP:
+                try:
+                    _tr_module(_tsys.modules[_mn])
+                except Exception as _e:
+                    if _TR_DEBUG:
+                        _tr_emit(_tjson.dumps({"modx": _mn, "where": "preimport", "err": "%s: %s" % (type(_e).__name__, str(_e)[:80])}))
+        _tr_emit(_tjson.dumps({"preimport": _pi_ok, "n_failed": len(_TR_IMPORT_ERRORS), "failed": _TR_IMPORT_ERRORS[:12],
+                               "ms": _ttime.ticks_diff(_tr_now(), _pi0), "wraps": _TR_ST["wraps"]}))
 
 if _TR_FILE and _tthread is not None:
     try:
@@ -282,13 +339,36 @@ def legacy_root(dest: Path, heap: str) -> Path:
     return dest
 
 
+def modules_of_legacy(root: Path) -> list[str]:
+    """Module names of the firmware: everything under src/ with a def, plus the vendored embit.
+    pyb and tcphost (IO glue) and main (the launcher imports it) are left out."""
+    names = []
+    for base, prefix in ((root / "src", ""), (root / "f469-disco" / "libs" / "common" / "embit" / "src" / "embit", "embit")):
+        for f in sorted(base.rglob("*.py")):
+            if "__pycache__" in f.parts:
+                continue
+            rel = f.relative_to(base).as_posix()[:-3].replace("/", ".")
+            name = prefix if rel == "__init__" else (prefix + "." + rel if prefix else rel)
+            if name.endswith(".__init__"):
+                name = name[:-9]
+            if name in ("pyb", "tcphost", "main"):
+                continue
+            names.append(name)
+    return names
+
+
 def build() -> str:
     src = LAUNCHER.read_text()
     if "FUNCTION TRACER (EXP-A)" in src:
         raise SystemExit("the launcher in the working tree is already the traced copy (run restore first)")
     if src.count(TAIL) != 1 or src.count(DISPATCH) != 1:
         raise SystemExit("unexpected launcher layout: the anchors were not found exactly once")
-    out = src.replace(TAIL, TRACER + "\n" + TAIL)
+    import os
+    root = Path(os.environ.get("SPECTER_LEGACY_ROOT", "/root/src/specter-diy")).resolve()
+    mods = modules_of_legacy(root)
+    if len(mods) < 50:
+        raise SystemExit(f"only {len(mods)} firmware modules found under {root}: is this the legacy tree?")
+    out = src.replace(TAIL, TRACER.replace("__MODULES__", "(" + ", ".join(json.dumps(m) for m in mods) + ",)") + "\n" + TAIL)
     out = out.replace(DISPATCH, DISPATCH + "        _tr_mark(name, cmd)\n")
     return out
 
@@ -301,10 +381,15 @@ DIGITS = re.compile(r"^\d{4,9}$")
 
 
 BASE58 = re.compile(r"\b[123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz]{40,}\b")
-PLACEHOLDER = re.compile(r"^(<[^>]*>|bytes\(\d+\)|\.\.\.\(\d+\))$")
+PLACEHOLDER = re.compile(r"^(<.*>|bytes\(\d+\)|\.\.\.\(\d+\)|hex:.*\.\.\(\d+\))$")
+HEXVAL = re.compile(r"^hex:[0-9a-f]*$")
 
 
 def mask(v):
+    if isinstance(v, str) and (v.startswith("hex:") or v.startswith("bytes(")):
+        if v.startswith("bytes("):
+            return "<bytes>"
+        return "<hex of %d bytes>" % (len(v[4:].split("..")[0]) // 2)
     if isinstance(v, str):
         v = KEY.sub("<extended key>", v)
         v = BASE58.sub("<base58>", v)
@@ -328,6 +413,11 @@ def plain(v):
     return isinstance(v, str) and len(v) <= 160 and not PLACEHOLDER.match(v)
 
 
+def serialisable(v):
+    """A value a contract can carry: a plain value, or a byte string recorded in full."""
+    return plain(v) or (isinstance(v, str) and HEXVAL.match(v) is not None)
+
+
 def ticks_to_wall(heartbeats, t):
     """Wall clock of a tick: the nearest heartbeat before it, plus the tick difference."""
     best = None
@@ -344,6 +434,7 @@ def summary(trace: Path, robot: Path | None) -> dict:
     last_hb = {}
     min_free = None
     processes = 0
+    out_preimport = []
     calls_total = 0
     prev_tick = -1
     records = bad = 0
@@ -356,6 +447,9 @@ def summary(trace: Path, robot: Path | None) -> dict:
                 continue
             if "boot" in rec:
                 processes += 1
+                continue
+            if "preimport" in rec:
+                out_preimport.append(rec)
                 continue
             if "hb" in rec:
                 heartbeats.append((rec["hb"], rec["w"]))
@@ -373,8 +467,8 @@ def summary(trace: Path, robot: Path | None) -> dict:
                 continue
             records += 1
             key = rec["m"] + "." + rec["f"]
-            e = funcs.setdefault(key, {"module": rec["m"], "function": rec["f"], "recorded": 0, "raised": 0, "plain": 0,
-                                       "max_ticks": 0, "arg_results": defaultdict(set), "samples": []})
+            e = funcs.setdefault(key, {"module": rec["m"], "function": rec["f"], "recorded": 0, "raised": 0, "plain": 0, "serial": 0,
+                                       "max_ticks": 0, "arg_results": defaultdict(set), "samples": [], "serial_args": set()})
             e["recorded"] += 1
             e["max_ticks"] = max(e["max_ticks"], rec.get("t") or 0)
             if "x" in rec:
@@ -389,6 +483,14 @@ def summary(trace: Path, robot: Path | None) -> dict:
                     pass
                 if len(e["samples"]) < 3:
                     e["samples"].append({"args": mask(args), "result": mask(res)})
+            kw = rec.get("k")
+            if (isinstance(args, list) and res is not None and serialisable(res) and all(serialisable(a) for a in args)
+                    and (not kw or all(serialisable(x) for x in kw.values()))):
+                e["serial"] += 1
+                try:
+                    e["serial_args"].add(json.dumps([args, kw, res], sort_keys=True))
+                except TypeError:
+                    pass
     out = {"trace": str(trace), "unparsable_lines": bad, "call_records": records, "heartbeats": len(heartbeats),
            "functions": len(funcs), "modules": len({e["module"] for e in funcs.values()}), "commands": dict(Counter(m["mark"] for m in marks))}
     if heartbeats:
@@ -396,6 +498,9 @@ def summary(trace: Path, robot: Path | None) -> dict:
     # the last heartbeat carries the true total of calls, including those beyond the cap,
     # and every heartbeat the free heap of the simulator
     out["simulator_processes"] = processes
+    if out_preimport:
+        out["preimport"] = {"ok": out_preimport[-1].get("preimport"), "failed": out_preimport[-1].get("failed"),
+                            "ms_first": out_preimport[0].get("ms"), "ms_last": out_preimport[-1].get("ms")}
     out["process_count_basis"] = "boot lines of the tracer" if any("boot" in json.loads(l) for l in open(trace) if l.startswith('{"boot"')) else "counted by a call counter that went backwards (traces from before the tracer wrote boot lines; a lower bound)"
     out["calls_total_including_beyond_cap"] = calls_total + (last_hb.get("calls") or 0)
     out["dropped"] = last_hb.get("dropped")
@@ -409,10 +514,14 @@ def summary(trace: Path, robot: Path | None) -> dict:
             unstable.append({"function": key, "same_args_different_results": len(repeated),
                              "example": {"args": json.loads(next(iter(repeated))), "results": next(iter(repeated.values()))[:3]}})
         rows.append({"function": key, "module": e["module"], "recorded": e["recorded"], "raised": e["raised"], "plain_scalar_calls": e["plain"],
-                     "distinct_plain_args": len(e["arg_results"]), "max_ms": e["max_ticks"], "samples": e["samples"]})
+                     "distinct_plain_args": len(e["arg_results"]), "serialisable_calls": e["serial"], "distinct_serialisable_args": len(e["serial_args"]),
+                     "max_ms": e["max_ticks"], "samples": e["samples"]})
     rows.sort(key=lambda r: (-r["recorded"], r["function"]))
     out["functions_raising"] = sorted({r["function"] for r in rows if r["raised"]})
     out["functions_with_plain_scalar_calls"] = sum(1 for r in rows if r["plain_scalar_calls"])
+    out["functions_with_serialisable_calls"] = sum(1 for r in rows if r["serialisable_calls"])
+    out["serialisable_functions"] = sorted(r["function"] for r in rows if r["serialisable_calls"])
+    out["serialisable_calls_total"] = sum(r["serialisable_calls"] for r in rows)
     out["same_args_different_results"] = unstable
     out["by_module"] = dict(Counter(r["module"] for r in rows).most_common())
     out["top"] = rows[:40]
@@ -431,14 +540,14 @@ def summary(trace: Path, robot: Path | None) -> dict:
 def report(out: dict) -> str:
     lines = [f"records {out['call_records']} | functions {out['functions']} in {out['modules']} modules | heartbeats {out['heartbeats']} | duration {out.get('duration_s')} s",
              f"calls including beyond the cap: {out.get('calls_total_including_beyond_cap')} over {out.get('simulator_processes')} simulator processes | dropped {out.get('dropped')} | wrapped functions {out.get('wrapped_functions')} in the last process | min free heap {out.get('min_free_heap_bytes')} | unparsable lines {out['unparsable_lines']}",
-             f"functions with plain scalar calls: {out['functions_with_plain_scalar_calls']} | functions that raised: {len(out['functions_raising'])} | same arguments, different results: {len(out['same_args_different_results'])}",
+             f"functions with plain scalar calls: {out['functions_with_plain_scalar_calls']} | with serialisable calls (plain or full hex): {out['functions_with_serialisable_calls']} | functions that raised: {len(out['functions_raising'])} | same arguments, different results: {len(out['same_args_different_results'])}",
              "commands: " + json.dumps(out["commands"]),
              "by module: " + json.dumps(out["by_module"])]
     if "robot_tests" in out:
         lines.append(f"robot tests under the tracer: {out['robot_tests'][0]} {json.dumps(out['robot_tests'][1])}")
     lines.append("top functions:")
     for r in out["top"][:25]:
-        lines.append(f"  {r['recorded']:7} {r['function']:44} plain {r['plain_scalar_calls']:6} distinct {r['distinct_plain_args']:5} raised {r['raised']:4} max {r['max_ms']} ms")
+        lines.append(f"  {r['recorded']:7} {r['function']:44} plain {r['plain_scalar_calls']:6} serialisable {r['serialisable_calls']:6} distinct {r['distinct_serialisable_args']:5} raised {r['raised']:4} max {r['max_ms']} ms")
     return "\n".join(lines)
 
 
@@ -452,7 +561,21 @@ def main() -> int:
     ap.add_argument("--out")
     a = ap.parse_args()
     if a.command == "install":
-        LAUNCHER.write_text(build())
+        text = build()
+        # MicroPython must accept the file before anything is swapped in: CPython parsing it
+        # says nothing (a missing brace in a debug line passed py_compile and cost one run)
+        root = Path(os.environ.get("SPECTER_LEGACY_ROOT", "/root/src/specter-diy")).resolve()
+        cross = root / "bin" / "mpy-cross"
+        if not cross.exists():
+            cross = Path("/root/src/specter-diy/bin/mpy-cross")
+        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as tmp:
+            tmp.write(text)
+            name = tmp.name
+        r = subprocess.run([str(cross), "-o", os.devnull, name], capture_output=True, text=True)
+        os.unlink(name)
+        if r.returncode != 0:
+            raise SystemExit("the traced launcher does not compile with mpy-cross; nothing was swapped in:\n" + (r.stdout + r.stderr)[-800:])
+        LAUNCHER.write_text(text)
         print(f"traced launcher written to {LAUNCHER} (working tree only; restore with: python3 {sys.argv[0]} restore)")
         return 0
     if a.command == "legacy-root":

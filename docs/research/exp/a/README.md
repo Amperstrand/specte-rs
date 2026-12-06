@@ -99,3 +99,42 @@ Open:
 - Then: attribute calls to tests through the command marks, emit contracts for the
   functions that have a counterpart in `rust/model`, and replay them with the vector
   dispatcher of the rewrite harness.
+
+## Step 2 (2026-12-06T23:15Z): bytes as values, every namespace, closures, wrapping before the boot
+
+Four changes to the tracer, each measured against the 55 stories (all four runs passed 55
+of 55 with the 16 MB heap):
+
+| run | change | result |
+|---|---|---|
+| 5 | bytes recorded as hex (at most 96 bytes); the same function object under another name (`from x import y`) pointed at one wrapper | 306 functions in 43 modules, 34,002 records; 17 functions with serialisable calls; module coverage unchanged (24 to 23 of 58): the binding by `from x import y` was not the blind spot |
+| 6 | closures wrapped; the firmware modules imported and wrapped in the main thread before `import main` (pre-import: 122 modules in about 1.57 s per boot, 3 fail: `embit.util.ctypes_secp256k1` has CPython syntax, `embit.wordlists.ubip39` and `uslip39` need the C user module) | 339 functions in 43 modules, 58,253 records; 1,538 wrappers; 18 functions with serialisable calls (3,069 calls); free heap never below 6.6 MB |
+
+**The blind spot, found with a debug channel.** MicroPython has two function types: a
+function that closes over outer variables has the type name `closure`, not `function`. The
+launcher replaces `on_release`, `cb_with_args`, `add_button`, `add_button_pair` and
+`add_label` with its own closures; the tracer wrapped only `function`, so every screen
+construction call through these five names went unrecorded in steps 1 and 2 up to run 5.
+With closures wrapped they are recorded: {"add_label": 1461, "on_release": 1499, "add_button": 1436, "cb_with_args": 1163, "add_button_pair": 15}.
+
+**What is still wrong with the module coverage.** A call is attributed to the module whose
+namespace the sweeper met first, not to the module that defines the function. After run 6
+seven modules that run 4 had observed show nothing (`app`, `main`, `gui.specter`,
+`gui.screens.input`, `gui.screens.qralert`, `gui.screens.transaction`, `hosts.sd`) while five
+others appeared: their functions are now filed under another holder (`platform.fpath` was
+`hosts.sd.fpath`, `specter.get_version` was `platform.get_version`). The list of 36
+modules never observed in `module-coverage.json` is therefore not a coverage statement.
+Attributing a call to the defining module (a source index of `def` and `class`) is the next
+step; only then does "which firmware code the 55 stories never execute" have an answer.
+
+**Serialisable calls.** 18 functions have calls whose arguments and result are plain values
+or complete byte strings, among them `embit.descriptor.checksum.polymod` (557 calls, 541
+distinct argument pairs), `embit.bip39.mnemonic_is_valid`,
+`embit.descriptor.checksum.checksum`, `helpers.gen_mnemonic` (it returns a new mnemonic: a
+secret, masked in everything committed). None has been turned into a Rust contract yet.
+
+**Two mistakes of this step, both fixed in the tool.** A debug line with a missing brace
+passed `py_compile` under CPython and made the simulator refuse to start (55 failures in one
+run); `install` now compiles the traced launcher with `mpy-cross` before it swaps anything
+in. A local import in `install` shadowed `subprocess` and broke `restore`; the imports are
+at module level again.
