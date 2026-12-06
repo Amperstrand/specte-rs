@@ -50,7 +50,7 @@
   "stories": 114,
   "states": 105,
   "states_exercised": 67,
-  "transitions": 254,
+  "transitions": 259,
   "transitions_exercised": 113,
   "renderer": {
    "templates": 23,
@@ -513,6 +513,11 @@
      "menus": [],
      "states": [],
      "transitions": [
+      "host.settings.qr: toggle Aim light",
+      "host.settings.qr: toggle Enable QR scanner",
+      "host.settings.qr: toggle Flashlight",
+      "host.settings.qr: toggle Sound",
+      "host.settings.sd: toggle Enable SD card",
       "host.settings.usb: click Cancel",
       "host.settings.usb: toggle Enable USB communication"
      ],

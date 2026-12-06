@@ -1,0 +1,93 @@
+# Unattended window: night of 2026-12-06 to 2026-12-07 (specte-rs)
+
+Written 2026-12-06T21:18Z (clock read in the turn that wrote this file).
+
+## Mission
+
+Keep the UX map moving while every gate stays green on main: bank the truth on main
+(full gate, both maps), finish the two widget types the Slint port still lacks
+(`arc`, `mbox`), and make the status and the maps report what the renderer really
+draws. The production supervisor is armed only once its queue no longer contains the
+path the OpenCode IMP-020 lane is working on.
+
+## Grant (owner, 2026-12-06 about 21:10Z)
+
+The owner's words: "plan and execute and keep working on this project for the next
+8 hours committing and pushing frequently. make sure not to fight the opencode lane".
+
+Until 2026-12-07T05:10Z the Hermes session of this window may:
+
+- commit and push, by explicit path only, never `git add -A` in the shared checkout;
+- open PRs, and land its own green units on main the way the supervisor does: full gate
+  PASS in a worktree, rebase, fast-forward;
+- start `specte-supervisor` with one lane once its queue is clear of the IMP-020 path.
+
+Still owner-gated, unchanged by this grant: files that judge or report the work
+(`tools/gate.sh`, `tools/supervisor.py`, `tools/status.py`, `tools/coverage.py`,
+`tools/validate_spec.py`, `tools/compile_spec.py`, `tools/gen_robot.py`,
+`python/specter_harness/`), the stories and spec rows of IMP-020 (the OpenCode lane's),
+hardware, a new crawl recording, the wallet crate.
+
+## State at open (verified at 21:16Z)
+
+- `origin/main` at `76d2683` (`agent: widget:xpub`), 46 commits since `794b728`. The
+  supervisor window of the day ended at 14:00Z: 17 green units, 2 red, 1 parked.
+- The last full gate before this window was a FAIL on `gen_port_map --check`, eight
+  hours old; a full gate runs in this checkout as the first act of the window.
+- Queue of `tools/supervisor.py --dry-run`: `divergence:text-saved` (attempt 1) only.
+  Widget units wait behind it, because the queue offers widgets only when no divergence
+  unit is pending.
+- OpenCode lanes active: an IMP-020 stories session in this checkout (uncommitted:
+  `AGENTS.md`, `docs/handoff/hermes.md`, `docs/playbook/`, `docs/research/`, one file
+  under `docs/windows/`); a compiler-assisted migration research lane in the worktree
+  `specte-rs-genmigrate`; the ai-testing research lane ended at 20:43 CET (branch
+  `research/ai-testing`, 8 ahead of main, not pushed).
+- Maps: port map 86 done, 58 no test, 1 no ui element (gate of 12:05 CET); the legacy
+  map is stale (254 transitions against 259 in the spec).
+- The renderer now handles `label`, `btn`, `page`, `sw`, `table`, `ta`, `btnm`,
+  `qrcode`; `arc` and `mbox` are missing. `tools/status.py` still lists
+  `{label, btn, page}`, so the status line and both maps under-report what is drawn
+  (4 of 23 templates) and `ported` stays at 1. Syncing that constant is a change to a
+  file that reports on the work: it goes as a PR for the owner.
+
+## Lanes of this window
+
+| lane | who | paths |
+|---|---|---|
+| widget units `arc` and `mbox` | Hermes, under the rules of `docs/prompts/supervisor-brief.md` | `rust/`, `spec/`, in a worktree |
+| production supervisor | armed when its queue is clear of IMP-020 | one lane, units in their own worktrees |
+| IMP-020 stories and spec rows | OpenCode session | `spec/stories/`, `spec/flows/`, `docs/research/experiments/` |
+| compiler-assisted migration research | OpenCode session | worktree `specte-rs-genmigrate` |
+| status and maps truth | Hermes, as a PR | `tools/status.py` |
+
+## Wake protocol
+
+Nothing polls. A wake (tick or watcher) reads, in this order:
+
+1. `date -u`, then the terminal lines of every runner: `build/gate.log` in this
+   checkout, `build/supervisor/ledger.jsonl`, `journalctl --user -u specte-supervisor`.
+2. `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python tools/status.py`.
+3. `git log origin/main`, `git worktree list`, `git branch --list 'agent/*'`.
+
+Then it acts: bank anything finished on disk; after a landing run the full gate in this
+checkout, regenerate both maps when the map check is the only red, commit by explicit
+path, push; append one dated line to the wake ledger below; re-arm the consumed watcher.
+
+## Watchers and ticks
+
+- W1, the supervisor-arm trigger: exits (and wakes) when `tools/supervisor.py --dry-run`
+  offers no divergence unit, or when the OpenCode IMP-020 session has been idle for 30
+  minutes. On wake: dry-run again; arm
+  `systemd-run --user --unit=specte-supervisor --property=Restart=on-failure --property=RuntimeMaxSec=9h --setenv=HOME=/root --working-directory=/root/rewrite/specte-rs /usr/bin/python3 tools/supervisor.py --until 2026-12-07T05:10:00Z --lanes 1`
+  only if the queue is then clear of IMP-020.
+- Ticks at 22:40Z, 00:10Z, 01:40Z, 03:10Z and 04:10Z: checkpoint (gate, maps, ledger
+  line). No new unit starts after 03:50Z (the last 80 minutes close, they do not open).
+
+## Owner-gated (parked)
+
+Hardware, publishing, a new crawl recording (it renumbers the recorded stories), the
+wallet crate, IMP-020, every change to a file that judges or reports the work.
+
+## Wake ledger
+
+- 2026-12-06T21:18Z open. Full gate started in this checkout. Nothing armed yet.
