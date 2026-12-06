@@ -149,6 +149,29 @@ crawl.006
     Click Button    Native Segwit
     Device Should Show    screen=input    title=Name your wallet
 
+crawl.007
+    [Documentation]    Recorded: Enter a name for this seed
+    [Tags]    recorded    legacy_sim
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/crawl.007.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Generate new key
+    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=[" Back", " Done"]
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Settings
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Click Button    Flash & SD card storage
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", " Back"]
+    Click Button    Save key
+    Device Should Show    screen=menu    title=Where to save?    note=Select media    buttons=["Internal flash", "SD card", " Back"]
+    Click Button    Internal flash
+    Device Should Show    screen=input    title=Enter a name for this seed    note=Naming your seeds allows you to store multiple.\nGive each seed a unique name!
+
 crawl.008
     [Documentation]    Recorded: What do you want to do?
     [Tags]    recorded    legacy_sim

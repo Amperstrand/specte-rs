@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 96,
+  "stories": 97,
   "states": 104,
-  "states_exercised": 60,
+  "states_exercised": 62,
   "transitions": 246,
-  "transitions_exercised": 97,
+  "transitions_exercised": 99,
   "renderer": {
    "templates": 23,
    "rendered_completely": 4,
@@ -562,6 +562,7 @@
      ],
      "stories": [
       "crawl.006",
+      "crawl.007",
       "crawl.015",
       "crawl.028",
       "wallets.rename"
@@ -645,6 +646,7 @@
       "crawl.004",
       "crawl.005",
       "crawl.006",
+      "crawl.007",
       "crawl.008",
       "crawl.009",
       "crawl.011",
@@ -897,6 +899,7 @@
       "crawl.003",
       "crawl.004",
       "crawl.006",
+      "crawl.007",
       "crawl.008",
       "crawl.009",
       "crawl.011",
@@ -1077,6 +1080,7 @@
       "crawl.004",
       "crawl.005",
       "crawl.006",
+      "crawl.007",
       "crawl.008",
       "crawl.009",
       "crawl.011",
@@ -1981,6 +1985,7 @@
       "storage.flash: click  Back"
      ],
      "stories": [
+      "crawl.007",
       "edge.059",
       "edge.060"
      ]
@@ -2231,6 +2236,7 @@
       "crawl.004",
       "crawl.005",
       "crawl.006",
+      "crawl.007",
       "crawl.008",
       "crawl.009",
       "crawl.011",
@@ -2379,6 +2385,7 @@
       "crawl.003",
       "crawl.004",
       "crawl.006",
+      "crawl.007",
       "crawl.008",
       "crawl.009",
       "crawl.011",
@@ -2504,6 +2511,7 @@
      ],
      "stories": [
       "crawl.004",
+      "crawl.007",
       "crawl.021",
       "crawl.022",
       "crawl.023",

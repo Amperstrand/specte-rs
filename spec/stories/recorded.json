@@ -777,6 +777,131 @@
    ]
   },
   {
+   "id": "crawl.007",
+   "title": "Recorded: Enter a name for this seed",
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Flash & SD card storage",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Save key",
+     "expect": {
+      "screen": "menu",
+      "title": "Where to save?",
+      "note": "Select media",
+      "buttons": [
+       "Internal flash",
+       "SD card",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Internal flash",
+     "expect": {
+      "screen": "input",
+      "title": "Enter a name for this seed",
+      "note": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!"
+     }
+    }
+   ]
+  },
+  {
    "id": "crawl.008",
    "title": "Recorded: What do you want to do?",
    "tags": [
