@@ -3,8 +3,8 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-06T11:48:57+01:00",
-  "stories": 113,
+  "gate_run": "2026-12-06T12:05:38+01:00",
+  "stories": 114,
   "proven_stories": 55,
   "rows_by_status": {
    "done": 86,
@@ -263,7 +263,9 @@
    "rust": "rust/model",
    "ui": "screen:alert",
    "tests": [],
-   "exercised_by": [],
+   "exercised_by": [
+    "edge.036"
+   ],
    "source": "src/apps/xpubs/xpubs.py:106",
    "rendered": true
   },
@@ -515,6 +517,7 @@
     "edge.033",
     "edge.034",
     "edge.035",
+    "edge.036",
     "edge.037",
     "edge.039",
     "edge.040",
@@ -791,6 +794,7 @@
     "edge.033",
     "edge.034",
     "edge.035",
+    "edge.036",
     "edge.037",
     "edge.039",
     "edge.040",
@@ -928,6 +932,7 @@
     "edge.030",
     "edge.034",
     "edge.035",
+    "edge.036",
     "edge.037",
     "edge.039",
     "edge.040",
@@ -1099,6 +1104,7 @@
     "edge.030",
     "edge.034",
     "edge.035",
+    "edge.036",
     "edge.037",
     "edge.039",
     "edge.040",
@@ -1457,6 +1463,7 @@
     "edge.033",
     "edge.034",
     "edge.035",
+    "edge.036",
     "edge.037",
     "edge.039",
     "edge.040",
@@ -1639,6 +1646,7 @@
     "edge.033",
     "edge.034",
     "edge.035",
+    "edge.036",
     "edge.037",
     "edge.039",
     "edge.040",
@@ -2415,6 +2423,7 @@
     "edge.008",
     "edge.034",
     "edge.035",
+    "edge.036",
     "edge.037",
     "edge.039",
     "edge.040",
@@ -2454,6 +2463,7 @@
    "ui": "screen:menu",
    "tests": [],
    "exercised_by": [
+    "edge.036",
     "edge.037",
     "edge.055"
    ],
@@ -2791,6 +2801,7 @@
     "edge.033",
     "edge.034",
     "edge.035",
+    "edge.036",
     "edge.037",
     "edge.039",
     "edge.040",
@@ -2928,6 +2939,7 @@
     "edge.030",
     "edge.034",
     "edge.035",
+    "edge.036",
     "edge.037",
     "edge.039",
     "edge.040",
@@ -3318,6 +3330,7 @@
     "edge.008",
     "edge.034",
     "edge.035",
+    "edge.036",
     "edge.037",
     "edge.039",
     "edge.040",
@@ -3357,6 +3370,7 @@
    "ui": "screen:menu",
    "tests": [],
    "exercised_by": [
+    "edge.036",
     "edge.037",
     "edge.055"
    ],

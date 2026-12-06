@@ -19268,8 +19268,39 @@
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None, the export still runs), :199 -> :150-151. From the source, not recorded",
+   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None, the export still runs), :199 -> :150-151. The guard is sd_absent like every other row of the :150-151 check (sd_present is false by default in both models). From the source, not recorded",
    "to": "error",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "var",
+     "sd_absent"
+    ]
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded. Guard: not sd_absent, see the Back row above",
+   "to": "alert.xpubs_saved_all_cc",
    "when": [
     "and",
     [
@@ -19287,39 +19318,8 @@
      "not",
      [
       "var",
-      "sd_present"
+      "sd_absent"
      ]
-    ]
-   ]
-  },
-  {
-   "arg": " Back",
-   "depth": 1,
-   "do": "click",
-   "error": null,
-   "from": "xpubs.save_format",
-   "host_result": null,
-   "pipeline": null,
-   "push": null,
-   "set": [],
-   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded",
-   "to": "alert.xpubs_saved_all_cc",
-   "when": [
-    "and",
-    [
-     "==",
-     [
-      "var",
-      "xpubs.export"
-     ],
-     [
-      "lit",
-      "range"
-     ]
-    ],
-    [
-     "var",
-     "sd_present"
     ]
    ]
   },
@@ -19441,7 +19441,7 @@
      "value": "ckcc"
     }
    ],
-   "source": "src/apps/xpubs/xpubs.py:402-403, :104 -> :145-148 (ckcc-<fingerprint>-<account>-all.json), :158-161, :105-110 Alert('Saved!', button_text='Close'): the same alert for both formats. Not recorded: the recording's 'Cold Card (json)' -> 'Success!' edge was taken after 'Export multiple accounts'",
+   "source": "src/apps/xpubs/xpubs.py:402-403, :104 -> :145-148 (ckcc-<fingerprint>-<account>-all.json), :158-161, :105-110 Alert('Saved!', button_text='Close'): the same alert for both formats. Not recorded: the recording's 'Cold Card (json)' -> 'Success!' edge was taken after 'Export multiple accounts'. The crawl merges both 'Select a format' screens into one node, so crawl.010 and edge.038 pair that session-26 edge with the session-25 path and expect 'Success!' where the firmware shows this alert: the 'Success!' alerts exist only in export_multiple_accounts_xpubs (:190, :201; spec/legacy/inventory.json)",
    "to": "alert.xpub_saved",
    "when": [
     "and",
@@ -19505,7 +19505,7 @@
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/apps/xpubs/xpubs.py:132-135 -> :199 -> :150-151 (raise AppError)",
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :199 -> :150-151 (raise AppError). sd_absent instead of sd_present, as for the single-account rows: the models start with sd_present false and the legacy simulator emulates the card, so the recorded save of session 26 succeeds without SD hardware",
    "to": "error",
    "when": [
     "and",
@@ -19521,11 +19521,8 @@
      ]
     ],
     [
-     "not",
-     [
-      "var",
-      "sd_present"
-     ]
+     "var",
+     "sd_absent"
     ]
    ]
   },
@@ -19545,7 +19542,7 @@
      "value": "ckcc"
     }
    ],
-   "source": "src/apps/xpubs/xpubs.py:132-135 -> :196-206. Recorded (session 26): START 1, END 1 -> 'Success!' / 'All accounts are saved to corresponding files.'",
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :196-206. Recorded (session 26, crawl.json edges 87-88): 'Export multiple accounts', START 1, END 1 -> 'Cold Card (json)' -> 'Success!' with the single button 'OK' -> OK -> 'What do you want to do?'. The guard was sd_present, false by default in both models, so this recorded path took the 'Please insert SD card' row instead; it is not sd_absent now, like the single-account rows: the legacy simulator emulates the card",
    "to": "alert.xpubs_saved_all_cc",
    "when": [
     "and",
@@ -19561,8 +19558,11 @@
      ]
     ],
     [
-     "var",
-     "sd_present"
+     "not",
+     [
+      "var",
+      "sd_absent"
+     ]
     ]
    ]
   },
