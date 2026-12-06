@@ -283,15 +283,15 @@
       "from": "wallet.export",
       "do": "click",
       "arg": "Save to SD card",
-      "when": "sd_present and not file_exists",
+      "when": "not sd_absent and not file_exists",
       "to": "alert.wallet_exported",
-      "source": "src/apps/wallets/wallet.py:88-99"
+      "source": "src/apps/wallets/wallet.py:88-99 (Alert('Success!', 'Wallet descriptor is written to <file>') at :99). Recorded: the legacy simulator emulates the SD card, so the save succeeds without SD hardware - crawl.013 ('Save to SD card' -> 'Success!') replays through here. sd_absent instead of sd_present: the models start with sd_present false, which is the card the simulator shows as present"
     },
     {
       "from": "wallet.export",
       "do": "click",
       "arg": "Save to SD card",
-      "when": "sd_present and file_exists",
+      "when": "not sd_absent and file_exists",
       "to": "prompt.overwrite_sd",
       "push": "wallet.export",
       "source": "src/apps/wallets/wallet.py:93-96"
@@ -315,10 +315,10 @@
       "from": "wallet.export",
       "do": "click",
       "arg": "Save to SD card",
-      "when": "not sd_present",
+      "when": "sd_absent",
       "to": "error",
       "error": "Wallet error: SD card is not present",
-      "source": "src/apps/wallets/wallet.py:90"
+      "source": "src/apps/wallets/wallet.py:90. From the source, not recorded: no recorded path reaches it (the simulator's card is emulated), so it fires only when a story sets sd_absent"
     },
     {
       "from": "alert.wallet_exported",

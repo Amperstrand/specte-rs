@@ -432,8 +432,10 @@ class SpecModel:
     def _show_error(self, message: str) -> None:
         title, _, rest = message.partition(": ")
         self.state = "dyn.error"
-        self.states.setdefault("dyn.error", {"screen": "alert", "title": title, "buttons": ["\uf053 Back"],
-                                             "source": "dynamic: Specter.handle_exception -> gui.alert(e.NAME, str(e))"})
+        # the states table is shared between the models of one process: each error carries
+        # its own title, setdefault kept the first one for every later error
+        self.states["dyn.error"] = {"screen": "alert", "title": title, "buttons": ["\uf053 Back"],
+                                    "source": "dynamic: Specter.handle_exception -> gui.alert(e.NAME, str(e))"}
         self._emit()
         # legacy: an alert returns the coroutine to the enclosing menu loop
         self.stack = [s for s in self.stack if s != "dyn.error"]

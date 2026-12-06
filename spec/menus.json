@@ -11,6 +11,7 @@
     "host.qr.enabled": "QR scanner enabled (default true)",
     "host.sd.enabled": "SD card channel enabled (default true)",
     "sd_present": "an SD card is inserted",
+    "sd_absent": "the SD card check of an app fails ('... is not present', src/apps/wallets/wallet.py:90), as on a device with the card pulled. Unset by default and by every recorded story: the legacy simulator emulates the card, so recorded saves succeed",
     "network": "selected network id: main | test | signet | regtest | liquidv1 | liquidtestnet | elementsregtest",
     "account": "xpubs app: current account number (default 0)",
     "xpubs.export": "xpubs app: which menu item opened the identical 'Select a format' menu - account (Export all keys for this account) | range (Export multiple accounts). The legacy code takes a different path for each (src/apps/xpubs/xpubs.py:101-135), so the screen alone does not tell what a format choice does",

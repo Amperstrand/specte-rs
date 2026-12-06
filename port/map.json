@@ -3,15 +3,15 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-06T10:14:18+01:00",
-  "stories": 100,
-  "proven_stories": 50,
+  "gate_run": "2026-12-06T10:38:17+01:00",
+  "stories": 102,
+  "proven_stories": 51,
   "rows_by_status": {
-   "done": 80,
-   "no test": 63,
+   "done": 83,
+   "no test": 60,
    "no ui element": 1
   },
-  "done_not_rendered": 25
+  "done_not_rendered": 26
  },
  "targets": {
   "core": "rust/model (navigation, guards) + crates yet to be created",
@@ -375,6 +375,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.012",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -427,6 +428,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.012",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -458,6 +460,7 @@
     "edge.006",
     "edge.007",
     "edge.008",
+    "edge.010",
     "edge.011",
     "edge.012",
     "edge.013",
@@ -583,8 +586,12 @@
   "import.source": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
+   "tests": [
+    "crawl.012"
+   ],
    "exercised_by": [
+    "crawl.012",
+    "edge.010",
     "edge.015"
    ],
    "source": "src/specter.py:299 (Specter.import_mnemonic)",
@@ -621,6 +628,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.012",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -672,6 +680,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.012",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -703,6 +712,7 @@
     "edge.006",
     "edge.007",
     "edge.008",
+    "edge.010",
     "edge.011",
     "edge.012",
     "edge.013",
@@ -1259,6 +1269,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.012",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -1311,6 +1322,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.012",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -1342,6 +1354,7 @@
     "edge.006",
     "edge.007",
     "edge.008",
+    "edge.010",
     "edge.011",
     "edge.012",
     "edge.013",
@@ -1423,6 +1436,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.012",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -1475,6 +1489,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.012",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -1506,6 +1521,7 @@
     "edge.006",
     "edge.007",
     "edge.008",
+    "edge.010",
     "edge.011",
     "edge.012",
     "edge.013",
@@ -1797,8 +1813,12 @@
   "qr.scan": {
    "rust": "rust/model",
    "ui": "screen:progress",
-   "tests": [],
+   "tests": [
+    "crawl.012"
+   ],
    "exercised_by": [
+    "crawl.012",
+    "edge.010",
     "edge.023"
    ],
    "source": "src/hosts/qr.py:1064 (show_progress)",
@@ -2534,6 +2554,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.012",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -2585,6 +2606,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.012",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -2616,6 +2638,7 @@
     "edge.006",
     "edge.007",
     "edge.008",
+    "edge.010",
     "edge.011",
     "edge.012",
     "edge.013",
@@ -2814,8 +2837,12 @@
   "import.source": {
    "rust": "rust/model",
    "ui": "screen:menu",
-   "tests": [],
+   "tests": [
+    "crawl.012"
+   ],
    "exercised_by": [
+    "crawl.012",
+    "edge.010",
     "edge.015"
    ],
    "source": "src/specter.py:299 (Specter.import_mnemonic)",
