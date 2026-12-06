@@ -315,6 +315,16 @@
       "title": "Smartcard is not inserted",
       "message": "Please insert the smartcard...",
       "source": "src/keystore/memorycard.py:303 (check_card)"
+    },
+    "blinding.key": {
+      "screen": "qr_alert",
+      "title": "Standard SLIP-77 blinding key",
+      "note": "Blinding private key allows your software wallet\nto track your balance.",
+      "message": "{{slip77_wif}}",
+      "buttons": [
+        "Close"
+      ],
+      "source": "src/apps/blindingkeys/app.py:31-35 (QRAlert with the SLIP-77 key as WIF); home menu button only on Liquid networks (app.py:26-28)"
     }
   },
   "transitions": [
@@ -1074,6 +1084,20 @@
       "arg": " Back",
       "to": "$pop",
       "source": "src/keystore/memorycard.py:469 -> storage menu loop"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Blinding key",
+      "to": "blinding.key",
+      "source": "src/specter.py mainmenu -> app.menu -> show_screen(QRAlert)"
+    },
+    {
+      "from": "blinding.key",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/blindingkeys/app.py:36 (menu returns False: back to the main menu)"
     }
   ]
 }

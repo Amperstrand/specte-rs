@@ -61,6 +61,10 @@ DEFAULT_VARS = {
     "first word": "abandon", "label": "Specter-DIY",
 }
 
+NETWORK_SHORT_NAMES = {  # embit NETWORKS[net]["name"]: the "Switch network (...)" label
+    "main": "Mainnet", "test": "Testnet", "signet": "Signet", "regtest": "Regtest",
+    "liquidv1": "Liquid", "liquidtestnet": "Liquid Testnet", "elementsregtest": "Liquid Regtest",
+}
 NETWORK_NAMES = {
     "main": "Bitcoin Mainnet", "test": "Testnet", "regtest": "Regtest", "signet": "Signet",
     "liquidv1": "Liquid Mainnet", "liquidtestnet": "Liquid Testnet", "elementsregtest": "Liquid Regtest",
@@ -149,6 +153,8 @@ def template(text: Any, variables: dict) -> Any:
         key = m.group(1).strip()
         if key == "network_name":
             return NETWORK_NAMES.get(variables.get("network", "main"), str(variables.get("network")))
+        if key == "network_short":
+            return NETWORK_SHORT_NAMES.get(variables.get("network", "main"), str(variables.get("network")))
         if key == "coin":
             return BIP32_COIN.get(variables.get("network", "main"), "0")
         if key in variables and not isinstance(variables[key], (list, dict)) and variables[key] is not None:

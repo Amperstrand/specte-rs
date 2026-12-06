@@ -111,6 +111,8 @@ pub struct Spec {
     pub legacy_commit: String,
     pub template_to_legacy_class: BTreeMap<String, String>,
     pub network_names: BTreeMap<String, String>,
+    #[serde(default)]
+    pub network_short_names: BTreeMap<String, String>,
     pub default_variables: BTreeMap<String, J>,
     pub states: BTreeMap<String, State>,
     pub menus: BTreeMap<String, Menu>,
@@ -300,7 +302,7 @@ pub fn normalize_label(label: &str) -> String {
     if stripped.is_empty() { label.to_string() } else { stripped }
 }
 
-pub fn template(text: &str, vars: &BTreeMap<String, Var>) -> String {
+pub fn template(text: &str, vars: &BTreeMap<String, Var>, spec: &Spec) -> String {
     let mut out = String::new();
     let mut rest = text;
     while let Some(start) = rest.find("{{") {
@@ -309,7 +311,7 @@ pub fn template(text: &str, vars: &BTreeMap<String, Var>) -> String {
         match after.find("}}") {
             Some(end) => {
                 let key = after[..end].trim();
-                out.push_str(&lookup(key, vars));
+                out.push_str(&lookup(key, vars, spec));
                 rest = &after[end + 2..];
             }
             None => {
@@ -322,28 +324,19 @@ pub fn template(text: &str, vars: &BTreeMap<String, Var>) -> String {
     out
 }
 
-fn lookup(key: &str, vars: &BTreeMap<String, Var>) -> String {
+fn lookup(key: &str, vars: &BTreeMap<String, Var>, spec: &Spec) -> String {
+    // network names come from the compiled spec (spec/menus.json), never from a table here
+    let net = || vars.get("network").map(|v| v.as_str()).unwrap_or_default();
     match key {
-        "network_name" => {
-            let net = vars.get("network").map(|v| v.as_str()).unwrap_or_default();
-            NET_NAMES.iter().find(|(k, _)| *k == net).map(|(_, v)| v.to_string()).unwrap_or(net)
-        }
-        "coin" => {
-            let net = vars.get("network").map(|v| v.as_str()).unwrap_or_default();
-            match net.as_str() {
-                "test" | "regtest" | "signet" | "liquidtestnet" | "elementsregtest" => "1",
-                _ => "0",
-            }
-            .to_string()
-        }
+        "network_name" => spec.network_names.get(&net()).cloned().unwrap_or_else(|| net()),
+        "network_short" => spec.network_short_names.get(&net()).cloned().unwrap_or_else(|| net()),
+        "coin" => match net().as_str() {
+            "test" | "regtest" | "signet" | "liquidtestnet" | "elementsregtest" => "1".to_string(),
+            _ => "0".to_string(),
+        },
         _ => vars.get(key).map(|v| v.as_str()).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("{{{{{}}}}}", key)),
     }
 }
-
-const NET_NAMES: &[(&str, &str)] = &[
-    ("main", "Bitcoin Mainnet"), ("test", "Testnet"), ("regtest", "Regtest"), ("signet", "Signet"),
-    ("liquidv1", "Liquid Mainnet"), ("liquidtestnet", "Liquid Testnet"), ("elementsregtest", "Liquid Regtest"),
-];
 
 // ------------------------------------------------------------------ snapshot
 #[derive(Clone, Debug, PartialEq)]
@@ -478,7 +471,7 @@ impl Model {
                 if it.section.is_some() {
                     continue;
                 }
-                out.push(Button { text: template(it.label.as_deref().unwrap_or(""), &self.vars), value: it.value.clone() });
+                out.push(Button { text: template(it.label.as_deref().unwrap_or(""), &self.vars, &self.spec), value: it.value.clone() });
             }
             if let Some(back) = &menu.back {
                 let label = back.get("label").and_then(|l| l.as_str()).unwrap_or("\u{F053} Back").to_string();
@@ -488,7 +481,7 @@ impl Model {
         }
         st.buttons.iter().map(|b| {
             let a = alias(b, &self.spec);
-            Button { text: template(&a, &self.vars), value: None }
+            Button { text: template(&a, &self.vars, &self.spec), value: None }
         }).collect()
     }
 
@@ -497,7 +490,7 @@ impl Model {
         if let Some(mid) = &st.menu {
             for it in self.menu_items(&self.spec.menus[mid]) {
                 if let Some(s) = it.section {
-                    out.push(template(&s, &self.vars).to_uppercase());
+                    out.push(template(&s, &self.vars, &self.spec).to_uppercase());
                 }
             }
         }
@@ -517,9 +510,9 @@ impl Model {
         Snapshot {
             legacy_class: self.spec.template_to_legacy_class.get(&template_id).cloned().unwrap_or_else(|| template_id.clone()),
             template: template_id,
-            title: template(&title, &self.vars),
-            note: note.map(|n| template(&n, &self.vars)).unwrap_or_default(),
-            message: template(st.message.as_deref().unwrap_or(""), &self.vars),
+            title: template(&title, &self.vars, &self.spec),
+            note: note.map(|n| template(&n, &self.vars, &self.spec)).unwrap_or_default(),
+            message: template(st.message.as_deref().unwrap_or(""), &self.vars, &self.spec),
             labels: self.labels_of(st).iter().map(|l| l.clone()).collect(),
             buttons: self.buttons_of(st),
             popup: st.modal || self.as_popup,
@@ -669,12 +662,11 @@ impl Model {
             return want.starts_with("Switchnetwork");
         }
         if arg == "{{network item}}" {
-            for (net, name) in NET_NAMES {
-                if want == normalize_label(name) {
-                    flags.insert("$value".into(), Val::Str(net.to_string()));
-                    *value = Some(J::from(*net));
-                    return true;
-                }
+            let names: Vec<(String, String)> = self.spec.network_names.clone().into_iter().collect();
+            if let Some((net, _)) = names.iter().find(|(_, name)| want == normalize_label(name)) {
+                flags.insert("$value".into(), Val::Str(net.clone()));
+                *value = Some(J::from(net.clone()));
+                return true;
             }
             return false;
         }
@@ -1049,19 +1041,19 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
         let mut y = jint(layout, "menu_first_y", 60);
         if !snap.title.is_empty() { push_label(&mut out, pad, 20, width, 31, snap.title.as_str(), "title", false); }
         if let Some(n) = st.note.as_ref().filter(|n| !n.is_empty()).or(menu.note.as_ref()) {
-            push_label(&mut out, pad, 56, width, 18, &template(n, &model.vars), "hint", false);
+            push_label(&mut out, pad, 56, width, 18, &template(n, &model.vars, spec), "hint", false);
         }
         let button_color = s(colors, "button");
         let text_button = s(colors, "text_button");
         for it in model.menu_items(menu) {
             if it.section.is_some() {
-                let text = template(it.section.as_deref().unwrap_or(""), &model.vars).to_uppercase();
+                let text = template(it.section.as_deref().unwrap_or(""), &model.vars, spec).to_uppercase();
                 push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
                 y += jint(layout, "section_title_pitch", 45);
                 continue;
             }
             let Some(label) = &it.label else { y += jint(layout, "menu_spacer", 40); continue };
-            let text = plain(&template(label, &model.vars));
+            let text = plain(&template(label, &model.vars, spec));
             out.buttons.push(BtnVm { x: pad, y, w: width, h: bh, text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
             y += pitch;
         }

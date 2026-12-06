@@ -738,7 +738,7 @@
     {
       "from": "settings",
       "do": "click",
-      "arg": "Switch network ({{network_name}})",
+      "arg": "Switch network ({{network_short}})",
       "to": "settings.network",
       "push": "settings",
       "source": "src/specter.py:429"

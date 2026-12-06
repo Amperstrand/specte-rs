@@ -84,6 +84,29 @@ crawl.003
     Click Button    Use now (load to device)
     Device Should Show    screen=prompt    title=Load new mnemonic?    buttons=["Cancel", "Confirm", "Cancel", "Confirm"]
 
+crawl.004
+    [Documentation]    Recorded: What do you want to do?
+    [Tags]    recorded    legacy_sim
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/crawl.004.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Generate new key
+    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=[" Back", " Done"]
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Settings
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Click Button    Switch network (Regtest)
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
+    Click Button    Liquid Mainnet
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Liquid)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Click Button    \uf053 Back
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Blinding key", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+
 crawl.006
     [Documentation]    Recorded: Name your wallet
     [Tags]    recorded    legacy_sim
@@ -339,6 +362,27 @@ crawl.020
     Device Should Show    screen=xpub    title=Your master public key    buttons=["Close", " Save to SD", " Create wallet", " Save to SD", " Create wallet"]
     Click Button    \uf0c7 Save to SD
     Device Should Show    screen=alert    title=Saved!    buttons=["Close"]
+
+crawl.021
+    [Documentation]    Recorded: What do you want to do?
+    [Tags]    recorded    legacy_sim
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/crawl.021.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Generate new key
+    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=[" Back", " Done"]
+    Click Button    \uf00c Done
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Settings
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
+    Click Button    Switch network (Regtest)
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
+    Click Button    Bitcoin Mainnet
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Switch network (Mainnet)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
 
 crawl.022
     [Documentation]    Recorded: What do you want to do?

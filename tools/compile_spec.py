@@ -194,6 +194,7 @@ def compile_spec(spec: dict) -> dict:
                                      "wallet_info": "WalletInfoScreen", "bip85_mnemonic": "Bip85MnemonicScreen",
                                      "qr_with_sd": "QRWithSD", "exit_dialog": "mbox"},
         "network_names": spec["menus"]["network_names"],
+        "network_short_names": spec["menus"].get("network_short_names", {}),
         "default_variables": {"pin_set": False, "first_boot": True, "attempts_left": 10, "attempts_max": 10, "network": "main",
                               "account": 0, "wallets": [], "has_lock": True, "has_show_mnemonic": True, "has_storage_button": True,
                               "host.usb.enabled": False, "host.qr.enabled": True, "host.sd.enabled": True, "sd_present": False,

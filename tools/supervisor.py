@@ -53,8 +53,10 @@ MISMATCHES = ROOT / "build" / "crawl" / "legacy_sim" / "mismatches.json"
 
 # paths an agent may change; everything else in its diff makes the unit red
 ALLOWED_PREFIXES = ("spec/", "python/specter_harness/", "rust/", "tools/", "docs/", "port/", "wireframes/", "tests/baselines/")
+# regenerated files (rust/model/spec.json, tests/robot/) are rewritten by design and checked by
+# the staleness gates; a hand edit cannot be told from a regeneration, so they are not listed
 NEVER_TOUCH = (
-    "docs/playbook/", "spec/stories/", "tests/robot/", "rust/model/spec.json",
+    "docs/playbook/", "spec/stories/",
     "tools/gate.sh", "tools/supervisor.py", "tools/validate_spec.py", "tools/compile_spec.py",
     "tools/gen_robot.py", "tools/coverage.py", "tools/status.py", "tools/crawl_legacy.py", "tools/ab_report.py",
     "python/specter_harness/keywords.py", "python/specter_harness/expectations.py",
@@ -335,24 +337,26 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
         ledger(unit=key, outcome="parked", lane=lane, attempt=unit["attempt"], agent_rc=rc, note=sig, log=str(log_path))
         return "parked"
     changed = [l[3:].strip() for l in sh(["git", "status", "--porcelain"], wt, 30).stdout.splitlines() if l.strip()]
-    forbidden = [c for c in changed if any(c.startswith(p) for p in NEVER_TOUCH)
-                 or not any(c.startswith(p) for p in ALLOWED_PREFIXES)]
+    changed = [c for c in changed if not c.startswith(".venv")]   # our symlink, not the agent's
+    tail = log_path.read_text(errors="replace")[-1500:] if log_path.exists() else ""
     if not changed:
         ledger(unit=key, outcome="no-change", lane=lane, attempt=unit["attempt"], agent_rc=rc, log=str(log_path),
-               note="agent left no changes")
+               note="agent left no changes", agent_tail=tail[-600:])
         git("worktree", "remove", "--force", str(wt), check=False)
         return "no-change"
-    if forbidden:
-        ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], agent_rc=rc, log=str(log_path),
-               note=f"touched protected paths: {forbidden[:6]}", changed=changed[:30])
-        git("worktree", "remove", "--force", str(wt), check=False)
-        return "red"
-    # bank the work on the branch, then let the gate judge it
+    # bank the work on the branch FIRST: whatever the classification below says, nothing is lost
     sh([".venv/bin/python", "tools/compile_spec.py"], wt, 120)
     sh([".venv/bin/python", "tools/gen_robot.py"], wt, 120)
     git("add", "-A", cwd=wt)
     git("-c", "user.name=specte-agent", "-c", "user.email=agent@amperstrand.local",
         "commit", "-q", "-m", f"agent: {key} (attempt {unit['attempt']})", cwd=wt)
+    forbidden = [c for c in changed if any(c.startswith(p) for p in NEVER_TOUCH)
+                 or not any(c.startswith(p) for p in ALLOWED_PREFIXES)]
+    if forbidden:
+        ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], agent_rc=rc, log=str(log_path), branch=branch,
+               note=f"touched protected paths: {forbidden[:6]} (kept on the branch)", changed=changed[:30], agent_tail=tail[-600:])
+        git("worktree", "remove", "--force", str(wt), check=False)
+        return "red"
     ok, summary, fails = gate(wt)
     if not ok and fails == ["gen_port_map --check"]:
         # port/map.json must equal what a gate run proves; a spec fix changes the proven rows,

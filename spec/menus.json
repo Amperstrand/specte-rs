@@ -72,6 +72,11 @@
           "label": "Master public keys"
         },
         {
+          "label": "Blinding key",
+          "when": "network == 'liquidv1' or network == 'liquidtestnet' or network == 'elementsregtest'",
+          "source": "src/apps/blindingkeys/app.py:17-28 (button only when is_liquid), src/specter.py mainmenu"
+        },
+        {
           "value": "app:bip85",
           "label": "Deterministic derivation (BIP-85)"
         },
@@ -133,7 +138,8 @@
         },
         {
           "value": 5,
-          "label": "Switch network ({{network_name}})"
+          "label": "Switch network ({{network_short}})",
+          "source": "src/specter.py:394-397 (NETWORKS[self.network]['name'])"
         },
         {
           "section": "Key management"
@@ -747,6 +753,16 @@
     "liquidtestnet": "Liquid Testnet",
     "elementsregtest": "Liquid Regtest"
   },
+  "network_short_names": {
+    "main": "Mainnet",
+    "test": "Testnet",
+    "signet": "Signet",
+    "regtest": "Regtest",
+    "liquidv1": "Liquid",
+    "liquidtestnet": "Liquid Testnet",
+    "elementsregtest": "Liquid Regtest"
+  },
+  "$network_short_names": "embit NETWORKS[net]['name']: the 'Switch network (...)' label (src/specter.py:394-397, embit/liquid/networks.py)",
   "bip32_coin": {
     "main": "0",
     "test": "1",

@@ -319,6 +319,52 @@
     {
      "color": null,
      "enabled_when": true,
+     "label": "Blinding key",
+     "section": null,
+     "value": null,
+     "when": [
+      "or",
+      [
+       "or",
+       [
+        "==",
+        [
+         "var",
+         "network"
+        ],
+        [
+         "lit",
+         "liquidv1"
+        ]
+       ],
+       [
+        "==",
+        [
+         "var",
+         "network"
+        ],
+        [
+         "lit",
+         "liquidtestnet"
+        ]
+       ]
+      ],
+      [
+       "==",
+       [
+        "var",
+        "network"
+       ],
+       [
+        "lit",
+        "elementsregtest"
+       ]
+      ]
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
      "label": "Deterministic derivation (BIP-85)",
      "section": null,
      "value": "app:bip85",
@@ -544,7 +590,7 @@
     {
      "color": null,
      "enabled_when": true,
-     "label": "Switch network ({{network_name}})",
+     "label": "Switch network ({{network_short}})",
      "section": null,
      "value": 5,
      "when": true
@@ -1431,6 +1477,15 @@
   "signet": "Signet",
   "test": "Testnet"
  },
+ "network_short_names": {
+  "elementsregtest": "Liquid Regtest",
+  "liquidtestnet": "Liquid Testnet",
+  "liquidv1": "Liquid",
+  "main": "Mainnet",
+  "regtest": "Regtest",
+  "signet": "Signet",
+  "test": "Testnet"
+ },
  "pipelines": {
   "tx.sign": {
    "stages": [
@@ -1834,6 +1889,19 @@
    "screen": "qr_with_sd",
    "source": "src/apps/bip85.py:173 (QRWithSD)",
    "title": "{{Derived private key|Derived master private key|Derived N-byte entropy}}",
+   "with_cancel": false
+  },
+  "blinding.key": {
+   "buttons": [
+    "Close"
+   ],
+   "menu": null,
+   "message": "{{slip77_wif}}",
+   "modal": false,
+   "note": "Blinding private key allows your software wallet\nto track your balance.",
+   "screen": "qr_alert",
+   "source": "src/apps/blindingkeys/app.py:31-35 (QRAlert with the SLIP-77 key as WIF); home menu button only on Liquid networks (app.py:26-28)",
+   "title": "Standard SLIP-77 blinding key",
    "with_cancel": false
   },
   "boot": {
@@ -4684,6 +4752,147 @@
    "title": "Recorded: Load new mnemonic?"
   },
   {
+   "id": "crawl.004",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Liquid)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Liquid Mainnet"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Blinding key",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
    "id": "crawl.006",
    "setup": {
     "state": "boot",
@@ -6048,6 +6257,130 @@
     "legacy_sim"
    ],
    "title": "Recorded: Saved!"
+  },
+  {
+   "id": "crawl.021",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Mainnet)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Bitcoin Mainnet"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: What do you want to do?"
   },
   {
    "id": "crawl.022",
@@ -8940,6 +9273,292 @@
     "edge"
    ],
    "title": "Recorded: Scanning..."
+  },
+  {
+   "id": "edge.025",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Mainnet)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Bitcoin Mainnet"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Mainnet)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.026",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Regtest)"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Switch network (Liquid)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Liquid Mainnet"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Switch network (Liquid)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
   },
   {
    "id": "edge.027",
@@ -14854,7 +15473,7 @@
    "when": true
   },
   {
-   "arg": "Switch network ({{network_name}})",
+   "arg": "Switch network ({{network_short}})",
    "depth": 1,
    "do": "click",
    "error": null,
@@ -17669,6 +18288,34 @@
    "push": null,
    "set": [],
    "source": "src/keystore/memorycard.py:469 -> storage menu loop",
+   "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Blinding key",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "menu.main",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py mainmenu -> app.menu -> show_screen(QRAlert)",
+   "to": "blinding.key",
+   "when": true
+  },
+  {
+   "arg": "Close",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "blinding.key",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/blindingkeys/app.py:36 (menu returns False: back to the main menu)",
    "to": "$pop",
    "when": true
   },

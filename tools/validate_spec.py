@@ -80,6 +80,10 @@ def integrity(spec: dict) -> list[str]:
     for sid in states:
         if sid not in seen and not sid.startswith("boot"):
             errors.append(f"state {sid!r} is unreachable from boot")
+    # the name tables live in the spec and in both models: they must not drift
+    for table, module_table in (("network_names", "NETWORK_NAMES"), ("network_short_names", "NETWORK_SHORT_NAMES")):
+        if spec["menus"].get(table) != getattr(sys.modules["specter_harness.spec"], module_table):
+            errors.append(f"spec/menus.json {table} differs from {module_table} in the Python model")
     # stories reference templates
     for s in spec["stories"]:
         for i, st in enumerate(s["steps"]):
