@@ -49,3 +49,139 @@ in tools/supervisor.py if the window is still open.
 
 - Publishing the repo, licensing text, hardware target.
 - Anything that needs the smartcard, SD card or camera fixtures.
+
+
+## Closeout (2026-12-06T06:38:40+00:00)
+
+
+Written 2026-12-06T06:38:40+00:00 from live state: ledger, origin/main, the work list.
+
+## Outcome
+
+- units green and merged: 0 []
+- units red (branch kept): 0 []
+- units parked on provider limits: 0 []
+
+## State
+
+origin/main:
+```
+a718a43 supervisor: regenerate the port map when it is the only red gate
+1346610 supervisor: unattended loop of agent units judged by the gate
+794b728 research: cheap-model rewrites behind mechanical gates + migration map (#2)
+dd763b6 port map: rows generated from the last gate run; done means proven on every executor (#4)
+71c3081 legacy map: the old -> new map of the UX surface, with ported and stubbed status
+2ad7616 status: read the gate result line before treating it as a step header
+165785b status: close a Robot target when the next step is also one
+d8bf1ab gate: judge every Robot target by its final summary; harness: in-place screen updates
+```
+Full gate: run `tools/status.py` in the repo (last run per target).
+
+## Validation
+
+Every green unit passed the full gate in its worktree before the fast-forward push (spec model, Rust model, rust_sim, legacy firmware) and the validator again after rebase.
+
+## Blockers
+
+- single proof run
+
+## Next
+
+Remaining queue at closeout:
+- divergence:crawl.004 (attempt 1)
+- divergence:crawl.005 (attempt 1)
+- divergence:crawl.007 (attempt 1)
+- divergence:crawl.010 (attempt 1)
+- divergence:crawl.012 (attempt 1)
+- divergence:crawl.013 (attempt 1)
+- divergence:crawl.021 (attempt 1)
+- divergence:crawl.030 (attempt 1)
+- divergence:crawl.037 (attempt 1)
+- divergence:crawl.039 (attempt 1)
+- divergence:edge.002 (attempt 1)
+- divergence:edge.009 (attempt 1)
+- divergence:edge.010 (attempt 1)
+- divergence:edge.014 (attempt 1)
+- divergence:edge.016 (attempt 1)
+- divergence:edge.017 (attempt 1)
+- divergence:edge.019 (attempt 1)
+- divergence:edge.020 (attempt 1)
+- divergence:edge.024 (attempt 1)
+- divergence:edge.025 (attempt 1)
+- divergence:edge.026 (attempt 1)
+- divergence:edge.032 (attempt 1)
+- divergence:edge.036 (attempt 1)
+- divergence:edge.038 (attempt 1)
+- divergence:edge.055 (attempt 1)
+- divergence:edge.058 (attempt 1)
+First steps: `.venv/bin/python tools/status.py`; inspect red branches with `git log --oneline origin/main..agent/<unit>`; re-arm with the systemd-run command in tools/supervisor.py.
+
+
+## Closeout (2026-12-06T06:54:27+00:00)
+
+
+Written 2026-12-06T06:54:27+00:00 from live state: ledger, origin/main, the work list.
+
+## Outcome
+
+- units green and merged: 0 []
+- units red (branch kept): 1 ['divergence:crawl.004']
+- units parked on provider limits: 0 []
+
+## State
+
+origin/main:
+```
+d074f5a A/B visual report of a story across executors; LVGL recolor is a colour, not text
+ad9d33d supervisor: default window 8 hours; the 80-minute rule does not apply to a proof run
+a718a43 supervisor: regenerate the port map when it is the only red gate
+1346610 supervisor: unattended loop of agent units judged by the gate
+794b728 research: cheap-model rewrites behind mechanical gates + migration map (#2)
+dd763b6 port map: rows generated from the last gate run; done means proven on every executor (#4)
+71c3081 legacy map: the old -> new map of the UX surface, with ported and stubbed status
+2ad7616 status: read the gate result line before treating it as a step header
+```
+Full gate: run `tools/status.py` in the repo (last run per target).
+
+## Validation
+
+Every green unit passed the full gate in its worktree before the fast-forward push (spec model, Rust model, rust_sim, legacy firmware) and the validator again after rebase.
+
+## Blockers
+
+- single proof run
+
+## Next
+
+Remaining queue at closeout:
+- divergence:crawl.004 (attempt 2)
+- divergence:crawl.005 (attempt 1)
+- divergence:crawl.007 (attempt 1)
+- divergence:crawl.010 (attempt 1)
+- divergence:crawl.012 (attempt 1)
+- divergence:crawl.013 (attempt 1)
+- divergence:crawl.021 (attempt 1)
+- divergence:crawl.030 (attempt 1)
+- divergence:crawl.037 (attempt 1)
+- divergence:crawl.039 (attempt 1)
+- divergence:edge.002 (attempt 1)
+- divergence:edge.009 (attempt 1)
+- divergence:edge.010 (attempt 1)
+- divergence:edge.014 (attempt 1)
+- divergence:edge.016 (attempt 1)
+- divergence:edge.017 (attempt 1)
+- divergence:edge.019 (attempt 1)
+- divergence:edge.020 (attempt 1)
+- divergence:edge.024 (attempt 1)
+- divergence:edge.025 (attempt 1)
+- divergence:edge.026 (attempt 1)
+- divergence:edge.032 (attempt 1)
+- divergence:edge.036 (attempt 1)
+- divergence:edge.038 (attempt 1)
+- divergence:edge.055 (attempt 1)
+- divergence:edge.058 (attempt 1)
+First steps: `.venv/bin/python tools/status.py`; inspect red branches with `git log --oneline origin/main..agent/<unit>`; re-arm with the systemd-run command in tools/supervisor.py.
+
+## Armed (2026-12-06T06:58:13Z)
+
+Timer `specte-supervisor.timer` fires at 2026-12-06T07:10:13Z, the service runs `tools/supervisor.py --until 2026-12-06T14:58:13Z --lanes 2` (Restart=on-failure, RuntimeMaxSec=9h). Inside the last 80 minutes of the window no new unit starts. Progress: `build/supervisor/ledger.jsonl`, then `tools/status.py`.
