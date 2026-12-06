@@ -3,12 +3,12 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-06T10:38:17+01:00",
-  "stories": 102,
-  "proven_stories": 51,
+  "gate_run": "2026-12-06T10:46:52+01:00",
+  "stories": 103,
+  "proven_stories": 52,
   "rows_by_status": {
-   "done": 83,
-   "no test": 60,
+   "done": 84,
+   "no test": 59,
    "no ui element": 1
   },
   "done_not_rendered": 26
@@ -234,8 +234,12 @@
   "alert.wallet_exported": {
    "rust": "rust/model",
    "ui": "screen:alert",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "crawl.013"
+   ],
+   "exercised_by": [
+    "crawl.013"
+   ],
    "source": "src/apps/wallets/wallet.py:99",
    "rendered": true
   },
@@ -376,6 +380,7 @@
     "crawl.009",
     "crawl.011",
     "crawl.012",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -429,6 +434,7 @@
     "crawl.009",
     "crawl.011",
     "crawl.012",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -543,7 +549,7 @@
    "ui": "screen:host_settings",
    "tests": [],
    "exercised_by": [],
-   "source": "src/hosts/qr.py:636 (QRHost.settings_menu)",
+   "source": "src/hosts/qr.py:636 (QRHost.settings_menu, HostSettings call at src/hosts/qr.py:655); note: class attribute QRHost.version_str = 'No Scanner Detected' at src/hosts/qr.py:130",
    "rendered": false,
    "pending_widget_types": [
     "sw"
@@ -629,6 +635,7 @@
     "crawl.009",
     "crawl.011",
     "crawl.012",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -681,6 +688,7 @@
     "crawl.009",
     "crawl.011",
     "crawl.012",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -788,6 +796,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -832,6 +841,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -962,6 +972,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -1000,6 +1011,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -1270,6 +1282,7 @@
     "crawl.009",
     "crawl.011",
     "crawl.012",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -1323,6 +1336,7 @@
     "crawl.009",
     "crawl.011",
     "crawl.012",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -1437,6 +1451,7 @@
     "crawl.009",
     "crawl.011",
     "crawl.012",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -1490,6 +1505,7 @@
     "crawl.009",
     "crawl.011",
     "crawl.012",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -2060,6 +2076,7 @@
     "crawl.001",
     "crawl.008",
     "crawl.009",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "wallets.browse_default",
@@ -2069,6 +2086,7 @@
     "crawl.001",
     "crawl.008",
     "crawl.009",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "edge.003",
@@ -2103,10 +2121,12 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.001",
+    "crawl.013",
     "wallets.browse_default"
    ],
    "exercised_by": [
     "crawl.001",
+    "crawl.013",
     "wallets.browse_default"
    ],
    "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)",
@@ -2148,6 +2168,7 @@
    "tests": [
     "crawl.001",
     "crawl.008",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "wallets.browse_default",
@@ -2156,6 +2177,7 @@
    "exercised_by": [
     "crawl.001",
     "crawl.008",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "edge.004",
@@ -2206,6 +2228,7 @@
     "crawl.001",
     "crawl.008",
     "crawl.009",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "host.addwallet",
@@ -2216,6 +2239,7 @@
     "crawl.001",
     "crawl.008",
     "crawl.009",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "edge.003",
@@ -2555,6 +2579,7 @@
     "crawl.009",
     "crawl.011",
     "crawl.012",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -2607,6 +2632,7 @@
     "crawl.009",
     "crawl.011",
     "crawl.012",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -2714,6 +2740,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -2758,6 +2785,7 @@
     "crawl.008",
     "crawl.009",
     "crawl.011",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "crawl.016",
@@ -3062,10 +3090,12 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.001",
+    "crawl.013",
     "wallets.browse_default"
    ],
    "exercised_by": [
     "crawl.001",
+    "crawl.013",
     "wallets.browse_default"
    ],
    "source": "src/apps/wallets/wallet.py:70 (Wallet.export_menu)",
@@ -3077,6 +3107,7 @@
    "tests": [
     "crawl.001",
     "crawl.008",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "wallets.browse_default",
@@ -3085,6 +3116,7 @@
    "exercised_by": [
     "crawl.001",
     "crawl.008",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "edge.004",
@@ -3101,6 +3133,7 @@
     "crawl.001",
     "crawl.008",
     "crawl.009",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "host.addwallet",
@@ -3111,6 +3144,7 @@
     "crawl.001",
     "crawl.008",
     "crawl.009",
+    "crawl.013",
     "crawl.014",
     "crawl.015",
     "edge.003",

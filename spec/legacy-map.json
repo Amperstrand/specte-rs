@@ -71,8 +71,8 @@
    ]
   },
   "port_map": {
-   "done": 83,
-   "no test": 60,
+   "done": 84,
+   "no test": 59,
    "no ui element": 1
   }
  },
@@ -2186,7 +2186,7 @@
     "open": [],
     "legacy_quirks": 0,
     "notes": [
-     "{{scanner version}}"
+     "No Scanner Detected"
     ]
    },
    {
@@ -2673,7 +2673,7 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.wallet_exported": "no test",
+      "states:alert.wallet_exported": "done",
       "states:prompt.overwrite_sd": "no test",
       "states:wallet.export": "done",
       "states:wallet.export.qr": "done",
@@ -2682,7 +2682,7 @@
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 2 no test"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": []

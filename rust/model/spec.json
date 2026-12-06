@@ -1975,9 +1975,9 @@
    "menu": null,
    "message": null,
    "modal": false,
-   "note": "{{scanner version}}",
+   "note": "No Scanner Detected",
    "screen": "host_settings",
-   "source": "src/hosts/qr.py:636 (QRHost.settings_menu)",
+   "source": "src/hosts/qr.py:636 (QRHost.settings_menu, HostSettings call at src/hosts/qr.py:655); note: class attribute QRHost.version_str = 'No Scanner Detected' at src/hosts/qr.py:130",
    "title": "QR scanner",
    "with_cancel": false
   },

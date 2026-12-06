@@ -238,7 +238,7 @@
     "host.settings.qr": {
       "screen": "host_settings",
       "title": "QR scanner",
-      "note": "{{scanner version}}",
+      "note": "No Scanner Detected",
       "controls": [
         {
           "label": "Enable QR scanner",
@@ -262,7 +262,8 @@
         "Cancel",
         "Confirm"
       ],
-      "source": "src/hosts/qr.py:636 (QRHost.settings_menu)"
+      "then": "the note is the one without a scanner: the unix simulator has none and the recorded screen shows 'No Scanner Detected' (crawl.030 step 4), the class value of QRHost.version_str. This row used to carry the placeholder '{{scanner version}}', which is not a legacy string (spec/legacy/strings.json has no such literal), so the model showed it verbatim. A scanner that answers gets its version text from QRHost._format_scanner_info (src/hosts/qr.py:545-562: 'Scanner: {} | Firmware: {} | CompactQR fix: {}'); no story records that path",
+      "source": "src/hosts/qr.py:636 (QRHost.settings_menu, HostSettings call at src/hosts/qr.py:655); note: class attribute QRHost.version_str = 'No Scanner Detected' at src/hosts/qr.py:130"
     },
     "host.settings.sd": {
       "screen": "host_settings",
