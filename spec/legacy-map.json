@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 99,
+  "stories": 100,
   "states": 104,
   "states_exercised": 62,
-  "transitions": 246,
-  "transitions_exercised": 99,
+  "transitions": 250,
+  "transitions_exercised": 101,
   "renderer": {
    "templates": 23,
    "rendered_completely": 4,
@@ -718,6 +718,7 @@
       "edge.052",
       "edge.053",
       "edge.054",
+      "edge.055",
       "edge.056",
       "edge.057",
       "edge.058",
@@ -957,6 +958,7 @@
       "edge.052",
       "edge.053",
       "edge.054",
+      "edge.055",
       "edge.056",
       "edge.057",
       "edge.058",
@@ -1156,6 +1158,7 @@
       "edge.052",
       "edge.053",
       "edge.054",
+      "edge.055",
       "edge.056",
       "edge.057",
       "edge.058",
@@ -1825,7 +1828,6 @@
       "xpubs.menu_more: click  Back",
       "xpubs.save_format: click Cold Card (json)",
       "xpubs.save_format: click Specter-DIY (plaintext)",
-      "xpubs.save_format: click {{format}}",
       "xpubs.save_format: click  Back"
      ],
      "stories": [
@@ -1849,6 +1851,7 @@
       "edge.052",
       "edge.053",
       "edge.054",
+      "edge.055",
       "xpubs.single_key"
      ]
     },
@@ -2314,6 +2317,7 @@
       "edge.052",
       "edge.053",
       "edge.054",
+      "edge.055",
       "edge.056",
       "edge.057",
       "edge.058",
@@ -2449,6 +2453,7 @@
       "edge.052",
       "edge.053",
       "edge.054",
+      "edge.055",
       "edge.056",
       "edge.057",
       "edge.058",
@@ -2844,7 +2849,10 @@
       "xpubs.menu: click Single key",
       "xpubs.menu: click  Back",
       "xpubs.menu_more: click {{key}}",
-      "xpubs.menu_more: click  Back"
+      "xpubs.menu_more: click  Back",
+      "xpubs.save_format: click Cold Card (json)",
+      "xpubs.save_format: click Specter-DIY (plaintext)",
+      "xpubs.save_format: click  Back"
      ],
      "stories": [
       "crawl.002",
@@ -2867,6 +2875,7 @@
       "edge.052",
       "edge.053",
       "edge.054",
+      "edge.055",
       "xpubs.single_key"
      ]
     },
@@ -2926,7 +2935,8 @@
       "xpubs.save_format: click  Back"
      ],
      "stories": [
-      "edge.037"
+      "edge.037",
+      "edge.055"
      ]
     },
     "new": {
