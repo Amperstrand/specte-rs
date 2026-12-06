@@ -1002,7 +1002,23 @@ fn jint(v: &J, key: &str, default: i64) -> i64 {
 
 /// Display text: private-use glyphs (LVGL symbols) have no font outside LVGL.
 pub fn plain(text: &str) -> String {
-    text.chars().filter(|c| !is_symbol(*c)).collect::<String>().trim().to_string()
+    // LVGL recolor markup ("#708092 \u{F040}#") is a colour directive around a glyph,
+    // not text: drop the colour token, the closing mark and the private-use glyphs
+    let stripped: String = text.chars().filter(|c| !is_symbol(*c)).collect();
+    let mut out = String::new();
+    let mut rest = stripped.as_str();
+    while let Some(pos) = rest.find('#') {
+        let (head, tail) = rest.split_at(pos);
+        out.push_str(head);
+        let hex = tail[1..].chars().take(6).collect::<String>();
+        if hex.len() == 6 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
+            rest = &tail[7..];
+        } else {
+            rest = &tail[1..];
+        }
+    }
+    out.push_str(rest);
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
@@ -1022,7 +1038,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let st = match spec.states.get(&snap.state) { Some(st) => st, None => return out };
     let push_label = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, style: &str, wrap: bool| {
         let (size, color, center) = style_of(style);
-        out.labels.push(Lbl { x, y, w, h, text: text.to_string(), size, color, center, wrap });
+        out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap });
     };
     if let Some(mid) = &st.menu {
         let menu = &spec.menus[mid];
