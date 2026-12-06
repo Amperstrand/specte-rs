@@ -1746,17 +1746,30 @@
    "title": "Error!",
    "with_cancel": false
   },
-  "alert.settings_updated": {
+  "alert.qr_settings_confirm_error": {
    "buttons": [
-    "Close"
+    "OK"
    ],
    "menu": null,
-   "message": "\n\nSettings updated!",
+   "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  File \".../src/specter.py\", line 132, in handle_exception\n  ...\n  File \".../src/hosts/qr.py\", line 702, in settings_menu\nTypeError: 'bool' object isn't iterable\n",
    "modal": false,
    "note": null,
    "screen": "alert",
-   "source": "src/hosts/core.py:98",
-   "title": "Success!",
+   "source": "src/specter.py:125-152 (Specter.handle_exception) for the TypeError raised at src/hosts/qr.py:702 (QRHost.settings_menu)",
+   "title": "Error!",
+   "with_cancel": false
+  },
+  "alert.settings_confirm_error": {
+   "buttons": [
+    "OK"
+   ],
+   "menu": null,
+   "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  File \".../src/specter.py\", line 132, in handle_exception\n  ...\n  File \".../src/hosts/core.py\", line 96, in settings_menu\nTypeError: 'bool' object isn't subscriptable\n",
+   "modal": false,
+   "note": null,
+   "screen": "alert",
+   "source": "src/specter.py:125-152 (Specter.handle_exception: alert 'Something unexpected happened...' with the traceback, button_text='OK') for the TypeError raised at src/hosts/core.py:96 (Host.settings_menu), reached from src/hosts/usb.py:50 (USBHost.settings_menu) and from the SD card settings",
+   "title": "Error!",
    "with_cancel": false
   },
   "alert.tx_signed": {
@@ -2377,20 +2390,6 @@
    "screen": "prompt",
    "source": "src/specter.py:592",
    "title": "Reboot the device?",
-   "with_cancel": false
-  },
-  "prompt.reboot_required": {
-   "buttons": [
-    "Cancel",
-    "Confirm"
-   ],
-   "menu": null,
-   "message": "Settings have been updated and will become active after reboot.\n\nDo you want to reboot now?",
-   "modal": false,
-   "note": null,
-   "screen": "prompt",
-   "source": "src/specter.py:501",
-   "title": "Reboot required!",
    "with_cancel": false
   },
   "prompt.sd_saved": {
@@ -16043,94 +16042,86 @@
    "push": null,
    "set": [
     {
-     "from": "toggle",
-     "key": "host.usb.enabled",
-     "op": "set_from"
-    },
-    {
-     "from": "changed",
-     "key": "usb_changed",
-     "op": "set_from"
+     "op": "clear_stack"
     }
    ],
-   "source": "src/hosts/core.py:95",
-   "to": "alert.settings_updated",
+   "source": "src/hosts/core.py:96 (Host.settings_menu subscripts the boolean HostSettings returns -> TypeError, called from src/hosts/usb.py:50; nothing is saved)",
+   "to": "alert.settings_confirm_error",
    "when": true
   },
   {
-   "arg": "Close",
+   "arg": "OK",
    "depth": 1,
    "do": "click",
    "error": null,
-   "from": "alert.settings_updated",
+   "from": "alert.settings_confirm_error",
    "host_result": null,
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/hosts/core.py:98 -> back to communication menu loop",
-   "to": "$pop",
+   "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons)",
+   "to": "menu.init",
    "when": [
     "not",
     [
      "var",
-     "usb_changed"
+     "mnemonic_loaded"
     ]
    ]
   },
   {
-   "arg": "Close",
+   "arg": "OK",
    "depth": 1,
    "do": "click",
    "error": null,
-   "from": "alert.settings_updated",
-   "host_result": null,
-   "pipeline": null,
-   "push": null,
-   "set": [
-    {
-     "key": "usb_changed",
-     "op": "set",
-     "value": false
-    }
-   ],
-   "source": "src/hosts/usb.py:58 (reboot required)",
-   "to": "prompt.reboot_required",
-   "when": [
-    "var",
-    "usb_changed"
-   ]
-  },
-  {
-   "arg": "Cancel",
-   "depth": 1,
-   "do": "click",
-   "error": null,
-   "from": "prompt.reboot_required",
+   "from": "alert.settings_confirm_error",
    "host_result": null,
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/specter.py:505 (declined -> menu loop)",
-   "to": "$pop",
-   "when": true
+   "source": "src/specter.py:212 (the exception unwinds to the main loop; with a key in RAM it resumes at the main menu, as after 'Lock device')",
+   "to": "menu.main",
+   "when": [
+    "var",
+    "mnemonic_loaded"
+   ]
   },
   {
-   "arg": "Confirm",
+   "arg": "OK",
    "depth": 1,
    "do": "click",
    "error": null,
-   "from": "prompt.reboot_required",
+   "from": "alert.qr_settings_confirm_error",
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [
-    {
-     "op": "clear_stack"
-    }
-   ],
-   "source": "src/specter.py:506 (reboot)",
-   "to": "boot",
-   "when": true
+   "set": [],
+   "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons)",
+   "to": "menu.init",
+   "when": [
+    "not",
+    [
+     "var",
+     "mnemonic_loaded"
+    ]
+   ]
+  },
+  {
+   "arg": "OK",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "alert.qr_settings_confirm_error",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/specter.py:212 (the exception unwinds to the main loop; with a key in RAM it resumes at the main menu, as after 'Lock device')",
+   "to": "menu.main",
+   "when": [
+    "var",
+    "mnemonic_loaded"
+   ]
   },
   {
    "arg": "Cancel",
@@ -16155,9 +16146,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
-   "source": "src/hosts/qr.py:680 (save_settings + alert)",
-   "to": "alert.settings_updated",
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/hosts/qr.py:702 (QRHost.settings_menu iterates the boolean HostSettings returns -> TypeError; nothing is saved)",
+   "to": "alert.qr_settings_confirm_error",
    "when": true
   },
   {
@@ -16183,9 +16178,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
-   "source": "src/hosts/core.py:95",
-   "to": "alert.settings_updated",
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/hosts/core.py:96 (Host.settings_menu subscripts the boolean HostSettings returns -> TypeError; nothing is saved)",
+   "to": "alert.settings_confirm_error",
    "when": true
   },
   {
