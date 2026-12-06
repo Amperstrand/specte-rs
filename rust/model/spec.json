@@ -19220,7 +19220,7 @@
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError)",
+   "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError). sd_absent instead of sd_present, as for the wallet export (src/apps/wallets/wallet.py:90): the models start with sd_present false, which is the card the legacy simulator emulates as present. From the source, not recorded",
    "to": "error",
    "when": [
     "and",
@@ -19236,11 +19236,8 @@
      ]
     ],
     [
-     "not",
-     [
-      "var",
-      "sd_present"
-     ]
+     "var",
+     "sd_absent"
     ]
    ]
   },
@@ -19254,7 +19251,7 @@
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError)",
+   "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError). sd_absent for the same reason as the Specter-DIY format. From the source, not recorded",
    "to": "error",
    "when": [
     "and",
@@ -19270,11 +19267,8 @@
      ]
     ],
     [
-     "not",
-     [
-      "var",
-      "sd_present"
-     ]
+     "var",
+     "sd_absent"
     ]
    ]
   },
@@ -19294,7 +19288,7 @@
      "value": "specter-diy"
     }
    ],
-   "source": "src/apps/xpubs/xpubs.py:400-401, :104 -> :145-148 (specter-diy-<fingerprint>-<account>-all.txt), :158-161, then :139 (return False ends the app loop, src/specter.py:376) after the Alert('Saved!', button_text='Close') of :105-110. Recorded (session 25)",
+   "source": "src/apps/xpubs/xpubs.py:400-401, :104 -> :145-148 (specter-diy-<fingerprint>-<account>-all.txt), :158-161, then :139 (return False ends the app loop, src/specter.py:376) after the Alert('Saved!', button_text='Close') of :105-110. Recorded (session 25, edge.036 step 6: 'Saved!' with the single button 'Close' after 'Export all keys for this account'). The guard is sd_absent, not sd_present: the legacy simulator emulates the card, so the save succeeds without SD hardware",
    "to": "alert.xpub_saved",
    "when": [
     "and",
@@ -19310,8 +19304,11 @@
      ]
     ],
     [
-     "var",
-     "sd_present"
+     "not",
+     [
+      "var",
+      "sd_absent"
+     ]
     ]
    ]
   },
@@ -19347,8 +19344,11 @@
      ]
     ],
     [
-     "var",
-     "sd_present"
+     "not",
+     [
+      "var",
+      "sd_absent"
+     ]
     ]
    ]
   },
