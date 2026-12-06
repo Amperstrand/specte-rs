@@ -17557,9 +17557,15 @@
    "from": "xpubs.menu",
    "host_result": null,
    "pipeline": null,
-   "push": "xpubs.menu",
-   "set": [],
-   "source": "src/apps/xpubs/xpubs.py:101",
+   "push": null,
+   "set": [
+    {
+     "key": "xpubs.export",
+     "op": "set",
+     "value": "account"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:101-104 (menuitem 3: save_menu, then save_all_to_sd for the current account). No push: the menu returns False at :139 and the app loop ends (src/specter.py:376)",
    "to": "xpubs.save_format",
    "when": true
   },
@@ -17689,9 +17695,14 @@
      "from": "account_input or account",
      "key": "to_account",
      "op": "set_from"
+    },
+    {
+     "key": "xpubs.export",
+     "op": "set",
+     "value": "range"
     }
    ],
-   "source": "src/apps/xpubs/xpubs.py:132",
+   "source": "src/apps/xpubs/xpubs.py:132 (menuitem 4: the format menu is followed by export_multiple_accounts_xpubs, :133-135)",
    "to": "xpubs.save_format",
    "when": true
   },
@@ -17798,133 +17809,27 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
-   "source": "src/apps/xpubs/xpubs.py:398 (None)",
-   "to": "$pop",
-   "when": true
-  },
-  {
-   "arg": "Specter-DIY (plaintext)",
-   "depth": 1,
-   "do": "click",
-   "error": null,
-   "from": "xpubs.save_format",
-   "host_result": null,
-   "pipeline": null,
-   "push": null,
    "set": [
     {
-     "key": "format",
-     "op": "set",
-     "value": "specter-diy"
+     "op": "clear_stack"
     }
    ],
-   "source": "src/apps/xpubs/xpubs.py:400",
-   "to": "alert.xpub_saved",
+   "source": "src/apps/xpubs/xpubs.py:398-399 (save_menu returns None), :103 (nothing is saved), then :139 (return False ends the app loop, src/specter.py:376). Recorded: Back on 'Select a format' -> 'What do you want to do?'",
+   "to": "menu.main",
    "when": [
-    "and",
+    "==",
     [
      "var",
-     "sd_present"
+     "xpubs.export"
     ],
     [
-     "var",
-     "exporting"
+     "lit",
+     "account"
     ]
    ]
   },
   {
-   "arg": "Cold Card (json)",
-   "depth": 1,
-   "do": "click",
-   "error": null,
-   "from": "xpubs.save_format",
-   "host_result": null,
-   "pipeline": null,
-   "push": null,
-   "set": [
-    {
-     "key": "format",
-     "op": "set",
-     "value": "ckcc"
-    }
-   ],
-   "source": "src/apps/xpubs/xpubs.py:402",
-   "to": "alert.xpub_saved",
-   "when": [
-    "and",
-    [
-     "var",
-     "sd_present"
-    ],
-    [
-     "var",
-     "exporting"
-    ]
-   ]
-  },
-  {
-   "arg": "Specter-DIY (plaintext)",
-   "depth": 1,
-   "do": "click",
-   "error": null,
-   "from": "xpubs.save_format",
-   "host_result": null,
-   "pipeline": null,
-   "push": null,
-   "set": [
-    {
-     "key": "format",
-     "op": "set",
-     "value": "specter-diy"
-    }
-   ],
-   "source": "src/apps/xpubs/xpubs.py:189",
-   "to": "alert.xpubs_saved_all",
-   "when": [
-    "and",
-    [
-     "var",
-     "sd_present"
-    ],
-    [
-     "var",
-     "exporting"
-    ]
-   ]
-  },
-  {
-   "arg": "Cold Card (json)",
-   "depth": 1,
-   "do": "click",
-   "error": null,
-   "from": "xpubs.save_format",
-   "host_result": null,
-   "pipeline": null,
-   "push": null,
-   "set": [
-    {
-     "key": "format",
-     "op": "set",
-     "value": "ckcc"
-    }
-   ],
-   "source": "src/apps/xpubs/xpubs.py:200",
-   "to": "alert.xpubs_saved_all_cc",
-   "when": [
-    "and",
-    [
-     "var",
-     "sd_present"
-    ],
-    [
-     "var",
-     "exporting"
-    ]
-   ]
-  },
-  {
-   "arg": "{{format}}",
+   "arg": " Back",
    "depth": 1,
    "do": "click",
    "error": "Application error: Please insert SD card",
@@ -17933,10 +17838,298 @@
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/apps/xpubs/xpubs.py:150",
+   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None, the export still runs), :199 -> :150-151. From the source, not recorded",
    "to": "error",
    "when": [
-    "not",
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "not",
+     [
+      "var",
+      "sd_present"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": " Back",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded",
+   "to": "alert.xpubs_saved_all_cc",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "var",
+     "sd_present"
+    ]
+   ]
+  },
+  {
+   "arg": "Specter-DIY (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": "Application error: Please insert SD card",
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError)",
+   "to": "error",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "account"
+     ]
+    ],
+    [
+     "not",
+     [
+      "var",
+      "sd_present"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": "Application error: Please insert SD card",
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError)",
+   "to": "error",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "account"
+     ]
+    ],
+    [
+     "not",
+     [
+      "var",
+      "sd_present"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Specter-DIY (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "specter-diy"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:400-401, :104 -> :145-148 (specter-diy-<fingerprint>-<account>-all.txt), :158-161, then :139 (return False ends the app loop, src/specter.py:376) after the Alert('Saved!', button_text='Close') of :105-110. Recorded (session 25)",
+   "to": "alert.xpub_saved",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "account"
+     ]
+    ],
+    [
+     "var",
+     "sd_present"
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:402-403, :104 -> :145-148 (ckcc-<fingerprint>-<account>-all.json), :158-161, :105-110 Alert('Saved!', button_text='Close'): the same alert for both formats. Not recorded: the recording's 'Cold Card (json)' -> 'Success!' edge was taken after 'Export multiple accounts'",
+   "to": "alert.xpub_saved",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "account"
+     ]
+    ],
+    [
+     "var",
+     "sd_present"
+    ]
+   ]
+  },
+  {
+   "arg": "Specter-DIY (plaintext)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "specter-diy"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :175-195 (all accounts in one file; this branch has no SD card check). From the source, not recorded",
+   "to": "alert.xpubs_saved_all",
+   "when": [
+    "==",
+    [
+     "var",
+     "xpubs.export"
+    ],
+    [
+     "lit",
+     "range"
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": "Application error: Please insert SD card",
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :199 -> :150-151 (raise AppError)",
+   "to": "error",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
+    [
+     "not",
+     [
+      "var",
+      "sd_present"
+     ]
+    ]
+   ]
+  },
+  {
+   "arg": "Cold Card (json)",
+   "depth": 1,
+   "do": "click",
+   "error": null,
+   "from": "xpubs.save_format",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [
+    {
+     "key": "format",
+     "op": "set",
+     "value": "ckcc"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:132-135 -> :196-206. Recorded (session 26): START 1, END 1 -> 'Success!' / 'All accounts are saved to corresponding files.'",
+   "to": "alert.xpubs_saved_all_cc",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "xpubs.export"
+     ],
+     [
+      "lit",
+      "range"
+     ]
+    ],
     [
      "var",
      "sd_present"
@@ -17952,9 +18145,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
-   "source": "src/apps/xpubs/xpubs.py:106 -> menu()",
-   "to": "$pop",
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:105-110, then :139 (return False ends the app loop, src/specter.py:376)",
+   "to": "menu.main",
    "when": true
   },
   {
@@ -17966,9 +18163,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
-   "source": "src/apps/xpubs/xpubs.py:189 -> menu()",
-   "to": "$pop",
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:189-195, then :139 (return False ends the app loop, src/specter.py:376)",
+   "to": "menu.main",
    "when": true
   },
   {
@@ -17980,9 +18181,13 @@
    "host_result": null,
    "pipeline": null,
    "push": null,
-   "set": [],
-   "source": "src/apps/xpubs/xpubs.py:200 -> menu()",
-   "to": "$pop",
+   "set": [
+    {
+     "op": "clear_stack"
+    }
+   ],
+   "source": "src/apps/xpubs/xpubs.py:200-206, then :139 (return False ends the app loop, src/specter.py:376). Recorded (session 26): OK -> 'What do you want to do?'",
+   "to": "menu.main",
    "when": true
   },
   {
