@@ -1234,6 +1234,89 @@
    ]
   },
   {
+   "id": "edge.014",
+   "title": "Recorded: What do you want to do?",
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Import recovery phrase",
+     "expect": {
+      "screen": "menu",
+      "title": "What to use for import?",
+      "note": "\n",
+      "buttons": [
+       "Scan QR code",
+       "Open SD card file",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Open SD card file",
+     "expect": {
+      "screen": "alert",
+      "title": "Host error",
+      "buttons": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    }
+   ]
+  },
+  {
    "id": "edge.015",
    "title": "Recorded: What do you want to do?",
    "tags": [

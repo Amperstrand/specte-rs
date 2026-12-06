@@ -8473,6 +8473,73 @@
    "title": "Recorded: Wiping the device will erase everything in the internal storage!"
   },
   {
+   "id": "crawl.037",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Scan QR code",
+       "Open SD card file",
+       " Back"
+      ],
+      "note": "\n",
+      "screen": "menu",
+      "title": "What to use for import?"
+     },
+     "label": "Import recovery phrase"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Host error"
+     },
+     "label": "Open SD card file"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Host error"
+  },
+  {
    "id": "crawl.038",
    "setup": {
     "state": "boot",
@@ -9742,6 +9809,89 @@
       "title": "What do you want to do?"
      },
      "label": " Back"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.014",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Scan QR code",
+       "Open SD card file",
+       " Back"
+      ],
+      "note": "\n",
+      "screen": "menu",
+      "title": "What to use for import?"
+     },
+     "label": "Import recovery phrase"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Host error"
+     },
+     "label": "Open SD card file"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "OK"
     }
    ],
    "tags": [

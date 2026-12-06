@@ -737,6 +737,21 @@ crawl.036
     Click Button    Wipe the device
     Device Should Show    screen=prompt    buttons=["Cancel", "Confirm", "Cancel", "Confirm"]
 
+crawl.037
+    [Documentation]    Recorded: Host error
+    [Tags]    recorded    legacy_sim
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/crawl.037.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Import recovery phrase
+    Device Should Show    screen=menu    title=What to use for import?    note=\n    buttons=["Scan QR code", "Open SD card file", " Back"]
+    Click Button    Open SD card file
+    Device Should Show    screen=alert    title=Host error    buttons=["OK"]
+
 crawl.038
     [Documentation]    Recorded: Select a file
     [Tags]    recorded    legacy_sim
