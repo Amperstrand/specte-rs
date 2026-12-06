@@ -204,9 +204,26 @@ def classify_agent_log(log_path: Path) -> str:
     return "ok"
 
 
+ACTIVE_SCOPES: list[str] = []
+
+
+def stop_active_scopes() -> None:
+    """Agents run in user scopes so that a memory cap holds; they outlive this
+    process unless stopped, so every exit path comes through here."""
+    for unit in list(ACTIVE_SCOPES):
+        sh(["systemctl", "--user", "stop", unit], ROOT, 60)
+    ACTIVE_SCOPES.clear()
+
+
+def _on_term(signum, frame):  # noqa: ANN001
+    stop_active_scopes()
+    os._exit(0)
+
+
 def run_agent(brief: str, wt: Path, log_path: Path, title: str) -> int:
     cmd = [OPENCODE, "run", "--title", title]
     if systemd_ok():
+        ACTIVE_SCOPES.append(f"specte-lane-{slug(title)}.scope")
         cmd = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=6G", "-p", "MemorySwapMax=0",
                f"--unit=specte-lane-{slug(title)}", *cmd]
     env = dict(os.environ, HOME="/root", TERM="dumb", NO_COLOR="1")
@@ -333,7 +350,11 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
             PARK_FILE.write_text(until)
             log(f"provider usage limit: no dispatches before {until}")
         else:
-            state[f"backoff_lane_{lane}"] = time.time() + 600
+            n = state.get(f"ratelimits_lane_{lane}", 0) + 1
+            state[f"ratelimits_lane_{lane}"] = n
+            wait = min(3600, 600 * 2 ** (n - 1))   # 10, 20, 40, 60 minutes
+            state[f"backoff_lane_{lane}"] = time.time() + wait
+            log(f"lane {lane}: request rate limit ({n}. time), waiting {wait // 60} min")
         ledger(unit=key, outcome="parked", lane=lane, attempt=unit["attempt"], agent_rc=rc, note=sig, log=str(log_path))
         return "parked"
     changed = [l[3:].strip() for l in sh(["git", "status", "--porcelain"], wt, 30).stdout.splitlines() if l.strip()]
@@ -450,6 +471,8 @@ def main() -> int:
     if args.dry_run:
         return 0
     OUT.mkdir(parents=True, exist_ok=True)
+    signal.signal(signal.SIGTERM, _on_term)
+    signal.signal(signal.SIGINT, _on_term)
     lock = (OUT / "lock").open("w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -462,7 +485,7 @@ def main() -> int:
 
     def worker(lane: int) -> None:
         if lane > 1:
-            time.sleep(90)  # stagger: boot-time bursts hit the provider's request rate limit
+            time.sleep(150)  # stagger: boot-time bursts hit the provider's request rate limit
         while not state["stop"]:
             if not args.once and datetime.now(timezone.utc) + timedelta(minutes=80) > end:
                 log(f"lane {lane}: inside the last 80 minutes, no new unit")
@@ -493,6 +516,7 @@ def main() -> int:
             except Exception as e:  # noqa: BLE001
                 ledger(unit=unit["key"], outcome="red", lane=lane, attempt=unit["attempt"], note=f"supervisor error: {type(e).__name__}: {e}")
                 outcome = "red"
+            state[f"ratelimits_lane_{lane}"] = 0
             results.append(f"{unit['key']}={outcome}")
             log(f"lane {lane}: {unit['key']} -> {outcome}")
             state["claimed"].discard(unit["key"])
@@ -505,6 +529,7 @@ def main() -> int:
     deadline = time.time() + max(0, (end - datetime.now(timezone.utc)).total_seconds()) + 1800
     for t in threads:
         t.join(timeout=max(1, deadline - time.time()))
+    stop_active_scopes()
     closeout(args, "window ended" if not args.once else "single proof run")
     log("summary: " + ", ".join(results))
     return 0

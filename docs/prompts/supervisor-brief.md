@@ -39,8 +39,11 @@ __TASK__
   your work with `.venv/bin/python tools/validate_spec.py` and `cd rust && cargo test`.
 - Do not commit, push or create branches. Leave your changes in the working tree.
 - Use paths inside the worktree only; a relative path that escapes it ends the session.
-- Work in small steps: one tool call per response, short reasoning, run the
-  checks between steps. A single long reasoning step is cut off and the work is lost.
+- Work in small steps with short reasoning and run the checks between steps. A
+  single long reasoning step is cut off and the work is lost.
+- The provider rejects bursts: before your first tool call wait 60 seconds
+  (`sleep 60` in bash), and batch up to three independent tool calls in one
+  response instead of sending them one by one. Fewer round trips, each short.
 - Finish within about 15 minutes of tool work.
 
 ## Final message (exactly this shape)
