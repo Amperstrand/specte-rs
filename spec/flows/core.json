@@ -1072,6 +1072,34 @@
     },
     {
       "from": "host.settings.qr",
+      "do": "toggle",
+      "arg": "Enable QR scanner",
+      "to": "$self",
+      "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); QRHost.settings_menu adds this switch at src/hosts/qr.py:639. Same row as the USB toggle; not recorded in a story"
+    },
+    {
+      "from": "host.settings.qr",
+      "do": "toggle",
+      "arg": "Sound",
+      "to": "$self",
+      "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the switch is added at src/hosts/qr.py:644 ('To beep or not to beep?'). Not recorded in a story"
+    },
+    {
+      "from": "host.settings.qr",
+      "do": "toggle",
+      "arg": "Aim light",
+      "to": "$self",
+      "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the switch is added at src/hosts/qr.py:647 ('Laser eyes!'). Not recorded in a story"
+    },
+    {
+      "from": "host.settings.qr",
+      "do": "toggle",
+      "arg": "Flashlight",
+      "to": "$self",
+      "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the switch is added at src/hosts/qr.py:652 ('Can create blicks on the screen'). Not recorded in a story"
+    },
+    {
+      "from": "host.settings.qr",
       "do": "click",
       "arg": "Confirm",
       "to": "alert.qr_settings_confirm_error",
@@ -1086,6 +1114,13 @@
       "arg": "Cancel",
       "to": "$pop",
       "source": "src/hosts/core.py:95"
+    },
+    {
+      "from": "host.settings.sd",
+      "do": "toggle",
+      "arg": "Enable SD card",
+      "to": "$self",
+      "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the SD card settings add one switch through Host.settings_menu (src/hosts/core.py:86, hint at src/hosts/core.py:90). Same row as the USB toggle; not recorded in a story"
     },
     {
       "from": "host.settings.sd",

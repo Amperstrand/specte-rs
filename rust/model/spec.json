@@ -15261,6 +15261,29 @@
     {
      "box": [
       20,
+      20,
+      440,
+      31
+     ],
+     "role": "title",
+     "style": "title",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
+      56,
+      440,
+      18
+     ],
+     "optional": true,
+     "role": "note",
+     "style": "hint",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
       100,
       440,
       24
@@ -15288,6 +15311,8 @@
       100,
       30
      ],
+     "pitch": 140,
+     "repeat": "controls",
      "role": "switch",
      "type": "sw"
     },
@@ -18235,6 +18260,62 @@
    "when": true
   },
   {
+   "arg": "Enable QR scanner",
+   "depth": 1,
+   "do": "toggle",
+   "error": null,
+   "from": "host.settings.qr",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); QRHost.settings_menu adds this switch at src/hosts/qr.py:639. Same row as the USB toggle; not recorded in a story",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": "Sound",
+   "depth": 1,
+   "do": "toggle",
+   "error": null,
+   "from": "host.settings.qr",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the switch is added at src/hosts/qr.py:644 ('To beep or not to beep?'). Not recorded in a story",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": "Aim light",
+   "depth": 1,
+   "do": "toggle",
+   "error": null,
+   "from": "host.settings.qr",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the switch is added at src/hosts/qr.py:647 ('Laser eyes!'). Not recorded in a story",
+   "to": "$self",
+   "when": true
+  },
+  {
+   "arg": "Flashlight",
+   "depth": 1,
+   "do": "toggle",
+   "error": null,
+   "from": "host.settings.qr",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the switch is added at src/hosts/qr.py:652 ('Can create blicks on the screen'). Not recorded in a story",
+   "to": "$self",
+   "when": true
+  },
+  {
    "arg": "Confirm",
    "depth": 1,
    "do": "click",
@@ -18264,6 +18345,20 @@
    "set": [],
    "source": "src/hosts/core.py:95",
    "to": "$pop",
+   "when": true
+  },
+  {
+   "arg": "Enable SD card",
+   "depth": 1,
+   "do": "toggle",
+   "error": null,
+   "from": "host.settings.sd",
+   "host_result": null,
+   "pipeline": null,
+   "push": null,
+   "set": [],
+   "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the SD card settings add one switch through Host.settings_menu (src/hosts/core.py:86, hint at src/hosts/core.py:90). Same row as the USB toggle; not recorded in a story",
+   "to": "$self",
    "when": true
   },
   {

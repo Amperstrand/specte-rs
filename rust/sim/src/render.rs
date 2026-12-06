@@ -74,12 +74,17 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
         x: b.x as f32, y: b.y as f32, w: b.w as f32, h: b.h as f32,
         text: b.text.clone().into(), color: color(&b.color), text_color: color(&b.text_color), enabled: b.enabled,
     }).collect();
+    let switches: Vec<Sw> = vm.switches.iter().map(|sw| Sw {
+        x: sw.x as f32, y: sw.y as f32, w: sw.w as f32, h: sw.h as f32,
+        is_on: sw.on, track: color(&sw.track), track_on: color(&sw.track_on), knob: color(&sw.knob),
+    }).collect();
     RENDERER.with(|r| {
         if let Some(r) = r.borrow_mut().as_mut() {
             r.ui.set_bg(color(&vm.background));
             r.ui.set_topbar(color(&vm.topbar));
             r.ui.set_labels(ModelRc::new(VecModel::from(labels)));
             r.ui.set_buttons(ModelRc::new(VecModel::from(buttons)));
+            r.ui.set_switches(ModelRc::new(VecModel::from(switches)));
             r.window.set_size(slint::LogicalSize::new(width as f32, height as f32));
             r.window.request_redraw();
             slint::platform::update_timers_and_animations();

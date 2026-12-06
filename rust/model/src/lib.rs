@@ -975,11 +975,19 @@ pub struct BtnVm {
     pub text: String, pub color: String, pub text_color: String, pub enabled: bool,
 }
 
+/// An ON/OFF switch: the track fills the box, the knob is a square of the box height.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub on: bool, pub track: String, pub track_on: String, pub knob: String,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ScreenWidgets {
     pub template: String,
     pub labels: Vec<Lbl>,
     pub buttons: Vec<BtnVm>,
+    pub switches: Vec<SwVm>,
     pub background: String,
     pub topbar: String,
 }
@@ -1021,7 +1029,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let background = s(colors, "background");
     let net = model.str_var("network");
     let topbar = theme["network_names"].get(&net).or(theme["network_colors"].get(&net)).and_then(|c| c.as_str()).unwrap_or("#000000").to_string();
-    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], background, topbar };
+    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], background, topbar };
     let style_of = |name: &str| -> (i64, String, bool) {
         let st = &theme["styles"][name];
         let font = &theme["fonts"][st["font"].as_str().unwrap_or("roboto_22")];
@@ -1073,7 +1081,26 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     };
     let button_color = s(colors, "button");
     let text_button = s(colors, "text_button");
-    for w in &widgets {
+    let controls: Vec<String> = spec.transitions.iter()
+        .filter(|t| t.from == snap.state && t.do_ == Some("toggle".into()))
+        .map(|t| template(t.arg.as_deref().unwrap_or(""), &model.vars, spec))
+        .collect();
+    let switch_on = s(colors, "success");
+    let knob = s(colors, "text");
+    for w in widgets.iter().filter(|w| w["repeat"].as_str() == Some("controls")) {
+        let [x, y, ww, h] = box_of(w);
+        let pitch = w["pitch"].as_i64().unwrap_or(0);
+        for (i, text) in controls.iter().enumerate() {
+            let y = y + i as i64 * pitch;
+            match s(w, "type").as_str() {
+                "label" => push_label(&mut out, x, y, ww, h, text, w["style"].as_str().unwrap_or("body"), false),
+                "sw" => out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on: w["on"].as_bool().unwrap_or(false),
+                                                  track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() }),
+                _ => {}
+            }
+        }
+    }
+    for w in widgets.iter().filter(|w| w["repeat"].as_str() != Some("controls")) {
         let [x, y, ww, h] = box_of(w);
         match (s(w, "type").as_str(), s(w, "role").as_str()) {
             ("label", "title") => if !snap.title.is_empty() { push_label(&mut out, x, y, ww, h.max(31), snap.title.as_str(), &s(w, "style"), false) },

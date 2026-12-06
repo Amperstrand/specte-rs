@@ -13,6 +13,10 @@ export struct Btn {
     x: length, y: length, w: length, h: length,
     text: string, color: color, text-color: color, enabled: bool,
 }
+export struct Sw {
+    x: length, y: length, w: length, h: length,
+    is-on: bool, track: color, track-on: color, knob: color,
+}
 
 export component DeviceWindow inherits Window {
     width: 480px;
@@ -21,6 +25,7 @@ export component DeviceWindow inherits Window {
     in property <color> topbar;
     in property <[Lbl]> labels;
     in property <[Btn]> buttons;
+    in property <[Sw]> switches;
     callback button-clicked(int);
 
     background: bg;
@@ -37,6 +42,18 @@ export component DeviceWindow inherits Window {
             horizontal-alignment: l.center ? TextHorizontalAlignment.center : TextHorizontalAlignment.left;
             vertical-alignment: TextVerticalAlignment.top;
             overflow: elide;
+        }
+    }
+    // switch: a pill-shaped track from the spec box, the knob on the left (off) or right (on)
+    for sw in switches: Rectangle {
+        x: sw.x; y: sw.y; width: sw.w; height: sw.h;
+        border-radius: sw.h / 2;
+        background: sw.is-on ? sw.track-on : sw.track;
+        Rectangle {
+            x: sw.is-on ? parent.width - sw.h : 0;
+            width: sw.h; height: sw.h;
+            border-radius: sw.h / 2;
+            background: sw.knob;
         }
     }
     for b[i] in buttons: Rectangle {
