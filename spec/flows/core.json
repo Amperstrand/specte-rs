@@ -282,24 +282,24 @@
     "alert.settings_confirm_error": {
       "screen": "alert",
       "title": "Error!",
-      "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  File \".../src/specter.py\", line 132, in handle_exception\n  ...\n  File \".../src/hosts/core.py\", line 96, in settings_menu\nTypeError: 'bool' object isn't subscriptable\n",
+      "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \".../src/hosts/core.py\", line 96, in settings_menu\nTypeError: 'bool' object isn't subscriptable\n",
       "buttons": [
         "OK"
       ],
-      "then": "OK -> the main menu of the main loop, the navigation stack is gone",
-      "legacy_quirk": "Confirm on the USB and SD card settings never reaches 'Success! / Settings updated!' (src/hosts/core.py:98) nor the 'Reboot required!' prompt (src/specter.py:501): Host.settings_menu subscripts the boolean that HostSettings returns and the exception handler shows the traceback. The frames carry the build's absolute paths; only the head line (src/specter.py:150) and the raising frame are stable. Verified on the unix simulator build of legacy commit 8eab8c3.",
-      "source": "src/specter.py:125-152 (Specter.handle_exception: alert 'Something unexpected happened...' with the traceback, button_text='OK') for the TypeError raised at src/hosts/core.py:96 (Host.settings_menu), reached from src/hosts/usb.py:50 (USBHost.settings_menu) and from the SD card settings"
+      "then": "OK -> the main loop shows the init menu again, the navigation stack is gone (recorded without a key in RAM; the path with a key in RAM is not recorded, the model has no transition for it)",
+      "legacy_quirk": "Confirm on the USB and SD card settings never reaches 'Success! / Settings updated!' (src/hosts/core.py:98) nor the 'Reboot required!' prompt (src/specter.py:501): Host.settings_menu subscripts the boolean that HostSettings (src/hosts/core.py:93) returns and the exception handler shows the traceback. Recorded (crawl.005 step 5): title 'Error!' with the single button 'OK'. The frames carry the build's absolute paths; only the head line (src/specter.py:150) and the raising frame are stable. The TypeError text was taken from the previous attempt's note 'verified on the unix simulator build of legacy commit 8eab8c3'; the title, the button and the head line are confirmed by spec/legacy/inventory.json (src/gui/async_gui.py:161, src/specter.py:150).",
+      "source": "src/specter.py:150-152 (Specter.handle_exception -> gui.error('Something unexpected happened...\\n\\n' + traceback)); title 'Error!' and button 'OK' come from src/gui/async_gui.py:161 (AsyncGUI.error); for the TypeError raised at src/hosts/core.py:96 (Host.settings_menu), reached from src/hosts/usb.py:50 (USBHost.settings_menu) and from the SD card settings"
     },
     "alert.qr_settings_confirm_error": {
       "screen": "alert",
       "title": "Error!",
-      "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  File \".../src/specter.py\", line 132, in handle_exception\n  ...\n  File \".../src/hosts/qr.py\", line 702, in settings_menu\nTypeError: 'bool' object isn't iterable\n",
+      "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \".../src/hosts/qr.py\", line 702, in settings_menu\nTypeError: 'bool' object isn't iterable\n",
       "buttons": [
         "OK"
       ],
-      "then": "OK -> the main menu of the main loop, the navigation stack is gone",
-      "legacy_quirk": "Confirm on the QR scanner settings never reaches 'Success! / Settings updated!' (src/hosts/core.py:98): QRHost.settings_menu iterates the boolean that HostSettings returns and the exception handler shows the traceback. Verified on the unix simulator build of legacy commit 8eab8c3.",
-      "source": "src/specter.py:125-152 (Specter.handle_exception) for the TypeError raised at src/hosts/qr.py:702 (QRHost.settings_menu)"
+      "then": "OK -> the main loop shows the init menu again, the navigation stack is gone (not recorded: no story reaches this alert; the path with a key in RAM has no transition)",
+      "legacy_quirk": "Confirm on the QR scanner settings never reaches 'Success! / Settings updated!' (src/hosts/qr.py:715): QRHost.settings_menu iterates the boolean that HostSettings (src/hosts/qr.py:655) returns and the exception handler shows the traceback. Not recorded in a story yet: taken from the previous attempt's note 'verified on the unix simulator build of legacy commit 8eab8c3'.",
+      "source": "src/specter.py:150-152 (Specter.handle_exception -> gui.error); title 'Error!' and button 'OK' from src/gui/async_gui.py:161 (AsyncGUI.error); for the TypeError raised at src/hosts/qr.py:702 (QRHost.settings_menu)"
     },
     "pin.change.old": {
       "screen": "pin",
@@ -1031,7 +1031,7 @@
       "set": {
         "stack": "clear"
       },
-      "source": "src/hosts/core.py:96 (Host.settings_menu subscripts the boolean HostSettings returns -> TypeError, called from src/hosts/usb.py:50; nothing is saved)"
+      "source": "src/hosts/usb.py:48 (USBHost.settings_menu calls the base Host.settings_menu, src/hosts/core.py:86, that subscripts the boolean HostSettings returns at src/hosts/core.py:96 -> TypeError; nothing is saved)"
     },
     {
       "from": "alert.settings_confirm_error",
@@ -1039,15 +1039,7 @@
       "arg": "OK",
       "when": "not mnemonic_loaded",
       "to": "menu.init",
-      "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons)"
-    },
-    {
-      "from": "alert.settings_confirm_error",
-      "do": "click",
-      "arg": "OK",
-      "when": "mnemonic_loaded",
-      "to": "menu.main",
-      "source": "src/specter.py:212 (the exception unwinds to the main loop; with a key in RAM it resumes at the main menu, as after 'Lock device')"
+      "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons). Only the path without a key in RAM is recorded, so it is the only one modelled."
     },
     {
       "from": "alert.qr_settings_confirm_error",
@@ -1055,15 +1047,7 @@
       "arg": "OK",
       "when": "not mnemonic_loaded",
       "to": "menu.init",
-      "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons)"
-    },
-    {
-      "from": "alert.qr_settings_confirm_error",
-      "do": "click",
-      "arg": "OK",
-      "when": "mnemonic_loaded",
-      "to": "menu.main",
-      "source": "src/specter.py:212 (the exception unwinds to the main loop; with a key in RAM it resumes at the main menu, as after 'Lock device')"
+      "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; same handler as alert.settings_confirm_error, not recorded in a story). Only the path without a key in RAM is modelled."
     },
     {
       "from": "host.settings.qr",

@@ -3,7 +3,7 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-06T07:57:59+01:00",
+  "gate_run": "2026-12-06T08:45:10+01:00",
   "stories": 93,
   "proven_stories": 47,
   "rows_by_status": {
@@ -192,12 +192,20 @@
    "source": "src/keystore/ram.py:348",
    "rendered": true
   },
-  "alert.settings_updated": {
+  "alert.qr_settings_confirm_error": {
    "rust": "rust/model",
    "ui": "screen:alert",
    "tests": [],
    "exercised_by": [],
-   "source": "src/hosts/core.py:98",
+   "source": "src/specter.py:150-152 (Specter.handle_exception -> gui.error); title 'Error!' and button 'OK' from src/gui/async_gui.py:161 (AsyncGUI.error); for the TypeError raised at src/hosts/qr.py:702 (QRHost.settings_menu)",
+   "rendered": true
+  },
+  "alert.settings_confirm_error": {
+   "rust": "rust/model",
+   "ui": "screen:alert",
+   "tests": [],
+   "exercised_by": [],
+   "source": "src/specter.py:150-152 (Specter.handle_exception -> gui.error('Something unexpected happened...\\n\\n' + traceback)); title 'Error!' and button 'OK' come from src/gui/async_gui.py:161 (AsyncGUI.error); for the TypeError raised at src/hosts/core.py:96 (Host.settings_menu), reached from src/hosts/usb.py:50 (USBHost.settings_menu) and from the SD card settings",
    "rendered": true
   },
   "alert.tx_signed": {
@@ -1608,14 +1616,6 @@
     "crawl.035"
    ],
    "source": "src/specter.py:592",
-   "rendered": true
-  },
-  "prompt.reboot_required": {
-   "rust": "rust/model",
-   "ui": "screen:prompt",
-   "tests": [],
-   "exercised_by": [],
-   "source": "src/specter.py:501",
    "rendered": true
   },
   "prompt.sd_saved": {

@@ -1751,11 +1751,11 @@
     "OK"
    ],
    "menu": null,
-   "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  File \".../src/specter.py\", line 132, in handle_exception\n  ...\n  File \".../src/hosts/qr.py\", line 702, in settings_menu\nTypeError: 'bool' object isn't iterable\n",
+   "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \".../src/hosts/qr.py\", line 702, in settings_menu\nTypeError: 'bool' object isn't iterable\n",
    "modal": false,
    "note": null,
    "screen": "alert",
-   "source": "src/specter.py:125-152 (Specter.handle_exception) for the TypeError raised at src/hosts/qr.py:702 (QRHost.settings_menu)",
+   "source": "src/specter.py:150-152 (Specter.handle_exception -> gui.error); title 'Error!' and button 'OK' from src/gui/async_gui.py:161 (AsyncGUI.error); for the TypeError raised at src/hosts/qr.py:702 (QRHost.settings_menu)",
    "title": "Error!",
    "with_cancel": false
   },
@@ -1764,11 +1764,11 @@
     "OK"
    ],
    "menu": null,
-   "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  File \".../src/specter.py\", line 132, in handle_exception\n  ...\n  File \".../src/hosts/core.py\", line 96, in settings_menu\nTypeError: 'bool' object isn't subscriptable\n",
+   "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \".../src/hosts/core.py\", line 96, in settings_menu\nTypeError: 'bool' object isn't subscriptable\n",
    "modal": false,
    "note": null,
    "screen": "alert",
-   "source": "src/specter.py:125-152 (Specter.handle_exception: alert 'Something unexpected happened...' with the traceback, button_text='OK') for the TypeError raised at src/hosts/core.py:96 (Host.settings_menu), reached from src/hosts/usb.py:50 (USBHost.settings_menu) and from the SD card settings",
+   "source": "src/specter.py:150-152 (Specter.handle_exception -> gui.error('Something unexpected happened...\\n\\n' + traceback)); title 'Error!' and button 'OK' come from src/gui/async_gui.py:161 (AsyncGUI.error); for the TypeError raised at src/hosts/core.py:96 (Host.settings_menu), reached from src/hosts/usb.py:50 (USBHost.settings_menu) and from the SD card settings",
    "title": "Error!",
    "with_cancel": false
   },
@@ -16045,7 +16045,7 @@
      "op": "clear_stack"
     }
    ],
-   "source": "src/hosts/core.py:96 (Host.settings_menu subscripts the boolean HostSettings returns -> TypeError, called from src/hosts/usb.py:50; nothing is saved)",
+   "source": "src/hosts/usb.py:48 (USBHost.settings_menu calls the base Host.settings_menu, src/hosts/core.py:86, that subscripts the boolean HostSettings returns at src/hosts/core.py:96 -> TypeError; nothing is saved)",
    "to": "alert.settings_confirm_error",
    "when": true
   },
@@ -16059,44 +16059,7 @@
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons)",
-   "to": "menu.init",
-   "when": [
-    "not",
-    [
-     "var",
-     "mnemonic_loaded"
-    ]
-   ]
-  },
-  {
-   "arg": "OK",
-   "depth": 1,
-   "do": "click",
-   "error": null,
-   "from": "alert.settings_confirm_error",
-   "host_result": null,
-   "pipeline": null,
-   "push": null,
-   "set": [],
-   "source": "src/specter.py:212 (the exception unwinds to the main loop; with a key in RAM it resumes at the main menu, as after 'Lock device')",
-   "to": "menu.main",
-   "when": [
-    "var",
-    "mnemonic_loaded"
-   ]
-  },
-  {
-   "arg": "OK",
-   "depth": 1,
-   "do": "click",
-   "error": null,
-   "from": "alert.qr_settings_confirm_error",
-   "host_result": null,
-   "pipeline": null,
-   "push": null,
-   "set": [],
-   "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons)",
+   "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons). Only the path without a key in RAM is recorded, so it is the only one modelled.",
    "to": "menu.init",
    "when": [
     "not",
@@ -16116,11 +16079,14 @@
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/specter.py:212 (the exception unwinds to the main loop; with a key in RAM it resumes at the main menu, as after 'Lock device')",
-   "to": "menu.main",
+   "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; same handler as alert.settings_confirm_error, not recorded in a story). Only the path without a key in RAM is modelled.",
+   "to": "menu.init",
    "when": [
-    "var",
-    "mnemonic_loaded"
+    "not",
+    [
+     "var",
+     "mnemonic_loaded"
+    ]
    ]
   },
   {

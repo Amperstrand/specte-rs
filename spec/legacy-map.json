@@ -50,7 +50,7 @@
   "stories": 93,
   "states": 104,
   "states_exercised": 59,
-  "transitions": 248,
+  "transitions": 246,
   "transitions_exercised": 94,
   "renderer": {
    "templates": 23,
@@ -2011,15 +2011,12 @@
      "templates": [],
      "menus": [],
      "states": [
-      "alert.settings_updated",
       "host.settings.sd",
       "host.settings.usb"
      ],
      "transitions": [
-      "alert.settings_updated: click Close",
       "host.settings.sd: click Cancel",
-      "host.settings.sd: click Confirm",
-      "host.settings.usb: click Confirm"
+      "host.settings.sd: click Confirm"
      ],
      "stories": [
       "crawl.031",
@@ -2037,14 +2034,13 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.settings_updated": "no test",
       "states:host.settings.sd": "done",
       "states:host.settings.usb": "no test"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 2 no test"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -2549,7 +2545,7 @@
      "menus": [],
      "states": [],
      "transitions": [
-      "alert.settings_updated: click Close"
+      "host.settings.usb: click Confirm"
      ],
      "stories": []
     },
