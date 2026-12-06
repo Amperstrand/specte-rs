@@ -10386,6 +10386,183 @@
    "title": "Recorded: Device settings"
   },
   {
+   "id": "edge.019",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "prompt",
+      "title": "Reboot the device?"
+     },
+     "label": "Reboot"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Cancel"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.020",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "prompt"
+     },
+     "label": "Wipe the device"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "Cancel"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
    "id": "edge.021",
    "setup": {
     "state": "boot",
