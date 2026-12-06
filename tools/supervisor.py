@@ -262,6 +262,48 @@ def link_venv(wt: Path) -> None:
     os.symlink(ROOT / ".venv", link)
 
 
+def bank(wt: Path, key: str, attempt: int) -> None:
+    """Commit the agent's working tree to its branch before any classification.
+    The venv link is ignored so `add -A` skips it; naming it in the pathspec instead
+    made git refuse the whole add ('paths are ignored by .gitignore', exit 1) and an
+    agent's 21 minutes stayed uncommitted. It is unstaged again for an older checkout
+    that ignores directories only, and pushable() refuses a symlink regardless."""
+    git("add", "-A", cwd=wt)
+    sh(["git", "reset", "-q", "--", ".venv"], wt, 30)
+    git("-c", "user.name=specte-agent", "-c", "user.email=agent@amperstrand.local",
+        "commit", "-q", "-m", f"agent: {key} (attempt {attempt})", cwd=wt)
+
+
+def recover_dirty(wt: Path, key: str) -> None:
+    """A worktree left by a killed or failed run may hold uncommitted agent work.
+    It is committed to its branch before the worktree is replaced, so the retry
+    resumes from it instead of repeating the work."""
+    try:
+        if wt.exists() and sh(["git", "status", "--porcelain"], wt, 30).stdout.strip():
+            bank(wt, key, 0)
+            log(f"{key}: uncommitted work found in {wt.name}, committed to its branch")
+    except Exception as e:  # noqa: BLE001
+        log(f"{key}: could not bank the work left in {wt.name}: {e}")
+
+
+def record_infra(key: str, lane: int, attempt: int, note: str, **extra) -> None:
+    """An infrastructure failure is not an attempt: the unit keeps its attempts.
+    Three in a row mean the loop itself is broken, so dispatch parks for half an
+    hour instead of grinding through agents."""
+    streak = 0
+    for r in reversed(read_ledger()):
+        if r.get("outcome") == "infra":
+            streak += 1
+        else:
+            break
+    if streak >= 2:
+        until = (datetime.now(timezone.utc) + timedelta(minutes=30)).isoformat()
+        PARK_FILE.write_text(until)
+        note += f"; {streak + 1} in a row, dispatch parked until {until}"
+    ledger(unit=key, outcome="infra", lane=lane, attempt=attempt, note=note, **extra)
+    log(f"lane {lane}: {key}: {note}")
+
+
 def stop_active_scopes() -> None:
     """Agents run in user scopes so that a memory cap holds; they outlive this
     process unless stopped, so every exit path comes through here."""
@@ -416,9 +458,14 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
     LOGS.mkdir(parents=True, exist_ok=True)
     BRIEFS.mkdir(parents=True, exist_ok=True)
     log_path = LOGS / f"{slug(key)}-a{unit['attempt']}.log"
+    n = 2
+    while log_path.exists():   # a retry under the same attempt number never overwrites evidence
+        log_path = LOGS / f"{slug(key)}-a{unit['attempt']}-{n}.log"
+        n += 1
     started = time.time()
     try:
         git("fetch", "origin")
+        recover_dirty(wt, key)
         # a branch that survived a red attempt carries that attempt's banked commit: the retry
         # replays it on current main instead of paying for the same discovery again
         tip = sh(["git", "rev-parse", "--verify", "-q", branch], ROOT, 30).stdout.strip()
@@ -437,22 +484,7 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
                 log(f"lane {lane}: {key}: resuming from the work the previous attempt banked")
         link_venv(wt)
     except Exception as e:  # noqa: BLE001
-        # an infrastructure failure is not an attempt: the agent never ran, and three
-        # in a row mean the loop itself is broken, so dispatch parks instead of burning
-        # through the whole queue
-        streak = 0
-        for r in reversed(read_ledger()):
-            if r.get("outcome") == "infra":
-                streak += 1
-            else:
-                break
-        note = f"worktree setup failed: {e}"
-        if streak >= 2:
-            until = (datetime.now(timezone.utc) + timedelta(minutes=30)).isoformat()
-            PARK_FILE.write_text(until)
-            note += f"; {streak + 1} in a row, dispatch parked until {until}"
-        ledger(unit=key, outcome="infra", lane=lane, attempt=unit["attempt"], note=note)
-        log(f"lane {lane}: {key}: {note}")
+        record_infra(key, lane, unit["attempt"], f"worktree setup failed: {e}")
         return "red"
     brief = render_brief(unit, wt, branch, resume)
     (BRIEFS / f"{slug(key)}-a{unit['attempt']}.md").write_text(brief)
@@ -484,9 +516,7 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
     # bank the work on the branch FIRST: whatever the classification below says, nothing is lost
     sh([".venv/bin/python", "tools/compile_spec.py"], wt, 120)
     sh([".venv/bin/python", "tools/gen_robot.py"], wt, 120)
-    git("add", "-A", "--", ".", ":(exclude).venv", cwd=wt)
-    git("-c", "user.name=specte-agent", "-c", "user.email=agent@amperstrand.local",
-        "commit", "-q", "-m", f"agent: {key} (attempt {unit['attempt']})", cwd=wt)
+    bank(wt, key, unit["attempt"])
     forbidden = [c for c in changed if any(c.startswith(p) for p in NEVER_TOUCH)
                  or not any(c.startswith(p) for p in ALLOWED_PREFIXES)]
     if forbidden:
@@ -501,7 +531,8 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
         log(f"lane {lane}: {key}: only the generated maps are stale, regenerating and gating again")
         sh([".venv/bin/python", "tools/gen_port_map.py"], wt, 300)
         sh([".venv/bin/python", "tools/legacy_map.py", "--write"], wt, 300)
-        git("add", "-A", "--", ".", ":(exclude).venv", cwd=wt)
+        git("add", "-A", cwd=wt)
+        sh(["git", "reset", "-q", "--", ".venv"], wt, 30)
         git("-c", "user.name=specte-agent", "-c", "user.email=agent@amperstrand.local",
             "commit", "-q", "--amend", "--no-edit", cwd=wt)
         ok, summary, fails = gate(wt)
@@ -634,7 +665,10 @@ def main() -> int:
             try:
                 outcome = run_unit(unit, lane, state)
             except Exception as e:  # noqa: BLE001
-                ledger(unit=unit["key"], outcome="red", lane=lane, attempt=unit["attempt"], note=f"supervisor error: {type(e).__name__}: {e}")
+                lp = LOGS / f"{slug(unit['key'])}-a{unit['attempt']}.log"
+                record_infra(unit["key"], lane, unit["attempt"], f"supervisor error: {type(e).__name__}: {e}",
+                             log=str(lp), branch=f"agent/{slug(unit['key'])}",
+                             agent_tail=lp.read_text(errors="replace")[-600:] if lp.exists() else "")
                 outcome = "red"
             state[f"ratelimits_lane_{lane}"] = 0
             results.append(f"{unit['key']}={outcome}")
