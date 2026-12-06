@@ -189,3 +189,20 @@ Timer `specte-supervisor.timer` fires at 2026-12-06T07:10:13Z, the service runs 
 Restarted at 07:1xZ with one lane (`--until 2026-12-06T14:58:13Z --lanes 1`): the account is shared with about eight other active agent streams, so a second lane only adds request-rate deaths. Backoff doubles per lane; agent scopes are stopped when the supervisor stops.
 
 Restarted again at about 07:4xZ: the first real unit was marked red only because both generated maps were stale (one of them by my own earlier spec commit); the supervisor now regenerates the maps and gates again when they are the only red gate, and a retry resumes from the work the previous attempt banked.
+
+## First green unit, then a fault (07:17Z to 07:55Z)
+
+- 07:17Z: `crawl.005` green on attempt 2 (47/47 on spec, rust_sim and the legacy firmware) and
+  pushed to main (`b46ee58`): the merge path is proven. The fix mirrors a legacy quirk: confirming
+  the USB or SD host settings ends in the "Something unexpected happened..." alert, not "Success!".
+- 07:27Z: the supervisor banked that unit with `git add -A`, which captured the worktree's `.venv`
+  link and pushed it to main. Every later worktree inherited it as a self-referencing loop, setup
+  failed for each unit, and ten units were marked stuck in thirty seconds. Syncing the main
+  checkout deleted the real virtualenv under the link. Service stopped at 07:28:30Z.
+- 07:30Z to 07:53Z, on main as `892e601`: link removed from the tree, virtualenv rebuilt from
+  the new `requirements.txt`, supervisor refuses symlinks and paths outside the allowed prefixes,
+  infrastructure failures never count as attempts, stories reconciled by hand.
+- 07:53Z: restarted with one lane; first unit `crawl.007`.
+
+State at 07:55Z: gate suite 48 stories, edge stories 48, 96 replay in both models, work list 19
+recorded paths, port map 73 of 144 rows done, 4 of 23 templates fully drawn by the Slint window.
