@@ -230,15 +230,16 @@ def run_agent(brief: str, wt: Path, log_path: Path, title: str) -> int:
             return -9
 
 
-def gate(wt: Path) -> tuple[bool, str]:
-    """The full gate in the worktree. Returns (pass, summary lines)."""
+def gate(wt: Path) -> tuple[bool, str, list[str]]:
+    """The full gate in the worktree. Returns (pass, summary lines, names of failed gates)."""
     try:
         r = sh(["tools/gate.sh"], wt, GATE_TIMEOUT)
     except subprocess.TimeoutExpired:
-        return False, "gate timed out"
+        return False, "gate timed out", ["timeout"]
     lines = [l for l in r.stdout.splitlines() if re.match(r"^\d+ tests, ", l) or l.startswith(("== gate result", "GATE FAILED"))]
     ok = r.returncode == 0 and any("gate result: PASS" in l for l in lines)
-    return ok, " | ".join(lines[-8:])
+    fails = [l.replace("GATE FAILED:", "").strip() for l in lines if l.startswith("GATE FAILED")]
+    return ok, " | ".join(lines[-8:]), fails
 
 
 def integrate(wt: Path, msg_if_dirty: str) -> tuple[bool, str]:
@@ -352,7 +353,15 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
     git("add", "-A", cwd=wt)
     git("-c", "user.name=specte-agent", "-c", "user.email=agent@amperstrand.local",
         "commit", "-q", "-m", f"agent: {key} (attempt {unit['attempt']})", cwd=wt)
-    ok, summary = gate(wt)
+    ok, summary, fails = gate(wt)
+    if not ok and fails == ["gen_port_map --check"]:
+        # port/map.json must equal what a gate run proves; a spec fix changes the proven rows,
+        # so regenerate it from the run that just finished and let the gate judge again
+        sh([".venv/bin/python", "tools/gen_port_map.py"], wt, 300)
+        git("add", "port/map.json", cwd=wt)
+        git("-c", "user.name=specte-agent", "-c", "user.email=agent@amperstrand.local",
+            "commit", "-q", "--amend", "--no-edit", cwd=wt)
+        ok, summary, fails = gate(wt)
     duration = int(time.time() - started)
     if not ok:
         ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], agent_rc=rc, gate=summary,
