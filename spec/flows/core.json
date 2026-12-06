@@ -1128,7 +1128,9 @@
       "do": "click",
       "arg": "Cancel",
       "to": "$pop",
-      "source": "src/specter.py:597 (return -> menu loop)"
+      "depth": 2,
+      "source": "src/specter.py:592-597 (`if await self.prompt(...): self.reboot()` then `return`: a declined prompt leaves the device settings loop, exactly like the About branch at src/specter.py:611-612 and the PIN branch at 608-610; the caller menu is shown again)",
+      "note": "recorded (edge.019 step 4): Cancel -> 'What do you want to do?' with the init menu buttons. A `return` cannot continue the while loop of update_devsettings, so the earlier 'menu loop' reading showed 'Device settings' instead"
     },
     {
       "from": "prompt.reboot",
@@ -1146,7 +1148,9 @@
       "do": "click",
       "arg": "Cancel",
       "to": "$pop",
-      "source": "src/specter.py:607 (return)"
+      "depth": 2,
+      "source": "src/specter.py:600-607 (`if await self.prompt(...)` then `return` at the branch level, same shape as the reboot branch 592-597: a declined prompt leaves the device settings loop, the caller menu is shown again)",
+      "note": "recorded (edge.020 step 4, same divergence as edge.019): Cancel -> 'What do you want to do?' with the init menu buttons"
     },
     {
       "from": "prompt.wipe",

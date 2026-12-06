@@ -17970,7 +17970,7 @@
   },
   {
    "arg": "Cancel",
-   "depth": 1,
+   "depth": 2,
    "do": "click",
    "error": null,
    "from": "prompt.reboot",
@@ -17978,7 +17978,7 @@
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/specter.py:597 (return -> menu loop)",
+   "source": "src/specter.py:592-597 (`if await self.prompt(...): self.reboot()` then `return`: a declined prompt leaves the device settings loop, exactly like the About branch at src/specter.py:611-612 and the PIN branch at 608-610; the caller menu is shown again)",
    "to": "$pop",
    "when": true
   },
@@ -18007,7 +18007,7 @@
   },
   {
    "arg": "Cancel",
-   "depth": 1,
+   "depth": 2,
    "do": "click",
    "error": null,
    "from": "prompt.wipe",
@@ -18015,7 +18015,7 @@
    "pipeline": null,
    "push": null,
    "set": [],
-   "source": "src/specter.py:607 (return)",
+   "source": "src/specter.py:600-607 (`if await self.prompt(...)` then `return` at the branch level, same shape as the reboot branch 592-597: a declined prompt leaves the device settings loop, the caller menu is shown again)",
    "to": "$pop",
    "when": true
   },
