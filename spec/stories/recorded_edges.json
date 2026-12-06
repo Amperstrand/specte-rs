@@ -906,6 +906,71 @@
    ]
   },
   {
+   "id": "edge.009",
+   "title": "Recorded: Enter your recovery phrase",
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase",
+     "expect": {
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase",
+      "buttons": [
+       "fix"
+      ]
+     }
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon about abandon about",
+     "expect": {
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase",
+      "buttons": [
+       "fix"
+      ]
+     }
+    }
+   ]
+  },
+  {
    "id": "edge.010",
    "title": "Recorded: What do you want to do?",
    "tags": [

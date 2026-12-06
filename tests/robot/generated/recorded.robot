@@ -764,3 +764,16 @@ crawl.038
     Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
     Click Button    Load key
     Device Should Show    screen=menu    title=Select a file    buttons=["Cancel"]
+
+crawl.039
+    [Documentation]    Recorded: Enter your recovery phrase
+    [Tags]    recorded    legacy_sim
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/crawl.039.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Enter recovery phrase
+    Device Should Show    screen=mnemonic_recover    title=Enter your recovery phrase    buttons=["fix"]

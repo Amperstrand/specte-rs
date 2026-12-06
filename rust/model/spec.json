@@ -8594,6 +8594,59 @@
    "title": "Recorded: Select a file"
   },
   {
+   "id": "crawl.039",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "fix"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Enter your recovery phrase"
+  },
+  {
    "id": "edge.001",
    "setup": {
     "state": "boot",
@@ -9490,6 +9543,71 @@
     "edge"
    ],
    "title": "Recorded: Your master public key"
+  },
+  {
+   "id": "edge.009",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "fix"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "expect": {
+      "buttons": [
+       "fix"
+      ],
+      "screen": "mnemonic_recover",
+      "title": "Enter your recovery phrase"
+     },
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon about abandon about"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Enter your recovery phrase"
   },
   {
    "id": "edge.010",
