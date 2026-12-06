@@ -28,7 +28,7 @@ does it lose truth and time". One lane, one day, found the following, in order o
 
 The demonstration that matters is finding 1: a behaviour nobody had a story for was found by a
 guided session, written as a story that failed on the oracle, fixed in the harness, and confirmed by
-the full gate, in about 25 minutes of wall-clock. Section 5 gives the exact steps.
+the full gate, in under an hour. Section 5 gives the exact steps.
 
 ## 2. What was measured, and how
 
@@ -95,7 +95,7 @@ update in place.
 | `c0091bf` crawler, stock tap | 120 | 1119 | 73 | 226 |
 | `8c60cd2` crawler, tap of commit `477424f` | 120 | 1124 | 73 | 226 |
 
-The last session of each 120-session run still adds 3-4 edges. Two runs differ by one screen and
+The last session of each 120-session run still adds edges (1 and 3). Two runs differ by one screen and
 three edges, so the graph is not a fixpoint and "fresh versus committed" drift (this lane measured
 +4 screens and +50 edges) is mostly time spent, not firmware change.
 
@@ -249,11 +249,11 @@ is possible if `weakref` is ever enabled in the simulator build.
    is about 30 lines: `xdotool` into the private Xvfb at the snapshot's coordinates) for the classes listed in 4.2, and correct the three false edges. Exposing switch
    state and keyboard-key geometry in the snapshot is the same piece of work. [proposed]
 4. **Give lane agents the oracle.** Read-only access to `/root/src/specter-diy` at the pinned
-   commit plus one legacy Robot run (70-82 s) would cost less than 4% of a unit's wall-clock by
+   commit plus one legacy Robot run (70-82 s) would cost about 10% of a median unit's wall-clock (840 s) by
    the ledger's own numbers; today the brief forbids both and the agents say so themselves.
    [proposed]
-5. **Supervisor: check protected paths and worktree state before the unit starts.** 31 of 38 reds
-   were the supervisor's own; each costs a full unit slot. [proposed]
+5. **Supervisor: check protected paths and worktree state before the unit starts.** At least 31 of
+   38 reds were the supervisor's own; each costs a full unit slot. [proposed]
 6. **Add QR stories.** Scanner injection and payload capture exist in `scripts/make_research_tap.py`
    (a short hook); a story `scan PSBT > Confirm > payload equals the USB sign response and
    decodes from the pixels` would cover UI and host paths that no story touches today. Decide
@@ -266,8 +266,8 @@ is possible if `weakref` is ever enabled in the simulator build.
 
 ## 7. Where AI acceleration is real here, and where it is not
 
-- Real: turning one guided session into a story, a fix and a green gate took about 25 minutes
-  and no human input (section 5). The same loop on 4.2 and 4.3 is ready to run.
+- Real: turning one guided session into a story, a fix and a green gate took under an hour from
+  the first observation and no human input (section 5). The same loop on 4.2 and 4.3 is ready to run.
 - Real: measurement. The heap slope, the suite timings, the ledger statistics and the trace
   differential were each a small script; none needed a model change.
 - Not real yet: the supervisor. Its units cannot see the oracle, so they write stories from
