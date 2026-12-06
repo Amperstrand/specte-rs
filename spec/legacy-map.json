@@ -33,24 +33,24 @@
    "menu": {
     "ported": 0,
     "stubbed": 10,
-    "specified": 2,
+    "specified": 3,
     "hardware-only": 1,
-    "missing": 4,
+    "missing": 3,
     "total": 17
    }
   },
   "total": {
    "ported": 1,
    "stubbed": 32,
-   "specified": 6,
+   "specified": 7,
    "hardware-only": 1,
-   "missing": 7,
+   "missing": 6,
    "total": 47
   },
-  "stories": 89,
-  "states": 103,
+  "stories": 93,
+  "states": 104,
   "states_exercised": 59,
-  "transitions": 246,
+  "transitions": 248,
   "transitions_exercised": 94,
   "renderer": {
    "templates": 23,
@@ -72,7 +72,7 @@
   },
   "port_map": {
    "done": 73,
-   "no test": 69,
+   "no test": 70,
    "no ui element": 1
   }
  },
@@ -287,9 +287,11 @@
      "templates": [],
      "menus": [],
      "states": [
+      "blinding.key",
       "prompt.slip77"
      ],
      "transitions": [
+      "blinding.key: click Close",
       "prompt.slip77: click Cancel",
       "prompt.slip77: click Confirm"
      ],
@@ -305,12 +307,15 @@
       "pending_widget_types": []
      },
      "port_map": {
+      "states:blinding.key": "no test",
       "states:prompt.slip77": "no test"
      }
     },
     "open": [],
     "legacy_quirks": 0,
-    "notes": []
+    "notes": [
+     "Blinding private key allows your software wallet\nto track your balance."
+    ]
    },
    {
     "id": "src/apps/wallets/screens.py:ConfirmWalletScreen",
@@ -631,6 +636,7 @@
       "crawl.001",
       "crawl.002",
       "crawl.003",
+      "crawl.004",
       "crawl.006",
       "crawl.008",
       "crawl.009",
@@ -642,6 +648,7 @@
       "crawl.018",
       "crawl.019",
       "crawl.020",
+      "crawl.021",
       "crawl.022",
       "crawl.023",
       "crawl.024",
@@ -672,6 +679,8 @@
       "edge.021",
       "edge.022",
       "edge.023",
+      "edge.025",
+      "edge.026",
       "edge.027",
       "edge.028",
       "edge.029",
@@ -877,6 +886,7 @@
       "crawl.001",
       "crawl.002",
       "crawl.003",
+      "crawl.004",
       "crawl.006",
       "crawl.008",
       "crawl.009",
@@ -888,6 +898,7 @@
       "crawl.018",
       "crawl.019",
       "crawl.020",
+      "crawl.021",
       "crawl.022",
       "crawl.023",
       "crawl.024",
@@ -906,6 +917,8 @@
       "edge.021",
       "edge.022",
       "edge.023",
+      "edge.025",
+      "edge.026",
       "edge.027",
       "edge.028",
       "edge.029",
@@ -1052,6 +1065,7 @@
       "crawl.001",
       "crawl.002",
       "crawl.003",
+      "crawl.004",
       "crawl.006",
       "crawl.008",
       "crawl.009",
@@ -1063,6 +1077,7 @@
       "crawl.018",
       "crawl.019",
       "crawl.020",
+      "crawl.021",
       "crawl.022",
       "crawl.023",
       "crawl.024",
@@ -1093,6 +1108,8 @@
       "edge.021",
       "edge.022",
       "edge.023",
+      "edge.025",
+      "edge.026",
       "edge.027",
       "edge.028",
       "edge.029",
@@ -1885,7 +1902,7 @@
    {
     "id": "src/apps/blindingkeys/app.py:BlindingKeysApp.menu",
     "kind": "menu",
-    "status": "missing",
+    "status": "specified",
     "legacy": {
      "file": "src/apps/blindingkeys/app.py",
      "line": 31,
@@ -1895,22 +1912,32 @@
     "spec": {
      "templates": [],
      "menus": [],
-     "states": [],
-     "transitions": [],
+     "states": [
+      "blinding.key"
+     ],
+     "transitions": [
+      "blinding.key: click Close"
+     ],
      "stories": []
     },
     "new": {
-     "model": null,
-     "modules": [],
+     "model": "rust/model",
+     "modules": [
+      "rust/model"
+     ],
      "renderer": {
       "slint": "none",
       "pending_widget_types": []
      },
-     "port_map": {}
+     "port_map": {
+      "states:blinding.key": "no test"
+     }
     },
     "open": [],
     "legacy_quirks": 0,
-    "notes": []
+    "notes": [
+     "Blinding private key allows your software wallet\nto track your balance."
+    ]
    },
    {
     "id": "src/keystore/flash.py:FlashKeyStore.storage_menu",
@@ -2191,6 +2218,7 @@
       "crawl.001",
       "crawl.002",
       "crawl.003",
+      "crawl.004",
       "crawl.006",
       "crawl.008",
       "crawl.009",
@@ -2202,6 +2230,7 @@
       "crawl.018",
       "crawl.019",
       "crawl.020",
+      "crawl.021",
       "crawl.022",
       "crawl.023",
       "crawl.024",
@@ -2232,6 +2261,8 @@
       "edge.021",
       "edge.022",
       "edge.023",
+      "edge.025",
+      "edge.026",
       "edge.027",
       "edge.028",
       "edge.029",
@@ -2333,6 +2364,7 @@
       "crawl.001",
       "crawl.002",
       "crawl.003",
+      "crawl.004",
       "crawl.006",
       "crawl.008",
       "crawl.009",
@@ -2344,6 +2376,7 @@
       "crawl.018",
       "crawl.019",
       "crawl.020",
+      "crawl.021",
       "crawl.022",
       "crawl.023",
       "crawl.024",
@@ -2362,6 +2395,8 @@
       "edge.021",
       "edge.022",
       "edge.023",
+      "edge.025",
+      "edge.026",
       "edge.027",
       "edge.028",
       "edge.029",
@@ -2450,17 +2485,21 @@
       "settings: click Device settings",
       "settings: click Enter passphrase",
       "settings: click Show recovery phrase",
-      "settings: click Switch network ({{network_name}})",
+      "settings: click Switch network ({{network_short}})",
       "settings: click {{keystore.storage_button}}",
       "settings: click  Back"
      ],
      "stories": [
+      "crawl.004",
+      "crawl.021",
       "crawl.022",
       "crawl.023",
       "crawl.024",
       "crawl.025",
       "crawl.028",
       "crawl.029",
+      "edge.025",
+      "edge.026",
       "edge.027",
       "edge.028",
       "edge.029",

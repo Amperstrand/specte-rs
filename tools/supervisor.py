@@ -184,11 +184,31 @@ def task_text(unit: dict) -> tuple[str, str]:
     return task, f"spec/screens.json (template {unit['template']}), rust/model/src/lib.rs, rust/sim/ui/app.slint"
 
 
-def render_brief(unit: dict, wt: Path, branch: str) -> str:
+def previous_summary(key: str) -> str:
+    """The last agent summary recorded for a unit: what a retry can build on."""
+    out = ""
+    if (OUT / "ledger.jsonl").exists():
+        for line in (OUT / "ledger.jsonl").read_text().splitlines():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("unit") == key and r.get("agent_tail"):
+                out = r["agent_tail"]
+    return out
+
+
+def render_brief(unit: dict, wt: Path, branch: str, resume: bool = False) -> str:
     task, files = task_text(unit)
     text = BRIEF_TEMPLATE.read_text()
+    prev = ""
+    if resume:
+        prev = ("\n## Previous attempt\n\nA previous attempt left committed changes in this worktree "
+                "(`git log`, `git diff origin/main`) and ended with this summary:\n\n" + previous_summary(unit["key"]) +
+                "\n\nRead that diff first, then continue from it: re-check its claims against the legacy source "
+                "and the recordings, finish what is missing, run the checks. Start over only if the diff is wrong.\n")
     subs = {"__UNIT__": unit["key"], "__ATTEMPT__": str(unit["attempt"]), "__WORKTREE__": str(wt), "__BRANCH__": branch,
-            "__TASK__": task, "__FILES__": files}
+            "__TASK__": task, "__FILES__": files, "__PREV__": prev}
     for k, v in subs.items():
         text = text.replace(k, v)
     return text
@@ -330,15 +350,28 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
     started = time.time()
     try:
         git("fetch", "origin")
+        # a branch that survived a red attempt carries that attempt's banked commit: the retry
+        # replays it on current main instead of paying for the same discovery again
+        tip = sh(["git", "rev-parse", "--verify", "-q", branch], ROOT, 30).stdout.strip()
+        subject = sh(["git", "log", "-1", "--format=%s", branch], ROOT, 30).stdout.strip() if tip else ""
+        ahead = sh(["git", "rev-list", "--count", "origin/main.." + branch], ROOT, 30).stdout.strip() if tip else "0"
+        resume = bool(tip) and ahead not in ("", "0") and subject.startswith("agent: ")
         git("worktree", "remove", "--force", str(wt), check=False)
         git("branch", "-D", branch, check=False)
         git("worktree", "add", "-B", branch, str(wt), "origin/main")
+        if resume:
+            if sh(["git", "cherry-pick", tip], wt, 120).returncode != 0:
+                sh(["git", "cherry-pick", "--abort"], wt, 60)
+                resume = False
+                log(f"lane {lane}: {key}: the banked work does not apply on main, starting over")
+            else:
+                log(f"lane {lane}: {key}: resuming from the work the previous attempt banked")
         if not (wt / ".venv").exists():
             os.symlink(ROOT / ".venv", wt / ".venv")
     except Exception as e:  # noqa: BLE001
         ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], note=f"worktree setup failed: {e}")
         return "red"
-    brief = render_brief(unit, wt, branch)
+    brief = render_brief(unit, wt, branch, resume)
     (BRIEFS / f"{slug(key)}-a{unit['attempt']}.md").write_text(brief)
     log(f"lane {lane}: unit {key} attempt {unit['attempt']} -> agent (log {log_path.name})")
     rc = run_agent(brief, wt, log_path, f"specte-{slug(key)}")
@@ -379,11 +412,13 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
         git("worktree", "remove", "--force", str(wt), check=False)
         return "red"
     ok, summary, fails = gate(wt)
-    if not ok and fails == ["gen_port_map --check"]:
-        # port/map.json must equal what a gate run proves; a spec fix changes the proven rows,
-        # so regenerate it from the run that just finished and let the gate judge again
+    if not ok and fails and set(fails) <= {"gen_port_map --check", "port_map --check"}:
+        # both maps are generated from the spec and from what a gate run proves; a spec fix
+        # makes them stale, so regenerate them from the run that just finished and gate again
+        log(f"lane {lane}: {key}: only the generated maps are stale, regenerating and gating again")
         sh([".venv/bin/python", "tools/gen_port_map.py"], wt, 300)
-        git("add", "port/map.json", cwd=wt)
+        sh([".venv/bin/python", "tools/legacy_map.py", "--write"], wt, 300)
+        git("add", "-A", cwd=wt)
         git("-c", "user.name=specte-agent", "-c", "user.email=agent@amperstrand.local",
             "commit", "-q", "--amend", "--no-edit", cwd=wt)
         ok, summary, fails = gate(wt)

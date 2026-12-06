@@ -187,3 +187,5 @@ First steps: `.venv/bin/python tools/status.py`; inspect red branches with `git 
 Timer `specte-supervisor.timer` fires at 2026-12-06T07:10:13Z, the service runs `tools/supervisor.py --until 2026-12-06T14:58:13Z --lanes 2` (Restart=on-failure, RuntimeMaxSec=9h). Inside the last 80 minutes of the window no new unit starts. Progress: `build/supervisor/ledger.jsonl`, then `tools/status.py`.
 
 Restarted at 07:1xZ with one lane (`--until 2026-12-06T14:58:13Z --lanes 1`): the account is shared with about eight other active agent streams, so a second lane only adds request-rate deaths. Backoff doubles per lane; agent scopes are stopped when the supervisor stops.
+
+Restarted again at about 07:4xZ: the first real unit was marked red only because both generated maps were stale (one of them by my own earlier spec commit); the supervisor now regenerates the maps and gates again when they are the only red gate, and a retry resumes from the work the previous attempt banked.

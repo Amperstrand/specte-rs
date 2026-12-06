@@ -52,4 +52,6 @@ __TASK__
 RESULT unit=__UNIT__ verdict=done|blocked|no-change files=<comma-separated list>
 SUMMARY: <what you changed and why, with legacy file:line citations>
 SURPRISE: <one thing worth recording>
+
+__PREV__
 ```
