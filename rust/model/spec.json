@@ -4892,6 +4892,105 @@
    "title": "Recorded: What do you want to do?"
   },
   {
+   "id": "crawl.005",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "USB communication",
+       "QR scanner",
+       "SD card",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Communication settings"
+     },
+     "label": "Communication"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "host_settings",
+      "title": "USB communication"
+     },
+     "label": "USB communication"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     },
+     "label": "Confirm"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "title": "Recorded: Error!"
+  },
+  {
    "id": "crawl.006",
    "setup": {
     "state": "boot",
@@ -7850,6 +7949,121 @@
    "title": "Recorded: What do you want to do?"
   },
   {
+   "id": "edge.002",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "USB communication",
+       "QR scanner",
+       "SD card",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Communication settings"
+     },
+     "label": "Communication"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "host_settings",
+      "title": "USB communication"
+     },
+     "label": "USB communication"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     },
+     "label": "Confirm"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": "OK"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: What do you want to do?"
+  },
+  {
    "id": "edge.003",
    "setup": {
     "state": "boot",
@@ -8879,6 +9093,106 @@
     "edge"
    ],
    "title": "Recorded: What do you want to do?"
+  },
+  {
+   "id": "edge.017",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Device settings"
+     },
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "USB communication",
+       "QR scanner",
+       "SD card",
+       " Back"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "Communication settings"
+     },
+     "label": "Communication"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ],
+      "screen": "host_settings",
+      "title": "SD card"
+     },
+     "label": "SD card"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Error!"
+     },
+     "label": "Confirm"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Error!"
   },
   {
    "id": "edge.018",

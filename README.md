@@ -60,6 +60,9 @@ cannot replay is a wrong or missing spec row: those stay in
 
 ## Commands
 
+    uv venv .venv --python /usr/bin/python3 && uv pip install --python .venv/bin/python -r requirements.txt
+                                                     # the virtualenv every command below runs in
+
     .venv/bin/python tools/compile_spec.py          spec -> rust/model/spec.json (--check in CI)
     .venv/bin/python tools/gen_robot.py             stories -> tests/robot/generated (--check in CI)
     .venv/bin/python tools/validate_spec.py         integrity + story replay in the model

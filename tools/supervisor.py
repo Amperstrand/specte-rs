@@ -146,7 +146,7 @@ def pending_units(rows: list[dict]) -> list[dict]:
     done = {r["unit"] for r in rows if r.get("outcome") == "green"}
     attempts: dict[str, int] = {}
     for r in rows:
-        if r.get("outcome") in ("red", "no-change"):
+        if r.get("outcome") in ("red", "no-change") and "agent_rc" in r:   # the agent actually ran
             attempts[r["unit"]] = attempts.get(r["unit"], 0) + 1
     queue = []
     for u in units_from_worklist() or []:
@@ -244,6 +244,24 @@ def reload_if_changed() -> None:
         log(f"could not reload the supervisor: {e}")
 
 
+def link_venv(wt: Path) -> None:
+    """The worktree runs on the main checkout's virtualenv through a symlink.
+    Test the link itself, never follow it: on 2026-12-06 a link committed to main
+    (git add -A in a worktree) was checked out everywhere as a self-referencing
+    loop, `.exists()` was False, and fast-forwarding the main checkout let git
+    delete the real (ignored) virtualenv under it."""
+    link = wt / ".venv"
+    if link.is_symlink():
+        if os.path.realpath(link) == os.path.realpath(ROOT / ".venv") and not os.path.islink(ROOT / ".venv"):
+            return
+        os.unlink(link)
+    elif link.exists():
+        raise RuntimeError(f"{link} exists and is not a symlink; refusing to touch it")
+    if os.path.islink(ROOT / ".venv") or not (ROOT / ".venv/bin/python").exists():
+        raise RuntimeError(f"{ROOT / '.venv'} is not a virtualenv")
+    os.symlink(ROOT / ".venv", link)
+
+
 def stop_active_scopes() -> None:
     """Agents run in user scopes so that a memory cap holds; they outlive this
     process unless stopped, so every exit path comes through here."""
@@ -327,11 +345,30 @@ def integrate(wt: Path, msg_if_dirty: str) -> tuple[bool, str]:
     c = sh(["cargo", "test", "-q"], wt / "rust", 600)
     if c.returncode != 0:
         return False, "cargo test failed after rebase"
+    ok, why = pushable(wt)
+    if not ok:
+        return False, why
     p = subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=wt, capture_output=True, text=True, timeout=120)
     if p.returncode != 0:
         return False, f"push rejected: {p.stderr[-300:]}"
-    subprocess.run(["git", "merge", "--ff-only", "origin/main"], cwd=ROOT, capture_output=True, text=True)  # best effort
+    # best effort, but heard: a checkout that cannot take the fast-forward is logged, not assumed
+    ff = subprocess.run(["git", "merge", "--ff-only", "origin/main"], cwd=ROOT, capture_output=True, text=True)
+    if ff.returncode != 0:
+        log(f"main checkout did not fast-forward: {ff.stderr.strip().splitlines()[-1:] }")
     return True, p.stderr.strip().splitlines()[-1] if p.stderr.strip() else "pushed"
+
+
+def pushable(wt: Path) -> tuple[bool, str]:
+    """What a unit may land: only allowed paths, never a symlink. Checked on the
+    rebased tree, right before the push: the first green unit pushed a committed
+    .venv link to main, and every later worktree inherited it."""
+    names = [n for n in sh(["git", "diff", "--name-only", "origin/main...HEAD"], wt, 30).stdout.split("\n") if n]
+    outside = [n for n in names if not any(n.startswith(p) for p in ALLOWED_PREFIXES)]
+    raw = sh(["git", "diff", "--raw", "--no-renames", "origin/main...HEAD"], wt, 30).stdout.splitlines()
+    links = [l.split("\t")[-1] for l in raw if l.startswith(":") and l.split("\t")[0].split(" ")[1] == "120000"]
+    if outside or links:
+        return False, f"refusing to push: outside the allowed prefixes {outside[:5]}, symlinks {links[:5]}"
+    return True, ""
 
 
 def reconcile_recorded_stories() -> int:
@@ -344,8 +381,7 @@ def reconcile_recorded_stories() -> int:
         git("fetch", "origin")
         git("worktree", "remove", "--force", str(wt), check=False)
         git("worktree", "add", "--detach", str(wt), "origin/main")
-        if not (wt / ".venv").exists():
-            os.symlink(ROOT / ".venv", wt / ".venv")
+        link_venv(wt)
         (wt / "build" / "crawl").mkdir(parents=True, exist_ok=True)
         os.symlink(ROOT / "build" / "crawl" / "legacy_sim", wt / "build" / "crawl" / "legacy_sim")
         before = len(json.loads((wt / "spec/stories/recorded.json").read_text()).get("stories", []))
@@ -399,10 +435,24 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
                 log(f"lane {lane}: {key}: the banked work does not apply on main, starting over")
             else:
                 log(f"lane {lane}: {key}: resuming from the work the previous attempt banked")
-        if not (wt / ".venv").exists():
-            os.symlink(ROOT / ".venv", wt / ".venv")
+        link_venv(wt)
     except Exception as e:  # noqa: BLE001
-        ledger(unit=key, outcome="red", lane=lane, attempt=unit["attempt"], note=f"worktree setup failed: {e}")
+        # an infrastructure failure is not an attempt: the agent never ran, and three
+        # in a row mean the loop itself is broken, so dispatch parks instead of burning
+        # through the whole queue
+        streak = 0
+        for r in reversed(read_ledger()):
+            if r.get("outcome") == "infra":
+                streak += 1
+            else:
+                break
+        note = f"worktree setup failed: {e}"
+        if streak >= 2:
+            until = (datetime.now(timezone.utc) + timedelta(minutes=30)).isoformat()
+            PARK_FILE.write_text(until)
+            note += f"; {streak + 1} in a row, dispatch parked until {until}"
+        ledger(unit=key, outcome="infra", lane=lane, attempt=unit["attempt"], note=note)
+        log(f"lane {lane}: {key}: {note}")
         return "red"
     brief = render_brief(unit, wt, branch, resume)
     (BRIEFS / f"{slug(key)}-a{unit['attempt']}.md").write_text(brief)
@@ -434,7 +484,7 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
     # bank the work on the branch FIRST: whatever the classification below says, nothing is lost
     sh([".venv/bin/python", "tools/compile_spec.py"], wt, 120)
     sh([".venv/bin/python", "tools/gen_robot.py"], wt, 120)
-    git("add", "-A", cwd=wt)
+    git("add", "-A", "--", ".", ":(exclude).venv", cwd=wt)
     git("-c", "user.name=specte-agent", "-c", "user.email=agent@amperstrand.local",
         "commit", "-q", "-m", f"agent: {key} (attempt {unit['attempt']})", cwd=wt)
     forbidden = [c for c in changed if any(c.startswith(p) for p in NEVER_TOUCH)
@@ -451,7 +501,7 @@ def run_unit(unit: dict, lane: int, state: dict) -> str:
         log(f"lane {lane}: {key}: only the generated maps are stale, regenerating and gating again")
         sh([".venv/bin/python", "tools/gen_port_map.py"], wt, 300)
         sh([".venv/bin/python", "tools/legacy_map.py", "--write"], wt, 300)
-        git("add", "-A", cwd=wt)
+        git("add", "-A", "--", ".", ":(exclude).venv", cwd=wt)
         git("-c", "user.name=specte-agent", "-c", "user.email=agent@amperstrand.local",
             "commit", "-q", "--amend", "--no-edit", cwd=wt)
         ok, summary, fails = gate(wt)
