@@ -68,6 +68,11 @@ Nothing polls. A wake (tick or watcher) reads, in this order:
    checkout, `build/supervisor/ledger.jsonl`, `journalctl --user -u specte-supervisor`.
 2. `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python tools/status.py`.
 3. `git log origin/main`, `git worktree list`, `git branch --list 'agent/*'`.
+4. Standing research mission (the owner set it at about 22:12Z; text in
+   `docs/research/mission.md`): read `python3 tools/research_registry.py summary`; then
+   either continue the experiment in flight (EXP-A) or take one bounded step of the next
+   open item by priority. Record the evidence under `docs/research/exp/<letter>/`, update
+   `docs/research/registry.json` (`check` must exit 0), commit by explicit path, push.
 
 Then it acts: bank anything finished on disk; after a landing run the full gate in this
 checkout, regenerate both maps when the map check is the only red, commit by explicit
@@ -103,6 +108,11 @@ wallet crate, IMP-020, every change to a file that judges or reports the work.
   Watchers running: W1 `proc_8cf82102b851`; ticks `proc_ae69f81fb5a0` (22:40Z),
   `proc_db6a72d67668` (00:10Z), `proc_b7671b06c356` (01:40Z), `proc_431f7df5a550` (03:10Z),
   `proc_1aebe24d2226` (04:10Z).
+- 2026-12-06T22:28Z: the owner set a standing research mission (eight tracks, experiments A to F).
+  Registry and mission text pushed (`681297e`), its checker corrected in `e6932b3` (the
+  first message claimed a rule that was not in the file). EXP-A started with
+  `tools/research/trace_firmware.py`: the traced run of the 55 stories is in flight
+  (background `proc_cb269ff07431`, scratch `/root/.hermes/cache/scratch/rw-exp-a/`).
 
 ## Findings of the window
 
