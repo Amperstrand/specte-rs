@@ -7,7 +7,7 @@
 // the same view model; the Robot suites assert the snapshot, not the toolkit.
 export struct Lbl {
     x: length, y: length, w: length, h: length,
-    text: string, size: length, color: color, center: bool, wrap: bool, opacity: float,
+    text: string, size: length, color: color, center: bool, wrap: bool, char-wrap: bool, opacity: float,
 }
 export struct Btn {
     x: length, y: length, w: length, h: length,
@@ -56,12 +56,17 @@ export component DeviceWindow inherits Window {
     for l in labels: Rectangle {
         x: l.x; y: l.y; width: l.w; height: l.h;
         Text {
+            // the width of the box is the line to wrap at; the height stays implicit
+            width: parent.width;
             text: l.text;
             font-size: l.size;
             color: l.color;
             opacity: l.opacity;
             horizontal-alignment: l.center ? TextHorizontalAlignment.center : TextHorizontalAlignment.left;
             vertical-alignment: TextVerticalAlignment.top;
+            // a long text (an alert message, the xpub under a code) wraps in its box like the
+            // legacy label: at words, or anywhere when there is no space to break at
+            wrap: !l.wrap ? TextWrap.no-wrap : (l.char-wrap ? TextWrap.char-wrap : TextWrap.word-wrap);
             overflow: elide;
         }
     }

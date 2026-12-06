@@ -1215,6 +1215,9 @@ pub mod qr {
 pub struct Lbl {
     pub x: i64, pub y: i64, pub w: i64, pub h: i64,
     pub text: String, pub size: i64, pub color: String, pub center: bool, pub wrap: bool, pub opacity: i64,
+    /// a wrapping text without a space to break at (an xpub, an address) breaks anywhere, the way
+    /// lv.label breaks a word longer than its line
+    pub char_wrap: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -1341,7 +1344,9 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let st = match spec.states.get(&snap.state) { Some(st) => st, None => return out };
     let push_label = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, style: &str, wrap: bool| {
         let (size, color, center) = style_of(style);
-        out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap, opacity: 100 });
+        let text = plain(text);
+        let char_wrap = wrap && !text.chars().any(char::is_whitespace);
+        out.labels.push(Lbl { x, y, w, h, text, size, color, center, wrap, char_wrap, opacity: 100 });
     };
     if let Some(mid) = &st.menu {
         let menu = &spec.menus[mid];
@@ -1435,23 +1440,61 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     if count > 0 { words.truncate(count as usize); }
     let push_cell = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, opacity: i64| {
         let (size, color, center) = style_of("body");
-        out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap: false, opacity });
+        out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap: false, char_wrap: false, opacity });
     };
     // a template without the network colour bar (PinScreen.network = None) draws it in the background colour
     if layout["no_topbar"].as_array().map(|a| a.iter().any(|t| t.as_str() == Some(tpl.as_str()))).unwrap_or(false) {
         out.topbar = out.background.clone();
     }
+    // the device of the model: it derives nothing, so the test vectors of the spec stand in under
+    // their names for what the key would give (the fingerprint, the one xpub it holds); `origin` is
+    // the descriptor origin of the derivation the user chose: fingerprint/path without its leading m/
+    let mut device = model.vars.clone();
+    for (k, v) in &spec.test_mnemonic {
+        device.entry(k.clone()).or_insert_with(|| Var::Str(v.clone()));
+    }
+    let derivation = template(&model.str_var("derivation"), &model.vars, spec);
+    if !derivation.is_empty() {
+        let fingerprint = device.get("fingerprint").map(|v| v.as_str()).unwrap_or_default();
+        device.insert("origin".into(), Var::Str(format!("{}/{}", fingerprint, derivation.trim_start_matches("m/"))));
+    }
+    let qr_row = &layout["qrs"][tpl.as_str()];
+    // the switch rows at their rank, and the label row right before one that names its caption
+    // (layout.switches carries the fields of the row the compiled spec drops)
+    let plain_row = |w: &J| w["type"].as_str() == Some("label") && !matches!(s(w, "role").as_str(), "title" | "note" | "message");
+    let switch_meta = |w: &J| layout["switches"].get(tpl.as_str()).and_then(|t| t.get(s(w, "role").as_str())).cloned();
+    let switch_ranks: Vec<usize> = widgets.iter().enumerate()
+        .filter(|(_, w)| w["repeat"].as_str() != Some("controls") && w["type"] == "sw").map(|(i, _)| i).collect();
+    let caption_rows: Vec<usize> = switch_ranks.iter().copied()
+        .filter(|&i| i > 0 && plain_row(&widgets[i - 1]) && s(&switch_meta(&widgets[i]).unwrap_or(J::Null), "label") != "")
+        .map(|i| i - 1).collect();
     for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w["repeat"].as_str() != Some("controls")) {
+        if caption_rows.contains(&wi) { continue; }
         let [x, y, ww, h] = box_of(w);
         match (s(w, "type").as_str(), s(w, "role").as_str()) {
             ("label", "title") => if !snap.title.is_empty() { push_label(&mut out, x, y, ww, h.max(31), snap.title.as_str(), &s(w, "style"), false) },
             ("label", "note") => if !snap.note.is_empty() { push_label(&mut out, x, y, ww, h.max(18), &snap.note, &s(w, "style"), false) },
-            ("label", "message") => if !snap.message.is_empty() { push_label(&mut out, x, y, ww, h, snap.message.as_str(), &s(w, "style"), true) },
+            ("label", "message") => {
+                // the message of the state, else the text the qr row of the template gives its label
+                let text = if !snap.message.is_empty() { snap.message.clone() } else { template(qr_row["message"].as_str().unwrap_or(""), &device, spec) };
+                if !text.is_empty() && !text.contains("{{") { push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), true) }
+            }
             ("sw", _) => {
-                // one switch: its state and its tap come from the toggle row of the state
-                let row = toggles.first().copied();
-                out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on: switch_is_on(row), action: toggle_action(row),
-                                         track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() });
+                // a switch: its state and its tap come from the toggle row of the state at its rank
+                // (the first switch takes the first row); with no row it is as its spec row says
+                // (`on`, layout.switches) and takes no tap. The label row before it is its caption,
+                // running from its box up to the switch
+                let rank = switch_ranks.iter().position(|&i| i == wi);
+                let row = rank.and_then(|i| toggles.get(i)).copied();
+                let meta = switch_meta(w).unwrap_or(J::Null);
+                if wi > 0 && caption_rows.contains(&(wi - 1)) {
+                    let [cx, cy, cw, ch] = box_of(&widgets[wi - 1]);
+                    let (size, color, _) = style_of("body");
+                    let text = plain(&s(&meta, "label"));
+                    out.labels.push(Lbl { x: cx, y: cy, w: cw.max(x - cx), h: ch, text, size, color, center: false, wrap: false, char_wrap: false, opacity: 100 });
+                }
+                out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on: row.is_some() && switch_is_on(row) || meta["on"].as_bool().unwrap_or(false),
+                                         action: toggle_action(row), track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() });
             }
             ("table", _) if table_cols.len() >= 2 => {
                 let (iw, wd) = (table_cols[0], table_cols[1]);
@@ -1522,7 +1565,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                 // nothing stripped: the legacy passes "bitcoin:"+address verbatim) as modules, in the card
                 // of the box; the code fills the shorter side with whole modules, centred, the quiet zone
                 // in the card colour
-                let text = template(&layout["qrs"][tpl.as_str()]["text"].as_str().unwrap_or(""), &model.vars, spec);
+                let text = template(qr_row["text"].as_str().unwrap_or(""), &device, spec);
                 let modules = qr::encode(&text);
                 if !modules.is_empty() {
                     let n = modules.len();
@@ -1696,6 +1739,49 @@ mod view_model_tests {
         let (_, vm) = vm_of("wallet.confirm");
         assert_eq!(vm.switches.len(), 1);
         assert_eq!((vm.switches[0].on, vm.switches[0].action.as_str()), (false, ""));
+    }
+
+    #[test]
+    fn xpub_screen_qr_switches_and_captions() {
+        let spec = Spec::load();
+        let xpub = spec.test_mnemonic["xpub_m44h1h0h"].clone();
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("derivation".to_string(), Var::Str("m/84h/{{coin}}h/{{account}}h".into())),
+        ]);
+        let mut model = Model::new(spec, "xpub.show", vars);
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.template, "xpub");
+        // title, the xpub text under the code with its origin, then the two captions of the
+        // switches (left aligned in their boxes, the body font)
+        let texts: Vec<(i64, i64, i64, i64, bool, &str)> = vm.labels.iter().map(|l| (l.x, l.y, l.w, l.h, l.center, l.text.as_str())).collect();
+        let origin_text = format!("[73c5da0a/84h/1h/0h]{xpub}");
+        assert_eq!(texts.len(), 4);
+        assert_eq!(texts[0], (20, 20, 440, 31, true, "Your master public key"));
+        assert_eq!(texts[1], (20, 420, 440, 48, true, origin_text.as_str()));
+        // the xpub has no space to break at: it wraps anywhere, like lv.label breaks a word longer than its line
+        assert_eq!((vm.labels[1].wrap, vm.labels[1].char_wrap), (true, true));
+        // the captions run from their box up to their switch (370), so the 22 px text is not elided
+        assert_eq!(&texts[2..], &[(40, 500, 330, 24, false, "Show derivation path"), (40, 560, 330, 24, false, "Use SLIP-132")]);
+        // two switches in their spec boxes, both on as their rows say, no tap: the flow tables
+        // have no toggle row for this screen
+        let switches: Vec<(i64, i64, i64, i64, bool, &str)> = vm.switches.iter().map(|s| (s.x, s.y, s.w, s.h, s.on, s.action.as_str())).collect();
+        assert_eq!(switches, [(370, 497, 60, 30, true, ""), (370, 557, 60, 30, true, "")]);
+        // one code of the xpub in the 320 px box the legacy passes (qr_width=320): 111 bytes need
+        // version 7 (45 modules), with the quiet zone 53 modules of 6 px = 318 px, centred
+        assert_eq!(vm.qrs.len(), 1);
+        let qr = &vm.qrs[0];
+        assert_eq!((qr.x, qr.y, qr.w, qr.h), (80, 80, 320, 320));
+        assert_eq!(qr.text, xpub);
+        assert_eq!((qr.n, qr.modules.len(), qr.zoom, qr.quiet, qr.mx, qr.my, qr.ms), (45, 2025, 6, 4, 81, 81, 318));
+        // the three buttons of the state fill the three button boxes of the template
+        let buttons: Vec<(i64, i64, i64, i64, &str)> = vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.h, b.text.as_str())).collect();
+        assert_eq!(buttons, [(20, 610, 210, 70, "Save to SD"), (250, 610, 210, 70, "Create wallet"), (20, 700, 440, 70, "Close")]);
+        // the origin follows the derivation the user chose; the code stays the key's xpub
+        model.vars.insert("derivation".to_string(), Var::Str("m/48h/1h/0h/2h".into()));
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.labels[1].text, format!("[73c5da0a/48h/1h/0h/2h]{xpub}"));
+        assert_eq!(vm.qrs[0].text, xpub);
     }
 
     #[test]

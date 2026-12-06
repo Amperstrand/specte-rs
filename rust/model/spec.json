@@ -16757,9 +16757,25 @@
    "qrs": {
     "wallet_address": {
      "text": "bitcoin:{{address}}"
+    },
+    "xpub": {
+     "message": "[{{origin}}]{{xpub_m44h1h0h}}",
+     "text": "{{xpub_m44h1h0h}}"
     }
    },
    "section_title_pitch": 45,
+   "switches": {
+    "xpub": {
+     "prefix_switch": {
+      "label": "Show derivation path",
+      "on": true
+     },
+     "slip_switch": {
+      "label": "Use SLIP-132",
+      "on": true
+     }
+    }
+   },
    "symbol_glyphs": {
     "": "✓",
     "": "✕",
