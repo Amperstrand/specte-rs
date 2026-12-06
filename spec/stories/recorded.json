@@ -1341,6 +1341,143 @@
    ]
   },
   {
+   "id": "crawl.013",
+   "title": "Recorded: Success!",
+   "tags": [
+    "recorded",
+    "legacy_sim"
+   ],
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Wallets",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Default",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Default",
+     "expect": {
+      "screen": "wallet_address",
+      "title_prefix": "Default  #",
+      "note": "Receiving address #0",
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Settings",
+     "expect": {
+      "screen": "menu",
+      "title": "Default",
+      "note": "What do you want to do?",
+      "buttons": [
+       "Show detailed information",
+       "Export wallet descriptor",
+       " Change the name",
+       " Delete wallet",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Export wallet descriptor",
+     "expect": {
+      "screen": "menu",
+      "title": "Export wallet Default",
+      "buttons": [
+       "Show QR code",
+       "Save to SD card",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Save to SD card",
+     "expect": {
+      "screen": "alert",
+      "title": "Success!",
+      "buttons": [
+       " Back"
+      ]
+     }
+    }
+   ]
+  },
+  {
    "id": "crawl.014",
    "title": "Recorded: Default",
    "tags": [
