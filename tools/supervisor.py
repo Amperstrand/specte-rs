@@ -434,7 +434,7 @@ def main() -> int:
     if args.until:
         end = datetime.fromisoformat(args.until.replace("Z", "+00:00"))
     else:
-        end = now + timedelta(hours=args.hours or 1)
+        end = now + timedelta(hours=args.hours or 8)   # default window: 8 hours
     rows = read_ledger()
     queue = pending_units(rows)
     print(f"window: now {utc()} until {end.isoformat()}; lanes {args.lanes}")
@@ -460,7 +460,7 @@ def main() -> int:
         if lane > 1:
             time.sleep(90)  # stagger: boot-time bursts hit the provider's request rate limit
         while not state["stop"]:
-            if datetime.now(timezone.utc) + timedelta(minutes=80) > end:
+            if not args.once and datetime.now(timezone.utc) + timedelta(minutes=80) > end:
                 log(f"lane {lane}: inside the last 80 minutes, no new unit")
                 break
             park = parked_until()
