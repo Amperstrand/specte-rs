@@ -9,6 +9,11 @@ tree for one run.
   env SPECTER_TRACE_FILE=<scratch>/trace.jsonl tools/netns-exec .venv/bin/robot \\
       --pythonpath python --outputdir <scratch>/out --variable SPECTER_TARGET:legacy_sim tests/robot/generated
   python3 tools/research/trace_firmware.py restore            git checkout of the launcher
+  python3 tools/research/trace_firmware.py legacy-root --dir <scratch>/legacy-root
+        a symlink copy of the legacy tree whose bin/micropython_unix runs with a 16 MB heap
+        (the default is 2 MB; with the default the firmware ran out of memory under the tracer
+        in the first run: MemoryError in tcphost.TCPHost.read, every test failed by timeout).
+        Pass SPECTER_LEGACY_ROOT=<scratch>/legacy-root to the Robot run.
   python3 tools/research/trace_firmware.py summary --trace <scratch>/trace.jsonl \\
       [--robot <scratch>/out/output.xml] --out docs/research/exp/a/trace-summary.json
 
@@ -43,7 +48,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 LAUNCHER = ROOT / "tools" / "legacy_sim" / "trace_sim.py"
 TAIL = "import main\nmain.main(network=NETWORK)\n"
 DISPATCH = '        name = cmd.get("cmd")\n'
@@ -56,6 +61,7 @@ TRACER = r'''
 import sys as _tsys
 import time as _ttime
 import json as _tjson
+import gc as _tgc
 try:
     import _thread as _tthread
 except Exception:
@@ -63,7 +69,8 @@ except Exception:
 
 _TR_FILE = _env("SPECTER_TRACE_FILE", "")
 _TR_TOP = ("app", "apps", "config_default", "errors", "git_info", "helpers", "main", "platform", "qrencoder", "rng",
-           "specter", "fs", "gui", "hosts", "keystore", "bcur", "embit", "lvqr", "microur", "pyb", "tcphost", "uscard")
+           "specter", "fs", "gui", "hosts", "keystore", "bcur", "embit", "lvqr", "microur", "uscard")
+# not traced: pyb and tcphost (the IO glue, called in every loop of the event pump)
 _TR_CAP = 2000
 _TR_DONE = set()
 _TR_COUNT = {}
@@ -163,7 +170,7 @@ def _tr_wrap(modname, fname, fn, cap):
             _tr_emit(_tjson.dumps(rec))
         except Exception:
             _TR_ST["dropped"] += 1
-        if len(_TR_BUF) >= 300:
+        if len(_TR_BUF) >= 60:
             _tr_flush()
         return res
 
@@ -218,7 +225,7 @@ def _tr_sweep():
             now = _tr_now()
             if _ttime.ticks_diff(now, _TR_LAST[0]) >= 500:
                 _TR_LAST[0] = now
-                _tr_emit(_tjson.dumps({"hb": now, "w": _tr_wall(), "calls": _TR_ST["calls"], "dropped": _TR_ST["dropped"], "wraps": _TR_ST["wraps"]}))
+                _tr_emit(_tjson.dumps({"hb": now, "w": _tr_wall(), "calls": _TR_ST["calls"], "dropped": _TR_ST["dropped"], "wraps": _TR_ST["wraps"], "free": _tgc.mem_free()}))
                 _tr_flush()
         except Exception:
             pass
@@ -237,7 +244,7 @@ def _tr_mark(name, cmd):
 
 if _TR_FILE and _tthread is not None:
     try:
-        _tthread.start_new_thread(_tr_sweep, (), stack_size=32768)
+        _tthread.start_new_thread(_tr_sweep, (), stack_size=8192)
     except Exception:
         try:
             _tthread.start_new_thread(_tr_sweep, ())
@@ -246,6 +253,29 @@ if _TR_FILE and _tthread is not None:
 elif _TR_FILE:
     print("TRACER: no _thread module")
 '''
+
+
+def legacy_root(dest: Path, heap: str) -> Path:
+    """A legacy root made of symlinks to the real tree, with one exception: bin/micropython_unix
+    is a two line shell script that runs the real binary with a larger heap. The default heap of
+    the unix build is 2097152 bytes; the tracer needs headroom the firmware does not leave."""
+    import os
+    import shutil
+    real = Path(os.environ.get("SPECTER_LEGACY_ROOT", "/root/src/specter-diy")).resolve()
+    if dest.exists():
+        shutil.rmtree(dest)
+    (dest / "bin").mkdir(parents=True)
+    for entry in real.iterdir():
+        if entry.name != "bin":
+            os.symlink(entry, dest / entry.name)
+    for entry in (real / "bin").iterdir():
+        if entry.name != "micropython_unix":
+            os.symlink(entry, dest / "bin" / entry.name)
+    wrapper = dest / "bin" / "micropython_unix"
+    wrapper.write_text("#!/bin/sh\n# EXP-A: the real simulator binary with a larger heap, so that the tracer fits.\n"
+                       f"exec {real / 'bin' / 'micropython_unix'} -X heapsize={heap} \"$@\"\n")
+    wrapper.chmod(0o755)
+    return dest
 
 
 def build() -> str:
@@ -391,7 +421,9 @@ def report(out: dict) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["install", "restore", "summary"])
+    ap.add_argument("command", choices=["install", "restore", "summary", "legacy-root"])
+    ap.add_argument("--dir", help="legacy-root: where to build the symlink root (scratch, outside the repository)")
+    ap.add_argument("--heap", default="16M", help="legacy-root: heap size passed as -X heapsize (default 16M)")
     ap.add_argument("--trace")
     ap.add_argument("--robot")
     ap.add_argument("--out")
@@ -399,6 +431,14 @@ def main() -> int:
     if a.command == "install":
         LAUNCHER.write_text(build())
         print(f"traced launcher written to {LAUNCHER} (working tree only; restore with: python3 {sys.argv[0]} restore)")
+        return 0
+    if a.command == "legacy-root":
+        if not a.dir:
+            print("legacy-root needs --dir", file=sys.stderr)
+            return 2
+        dest = legacy_root(Path(a.dir), a.heap)
+        print(f"legacy root built: {dest} (symlinks to the real tree; micropython_unix runs with -X heapsize={a.heap})")
+        print(f"run the suite with: SPECTER_LEGACY_ROOT={dest}")
         return 0
     if a.command == "restore":
         return subprocess.run(["git", "checkout", "--", str(LAUNCHER.relative_to(ROOT))], cwd=ROOT).returncode
