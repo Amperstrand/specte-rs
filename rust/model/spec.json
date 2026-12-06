@@ -12277,6 +12277,119 @@
    "title": "Recorded: Select the key"
   },
   {
+   "id": "edge.036",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Specter-DIY (plaintext)",
+       "Cold Card (json)",
+       " Back"
+      ],
+      "screen": "menu",
+      "title": "Select a format"
+     },
+     "label": "Export all keys for this account"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close"
+      ],
+      "screen": "alert",
+      "title": "Saved!"
+     },
+     "label": "Specter-DIY (plaintext)"
+    }
+   ],
+   "tags": [
+    "recorded",
+    "legacy_sim",
+    "edge"
+   ],
+   "title": "Recorded: Saved!"
+  },
+  {
    "id": "edge.037",
    "setup": {
     "state": "boot",
