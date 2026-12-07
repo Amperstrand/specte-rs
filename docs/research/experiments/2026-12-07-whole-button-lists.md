@@ -102,8 +102,9 @@ right (the backspace and the clear key), on the wallet screen it is wrong: the a
 buttons there, on both sides. The rule is the same on both sides now: on a screen that shows
 ten or more single digits or letters, symbols without a word are keys.
 
-Two commits fix the tracer (pull request #14): a button is registered once, and the snapshot
-sorts the registered buttons by their coordinates, top to bottom then left to right. Measured
+Three commits fix the tracer (pull request #14, merged as `0b71305`): a button is registered once,
+the snapshot sorts the registered buttons by their coordinates, top to bottom then left to
+right, and buttons at one position keep the order of their creation. Measured
 on `main` `7f74eff` with them: gate PASS 61 of 61 on the three executors; nightly 59 of 59;
 the ladder clean with the tier at 35 of 36 on the spec model and on rust_sim, 17 of 36 on the
 firmware, the figures of `main`. The same comparison as above, on the new traces (36

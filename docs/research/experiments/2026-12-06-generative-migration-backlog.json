@@ -1,8 +1,8 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
- "updated": "2026-12-07T12:45:00Z",
- "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again",
+ "updated": "2026-12-07T1357:00Z",
+ "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done",
  "priority_values": {
   "P1": "the gate must mean what it says before more work is judged by it",
   "P2": "throughput and discovery",
@@ -808,7 +808,7 @@
     "IMP-008"
    ],
    "dependencies": [
-    "pull request #14: merge (the tracer the comparison was made with)",
+    "merged: pull request #14 (0b71305), the tracer the comparison was made with",
     "the owner's word: python/specter_harness/ and the spec tables"
    ],
    "artifacts": [
@@ -824,7 +824,7 @@
    "kind": "process-improvement",
    "category": "test-quality",
    "priority": "P2",
-   "status": "measured",
+   "status": "done",
    "hypothesis": "tools/legacy_sim/trace_sim.py wraps gui.common.add_button to register a button and add_button_pair to register its two; the firmware's own add_button_pair calls add_button by name, which is the wrapper by then, so every Prompt, HostSettings, Bip85MnemonicScreen and XPubScreen listed buttons twice in the traces. The snapshot also listed the registered buttons in creation order, the base class's button first, where the spec lists a screen's buttons as they stand.",
    "evidence": [
     "gen.008 on HostSettings, gen.010 on Prompt: Cancel, Confirm, Cancel, Confirm in the traces of build/specgen/verify-first",
@@ -835,7 +835,7 @@
    "affected_components": [
     "tools/legacy_sim/trace_sim.py"
    ],
-   "experiment": "Two commits, pull request #14: _register leaves out a button already registered for the screen; snapshot() sorts the registered buttons by their coordinates, top to bottom then left to right. Measured on main 7f74eff with them: gate PASS 61 of 61 on three executors; nightly 59 of 59; the ladder clean with the figures of main (35, 35, 17 of 36).",
+   "experiment": "Three commits, pull request #14, merged on the owner's word: _register leaves out a button already registered for the screen; snapshot() sorts the registered buttons by their coordinates, top to bottom then left to right. Measured on main 7f74eff with them: gate PASS 61 of 61 on three executors; nightly 59 of 59; the ladder clean with the figures of main (35, 35, 17 of 36).",
    "baseline_metric": "32 of 387 screen checks of E7 differed for the tracer (18 listed twice, 14 in creation order)",
    "success_criteria": "no screen lists a button twice; every screen whose buttons the spec lists in drawn order equals the model's whole list; no committed story changes its result",
    "estimated_effort": "small",
@@ -844,11 +844,12 @@
     "GEN-022"
    ],
    "dependencies": [
-    "pull request #14: the owner's word"
+    "merged: pull request #14, 13:57 UTC, main 0b71305"
    ],
    "artifacts": [
-    "pull request #14 (commits 9277d00, 4f25098 on main 7f74eff)",
-    "build/specgen/verify-tracer (gate, nightly and ladder logs of the branch)"
+    "pull request #14, commits 9277d00, 4f25098 and 3d16e21, squashed as 0b71305",
+    "build/specgen/proposals/tracer (the branch's gate, nightly and ladder logs)",
+    "build/specgen/proposals/tracer/review (the same in a worktree with a build directory of its own)"
    ],
    "owner_approval_required": true,
    "measured": "2026-12-07 12:23 UTC: on 4f25098 gate PASS, nightly 59 of 59 three times, ladder clean, 35/35/17 of 36; on the new traces 328 of 339 screen checks equal without the keys, no screen lists a button twice, no screen lists a subclass's button below the base class's"

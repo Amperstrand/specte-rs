@@ -218,8 +218,8 @@ cp build/specgen/rust-tests/*.rs rust/model/tests/
 Then the commands in each document; since 2026-12-07 one command does it all,
 `tools/specgen/verify_tier.py` (`tools/specgen/README.md`). Snapshots:
 `build/snapshots/final-generative-migration-r7.tar` (tools, documents, patches, every artifact
-named here, the ladder's reports of its six runs, and the gate and nightly logs of the two
-proposal branches; sha256 beside it), with earlier ones `e1-e2-identity-exploration.tar`,
+named here, the ladder's reports of its seven runs, and the gate, nightly and ladder logs of
+the two proposal branches, the second as reviewed in a worktree of its own; sha256 beside it), with earlier ones `e1-e2-identity-exploration.tar`,
 `e2-e3-e6-generated-stories.tar`, `final-generative-migration.tar`, `-r2.tar` to `-r6.tar`
 (states of the earlier same-day close-outs).
 
@@ -360,9 +360,10 @@ commits; `tools/specgen/test_identity.py` passes on `7f74eff`).
 A correction to E7 followed. Of the 42 screen checks on which the firmware's button list
 differed from the model's whole list, 32 were two properties of the harness's tracer
 (`tools/legacy_sim/trace_sim.py`): it registered the two buttons of a pair twice, and it
-listed buttons in the order the firmware creates them. Two commits fix both (pull request
-#14, on `7f74eff`: gate PASS, nightly 59 of 59, the ladder clean with the figures of `main`;
-on the new traces 328 of 339 screen checks equal without the keyboard keys). Eleven remain,
+listed buttons in the order the firmware creates them. Three commits fix both (pull request
+#14, merged at 13:57 UTC as `0b71305` on the owner's word, after a measurement in a worktree of its
+own: gate PASS, nightly 59 of 59, the ladder clean with the figures of `main`; on the new
+traces 328 of 339 screen checks equal without the keyboard keys). Eleven remain,
 between the spec model and the firmware or its card, among them the order of one spec row,
 `pin.change.old`. The lesson is 2.10 of the retrospective: a difference between the model and
 the device is read in both instruments, the comparison tool and the tracer, before it is

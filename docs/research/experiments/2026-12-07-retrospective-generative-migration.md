@@ -22,6 +22,7 @@ branch named with it.
 | 11:11 to 11:38 | E7, whole button lists in the generated stories: two more seeded defects die between the models; on the firmware, 42 differences beyond the keyboards | 27 min |
 | 11:38 to 11:54 | the ladder reports every measure (coverage, mutants); one run holds them all; `main` moved a third time, rebased | 16 min |
 | 11:54 to 12:26 | the tracer of the firmware simulator read against the firmware's source: 32 of E7's 42 were the tracer's; two commits, pull request #14. #13 merged at 12:07 by the owner's review lane; the tracer's measurement, one minute old, stopped and repeated on the rebased tip | 32 min |
+| 13:32 to 13:57 | the owner's word on pull request #14 (review and merge): a third commit from the review; gate, nightly tier and ladder in a worktree of its own, with a build directory of its own; merged as `0b71305` | 1 min |
 | 12:26 to 12:40 | the comparison tool read as an instrument too (it compared with a different rule on the two sides); one rule, the counts taken again, everything pushed (`f67306e`) | 14 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
@@ -263,8 +264,11 @@ Each one changes a file that judges work, so each is a proposal: one commit each
 branch `infra/verify-proposals` (pull request #13), measured alone and together (5.7). Each commit
 stands alone. Proposals 1 to 4 were merged at 12:07 UTC as `7f74eff`, by the lane the owner
 asked to review and merge: it verified them in a worktree of its own and repeated the gate
-and the nightly tier on the `main` of the moment (the pull request's comment). Proposal 8 is
-open (pull request #14); 5 to 7 are not written.
+and the nightly tier on the `main` of the moment (the pull request's comment). Proposal 8 was
+merged at 13:57 UTC as `0b71305` by the research session itself, on the owner's word ("review and
+merge if you think it is an improvement"): measured again in a worktree of its own, with a
+build directory of its own and no cache of earlier runs; the review added a third commit (two
+buttons at one position keep the order of their creation); 5 to 7 are not written.
 
 1. **`python/specter_harness/spec.py`: clear the popup flag** (2.8, GEN-018), commit
    `f072802`. Measured alone: the ladder's snapshot comparison goes from 127 differing
@@ -298,8 +302,8 @@ open (pull request #14); 5 to 7 are not written.
    generated stories could carry whole lists on every executor, and 11 screen checks in three
    classes, and at recorded differences, say where the spec model's buttons differ from the
    firmware's.
-8. **The tracer of the firmware simulator** (2.10, GEN-023), commits `9277d00` and `4f25098`
-   on pull request #14: a button of a pair is registered once, and the snapshot lists buttons
+8. **The tracer of the firmware simulator** (2.10, GEN-023), commits `9277d00`, `4f25098` and `3d16e21`,
+   pull request #14, merged as `0b71305`: a button of a pair is registered once, and the snapshot lists buttons
    as they stand on the screen. Measured on `7f74eff`: gate PASS 61 of 61 on three executors,
    nightly 59 of 59, the ladder clean with the figures of `main`.
 
