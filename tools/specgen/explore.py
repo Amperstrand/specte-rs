@@ -407,6 +407,31 @@ def expectations(spec: dict, variables: dict, steps: list[dict]) -> list[dict]:
     return out
 
 
+def _shown(snap: dict, response) -> dict:
+    """The fields of a snapshot that two models must show alike, in the order a reader meets them."""
+    return {"state": snap["state"], "template": snap.get("template"), "screen": snap["screen"],
+            "popup": bool(snap["popup"]), "title": snap.get("title"), "note": snap.get("note"),
+            "message": snap.get("message"), "labels": list(snap.get("labels") or []),
+            "buttons": [[b.get("text"), b.get("value")] for b in snap.get("buttons") or []],
+            "response": response}
+
+
+def snapshot_traces(spec: dict, stories: list[dict]) -> list[dict]:
+    """What the model shows before the first step and after every step of every story. A second
+    model replays the same steps and compares whole snapshots (tools/specgen/rust/snapshot_parity.rs):
+    a story's expectations check some fields of some steps, a snapshot compares everything."""
+    out = []
+    for s in stories:
+        variables = dict(s["setup"]["vars"], test_mnemonic=True)
+        m = MODEL(spec, start="boot", variables=variables)
+        snaps = [_shown(m.snapshot(), m.host_result)]
+        for st in s["steps"]:
+            _apply(spec, m, st)
+            snaps.append(_shown(m.snapshot(), m.host_result))
+        out.append({"id": s["id"], "tags": s["tags"], "state": "boot", "variables": variables, "snaps": snaps})
+    return out
+
+
 def navigate_to(spec: dict, variables: dict, story: list, prefix: list, max_depth: int = 7) -> list | None:
     """Clicks that bring the end of `story` to the screen after `prefix`: breadth first over the
     buttons the model shows (Back-like ones first), so one story can walk several branches."""
@@ -597,6 +622,15 @@ def report(spec: dict, a: dict, static: dict, out=sys.stdout) -> None:
     P(f"  {len(shown)} distinct dead ends ({n} over all roots)")
 
 
+def write_snapshots(path: str, traces: list[dict]) -> None:
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w") as f:
+        for t in traces:
+            f.write(json.dumps(t, ensure_ascii=False) + "\n")
+    print(f"wrote what the model shows after every step of {len(traces)} stories to {path} "
+          f"({sum(len(t['snaps']) for t in traces)} snapshots)")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true")
@@ -606,6 +640,8 @@ def main() -> int:
     ap.add_argument("--no-extra", action="store_true", help="only the setups the committed stories use")
     ap.add_argument("--no-host", action="store_true", help="no host requests")
     ap.add_argument("--cache", help="keep the search result in this file and reuse it on the next run")
+    ap.add_argument("--snapshots", help="with --stories: also write what the model shows after every step, "
+                                        "one story per line, for tools/specgen/rust/snapshot_parity.rs")
     args = ap.parse_args()
     spec = load_spec()
     static = identity.analyse(spec)
@@ -662,6 +698,8 @@ def main() -> int:
               f"{sum(1 for s in stories if 'spec-only' in s['tags'])} spec-only")
         for tag, cov in fired_by.items():
             print(f"  stories {tag:<21} fire {len(cov):>3} rows, {len(live_sim & cov):>3} of the {len(live_sim)} live simulator rows")
+        if args.snapshots:
+            write_snapshots(args.snapshots, snapshot_traces(spec, stories))
     if args.json:
         Path(args.json).write_text(json.dumps({"summary": summary(spec, a, static["rows"]),
                                                "reached": {static["rows"][i]["id"]: {"root": label, "steps": len(path), "path": path}

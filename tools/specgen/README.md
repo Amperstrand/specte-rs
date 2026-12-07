@@ -24,7 +24,9 @@ starts the `specte-sim` binary that `cargo build -p specte-sim` built.
 | `codegen.py` | Do compiled guards evaluate like the interpreter: a corpus of guard evaluations, the generated Rust, and a three-way test | `codegen.py`, then `cd rust/model && cargo test --test guards_codegen` |
 | `mutate.py` | Which seeded defects the committed stories and the generated stories notice | `mutate.py --defects <seeded_defects.py> [--json build/specgen/mutation.json]` |
 | `robot_failures.py` | For every failed test of a Robot `output.xml`: the failing keyword, its arguments, the message | `robot_failures.py build/robot-legacy/output.xml spec/stories/generated.json` |
-| `rust/generated_divergences.rs` | Does the Rust model replay the generated stories as the Python model does, at every step | copy it to `rust/model/tests/` after the tier is compiled in, then `cargo test --test generated_divergences` |
+| `rust/generated_divergences.rs` | Does the Rust model meet the expectations of the generated stories, at every step | `verify_tier.py` stages it in `rust/model/tests/` and runs it |
+| `rust/snapshot_parity.rs` | Does the Rust model show what the Python model shows, in every field, at every step | the same |
+| `verify_tier.py` | The whole ladder in one command, with a report | `verify_tier.py --out build/specgen/verify-<commit>` |
 
 The explorer writes stories in the vocabulary of `tools/gen_robot.py`, so they
 replay on every executor through the generated suites. Their tags say what they
@@ -40,19 +42,34 @@ default `<system temp dir>/specte-specgen/mutants`).
 A generated tier (`spec/stories/generated.json`) is verified by a ladder, each
 step on the work tree of the moment:
 
-1. generate: `explore.py --stories spec/stories/generated.json` (minutes)
+1. generate: `explore.py --stories spec/stories/generated.json --snapshots
+   build/specgen/python-snapshots.jsonl` (6 minutes; 40 seconds with `--cache`)
 2. `tools/validate_spec.py`: integrity and the replay of every story in the
    Python model
 3. `tools/compile_spec.py`: the tier goes into `rust/model/spec.json`
-4. the Rust model against every step: `cargo test --test generated_divergences`
-   in `rust/model` (reports `build/specgen/rust-divergences.txt`)
+4. the Rust model against every step, twice: `rust/generated_divergences.rs`
+   compares what the stories expect (a message is the exact text);
+   `rust/snapshot_parity.rs` compares whole snapshots with what the Python
+   model showed after the same step (state, screen, popup flag, title, note,
+   message, labels, every button's text and value, the host's answer)
 5. `tools/gen_robot.py`: `tests/robot/generated/generated.robot`
-6. Robot, `--variable SPECTER_TARGET:rust_sim`, `--include generated
-   --exclude spec-only --exclude model-only`
-7. Robot, `--variable SPECTER_TARGET:legacy_sim`, the same selection (minutes:
-   about 15 seconds per story)
-8. put the tree back: `git checkout -- rust/model/spec.json`, remove
-   `tests/robot/generated/generated.robot` and the staged test
+6. Robot on the firmware-replayable stories, on the spec model, on rust_sim and
+   on the firmware simulator
+7. the tree is put back
+
+One command runs the ladder, in the background, and writes `report.md` and
+`report.json`:
+
+```
+.venv/bin/python tools/specgen/verify_tier.py --out build/specgen/verify-$(git rev-parse --short HEAD) &
+```
+
+`--stories FILE` verifies a tier that exists, `--build-sim` builds `specte-sim`
+first, `--skip robot-legacy_sim` leaves a step out. The exit status is 0 when
+every story replays in the Python model and the Rust model agrees at every
+step, 2 when they disagree, 1 when a step did not run. What the firmware shows
+is reported and not judged: about 11 minutes wall clock (measured: 10 min 41 s
+on `352ce53`), the firmware step being the longest.
 
 Three rules, learned the hard way:
 
