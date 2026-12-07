@@ -1,8 +1,8 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
- "updated": "2026-12-07T1357:00Z",
- "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done",
+ "updated": "2026-12-07T14:45:00Z",
+ "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done ; E8: the eleven button checks, one decision per class (GEN-024, GEN-025)",
  "priority_values": {
   "P1": "the gate must mean what it says before more work is judged by it",
   "P2": "throughput and discovery",
@@ -784,12 +784,13 @@
    "category": "spec",
    "priority": "P2",
    "status": "measured",
-   "hypothesis": "A story's buttons expectation is a subset test. Compared as a whole list, without the keys of a keyboard, on the traces of the fixed tracer (339 screen checks of the 36 firmware-replayable stories), 328 checks equal and 11 differ: the text-input screens show Back and Done, keys of the firmware's keyboard, where the spec's input rows list no button although a story clicks Done (the recovery row lists the same keys as buttons, 5 checks); the model lists a file of Select a file that the simulator's card does not hold (1); the spec row pin.change.old lists Next, Cancel where the firmware draws Cancel on the left (2); and three sit at differences the landing already records. The 32 other differences counted at first were the tracer's (GEN-023).",
+   "hypothesis": "A story's buttons expectation is a subset test. Compared as a whole list, without the keys of a keyboard, on the traces of the fixed tracer (339 screen checks of the 36 firmware-replayable stories), 328 checks equal and 11 differ: the text-input screens show Back and Done, keys of the firmware's keyboard, where the spec's input rows list no button although a story clicks Done (the recovery row lists the same keys as buttons, 5 checks); the model lists a file of Select a file that the simulator's card does not hold (1); the spec row pin.change.old lists Next, Cancel where the firmware draws Cancel on the left (2); and three sit at differences the landing already records. The 32 other differences counted at first were the tracer's (GEN-023). After E8: the 5 checks of the text-input screens are one decision of the spec (GEN-024); the 2 of pin.change.old wait on the Rust view model (GEN-025); 1 and 3 sit at differences the landing document records.",
    "evidence": [
     "tools/specgen/button_diff.py on the traces of build/specgen/verify-tracer (main 7f74eff with pull request #14, 2026-12-07 12:23 UTC): 339 screen checks; whole list equal 203; equal without the keys 328; the 11 left: InputScreen 5, PinScreen 2 (pin.change.old), Menu 1, recorded differences 3",
     "firmware source /root/src/specter-diy at 8eab8c3: src/gui/screens/input.py CHARSET carries Back and Done as keys of the text keyboard; src/gui/screens/input.py PinScreen creates next_button before cancel_button and align_button_pair puts the first on the left",
     "0 of the 120 committed stories use buttons_exact; the gate passes 61 of 61 on the three executors",
-    "the generated tier with whole lists: 43 of 45 on the spec model and on rust_sim before the merge of #13, 0 of 45 on the firmware simulator"
+    "the generated tier with whole lists: 43 of 45 on the spec model and on rust_sim before the merge of #13, 0 of 45 on the firmware simulator",
+    "E8, docs/research/experiments/2026-12-07-the-eleven-button-checks.md: one decision per class"
    ],
    "affected_components": [
     "python/specter_harness/expectations.py",
@@ -804,8 +805,10 @@
    "related": [
     "GEN-020",
     "GEN-023",
-    "IMP-016",
-    "IMP-008"
+    "GEN-024",
+    "GEN-025",
+    "IMP-008",
+    "IMP-016"
    ],
    "dependencies": [
     "merged: pull request #14 (0b71305), the tracer the comparison was made with",
@@ -853,6 +856,75 @@
    ],
    "owner_approval_required": true,
    "measured": "2026-12-07 12:23 UTC: on 4f25098 gate PASS, nightly 59 of 59 three times, ladder clean, 35/35/17 of 36; on the new traces 328 of 339 screen checks equal without the keys, no screen lists a button twice, no screen lists a subclass's button below the base class's"
+  },
+  {
+   "id": "GEN-024",
+   "title": "The four text-input rows list no button where the firmware's keyboard has Back and Done",
+   "kind": "production",
+   "category": "spec",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "The spec model lists the buttons of a row and nothing of the template (_buttons_of). The recovery rows list the keys of their keyboard that carry a word (Back, Next word, Done); input.passphrase, wallet.name_input, storage.name and wallet.rename list none, although the firmware's keyboard has Back and Done and every story that types a name clicks Done. Listing them should turn 5 of the 339 whole-list screen checks equal and change no story's result.",
+   "experiment": "List Back and Done on the four rows and regenerate the compiled spec (commit 0b15e0b); measure the gate, the nightly tier, the ladder and button_diff.py on the firmware run.",
+   "baseline_metric": "5 of 339 screen checks differ on the text-input screens (2026-12-07, main 8faf317)",
+   "success_criteria": "the four rows list Back and Done; 0 of those 5 checks differ; the gate passes; the nightly tier and the ladder keep the figures of main",
+   "evidence": [
+    "build/specgen/proposals/specbuttons/run: gate PASS (build/sb-gate-console.log), nightly 59 of 59 three times, ladder clean (verify-specbuttons/report.md), on commit 0b15e0b, 2026-12-07 14:18 to 14:38 UTC",
+    "tools/specgen/button_diff.py on that run's traces with the whole-list tier: 339 screen checks, 333 equal without the keys (328 on main 8faf317); the class of the text-input screens is gone",
+    "spec/screens.json, input: the keyboard's keys carry Back and Done; spec/flows: the recovery rows list theirs, the four input rows list none"
+   ],
+   "dependencies": [
+    "the owner's word on pull request #17"
+   ],
+   "risk": "low: a row lists two more buttons; the committed stories use the subset form, and every suite passes",
+   "estimated_effort": "small: the patch exists and is measured",
+   "owner_approval_required": true,
+   "affected_components": [
+    "spec/flows",
+    "rust/model/spec.json"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-the-eleven-button-checks.md"
+   ],
+   "related": [
+    "GEN-022",
+    "GEN-023"
+   ],
+   "measured": "2026-12-07T14:45:00Z"
+  },
+  {
+   "id": "GEN-025",
+   "title": "The Rust view model fills a screen's button boxes in the order of the row, so a row cannot list its buttons as they stand",
+   "kind": "production",
+   "category": "spec",
+   "priority": "P3",
+   "status": "measured",
+   "hypothesis": "spec/flows/core.json pin.change.old lists Next, Cancel (the firmware's order of creation) where the firmware draws Cancel on the left and the spec lists every other screen as it stands. Reordered, the gate refuses it: the view model (rust/model/src/lib.rs, snapshot_widgets, arm (\"btn\", _)) fills the template's boxes in the order of the row, and the compiled spec carries no text for a box. Two screen checks (gen.033, gen.034) differ by the order alone.",
+   "experiment": "Decide the rule: keep each box's text in the compiled spec and pair by it, falling back to the order; or a rule by role (next_button, cancel_button). Then reorder the row and measure the gate, the nightly tier, the ladder and button_diff.py.",
+   "baseline_metric": "2 of 339 screen checks differ by the order of pin.change.old; the reordered row fails view_model_tests::pin_screen_with_cancel_shows_the_button_pair (2026-12-07, three gate runs)",
+   "success_criteria": "the row lists Cancel, Next; the view model's test passes unchanged; 0 of those 2 checks differ",
+   "evidence": [
+    "docs/research/experiments/2026-12-07-the-eleven-button-checks.md (the three refusals)",
+    "build/specgen/proposals/specbuttons/pin-order-*.patch (not proposed)"
+   ],
+   "dependencies": [
+    "a design decision by the owner: the compiled spec's boxes, or a rule by role"
+   ],
+   "risk": "medium: it changes model code that the stories of three executors check",
+   "estimated_effort": "medium: the rule, the row, the test and a full measurement",
+   "owner_approval_required": true,
+   "affected_components": [
+    "spec/flows",
+    "rust/model/spec.json"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-the-eleven-button-checks.md"
+   ],
+   "related": [
+    "GEN-022",
+    "GEN-023"
+   ],
+   "measured": "2026-12-07T14:45:00Z"
   }
  ]
 }

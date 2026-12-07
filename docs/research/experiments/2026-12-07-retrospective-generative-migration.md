@@ -23,6 +23,8 @@ branch named with it.
 | 11:38 to 11:54 | the ladder reports every measure (coverage, mutants); one run holds them all; `main` moved a third time, rebased | 16 min |
 | 11:54 to 12:26 | the tracer of the firmware simulator read against the firmware's source: 32 of E7's 42 were the tracer's; two commits, pull request #14. #13 merged at 12:07 by the owner's review lane; the tracer's measurement, one minute old, stopped and repeated on the rebased tip | 32 min |
 | 13:32 to 13:57 | the owner's word on pull request #14 (review and merge): a third commit from the review; gate, nightly tier and ladder in a worktree of its own, with a build directory of its own; merged as `0b71305` | 1 min |
+| 14:04 to 14:18 | E8, the eleven button checks: one decision is clean (the four text-input rows); the gate refuses the second three times, because the Rust view model fills the boxes in the order of the row | 14 min |
+| 14:18 to 14:50 | the clean commit measured (gate, nightly tier, ladder, the firmware's lists); E8 written; pull request #17 | 32 min |
 | 12:26 to 12:40 | the comparison tool read as an instrument too (it compared with a different rule on the two sides); one rule, the counts taken again, everything pushed (`f67306e`) | 14 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
@@ -180,6 +182,24 @@ recorded as a difference of the device: the tool that compares, then the one tha
 the snapshot, then the firmware's source. A document that is corrected says so where it was
 wrong, and counts its first version's numbers again.
 
+### 2.11 The order of a row was an interface
+
+E8 decided that the spec row `pin.change.old` should list Cancel before Next, as the firmware
+draws them, and reordered it. The gate refused it in ninety seconds:
+`view_model_tests::pin_screen_with_cancel_shows_the_button_pair`. The first repair changed
+the test, in the wrong direction; its failure's own lines had not been read. Read, they said
+that the view model had drawn Cancel at x 250 and Next at x 20: the Rust view model fills the
+template's button boxes in the order of the row (`snapshot_widgets`, arm `("btn", _)`), and
+Cancel stood on the left only because the row listed it second. The compiled spec carries no
+text for a box, so nothing there can pair a button with its box except the order.
+
+Changed: the commit is dropped from the proposal and kept as patches; the backlog has
+GEN-025 with the two candidate designs; E8 records the three refusals.
+
+Rule: when the gate refuses, its failure's own lines are read before anything is changed. An
+order that a consumer fills "in order" is an interface, and it is changed at the consumer
+first, never at the table alone.
+
 ## 3. What is repeatable now
 
 ```
@@ -240,7 +260,7 @@ An empty cell means: unchanged, or not taken again.
 | the generated tier on the firmware | none | 45 stories: 25 pass; 20 differences between the spec model and the firmware, listed in the landing document | 36 stories: 17 pass; 19 differences | Robot `legacy_sim` |
 | the generated tier on rust_sim | none | 43 of 45 (GEN-017, GEN-013) | 35 of 36 (GEN-013) | Robot `rust_sim` |
 | the generated tier on the spec model | none | 43 of 45 (the same two) | 35 of 36 | Robot spec |
-| the firmware's buttons against the model's whole list | not compared | 387 screen checks: 191 equal as the harness compares, 345 without the keyboard keys; 42 left, of which 32 the tracer's (2.10) | 339 screen checks, with the tracer of #14: 203 and 328; 11 left | `tools/specgen/button_diff.py` (E7) |
+| the firmware's buttons against the model's whole list | not compared | 387 screen checks: 191 equal as the harness compares, 345 without the keyboard keys; 42 left, of which 32 the tracer's (2.10) | 339 screen checks, with the tracer of #14: 203 and 328; 11 left; with the rows of pull request #17 (`0b15e0b`), not merged: 333; 6 left | `tools/specgen/button_diff.py` (E7, E8) |
 
 One run of the ladder holds every row it measures (11 min 09 s):
 `build/specgen/verify-main-final/report.md`. It ran before the rebase onto `abdb46d`; for every
@@ -306,6 +326,12 @@ buttons at one position keep the order of their creation); 5 to 7 are not writte
    pull request #14, merged as `0b71305`: a button of a pair is registered once, and the snapshot lists buttons
    as they stand on the screen. Measured on `7f74eff`: gate PASS 61 of 61 on three executors,
    nightly 59 of 59, the ladder clean with the figures of `main`.
+9. **The four text-input rows list Back and Done** (E8, GEN-024), commit `0b15e0b` on pull
+   request #17: the spec model lists the buttons of a row and nothing of the template, the
+   recovery rows list the keys of their keyboard that carry a word, and the four rows of the
+   text-input screen list none, although every story that types a name clicks Done. Measured on
+   `8faf317`: gate PASS 61 of 61 on three executors, nightly 59 of 59, the ladder clean with the figures of `main`; on the firmware 333 of 339 button checks equal without the keys (328 before). Not proposed, because the gate refuses it: the order of `pin.change.old`
+   (GEN-025).
 
 ### 5.7 The four changes together
 
