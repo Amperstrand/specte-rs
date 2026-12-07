@@ -276,7 +276,7 @@ def task_text(unit: dict) -> tuple[str, str]:
         paths = ", ".join(f"`{s}`" for s in unit.get("stories", [unit["story"]])[:8])
         task = (f"Make these recorded stories replay in the spec model WITHOUT changing the stories: {paths}.\n"
                 f"They fail for one shared cause (`{unit.get('cause', '')}`): fix the cause once, not one path at a time.\n"
-                f"The legacy firmware showed:\n{errs}\n\n"
+                f"The spec model shows, where the story expects what the firmware did:\n{errs}\n\n"
                 "The context packs at the end of this brief show, per path, the recorded screen at the first diverging step,\n"
                 "what the model shows instead, the state, its transitions, the guard variables and the legacy sources.\n"
                 "Start there; regenerate them with `.venv/bin/python tools/divergence_context.py <story ids>` after a change.\n\n"
