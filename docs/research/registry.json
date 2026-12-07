@@ -1,7 +1,7 @@
 {
  "$comment": "Research registry of the standing mission (docs/research/mission.md). One entry per paper, tool or page. `status` says how far an entry was taken: listed < metadata-verified < abstract-read < full-text-read < artifact-inspected < reproduced. `basis` says where the statements of an entry come from; `applicability` is a hypothesis until an experiment records evidence. Never raise a status without writing the evidence into the entry. Validate with: python3 tools/research_registry.py check",
  "schema_version": 1,
- "updated": "2026-12-06T23:15Z",
+ "updated": "2026-12-07T05:52Z",
  "mission": "docs/research/mission.md",
  "tracks": {
   "1": "Repository-level program translation",
@@ -1559,7 +1559,7 @@
     "aalpy",
     "randoop"
    ],
-   "evidence": "2026-12-06T22:37Z: step 0 (the coverage half of the baseline), measured in a test fire of the research wake. tools/research/story_coverage.py (new) replays the 55 tests of tests/robot/generated on the spec model and lists the rows of spec/flows each one fires. All 55 replay without error; together they fire 87 distinct rows (81 simulator-testable; 78 of the 171 simulator-testable keys). All 114 stories fire 114 rows (100 simulator-testable), the 97 keys and 56.7 % that tools/coverage.py reports. 17 rows were never fired by any story although a row with the same key fired, so the (from, do, arg) key of tools/coverage.py hides them; 13 are simulator-testable. wallets.rename, the only generated test with a text step, fires 12 rows and has three unexercised rows next to its path. Numbers and commands: docs/research/exp/e/2026-12-06-story-transition-baseline.md. Unfinished: the method's first step (mutation baseline; no mutation tool for Rust on this host, Q3) and every later step. Nobody holds EXP-E after the test fire.",
+   "evidence": "2026-12-06T22:37Z: step 0 (the coverage half of the baseline), measured in a test fire of the research wake. tools/research/story_coverage.py (new) replays the 55 tests of tests/robot/generated on the spec model and lists the rows of spec/flows each one fires. All 55 replay without error; together they fire 87 distinct rows (81 simulator-testable; 78 of the 171 simulator-testable keys). All 114 stories fire 114 rows (100 simulator-testable), the 97 keys and 56.7 % that tools/coverage.py reports. 17 rows were never fired by any story although a row with the same key fired, so the (from, do, arg) key of tools/coverage.py hides them; 13 are simulator-testable. wallets.rename, the only generated test with a text step, fires 12 rows and has three unexercised rows next to its path. Numbers and commands: docs/research/exp/e/2026-12-06-story-transition-baseline.md. Unfinished: the method's first step (mutation baseline; no mutation tool for Rust on this host, Q3) and every later step. Nobody holds EXP-E after the test fire. 2026-12-07T05:52Z: step 1 done. tools/research/amplify_story.py (new) makes four variants of wallets.rename with four operators chosen by the kind of step and by the spec (drop the text step; the unchanged name as the boundary value; Back for Done; the title instead of Settings and EDIT) and repairs every later expectation with the spec model. On the spec model the four fire 3 rows no story fires (241, 242, 223; 2 by key). The legacy simulator accepts 3 of 4 (rows 241, both disjuncts of its guard, and 242 confirmed; the title click is rejected by the launcher, and the Rust model skips every title transition, so row 223 is reached by no executor). rust_sim passes 2 of 4: drop_text finds a divergence of the Rust model, Done on the rename screen without typing empties the wallet name (no rename_text default in the compiled spec, Null compares as unequal, lib.rs cmp), where the firmware leaves it unchanged; the gate is green because no story types nothing there. Also found: the spec model accepts a click on a menu item the menu does not show (spec.py _match_templated). Times: rust_sim 20.6 s and legacy_sim 15.5 s for the 4 tests. Numbers, commands and file:line: docs/research/exp/e/2026-12-07-amplify-rename.md. Unfinished: the mutation baseline (Q3, no tool), the Rust fix and the story adoption (owner), the later steps of the method.",
    "note": "The crawler cannot type (ai-testing report, section 3.4); amplification of the one text step is the first target."
   },
   {
@@ -1748,7 +1748,7 @@
   {
    "id": "Q3",
    "question": "Is there a mutation tool for Rust on this host, and how long does one run of rust/model take?",
-   "status": "answered 2026-12-06 for the tool: {\"cargo-mutants\": null, \"cargo-llvm-cov\": null, \"z3\": \"/usr/bin/z3\", \"proptest\": null, \"robot\": null, \"python z3 module\": \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 1\", \"specte-rs venv z3\": \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 1\"} ; the run time of one mutation pass is open",
+   "status": "answered 2026-12-06 for the tool: {\"cargo-mutants\": null, \"cargo-llvm-cov\": null, \"z3\": \"/usr/bin/z3\", \"proptest\": null, \"robot\": null, \"python z3 module\": \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 1\", \"specte-rs venv z3\": \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 1\"} ; the run time of one mutation pass is open 2026-12-07: timed for the per-mutant cost: a relink of specte-sim after no source change 3.5 s (shared target directory), the four amplified tests 20.6 s on rust_sim and 15.5 s on legacy_sim; cargo test of rust/model not timed. One amplified variant caught a real divergence without any mutant (EXP-E evidence, 2026-12-07).",
    "experiment": "EXP-E"
   },
   {
@@ -1768,6 +1768,9 @@
   "Resolve the APE entry (title, authors, DOI) before it is cited anywhere.",
   "Read the full text of 2609.25121 and the public corpus scripts before writing EXP-G.",
   "Read the Meta observation-based paper (open PDF not located this session).",
-  "Read the TRACTOR program and benchmark page bodies (only titles were captured)."
+  "Read the TRACTOR program and benchmark page bodies (only titles were captured).",
+  "EXP-E finding: the Rust model renames a wallet to the empty string when Done is pressed on the rename screen without typing (no rename_text in the compiled default_variables; Null compares as unequal in rust/model/src/lib.rs cmp); the legacy firmware leaves the name unchanged. Fix behind the owner's word: a default in tools/compile_spec.py or the Rust model's comparison. Evidence: docs/research/exp/e/2026-12-07-amplify-rename.md",
+  "EXP-E finding: spec row 223 (wallet.address, click title -> wallet.rename) is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, the Rust model skips every transition with arg title. Decide: a way to press a label in the launcher, or status hardware-only for the row.",
+  "EXP-E decision: may the three amplified variants the legacy simulator accepts become stories of spec/stories/legacy_v1.json (and so gate tests)? They are generated by tools/research/amplify_story.py and are not in the repository."
  ]
 }
