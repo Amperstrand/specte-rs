@@ -308,8 +308,13 @@ impl Session {
                 .filter(|snap| snap.state != "alert.tx_signed")
                 .cloned()
                 .collect();
-            for snap in &way {
-                self.shown(snap, out);
+            let last = way.len().saturating_sub(1);
+            for (at, snap) in way.iter().enumerate() {
+                if at == last {
+                    self.shown(snap, out);
+                } else {
+                    self.told(snap, out);
+                }
             }
         } else if let Some(snap) = self.model.host_begin(request) {
             self.shown(&snap, out);
@@ -322,12 +327,19 @@ impl Session {
         }
     }
 
-    /// The answer of the request of the host, when it has one.
+    /// The end of a request of the host, when the model came to it: its answer is sent. The
+    /// model closes a request with an answer of its own; one closed without is answered as
+    /// the simulator answers it.
     fn finish_host(&mut self, out: &mut Vec<String>) {
         if !self.host_open {
             return;
         }
-        if let Some(result) = self.model.host_result.clone() {
+        let result = self
+            .model
+            .host_result
+            .clone()
+            .or_else(|| (!self.model.in_host_request()).then(|| "success".to_string()));
+        if let Some(result) = result {
             self.host_open = false;
             out.push(json!({ "event": "host", "seq": self.seq, "result": result }).to_string());
         }
@@ -376,11 +388,16 @@ impl Session {
         }
     }
 
-    /// A screen was shown: it is drawn from now on, and the console hears of it.
+    /// A screen was shown: the console hears of it, and it is drawn from now on.
     fn shown(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
-        self.seq += 1;
-        self.screen = snapshot_widgets(&self.model.spec, &self.model, snap);
+        self.told(snap, out);
         self.fresh = true;
+        self.screen = snapshot_widgets(&self.model.spec, &self.model, snap);
+    }
+
+    /// A screen on the way to another: the console hears of it, the panel does not draw it.
+    fn told(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
+        self.seq += 1;
         out.push(self.screen_event(snap));
     }
 
@@ -988,6 +1005,60 @@ mod tests {
         // the request is over: the next one is taken
         let (_, out) = ask(&mut s, r#"{"cmd":"host","request":"fingerprint"}"#);
         assert_eq!(out[0]["result"], "73c5da0a");
+    }
+
+    /// A request whose screens answer nothing by themselves (the words a host sends are
+    /// shown, and confirmed or turned down on the device) is answered all the same when the
+    /// user is done, and the line is free for the next one.
+    #[test]
+    fn a_request_that_only_the_user_decides_is_answered_when_the_user_is_done() {
+        let words = "import_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+        let mut s = session("menu.main");
+        let (flow, out) = ask(
+            &mut s,
+            &json!({ "cmd": "host", "request": words }).to_string(),
+        );
+        assert_eq!(flow, Flow::Open);
+        assert_eq!(out.len(), 2);
+        assert_eq!(
+            (out[0]["event"].clone(), out[0]["template"].clone()),
+            (json!("screen"), json!("mnemonic_prompt"))
+        );
+        assert_eq!(out[1]["event"], "ack");
+        let (_, refused) = ask(&mut s, r#"{"cmd":"host","request":"fingerprint"}"#);
+        assert_eq!((refused.len(), refused[0]["ok"].clone()), (1, json!(false)));
+        let out = tap_button(&mut s, "Cancel");
+        assert_eq!(out.len(), 3, "{out:?}");
+        assert_eq!(
+            out[1],
+            json!({"event": "host", "seq": out[2]["seq"], "result": "error: User cancelled"})
+        );
+        assert_eq!(s.model().state, "menu.main");
+        let (_, out) = ask(&mut s, r#"{"cmd":"host","request":"fingerprint"}"#);
+        assert_eq!(out[0]["result"], "73c5da0a", "the line is free again");
+
+        // confirmed: the words are the key from now on, and the host hears a success
+        let mut s = session("menu.main");
+        ask(
+            &mut s,
+            &json!({ "cmd": "host", "request": words }).to_string(),
+        );
+        let out = tap_button(&mut s, "Confirm");
+        assert_eq!(out.len(), 3, "{out:?}");
+        assert_eq!(out[1]["result"], "success");
+        assert_eq!(out[2]["ok"], true);
+        assert_eq!(s.model().state, "menu.main");
+    }
+
+    /// A label the user turns down on the panel is not the device's label.
+    #[test]
+    fn a_label_turned_down_on_the_panel_is_not_the_label() {
+        let mut s = session("menu.main");
+        ask(&mut s, r#"{"cmd":"host","request":"setlabel Bar"}"#);
+        let out = tap_button(&mut s, "Cancel");
+        assert_eq!(out[1]["result"], "error: User cancelled");
+        let (_, out) = ask(&mut s, r#"{"cmd":"host","request":"getlabel"}"#);
+        assert_eq!(out[0]["result"], "Specter-DIY");
     }
 
     /// A sign request confirmed on the panel does not show its alert: USB answers with the

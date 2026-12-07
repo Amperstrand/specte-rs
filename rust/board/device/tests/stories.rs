@@ -62,6 +62,21 @@ fn line_for(step: &J) -> String {
     line.to_string()
 }
 
+/// Every expectation a story step can carry, and that the check below reads.
+const READ_KEYS: [&str; 11] = [
+    "buttons",
+    "message",
+    "note",
+    "note_prefix",
+    "response",
+    "response_psbt_sigs_like",
+    "response_regex",
+    "screen",
+    "title",
+    "title_contains",
+    "title_prefix",
+];
+
 /// Whether `text` matches the one shape of regular expression the stories use,
 /// `^[class]{n}`: every character in the class, exactly `n` of them. `None` for any other
 /// shape, which is a fault of the story file.
@@ -172,6 +187,23 @@ fn check(
             failures.push(format!(
                 "{story} step {i}: note: expected {want:?}, the wire says {:?}",
                 s("note")
+            ));
+        }
+    }
+    if let Some(want) = text("note_prefix") {
+        let starts = |text: &str| text.trim_start().starts_with(want);
+        if !starts(s("note")) && !labels.iter().any(|l| starts(l)) {
+            failures.push(format!(
+                "{story} step {i}: note should start with {want:?}, the wire says {:?}",
+                s("note")
+            ));
+        }
+    }
+    // an expectation nothing reads would pass by never being looked at
+    for key in expect.as_object().map(|o| o.keys()).into_iter().flatten() {
+        if !READ_KEYS.contains(&key.as_str()) {
+            failures.push(format!(
+                "{story} step {i}: nothing reads the expectation {key:?}"
             ));
         }
     }

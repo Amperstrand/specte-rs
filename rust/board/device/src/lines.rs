@@ -82,9 +82,11 @@ impl<const N: usize> LineReader<N> {
     }
 
     /// Forgets everything received: the bytes of the last line and of the one under way.
+    /// What still comes of the line under way is dropped, up to its end.
     pub fn wipe(&mut self) {
         self.spent = self.len.max(self.spent);
         self.wipe_spent();
+        self.overlong |= self.len > 0;
         self.len = 0;
     }
 
@@ -336,12 +338,13 @@ mod tests {
         reader.wipe();
         assert_eq!(reader.partial(), b"");
         assert!(reader.buf.iter().all(|&b| b == 0));
-        // and the reader goes on
+        // the rest of that line is dropped with it, and the reader goes on
         let mut got = Vec::new();
-        reader.feed(b"ok\n", |line| {
+        reader.feed(b" typed\nok\n", |line| {
             got.push(String::from_utf8_lossy(line).into_owned())
         });
         assert_eq!(got, strs(&["ok"]));
+        assert_eq!(reader.dropped(), 1);
     }
 
     #[test]

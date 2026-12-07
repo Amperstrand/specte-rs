@@ -18,8 +18,9 @@ fn within(x: i64, y: i64, w: i64, h: i64, px: i64, py: i64) -> bool {
 }
 
 /// The widget a tap at (`x`, `y`) lands on, in the order a screen is stacked: a button before
-/// a switch or a key underneath it, and among those of a kind the one drawn last, which is the
-/// one on top (the buttons a message box adds lie over the buttons of the screen under it).
+/// a switch or a key underneath it, and among those of a kind the one drawn last, which is
+/// the one on top (the renderer draws a kind in the order the list has them, so a later one
+/// lies over an earlier one where their boxes overlap).
 ///
 /// Three things take no tap: a button that cannot be pressed, a blank cell of a keypad, and a
 /// switch whose row has no toggle to send. The box of a widget runs from its corner up to, not
@@ -159,8 +160,7 @@ mod tests {
 
     #[test]
     fn of_two_buttons_under_one_tap_the_one_drawn_last_takes_it() {
-        // the buttons a message box adds come after those of the screen under it: a full-width
-        // Cancel under the box and two half-width buttons in the box's row
+        // a full-width button under two half-width ones that were put on the screen after it
         let s = screen(
             vec![
                 button(0, 700, 480, 70, "Cancel", true),
