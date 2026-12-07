@@ -336,7 +336,11 @@ fn lookup(key: &str, vars: &BTreeMap<String, Var>, spec: &Spec) -> String {
             "test" | "regtest" | "signet" | "liquidtestnet" | "elementsregtest" => "1".to_string(),
             _ => "0".to_string(),
         },
-        _ => vars.get(key).map(|v| v.as_str()).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("{{{{{}}}}}", key)),
+        _ => match vars.get(key) {
+            Some(Var::Str(s)) => s.clone(),
+            Some(v) if !v.as_str().is_empty() => v.as_str(),
+            _ => format!("{{{{{}}}}}", key),
+        },
     }
 }
 
