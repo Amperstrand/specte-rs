@@ -457,7 +457,16 @@ def snapshot(scr, popup=False):
     # MnemonicScreen.__init__ registers an "OK" button as its FIRST button that
     # RecoverMnemonicScreen deletes right away (del_async). Touching a deleted
     # object segfaults, so that first entry is skipped by position, never described.
+    # in the order the buttons stand on the screen: top to bottom, then left to right.
+    # The registry is in creation order, the base class's button first.
+    drawn = []
     for b in _registered_buttons(scr):
+        try:
+            g = _geom(b["btn"])
+        except Exception:
+            g = None
+        drawn.append(((g[1], g[0]) if g else (1 << 30, 1 << 30), g, b))
+    for _, _, b in sorted(drawn, key=lambda t: t[0]):
         try:
             g = _geom(b["btn"])
             text = _button_text(scr, b, g)
