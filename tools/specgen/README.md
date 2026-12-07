@@ -19,14 +19,15 @@ starts the `specte-sim` binary that `cargo build -p specte-sim` built.
 |---|---|---|
 | `identity.py` | Which row of `spec/flows/*.json` can a story select, which one is live, which one the committed stories fired; where Z3 and the interpreter disagree about a guard | `identity.py`, `--list`, `--json FILE`, `--stories gate\|all`, `--selfcheck` |
 | `test_identity.py` | Do the known-answer tests of the identity analysis pass (17 tests; the counts are facts of the tables at one commit, `FACTS` in the file, and the first test says when the tables change) | `test_identity.py` |
-| `explore.py` | What is the shortest story to every transition a story can reach | `explore.py --cache build/specgen/explore-cache.json --stories spec/stories/generated.json --json build/specgen/explore.json` |
+| `explore.py` | What is the shortest story to every transition a story can reach | `explore.py --cache build/specgen/explore-cache.json --stories spec/stories/generated.json --json build/specgen/explore.json` (`--exact-buttons`: whole button lists) |
 | `headroom.py` | Which rows no story reaches, and what would reach them: rows the harness answers by itself (part a), setups other than a fresh device (part b) | `headroom.py --part ab --json build/specgen/headroom.json` |
 | `codegen.py` | Do compiled guards evaluate like the interpreter: a corpus of guard evaluations, the generated Rust, and a three-way test | `codegen.py`, then `cd rust/model && cargo test --test guards_codegen` |
 | `mutate.py` | Which seeded defects the committed stories and the generated stories notice | `mutate.py --defects <seeded_defects.py> [--json build/specgen/mutation.json]` |
 | `robot_failures.py` | For every failed test of a Robot `output.xml`: the failing keyword, its arguments, the message | `robot_failures.py build/robot-legacy/output.xml spec/stories/generated.json` |
+| `button_diff.py` | Where the firmware's buttons differ from the whole list the model shows, and in what class | `button_diff.py --tier build/specgen/exact-buttons.json --traces build/specgen/verify-first/robot-legacy_sim/traces/legacy_sim` |
 | `rust/generated_divergences.rs` | Does the Rust model meet the expectations of the generated stories, at every step | `verify_tier.py` stages it in `rust/model/tests/` and runs it |
 | `rust/snapshot_parity.rs` | Does the Rust model show what the Python model shows, in every field, at every step | the same |
-| `verify_tier.py` | The whole ladder in one command, with a report | `verify_tier.py --out build/specgen/verify-<commit>` |
+| `verify_tier.py` | The whole ladder in one command, with a report | `verify_tier.py --out build/specgen/verify-<commit>` (`--exact-buttons` for the tier with whole button lists) |
 
 The explorer writes stories in the vocabulary of `tools/gen_robot.py`, so they
 replay on every executor through the generated suites. Their tags say what they
@@ -43,7 +44,7 @@ A generated tier (`spec/stories/generated.json`) is verified by a ladder, each
 step on the work tree of the moment:
 
 1. generate: `explore.py --stories spec/stories/generated.json --snapshots
-   build/specgen/python-snapshots.jsonl` (6 minutes; 40 seconds with `--cache`)
+   build/specgen/python-snapshots.jsonl` (6 minutes; 37 seconds with `--cache`)
 2. `tools/validate_spec.py`: integrity and the replay of every story in the
    Python model
 3. `tools/compile_spec.py`: the tier goes into `rust/model/spec.json`
@@ -70,6 +71,15 @@ every story replays in the Python model and the Rust model agrees at every
 step, 2 when they disagree, 1 when a step did not run. What the firmware shows
 is reported and not judged: about 11 minutes wall clock (measured: 10 min 41 s
 on `352ce53`), the firmware step being the longest.
+
+A story's `buttons` expectation is a subset test, so it never reports a button that must
+not be there. With `--exact-buttons` the stories compare the whole list, in order. Between the
+two models that costs nothing (0 of 2,606 steps differ in the Rust model; 43 of 45 on the
+spec model and on rust_sim) and kills 14 of the 15 applicable seeded defects instead of 12.
+On the firmware simulator no story passes then: the firmware lists the keys of its keyboards
+among the buttons, and 42 of 387 screen checks differ beyond the keys. The classes are in
+`docs/research/experiments/2026-12-07-whole-button-lists.md`, and `button_diff.py` lists them
+from the traces of a run with the subset form.
 
 Three rules, learned the hard way:
 

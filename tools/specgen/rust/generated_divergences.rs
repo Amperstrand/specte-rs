@@ -66,6 +66,13 @@ fn check_step(last: &Snapshot, response: Option<&str>, expect: &serde_json::Valu
             }
         }
     }
+    if let Some(buttons) = expect.get("buttons_exact").and_then(|b| b.as_array()) {
+        let have: Vec<String> = last.buttons.iter().map(|b| normalize_label(&b.text)).collect();
+        let want: Vec<String> = buttons.iter().map(|b| normalize_label(&alias(b.as_str().unwrap_or(""), spec))).collect();
+        if have != want {
+            fail!("buttons: expected {:?}, Rust buttons {:?}", want, have);
+        }
+    }
     if let Some(resp) = expect.get("response").and_then(|v| v.as_str()) {
         if response != Some(resp) {
             fail!("response: Python {:?}, Rust {:?}", resp, response);

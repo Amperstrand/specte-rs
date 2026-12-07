@@ -132,6 +132,7 @@ def main() -> int:
     ap.add_argument("--stories", help="verify this tier instead of generating one")
     ap.add_argument("--out", help="where the logs and the report go")
     ap.add_argument("--build-sim", action="store_true", help="build specte-sim before the ladder")
+    ap.add_argument("--exact-buttons", action="store_true", help="generate stories that compare the whole button list")
     ap.add_argument("--skip", default="", help="steps to skip, comma separated: generate,robot-spec,robot-rust_sim,robot-legacy_sim")
     args = ap.parse_args()
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
@@ -172,13 +173,15 @@ def main() -> int:
             TIER.parent.mkdir(parents=True, exist_ok=True)
             TIER.write_bytes(src.read_bytes())
         elif "generate" not in skip:
+            extra = ["--exact-buttons"] if args.exact_buttons else []
             if step("generate", [PY, "tools/specgen/explore.py", "--cache", "build/specgen/explore-cache.json", "--stories", str(TIER),
-                                 "--snapshots", "build/specgen/python-snapshots.jsonl", "--json", "build/specgen/explore.json"]) != 0:
+                                 "--snapshots", "build/specgen/python-snapshots.jsonl", "--json", "build/specgen/explore.json", *extra]) != 0:
                 raise RuntimeError("generate")
         else:
             raise RuntimeError("--skip generate needs --stories")
         stories = json.loads(TIER.read_text())["stories"]
         report["tier"] = {"stories": len(stories), "steps": sum(len(s["steps"]) for s in stories),
+                      "buttons": "whole list" if args.exact_buttons else "subset",
                           "firmware-replayable": sum(1 for s in stories if s["tags"] == ["generated"]),
                           "model-only": sum(1 for s in stories if "model-only" in s["tags"]),
                           "spec-only": sum(1 for s in stories if "spec-only" in s["tags"])}
@@ -270,7 +273,7 @@ def markdown(report: dict) -> str:
     v = report.get("validate")
     replay = f"{v['integrity_errors']} integrity errors, {v['stories_failed']} of {v['stories']} stories failed" if v else "not run"
     lines = [f"# Generated tier on {report['commit']} ({report['started']} to {report.get('finished', '?')} UTC)", "",
-             f"Tier: {tier.get('stories', '?')} stories, {tier.get('steps', '?')} steps; {tier.get('firmware-replayable', '?')} replayable on the firmware, "
+             f"Tier: {tier.get('stories', '?')} stories, {tier.get('steps', '?')} steps, buttons as {tier.get('buttons', '?')}; {tier.get('firmware-replayable', '?')} replayable on the firmware, "
              f"{tier.get('model-only', '?')} model-only, {tier.get('spec-only', '?')} spec-only.", "",
              "| check | result |", "|---|---|",
              f"| Python model, every story replays | {replay} |",

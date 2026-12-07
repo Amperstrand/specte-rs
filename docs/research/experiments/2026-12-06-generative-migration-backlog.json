@@ -2,7 +2,7 @@
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
  "updated": "2026-12-07",
- "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals",
+ "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added",
  "entries": [
   {
    "id": "GEN-001",
@@ -705,7 +705,7 @@
     "tools/specgen/rust/snapshot_parity.rs",
     "tools/specgen/explore.py"
    ],
-   "experiment": "Run the ladder on every tier. Proposed, for the owner's decision: nightly on main, and the two Rust comparisons as a step of the gate on a tier kept in the repository. With the popup flag fixed the tier is 202 stories (2,481 steps; 36 firmware-replayable) and the ladder reports 0 snapshots differing.",
+   "experiment": "Run the ladder on every tier. Proposed, for the owner's decision: nightly on main, and the two Rust comparisons as a step of the gate on a tier kept in the repository. With the popup flag fixed the tier is 202 stories (2,481 steps; 36 firmware-replayable) and the ladder reports 0 snapshots differing. With --exact-buttons the ladder measures the tier with whole button lists (E7).",
    "baseline_metric": "verification of a tier: eight manual steps over two landing runs; the tier had not run on two of three executors before the first landing",
    "success_criteria": "one command, a report with every number; exit status 0 when the models agree",
    "estimated_effort": "done",
@@ -757,6 +757,44 @@
    ],
    "owner_approval_required": true,
    "measured": "2026-12-07: 17 of 17 pass on f1bdc09"
+  },
+  {
+   "id": "GEN-022",
+   "title": "The spec model's button lists differ from the firmware's on five classes of screens; no story compares a whole list",
+   "kind": "process-improvement",
+   "category": "spec",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "A story's buttons expectation is a subset test. Compared as a whole list, the model's buttons and the firmware's differ on text-input screens (the device shows Back and Done, the model lists none), in order on QRWithSD, ExportMnemonicScreen, QRAlert, Bip85MnemonicScreen and XPubScreen (the device lists Close or OK first), on Prompt and HostSettings (the device lists each button twice), in the file list of Select a file and in the arrows of WalletScreen.",
+   "evidence": [
+    "tools/specgen/button_diff.py on the traces of build/specgen/verify-first (main 352ce53, 2026-12-07): 387 screen checks of the 45 firmware-replayable stories; whole list equal 191; equal without the keyboard keys 345; the 42 left fall in six classes (table in the experiment)",
+    "0 of the 120 committed stories use buttons_exact; the gate passes 61 of 61 on the three executors",
+    "the generated tier with whole lists: 43 of 45 on the spec model and on rust_sim, 0 of 45 on the firmware simulator"
+   ],
+   "affected_components": [
+    "python/specter_harness/expectations.py",
+    "spec/flows/*.json",
+    "spec/menus.json"
+   ],
+   "experiment": "Decide per class whether the firmware or the model is right. For the harness: a third form of the button comparison for the firmware (the whole list in order, without the keyboard keys and symbols without a word); then generated stories with whole lists on every executor.",
+   "baseline_metric": "42 of 387 screen checks differ once keys are left out; 191 of 387 with the harness's whole list (2026-12-07, main 352ce53)",
+   "success_criteria": "generated stories compare whole lists on every executor; the classes decided are either fixed in the model or recorded as differences",
+   "estimated_effort": "medium",
+   "risk": "low: a stricter comparison; stories that rely on the subset form would fail visibly",
+   "related": [
+    "GEN-020",
+    "IMP-016",
+    "IMP-008"
+   ],
+   "dependencies": [
+    "the owner's word: python/specter_harness/ and the spec tables"
+   ],
+   "artifacts": [
+    "tools/specgen/button_diff.py, explore.py --exact-buttons, verify_tier.py --exact-buttons",
+    "docs/research/experiments/2026-12-07-whole-button-lists.md"
+   ],
+   "owner_approval_required": true,
+   "measured": "2026-12-07: 14 of 15 seeded defects killed by the generated tier with whole lists (12 with subsets), in the Python model"
   }
  ]
 }

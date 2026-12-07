@@ -375,6 +375,9 @@ def extra_roots() -> list[tuple[str, dict]]:
 
 
 # ------------------------------------------------------------------- stories
+EXACT_BUTTONS = False   # --exact-buttons: a story compares the whole button list, in order
+
+
 def expectations(spec: dict, variables: dict, steps: list[dict]) -> list[dict]:
     """Attach to every step what the model shows after it."""
     m = MODEL(spec, start="boot", variables=dict(variables, test_mnemonic=True))
@@ -399,7 +402,7 @@ def expectations(spec: dict, variables: dict, steps: list[dict]) -> list[dict]:
                 expect["title"] = snap["title"]
             buttons = [b["text"] for b in snap.get("buttons") or []]
             if buttons:
-                expect["buttons"] = buttons
+                expect["buttons_exact" if EXACT_BUTTONS else "buttons"] = buttons
             if snap["template"] in ("prompt", "alert") and snap.get("message"):
                 expect["message"] = snap["message"]
         step["expect"] = expect
@@ -640,9 +643,13 @@ def main() -> int:
     ap.add_argument("--no-extra", action="store_true", help="only the setups the committed stories use")
     ap.add_argument("--no-host", action="store_true", help="no host requests")
     ap.add_argument("--cache", help="keep the search result in this file and reuse it on the next run")
+    ap.add_argument("--exact-buttons", action="store_true",
+                    help="a story compares the whole button list of a screen, in order (buttons_exact), not a subset")
     ap.add_argument("--snapshots", help="with --stories: also write what the model shows after every step, "
                                         "one story per line, for tools/specgen/rust/snapshot_parity.rs")
     args = ap.parse_args()
+    global EXACT_BUTTONS
+    EXACT_BUTTONS = args.exact_buttons
     spec = load_spec()
     static = identity.analyse(spec)
     t0 = time.time()
