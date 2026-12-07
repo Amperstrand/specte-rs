@@ -1,0 +1,17 @@
+# Everything here is built for the board by default. The crates that touch no hardware
+# are tested on the host with `cargo host-test`, which is defined below.
+[build]
+target = "thumbv7em-none-eabihf"
+
+[target.thumbv7em-none-eabihf]
+# cortex-m-rt ships link.x and gives the linker the directory to find it in, but nothing
+# tells the linker to use it. Without the first flag the link still "succeeds", with a
+# warning about a missing `_start`, and produces an image with no vector table and no
+# code in it. `--nmagic` keeps the linker from padding the image to page boundaries.
+rustflags = [
+    "-C", "link-arg=-Tlink.x",
+    "-C", "link-arg=--nmagic",
+]
+
+[alias]
+host-test = "test --target x86_64-unknown-linux-gnu"
