@@ -113,7 +113,8 @@ impl HdKey {
         } else {
             xpub(&raw)?;
         }
-        let tag = bitcoin::base58::encode_check(&raw).as_bytes()[1..4].to_vec();
+        let text = Zeroizing::new(bitcoin::base58::encode_check(&raw));
+        let tag = text.as_bytes()[1..4].to_vec();
         if tag != if key.is_private() { b"prv" } else { b"pub" } {
             return Err(Error::HDError);
         }

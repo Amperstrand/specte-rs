@@ -45,6 +45,8 @@ mod tests {
 
     const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 
+    /// The root key is BIP-32 master key of the seed, at the fingerprint the legacy
+    /// reports for its test mnemonic.
     #[test]
     fn the_root_key_is_the_key_of_the_seed() {
         let root = root_key(WORDS, "").expect("root key");
