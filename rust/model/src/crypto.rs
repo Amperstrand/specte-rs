@@ -95,6 +95,9 @@ pub trait Crypto: Send {
     /// screen shows the recorded ones. The words shown become the key of the device
     /// with [`load_mnemonic`](Self::load_mnemonic) when the user is done.
     fn generate(&mut self, words: usize) -> Result<String, String>;
+    /// The recovery phrase of the key of the device, for the screen that exports it.
+    /// Answered with the words, or with none where the screen shows the recorded ones.
+    fn phrase(&self) -> Result<String, String>;
     /// The words of a mnemonic reached the device, typed by the user or sent by the
     /// host: the key of the device from now on, and its wallets are the default one.
     /// Words the device cannot make a key of are an `Err`, and nothing changes.
@@ -177,6 +180,11 @@ impl Crypto for VectorCrypto {
 
     fn generate(&mut self, _words: usize) -> Result<String, String> {
         // the screen shows the recorded phrase
+        Ok(String::new())
+    }
+
+    fn phrase(&self) -> Result<String, String> {
+        // the export shows the recorded phrase
         Ok(String::new())
     }
 

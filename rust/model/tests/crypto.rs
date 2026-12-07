@@ -28,7 +28,7 @@ struct Fake {
     words_load: bool,
     review: Result<Review, String>,
     signature: Result<String, String>,
-    /// The words `generate` answers with.
+    /// The words `generate` and `phrase` answer with.
     made: String,
 }
 
@@ -61,6 +61,10 @@ impl Crypto for Fake {
     }
     fn generate(&mut self, words: usize) -> Result<String, String> {
         self.log.push(format!("generate {words}"));
+        Ok(self.made.clone())
+    }
+    fn phrase(&self) -> Result<String, String> {
+        self.log.push("phrase".to_string());
         Ok(self.made.clone())
     }
     fn load_mnemonic(&mut self, words: &str) -> Result<(), String> {
@@ -599,8 +603,8 @@ fn a_key_reaches_the_wallet_by_where_it_comes_from() {
     );
     assert_eq!(
         model.str_var("device phrase"),
-        WORDS,
-        "the phrase of the device, for its backup screen"
+        "",
+        "the words are the wallet's once the key is made: the model keeps none"
     );
 
     // where the wallet names no words the screen shows the recorded phrase, which is then the key
@@ -680,6 +684,11 @@ fn a_new_key_is_asked_for_with_the_count_of_words_the_screen_shows() {
         .act(&Action::Click("\u{F00C} Done".into()))
         .expect("made");
     assert_eq!(log.so_far()[2..], [format!("load {made}")]);
+    assert_eq!(
+        model.str_var("device phrase"),
+        "",
+        "the words are the wallet's now"
+    );
 
     // a wallet with fewer words than were asked for: the words it has are the key, not
     // a longer phrase nobody saw
@@ -709,7 +718,7 @@ fn a_new_key_is_asked_for_with_the_count_of_words_the_screen_shows() {
 #[test]
 fn a_mnemonic_table_shows_the_words_of_its_own_screen() {
     let log = Log::default();
-    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
     model.host_begin(WORDS).expect("the screen");
     assert_eq!(model.phrase_for("mnemonic.imported"), WORDS);
     assert_eq!(
@@ -726,7 +735,33 @@ fn a_mnemonic_table_shows_the_words_of_its_own_screen() {
         RECORDED,
         "the words of the import are gone with it"
     );
-    let _ = log;
+
+    // the export of the key shows the words the wallet holds for it, as many as there
+    // are, read when the screen is reached and gone when it is left
+    let made: String = "zoo ".repeat(23) + "vote";
+    let log = Log::default();
+    let (mut model, log) = model_at(
+        "prompt.mnemonic_sd_warning",
+        Fake {
+            made: made.clone(),
+            ..wallet(&log, Ok(true), one_input(), true)
+        },
+    );
+    model.stack.push("mnemonic.export".into());
+    model
+        .act(&Action::Click("Cancel".into()))
+        .expect("back to the export");
+    assert_eq!(model.state, "mnemonic.export");
+    assert_eq!(model.words_shown("mnemonic.export").len(), 24);
+    assert_eq!(log.so_far(), ["phrase".to_string()]);
+    model
+        .act(&Action::Click("OK".into()))
+        .expect("left the export");
+    assert_eq!(
+        model.str_var("device phrase"),
+        "",
+        "the words go with the screen"
+    );
 }
 
 /// A wallet confirmed on the device, made from the device's own key, reaches the wallet
@@ -795,6 +830,14 @@ fn a_sign_on_the_device_after_a_usb_sign_signs_nothing_of_it() {
     model.host_begin(&format!("sign {PSBT}")).expect("a screen");
     model.act(&Action::Click("Confirm".into())).expect("signed");
     assert_eq!(model.host_result.as_deref(), Some("signed psbt"));
+    // the user closes the alert: the request is over
+    model.act(&Action::Click("Close".into())).expect("closed");
+    assert!(!model.in_host_request());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("signed psbt"),
+        "closed with what was signed"
+    );
     // a sign of the device's own (a PSBT from the QR scanner) ends on the same alert, on
     // the same model: nothing of the request over is left to sign
     model.state = "tx.confirm".into();
