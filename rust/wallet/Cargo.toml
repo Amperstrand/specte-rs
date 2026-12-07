@@ -8,9 +8,15 @@ publish = false
 
 [dependencies]
 bitcoin = { version = "=0.32.102", default-features = false }
+bitcoin_hashes = { version = "=0.14.101", default-features = false, optional = true }
 miniscript = { version = "=13.2.0", default-features = false }
 bip39 = { version = "=3.0.0", default-features = false, features = ["alloc"] }
+zeroize = { version = "=1.9.2", default-features = false }
 
 [features]
 default = ["std"]
 std = ["bitcoin/std", "bitcoin/base64", "miniscript/std", "bip39/std"]
+# Small tables for a microcontroller: the secp256k1 ecmult window drops from 2 MiB to 1 KiB
+# (`secp-lowmemory`) and the hash functions give up their specialised code (`small-hash`).
+# `bitcoin_hashes` is a dependency only to switch that feature on.
+low-memory = ["bitcoin/secp-lowmemory", "dep:bitcoin_hashes", "bitcoin_hashes/small-hash"]

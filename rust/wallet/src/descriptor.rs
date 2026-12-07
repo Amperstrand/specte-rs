@@ -13,7 +13,7 @@ use alloc::vec::Vec;
 
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::key::PublicKey;
-use bitcoin::secp256k1::Secp256k1;
+use bitcoin::secp256k1::{Secp256k1, Signing, Verification};
 use bitcoin::{Address, ScriptBuf};
 use miniscript::descriptor::DescriptorType;
 use miniscript::{Descriptor as ScriptDescriptor, DescriptorPublicKey};
@@ -294,8 +294,12 @@ fn kind_of(parsed: &ScriptDescriptor<DescriptorPublicKey>) -> Result<Kind, Error
 
 /// The text parsed by `miniscript`, with the legacy error class of a failure. A
 /// descriptor of private keys comes back in its public form (`Descriptor::parse_descriptor`).
-fn parse_miniscript(text: &str) -> Result<ScriptDescriptor<DescriptorPublicKey>, Error> {
-    ScriptDescriptor::<DescriptorPublicKey>::parse_descriptor(&Secp256k1::signing_only(), text)
+/// The text parsed by `miniscript`, with a context of the caller.
+fn parse_miniscript_with<C: Signing>(
+    secp: &Secp256k1<C>,
+    text: &str,
+) -> Result<ScriptDescriptor<DescriptorPublicKey>, Error> {
+    ScriptDescriptor::<DescriptorPublicKey>::parse_descriptor(secp, text)
         .map(|(parsed, _)| parsed)
         .map_err(|error| classify(&error))
 }
@@ -506,10 +510,15 @@ impl Key {
 
     /// The public key of the key.
     fn public_key(&self) -> Result<PublicKey, Error> {
+        self.public_key_with(&Secp256k1::signing_only())
+    }
+
+    /// The public key of the key, with a context of the caller.
+    fn public_key_with<C: Signing>(&self, secp: &Secp256k1<C>) -> Result<PublicKey, Error> {
         match &self.material {
-            Material::Extended(key) => key.public_key(),
+            Material::Extended(key) => key.public_key_with(secp),
             Material::PublicKey(key) => Ok(*key),
-            Material::Wif(wif) => Ok(wif.public_key()),
+            Material::Wif(wif) => Ok(wif.public_key_with(secp)),
         }
     }
 
@@ -591,7 +600,8 @@ impl Key {
     }
 
     /// The key of one address (`Key.derive`): the derived key, with the steps added to
-    /// its origin.
+    /// its origin. A private key is derived with a context that signs, a public one with
+    /// a context that verifies.
     fn derive(&self, index: u32, branch: u32) -> Result<Key, Error> {
         if self.steps.is_empty() {
             return Ok(self.clone());
@@ -600,7 +610,58 @@ impl Key {
         let Material::Extended(key) = &self.material else {
             return Err(Error::ArgumentError);
         };
-        let child = key.derive(&steps)?;
+        // The fingerprint of a key without an origin is the one of the key itself.
+        let (child, fingerprint) = if key.is_private() {
+            let fingerprint = key.my_fingerprint()?;
+            (
+                key.derive_private_with(&steps, &Secp256k1::signing_only())?,
+                fingerprint,
+            )
+        } else {
+            let fingerprint = key.public_fingerprint()?;
+            (
+                key.derive_public_with(&steps, &Secp256k1::verification_only())?,
+                fingerprint,
+            )
+        };
+        self.rederived(index, branch, child, fingerprint)
+    }
+
+    /// The key of one address, with a context of the caller (one that signs and verifies
+    /// when the key is private: its fingerprint needs a public key derived).
+    fn derive_with<C: Signing + Verification>(
+        &self,
+        index: u32,
+        branch: u32,
+        secp: &Secp256k1<C>,
+    ) -> Result<Key, Error> {
+        if self.steps.is_empty() {
+            return Ok(self.clone());
+        }
+        let steps = self.fill(index, branch)?;
+        let Material::Extended(key) = &self.material else {
+            return Err(Error::ArgumentError);
+        };
+        let child = key.derive_with(&steps, secp)?;
+        // The fingerprint of a key without an origin is the one of the key itself.
+        let fingerprint = if key.is_private() {
+            key.my_fingerprint_with(secp)?
+        } else {
+            key.public_fingerprint()?
+        };
+        self.rederived(index, branch, child, fingerprint)
+    }
+
+    /// The derived key with its origin: the steps added to the origin of the key, or
+    /// the key itself as the origin.
+    fn rederived(
+        &self,
+        index: u32,
+        branch: u32,
+        child: HdKey,
+        fingerprint: [u8; 4],
+    ) -> Result<Key, Error> {
+        let steps = self.fill(index, branch)?;
         let origin = match &self.origin {
             Some(origin) => {
                 let mut derivation = origin.derivation.clone();
@@ -611,7 +672,7 @@ impl Key {
                 }
             }
             None => KeyOrigin {
-                fingerprint: key.my_fingerprint()?,
+                fingerprint,
                 derivation: steps,
             },
         };
@@ -622,8 +683,9 @@ impl Key {
         })
     }
 
-    /// The index and branch a derivation path selects on this key (`Key.check_derivation`).
-    fn claim(&self, claim: &KeyOrigin) -> Option<(u32, u32)> {
+    /// The index and branch a derivation path selects on this key (`Key.check_derivation`),
+    /// with a context of the caller.
+    fn claim_with<C: Signing>(&self, secp: &Secp256k1<C>, claim: &KeyOrigin) -> Option<(u32, u32)> {
         let mut rest = None;
         if let Some(origin) = &self.origin {
             if origin.fingerprint == claim.fingerprint
@@ -633,7 +695,7 @@ impl Key {
             }
         }
         if let Material::Extended(key) = &self.material {
-            if key.my_fingerprint().ok() == Some(claim.fingerprint) {
+            if key.my_fingerprint_with(secp).ok() == Some(claim.fingerprint) {
                 rest = Some(&claim.derivation[..]);
             }
         }
@@ -679,6 +741,11 @@ impl Descriptor {
         Descriptor::read(text, Reading::Strict)
     }
 
+    /// The same, with a context of the caller.
+    pub fn parse_with<C: Signing>(secp: &Secp256k1<C>, text: &str) -> Result<Descriptor, Error> {
+        Descriptor::read_with(secp, text, Reading::Strict)
+    }
+
     /// `Wallet.from_descriptor` of the legacy firmware: checksum comment and blanks
     /// ignored, and the default derivation `/<0;1>/*` added when every key is an extended
     /// key without one.
@@ -686,8 +753,25 @@ impl Descriptor {
         Descriptor::read(text, Reading::Wallet)
     }
 
+    /// The same, with a context of the caller.
+    pub fn parse_wallet_with<C: Signing>(
+        secp: &Secp256k1<C>,
+        text: &str,
+    ) -> Result<Descriptor, Error> {
+        Descriptor::read_with(secp, text, Reading::Wallet)
+    }
+
     /// The text read the given way.
     pub fn read(raw: &str, reading: Reading) -> Result<Descriptor, Error> {
+        Descriptor::read_with(&Secp256k1::signing_only(), raw, reading)
+    }
+
+    /// The text read the given way, with a context of the caller.
+    pub fn read_with<C: Signing>(
+        secp: &Secp256k1<C>,
+        raw: &str,
+        reading: Reading,
+    ) -> Result<Descriptor, Error> {
         let text = sets(&match reading {
             Reading::Strict => String::from(raw),
             _ => raw.split('#').next().unwrap_or("").replace(' ', ""),
@@ -734,7 +818,7 @@ impl Descriptor {
                     .filter(|standard| *standard != key.version())?;
                 key.with_version(standard).to_base58(None).ok()
             });
-            parsed.push(parse_miniscript(&single)?);
+            parsed.push(parse_miniscript_with(secp, &single)?);
         }
         let Some(first) = parsed.first() else {
             return Err(Error::OutOfSlice);
@@ -842,11 +926,20 @@ impl Descriptor {
     /// `Wallet.parse` of the legacy: `name&descriptor`, the name being everything before
     /// the last `&` (`Untitled` when there is none).
     pub fn parse_named(text: &str, reading: Reading) -> Result<(String, Descriptor), Error> {
+        Descriptor::parse_named_with(&Secp256k1::signing_only(), text, reading)
+    }
+
+    /// The same, with a context of the caller.
+    pub fn parse_named_with<C: Signing>(
+        secp: &Secp256k1<C>,
+        text: &str,
+        reading: Reading,
+    ) -> Result<(String, Descriptor), Error> {
         let (name, text) = match text.rfind('&') {
             Some(at) => (String::from(&text[..at]), &text[at + 1..]),
             None => (String::from("Untitled"), text),
         };
-        Ok((name, Descriptor::read(text, reading)?))
+        Ok((name, Descriptor::read_with(secp, text, reading)?))
     }
 
     /// Whether every key belongs to a network (`Descriptor.check_network` of the legacy):
@@ -869,6 +962,33 @@ impl Descriptor {
             .iter()
             .map(|key| key.derive(index, branch))
             .collect::<Result<Vec<Key>, Error>>()?;
+        self.derived(index, branch, keys, &Secp256k1::verification_only())
+    }
+
+    /// The output at an index of a branch, with a context of the caller (one that signs
+    /// and verifies when a key is private).
+    pub fn derive_with<C: Signing + Verification>(
+        &self,
+        index: u32,
+        branch: u32,
+        secp: &Secp256k1<C>,
+    ) -> Result<Derived, Error> {
+        let keys = self
+            .keys
+            .iter()
+            .map(|key| key.derive_with(index, branch, secp))
+            .collect::<Result<Vec<Key>, Error>>()?;
+        self.derived(index, branch, keys, secp)
+    }
+
+    /// The script of the output from the keys derived for it.
+    fn derived<C: Verification>(
+        &self,
+        index: u32,
+        branch: u32,
+        keys: Vec<Key>,
+        secp: &Secp256k1<C>,
+    ) -> Result<Derived, Error> {
         // The branch is one of every key with a set at this point (a key with fewer
         // branches than another failed above), and no key has a set when none was
         // built for it: the legacy ignores the branch there.
@@ -877,7 +997,7 @@ impl Descriptor {
             .get(branch as usize)
             .or_else(|| self.parsed.first())
             .ok_or(Error::ArgumentError)?
-            .derived_descriptor(&Secp256k1::verification_only(), index)
+            .derived_descriptor(secp, index)
             .map_err(|_| Error::ArgumentError)?;
         let explicit = descriptor
             .explicit_script()
@@ -907,14 +1027,40 @@ impl Descriptor {
         self.derive(index, branch)
     }
 
+    /// The output at an index of a branch with the checks of `address`, with a context of
+    /// the caller.
+    pub fn address_with<C: Signing + Verification>(
+        &self,
+        secp: &Secp256k1<C>,
+        index: u32,
+        branch: u32,
+    ) -> Result<Derived, Error> {
+        if branch as usize >= self.num_branches || index >= HARDENED {
+            return Err(Error::WalletError);
+        }
+        self.derive_with(index, branch, secp)
+    }
+
     /// The index and branch a full derivation path selects (`Descriptor.check_derivation`
     /// of the legacy). `None` when the path is not one of this descriptor, or stops
     /// before its wildcard.
     pub fn check_derivation(&self, fingerprint: [u8; 4], derivation: &[u32]) -> Option<(u32, u32)> {
+        self.check_derivation_with(&Secp256k1::signing_only(), fingerprint, derivation)
+    }
+
+    /// The same, with a context of the caller.
+    pub fn check_derivation_with<C: Signing>(
+        &self,
+        secp: &Secp256k1<C>,
+        fingerprint: [u8; 4],
+        derivation: &[u32],
+    ) -> Option<(u32, u32)> {
         let claim = KeyOrigin {
             fingerprint,
             derivation: derivation.to_vec(),
         };
-        self.keys.iter().find_map(|key| key.claim(&claim))
+        self.keys
+            .iter()
+            .find_map(|key| key.claim_with(secp, &claim))
     }
 }
