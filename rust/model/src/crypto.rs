@@ -6,9 +6,9 @@
 //! and in the story tests, with the recorded answers of the spec ([`VectorCrypto`]), and
 //! on a device, with a wallet crate behind the same calls.
 //!
-//! Every method answers with the line the device gives the host: `Ok` is the answer,
-//! `Err` the `error: …` line. Nothing falls back to a default: a wallet that cannot
-//! answer says so.
+//! The methods that answer the host answer with the line the device gives it: `Ok` is
+//! the answer, `Err` the `error: …` line. Nothing falls back to a default: a wallet that
+//! cannot answer says so.
 
 use alloc::collections::BTreeMap;
 use alloc::string::{String, ToString};
@@ -65,9 +65,9 @@ impl Review {
 
 /// The wallet behind the device.
 ///
-/// A `Send` wallet: the simulator shares one model between its threads. Every method
-/// answers with the line the device gives the host: `Ok` is the answer, `Err` the
-/// `error: …` line.
+/// A `Send` wallet: the simulator shares one model between its threads. The methods
+/// that answer the host answer with the line the device gives it: `Ok` is the answer,
+/// `Err` the `error: …` line.
 pub trait Crypto: Send {
     /// A command of the host that needs the key and shows no screen: `fingerprint`,
     /// `xpub <path>`, and every command of the spec's command table. `args` is the
@@ -90,10 +90,11 @@ pub trait Crypto: Send {
     fn rename_wallet(&mut self, from: &str, to: &str);
     /// A wallet was deleted on the device.
     fn remove_wallet(&mut self, name: &str);
-    /// The user asked for a fresh key ("Generate new key"): the wallet makes one, and
-    /// it is the key of the device from now on. Answered with the words to show the
-    /// user, or with none where the screen shows the recorded ones.
-    fn generate(&mut self) -> Result<String, String>;
+    /// The user asked for a fresh key ("Generate new key") of `words` words: the wallet
+    /// makes one and answers with the words to show the user, or with none where the
+    /// screen shows the recorded ones. The words shown become the key of the device
+    /// with [`load_mnemonic`](Self::load_mnemonic) when the user is done.
+    fn generate(&mut self, words: usize) -> Result<String, String>;
     /// The words of a mnemonic reached the device, typed by the user or sent by the
     /// host: the key of the device from now on, and its wallets are the default one.
     /// Words the device cannot make a key of are an `Err`, and nothing changes.
@@ -174,7 +175,7 @@ impl Crypto for VectorCrypto {
 
     fn remove_wallet(&mut self, _name: &str) {}
 
-    fn generate(&mut self) -> Result<String, String> {
+    fn generate(&mut self, _words: usize) -> Result<String, String> {
         // the screen shows the recorded phrase
         Ok(String::new())
     }
@@ -286,7 +287,7 @@ mod tests {
     fn every_way_a_key_comes_is_taken() {
         let spec = Spec::load();
         let mut crypto = VectorCrypto::new(&spec);
-        assert_eq!(crypto.generate(), Ok(String::new()));
+        assert_eq!(crypto.generate(12), Ok(String::new()));
         assert_eq!(crypto.load_mnemonic("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"), Ok(()));
         assert_eq!(crypto.load_kept("storage"), Ok(()));
         assert_eq!(crypto.load_kept("card"), Ok(()));

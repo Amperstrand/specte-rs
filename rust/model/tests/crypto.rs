@@ -11,9 +11,11 @@ use std::sync::{Arc, Mutex};
 struct Log(Arc<Mutex<Vec<String>>>);
 
 impl Log {
+    /// Notes one call of the wallet.
     fn push(&self, call: impl Into<String>) {
         self.0.lock().unwrap().push(call.into());
     }
+    /// Every call so far, in order.
     fn so_far(&self) -> Vec<String> {
         self.0.lock().unwrap().clone()
     }
@@ -57,8 +59,8 @@ impl Crypto for Fake {
     fn remove_wallet(&mut self, name: &str) {
         self.log.push(format!("remove {name}"));
     }
-    fn generate(&mut self) -> Result<String, String> {
-        self.log.push("generate".to_string());
+    fn generate(&mut self, words: usize) -> Result<String, String> {
+        self.log.push(format!("generate {words}"));
         Ok(self.made.clone())
     }
     fn load_mnemonic(&mut self, words: &str) -> Result<(), String> {
@@ -91,11 +93,16 @@ impl Crypto for Fake {
 
 const WORDS: &str =
     "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+/// The phrase the spec records for its test mnemonic: what the model shows where no
+/// wallet names words.
+const RECORDED: &str = WORDS;
 const PSBT: &str = "cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V";
 const DESCRIPTOR: &str = "wpkh([73c5da0a/44h/1h/0h]tpubDC5/0/*)";
 const REQUEST: &str = "addwallet Legacy&wpkh([73c5da0a/44h/1h/0h]tpubDC5/0/*)";
 const DUPLICATE: &str = "error: Wallet error: Wallet with this descriptor already exists";
 
+/// A wallet for a test: it answers `ours`, `review` and `words_load` as told, and
+/// signs without complaint.
 fn wallet(
     log: &Log,
     ours: Result<bool, String>,
@@ -449,7 +456,8 @@ fn what_the_wallet_refuses_to_sign_is_not_signed() {
 }
 
 /// The confirmation screen shows what the wallet read: the amounts in the title, the
-/// first page of the transaction; the details switch brings up the second.
+/// first page of the transaction; with the `details` variable up (no row of the spec
+/// flips it: the stories and this test set it) the second page is shown instead.
 #[test]
 fn the_confirmation_shows_what_the_wallet_read() {
     let read = Review {
@@ -526,6 +534,12 @@ fn a_request_with_no_answer_of_its_own_ends_the_way_the_user_left_it() {
     assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
     assert!(!model.in_host_request());
     assert_eq!(log.so_far(), ["cancel".to_string()], "nothing was loaded");
+    assert_eq!(
+        model.str_var("import words"),
+        "",
+        "the words the host sent are not kept"
+    );
+    assert!(!back.popup, "the screen the request ended on is no popup");
 
     let log = Log::default();
     let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
@@ -539,6 +553,12 @@ fn a_request_with_no_answer_of_its_own_ends_the_way_the_user_left_it() {
     );
     assert!(!model.in_host_request(), "the request is over");
     assert_eq!(model.host_result.as_deref(), Some("success"));
+    assert!(!back.popup, "the menu is no popup");
+    assert_eq!(
+        model.str_var("import words"),
+        "",
+        "the wallet has the words, not the model"
+    );
     assert_eq!(
         log.so_far(),
         [format!("load {WORDS}"), "cancel".to_string()]
@@ -551,7 +571,6 @@ fn a_request_with_no_answer_of_its_own_ends_the_way_the_user_left_it() {
 fn a_key_reaches_the_wallet_by_where_it_comes_from() {
     // made on the device: the wallet is asked when the screen opens, and its Done makes
     // the words it showed the key
-    const RECORDED: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
     let log = Log::default();
     let (mut model, log) = model_at(
         "menu.init",
@@ -565,21 +584,21 @@ fn a_key_reaches_the_wallet_by_where_it_comes_from() {
         .expect("the screen");
     assert_eq!(made.state, "mnemonic.new");
     assert_eq!(
-        model.str_var("mnemonic"),
+        model.str_var("device phrase"),
         WORDS,
         "the screen shows the words the wallet made"
     );
-    assert_eq!(log.so_far(), ["generate".to_string()]);
+    assert_eq!(log.so_far(), ["generate 12".to_string()]);
     let done = model
         .act(&Action::Click("\u{F00C} Done".into()))
         .expect("made");
     assert_eq!(done.state, "menu.main");
     assert_eq!(
         log.so_far(),
-        ["generate".to_string(), format!("load {WORDS}")]
+        ["generate 12".to_string(), format!("load {WORDS}")]
     );
     assert_eq!(
-        model.str_var("mnemonic"),
+        model.str_var("device phrase"),
         WORDS,
         "the phrase of the device, for its backup screen"
     );
@@ -590,13 +609,13 @@ fn a_key_reaches_the_wallet_by_where_it_comes_from() {
     model
         .act(&Action::Click("Generate new key".into()))
         .expect("the screen");
-    assert_eq!(model.str_var("mnemonic"), RECORDED);
+    assert_eq!(model.str_var("device phrase"), RECORDED);
     model
         .act(&Action::Click("\u{F00C} Done".into()))
         .expect("made");
     assert_eq!(
         log.so_far(),
-        ["generate".to_string(), format!("load {RECORDED}")]
+        ["generate 12".to_string(), format!("load {RECORDED}")]
     );
 
     // kept for the device, on a card or in a file
@@ -621,13 +640,97 @@ fn a_key_reaches_the_wallet_by_where_it_comes_from() {
     let (mut model, _) = model_at("prompt.wipe", wallet(&log, Ok(true), one_input(), true));
     model
         .vars
-        .insert("mnemonic".to_string(), Var::Str(WORDS.into()));
+        .insert("device phrase".to_string(), Var::Str(WORDS.into()));
     model.act(&Action::Click("Confirm".into())).expect("wiped");
-    assert_eq!(model.str_var("mnemonic"), "", "no phrase is left to show");
+    assert_eq!(
+        model.str_var("device phrase"),
+        "",
+        "no phrase is left to show"
+    );
+}
+
+/// The words of a new key are asked for with the count the screen shows, asked again
+/// when the user changes the count, and what was shown is what becomes the key.
+#[test]
+fn a_new_key_is_asked_for_with_the_count_of_words_the_screen_shows() {
+    let made: String = "zoo ".repeat(23) + "vote";
+    let made = made.as_str();
+    let log = Log::default();
+    let (mut model, log) = model_at(
+        "menu.init",
+        Fake {
+            made: made.into(),
+            ..wallet(&log, Ok(true), one_input(), true)
+        },
+    );
+    model
+        .act(&Action::Click("Generate new key".into()))
+        .expect("the screen");
+    assert_eq!(model.words_shown("mnemonic.new").len(), 12);
+    assert_eq!(log.so_far(), ["generate 12".to_string()]);
+    model
+        .act(&Action::Click("toggle".into()))
+        .expect("24 words asked for");
+    assert_eq!(model.words_shown("mnemonic.new").len(), 24);
+    assert_eq!(
+        log.so_far(),
+        ["generate 12".to_string(), "generate 24".to_string()]
+    );
+    model
+        .act(&Action::Click("\u{F00C} Done".into()))
+        .expect("made");
+    assert_eq!(log.so_far()[2..], [format!("load {made}")]);
+
+    // a wallet with fewer words than were asked for: the words it has are the key, not
+    // a longer phrase nobody saw
+    let log = Log::default();
+    let (mut model, log) = model_at(
+        "menu.init",
+        Fake {
+            made: WORDS.into(),
+            ..wallet(&log, Ok(true), one_input(), true)
+        },
+    );
+    model
+        .act(&Action::Click("Generate new key".into()))
+        .expect("the screen");
+    model
+        .act(&Action::Click("toggle".into()))
+        .expect("24 words asked for");
+    assert_eq!(model.words_shown("mnemonic.new").len(), 12);
+    model
+        .act(&Action::Click("\u{F00C} Done".into()))
+        .expect("made");
+    assert_eq!(log.so_far()[2..], [format!("load {WORDS}")]);
+}
+
+/// The table of an import shows the words the host sent, as they were sent, and the
+/// export of a key the words the wallet holds for the device.
+#[test]
+fn a_mnemonic_table_shows_the_words_of_its_own_screen() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    model.host_begin(WORDS).expect("the screen");
+    assert_eq!(model.phrase_for("mnemonic.imported"), WORDS);
+    assert_eq!(
+        model.phrase_for("mnemonic.export"),
+        RECORDED,
+        "no key of the device yet"
+    );
+    assert!(
+        model.host_begin("fingerprint").is_none(),
+        "over: the first request ends without a screen"
+    );
+    assert_eq!(
+        model.phrase_for("mnemonic.imported"),
+        RECORDED,
+        "the words of the import are gone with it"
+    );
+    let _ = log;
 }
 
 /// A wallet confirmed on the device, made from the device's own key, reaches the wallet
-/// like one the host asked for.
+/// like one the host asked for, with nothing of an earlier request of the host in it.
 #[test]
 fn a_wallet_made_on_the_device_reaches_the_wallet_too() {
     let log = Log::default();
@@ -642,6 +745,46 @@ fn a_wallet_made_on_the_device_reaches_the_wallet_too() {
         ["add Mine ".to_string()],
         "no descriptor: the device's own key"
     );
+
+    // a request the table answered just before is not the wallet's descriptor
+    let log = Log::default();
+    let (mut model, log) = model_at("wallet.confirm", wallet(&log, Ok(true), one_input(), true));
+    assert!(model.host_begin("xpub m/44h/1h/0h").is_none());
+    model
+        .vars
+        .insert("new wallet name".into(), Var::Str("Mine".into()));
+    model.act(&Action::Click("Confirm".into())).expect("added");
+    let calls = log.so_far();
+    assert_eq!(
+        &calls[calls.len() - 1..],
+        &["add Mine ".to_string()],
+        "{calls:?}"
+    );
+}
+
+/// A request that comes while one is open ends the open one and brings back the screen
+/// it was over.
+#[test]
+fn a_request_over_an_open_one_brings_the_screen_under_it_back() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let depth = model.stack.len();
+    let first = model.host_begin("setlabel Bar").expect("the screen");
+    assert!(first.popup);
+    assert!(model.host_begin("fingerprint").is_none());
+    assert_eq!(
+        (model.state.as_str(), model.stack.len()),
+        ("menu.main", depth)
+    );
+    assert!(!model.in_host_request());
+    assert!(!model.snapshot().popup);
+    assert_eq!(model.host_result.as_deref(), Some("answered fingerprint"));
+    assert_eq!(
+        log.so_far()[0],
+        "cancel",
+        "the open request is over in the wallet before the new one is read: {:?}",
+        log.so_far()
+    );
 }
 
 /// Once a sign request is over nothing is left that a later sign on the device could sign.
@@ -652,14 +795,15 @@ fn a_sign_on_the_device_after_a_usb_sign_signs_nothing_of_it() {
     model.host_begin(&format!("sign {PSBT}")).expect("a screen");
     model.act(&Action::Click("Confirm".into())).expect("signed");
     assert_eq!(model.host_result.as_deref(), Some("signed psbt"));
-    // a sign of the device's own (a PSBT from the QR scanner) ends on the same alert
-    let (mut later, log) = model_at("tx.confirm", wallet(&log, Ok(true), one_input(), true));
-    later
+    // a sign of the device's own (a PSBT from the QR scanner) ends on the same alert, on
+    // the same model: nothing of the request over is left to sign
+    model.state = "tx.confirm".into();
+    let later = model
         .act(&Action::Click("Confirm".into()))
         .expect("the alert");
     assert_eq!(later.state, "alert.tx_signed");
     assert!(
-        later.host_result.is_none(),
+        model.host_result.is_none(),
         "no host is waiting for this one"
     );
     assert_eq!(
@@ -688,26 +832,25 @@ fn what_the_wallet_read_does_not_outlive_the_request() {
             .state,
         "prompt.unknown_wallet"
     );
+    assert_eq!(model.vars.get("num_inputs"), Some(&Var::Int(1)));
     model
         .act(&Action::Click("Cancel".into()))
         .expect("cancelled");
-    assert!(
-        !model.vars.contains_key("page lines"),
-        "{:?}",
-        model.vars.get("page lines")
-    );
-    assert!(!model.vars.contains_key("custom sighash list"));
-    let log = Log::default();
-    let (mut plain_request, _) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
-    plain_request.vars = model.vars.clone();
-    assert_eq!(
-        plain_request
-            .host_begin(&format!("sign {PSBT}"))
-            .expect("a screen")
-            .state,
-        "tx.confirm",
-        "no warning is left over"
-    );
+    assert!(!model.in_host_request(), "the request is over");
+    for var in [
+        "inputs summary",
+        "num_inputs",
+        "page lines",
+        "page2 lines",
+        "custom sighash list",
+        "signed_inputs",
+    ] {
+        assert!(
+            !model.vars.contains_key(var),
+            "{var}: {:?}",
+            model.vars.get(var)
+        );
+    }
 }
 
 /// A wallet the host sends with no name in it is "Imported", and all of the payload is its

@@ -21,7 +21,6 @@ fn b64_88(r: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || c == '+' || c == '/' || c == '=')
 }
 
-/// one failed expectation of a story step
 /// Every expectation a story step can carry, and that `check_step` reads.
 const READ_KEYS: [&str; 11] = [
     "buttons",
@@ -37,6 +36,7 @@ const READ_KEYS: [&str; 11] = [
     "title_prefix",
 ];
 
+/// one failed expectation of a story step
 fn check_step(
     story: &str,
     i: usize,
