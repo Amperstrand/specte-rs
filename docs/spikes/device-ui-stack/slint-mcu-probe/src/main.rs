@@ -4,7 +4,7 @@
 //!  - `--target thumbv7em-none-eabihf` (Cortex-M4F, STM32F469I-DISCO memory map): `#![no_std]`,
 //!    a 1 MiB bump allocator and a full-frame RGB565 buffer in SDRAM, a bare-metal reset
 //!    vector, one render, then spin forever.
-//!  - host (aarch64 Linux): `std` is available for the harness around the render; the frame
+//!  - host (x86_64 Linux): `std` is available for the harness around the render; the frame
 //!    is written to a PPM file and its pixels are counted so the result can be inspected.
 #![cfg_attr(target_os = "none", no_std)]
 #![cfg_attr(target_os = "none", no_main)]

@@ -21,7 +21,7 @@ Plus functional evidence that the software-renderer path the MCU would use actua
 
 | item | value |
 |---|---|
-| host | aarch64 Linux (not x86_64), `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1` |
+| host | x86_64 Linux (`x86_64-unknown-linux-gnu`; the first version of this report said aarch64, which was wrong), `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1` |
 | target | `thumbv7em-none-eabihf`, installed; rustc links it with `rust-lld` (`-flavor gnu`) |
 | sysroot for target | `core` + `alloc` rlibs only; **no** self-contained crt or linker script shipped |
 | tools | `readelf -S -W` (binutils 2.42); the original run also used `arm-none-eabi-size`, `-nm`, `-objdump` |
@@ -162,7 +162,7 @@ a `*mut [u16; N]` indexing typo). No error came from Slint itself.
 
 ### C. Host render (logs `30_host_build.log`, `31_host_run.log`, `probe_frame.ppm`, `probe_frame.png`)
 
-`cargo build --release -p slint-mcu-probe` (aarch64 host, same features) -> exit 0 (10.3 s).
+`cargo build --release -p slint-mcu-probe` (x86_64 host, same features) -> exit 0 (10.3 s).
 `./target/release/slint-mcu-probe SP/probe_frame.ppm` -> exit 0, output verbatim:
 
 ```
