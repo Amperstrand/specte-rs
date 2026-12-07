@@ -65,28 +65,42 @@ impl Review {
 
 /// The wallet behind the device.
 ///
-/// A `Send` wallet: the simulator shares one model between its threads.
+/// A `Send` wallet: the simulator shares one model between its threads. Every method
+/// answers with the line the device gives the host: `Ok` is the answer, `Err` the
+/// `error: …` line.
 pub trait Crypto: Send {
     /// A command of the host that needs the key and shows no screen: `fingerprint`,
-    /// `xpub <path>`, and the two the flow tables name by a placeholder (`signmessage`,
-    /// `slip77`, asked for after their prompt). `args` is the request without its
-    /// command word; `network` is the network the device is on.
+    /// `xpub <path>`, and every command of the spec's command table. `args` is the
+    /// request without its command word; `network` is the network the device is on.
     fn answer(&self, command: &str, args: &str, network: &str) -> Result<String, String>;
+    /// A signature over a message, base64, after the `prompt.signmessage` screen:
+    /// `request` is what follows the command word (the derivation path, the message).
+    fn sign_message(&self, request: &str, network: &str) -> Result<String, String>;
+    /// The master blinding key as a WIF, after the `prompt.slip77` screen.
+    fn slip77(&self) -> Result<String, String>;
     /// Reads the wallet descriptor the host wants to add, before anything is shown:
     /// `Ok(true)` when one of its keys is the device's. A descriptor the device
     /// refuses (it cannot be read, it is already there, its keys are of another
     /// network) is an `Err`.
     fn check_wallet(&self, name: &str, descriptor: &str) -> Result<bool, String>;
-    /// The user confirmed adding a wallet.
+    /// The user confirmed adding a wallet. An empty descriptor is a wallet made on the
+    /// device from its own key.
     fn add_wallet(&mut self, name: &str, descriptor: &str) -> Result<(), String>;
     /// A wallet of the device was renamed.
     fn rename_wallet(&mut self, from: &str, to: &str);
     /// A wallet was deleted on the device.
     fn remove_wallet(&mut self, name: &str);
-    /// The words of a mnemonic reached the device: the key of the device from now on,
-    /// and its wallets are the default one. Words the device cannot make a key of are
-    /// an `Err`, and nothing changes.
+    /// The user asked for a fresh key ("Generate new key"): the wallet makes one, and
+    /// it is the key of the device from now on. Answered with the words to show the
+    /// user, or with none where the screen shows the recorded ones.
+    fn generate(&mut self) -> Result<String, String>;
+    /// The words of a mnemonic reached the device, typed by the user or sent by the
+    /// host: the key of the device from now on, and its wallets are the default one.
+    /// Words the device cannot make a key of are an `Err`, and nothing changes.
     fn load_mnemonic(&mut self, words: &str) -> Result<(), String>;
+    /// The key the wallet kept for the device is loaded instead: `storage` (a file of
+    /// the SD card) or `card`. A key that is not there, or cannot be read, is an `Err`.
+    fn load_kept(&mut self, from: &str) -> Result<(), String>;
     /// The key is gone, as after a wipe: with every wallet and every request read.
     fn unload(&mut self);
     /// Reads the PSBT the host sent, base64, for the screens before the signature.
@@ -95,7 +109,8 @@ pub trait Crypto: Send {
     /// Signs what was read, after the user confirmed: the PSBT with the signatures,
     /// base64.
     fn sign(&mut self) -> Result<String, String>;
-    /// The user did not confirm: nothing is signed, and what was read is forgotten.
+    /// The request is over, however it ended (answered, signed, backed out): what was
+    /// read for it is forgotten, and nothing is left that a later tap could sign.
     fn cancel(&mut self);
 }
 
@@ -105,7 +120,7 @@ pub trait Crypto: Send {
 /// No key, no derivation. The fingerprint and the one xpub of the test mnemonic, the
 /// PSBT of the `sign` example with its signature, a string of the right shape where the
 /// flow tables name a placeholder, and `success` for a command the spec gives no example
-/// for: the rule of the spec's command table.
+/// for: the rule of the spec's command table. Every key it is asked to load, it has.
 pub struct VectorCrypto {
     /// The `example.response` of every command that has one.
     examples: BTreeMap<String, String>,
@@ -129,15 +144,21 @@ impl VectorCrypto {
 
 impl Crypto for VectorCrypto {
     fn answer(&self, command: &str, _args: &str, _network: &str) -> Result<String, String> {
-        Ok(match command {
-            "signmessage" => "A".repeat(87) + "=",
-            "slip77" => "L".repeat(52),
-            _ => self
-                .examples
-                .get(command)
-                .cloned()
-                .unwrap_or_else(|| "success".into()),
-        })
+        Ok(self
+            .examples
+            .get(command)
+            .cloned()
+            .unwrap_or_else(|| "success".into()))
+    }
+
+    fn sign_message(&self, _request: &str, _network: &str) -> Result<String, String> {
+        // a base64 line of the length the legacy answer has
+        Ok("A".repeat(87) + "=")
+    }
+
+    fn slip77(&self) -> Result<String, String> {
+        // a WIF of the length a compressed one has
+        Ok("L".repeat(52))
     }
 
     fn check_wallet(&self, _name: &str, descriptor: &str) -> Result<bool, String> {
@@ -153,7 +174,16 @@ impl Crypto for VectorCrypto {
 
     fn remove_wallet(&mut self, _name: &str) {}
 
+    fn generate(&mut self) -> Result<String, String> {
+        // the screen shows the recorded phrase
+        Ok(String::new())
+    }
+
     fn load_mnemonic(&mut self, _words: &str) -> Result<(), String> {
+        Ok(())
+    }
+
+    fn load_kept(&mut self, _from: &str) -> Result<(), String> {
         Ok(())
     }
 
@@ -197,16 +227,16 @@ mod tests {
             crypto.answer("xpub", "m/44h/1h/0h", "regtest"),
             Ok(spec.test_mnemonic["xpub_m44h1h0h"].to_string())
         );
-        let placeholder = crypto
-            .answer("signmessage", "", "regtest")
-            .expect("a signature");
+        let placeholder = crypto.sign_message("", "regtest").expect("a signature");
         assert_eq!(placeholder.len(), 88);
-        assert_eq!(
-            crypto.answer("slip77", "", "regtest").map(|s| s.len()),
-            Ok(52)
-        );
+        assert_eq!(crypto.slip77().map(|s| s.len()), Ok(52));
+        // a command the spec gives no example for, and one it gives no table line for
         assert_eq!(
             crypto.answer("getrandom", "", "regtest"),
+            Ok("success".to_string())
+        );
+        assert_eq!(
+            crypto.answer("slip77", "", "regtest"),
             Ok("success".to_string())
         );
         assert_eq!(
@@ -249,6 +279,17 @@ mod tests {
         };
         assert_eq!(some.flags().len(), 2);
         assert!(some.flags().contains_key("some inputs default"));
+    }
+
+    /// Every way a key can come to the device takes: the screen shows the recorded phrase.
+    #[test]
+    fn every_way_a_key_comes_is_taken() {
+        let spec = Spec::load();
+        let mut crypto = VectorCrypto::new(&spec);
+        assert_eq!(crypto.generate(), Ok(String::new()));
+        assert_eq!(crypto.load_mnemonic("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"), Ok(()));
+        assert_eq!(crypto.load_kept("storage"), Ok(()));
+        assert_eq!(crypto.load_kept("card"), Ok(()));
     }
 
     /// The one wallet whose keys are the model's is the one on m/44h/1h/0h of the test

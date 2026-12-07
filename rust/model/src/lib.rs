@@ -450,6 +450,8 @@ pub struct Model {
     host_args: String,
     /// what the wallet read in the request under way, as the guard flags name it
     host_flags: BTreeMap<String, Val>,
+    /// a sign request of the host was read and is not signed yet
+    review_open: bool,
 }
 
 impl Model {
@@ -496,6 +498,7 @@ impl Model {
             crypto,
             host_args: String::new(),
             host_flags: BTreeMap::new(),
+            review_open: false,
         };
         m.enter(start, 1, "", None);
         m
@@ -632,10 +635,8 @@ impl Model {
             }
             self.as_popup = false;
             if core::mem::take(&mut self.in_host_request) {
-                // the request is over, signed or not: what was read is forgotten
-                self.crypto.cancel();
+                self.request_over();
             }
-            self.host_flags.clear();
         } else if target == "$pipeline" {
             self.start_pipeline(pipeline);
             return self.trace.last().unwrap().clone();
@@ -838,6 +839,7 @@ impl Model {
         }
         let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
         let prev_state = self.state.clone();
+        let was_request = self.in_host_request;
         let (t, mut flags, value) = self.find_transition(action, overlay)
             .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
         flags.insert("$value".into(), value.map(|v| Val::from_json(&v)).unwrap_or(Val::Null));
@@ -872,6 +874,16 @@ impl Model {
         }
         let snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), t.error.as_deref());
         self.signed();
+        if was_request && (target == "$pop" || !self.in_request_screens()) {
+            // the request is over, and its tables do not always say how it ended: a popup that
+            // closed, or a Cancel, is a user who backed out, a way that went through is a success
+            self.leave_request();
+            if self.host_result.is_none() {
+                let tapped = plain(&t.arg.clone().unwrap_or_default()).to_lowercase();
+                let backed_out = target == "$pop" || tapped.starts_with("cancel") || tapped.starts_with("back");
+                self.host_result = Some(if backed_out { "error: User cancelled" } else { "success" }.to_string());
+            }
+        }
         if self.text_area(&prev_state)["mask"].is_string() {
             let buf = self.input_buffer(&prev_state);
             self.set(&buf, Var::Str(String::new()));
@@ -889,51 +901,106 @@ impl Model {
     /// What the wallet must do before a row is applied, or the row is refused: the model
     /// never says a key is loaded, or a wallet added, that the wallet does not have.
     fn wallet_before(&mut self, t: &Transition) -> Result<(), String> {
+        // the screen of a new key shows what the wallet makes for it (the recorded phrase
+        // where the wallet names none), and its Done makes the words shown the key
+        if t.to.as_deref() == Some("mnemonic.new") {
+            let made = self.crypto.generate()?;
+            let shown = if made.is_empty() { self.spec.test_mnemonic.get("phrase").cloned().unwrap_or_default() } else { made };
+            self.set("mnemonic", Var::Str(shown));
+        }
         for op in &t.set {
-            if op["op"].as_str() == Some("set") && op["key"].as_str() == Some("mnemonic_loaded") {
-                if op["value"].as_bool() == Some(true) {
+            if op["op"].as_str() != Some("set") || op["key"].as_str() != Some("mnemonic_loaded") {
+                continue;
+            }
+            if op["value"].as_bool() != Some(true) {
+                // a wipe: the phrase the model showed goes with the key
+                self.crypto.unload();
+                self.forget_words();
+                self.set("mnemonic", Var::Str(String::new()));
+                continue;
+            }
+            // where the key comes from is the screen the row is on
+            match t.from.as_str() {
+                "storage.select_file" | "alert.key_loaded_storage" => self.crypto.load_kept("storage")?,
+                "alert.card_key_loaded" => self.crypto.load_kept("card")?,
+                // the words the new-key screen showed, the ones typed on the recover
+                // screen, or the ones the host sent to the import screen
+                _ => {
                     let typed = self.str_var("recover_text");
-                    let words = if typed.is_empty() { self.str_var("import words") } else { typed };
+                    let words = if t.from == "mnemonic.new" { self.str_var("mnemonic") } else if typed.is_empty() { self.str_var("import words") } else { typed };
+                    self.forget_words();
                     self.crypto.load_mnemonic(&words)?;
-                } else {
-                    self.crypto.unload();
-                    self.set("import words", Var::Str(String::new()));
+                    // the phrase of the device from now on, which the backup screen shows
+                    self.set("mnemonic", Var::Str(words));
                 }
             }
         }
-        if t.from == "wallet.confirm" && t.host_result.as_deref() == Some("success") {
-            let (name, descriptor) = self.host_wallet();
-            self.crypto.add_wallet(&name, &descriptor)?;
+        // both Confirm rows of the screen: the host's request, and a wallet made on the device
+        if t.from == "wallet.confirm" && t.arg.as_deref() == Some("Confirm") {
+            if let Some(name) = t.set.iter().find(|op| op["op"] == "wallet_append").map(|op| self.str_var(op["key"].as_str().unwrap_or_default())) {
+                let (_, descriptor) = self.host_wallet();
+                self.crypto.add_wallet(&name, &descriptor)?;
+            }
         }
         Ok(())
+    }
+
+    /// True while the model is on one of the screens the command table names for the request
+    /// under way.
+    fn in_request_screens(&self) -> bool {
+        self.command_screens(self.host_cmd.as_deref().unwrap_or("")).contains(&self.state)
+    }
+
+    /// Closes what a request left open when a row walked out of it without `$pop`.
+    fn leave_request(&mut self) {
+        if self.in_host_request {
+            self.in_host_request = false;
+            self.as_popup = false;
+            self.stack.pop();
+            self.request_over();
+        }
+    }
+
+    /// The request of the host is over, however it ended: what was read for it is forgotten
+    /// here and in the wallet.
+    fn request_over(&mut self) {
+        self.review_open = false;
+        self.host_flags.clear();
+        self.host_args.clear();
+        for var in ["inputs summary", "page lines", "page2 lines", "custom sighash list"] {
+            self.vars.remove(var);
+        }
+        self.crypto.cancel();
+    }
+
+    /// The words that reached the model are not the model's to keep once the wallet took them.
+    fn forget_words(&mut self) {
+        self.set("import words", Var::Str(String::new()));
     }
 
     /// The last screen of a request that was signed: USB answers with the PSBT itself,
     /// so the answer is made the moment that screen is reached.
     fn signed(&mut self) {
-        if self.host_cmd.as_deref() == Some("sign") && self.state == "alert.tx_signed" && self.host_result.is_none() {
+        if self.review_open && self.state == "alert.tx_signed" && self.host_result.is_none() {
+            self.review_open = false;
             self.host_result = Some(self.crypto.sign().unwrap_or_else(|refused| refused));
         }
     }
 
     /// The name and the descriptor of the wallet the host wants to add.
     fn host_wallet(&self) -> (String, String) {
-        let (name, descriptor) = self.host_args.split_once('&').unwrap_or((self.host_args.as_str(), ""));
+        // a payload with no name in it is all descriptor, and the wallet is "Imported"
+        let (name, descriptor) = self.host_args.split_once('&').unwrap_or(("Imported", self.host_args.as_str()));
         let name = if name.is_empty() { "Imported" } else { name };
         (name.to_string(), descriptor.to_string())
     }
 
     fn map_host_result(&self, result: Option<&str>) -> Option<String> {
-        // the placeholders of the flow tables: what the wallet answers under that name
-        let placeholder = |model: &Self, command: &str| {
-            model
-                .crypto
-                .answer(command, &model.host_args, &model.str_var("network"))
-                .unwrap_or_else(|refused| refused)
-        };
+        // the placeholders of the flow tables: what the wallet answers to the request
+        let refused = |r: Result<String, String>| r.unwrap_or_else(|refused| refused);
         match result {
-            Some("<base64 signature>") => Some(placeholder(self, "signmessage")),
-            Some("<wif>") => Some(placeholder(self, "slip77")),
+            Some("<base64 signature>") => Some(refused(self.crypto.sign_message(&self.host_args, &self.str_var("network")))),
+            Some("<wif>") => Some(refused(self.crypto.slip77())),
             Some("<label>") => Some(self.str_var("label")),
             other => other.map(str::to_string),
         }
@@ -1051,7 +1118,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
 
     /// The screens the command table names for this command, without their notes.
     fn command_screens(&self, cmd_id: &str) -> Vec<String> {
-        self.spec.commands[cmd_id]["gui"].as_array().map(|a| {
+        self.spec.commands.get(cmd_id).and_then(|c| c["gui"].as_array()).map(|a| {
             a.iter().filter_map(|g| g.as_str().map(|x| x.split(" (").next().unwrap_or("").to_string())).collect()
         }).unwrap_or_default()
     }
@@ -1092,6 +1159,10 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
     /// answer on the device; `None` means the answer comes from the tables.
     pub fn host_begin(&mut self, request: &str) -> Option<Snapshot> {
         let cmd_id = self.cmd_of(request);
+        // a request still open is over before this one begins
+        if self.in_host_request {
+            self.request_over();
+        }
         self.host_result = None;
         self.host_cmd = Some(cmd_id.clone());
         // a request told by its payload (a bare PSBT, a descriptor, the words of a mnemonic)
@@ -1155,6 +1226,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                         self.set("page2 lines", Var::List(review.page2.clone()));
                         self.set("custom sighash list", Var::Str(review.sighash_list.clone()));
                         self.host_flags = Review::flags(&review);
+                        self.review_open = true;
                         self.stack.push(self.state.clone());
                         self.in_host_request = true;
                         self.as_popup = true;
