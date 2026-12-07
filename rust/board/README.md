@@ -82,6 +82,8 @@ python3 tools/console.py --loopback '{"cmd":"screen"}'        # the same, no boa
 
 Open the port before the board is reset: the boot report and the first screen come once, at
 boot, and a COM port discards what arrived before it was opened.
+`--port` also takes a pyserial URL, for a console the bench exporter serves over the
+network (`rfc2217://host:port`).
 
 Memory, as measured on the host with a counting allocator: the parsed spec with the model
 built on it takes about 2.1 MiB of the heap, the canvas the renderer draws into 1.1 MiB,

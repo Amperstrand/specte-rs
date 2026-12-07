@@ -24,6 +24,7 @@ the board after. With ``--wait-boot 120`` the script waits that long for the boo
 the first screen before it sends anything:
 
     python3 tools/console.py --port /dev/ttyACM0 --wait-boot 120 '{"cmd":"screen"}' '!status'
+    python3 tools/console.py --port rfc2217://ai-legion-small:49877 --wait-boot 120 ...
 
 The exit code is 0 when every line got the answer it asks for, 1 when one was refused or was
 not answered in time, 2 for wrong use.
@@ -48,12 +49,17 @@ ANSWER_OF = {"!status": "status", "!identity": "identity"}
 
 
 class SerialPort:
-    """The ST-LINK virtual COM port."""
+    """The console as pyserial sees it: a COM port on the machine the board is on, or a URL
+    for one served over the network (`rfc2217://host:port`: the bench exporter's)."""
 
     def __init__(self, path: str, baud: int) -> None:
         import serial  # pyserial; the only dependency outside the standard library
 
-        self.port = serial.Serial(path, baud, timeout=1.0)
+        self.port = serial.serial_for_url(path, baud, timeout=1.0, do_not_open=True)
+        self.port.open()
+        # Opening flushes what came before. For a fresh device that is right: the script reads
+        # the boot report itself (`--wait-boot`). A device that has been running and is not
+        # reset loses its boot report here, as it would on a COM port.
 
     def readline(self) -> bytes | None:
         raw = self.port.readline()
@@ -220,7 +226,10 @@ def drive(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("lines", nargs="*", help="the lines to send, one after the other")
-    parser.add_argument("--port", help="the COM port of the board")
+    parser.add_argument(
+        "--port",
+        help="the COM port of the board, or a pyserial URL for it (rfc2217://host:port)",
+    )
     parser.add_argument("--baud", type=int, default=115200)
     parser.add_argument(
         "--loopback",
