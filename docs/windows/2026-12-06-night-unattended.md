@@ -139,3 +139,97 @@ wallet crate, IMP-020, every change to a file that judges or reports the work.
   The compiled spec keeps only the box of a label, not its text, so these rows need their text
   carried the way the message box now takes it from theme layout. Until then `label` counts as
   drawn and the maps over-state these templates.
+
+<!-- closeout:start -->
+## Closeout (rewritten from live state at 2026-12-07T03:13Z; the 04:10Z tick writes the last version)
+
+**Window.** Opened 21:16Z on 2026-12-06, ends 06:40Z on 2026-12-07 (07:40 CET). The last
+tick is at 04:10Z; after it no wake is armed, and the supervisor was not armed in this
+window (reason in the 23:16Z line of the ledger).
+
+**On `main` since the open.** 21 commits since `76d2683`: 8 are the
+checkpoint lines of this file; the other 13:
+
+- `3cd7a14` window: night of 2026-12-06 opened; port map and legacy map regenerated from the full gate (PASS)
+- `402d6e7` widget: arc and mbox drawn by the Slint window (progress spinner, exit dialog)
+- `7de5d96` window notes: arc and mbox landed, two PRs for the owner, supervisor-arm watcher armed
+- `681297e` research: the standing mission and its registry (50 entries, nine experiments)
+- `e6932b3` research registry: a reproduced entry needs a result file
+- `8d4cab3` EXP-A started: a tracer for the legacy firmware calls under the stories
+- `37edfb2` window notes: standing research mission in the wake protocol; EXP-A in flight
+- `ccd66c1` EXP-A tracer: smaller thread stack, earlier flush, a larger heap through a symlink legacy root
+- `7616099` EXP-A step 1: the firmware traced under the 55 stories (55 of 55 pass with a 16 MB heap)
+- `d86c6b4` window notes: EXP-A step 1 done; research wake created and test-fired
+- `03526cc` research registry: the Hermes wake works (one test fire, status ok, PR #7)
+- `034d167` EXP-A step 2: closures are the blind spot; bytes as values; wrapping before the boot
+- `b390416` handoff: decision 8, the shared cargo build directory
+
+**Waiting for the owner.**
+
+- #5 OPEN (infra/supervisor-rendered): supervisor: widget queue in step with what the window draws
+- #6 OPEN (infra/rendered-widget-types): status: RENDERED_WIDGET_TYPES in step with the window (maps regenerate
+- #7 OPEN (research/EXP-E-20261206): research: EXP-E step 0, the transitions one generated story fires (tes
+- #8 OPEN (research/exp-a-step3): EXP-A step 3: attribute traced calls to the defining module
+
+#8 is the research of the night (experiment A, steps 1 to 3). None of the four is reviewed
+here beyond what the ledger lines say.
+
+**Gates.** In this checkout: last gate run: mode=all at=2026-12-07T01:27:31+01:00 (2h44m old); gate result: PASS. With the isolated build directory
+(`CARGO_TARGET_DIR=/root/.cargo-target-specte-main`): gate result: PASS, log written 2026-12-07T00:29Z. One failure in the
+window, at 00:10Z, caused by the shared cargo build directory and not by a change on `main`
+(00:27Z line of the ledger, decision 8 of `docs/handoff/hermes.md`).
+
+**Supervisor.** Ledger at 58 rows, last unit `widget:xpub` green. Not armed: its only queue unit
+is `divergence:text-saved`, the path of the IMP-020 lane (23:16Z line).
+
+**OpenCode lanes at this writing.** Compiler-assisted firmware migration research pl, idle 246 min; U16 RAM layers task in ccid-firmware-rs, idle 282 min; New session - 2026-12-06T09:43:51.385Z, idle 300 min.
+
+**Worktrees.**
+
+- `specte-rs` dea38de, 9 modified, 17 untracked
+- `specte-rs-genmigrate` 76d2683, 2 modified, 2 untracked
+- `specte-rs-hermes-widgets` 151c6e8
+- `specte-rs-imp-020` 7de5d96, 6 modified, 2 untracked
+- `specte-rs-infra-rendered` 2aec2bb
+- `specte-rs-research` 088a427
+- `specte-rs-rewrite-harness` a67946a, 194 modified
+- `specte-rs-test-quality` ee82575, 8 modified
+- `specte-rs-wallet-core` b2a2aa6, 6 modified, 4 untracked
+
+**Research mission, where it stands.** Experiment A has measured three things and produced
+no Rust test contract yet: (1) the 55 stories run under the tracer (55 of 55, 58,315 call
+records, 337 functions); (2) 18 functions have calls with plain arguments and results that a
+contract could carry; (3) of 93 modules with a definition, 57 are exercised by the stories
+and 31 are not. Established with direct evidence: the memory card modules cannot be reached
+in the simulator (`uscard.CardConnection.isCardInserted` returned false in all 55 calls).
+Not established: why `qrencoder`, `hosts.sd` and five screens have no call, and why the
+tracer's sweep thread finishes a pass in 1 of 55 processes. Experiments B to I are proposed
+only. The daily research wake (`specte-rs-research-wake`) continues this on a branch and a
+PR; PR #7 is its test fire.
+
+**Corrections made during the window** (the ledger keeps the wrong lines, these say what
+held):
+- 22:44Z, hypothesis that from-import binding was the tracer's blind spot: wrong (23:16Z).
+- 00:19Z, a debug run "in flight": it had not started (00:50Z line).
+- 00:50Z, "`hosts.sd` behind a hardware check": wrong for `hosts.sd`, right for the memory
+  card (03:10Z line; PR #8 corrected before merge).
+- 01:44Z, a result "pushed" before it was (01:44Z correction line).
+
+**Left for a next session, in order.**
+1. Merge or close #5, #6, #7, #8 (owner).
+2. Decide the cargo build directory (handoff, decision 8).
+3. Experiment A, step 4: emit the first Rust test contract for one of the 18 functions with
+   serialisable calls and replay it against `rust/model`; mark the memory card modules in
+   the port map discussion as "only a unit test with a fake can prove it".
+4. The tracer's sweep thread (cause unknown) and the three groups without a call.
+5. The IMP-020 lane's uncommitted work (six files in its detached worktree, the playbook
+   edits in this checkout): commit or move (handoff, decisions 1 and 3).
+
+**Cleanup.** `/root/.cargo-target-specte-main` (2.2G), scratch
+`/root/.hermes/cache/scratch/rw-exp-a` (107M, pruned after 24 h idle).
+Background processes still alive at this writing:
+
+```
+1895297 sleep 24473
+```
+<!-- closeout:end -->
