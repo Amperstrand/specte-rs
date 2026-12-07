@@ -1,5 +1,10 @@
 # Task: board bring-up sessions (Part 11)
 
+> **UNDER REVISION, do not run as written (after Part 00, 2026-12-05).** `prior-art.md` found that
+> the bring-up should start from `micronuts/firmware` and
+> `ccid-firmware-rs/crates/boards/src/stm32f469.rs`, both proven on this board. The file is rewritten against that survey before it is used again.
+
+
 You are a firmware engineer preparing and documenting by-hand sessions. The owner performs every
 physical action and triggers every session; you prepare code, runbooks and evidence.
 

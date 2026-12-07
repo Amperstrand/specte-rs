@@ -1,5 +1,8 @@
 # Task: permissive policy pack, licence files and cargo-deny allow-list (Part 04)
 
+> **DEFERRED, do not run (owner directive, 2026-12-05 afternoon).** "We can worry about
+> licensing issues later." No licence policy pack is produced now. This file stays for later.
+
 You are a release engineer. Goal: every repository the Rust Specter firmware will link carries an
 explicit licence file, a licence ledger where the house pattern asks for one, and a `cargo deny`
 configuration whose allow-list contains only permissive licences.

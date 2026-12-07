@@ -1,0 +1,334 @@
+{
+ "note": "A probe is a temporary Robot suite written for one question and generated into scratch with the generator's renderer (imp-020-make_probes.py). The model column of the final round is the output of imp-020-run_probes_in_model.py, in which a click on a saved file is the model's select action.",
+ "round 1": {
+  "what": "firmware and spec model; steps without expectations on every step",
+  "firmware": [
+   {
+    "name": "probe.bytes_empty",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_64",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_65",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_15",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.storage_load_cancel",
+    "status": "FAIL",
+    "message": "screen mismatch: - button 'Save key' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\\uf053 Back'] - button 'Load key' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\\uf053 Back'] - button 'Delete key' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\\uf053 Back'] device: Menu 'What do you want to do?' buttons=['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\\uf053 Back']"
+   },
+   {
+    "name": "probe.wallet_menu_back",
+    "status": "FAIL",
+    "message": "screen mismatch: - note: expected 'Receiving address #1', device shows 'Receiving address #0' device: WalletScreen ' Default #708092 \\uf040' buttons=['Close', '\\uf053', '\\uf054', '\\uf013 Settings']"
+   },
+   {
+    "name": "probe.wallet_export_back",
+    "status": "FAIL",
+    "message": "screen mismatch: - note: expected 'Receiving address #1', device shows 'Receiving address #0' device: WalletScreen ' Default #708092 \\uf040' buttons=['Close', '\\uf053', '\\uf054', '\\uf013 Settings']"
+   },
+   {
+    "name": "probe.storage_delete_select",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.usb_error_message",
+    "status": "FAIL",
+    "message": "screen mismatch: - button 'Flash & SD card storage' missing; device buttons: ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Lock device', 'Settings'] - button 'Enter passphrase' missing; device buttons: ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Lock device', 'Settings'] - button 'Show recovery phrase' missing; device buttons: ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Lock device', 'Settings'] device: Menu 'What do you want to do?' buttons=['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Lock device', 'Settings']"
+   }
+  ],
+  "spec model": [
+   {
+    "name": "probe.bytes_empty",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_64",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_65",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_15",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.storage_load_cancel",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.wallet_menu_back",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.wallet_export_back",
+    "status": "FAIL",
+    "message": "screen mismatch: - title: expected 'Default', device shows 'Export wallet Default' device: Menu 'Export wallet Default' buttons=['Show QR code', 'Save to SD card', '\\uf053 Back']"
+   },
+   {
+    "name": "probe.storage_delete_select",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.usb_error_message",
+    "status": "PASS",
+    "message": ""
+   }
+  ]
+ },
+ "round 2": {
+  "what": "firmware; first item, same network, storage menu, next twice, Save key",
+  "firmware": [
+   {
+    "name": "probe.usb_first_item",
+    "status": "FAIL",
+    "message": "device rejected command {'cmd': 'click', 'text': 'Device settings'}: no button with text 'Device settings'"
+   },
+   {
+    "name": "probe.usb_after_same_network",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.usb_after_storage_back",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.wallet_next_twice_regtest",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.wallet_menu_back",
+    "status": "FAIL",
+    "message": "screen mismatch: - note: expected 'Receiving address #1', device shows 'Receiving address #0' device: WalletScreen ' Default #708092 \\uf040' buttons=['Close', '\\uf053', '\\uf054', '\\uf013 Settings']"
+   },
+   {
+    "name": "probe.wallet_export_back",
+    "status": "FAIL",
+    "message": "screen mismatch: - note: expected 'Receiving address #1', device shows 'Receiving address #0' device: WalletScreen ' Default #708092 \\uf040' buttons=['Close', '\\uf053', '\\uf054', '\\uf013 Settings']"
+   },
+   {
+    "name": "probe.explore_save_key",
+    "status": "FAIL",
+    "message": "screen mismatch: - screen: expected 'ZZZ', device shows 'menu' ('Menu') device: Menu 'Where to save?' buttons=['Internal flash', 'SD card', '\\uf053 Back']"
+   }
+  ]
+ },
+ "round 3": {
+  "what": "firmware; expectation on every step",
+  "firmware": [
+   {
+    "name": "probe.wallet_menu_back",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.wallet_export_back",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.usb_first_item",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.storage_save_then_delete",
+    "status": "FAIL",
+    "message": "screen mismatch: - screen: expected 'ZZZ', device shows 'menu' ('Menu') device: Menu 'Select a file' buttons=['probe', 'Cancel']"
+   }
+  ]
+ },
+ "round 4": {
+  "what": "firmware; the saved file is chosen",
+  "firmware": [
+   {
+    "name": "probe.storage_delete_choose",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.storage_load_choose",
+    "status": "PASS",
+    "message": ""
+   }
+  ]
+ },
+ "final": {
+  "what": "firmware and spec model; the final spec; expectation on every step",
+  "firmware": [
+   {
+    "name": "probe.bytes_empty",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_64",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_65",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_15",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.storage_load_cancel",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.storage_delete_choose",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.storage_load_choose",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.usb_first_item",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.usb_after_same_network",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.usb_after_storage_back",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.wallet_menu_back",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.wallet_export_back",
+    "status": "PASS",
+    "message": ""
+   }
+  ],
+  "spec model (final spec)": [
+   {
+    "name": "probe.bytes_empty",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_64",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_65",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.bytes_15",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.storage_load_cancel",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.storage_delete_choose",
+    "status": "FAIL",
+    "message": ""
+   },
+   {
+    "name": "probe.storage_load_choose",
+    "status": "FAIL",
+    "message": ""
+   },
+   {
+    "name": "probe.usb_first_item",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.usb_after_same_network",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.usb_after_storage_back",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.wallet_menu_back",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.wallet_export_back",
+    "status": "PASS",
+    "message": "step 11: button 'probe' missing; device buttons: ['Default', 'Default', 'Cancel'] step 14: buttons: expected ['Cancel'], device shows ['Default', 'Default', 'Cancel'] step 11: button 'probe' missing; device buttons: ['Default', 'Default', 'Cancel'] "
+   }
+  ]
+ },
+ "round 5": {
+  "what": "firmware and spec model; after a key is saved: Back, and Load key then Cancel",
+  "firmware": [
+   {
+    "name": "probe.storage_save_back",
+    "status": "PASS",
+    "message": ""
+   },
+   {
+    "name": "probe.storage_save_load_cancel",
+    "status": "PASS",
+    "message": ""
+   }
+  ],
+  "spec model (final spec)": [
+   {
+    "name": "probe.storage_save_back",
+    "status": "FAIL",
+    "message": "step 11: button 'Flash & SD card storage' missing; device buttons: ['Save key', 'Load key', 'Delete key', '\\uf053 Back']; button 'Enter passphrase' missing; device buttons: ['Save key', 'Load key', 'D step 12: button 'Wallets' missing; device buttons: ['Switch network (Mainnet)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\\uf053 B "
+   },
+   {
+    "name": "probe.storage_save_load_cancel",
+    "status": "FAIL",
+    "message": "step 11: button 'probe' missing; device buttons: ['Default', 'Default', 'Cancel'] "
+   }
+  ]
+ }
+}

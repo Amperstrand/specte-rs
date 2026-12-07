@@ -1,0 +1,48 @@
+# AGENTS.md: specte-rs
+
+A port of Specter-DIY to Rust, driven by behaviour captured as data: stories in
+`spec/stories/*.json` describe the legacy firmware, a spec model (`spec/`), the legacy
+simulator and the Rust model (`rust/`) replay them, and generated Robot suites
+(`tests/robot/`) run the same stories on every executor. `README.md` explains the executors,
+`docs/framework.md` the method, `docs/research/` the research behind it.
+
+## Start of every session
+
+1. `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python tools/status.py`: the generated status: gate
+   result, coverage, work list, port map. Numbers come from here, never from a note.
+2. `docs/windows/`: notes of the current supervisor window: what the owner decided, what is
+   owner-gated, and the wake protocol in the newest file there.
+3. `docs/handoff/hermes.md`: the handover for a session that oversees the loops: state, next
+   task, open decisions.
+4. `docs/research/continuous-improvement.md`: how the production loop and the improvement
+   loop work together. `docs/research/experiment-backlog.json`: the improvement backlog, one
+   entry per bounded change, each with evidence and a baseline.
+5. `docs/playbook/README.md`: the owner's playbook: parts, decisions D01-D17, task files.
+
+## An implementation unit
+
+`tools/supervisor.py` starts units as `opencode run` with `docs/prompts/supervisor-brief.md`.
+The brief lists the files an implementation agent never touches and the files that are
+generated. A session that is not such a unit keeps to the same list unless the owner says
+otherwise in that session. An improvement session uses `docs/prompts/process-improvement.md`.
+
+## Rules that hold for every session
+
+- Nothing is committed, pushed, merged or scheduled without the owner's word for that
+  action. An unattended window grants what its note in `docs/windows/` says, for its
+  duration only.
+- No agent changes what judges its own work (`tools/gate.sh`, `tools/supervisor.py`,
+  `tools/validate_spec.py`, `tools/compile_spec.py`, `tools/gen_robot.py`,
+  `python/specter_harness/`). Such a change is proposed and tested in a separate
+  infrastructure worktree.
+- Generated files are regenerated, never edited by hand: `rust/model/spec.json`,
+  `tests/robot/`, `spec/stories/recorded*.json`, `spec/legacy-map.json`, `port/map.json`.
+- Another lane's worktree, branch or running unit is not touched. Nothing a session runs
+  kills a process it did not start.
+- Hardware is owner-gated: no flashing and no device action without the owner's word for
+  that action.
+- Test material is synthetic (the test mnemonic of the stories). No real secret, key or seed
+  is typed, pasted, committed or sent to a model provider.
+- `build/` is not committed. A finding keeps its evidence under `docs/research/experiments/`.
+- Report in English. A session ends with six headings: Outcome, State, Validation, Blockers,
+  Next, Cleanup.

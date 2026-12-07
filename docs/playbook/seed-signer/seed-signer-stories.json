@@ -1,0 +1,104 @@
+{
+  "$comment": "One story per journey of seed-signer-flows.json, in the lane's story schema (setup.state, setup.vars, steps with action and expect), drafted from the flows and not replayed. Actions: click = choose the entry with that label (on the device: joystick and press), text = type on a keyboard screen, key = back or any key, scan = the camera returns a QR payload. Values in angle brackets are placeholders: a story has to fill them in before a replay. Step order and expected screens follow the flows; every expect names a screen id of seed-signer-screens.json. In seed_signer_verify_address the address is found (setup.vars address_found is true), so the search screen is passed over on the way to the result, as the model follows automatic transitions on entry; with address_found false the search screen stays up, Skip 10 keeps it, and Cancel returns to the main menu (seed_views.py:1931-1952).",
+  "description": "SeedSigner journeys drafted as stories",
+  "source": "SeedSigner dev @ de8de4f (crawled); state and line references in seed-signer-flows.json",
+  "stories": [
+    {
+      "id": "seed_signer_new_seed",
+      "title": "Generate a new seed with the dice, no seed loaded",
+      "tags": ["seed_signer", "seed", "new_seed"],
+      "setup": {"state": "menu.main", "vars": {"seeds": 0, "dire_warnings": true, "page": 0, "num_pages": 2, "num_words": 12, "confirmed": 0, "word_correct": true}},
+      "steps": [
+        {"action": "click", "label": "Tools", "expect": {"screen": "button_list", "title": "Tools", "buttons": ["New seed", "New seed", "Calc 12th/24th word", "Address explorer", "Verify address"]}},
+        {"action": "click", "label": "New seed", "expect": {"screen": "button_list", "title": "Mnemonic Length", "buttons": ["12 words ({} rolls)", "24 words ({} rolls)"]}},
+        {"action": "click", "label": "12 words ({} rolls)", "expect": {"screen": "tools_dice_entropy_entry", "title": "Dice Roll {}/{}"}},
+        {"action": "text", "value": "<the dice rolls, digits 1 to 6>", "expect": {"screen": "dire_warning", "title": "Caution", "buttons": ["I understand"]}},
+        {"action": "click", "label": "I understand", "expect": {"screen": "seed_words", "title": "Seed Words: {}/{}", "buttons": ["Next", "Done"]}},
+        {"action": "click", "label": "Next", "expect": {"screen": "seed_words", "title": "Seed Words: {}/{}", "buttons": ["Next", "Done"]}},
+        {"action": "click", "label": "Next", "expect": {"screen": "seed_words_backup_test_prompt", "title": "Verify Backup?", "buttons": ["Verify", "Skip"]}},
+        {"action": "click", "label": "Verify", "expect": {"screen": "button_list", "title": "Verify Word #{}", "buttons": ["<candidate word>"]}},
+        {"action": "click", "label": "<the word shown for the first gap>", "expect": {"screen": "button_list", "title": "Verify Word #{}"}},
+        {"action": "click", "label": "<the word shown for the second gap>", "expect": {"screen": "button_list", "title": "Verify Word #{}"}},
+        {"action": "click", "label": "<the word shown for the third gap>", "expect": {"screen": "button_list", "title": "Verify Word #{}"}},
+        {"action": "click", "label": "<the word shown for the fourth gap>", "expect": {"screen": "button_list", "title": "Verify Word #{}"}},
+        {"action": "click", "label": "<the word shown for the fifth gap>", "expect": {"screen": "button_list", "title": "Verify Word #{}"}},
+        {"action": "click", "label": "<the word shown for the sixth gap>", "expect": {"screen": "button_list", "title": "Verify Word #{}"}},
+        {"action": "click", "label": "<the word shown for the seventh gap>", "expect": {"screen": "button_list", "title": "Verify Word #{}"}},
+        {"action": "click", "label": "<the word shown for the eighth gap>", "expect": {"screen": "button_list", "title": "Verify Word #{}"}},
+        {"action": "click", "label": "<the word shown for the ninth gap>", "expect": {"screen": "button_list", "title": "Verify Word #{}"}},
+        {"action": "click", "label": "<the word shown for the tenth gap>", "expect": {"screen": "button_list", "title": "Verify Word #{}"}},
+        {"action": "click", "label": "<the word shown for the eleventh gap>", "expect": {"screen": "button_list", "title": "Verify Word #{}"}},
+        {"action": "click", "label": "<the word shown for the twelfth gap>", "expect": {"screen": "large_icon_status", "title": "Backup Verified", "buttons": ["OK"]}},
+        {"action": "click", "label": "OK", "expect": {"screen": "seed_finalize", "title": "Finalize Seed", "buttons": ["Done", "BIP-39 Passphrase"]}},
+        {"action": "click", "label": "Done", "expect": {"screen": "seed_options", "title": "<the fingerprint of the seed>", "buttons": ["Scan transaction", "Export xpub", "Address explorer", "Sign message", "Backup seed", "BIP-85 child seed", "Discard seed"]}}
+      ]
+    },
+    {
+      "id": "seed_signer_load_seed_words",
+      "title": "Load a seed from 12 words, no seed loaded",
+      "tags": ["seed_signer", "seed", "load"],
+      "setup": {"state": "menu.main", "vars": {"seeds": 0, "num_words": 12, "word_index": 0, "mnemonic_valid": true}},
+      "steps": [
+        {"action": "click", "label": "Seeds", "expect": {"screen": "button_list", "title": "Load a Seed", "buttons": ["Scan a SeedQR", "Enter 12-word seed", "Enter 24-word seed", "Enter Electrum seed", "Create a seed"]}},
+        {"action": "click", "label": "Enter 12-word seed", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "abandon", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "abandon", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "abandon", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "abandon", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "abandon", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "abandon", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "abandon", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "abandon", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "abandon", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "abandon", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "abandon", "expect": {"screen": "seed_mnemonic_entry", "title": "Seed Word #{}"}},
+        {"action": "text", "value": "about", "expect": {"screen": "seed_finalize", "title": "Finalize Seed", "buttons": ["Done", "BIP-39 Passphrase"]}},
+        {"action": "click", "label": "Done", "expect": {"screen": "seed_options", "title": "<the fingerprint of the seed>", "buttons": ["Scan transaction", "Export xpub", "Address explorer", "Sign message", "Backup seed", "BIP-85 child seed", "Discard seed"]}}
+      ]
+    },
+    {
+      "id": "seed_signer_sign_psbt",
+      "title": "Scan a PSBT, sign it, show the signed QR code",
+      "tags": ["seed_signer", "psbt", "sign"],
+      "setup": {"state": "menu.main", "vars": {"seeds": 1, "qr_type": "psbt", "psbt_seed_matches": false, "warnings": 0, "num_destinations": 1, "address_num": 0, "change_amount": 0, "num_change_outputs": 0, "num_op_returns": 0, "signature_added": true}},
+      "steps": [
+        {"action": "click", "label": "Scan", "expect": {"screen": "scan"}},
+        {"action": "scan", "value": "<a PSBT QR code>", "expect": {"screen": "button_list", "title": "Select Signer", "buttons": ["<fingerprint>", "Scan a seed", "Enter 12-word seed", "Enter 24-word seed", "Enter Electrum seed"]}},
+        {"action": "click", "label": "<fingerprint of the loaded seed>", "expect": {"screen": "psbt_overview", "title": "Review Transaction", "buttons": ["Review details"]}},
+        {"action": "click", "label": "Review details", "expect": {"screen": "psbt_math", "title": "Transaction Math", "buttons": ["Review recipients"]}},
+        {"action": "click", "label": "Review recipients", "expect": {"screen": "psbt_address_details", "title": "Will Send", "buttons": ["Next recipient", "Next"]}},
+        {"action": "click", "label": "Next", "expect": {"screen": "psbt_finalize", "title": "Sign Transaction", "buttons": ["Approve transaction"]}},
+        {"action": "click", "label": "Approve transaction", "expect": {"screen": "qr_display"}},
+        {"action": "key", "value": "any", "expect": {"screen": "main_menu", "title": "Home", "buttons": ["Scan", "Seeds", "Tools", "Settings"]}}
+      ]
+    },
+    {
+      "id": "seed_signer_export_xpub",
+      "title": "Export the xpub of the loaded seed as a QR code",
+      "tags": ["seed_signer", "xpub", "export"],
+      "setup": {"state": "seed.options", "vars": {"num_sig_types": 2, "num_script_types": 2, "num_qr_formats": 2, "custom_derivation": false, "privacy_warnings": true, "xpub_details": true}},
+      "steps": [
+        {"action": "click", "label": "Export xpub", "expect": {"screen": "button_list", "title": "Export Xpub", "buttons": ["Single Sig", "Multisig"]}},
+        {"action": "click", "label": "Single Sig", "expect": {"screen": "button_list", "title": "Export Xpub", "buttons": ["<script type>"]}},
+        {"action": "click", "label": "<a script type other than the custom derivation entry>", "expect": {"screen": "button_list", "title": "Xpub QR Format", "buttons": ["<qr format>"]}},
+        {"action": "click", "label": "<a QR format>", "expect": {"screen": "warning", "title": "Caution", "buttons": ["I understand"]}},
+        {"action": "click", "label": "I understand", "expect": {"screen": "seed_export_xpub_details", "title": "Xpub Details", "buttons": ["Export xpub"]}},
+        {"action": "click", "label": "Export xpub", "expect": {"screen": "qr_display"}},
+        {"action": "key", "value": "any", "expect": {"screen": "main_menu", "title": "Home", "buttons": ["Scan", "Seeds", "Tools", "Settings"]}}
+      ]
+    },
+    {
+      "id": "seed_signer_verify_address",
+      "title": "Scan an address and show whether it belongs to the loaded seed",
+      "tags": ["seed_signer", "address", "verify"],
+      "setup": {"state": "menu.main", "vars": {"seeds": 1, "qr_type": "address", "script_type": "p2pkh", "address": "", "descriptor_loaded": false, "skipped": 0, "address_found": true}},
+      "steps": [
+        {"action": "click", "label": "Tools", "expect": {"screen": "button_list", "title": "Tools", "buttons": ["New seed", "New seed", "Calc 12th/24th word", "Address explorer", "Verify address"]}},
+        {"action": "click", "label": "Verify address", "expect": {"screen": "scan"}},
+        {"action": "scan", "value": "<a bitcoin address QR code>", "expect": {"screen": "seed_select_seed", "title": "Verify Address", "buttons": ["<fingerprint>", "Scan a seed", "Enter 12-word seed", "Enter 24-word seed", "Enter Electrum seed"]}},
+        {"action": "click", "label": "<fingerprint of the loaded seed>", "expect": {"screen": "seed_address_verification_success", "title": "Success!", "buttons": ["OK"]}},
+        {"action": "click", "label": "OK", "expect": {"screen": "main_menu", "title": "Home", "buttons": ["Scan", "Seeds", "Tools", "Settings"]}}
+      ]
+    }
+  ]
+}
