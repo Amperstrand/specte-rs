@@ -138,3 +138,90 @@ passed `py_compile` under CPython and made the simulator refuse to start (55 fai
 run); `install` now compiles the traced launcher with `mpy-cross` before it swaps anything
 in. A local import in `install` shadowed `subprocess` and broke `restore`; the imports are
 at module level again.
+
+## Step 3: which module defines the functions the stories call
+
+Step 2 left one question open: a call was attributed to the first namespace the tracer saw,
+not to the module that defines the function. The summary now looks every recorded function up
+in a source index of the legacy tree (`source_index`: a top level `def`, or a `def` under the
+last class above it). A method a subclass inherits (`MemoryCard` inherits `get_xpub` from
+`RAMKeyStore`) is looked up by its name alone when that name is defined in exactly one module.
+Run 10, 55 of 55 stories, 58,315 call records, 337 functions, 55 simulator processes:
+
+| | count |
+|---|---|
+| functions attributed to one defining module | 274 |
+| functions whose name is defined in several modules (not attributable) | 25 |
+| functions found nowhere in the source | 38 |
+| modules with a definition (firmware and embit) | 93 |
+| modules with at least one call of a function they define | 57 |
+| modules reachable only through an ambiguous name | 5 |
+| modules with a definition and no call | 31 (16 firmware, 15 embit) |
+
+The 38 functions found nowhere are mostly LVGL methods that the firmware calls on its own
+subclasses (`HintKeyboard.get_btn_ctrl`, `Modal.set_width`, `MnemonicTable.set_cell_value`):
+C code under a Python class, not firmware logic. Three are not LVGL: `Pin.on`,
+`SDKeyStore.storage_menu`, `CardConnection.isCardInserted`.
+
+The 16 firmware modules without a call, with the number of definitions in each:
+`qrencoder` 23, `keystore.memorycard` 19, `keystore.javacard.applets.securechannel` 8,
+`hosts.sd` 6, `gui.screens.settings` 5, `keystore.javacard.applets.memorycard` 4,
+`apps.xpubs.xpubs` 3, `gui.screens.progress` 3, `keystore.javacard.applets.applet` 3,
+`apps.wallets.liquid.wallet` 2, `gui.screens.qralert` 2, `apps.wallets.embit_compat` 1,
+`gui.screens.alert` 1, `gui.screens.prompt` 1, `keystore.core` 1, `main` 1.
+
+What that means, and what it does not mean:
+
+- **One hardware gate is established, with direct evidence: the memory card.**
+  `specter.py:156` picks the keystore with `keystore.is_available()`; `MemoryCard.is_available`
+  returns False at `keystore/memorycard.py:51` when no card is inserted; the trace holds 55
+  calls of `uscard.CardConnection.isCardInserted`, every one returning `false`. So
+  `keystore.memorycard` and the javacard applets (`keystore.javacard.applets.*`) cannot be
+  reached by any story in this simulator. The keystore in use is a `RAMKeyStore` (its methods
+  carry 1,263 records). Those modules need their own fakes and unit tests, not more tracing.
+  This is the first firm split of the port map into "a story can prove it" and "only a unit
+  test with a fake can prove it".
+- **Correction (03:10Z).** The first version of this section listed `hosts.sd` under the same
+  gate. That was not verified, and the trace contradicts it: the simulator mounts and opens an
+  SD (`platform.SDCard.mount`, `open` and `file_exists` are traced), and the gate at
+  `hosts/sd.py:31` was never shown to fail. The functions of `SDCardHost` are simply not
+  called by the 55 stories. The module belongs with `qrencoder` and the screens below.
+- **Not established** for `qrencoder`, `hosts.sd` and the five screens (`settings`, `alert`, `prompt`,
+  `progress`, `qralert`): whether the stories never trigger them, or the calls take a path the
+  tracer does not see (a callback stored in a C object before the tracer ran, a nested
+  function, a classmethod or bound method, which are not wrapped). Hypothesis, not a result.
+- **The label by first namespace is unreliable; use the defining module.** A method inherited
+  by several classes is recorded under the first class scanned: `RAMKeyStore.get_auth_word`
+  called on a `RAMKeyStore` instance appears in the trace as
+  `keystore.memorycard.MemoryCard.get_auth_word`.
+- **The sweep thread almost never finishes a pass.** Since the pre-import pass (run 6) the
+  tracer's background thread, whose job is to wrap names that appear after the pre-import,
+  reaches its 200th pass in 1 of 55 processes (a pass is 20 ms of sleep plus work); heartbeat
+  lines fell from 112 and 74 per run (runs 3 and 4) to 16. Cause not established: either the
+  thread is starved while the main thread is inside LVGL's C code with the interpreter lock,
+  or it dies on memory. The summary reports `sweep` from now on, so the next change to the
+  tracer shows at once whether it moved. Practically the pre-import pass carries the run:
+  nothing after it gets wrapped.
+- **One cause tested and rejected (01:45Z).** If the module scan were what made a pass slow,
+  skipping it unless a module appeared would let passes finish. It does not: with the scan
+  skipped the result is the same (1 of 55 processes reached 200 passes, 11 heartbeat lines,
+  55 of 55 stories, 58,237 records, 338 functions). The thread is starved whatever a pass
+  contains, which points at the interpreter lock being held by the firmware's main thread
+  (LVGL's C code) rather than at the tracer's own work. That is a hypothesis again; the
+  measurement only rules the scan out. The change was reverted, the tool is as in step 3.
+
+**A regression of step 3, found by the suite and fixed.** A first attempt wrapped the button
+callbacks the launcher registers while screens are built. The wrapper was not marked as one,
+so every pass wrapped it again, fifty layers a second, until `crawl.009` failed with
+`maximum recursion depth exceeded` (runs 8 and 9). The wrapping is gone: the firmware declares
+no `@on_release` callback, and a callback built as `on_release(cb_with_args(self.method, ...))`
+already goes through the wrapped method.
+
+**A mistake of mine in reading results.** Two patch scripts had not been applied (a background
+job stopped at an assertion) while I read output files left by an earlier run as the result of
+a debug run that had not started. The numbers above are from run 10, after both were applied.
+Lesson for the tool's users and for me: a tracer change is proven by a marker in the installed
+launcher and a fresh trace file, never by the presence of an output file.
+
+Not done in this step: no contract was emitted for a new function; the 16 modules above are
+not yet marked in the port map; the sweep thread is not fixed.
