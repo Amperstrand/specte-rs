@@ -10,7 +10,10 @@
         "bip85"
       ],
       "setup": {
-        "state": "boot"
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
       },
       "steps": [
         {
@@ -142,7 +145,10 @@
         "bip85"
       ],
       "setup": {
-        "state": "boot"
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
       },
       "steps": [
         {
@@ -259,7 +265,10 @@
         "bip85"
       ],
       "setup": {
-        "state": "boot"
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
       },
       "steps": [
         {
@@ -376,7 +385,10 @@
         "storage"
       ],
       "setup": {
-        "state": "boot"
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
       },
       "steps": [
         {
@@ -500,7 +512,10 @@
         "usb"
       ],
       "setup": {
-        "state": "boot"
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
       },
       "steps": [
         {
@@ -693,7 +708,10 @@
         "wallets"
       ],
       "setup": {
-        "state": "boot"
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
       },
       "steps": [
         {
