@@ -1,0 +1,5 @@
+{"start": "14:37:37", "wipe": true}
+{"boot_screens": [[20.0, "Choose your PIN code"]]}
+{"pass": true, "template": "pin", "screen_ok": true, "title_ok": true, "buttons_missing": [], "step": 1, "cmd": {"cmd": "pin", "value": "1234"}, "ack": {"seq": 1, "event": "ack", "error": null, "cmd": "pin", "ok": true, "_t": 0.5}, "secs": 1.5, "got": {"seq": 2, "screen": "PinScreen", "popup": false, "title": "Confirm your PIN code", "note": "", "buttons": ["Next", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ""]}}
+{"pass": false, "checks": {"snapshot": "missing"}, "step": 2, "cmd": {"cmd": "pin", "value": "1234"}, "ack": {"seq": 2, "event": "ack", "error": null, "cmd": "pin", "ok": true, "_t": 0.5}, "secs": 25.01, "got": null}
+{"story": "crawl.033", "steps_passed": 1, "steps_total": 4, "end": "14:38:26"}

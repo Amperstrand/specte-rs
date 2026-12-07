@@ -1,0 +1,44 @@
+./tools/embed_git_info.py src/git_info.py
+Building cross-compiler
+make -C f469-disco/micropython/mpy-cross \
+        DEBUG=0 \
+        CFLAGS_EXTRA="-Wno-dangling-pointer -Wno-enum-int-mismatch" && \
+cp f469-disco/micropython/mpy-cross/mpy-cross bin
+make[1]: warning: jobserver unavailable: using -j1.  Add '+' to parent make rule.
+make[1]: Entering directory '/root/src/worktrees/specter-diy-hil-spike/f469-disco/micropython/mpy-cross'
+Use make V=1 or set BUILD_VERBOSE in your environment to increase build verbosity.
+make[1]: Leaving directory '/root/src/worktrees/specter-diy-hil-spike/f469-disco/micropython/mpy-cross'
+Building firmware
+make -C f469-disco/micropython/ports/stm32 \
+        BOARD=STM32F469DISC \
+        FLAVOR=SPECTER \
+        USE_DBOOT=0 \
+        USER_C_MODULES=../../../usermods \
+        FROZEN_MANIFEST=../../../../manifests/hil.py \
+        DEBUG=0 \
+        CFLAGS_EXTRA="-Wno-dangling-pointer -Wno-enum-int-mismatch" && \
+arm-none-eabi-objcopy -O binary \
+        f469-disco/micropython/ports/stm32/build-STM32F469DISC/firmware.elf \
+        bin/specter-diy.bin && \
+        cp f469-disco/micropython/ports/stm32/build-STM32F469DISC/firmware.hex \
+                bin/specter-diy.hex
+make[1]: warning: jobserver unavailable: using -j1.  Add '+' to parent make rule.
+make[1]: Entering directory '/root/src/worktrees/specter-diy-hil-spike/f469-disco/micropython/ports/stm32'
+Use make V=1 or set BUILD_VERBOSE in your environment to increase build verbosity.
+Including User C Module from ../../../usermods/qrcode
+Including User C Module from ../../../usermods/scard
+Including User C Module from ../../../usermods/sdram
+Including User C Module from ../../../usermods/secp256k1
+Including User C Module from ../../../usermods/udisplay_f469
+Including User C Module from ../../../usermods/uebmit
+Including User C Module from ../../../usermods/uhashlib
+MPY boot.py
+MPY trace_board.py
+GEN build-STM32F469DISC/frozen_content.c
+CC build-STM32F469DISC/frozen_content.c
+LINK build-STM32F469DISC/firmware.elf
+   text	   data	    bss	    dec	    hex	filename
+1392528	   2552	 133196	1528276	 1751d4	build-STM32F469DISC/firmware.elf
+GEN build-STM32F469DISC/firmware.dfu
+GEN build-STM32F469DISC/firmware.hex
+make[1]: Leaving directory '/root/src/worktrees/specter-diy-hil-spike/f469-disco/micropython/ports/stm32'

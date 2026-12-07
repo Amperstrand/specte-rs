@@ -1,0 +1,52 @@
+gdb rc=124
+--- st-util still running: 0
+=== swd-fix2-trace.txt
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0x0804b3a4 in ?? ()
+
+== AT_CONNECT
+pc             0x804b3a4           0x804b3a4
+sp             0x2004ff98          0x2004ff98
+lr             0x804b449           134526025
+Breakpoint 1 at 0x802021c
+Note: automatically using hardware breakpoints for read-only addresses.
+Breakpoint 2 at 0x802b420
+Breakpoint 3 at 0x80407b8
+Breakpoint 4 at 0x8069ff0
+Breakpoint 5 at 0x8046c6c
+
+== RESET
+pc             0x804b3a4           0x804b3a4
+sp             0x2004ff98          0x2004ff98
+
+Breakpoint 1, 0x0802021c in ?? ()
+CHECKPOINT gc_init
+
+Breakpoint 2, 0x0802b420 in ?? ()
+CHECKPOINT mp_init
+
+Breakpoint 3, 0x080407b8 in ?? ()
+CHECKPOINT pyexec_file_if_exists
+  file: b'boot.py'
+
+Breakpoint 3, 0x080407b8 in ?? ()
+CHECKPOINT pyexec_file_if_exists
+  file: b'main.py'
+
+Breakpoint 4, 0x08069ff0 in ?? ()
+CHECKPOINT display_init
+Cannot execute this command while the target is running.
+Use the "interrupt" command to stop the target
+and then try again.
+=== stutil.log
+use serial 066FFF505567494867224125
+st-util 1.8.0
+2026-12-07T12:26:17 INFO common.c: STM32F46x_F47x: 256 KiB SRAM, 2048 KiB flash in at least 16 KiB pages.
+2026-12-07T12:26:17 INFO gdb-server.c: Listening at *:4242...
+2026-12-07T12:26:18 INFO common.c: STM32F46x_F47x: 256 KiB SRAM, 2048 KiB flash in at least 16 KiB pages.
+2026-12-07T12:26:18 INFO gdb-server.c: Found 6 hw breakpoint registers
+2026-12-07T12:26:18 INFO gdb-server.c: GDB connected.
+2026-12-07T12:26:22 INFO gdb-server.c: Found 6 hw breakpoint registers
+Receive signal 15. Exiting...
+2026-12-07T12:27:58 INFO common.c: Go to Thumb mode

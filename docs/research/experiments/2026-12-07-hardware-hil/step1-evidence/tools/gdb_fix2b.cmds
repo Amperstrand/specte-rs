@@ -1,0 +1,72 @@
+target extended-remote localhost:4242
+monitor halt
+echo \n== AT_CONNECT\n
+info registers pc sp lr
+python
+import gdb
+def R(n): return int(gdb.parse_and_eval("$" + n)) & 0xffffffff
+def rd(a, n=4):
+    try:
+        return bytes(gdb.selected_inferior().read_memory(a, n))
+    except Exception as e:
+        return None
+def w(a):
+    b = rd(a)
+    return None if b is None else int.from_bytes(b, "little")
+def regs():
+    ns = ("pc","sp","lr","r0","r1","r2","r3","r4","r5","r6","r7","r8","r9","r10","r11","r12","xpsr")
+    print("REGS " + " ".join("%s=0x%08x" % (n, R(n)) for n in ns))
+def dump(label, a, n):
+    print(label)
+    for i in range(n):
+        x = a + 4 * i
+        v = w(x)
+        print("  0x%08x: %s" % (x, "unreadable" if v is None else "0x%08x" % v))
+def cstr(label, a, n=48):
+    b = rd(a, n)
+    if b is None:
+        print(label + " unreadable")
+        return
+    b = b.split(b"\x00")[0]
+    print(label + " " + repr(b))
+def fault():
+    for name, a in (("ICSR",0xE000ED04),("CFSR",0xE000ED28),("HFSR",0xE000ED2C),("DFSR",0xE000ED30),("MMFAR",0xE000ED34),("BFAR",0xE000ED38),("DEMCR",0xE000EDFC),("MPU_CTRL",0xE000ED94)):
+        v = w(a)
+        print("  %-8s %s" % (name, "unreadable" if v is None else "0x%08x" % v))
+def cp(name):
+    print("CHECKPOINT %s" % name)
+end
+set {int}0xE000EDFC = 0x01000500
+break *0x0802021C
+commands
+  python cp("gc_init")
+  continue
+end
+break *0x0802B420
+commands
+  python cp("mp_init")
+  continue
+end
+break *0x080407B8
+commands
+  python cp("pyexec_file_if_exists"); cstr("  file:", R("r0"))
+  continue
+end
+break *0x08069FF0
+commands
+  python cp("display_init")
+  continue
+end
+break *0x08046C6C
+commands
+  echo \n== HARDFAULT_ENTRY\n
+  python regs(); fault(); dump("stacked frame r0 r1 r2 r3 r12 lr pc xpsr:", R("sp"), 8)
+end
+echo \n== RESET\n
+set {int}0xE000EDFC = 0x01000500
+monitor reset
+shell sleep 0.3
+monitor halt
+info registers pc sp
+continue
+echo \n== END\n

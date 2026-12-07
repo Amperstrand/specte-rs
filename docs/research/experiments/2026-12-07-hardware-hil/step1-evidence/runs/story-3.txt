@@ -1,0 +1,7 @@
+12:49:05
+{"start": "12:49:05", "mode": "story"}
+{"pass": true, "template": "menu", "screen_ok": true, "title_ok": true, "buttons_missing": [], "note_prefix_ok": true, "step": {"cmd": "click", "text": "Device settings"}, "ack": {"seq": 4, "event": "ack", "error": null, "cmd": "click", "ok": true}, "secs": 20.8, "got": {"seq": 5, "screen": "Menu", "popup": false, "title": "Device settings", "note": "Firmware version 1.10.5", "buttons": ["Communication", "About this device", "Change PIN code", "Reboot", "Wipe the device", "Back"]}}
+{"pass": true, "template": "alert", "screen_ok": true, "title_ok": true, "buttons_missing": [], "step": {"cmd": "click", "text": "About this device"}, "ack": {"seq": 5, "event": "ack", "error": null, "cmd": "click", "ok": true}, "secs": 21.2, "got": {"seq": 6, "screen": "Alert", "popup": false, "title": "About this device", "note": "", "buttons": ["Close"]}}
+{"story": "crawl.033", "start": 2, "steps_passed": 2, "steps_total": 2}
+{"end": "12:49:47", "events": 5, "text": []}
+12:49:47
