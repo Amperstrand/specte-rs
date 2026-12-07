@@ -8,6 +8,11 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-serde_json = { version = "1", default-features = false, features = ["alloc"] }
-# Without default features: no `std`, so it links into the firmware.
-specte-model = { path = "../../model", default-features = false }
+# Both without default features: no `std`, so they link into the firmware.
+serde_json = { workspace = true }
+specte-model = { workspace = true }
+
+[dev-dependencies]
+# The stories are replayed with every screen on the way drawn.
+embedded-graphics = { workspace = true }
+specte-render = { path = "../render" }
