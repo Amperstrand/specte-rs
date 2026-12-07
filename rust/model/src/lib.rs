@@ -170,15 +170,6 @@ impl Var {
             J::Object(_) => Var::Null,
         }
     }
-    fn truthy(&self) -> bool {
-        match self {
-            Var::Null => false,
-            Var::Bool(b) => *b,
-            Var::Int(i) => *i != 0,
-            Var::Str(s) => !s.is_empty(),
-            Var::List(l) => !l.is_empty(),
-        }
-    }
     fn as_str(&self) -> String {
         match self {
             Var::Str(s) => s.clone(),
@@ -1075,14 +1066,6 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         }
         Ok(Self::first_popup(&snap, &first_state, self))
     }
-
-    fn answer_prompt(&mut self, confirm: &str) -> Result<(), String> {
-        let (t, flags, _) = self.find_transition(&Action::Click(confirm.into()), None).ok_or_else(|| format!("cannot answer prompt in {} with {:?}", self.state, confirm))?;
-        self.apply_set(&t.set, &flags);
-        self.host_result = self.map_host_result(t.host_result.as_deref());
-        self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "", t.error.as_deref());
-        Ok(())
-    }
 }
 
 // ------------------------------------------------------------------ qr code
@@ -1731,7 +1714,7 @@ mod view_model_tests {
 
     fn vm_of(state: &str) -> (Model, ScreenWidgets) {
         let spec = Spec::load();
-        let mut model = Model::new(spec, state, BTreeMap::new());
+        let model = Model::new(spec, state, BTreeMap::new());
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         (model, vm)
     }
