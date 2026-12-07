@@ -219,7 +219,10 @@
       "do": "click",
       "arg": " Back",
       "to": "wallet.address",
-      "source": "src/apps/wallets/wallet.py:56 (255 -> continue)"
+      "set": {
+        "index": 0
+      },
+      "source": "src/apps/wallets/wallet.py:56 (255 -> continue), :45 (the loop builds a new WalletScreen), src/apps/wallets/screens.py:12 (its index starts at the wallet's first unused address); probe 2026-12-06"
     },
     {
       "from": "wallet.menu",
@@ -233,7 +236,10 @@
       "do": "click",
       "arg": " Back",
       "to": "wallet.address",
-      "source": "src/apps/wallets/wallet.py:62 (continue)"
+      "set": {
+        "index": 0
+      },
+      "source": "src/apps/wallets/wallet.py:62 (continue), :45 (the loop builds a new WalletScreen), src/apps/wallets/screens.py:12 (its index starts at the wallet's first unused address); recorded 2026-12-06"
     },
     {
       "from": "wallet.menu",
@@ -263,7 +269,10 @@
       "do": "click",
       "arg": " Back",
       "to": "wallet.address",
-      "source": "src/apps/wallets/wallet.py:100 (else -> return -> continue)"
+      "set": {
+        "index": 0
+      },
+      "source": "src/apps/wallets/wallet.py:100 (else -> return -> continue), :45 (the loop builds a new WalletScreen), src/apps/wallets/screens.py:12 (its index starts at the wallet's first unused address); probe 2026-12-06"
     },
     {
       "from": "wallet.export",

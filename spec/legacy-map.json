@@ -16,8 +16,8 @@
   "by_kind": {
    "screen": {
     "ported": 1,
-    "stubbed": 18,
-    "specified": 3,
+    "stubbed": 19,
+    "specified": 2,
     "hardware-only": 0,
     "missing": 1,
     "total": 23
@@ -41,17 +41,17 @@
   },
   "total": {
    "ported": 1,
-   "stubbed": 34,
-   "specified": 6,
+   "stubbed": 35,
+   "specified": 5,
    "hardware-only": 0,
    "missing": 6,
    "total": 47
   },
-  "stories": 114,
-  "states": 105,
-  "states_exercised": 67,
-  "transitions": 259,
-  "transitions_exercised": 113,
+  "stories": 120,
+  "states": 108,
+  "states_exercised": 71,
+  "transitions": 272,
+  "transitions_exercised": 118,
   "renderer": {
    "templates": 23,
    "rendered_completely": 4,
@@ -71,8 +71,8 @@
    ]
   },
   "port_map": {
-   "done": 86,
-   "no test": 58,
+   "done": 91,
+   "no test": 56,
    "no ui element": 1
   }
  },
@@ -104,6 +104,10 @@
       "crawl.020",
       "crawl.033",
       "crawl.037",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
       "edge.002",
       "edge.007",
       "edge.011",
@@ -113,7 +117,6 @@
       "edge.024",
       "edge.036",
       "edge.047",
-      "edge.060",
       "onboarding.pin_mismatch",
       "onboarding.recover_wrong_pin",
       "settings.change_pin",
@@ -154,10 +157,13 @@
       "bip85.menu"
      ],
      "states": [
+      "alert.bip85_bytes",
       "alert.bip85_saved",
+      "bip85.entropy",
       "bip85.menu",
       "bip85.qr",
-      "bip85.result",
+      "bip85.wif",
+      "bip85.xprv",
       "numeric.bip85_bytes",
       "numeric.bip85_index",
       "prompt.backup",
@@ -165,6 +171,9 @@
      ],
      "transitions": [
       "alert.bip85_saved: click Close",
+      "bip85.entropy: auto None",
+      "bip85.entropy: click Close",
+      "bip85.entropy: click Save to SD card",
       "bip85.menu: click {{item}}",
       "bip85.menu: click  Back",
       "bip85.mnemonic: click OK",
@@ -172,8 +181,10 @@
       "bip85.mnemonic: click Show QR code",
       "bip85.mnemonic: click Use now (load to device)",
       "bip85.qr: click Close",
-      "bip85.result: click Close",
-      "bip85.result: click Save to SD card",
+      "bip85.wif: click Close",
+      "bip85.wif: click Save to SD card",
+      "bip85.xprv: click Close",
+      "bip85.xprv: click Save to SD card",
       "numeric.bip85_bytes: key ",
       "numeric.bip85_index: key ",
       "prompt.backup: click Cancel",
@@ -187,6 +198,9 @@
       "crawl.003",
       "crawl.018",
       "crawl.019",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
       "edge.021",
       "edge.022",
       "edge.041",
@@ -206,11 +220,14 @@
       "pending_widget_types": []
      },
      "port_map": {
+      "states:alert.bip85_bytes": "done",
       "states:alert.bip85_saved": "done",
+      "states:bip85.entropy": "done",
       "states:bip85.menu": "done",
       "states:bip85.qr": "done",
-      "states:bip85.result": "no test",
-      "states:numeric.bip85_bytes": "no test",
+      "states:bip85.wif": "done",
+      "states:bip85.xprv": "done",
+      "states:numeric.bip85_bytes": "done",
       "states:numeric.bip85_index": "done",
       "states:prompt.backup": "no test",
       "states:prompt.setlabel": "no test",
@@ -219,10 +236,12 @@
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 4 no test"
+     "port/map.json: 2 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
+     "index: {{index}}",
+     "index: {{index}}",
      "index: {{index}}",
      "index: {{index}}",
      "16 <= N <= 64. Default: 32",
@@ -525,6 +544,7 @@
       "crawl.005",
       "crawl.030",
       "crawl.031",
+      "divergence.settings_usb_error_with_key",
       "edge.002",
       "edge.016",
       "edge.017",
@@ -693,6 +713,12 @@
       "crawl.037",
       "crawl.038",
       "crawl.039",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.001",
       "edge.002",
       "edge.003",
@@ -953,6 +979,12 @@
       "crawl.028",
       "crawl.029",
       "crawl.032",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.003",
       "edge.004",
       "edge.005",
@@ -1061,6 +1093,9 @@
       "crawl.017",
       "crawl.018",
       "crawl.019",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
       "edge.021",
       "edge.022",
       "edge.037",
@@ -1150,6 +1185,12 @@
       "crawl.037",
       "crawl.038",
       "crawl.039",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.001",
       "edge.002",
       "edge.003",
@@ -1382,7 +1423,7 @@
    {
     "id": "src/apps/bip85.py:QRWithSD",
     "kind": "screen",
-    "status": "specified",
+    "status": "stubbed",
     "legacy": {
      "file": "src/apps/bip85.py",
      "line": 13,
@@ -1398,7 +1439,11 @@
      "menus": [],
      "states": [],
      "transitions": [],
-     "stories": []
+     "stories": [
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title"
+     ]
     },
     "new": {
      "model": null,
@@ -1411,7 +1456,10 @@
      },
      "port_map": {}
     },
-    "open": [],
+    "open": [
+     "widget types the Slint window does not draw yet: qrcode",
+     "no port/map.json row for its spec items"
+    ],
     "legacy_quirks": 0,
     "notes": []
    },
@@ -1545,6 +1593,7 @@
      "transitions": [],
      "stories": [
       "crawl.014",
+      "divergence.wallet_address_after_info",
       "edge.004",
       "wallets.browse_default"
      ]
@@ -1623,6 +1672,7 @@
       "crawl.013",
       "crawl.014",
       "crawl.015",
+      "divergence.wallet_address_after_info",
       "edge.003",
       "edge.004",
       "edge.005",
@@ -1697,6 +1747,7 @@
       "crawl.013",
       "crawl.014",
       "crawl.015",
+      "divergence.wallet_address_after_info",
       "edge.003",
       "edge.004",
       "edge.005",
@@ -2046,10 +2097,12 @@
       "alert.key_stored: click OK",
       "storage.flash: click Delete key",
       "storage.flash: click Load key",
-      "storage.flash: click  Back"
+      "storage.flash: click  Back",
+      "storage.select_file: select file"
      ],
      "stories": [
       "crawl.007",
+      "divergence.storage_delete_cancel",
       "edge.059",
       "edge.060"
      ]
@@ -2102,6 +2155,7 @@
      "stories": [
       "crawl.005",
       "crawl.031",
+      "divergence.settings_usb_error_with_key",
       "edge.002",
       "edge.017",
       "edge.031",
@@ -2338,6 +2392,12 @@
       "crawl.037",
       "crawl.038",
       "crawl.039",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.001",
       "edge.002",
       "edge.003",
@@ -2494,6 +2554,12 @@
       "crawl.028",
       "crawl.029",
       "crawl.032",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.003",
       "edge.004",
       "edge.005",
@@ -2612,6 +2678,9 @@
       "crawl.025",
       "crawl.028",
       "crawl.029",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.025",
       "edge.026",
       "edge.027",
@@ -2669,6 +2738,7 @@
      ],
      "stories": [
       "crawl.005",
+      "divergence.settings_usb_error_with_key",
       "edge.002"
      ]
     },
@@ -2783,6 +2853,7 @@
       "crawl.013",
       "crawl.014",
       "crawl.015",
+      "divergence.wallet_address_after_info",
       "edge.003",
       "edge.004",
       "edge.005",
@@ -2837,6 +2908,7 @@
       "crawl.013",
       "crawl.014",
       "crawl.015",
+      "divergence.wallet_address_after_info",
       "edge.004",
       "wallets.browse_default",
       "wallets.rename"

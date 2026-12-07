@@ -3,15 +3,15 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-06T22:16:28+01:00",
-  "stories": 114,
-  "proven_stories": 55,
+  "gate_run": "2026-12-07T08:00:58+01:00",
+  "stories": 120,
+  "proven_stories": 61,
   "rows_by_status": {
-   "done": 86,
-   "no test": 58,
+   "done": 91,
+   "no test": 56,
    "no ui element": 1
   },
-  "done_not_rendered": 27
+  "done_not_rendered": 31
  },
  "targets": {
   "core": "rust/model (navigation, guards) + crates yet to be created",
@@ -48,14 +48,30 @@
    "source": "src/specter.py:475 (Specter.show_about)",
    "rendered": true
   },
+  "alert.bip85_bytes": {
+   "rust": "rust/model",
+   "ui": "screen:alert",
+   "tests": [
+    "divergence.bip85_bytes_refused"
+   ],
+   "exercised_by": [
+    "divergence.bip85_bytes_refused"
+   ],
+   "source": "src/apps/bip85.py:164-165 (raise AppError), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-142 (gui.alert(e.NAME, str(e))); recorded 2026-12-06 with one byte",
+   "rendered": true
+  },
   "alert.bip85_saved": {
    "rust": "rust/model",
    "ui": "screen:alert",
    "tests": [
-    "crawl.019"
+    "crawl.019",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title"
    ],
    "exercised_by": [
-    "crawl.019"
+    "crawl.019",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title"
    ],
    "source": "src/apps/bip85.py:130,181",
    "rendered": true
@@ -128,9 +144,7 @@
    "rust": "rust/model",
    "ui": "screen:alert",
    "tests": [],
-   "exercised_by": [
-    "edge.060"
-   ],
+   "exercised_by": [],
    "source": "src/keystore/flash.py:346",
    "rendered": true
   },
@@ -222,10 +236,12 @@
    "rust": "rust/model",
    "ui": "screen:alert",
    "tests": [
-    "crawl.005"
+    "crawl.005",
+    "divergence.settings_usb_error_with_key"
    ],
    "exercised_by": [
     "crawl.005",
+    "divergence.settings_usb_error_with_key",
     "edge.002",
     "edge.017"
    ],
@@ -298,6 +314,21 @@
    "source": "src/apps/xpubs/xpubs.py:200",
    "rendered": true
   },
+  "bip85.entropy": {
+   "rust": "rust/model",
+   "ui": "screen:qr_with_sd",
+   "tests": [
+    "divergence.bip85_bytes_refused"
+   ],
+   "exercised_by": [
+    "divergence.bip85_bytes_refused"
+   ],
+   "source": "src/apps/bip85.py:152-163,166,173-174 (QRWithSD); probe 2026-12-06 with 32 and 64 bytes (15 and 65 are refused)",
+   "rendered": false,
+   "pending_widget_types": [
+    "qrcode"
+   ]
+  },
   "bip85.menu": {
    "rust": "rust/model",
    "ui": "screen:menu",
@@ -305,13 +336,19 @@
     "bip85.derive_mnemonic",
     "crawl.003",
     "crawl.018",
-    "crawl.019"
+    "crawl.019",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
     "crawl.003",
     "crawl.018",
     "crawl.019",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
     "edge.021",
     "edge.022",
     "edge.041",
@@ -360,12 +397,31 @@
     "qrcode"
    ]
   },
-  "bip85.result": {
+  "bip85.wif": {
    "rust": "rust/model",
    "ui": "screen:qr_with_sd",
-   "tests": [],
-   "exercised_by": [],
-   "source": "src/apps/bip85.py:173 (QRWithSD)",
+   "tests": [
+    "divergence.bip85_wif_title"
+   ],
+   "exercised_by": [
+    "divergence.bip85_wif_title"
+   ],
+   "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD); recorded 2026-12-06",
+   "rendered": false,
+   "pending_widget_types": [
+    "qrcode"
+   ]
+  },
+  "bip85.xprv": {
+   "rust": "rust/model",
+   "ui": "screen:qr_with_sd",
+   "tests": [
+    "divergence.bip85_xprv_title"
+   ],
+   "exercised_by": [
+    "divergence.bip85_xprv_title"
+   ],
+   "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD); recorded 2026-12-06",
    "rendered": false,
    "pending_widget_types": [
     "qrcode"
@@ -425,6 +481,12 @@
     "crawl.037",
     "crawl.038",
     "crawl.039",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -482,6 +544,12 @@
     "crawl.037",
     "crawl.038",
     "crawl.039",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "edge.001",
     "edge.002",
     "edge.003",
@@ -614,10 +682,12 @@
    "rust": "rust/model",
    "ui": "screen:host_settings",
    "tests": [
-    "crawl.005"
+    "crawl.005",
+    "divergence.settings_usb_error_with_key"
    ],
    "exercised_by": [
     "crawl.005",
+    "divergence.settings_usb_error_with_key",
     "edge.002",
     "edge.031"
    ],
@@ -703,6 +773,12 @@
     "crawl.037",
     "crawl.038",
     "crawl.039",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -759,6 +835,12 @@
     "crawl.037",
     "crawl.038",
     "crawl.039",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "edge.001",
     "edge.002",
     "edge.003",
@@ -869,6 +951,12 @@
     "crawl.028",
     "crawl.029",
     "crawl.032",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -914,6 +1002,12 @@
     "crawl.028",
     "crawl.029",
     "crawl.032",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "edge.003",
     "edge.004",
     "edge.005",
@@ -1047,6 +1141,12 @@
     "crawl.028",
     "crawl.029",
     "crawl.032",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "host.setlabel",
     "onboarding.new_key",
     "onboarding.recover_wrong_pin",
@@ -1086,6 +1186,12 @@
     "crawl.028",
     "crawl.029",
     "crawl.032",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "edge.003",
     "edge.004",
     "edge.005",
@@ -1250,8 +1356,12 @@
   "numeric.bip85_bytes": {
    "rust": "rust/model",
    "ui": "screen:numeric_input",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "divergence.bip85_bytes_refused"
+   ],
+   "exercised_by": [
+    "divergence.bip85_bytes_refused"
+   ],
    "source": "src/apps/bip85.py:153",
    "rendered": false,
    "pending_widget_types": [
@@ -1266,13 +1376,19 @@
     "bip85.derive_mnemonic",
     "crawl.003",
     "crawl.018",
-    "crawl.019"
+    "crawl.019",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
     "crawl.003",
     "crawl.018",
     "crawl.019",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
     "edge.021",
     "edge.022",
     "edge.041",
@@ -1371,6 +1487,12 @@
     "crawl.037",
     "crawl.038",
     "crawl.039",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -1428,6 +1550,12 @@
     "crawl.037",
     "crawl.038",
     "crawl.039",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "edge.001",
     "edge.002",
     "edge.003",
@@ -1554,6 +1682,12 @@
     "crawl.037",
     "crawl.038",
     "crawl.039",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -1611,6 +1745,12 @@
     "crawl.037",
     "crawl.038",
     "crawl.039",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "edge.001",
     "edge.002",
     "edge.003",
@@ -1956,6 +2096,9 @@
     "crawl.025",
     "crawl.028",
     "crawl.029",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "settings.navigate",
     "settings.network_label"
    ],
@@ -1969,6 +2112,9 @@
     "crawl.025",
     "crawl.028",
     "crawl.029",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "edge.025",
     "edge.026",
     "edge.027",
@@ -1995,12 +2141,14 @@
    "tests": [
     "crawl.005",
     "crawl.030",
-    "crawl.031"
+    "crawl.031",
+    "divergence.settings_usb_error_with_key"
    ],
    "exercised_by": [
     "crawl.005",
     "crawl.030",
     "crawl.031",
+    "divergence.settings_usb_error_with_key",
     "edge.002",
     "edge.016",
     "edge.017",
@@ -2023,6 +2171,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "divergence.settings_usb_error_with_key",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label"
@@ -2035,6 +2184,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "divergence.settings_usb_error_with_key",
     "edge.002",
     "edge.011",
     "edge.012",
@@ -2065,6 +2215,8 @@
     "crawl.023",
     "crawl.024",
     "crawl.025",
+    "divergence.settings_usb_error_with_key",
+    "divergence.wallet_address_after_info",
     "settings.navigate",
     "settings.network_label"
    ],
@@ -2075,6 +2227,8 @@
     "crawl.023",
     "crawl.024",
     "crawl.025",
+    "divergence.settings_usb_error_with_key",
+    "divergence.wallet_address_after_info",
     "edge.025",
     "edge.026",
     "edge.027",
@@ -2094,10 +2248,12 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
-    "crawl.007"
+    "crawl.007",
+    "divergence.storage_delete_cancel"
    ],
    "exercised_by": [
     "crawl.007",
+    "divergence.storage_delete_cancel",
     "edge.059",
     "edge.060"
    ],
@@ -2136,10 +2292,12 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
-    "crawl.038"
+    "crawl.038",
+    "divergence.storage_delete_cancel"
    ],
    "exercised_by": [
     "crawl.038",
+    "divergence.storage_delete_cancel",
     "edge.001",
     "edge.060"
    ],
@@ -2181,6 +2339,7 @@
     "crawl.013",
     "crawl.014",
     "crawl.015",
+    "divergence.wallet_address_after_info",
     "wallets.browse_default",
     "wallets.rename"
    ],
@@ -2191,6 +2350,7 @@
     "crawl.013",
     "crawl.014",
     "crawl.015",
+    "divergence.wallet_address_after_info",
     "edge.003",
     "edge.004",
     "edge.005",
@@ -2254,10 +2414,12 @@
    "ui": "screen:wallet_info",
    "tests": [
     "crawl.014",
+    "divergence.wallet_address_after_info",
     "wallets.browse_default"
    ],
    "exercised_by": [
     "crawl.014",
+    "divergence.wallet_address_after_info",
     "edge.004",
     "wallets.browse_default"
    ],
@@ -2273,6 +2435,7 @@
     "crawl.013",
     "crawl.014",
     "crawl.015",
+    "divergence.wallet_address_after_info",
     "wallets.browse_default",
     "wallets.rename"
    ],
@@ -2282,6 +2445,7 @@
     "crawl.013",
     "crawl.014",
     "crawl.015",
+    "divergence.wallet_address_after_info",
     "edge.004",
     "wallets.browse_default",
     "wallets.rename"
@@ -2333,6 +2497,7 @@
     "crawl.013",
     "crawl.014",
     "crawl.015",
+    "divergence.wallet_address_after_info",
     "host.addwallet",
     "wallets.browse_default",
     "wallets.rename"
@@ -2344,6 +2509,7 @@
     "crawl.013",
     "crawl.014",
     "crawl.015",
+    "divergence.wallet_address_after_info",
     "edge.003",
     "edge.004",
     "edge.005",
@@ -2649,13 +2815,19 @@
     "bip85.derive_mnemonic",
     "crawl.003",
     "crawl.018",
-    "crawl.019"
+    "crawl.019",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
     "crawl.003",
     "crawl.018",
     "crawl.019",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
     "edge.021",
     "edge.022",
     "edge.041",
@@ -2710,6 +2882,12 @@
     "crawl.037",
     "crawl.038",
     "crawl.039",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -2766,6 +2944,12 @@
     "crawl.037",
     "crawl.038",
     "crawl.039",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "edge.001",
     "edge.002",
     "edge.003",
@@ -2876,6 +3060,12 @@
     "crawl.028",
     "crawl.029",
     "crawl.032",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -2921,6 +3111,12 @@
     "crawl.028",
     "crawl.029",
     "crawl.032",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "edge.003",
     "edge.004",
     "edge.005",
@@ -3036,6 +3232,9 @@
     "crawl.025",
     "crawl.028",
     "crawl.029",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "settings.navigate",
     "settings.network_label"
    ],
@@ -3049,6 +3248,9 @@
     "crawl.025",
     "crawl.028",
     "crawl.029",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
     "edge.025",
     "edge.026",
     "edge.027",
@@ -3075,12 +3277,14 @@
    "tests": [
     "crawl.005",
     "crawl.030",
-    "crawl.031"
+    "crawl.031",
+    "divergence.settings_usb_error_with_key"
    ],
    "exercised_by": [
     "crawl.005",
     "crawl.030",
     "crawl.031",
+    "divergence.settings_usb_error_with_key",
     "edge.002",
     "edge.016",
     "edge.017",
@@ -3103,6 +3307,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "divergence.settings_usb_error_with_key",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label"
@@ -3115,6 +3320,7 @@
     "crawl.034",
     "crawl.035",
     "crawl.036",
+    "divergence.settings_usb_error_with_key",
     "edge.002",
     "edge.011",
     "edge.012",
@@ -3145,6 +3351,8 @@
     "crawl.023",
     "crawl.024",
     "crawl.025",
+    "divergence.settings_usb_error_with_key",
+    "divergence.wallet_address_after_info",
     "settings.navigate",
     "settings.network_label"
    ],
@@ -3155,6 +3363,8 @@
     "crawl.023",
     "crawl.024",
     "crawl.025",
+    "divergence.settings_usb_error_with_key",
+    "divergence.wallet_address_after_info",
     "edge.025",
     "edge.026",
     "edge.027",
@@ -3174,10 +3384,12 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
-    "crawl.007"
+    "crawl.007",
+    "divergence.storage_delete_cancel"
    ],
    "exercised_by": [
     "crawl.007",
+    "divergence.storage_delete_cancel",
     "edge.059",
     "edge.060"
    ],
@@ -3200,10 +3412,12 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
-    "crawl.038"
+    "crawl.038",
+    "divergence.storage_delete_cancel"
    ],
    "exercised_by": [
     "crawl.038",
+    "divergence.storage_delete_cancel",
     "edge.001",
     "edge.060"
    ],
@@ -3243,6 +3457,7 @@
     "crawl.013",
     "crawl.014",
     "crawl.015",
+    "divergence.wallet_address_after_info",
     "wallets.browse_default",
     "wallets.rename"
    ],
@@ -3252,6 +3467,7 @@
     "crawl.013",
     "crawl.014",
     "crawl.015",
+    "divergence.wallet_address_after_info",
     "edge.004",
     "wallets.browse_default",
     "wallets.rename"
@@ -3269,6 +3485,7 @@
     "crawl.013",
     "crawl.014",
     "crawl.015",
+    "divergence.wallet_address_after_info",
     "host.addwallet",
     "wallets.browse_default",
     "wallets.rename"
@@ -3280,6 +3497,7 @@
     "crawl.013",
     "crawl.014",
     "crawl.015",
+    "divergence.wallet_address_after_info",
     "edge.003",
     "edge.004",
     "edge.005",
