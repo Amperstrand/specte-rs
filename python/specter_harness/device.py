@@ -21,6 +21,7 @@ from .expectations import snapshot_template
 from .images import ImageDiff, compare_images
 from .legacy_sim import LegacySim
 from .rust_sim import RustSim
+from .serial_board import SerialBoard
 from .spec_driver import SpecBackend
 
 # special keys accepted by Press Key (LVGL symbols live in a private use area)
@@ -189,8 +190,15 @@ class DeviceSession:
             self._backend = backend
             self.gui = backend.gui
             self.usb = backend.usb
+        elif target == "serial":
+            # the legacy firmware on a board, over the trace console of its serial line
+            board = SerialBoard(fresh=fresh, log_path=log_path or (self.artifacts / "board.log"))
+            board.start()
+            self._backend = board
+            self.gui = board.gui
+            self.usb = board.usb
         else:
-            raise ValueError(f"unknown target {target!r}; implemented: spec, legacy_sim, rust_sim. Planned: serial")
+            raise ValueError(f"unknown target {target!r}; implemented: spec, legacy_sim, rust_sim, serial")
 
     # ------------------------------------------------------------------ core
     def close(self) -> None:
