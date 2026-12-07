@@ -3,21 +3,34 @@
 //! keeps the 78 raw bytes and leaves the cryptography to `bitcoin::bip32` and
 //! `secp256k1`. WIF private keys are here for the same reason: the prefix is the
 //! device's choice.
+//!
+//! Every operation that needs a secp256k1 context comes twice: the method named without
+//! a suffix makes a context of its own, and the one with the `_with` suffix takes the
+//! caller's. Firmware that holds one context for the whole device calls the `_with`
+//! methods and never allocates one per call.
 
 use alloc::string::String;
 use alloc::vec;
 
 use bitcoin::bip32::{ChainCode, ChildNumber, Fingerprint, Xpriv, Xpub};
 use bitcoin::key::PublicKey;
-use bitcoin::secp256k1::{Secp256k1, SecretKey};
+use bitcoin::secp256k1::{Secp256k1, SecretKey, Signing, Verification};
+use zeroize::Zeroize;
 
 use crate::{error::Error, network, path::HARDENED};
 
 /// An extended key: 78 bytes starting with the version, exactly as it travels in base58.
 /// The version is whatever the key came with: the crate does not need to know it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The bytes are wiped when the key is dropped.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HdKey {
     raw: [u8; 78],
+}
+
+impl Drop for HdKey {
+    fn drop(&mut self) {
+        self.raw.zeroize();
+    }
 }
 
 fn four(bytes: &[u8]) -> [u8; 4] {
@@ -145,10 +158,13 @@ impl HdKey {
 
     /// The public key.
     pub fn public_key(&self) -> Result<PublicKey, Error> {
+        self.public_key_with(&Secp256k1::signing_only())
+    }
+
+    /// The public key, with a context of the caller.
+    pub fn public_key_with<C: Signing>(&self, secp: &Secp256k1<C>) -> Result<PublicKey, Error> {
         if self.is_private() {
-            let public = xpriv(&self.raw)?
-                .private_key
-                .public_key(&Secp256k1::signing_only());
+            let public = xpriv(&self.raw)?.private_key.public_key(secp);
             Ok(PublicKey::new(public))
         } else {
             Ok(PublicKey::new(xpub(&self.raw)?.public_key))
@@ -157,8 +173,13 @@ impl HdKey {
 
     /// First four bytes of HASH160 of the public key.
     pub fn my_fingerprint(&self) -> Result<[u8; 4], Error> {
+        self.my_fingerprint_with(&Secp256k1::signing_only())
+    }
+
+    /// First four bytes of HASH160 of the public key, with a context of the caller.
+    pub fn my_fingerprint_with<C: Signing>(&self, secp: &Secp256k1<C>) -> Result<[u8; 4], Error> {
         Ok(four(&network::hash160(
-            &self.public_key()?.inner.serialize(),
+            &self.public_key_with(secp)?.inner.serialize(),
         )))
     }
 
@@ -166,43 +187,129 @@ impl HdKey {
     /// a hardened child of a public key is an `HDError`. The child keeps the version of
     /// the parent.
     pub fn child(&self, index: u32) -> Result<HdKey, Error> {
-        let raw = if self.is_private() {
-            let number = if index >= HARDENED {
-                ChildNumber::from_hardened_idx(index - HARDENED).map_err(|_| Error::HDError)?
-            } else {
-                ChildNumber::Normal { index }
-            };
-            xpriv(&self.raw)?
-                .derive_priv(&Secp256k1::signing_only(), &[number])
-                .map_err(|_| Error::HDError)?
-                .encode()
+        if self.is_private() {
+            self.child_private_with(index, &Secp256k1::signing_only())
         } else {
-            if index >= HARDENED {
-                return Err(Error::HDError);
-            }
-            xpub(&self.raw)?
-                .ckd_pub(
-                    &Secp256k1::verification_only(),
-                    ChildNumber::Normal { index },
-                )
-                .map_err(|_| Error::HDError)?
-                .encode()
+            self.child_public_with(index, &Secp256k1::verification_only())
+        }
+    }
+
+    /// The child key, with a context of the caller: a private parent needs one that
+    /// signs, a public parent one that verifies.
+    pub fn child_with<C: Signing + Verification>(
+        &self,
+        index: u32,
+        secp: &Secp256k1<C>,
+    ) -> Result<HdKey, Error> {
+        if self.is_private() {
+            self.child_private_with(index, secp)
+        } else {
+            self.child_public_with(index, secp)
+        }
+    }
+
+    /// The child of a private key, with a context that signs. `HDError` for a public key.
+    pub fn child_private_with<C: Signing>(
+        &self,
+        index: u32,
+        secp: &Secp256k1<C>,
+    ) -> Result<HdKey, Error> {
+        let number = if index >= HARDENED {
+            ChildNumber::from_hardened_idx(index - HARDENED).map_err(|_| Error::HDError)?
+        } else {
+            ChildNumber::Normal { index }
         };
+        let raw = xpriv(&self.raw)?
+            .derive_priv(secp, &[number])
+            .map_err(|_| Error::HDError)?
+            .encode();
+        Ok(HdKey { raw }.with_version(self.version()))
+    }
+
+    /// The child of a public key, with a context that verifies. `HDError` for a private
+    /// key or a hardened index.
+    pub fn child_public_with<C: Verification>(
+        &self,
+        index: u32,
+        secp: &Secp256k1<C>,
+    ) -> Result<HdKey, Error> {
+        if self.is_private() || index >= HARDENED {
+            return Err(Error::HDError);
+        }
+        let raw = xpub(&self.raw)?
+            .ckd_pub(secp, ChildNumber::Normal { index })
+            .map_err(|_| Error::HDError)?
+            .encode();
         Ok(HdKey { raw }.with_version(self.version()))
     }
 
     /// Derives a path, child by child.
     pub fn derive(&self, path: &[u32]) -> Result<HdKey, Error> {
-        let mut key = *self;
+        let mut key = self.clone();
         for &index in path {
             key = key.child(index)?;
         }
         Ok(key)
     }
 
+    /// Derives a path, child by child, with a context of the caller.
+    pub fn derive_with<C: Signing + Verification>(
+        &self,
+        path: &[u32],
+        secp: &Secp256k1<C>,
+    ) -> Result<HdKey, Error> {
+        let mut key = self.clone();
+        for &index in path {
+            key = key.child_with(index, secp)?;
+        }
+        Ok(key)
+    }
+
+    /// Derives a path with a context that only signs: every key of the path is private.
+    pub fn derive_private_with<C: Signing>(
+        &self,
+        path: &[u32],
+        secp: &Secp256k1<C>,
+    ) -> Result<HdKey, Error> {
+        let mut key = self.clone();
+        for &index in path {
+            key = key.child_private_with(index, secp)?;
+        }
+        Ok(key)
+    }
+
+    /// Derives a path with a context that only verifies: every key of the path is public.
+    pub fn derive_public_with<C: Verification>(
+        &self,
+        path: &[u32],
+        secp: &Secp256k1<C>,
+    ) -> Result<HdKey, Error> {
+        let mut key = self.clone();
+        for &index in path {
+            key = key.child_public_with(index, secp)?;
+        }
+        Ok(key)
+    }
+
+    /// First four bytes of HASH160 of the public key of a public key, without a context.
+    /// `HDError` for a private key.
+    pub fn public_fingerprint(&self) -> Result<[u8; 4], Error> {
+        if self.is_private() {
+            return Err(Error::HDError);
+        }
+        Ok(four(&network::hash160(
+            &xpub(&self.raw)?.public_key.serialize(),
+        )))
+    }
+
     /// The public key with the same derivation. `HDError` for a key that is already public
     /// or has a version without a public counterpart.
     pub fn to_public(&self) -> Result<HdKey, Error> {
+        self.to_public_with(&Secp256k1::signing_only())
+    }
+
+    /// The public key with the same derivation, with a context of the caller.
+    pub fn to_public_with<C: Signing>(&self, secp: &Secp256k1<C>) -> Result<HdKey, Error> {
         let version = crate::slip132::pub_version_for_priv(self.version()).ok_or(Error::HDError)?;
         let parent = xpriv(&self.raw)?;
         let public = Xpub {
@@ -210,7 +317,7 @@ impl HdKey {
             depth: parent.depth,
             parent_fingerprint: parent.parent_fingerprint,
             child_number: parent.child_number,
-            public_key: parent.private_key.public_key(&Secp256k1::signing_only()),
+            public_key: parent.private_key.public_key(secp),
             chain_code: parent.chain_code,
         };
         Ok(HdKey {
@@ -253,7 +360,12 @@ impl Wif {
 
     /// The public key.
     pub fn public_key(&self) -> PublicKey {
-        PublicKey::new(self.secret.public_key(&Secp256k1::signing_only()))
+        self.public_key_with(&Secp256k1::signing_only())
+    }
+
+    /// The public key, with a context of the caller.
+    pub fn public_key_with<C: Signing>(&self, secp: &Secp256k1<C>) -> PublicKey {
+        PublicKey::new(self.secret.public_key(secp))
     }
 }
 
@@ -266,5 +378,85 @@ impl core::fmt::Display for Wif {
             bytes.push(0x01);
         }
         f.write_str(&bitcoin::base58::encode_check(&bytes))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{descriptor::Descriptor, network::Network, slip132};
+    use bitcoin::hex::{DisplayHex, FromHex};
+
+    const SEED: &str = "5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4";
+
+    /// BIP-84 vector 1, derived with a context of the caller and with the path of the
+    /// legacy: the same keys, the same addresses.
+    #[test]
+    fn a_context_of_the_caller_derives_what_a_local_one_does() {
+        let seed = Vec::<u8>::from_hex(SEED).expect("hex");
+        let secp = Secp256k1::new();
+        let root = HdKey::from_seed(&seed).expect("root");
+        let zprv = slip132::version(Network::Main, "zprv").expect("zprv");
+        let zpub = slip132::version(Network::Main, "zpub").expect("zpub");
+        let account = [84 + HARDENED, HARDENED, HARDENED];
+        let local = root.derive(&account).expect("account");
+        assert_eq!(local, root.derive_with(&account, &secp).expect("account"));
+        assert_eq!(
+            local.to_base58(Some(zprv)).expect("zprv"),
+            "zprvAdG4iTXWBoARxkkzNpNh8r6Qag3irQB8PzEMkAFeTRXxHpbF9z4QgEvBRmfvqWvGp42t42nvgGpNgYSJA9iefm1yYNZKEm7z6qUWCroSQnE"
+        );
+        assert_eq!(
+            root.my_fingerprint_with(&secp).expect("fingerprint"),
+            root.my_fingerprint().expect("fingerprint")
+        );
+        assert_eq!(
+            root.my_fingerprint()
+                .expect("fingerprint")
+                .to_lower_hex_string(),
+            "73c5da0a"
+        );
+        let public = local
+            .to_public_with(&secp)
+            .expect("zpub key")
+            .with_version(zpub);
+        let text = format!(
+            "wpkh([73c5da0a/84h/0h/0h]{}/{{0,1}}/*)",
+            public.to_base58(None).expect("base58")
+        );
+        let descriptor = Descriptor::parse_with(&secp, &text).expect("descriptor");
+        let local = descriptor.address(0, 0).expect("address");
+        let shared = descriptor.address_with(&secp, 0, 0).expect("address");
+        assert_eq!(local.script_pubkey, shared.script_pubkey);
+        assert_eq!(
+            shared.address(Network::Main).expect("address").to_string(),
+            "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu"
+        );
+        assert_eq!(
+            descriptor
+                .address_with(&secp, 0, 1)
+                .expect("change")
+                .address(Network::Main)
+                .expect("address")
+                .to_string(),
+            "bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el"
+        );
+    }
+
+    #[test]
+    fn a_dropped_key_leaves_no_bytes_behind() {
+        let key = HdKey::from_seed(&[0x42; 64]).expect("key");
+        let text = key.to_base58(None).expect("base58");
+        let copy = key.clone();
+        let mut slot = [0xff; 78];
+        let at = slot.as_mut_ptr() as *mut HdKey;
+        // SAFETY: `at` points to 78 bytes, valid for a value of that size.
+        unsafe {
+            at.write(key);
+            core::ptr::drop_in_place(at);
+            assert!(core::ptr::read(at.cast::<[u8; 78]>())
+                .iter()
+                .all(|&byte| byte == 0));
+        }
+        assert_eq!(copy.to_base58(None).expect("base58"), text);
     }
 }

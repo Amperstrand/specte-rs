@@ -9,7 +9,7 @@ publish = false
 [dependencies]
 specte-wallet = { path = "../wallet" }
 bitcoin = "=0.32.102"
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"
 
 [build-dependencies]
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"

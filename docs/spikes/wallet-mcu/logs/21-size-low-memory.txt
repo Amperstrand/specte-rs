@@ -1,0 +1,22 @@
+   text	   data	    bss	    dec	    hex	filename
+ 773952	      4	  66096	 840052	  cd174	wallet-probe-lowmem.elf
+There are 11 section headers, starting at offset 0x162a58:
+
+Section Headers:
+  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .vector_table     PROGBITS        00000000 010000 000080 00   A  0   0  1
+  [ 2] .text             PROGBITS        00000080 010080 086190 00  AX  0   0  4
+  [ 3] .rodata           PROGBITS        00086210 096210 036d30 00 AMS  0   0  8
+  [ 4] .data             PROGBITS        20000000 0d0000 000004 00  WA  0   0  4
+  [ 5] .bss              NOBITS          20000004 0d0004 010230 00 WAR  0   0  4
+  [ 6] .heap             NOBITS          20020000 0d0004 000000 00  WA  0   0  1
+  [ 7] .ARM.attributes   ARM_ATTRIBUTES  00000000 0d0004 00003a 00      0   0  1
+  [ 8] .symtab           SYMTAB          00000000 0d0040 02a8d0 10     10 10850  4
+  [ 9] .shstrtab         STRTAB          00000000 0fa910 000058 00      0   0  1
+  [10] .strtab           STRTAB          00000000 0fa968 0680ef 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  R (retain), D (mbind), y (purecode), p (processor specific)

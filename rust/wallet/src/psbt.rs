@@ -15,7 +15,7 @@ use bitcoin::ecdsa::Signature;
 use bitcoin::hashes::Hash;
 use bitcoin::key::PublicKey;
 use bitcoin::psbt::{Input, Psbt, PsbtSighashType};
-use bitcoin::secp256k1::{Message, Secp256k1, SecretKey};
+use bitcoin::secp256k1::{Message, Secp256k1, SecretKey, Signing, Verification};
 use bitcoin::sighash::{EcdsaSighashType, SighashCache};
 use bitcoin::{Script, ScriptBuf, Transaction, WPubkeyHash, Witness};
 use core::borrow::Borrow;
@@ -41,15 +41,11 @@ pub fn anyonecanpay(sighash_type: EcdsaSighashType) -> EcdsaSighashType {
     }
 }
 
-/// A PSBT from the base64 text the host hands over.
-#[cfg(feature = "std")]
-pub fn decode_base64(text: &str) -> Result<Psbt, Error> {
-    let psbt: Psbt = text.parse().map_err(|_| Error::PSBTError)?;
-    // The legacy refuses the fields of PSBTv2 in a PSBT of version 0 (embit
-    // `V2_FIELDS`); the deserializer of rust-bitcoin keeps them as unknown keys.
+/// Whether a PSBT of version 0 carries the fields of PSBTv2: the legacy refuses them
+/// (embit `V2_FIELDS`); the deserializer of rust-bitcoin keeps them as unknown keys.
+pub(crate) fn has_v2_fields(psbt: &Psbt) -> bool {
     let in_range = |type_value: u8, low: u8, high: u8| (low..=high).contains(&type_value);
-    if psbt
-        .unknown
+    psbt.unknown
         .keys()
         .any(|key| in_range(key.type_value, 0x02, 0x06))
         || psbt.inputs.iter().any(|input| {
@@ -64,7 +60,30 @@ pub fn decode_base64(text: &str) -> Result<Psbt, Error> {
                 .keys()
                 .any(|key| in_range(key.type_value, 0x03, 0x04))
         })
-    {
+}
+
+/// A PSBT from the bytes of BIP-174 the host hands over. Refuses what
+/// [`decode_base64`] refuses, and bytes after the PSBT: the reader of rust-bitcoin stops
+/// at the end of the PSBT and does not look at what follows.
+pub fn decode(bytes: &[u8]) -> Result<Psbt, Error> {
+    let mut rest: &[u8] = bytes;
+    let psbt = Psbt::deserialize_from_reader(&mut rest).map_err(|_| Error::PSBTError)?;
+    if !rest.is_empty() || has_v2_fields(&psbt) {
+        return Err(Error::PSBTError);
+    }
+    Ok(psbt)
+}
+
+/// A PSBT as the bytes of BIP-174.
+pub fn encode(psbt: &Psbt) -> Vec<u8> {
+    psbt.serialize()
+}
+
+/// A PSBT from the base64 text the host hands over.
+#[cfg(feature = "std")]
+pub fn decode_base64(text: &str) -> Result<Psbt, Error> {
+    let psbt: Psbt = text.parse().map_err(|_| Error::PSBTError)?;
+    if has_v2_fields(&psbt) {
         return Err(Error::PSBTError);
     }
     Ok(psbt)
@@ -114,6 +133,23 @@ pub fn verify_signature(
     pubkey: &PublicKey,
     signature: &[u8],
 ) -> Result<bool, Error> {
+    verify_signature_with(
+        &Secp256k1::verification_only(),
+        psbt,
+        index,
+        pubkey,
+        signature,
+    )
+}
+
+/// The same, with a context of the caller.
+pub fn verify_signature_with<C: Verification>(
+    secp: &Secp256k1<C>,
+    psbt: &Psbt,
+    index: usize,
+    pubkey: &PublicKey,
+    signature: &[u8],
+) -> Result<bool, Error> {
     let signature = Signature::from_slice(signature).map_err(|_| Error::PSBTError)?;
     let mut psbt = psbt.clone();
     let mut cache = SighashCache::new(psbt.unsigned_tx.clone());
@@ -123,7 +159,7 @@ pub fn verify_signature(
         &mut cache,
         signature.sighash_type.to_u32(),
     )?;
-    Ok(Secp256k1::verification_only()
+    Ok(secp
         .verify_ecdsa(&message, &signature.signature, &pubkey.inner)
         .is_ok())
 }
@@ -244,21 +280,34 @@ impl Signer {
     /// The keystore root: signs every input derivation that carries the root
     /// fingerprint, and any script naming the root's own key.
     pub fn new(root: &HdKey) -> Result<Self, Error> {
+        Signer::new_with(&Secp256k1::signing_only(), root)
+    }
+
+    /// The same, with a context of the caller.
+    pub fn new_with<C: Signing>(secp: &Secp256k1<C>, root: &HdKey) -> Result<Self, Error> {
         Ok(Self {
-            root: Some(*root),
+            root: Some(root.clone()),
             secret: root.secret_key()?,
-            key: root.public_key()?,
-            fingerprint: Some(root.my_fingerprint()?),
+            key: root.public_key_with(secp)?,
+            fingerprint: Some(root.my_fingerprint_with(secp)?),
         })
     }
 
     /// One private key, the key a wallet's descriptor derives for the input: signs the
     /// scripts naming its public key.
     pub fn from_secret(secret: &SecretKey) -> Result<Self, Error> {
+        Signer::from_secret_with(&Secp256k1::signing_only(), secret)
+    }
+
+    /// The same, with a context of the caller.
+    pub fn from_secret_with<C: Signing>(
+        secp: &Secp256k1<C>,
+        secret: &SecretKey,
+    ) -> Result<Self, Error> {
         Ok(Self {
             root: None,
             secret: *secret,
-            key: PublicKey::new(secret.public_key(&Secp256k1::signing_only())),
+            key: PublicKey::new(secret.public_key(secp)),
             fingerprint: None,
         })
     }
@@ -266,10 +315,20 @@ impl Signer {
     /// Signs every input; `required` is the sighash type asked for (`None` lets every
     /// input choose its own). The PSBT only changes once every input is signed.
     pub fn sign(&self, psbt: &mut Psbt, required: Option<u32>) -> Result<Vec<Signed>, Error> {
+        self.sign_with(&Secp256k1::new(), psbt, required)
+    }
+
+    /// The same, with a context of the caller.
+    pub fn sign_with<C: Signing + Verification>(
+        &self,
+        secp: &Secp256k1<C>,
+        psbt: &mut Psbt,
+        required: Option<u32>,
+    ) -> Result<Vec<Signed>, Error> {
         let mut working = psbt.clone();
         let mut signed = Vec::new();
         for index in 0..working.inputs.len() {
-            signed.extend(self.sign_input(&mut working, index, required)?);
+            signed.extend(self.sign_input_with(secp, &mut working, index, required)?);
         }
         *psbt = working;
         Ok(signed)
@@ -283,14 +342,24 @@ impl Signer {
         index: usize,
         required: Option<u32>,
     ) -> Result<Vec<Signed>, Error> {
+        self.sign_input_with(&Secp256k1::new(), psbt, index, required)
+    }
+
+    /// The same, with a context of the caller.
+    pub fn sign_input_with<C: Signing + Verification>(
+        &self,
+        secp: &Secp256k1<C>,
+        psbt: &mut Psbt,
+        index: usize,
+        required: Option<u32>,
+    ) -> Result<Vec<Signed>, Error> {
         let spent = checked(psbt, index)?;
         let Some(number) = input_sighash_type(&psbt.inputs[index], required) else {
             return Ok(Vec::new());
         };
-        let pairs = self.signing_keys(psbt, index, spent.as_script())?;
+        let pairs = self.signing_keys(secp, psbt, index, spent.as_script())?;
         let mut cache = SighashCache::new(psbt.unsigned_tx.clone());
         let message = message(psbt, index, &mut cache, number)?;
-        let secp = Secp256k1::signing_only();
         let mut signed = Vec::new();
         for (secret, pubkey) in pairs {
             let signature = Signature {
@@ -314,8 +383,9 @@ impl Signer {
     /// carries the root fingerprint (the key derived on its path must be the one the
     /// derivation names), and for any key the key itself when the script that is signed
     /// names its public key or its hash.
-    fn signing_keys(
+    fn signing_keys<C: Signing + Verification>(
         &self,
+        secp: &Secp256k1<C>,
         psbt: &Psbt,
         index: usize,
         spent: &Script,
@@ -334,8 +404,10 @@ impl Signer {
                         ChildNumber::Hardened { index } => *index + HARDENED,
                     })
                     .collect();
-                let child = root.derive(&path).map_err(|_| Error::PSBTError)?;
-                let derived = child.public_key().map_err(|_| Error::PSBTError)?;
+                let child = root
+                    .derive_with(&path, secp)
+                    .map_err(|_| Error::PSBTError)?;
+                let derived = child.public_key_with(secp).map_err(|_| Error::PSBTError)?;
                 if derived.inner.x_only_public_key() != pubkey.x_only_public_key() {
                     return Err(Error::PSBTError);
                 }
@@ -468,8 +540,12 @@ fn final_descriptor(spent: &Script, input: &Input) -> Result<ScriptDescriptor<Pu
 /// signatures the inputs carry; taproot inputs are `OutOfSlice`. Every signature that goes
 /// into a final script is verified against its digest first.
 pub fn finalize(psbt: &Psbt) -> Result<Psbt, Error> {
+    finalize_with(&Secp256k1::verification_only(), psbt)
+}
+
+/// The same, with a context of the caller.
+pub fn finalize_with<C: Verification>(secp: &Secp256k1<C>, psbt: &Psbt) -> Result<Psbt, Error> {
     let mut finalized = psbt.clone();
-    let secp = Secp256k1::verification_only();
     let mut cache = SighashCache::new(&psbt.unsigned_tx);
     for index in 0..psbt.inputs.len() {
         let input = &psbt.inputs[index];

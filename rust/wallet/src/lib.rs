@@ -21,6 +21,7 @@ pub mod mnemonic;
 pub mod network;
 pub mod path;
 pub mod psbt;
+pub mod signing;
 pub mod slip132;
 pub mod xpub;
 

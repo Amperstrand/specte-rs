@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["wallet-probe"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+specte-wallet = { path = "../../../rust/wallet", default-features = false }
+bitcoin = { version = "=0.32.102", default-features = false }
+embedded-alloc = "0.5.1"
+critical-section = "1.2.0"
+
+# Copied from specte-rs rust/Cargo.toml so the numbers use the project's release profile.
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

@@ -1,8 +1,8 @@
 # specte-wallet
 
 The wallet core of the first slice, without an operating system: BIP-39 seed, BIP-32 keys, the six
-script forms of the legacy's descriptor grammar, and the signing path of a PSBT (sign, finalize,
-extract). It replaces what `embit` and `PSBTView.sign_input` do for the device, with the crates
+script forms of the legacy's descriptor grammar, the signing path of a PSBT (sign, finalize,
+extract), and the authorization that stands before it (`signing`). It replaces what `embit` and `PSBTView.sign_input` do for the device, with the crates
 `bitcoin 0.32.102`, `miniscript 13.2.0` (both built without their default features) and `bip39`.
 
 ## What is verified, and against what
@@ -16,7 +16,9 @@ extract). It replaces what `embit` and `PSBTView.sign_input` do for the device, 
 | Finalizer and extractor | 2 `psbt.finalize` and 2 `psbt.extract` vectors of BIP-174 and HWI (the finalizer vectors cover `sh(multi)` and `sh(wsh(multi))` only, see below); an own regression test for `pkh`; Bitcoin Core v27.1.0 on a private regtest node | pass: 9 forms on all 81 rows (the `pkh` defect, ledger 1, is fixed) |
 
 Gates at the end of the third run: `cargo test -p specte-wallet -p specte-wallet-vectors` 2335
-passed, 0 failed; `cargo test --workspace` 2336 passed, 0 failed; the board build passes (it
+passed, 0 failed; (2026-12-07, lane `wallet/signing-stack`, with `signing.rs`: 2,334 vectors
+and 32 unit tests pass, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`
+clean for the two crates; `tools/gate.sh all` passes over the workspace; the board build passes (it
 caught one `std::` path in the finalizer in the second run, fixed; ledger 10); `cargo fmt --check`
 and `cargo clippy --all-targets -- -D warnings` are clean for the two crates of this lane
 (`-p specte-wallet -p specte-wallet-vectors`). For the whole workspace both fail: `cargo fmt
@@ -259,12 +261,63 @@ Each module opens with its sentence in its own words; this is the list.
 | `mnemonic.rs` | BIP-39 mnemonic: valid or not, and its 64-byte seed; an invalid mnemonic is a `KeyStoreError` | `bip39` does the work, but no crate returns the class the legacy device reports (unknown words, a wrong word count, a bad checksum) |
 | `network.rs` | `main`, `test`, `signet`, `regtest` as the legacy device names them, with the version bytes and WIF prefixes it checks a key against | no crate names the networks that way together with those bytes; the address of a script comes from `bitcoin::Address` |
 | `psbt.rs` | the signer of `PSBTView.sign_input`, the finalizer on `miniscript`, extract | no crate has the legacy's signer rule (derivation match, then the script-named key) or a finalizer |
+| `signing.rs` | the review of a PSBT against a policy, and the one-use authorization to sign it | VLS has an approval before `sign_withdrawal`; no crate the wallet is built on has one that reads the wallet's own descriptor |
 | `error.rs` | the one error type with `class()` | the legacy's error classes are the contract of the host, no crate carries them |
 
 The sentences for `path.rs`, `mnemonic.rs` and `network.rs` were read against the module headers
 on 2026-12-06 and corrected (they said: the hardening offset; a seed derivation that needs
 features; script constructors left out); the ones for `key.rs` and `psbt.rs` rest on the gaps
 this run established (Upub, the signer rule).
+
+## Contexts of the caller, the wipe of a key, the small tables
+
+- Every operation that builds a secp256k1 context has a second form with the suffix `_with` that
+  takes the caller's: `HdKey::{derive_with, child_with, to_public_with, public_key_with,
+  my_fingerprint_with}`, `Descriptor::{parse_with, parse_wallet_with, read_with, derive_with,
+  address_with, check_derivation_with}`, `Signer::{new_with, sign_with, sign_input_with}`,
+  `psbt::{verify_signature_with, finalize_with}`. A device makes one context and passes it
+  through; the forms without the suffix remain and build a context per call.
+- `HdKey` is not `Copy`: a key is cloned on purpose, and its 78 bytes are zeroed when it is
+  dropped.
+- The feature `low-memory` builds `secp256k1` and `bitcoin_hashes` with their small tables
+  (`bitcoin/secp-lowmemory`, `bitcoin_hashes/small-hash`). The results are the same; the stack
+  is up to 608 bytes deeper where SHA-512 runs.
+
+## The authorization to sign
+
+`Signer::sign` signs every input whose derivation names the wallet's root, whatever the
+transaction does with the coins. `signing.rs` is the step between the host's PSBT and that call:
+
+```rust
+let policy = Policy::new(&descriptor, Network::Main);
+let request = Request::parse(&psbt_bytes, &policy)?;      // read, nothing signed (`parse_with` takes a context)
+let summary = request.summary();                          // for the user: spend, fee, change, payments
+let authorization = request.authorize()?;                 // one use, bound to the digest of `psbt_bytes`
+let signed = authorization.sign(&signer, &secp)?;         // the wallet's inputs, with the wallet's sighash types
+```
+
+A request is denied (a `Deny` finding in its summary) when an input is not the wallet's (unless
+`allow_foreign_inputs`), when a derivation of the wallet names a script that is not the one
+spent or a key that is not the one derived there, or when a derivation names a key of the
+wallet's seed at a place the descriptor does not place; when an input is already finalized, has
+no utxo, or names a transaction that is not the one its output is spent from; when an output
+claims to be change and pays another script; when an input of the wallet names a sighash type
+other than `SIGHASH_ALL` (unless `allow_unusual_sighash`, and never one the crate cannot sign);
+when the fee or the fee rate is over a limit; when an amount does not add up; or when nothing of
+the wallet is there to sign. A replaceable input (BIP-125), an unspendable-data output, and an
+output whose script has no address form are warnings; a lock time is information. An output with
+no derivation is change when its script is one of the first `gap_limit` addresses (100 by
+default) of the change branch, the last branch of the descriptor, and a payment otherwise.
+Taproot inputs are denied: the crate does not sign them. `sign` leaves on each input of the
+wallet only the derivations the review accepted while the signer runs, and fails when an input
+of the wallet gets no signature.
+
+The bytes come from `psbt::decode` (BIP-174; it refuses the fields of PSBTv2, as
+`decode_base64` does, and anything after the PSBT) and go back with `psbt::encode`.
+`Request::parse_with` takes the caller's secp256k1 context, as the other `_with` forms do.
+
+The unit tests are in `src/signing/tests.rs`; `docs/spikes/wallet-mcu/wallet-mcu.md` has the
+review, the authorization and a denial measured on an emulated Cortex-M4.
 
 ## Helper binary
 
@@ -354,8 +407,12 @@ How the numbers were taken, and what they are not:
 - With the profile's `lto = true` the crates are stored as bitcode and no size tool reads them;
   the build was repeated with `CARGO_PROFILE_RELEASE_LTO=false` (environment, no file changed).
   A linked build with LTO is smaller: unused code is dropped there.
-- **The size of a linked program is not established.** A library has none; linking needs a board
-  program with a panic handler and an allocator, which this lane does not have.
+- **The size of a linked program** (added 2026-12-07, from `docs/spikes/wallet-mcu/`): one
+  probe program that runs the crate's whole path as `no_std` firmware for `thumbv7em-none-eabihf`
+  is 1,874,324 bytes of flash with the crate's default features, of which 1,305,392 are the
+  verification tables of the C library in read-only data; with the feature `low-memory` it is
+  773,952 bytes. The probe's largest heap peak is 30,362 bytes and its deepest stack 11,088.
+  The runs and the sections are in that folder's `logs/`.
 - `cargo bloat` is not installed on the host; nothing was installed, so there is no per-function
   breakdown.
 - Own code is 6.7 % of the sum; `miniscript` 20.8 %; `bip39` 2.0 % (plus its normalization

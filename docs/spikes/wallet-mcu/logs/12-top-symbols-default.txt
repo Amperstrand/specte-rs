@@ -1,0 +1,60 @@
+0008503c 00000608 t rustsecp256k1_v0_10_0_scalar_mul
+0000418c 0000060c t specte_wallet::psbt::finalize_with::<secp256k1::context::alloc_only::All>
+000835d4 0000063a t rustsecp256k1_v0_10_0_fe_mul_inner
+0006dcc4 000006a8 t <specte_wallet::descriptor::Key>::parse
+00054670 000006d4 t <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::satisfy_helper::<miniscript::miniscript::context::Legacy, &alloc::collections::btree::map::BTreeMap<bitcoin::crypto::key::PublicKey, bitcoin::crypto::ecdsa::Signature>, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::minimum, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::thresh<miniscript::miniscript::context::Legacy, &alloc::collections::btree::map::BTreeMap<bitcoin::crypto::key::PublicKey, bitcoin::crypto::ecdsa::Signature>, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::minimum>>
+000554b0 000006d4 t <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::satisfy_helper::<miniscript::miniscript::context::BareCtx, &alloc::collections::btree::map::BTreeMap<bitcoin::crypto::key::PublicKey, bitcoin::crypto::ecdsa::Signature>, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::minimum, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::thresh<miniscript::miniscript::context::BareCtx, &alloc::collections::btree::map::BTreeMap<bitcoin::crypto::key::PublicKey, bitcoin::crypto::ecdsa::Signature>, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::minimum>>
+000562a8 000006f0 t <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::satisfy_helper::<miniscript::miniscript::context::Segwitv0, &alloc::collections::btree::map::BTreeMap<bitcoin::crypto::key::PublicKey, bitcoin::crypto::ecdsa::Signature>, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::minimum, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::thresh<miniscript::miniscript::context::Segwitv0, &alloc::collections::btree::map::BTreeMap<bitcoin::crypto::key::PublicKey, bitcoin::crypto::ecdsa::Signature>, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::minimum>>
+00040968 00000728 t <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Legacy>>::from_ast
+000354c4 00000728 t <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::BareCtx>>::from_ast
+00039b6c 00000728 t <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Segwitv0>>::from_ast
+00057758 0000073c t <specte_wallet::psbt::Signer>::sign_input_with::<secp256k1::context::alloc_only::All>
+0005282c 0000075c t <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::satisfy_helper::<miniscript::miniscript::context::Tap, alloc::collections::btree::map::BTreeMap<bitcoin::crypto::key::PublicKey, bitcoin::crypto::ecdsa::Signature>, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::minimum, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::thresh<miniscript::miniscript::context::Tap, alloc::collections::btree::map::BTreeMap<bitcoin::crypto::key::PublicKey, bitcoin::crypto::ecdsa::Signature>, <miniscript::miniscript::satisfy::Satisfaction<miniscript::miniscript::satisfy::Placeholder<bitcoin::crypto::key::PublicKey>>>::minimum>>
+000445a4 0000075c t <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Tap>>::from_ast
+0003b524 000007c4 t <miniscript::miniscript::private::Miniscript<bitcoin::crypto::key::PublicKey, miniscript::miniscript::context::Segwitv0>>::from_ast
+00041af4 000007cc t <miniscript::miniscript::private::Miniscript<bitcoin::crypto::key::PublicKey, miniscript::miniscript::context::Legacy>>::from_ast
+00037420 000007f0 t <miniscript::miniscript::private::Miniscript<bitcoin::crypto::key::PublicKey, miniscript::miniscript::context::BareCtx>>::from_ast
+0005019c 0000083c t <miniscript::expression::Tree>::from_str
+0003a784 000008c8 t <miniscript::miniscript::private::Miniscript<miniscript::descriptor::key::DescriptorPublicKey, miniscript::miniscript::context::Segwitv0>>::from_ast
+00044e80 000008f8 t <miniscript::miniscript::private::Miniscript<miniscript::descriptor::key::DescriptorPublicKey, miniscript::miniscript::context::Tap>>::from_ast
+000519fc 00000924 t <miniscript::descriptor::key::DescriptorSecretKey as core::str::traits::FromStr>::from_str
+000363d4 00000938 t <miniscript::miniscript::private::Miniscript<miniscript::descriptor::key::DescriptorPublicKey, miniscript::miniscript::context::BareCtx>>::from_ast
+00045860 00000974 t <miniscript::miniscript::private::Miniscript<bitcoin::crypto::key::PublicKey, miniscript::miniscript::context::Tap>>::from_ast
+0000c6a8 00000984 t <<miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::parse_descriptor::KeyMapWrapper<secp256k1::context::alloc_only::All> as miniscript::Translator<alloc::string::String>>::pk
+000410e0 00000998 t <miniscript::miniscript::private::Miniscript<miniscript::descriptor::key::DescriptorPublicKey, miniscript::miniscript::context::Legacy>>::from_ast
+00042430 000009d0 t <miniscript::descriptor::key::DescriptorPublicKey as core::str::traits::FromStr>::from_str
+0006f5c4 000009fc t <miniscript::descriptor::Descriptor<bitcoin::crypto::key::PublicKey>>::get_satisfaction::<alloc::collections::btree::map::BTreeMap<bitcoin::crypto::key::PublicKey, bitcoin::crypto::ecdsa::Signature>>
+0005a138 00000a48 t <<miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::parse_descriptor::KeyMapWrapper<secp256k1::context::alloc_only::SignOnly> as miniscript::Translator<alloc::string::String>>::pk
+0004ef7c 00000a68 t <miniscript::Error as core::fmt::Display>::fmt
+000007bc 00000ad0 t <miniscript::descriptor::segwitv0::Wsh<alloc::string::String>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::parse_descriptor::KeyMapWrapper<secp256k1::context::alloc_only::All>>
+0005c214 00000b34 t <miniscript::descriptor::segwitv0::Wsh<alloc::string::String>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::parse_descriptor::KeyMapWrapper<secp256k1::context::alloc_only::SignOnly>>
+00006d8c 00000bbc t wallet_probe::ops::authorize_sign
+0001f954 00000bc8 t <bitcoin::blockdata::opcodes::Opcode as core::fmt::Display>::fmt
+0001e8fc 00000ff0 t <bitcoin::psbt::Psbt>::serialize
+000781f4 00001228 t <specte_wallet::signing::Request>::parse
+0002aafc 00001294 t <bitcoin_hashes::ripemd160::HashEngine as bitcoin_hashes::HashEngine>::input
+000380c4 00001604 t <miniscript::descriptor::segwitv0::Wsh<miniscript::descriptor::key::DescriptorPublicKey>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::at_derivation_index::Derivator>
+0005cdf0 00001624 t <bip39::Mnemonic>::normalize_utf8_cow
+0000a984 00001730 t wallet_probe::ops::run
+0005ec08 000017dc t <specte_wallet::descriptor::Descriptor>::derive_with::<secp256k1::context::alloc_only::All>
+000769ac 00001848 t <specte_wallet::descriptor::Descriptor>::address
+00069c70 00001958 t <miniscript::descriptor::segwitv0::Wsh<alloc::string::String> as miniscript::expression::FromTree>::from_tree
+0006b5c8 0000195c t <miniscript::descriptor::sh::Sh<alloc::string::String> as miniscript::expression::FromTree>::from_tree
+000681fc 00001a74 t <miniscript::descriptor::tr::Tr<alloc::string::String> as miniscript::expression::FromTree>::from_tree
+00074e44 00001b66 t <specte_wallet::descriptor::Descriptor>::parse
+00022328 00001bbc t <bitcoin_hashes::sha256::HashEngine as bitcoin_hashes::HashEngine>::input
+00073048 00001c0c t specte_wallet::psbt::multiscript::<miniscript::miniscript::context::Segwitv0>
+00085c7c 00001c1c t rustsecp256k1_v0_10_0_sha256_write
+00008974 00001cb4 t wallet_probe::ops::descriptor_parse_shared
+00061b68 00001e6c t <miniscript::descriptor::Descriptor<alloc::string::String> as core::str::traits::FromStr>::from_str
+0007094c 000023bc t specte_wallet::psbt::final_descriptor
+00010c70 000026fc t <bitcoin::psbt::Psbt>::deserialize_from_reader::<&[u8]>
+000639d4 00002b28 t <miniscript::descriptor::Descriptor<alloc::string::String>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::parse_descriptor::KeyMapWrapper<secp256k1::context::alloc_only::SignOnly>>
+0000128c 00002be8 t <miniscript::descriptor::Descriptor<alloc::string::String>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::parse_descriptor::KeyMapWrapper<secp256k1::context::alloc_only::All>>
+000171d8 00002bf0 t <bitcoin::psbt::map::input::Input>::insert_pair
+000461e8 00004a08 t <miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::at_derivation_index::Derivator>
+000240b4 000066d8 t <bitcoin_hashes::sha512::HashEngine as bitcoin_hashes::HashEngine>::input
+20000004 00010000 b wallet_probe::mcu::HEAP_SPACE
+001b9998 00010000 R rustsecp256k1_v0_10_0_ecmult_gen_prec_table
+00139998 00080000 R rustsecp256k1_v0_10_0_pre_g
+000b9998 00080000 R rustsecp256k1_v0_10_0_pre_g_128

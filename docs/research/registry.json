@@ -1,7 +1,7 @@
 {
  "$comment": "Research registry of the standing mission (docs/research/mission.md). One entry per paper, tool or page. `status` says how far an entry was taken: listed < metadata-verified < abstract-read < full-text-read < artifact-inspected < reproduced. `basis` says where the statements of an entry come from; `applicability` is a hypothesis until an experiment records evidence. Never raise a status without writing the evidence into the entry. Validate with: python3 tools/research_registry.py check",
  "schema_version": 1,
- "updated": "2026-12-07T08:02Z",
+ "updated": "2026-12-07T19:30Z",
  "mission": "docs/research/mission.md",
  "tracks": {
   "1": "Repository-level program translation",
@@ -1415,6 +1415,89 @@
    "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
    "note": null,
    "metadata_source": "docs.aws.amazon.com"
+  },
+  {
+   "id": "vls",
+   "kind": "tool",
+   "track": 7,
+   "title": "Validating Lightning Signer and its STM32 signer (lightning-signer/validating-lightning-signer)",
+   "authors": null,
+   "published": null,
+   "venue": "GitLab lightning-signer/validating-lightning-signer",
+   "urls": [
+    "https://gitlab.com/lightning-signer/validating-lightning-signer"
+   ],
+   "artifact": "https://gitlab.com/lightning-signer/validating-lightning-signer",
+   "status": "artifact-inspected",
+   "basis": "the repository was cloned and read: Cargo.toml files, the signer's handler and node modules, the embedded target's memory layout and the documentation of its policy controls (2026-12-07)",
+   "claims": [
+    "A signer that validates every transaction it is asked to sign against the policy it holds, before it signs (docs/security/policy-controls.md, potential-exploits.md).",
+    "`sign_withdrawal` refuses with `unapproved destination` when the destination was not approved first (vls-protocol-signer/src/handler.rs, `Approve`).",
+    "Builds on `bitcoin 0.32.0` without default features and has a `secp-lowmemory` feature of vls-core for the embedded target (vls-core/Cargo.toml)."
+   ],
+   "limitations": "A lightning signer, not an on-chain wallet: its policy controls bind to channels and the lightning node. The on-chain wallet part was read for the pattern only. GPL/LGPL licensing of the crates used was not inventoried.",
+   "applicability": "PATTERN ADOPTED in the lane wallet/signing-stack: the approval before the signature (`specte-wallet` `signing.rs`: `Request::authorize` then `Authorization::sign`); one secp256k1 context built with small tables for the device (`low-memory` feature).",
+   "experiment": "EXP-J",
+   "reproduced": false,
+   "evidence": "clone at /tmp/opencode/ref/vls at 36f2f688a5fa139632285c1e23fbf4c486bf83e5, read 2026-12-07: vls-core/Cargo.toml (bitcoin 0.32.0, features no-std, secp-lowmemory), vls-signer-stm32 (opt-level z, memory.x FLASH 512K RAM 512K, heap 448 KiB), Cargo.toml deny.toml; dependency graph by tools/research/dep_compare.py in docs/research/experiments/2026-12-07-rust-bitcoin-stack/dependencies.json",
+   "prior_coverage": "No digest on main mentions this item as of 43244b1 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "local clone"
+  },
+  {
+   "id": "portal-firmware-bitcoin",
+   "kind": "tool",
+   "track": 7,
+   "title": "PortAL signing device firmware (TwentyTwoHW/portal-software), the Bitcoin firmware",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub TwentyTwoHW/portal-software",
+   "urls": [
+    "https://github.com/TwentyTwoHW/portal-software"
+   ],
+   "artifact": "https://github.com/TwentyTwoHW/portal-software",
+   "status": "artifact-inspected",
+   "basis": "the repository was cloned and read: the firmware's Cargo.toml files and the signing order of its workflow (2026-12-07)",
+   "claims": [
+    "A small signing device firmware on rtic with `bitcoin 0.32` (features secp-recovery), `secp256k1` with `lowmemory`, `bitcoin_hashes` with `small-hash`, and forks of `miniscript` and `bip39` pinned by revision (firmware/Cargo.toml).",
+    "Signs a transaction before the user confirms it on the device (the workflow signs, then shows)."
+   ],
+   "limitations": "GPL-3.0-or-later: code was read for comparison and nothing of it was reused. The claim about the signing order was read in the workflow source, not on hardware.",
+   "applicability": "COMPARISON ONLY in the lane wallet/signing-stack: the same dependency features as the `low-memory` build of `specte-wallet` (secp lowmemory, small-hash); a counter-example for the order of sign and confirm.",
+   "experiment": "EXP-J",
+   "reproduced": false,
+   "evidence": "clone at /tmp/opencode/ref/portal at a084b3a11fe23c52e00cedbe63e4e0ba466288c8, read 2026-12-07: firmware/Cargo.toml, Cargo.lock (miniscript rev fbc027206d66da448ebe548cf556b526019d0456, bip39 rev e8e4aea8238a5527a64eafa2b1073e22b822188f); dependency graph in docs/research/experiments/2026-12-07-rust-bitcoin-stack/dependencies.json",
+   "prior_coverage": "No digest on main mentions this item as of 43244b1 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "local clone"
+  },
+  {
+   "id": "bitbox02-firmware",
+   "kind": "tool",
+   "track": 7,
+   "title": "BitBox02 firmware (BitBoxSwiss/bitbox02-firmware)",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub BitBoxSwiss/bitbox02-firmware",
+   "urls": [
+    "https://github.com/BitBoxSwiss/bitbox02-firmware"
+   ],
+   "artifact": "https://github.com/BitBoxSwiss/bitbox02-firmware",
+   "status": "artifact-inspected",
+   "basis": "the repository was cloned and read: the Rust crates' Cargo.toml files, the secp256k1 wrapper, and the transaction signing and policy modules (2026-12-07)",
+   "claims": [
+    "One static secp256k1 context for the whole firmware, built with `ECMULT_WINDOW_SIZE = 2` (src/rust/bitbox-secp256k1/src/lib.rs).",
+    "Secrets are wiped with `zeroize 1.9.1`; `bitcoin_hashes` with `small-hash`; `bip39` with its `zeroize` feature.",
+    "Transaction signing (`src/rust/bitbox02-rust/src/hww/api/bitcoin/signtx.rs`) is separated from the policy module that decides what may be signed (`policies.rs`)."
+   ],
+   "limitations": "A complete product firmware with hardware drivers; only the Rust bitcoin stack was read. Licensing of the whole tree was not inventoried.",
+   "applicability": "PATTERNS ADOPTED in the lane wallet/signing-stack: the one static context (the `_with` forms of `specte-wallet`), `zeroize` on the extended key, the `small-hash` tables (`low-memory` feature).",
+   "experiment": "EXP-J",
+   "reproduced": false,
+   "evidence": "clone at /tmp/opencode/ref/bitbox02-firmware at e48656129091de129ac19f03c5af2d7edca8c1ff, read 2026-12-07: src/rust/Cargo.toml and Cargo.lock (bitcoin 0.32.7), src/rust/bitbox-secp256k1/src/lib.rs:101-127, src/rust/bitbox02-rust/src/hww/api (signtx.rs, policies.rs); dependency graph in docs/research/experiments/2026-12-07-rust-bitcoin-stack/dependencies.json",
+   "prior_coverage": "docs/research/wallet-test-vectors.md:92 names the BitBox02 as a device of HWI's test vectors; no digest mentions the firmware as of 43244b1.",
+   "note": null,
+   "metadata_source": "local clone"
   }
  ],
  "experiments": [
@@ -1672,6 +1755,34 @@
    ],
    "evidence": null,
    "note": "No automatic integration of upstream changes."
+  },
+  {
+   "id": "EXP-J",
+   "title": "The wallet core as no_std firmware on a Cortex-M4: flash, heap, stack, and the authorization before signing",
+   "status": "done",
+   "priority": 4,
+   "question": "Does specte-wallet run as firmware without an operating system with every vector reproduced, what does it cost in flash and RAM against the Slint numbers, and what did the crate need for a device?",
+   "method": [
+    "A probe program in docs/spikes/wallet-mcu/ runs one wallet operation per line on QEMU mps2-an386 (Cortex-M4), target thumbv7em-none-eabihf, a 64 KiB heap and a stack high-water mark, with the fixtures of BIP-39, BIP-32 and BIP-84 vector 1.",
+    "Three builds of the same program: the floor without the wallet, the wallet with the crate's default features, and the wallet with the feature low-memory; sections read from the ELF, flash per crate from the sized symbols.",
+    "Each operation in two forms: the API that builds a secp256k1 context per call, and the `_with` forms on one context held by the device.",
+    "The crate changed in the lane: `_with` forms, a key wiped on drop, the feature low-memory, and `signing.rs` (review, authorization bound to the digest of the PSBT bytes, one-use signing); its unit tests and the vector harness ran on the host."
+   ],
+   "measure": "flash bytes per build and per crate; heap peak, allocations and stack high-water per operation; vectors reproduced on the target (count of failed lines)",
+   "cost": "low: one QEMU machine, no hardware, no model calls",
+   "needs": [
+    "the embedded target of the stable toolchain",
+    "QEMU 8.2 with semihosting",
+    "the lane's rust/wallet (branch wallet/signing-stack, uncommitted)"
+   ],
+   "items": [
+    "vls",
+    "portal-firmware-bitcoin",
+    "bitbox02-firmware",
+    "rust-bitcoin"
+   ],
+   "evidence": "docs/spikes/wallet-mcu/wallet-mcu.md and logs/ (2026-12-07): floor 8,159 bytes of flash; wallet default 1,874,324 bytes (1,305,392 of them the verification tables of secp256k1 in read-only data), low-memory 773,952 bytes; largest heap peak 30,362 bytes, deepest stack 11,088 bytes; all 41 operations pass in both builds, exit 0; the `_with` forms give byte-for-byte the signatures and the transaction of the context-free forms; `review` and `authorize-sign` on the target, a request over its fee limit denied with nothing signed. Host: 2,334 vectors and 32 unit tests pass.",
+   "note": "No timing (QEMU counts no cycles); one script form (P2WPKH) and one PSBT shape on the target. The crate changes are not committed."
   }
  ],
  "techniques": {
