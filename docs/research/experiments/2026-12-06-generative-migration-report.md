@@ -215,10 +215,13 @@ cp build/specgen/rust-tests/*.rs rust/model/tests/
 .venv/bin/python tools/gen_robot.py && .venv/bin/python tools/compile_spec.py
 ```
 
-Then the commands in each document. Snapshots: `build/snapshots/final-generative-migration-r5.tar`
-(tools, documents, patches, every artifact named here, sha256 beside it), with earlier ones
-`e1-e2-identity-exploration.tar`, `e2-e3-e6-generated-stories.tar`, `final-generative-migration.tar`,
-`-r2.tar`, `-r3.tar` and `-r4.tar` (states of the earlier same-day close-outs).
+Then the commands in each document; since 2026-12-07 one command does it all,
+`tools/specgen/verify_tier.py` (`tools/specgen/README.md`). Snapshots:
+`build/snapshots/final-generative-migration-r6.tar` (tools, documents, patches, every artifact
+named here, the ladder's reports of its five runs, and the gate and nightly logs of the
+proposal branch; sha256 beside it), with earlier ones `e1-e2-identity-exploration.tar`,
+`e2-e3-e6-generated-stories.tar`, `final-generative-migration.tar`, `-r2.tar`, `-r3.tar`,
+`-r4.tar` and `-r5.tar` (states of the earlier same-day close-outs).
 
 ## Use of the host and of models
 
@@ -227,7 +230,9 @@ Then the commands in each document. Snapshots: `build/snapshots/final-generative
 - Legacy simulator: five Robot runs of 34 to 37 generated stories each, 6.5 min per run, and one
   by-hand run of the committed suites at close-out (55 tests, 67 s), each in its own network
   namespace (`tools/netns-exec`). A legacy run of another worktree was active at the same
-  moment as the last one; the namespaces keep them apart and both passed.
+  moment as the last one; the namespaces keep them apart and both passed. On 2026-12-07 the
+  ladder added five firmware runs between 10:22 and 11:49 UTC: 207 story runs, 53.5 minutes
+  in all (36 or 45 stories a run, 9 to 15.5 minutes).
 - The `opencode serve` the rewrite harness started on port 4199 for E4 was stopped after the
   run; its state directory under `/tmp/opencode/e4` is removed after copying to
   `build/specgen/e4/`.
