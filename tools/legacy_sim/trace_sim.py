@@ -143,7 +143,12 @@ def _instrument():
             if getattr(cbk, "__name__", "") == "set_value" and len(args) == 1:
                 value = args[0]
                 has_value = True
-        SCREEN_BTNS.setdefault(id(screen), []).append(
+        # The firmware's add_button_pair calls add_button, which is wrapped by now, so a
+        # button of a pair arrives here twice, once from each wrapper. Registered once.
+        entries = SCREEN_BTNS.setdefault(id(screen), [])
+        if any(e["btn"] is btn for e in entries):
+            return
+        entries.append(
             {"btn": btn, "text": text, "value": value, "has_value": has_value,
              "cb": callback, "scr": screen, "gen": _STATE["gen"]})
 
@@ -452,9 +457,16 @@ def snapshot(scr, popup=False):
     # MnemonicScreen.__init__ registers an "OK" button as its FIRST button that
     # RecoverMnemonicScreen deletes right away (del_async). Touching a deleted
     # object segfaults, so that first entry is skipped by position, never described.
-    for b in _registered_buttons(scr):
+    #
+    # in the order the buttons stand on the screen: top to bottom, then left to right.
+    # The registry is in creation order, the base class's button first. Buttons at one
+    # position, or whose coordinates cannot be read, keep that order.
+    drawn = []
+    for i, b in enumerate(_registered_buttons(scr)):
+        g = _geom(b["btn"])
+        drawn.append(((g[1], g[0]) if g else (1 << 30, 1 << 30), i, g, b))
+    for _, _, g, b in sorted(drawn, key=lambda t: t[:2]):
         try:
-            g = _geom(b["btn"])
             text = _button_text(scr, b, g)
             item = {"text": text, "has_value": b["has_value"],
                     "value": _jval(b["value"]), "g": g}
