@@ -129,16 +129,27 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
             if "sd" in (absent or []) and SD_STEP.search(text):
                 res.update(ok="skip", skipped_at=i, reason="needs an SD card; the board reports none")
                 break
-            errs = check_expectation(cur, expect)
-            pending = not expect or bool(errs)
+            pending = bool(check_expectation(cur, expect))
             C.perform(d, [{"do": step["action"], **{k: v for k, v in step.items() if k not in ("action", "expect")}}])
             last = observe(d, LOAD_WAIT if pending else FIRST_WAIT)
             errs = check_expectation(last, expect)
+            late = 0
+            while errs and last.get("seq", 0) > cur.get("seq", 0):
+                ev = d.gui.wait_screen(None, timeout=LOAD_WAIT, after_seq=last["seq"])
+                if ev is None:
+                    break
+                d.trace.add_screen(ev)
+                last = ev
+                late += 1
+                errs = check_expectation(last, expect)
+            if late:
+                res["late_screens"] = res.get("late_screens", 0) + late
             res["steps_passed"] = i
             if errs:
                 res.update(ok=False, failed_step=i, action={k: v for k, v in step.items() if k != "expect"},
                            shown=C.short(last), errors=[hush(e) for e in errs])
                 break
+            cur = last
         else:
             res["steps_passed"] = len(story["steps"])
     except Exception as ex:
