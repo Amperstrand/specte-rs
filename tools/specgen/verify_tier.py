@@ -16,6 +16,7 @@ The ladder; each step writes <out>/<step>.log:
   5. gen_robot   tools/gen_robot.py
   6. mutants     with --defects FILE: which seeded defects the committed stories and the tier
                  notice (tools/specgen/mutate.py); reported, not judged
+                 coverage (tools/coverage.py) is taken before the tier and with it
   7. robot       the firmware-replayable stories on the spec model, rust_sim and the firmware
   8. restore     the tree is put back, whatever happened above
 
@@ -65,6 +66,28 @@ def run(name: str, cmd: list[str], out: Path, env: dict | None = None, cwd: Path
         rc = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, env=env, cwd=str(cwd)).returncode
     print(f"[{stamp()}] {name}: rc={rc} in {time.time() - t0:.0f} s", flush=True)
     return rc
+
+
+def coverage_of(log: Path) -> dict | None:
+    """What tools/coverage.py --json printed; warnings may come before or after the summary."""
+    text = log.read_text() if log.is_file() else ""
+    start = text.find("{")
+    if start < 0:
+        return None
+    try:
+        summary, _ = json.JSONDecoder().raw_decode(text, start)
+    except json.JSONDecodeError:
+        return None
+    return {k: summary.get(k) for k in ("transitions_fired", "transitions_total", "transitions_simulator_fired",
+                                        "transitions_simulator_testable", "states_seen", "states_total")}
+
+
+def coverage_line(c: dict | None) -> str:
+    if not c:
+        return "not run"
+    return (f"{c['transitions_fired']} of {c['transitions_total']} transitions "
+            f"({c['transitions_simulator_fired']} of {c['transitions_simulator_testable']} simulator-testable), "
+            f"{c['states_seen']} of {c['states_total']} states")
 
 
 def robot_cmd(target: str, outdir: Path) -> tuple[list[str], dict]:
@@ -171,6 +194,8 @@ def main() -> int:
             print(f"rust_sim cannot run: {report['sim']['error']}")
             skip.add("robot-rust_sim")
 
+        if step("coverage-committed", [PY, "tools/coverage.py", "--json"], needed=False) == 0:
+            report["coverage"] = {"committed": coverage_of(out / "coverage-committed.log")}
         if args.stories:
             src = Path(args.stories)
             TIER.parent.mkdir(parents=True, exist_ok=True)
@@ -232,6 +257,8 @@ def main() -> int:
                 applied = [x for x in rows if "tiers" in x]
                 report["mutants"] = {"definitions": len(rows), "applied": len(applied),
                                      "killed": {t: sum(1 for x in applied if x["tiers"][t]["killed_by"]) for t in ("committed", "generated")}}
+        if "coverage" in report and step("coverage-tier", [PY, "tools/coverage.py", "--json"], needed=False) == 0:
+            report["coverage"]["tier"] = coverage_of(out / "coverage-tier.log")
 
         jobs = []
         for target in ("spec", "rust_sim", "legacy_sim"):
@@ -289,6 +316,10 @@ def markdown(report: dict) -> str:
              f"| Python model, every story replays | {replay} |",
              f"| Rust model, the stories' expectations | {r.get('expectations') or 'not run'} |",
              f"| Rust model, whole snapshots against the Python model | {r.get('snapshots') or 'not run'}; {r.get('by_field', '')} |"]
+    c = report.get("coverage")
+    if c:
+        lines.append(f"| What the stories fire (`tools/coverage.py`) | committed stories: {coverage_line(c.get('committed'))}; "
+                     f"with the tier: {coverage_line(c.get('tier'))} |")
     m = report.get("mutants")
     if m:
         lines.append(f"| Seeded defects killed ({m['applied']} of {m['definitions']} definitions apply) | "

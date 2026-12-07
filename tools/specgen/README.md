@@ -43,22 +43,26 @@ default `<system temp dir>/specte-specgen/mutants`).
 A generated tier (`spec/stories/generated.json`) is verified by a ladder, each
 step on the work tree of the moment:
 
-1. generate: `explore.py --stories spec/stories/generated.json --snapshots
+1. `tools/coverage.py --json`: what the committed stories fire (taken before
+   the tier is there)
+2. generate: `explore.py --stories spec/stories/generated.json --snapshots
    build/specgen/python-snapshots.jsonl` (6 minutes; 37 seconds with `--cache`)
-2. `tools/validate_spec.py`: integrity and the replay of every story in the
+3. `tools/validate_spec.py`: integrity and the replay of every story in the
    Python model
-3. `tools/compile_spec.py`: the tier goes into `rust/model/spec.json`
-4. the Rust model against every step, twice: `rust/generated_divergences.rs`
-   compares what the stories expect (a message is the exact text);
-   `rust/snapshot_parity.rs` compares whole snapshots with what the Python
-   model showed after the same step (state, screen, popup flag, title, note,
-   message, labels, every button's text and value, the host's answer)
-5. `tools/gen_robot.py`: `tests/robot/generated/generated.robot`
-6. with `--defects FILE`: `mutate.py`, which seeded defects the committed stories
-   and the tier notice
-7. Robot on the firmware-replayable stories, on the spec model, on rust_sim and
+4. `tools/compile_spec.py`: the tier goes into `rust/model/spec.json`
+5. the Rust model against every step, twice: `rust/generated_divergences.rs`
+   compares what the stories expect (a message is the exact text, a whole
+   button list in order); `rust/snapshot_parity.rs` compares whole snapshots
+   with what the Python model showed after the same step (state, screen, popup
+   flag, title, note, message, labels, every button's text and value, the
+   host's answer)
+6. `tools/gen_robot.py`: `tests/robot/generated/generated.robot`; then
+   `tools/coverage.py --json` again, with the tier
+7. with `--defects FILE`: `mutate.py`, which seeded defects the committed
+   stories and the tier notice
+8. Robot on the firmware-replayable stories, on the spec model, on rust_sim and
    on the firmware simulator
-8. the tree is put back
+9. the tree is put back
 
 One command runs the ladder, in the background, and writes `report.md` and
 `report.json`:

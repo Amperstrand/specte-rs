@@ -335,3 +335,11 @@ the message rule of the Rust story test (IMP-016), the line break in `tools/gen_
 (GEN-017) and one named network per story for the validator and the suites (GEN-015). On the
 branch's tip the full gate passes (61 of 61 on three executors), the nightly suite passes 59
 of 59 on each executor, and the ladder is clean. The backlog file carries GEN-018 to GEN-021.
+
+A seventh experiment came out of the sixth (`2026-12-07-whole-button-lists.md`): the generated
+stories with whole button lists hold between the two models (43 of 45 on the spec model and on
+rust_sim) and kill 14 of the 15 applicable seeded defects instead of 12. On the firmware
+simulator no story passes then, because the firmware lists the keys of its keyboards among
+its buttons; without the keys 345 of 387 screen checks are equal, and the 42 left are six
+classes of difference between the spec model and the firmware that no committed story sees
+(GEN-022). The ladder reports the seeded-defect measure since `--defects` (commit `a8083b4`).
