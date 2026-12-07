@@ -348,3 +348,21 @@ simulator no story passes then, because the firmware lists the keys of its keybo
 its buttons; without the keys 345 of 387 screen checks are equal, and the 42 left are six
 classes of difference between the spec model and the firmware that no committed story sees
 (GEN-022). The ladder reports the seeded-defect measure since `--defects` (commit `a8083b4`).
+
+Pull request #13 was merged at 12:07 UTC as `7f74eff`, by the lane the owner asked to review
+and merge after it verified the four commits in a worktree of its own. What it changes on
+`main`: the two models agree on every whole snapshot (0 of 2,683 differ), the generated tier
+has 202 stories (36 replayable on the firmware) and passes 35 of 36 on the spec model and on
+rust_sim and 17 of 36 on the firmware simulator; the gate passes 61 of 61 on three executors
+and the nightly tier 59 of 59 (the review lane repeated both on `96745e1` with the four
+commits; `tools/specgen/test_identity.py` passes on `7f74eff`).
+
+A correction to E7 followed. Of the 42 screen checks on which the firmware's button list
+differed from the model's whole list, 30 were two properties of the harness's tracer
+(`tools/legacy_sim/trace_sim.py`): it registered the two buttons of a pair twice, and it
+listed buttons in the order the firmware creates them. Two commits fix both (pull request
+#14, on `7f74eff`: gate PASS, nightly 59 of 59, the ladder clean with the figures of `main`;
+on the new traces 326 of 339 screen checks equal without the keyboard keys). Thirteen remain,
+between the spec model and the firmware, among them the order of one spec row,
+`pin.change.old`. The lesson is 2.10 of the retrospective: a difference between the model and
+the device is read in the instrument before it is recorded as a difference of the device.

@@ -19,7 +19,9 @@ branch named with it.
 | 09:56 to 10:05 | the tools committed (`352ce53`), after eight of seventeen known-answer tests were restated for the new tables | 9 min |
 | 10:05 to 10:36 | one command for the whole verification ladder; whole snapshots of the two models compared for the first time | 31 min |
 | 10:36 to 10:58 | four proposals for files that judge work, each one commit on an infrastructure branch, measured once each and once together | 22 min |
-| 11:11 to 11:38 | E7, whole button lists in the generated stories: two more seeded defects die between the models; against the firmware, six classes of difference no story saw | 27 min |
+| 11:11 to 11:38 | E7, whole button lists in the generated stories: two more seeded defects die between the models; on the firmware, 42 differences beyond the keyboards | 27 min |
+| 11:38 to 11:54 | the ladder reports every measure (coverage, mutants); one run holds them all; `main` moved a third time, rebased | 16 min |
+| 11:54 to 12:26 | the tracer of the firmware simulator read against the firmware's source: 30 of E7's 42 were the tracer's; two commits, pull request #14. #13 merged at 12:07 by the owner's review lane; the tracer's measurement, one minute old, stopped and repeated on the rebased tip | 32 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
 
@@ -67,7 +69,9 @@ measure there, fetch again, push. Measure on the commit that will be pushed, nev
 branch of one's own. It happened a third time while this was written (11:51: three commits,
 none touching a measured file). The step that keeps it cheap: `git diff --name-only` from the
 measured commit to the new `origin/main`, and a new measurement only when a measured path is
-in the list.
+in the list. A fourth time, an hour later, #13 was merged while a measurement on the previous
+`main` was a minute old: it was stopped (its processes, found by the worktree's path) and
+repeated on the rebased tip.
 
 ### 2.4 A command timeout turned into a list of failures
 
@@ -147,6 +151,25 @@ into a variable first.
 Rule: a verdict is read from the line of the tool that produced it, never from a wrapper's.
 And a change to a story file goes with the regeneration of `rust/model/spec.json`.
 
+### 2.10 Differences that were the instrument's
+
+E7 found 42 screen checks on which the firmware's button list differs from the spec model's
+whole list, beyond the keyboards, and wrote them down as "five classes of difference between
+the spec model and the firmware" (`9f7b456`). An hour later the firmware's source was read for
+the first of them, the buttons listed twice on every prompt: the firmware draws two buttons.
+The double listing came from `tools/legacy_sim/trace_sim.py`, the launcher that produces the
+harness's traces of the simulator: it registers the two buttons of a pair twice, and it lists
+buttons in the order the firmware creates them. Thirty of the 42 were the tracer's. Twelve are
+the spec model's or recorded differences, and one more, the order of a single spec row,
+appeared once the tracer reported positions.
+
+Changed: two commits on the tracer (pull request #14), measured on `7f74eff`; E7 carries its
+correction; the backlog has GEN-023.
+
+Rule: a difference between the model and the device is read in the instrument before it is
+recorded as a difference of the device: how the snapshot is made, then the firmware's source.
+A document that is corrected says so where it was wrong.
+
 ## 3. What is repeatable now
 
 ```
@@ -155,7 +178,7 @@ And a change to a story file goes with the regeneration of `rust/model/spec.json
 
 | step | what it guards | time |
 |---|---|---|
-| generate (`explore.py`) | 250 stories to 197 of the 272 rows | 6 min, 37 s with the cache |
+| generate (`explore.py`) | 202 stories to 197 of the 272 rows (250 before #13) | 6 min, 37 s with the cache |
 | `tools/validate_spec.py` | every story replays in the Python model | 1 s |
 | `tools/compile_spec.py` | the tier is in `rust/model/spec.json` | 1 s |
 | `generated_divergences.rs` | the Rust model meets every expectation, a message exactly | 17 s for both |
@@ -188,30 +211,32 @@ The order of a landing, learned in 2.3:
 ## 4. The measures of the improvement loop, on `main` today
 
 The baseline of the improvement session is `experiments/2026-12-06-baseline.md` (commit
-`2e0ddf8`). The same measures, taken today on `main`: the counts at `352ce53`, the mutants
-at `d75cd19` (the model code is the same in both).
+`2e0ddf8`). The same measures, taken today on `main`: before #13 (the counts at `352ce53`,
+the mutants at `d75cd19`; the model code is the same in both) and after it, at `7f74eff`.
+An empty cell means: unchanged, or not taken again.
 
-| measure | 12-06, `2e0ddf8` | 12-07, `352ce53` | source |
-|---|---|---|---|
-| specified | 104 states, 246 transitions | 108 states, 272 transitions | `tools/compile_spec.py` |
-| stories | 99 | 120 committed; the generated tier adds 250 | `spec/stories/` |
-| transitions fired by the committed stories | 99 of 246 (92 of 173 simulator-testable) | 118 of 272 (102 of 177 simulator-testable) | `tools/coverage.py --json` |
-| states seen by the committed stories | 65 of 104 | 74 of 108 | same |
-| host commands exercised by the committed stories | 8 of 18 | 8 of 18 | same |
-| rows the committed stories fire, counted per row | not counted | 124 of 272 | `tools/specgen/identity.py` |
-| rows the generated tier reaches | none | 197 of 272 (172 of the 189 live simulator rows) | `explore.py` |
-| transitions fired with the generated tier added | not counted | 178 of 272 (152 of 177 simulator-testable) | `tools/coverage.py --json` |
-| seeded defects | 13: 6 noticed, 7 alive | 15 mutants apply at `d75cd19`: committed stories kill 8, the generated tier 12, with whole button lists 14 (E7) | `verify_tier.py --defects`; `2026-12-07-whole-button-lists.md` |
-| model against model | 8 requests: 2 answers differ | 2,606 steps: 0 expectations differ; 2,856 whole snapshots: 127 differ, one cause (2.8) | the ladder |
-| the generated tier on the firmware | none | 45 stories: 25 pass; 20 differences between the spec model and the firmware, listed in the landing document | Robot `legacy_sim` |
-| the generated tier on rust_sim | none | 43 of 45 (GEN-017, GEN-013) | Robot `rust_sim` |
-| the generated tier on the spec model | none | 43 of 45 (the same two) | Robot spec |
-| the firmware's buttons against the model's whole list | not compared | 387 screen checks: 191 equal as the harness compares, 345 without the keyboard keys; 42 left in six classes | `tools/specgen/button_diff.py` (E7) |
+| measure | 12-06, `2e0ddf8` | 12-07 before #13 | 12-07 after #13, `7f74eff` | source |
+|---|---|---|---|---|
+| specified | 104 states, 246 transitions | 108 states, 272 transitions | | `tools/compile_spec.py` |
+| stories | 99 | 120 committed; the generated tier adds 250 | 120 committed; the generated tier adds 202 | `spec/stories/` |
+| transitions fired by the committed stories | 99 of 246 (92 of 173 simulator-testable) | 118 of 272 (102 of 177 simulator-testable) | same | `tools/coverage.py --json` |
+| states seen by the committed stories | 65 of 104 | 74 of 108 | same | same |
+| host commands exercised by the committed stories | 8 of 18 | 8 of 18 | same | same |
+| rows the committed stories fire, counted per row | not counted | 124 of 272 | same (`test_identity.py` passes) | `tools/specgen/identity.py` |
+| rows the generated tier reaches | none | 197 of 272 (172 of the 189 live simulator rows) | same, in 202 stories | `explore.py` |
+| transitions fired with the generated tier added | not counted | 178 of 272 (152 of 177 simulator-testable) | same | `tools/coverage.py --json` |
+| seeded defects | 13: 6 noticed, 7 alive | 15 mutants apply: committed stories kill 8, the generated tier 12, with whole button lists 14 (E7) | same | `verify_tier.py --defects`; `2026-12-07-whole-button-lists.md` |
+| model against model | 8 requests: 2 answers differ | 2,606 steps: 0 expectations differ; 2,856 whole snapshots: 127 differ, one cause (2.8) | 2,481 steps: 0 differ; 2,683 whole snapshots: 0 differ | the ladder |
+| the generated tier on the firmware | none | 45 stories: 25 pass; 20 differences between the spec model and the firmware, listed in the landing document | 36 stories: 17 pass; 19 differences | Robot `legacy_sim` |
+| the generated tier on rust_sim | none | 43 of 45 (GEN-017, GEN-013) | 35 of 36 (GEN-013) | Robot `rust_sim` |
+| the generated tier on the spec model | none | 43 of 45 (the same two) | 35 of 36 | Robot spec |
+| the firmware's buttons against the model's whole list | not compared | 387 screen checks: 191 equal as the harness compares, 345 without the keyboard keys; 42 left, of which 30 the tracer's (2.10) | 339 screen checks, with the tracer of #14: 203 and 326; 13 left | `tools/specgen/button_diff.py` (E7) |
 
 One run of the ladder holds every row it measures (11 min 09 s):
 `build/specgen/verify-main-final/report.md`. It ran before the rebase onto `abdb46d`; for every
 file the ladder reads the tree measured is that of `a8083b4` (the commits in between touch
-`README.md`, `docs/` and `tools/lanes.py`).
+`README.md`, `docs/` and `tools/lanes.py`). The column after #13 is the ladder's report on
+`4f25098` (`7f74eff` plus the two commits of #14, which change no story's result).
 
 Two tools count what the stories fire and do not count alike: `tools/coverage.py` by key
 (`from`, action, argument), `identity.py` per row of the tables. Each number is given as its
@@ -227,7 +252,10 @@ firmware, which lists the keys of its keyboards among its buttons.
 
 Each one changes a file that judges work, so each is a proposal: one commit each on the
 branch `infra/verify-proposals` (pull request #13), measured alone and together (5.7). Each commit
-stands alone.
+stands alone. Proposals 1 to 4 were merged at 12:07 UTC as `7f74eff`, by the lane the owner
+asked to review and merge: it verified them in a worktree of its own and repeated the gate
+and the nightly tier on the `main` of the moment (the pull request's comment). Proposal 8 is
+open (pull request #14); 5 to 7 are not written.
 
 1. **`python/specter_harness/spec.py`: clear the popup flag** (2.8, GEN-018), commit
    `f072802`. Measured alone: the ladder's snapshot comparison goes from 127 differing
@@ -258,8 +286,12 @@ stands alone.
    another shortly before (2.1).
 7. **A third form of the button comparison, for the firmware** (E7, GEN-022): the whole list
    in order, after the keyboard keys and symbols without a word are left out. With it the
-   generated stories could carry whole lists on every executor, and 42 screen checks in six
-   classes would say where the spec model's buttons differ from the firmware's.
+   generated stories could carry whole lists on every executor, and 13 screen checks in four
+   classes say where the spec model's buttons differ from the firmware's.
+8. **The tracer of the firmware simulator** (2.10, GEN-023), commits `9277d00` and `4f25098`
+   on pull request #14: a button of a pair is registered once, and the snapshot lists buttons
+   as they stand on the screen. Measured on `7f74eff`: gate PASS 61 of 61 on three executors,
+   nightly 59 of 59, the ladder clean with the figures of `main`.
 
 ### 5.7 The four changes together
 
@@ -286,8 +318,8 @@ by the leaked flag, so 45 firmware-replayable stories become 36.
   no story names (like the popup flag) would not be seen on the firmware simulator either.
 - The ladder's freshness check of the simulator is by modification time; a file rewritten by
   a checkout with the same content reads as newer (it did in the first run).
-- The 20 firmware failures of the tier are classified by hand from messages and traces; the
-  classification is in the landing document, not in the report.
+- The firmware failures of the tier (20 before #13, 19 after) are classified by hand from
+  messages and traces; the classification is in the landing document, not in the report.
 - The firmware's button lists (E7) were read from the traces of the run with the subset form,
   aligned by order and by title; the 42 checks left are classified from the lists, not from
   the firmware's code.

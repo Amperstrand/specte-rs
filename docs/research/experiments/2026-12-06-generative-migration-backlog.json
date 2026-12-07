@@ -1,8 +1,8 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
- "updated": "2026-12-07",
- "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added",
+ "updated": "2026-12-07T12:30:00Z",
+ "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added",
  "entries": [
   {
    "id": "GEN-001",
@@ -510,7 +510,7 @@
    "kind": "process-improvement",
    "category": "test-quality",
    "priority": "P2",
-   "status": "measured",
+   "status": "done",
    "hypothesis": "validate_spec replays a story with its setup's variables only, so a setup that names no network runs the spec model on mainnet (DEFAULT_VARS). Every Robot suite starts the device with SPECTER_NETWORK (regtest by default) and the spec target's model gets that network too. A story written against one of the two fails on the other whenever a label depends on the network.",
    "evidence": [
     "7 generated stories from the setup {state: boot, vars: {}} expect 'Switch network (Mainnet)' and fail on the firmware simulator started on regtest, which shows 'Switch network (Regtest)' (build/specgen/main6661081/legacy-output.xml, gen.004 to gen.010, 2026-12-07)",
@@ -535,14 +535,14 @@
     "IMP-020"
    ],
    "dependencies": [
-    "the owner's word: tools/validate_spec.py and the harness judge the work",
-    "pull request #13: merge, or part of it"
+    "merged: pull request #13, 2026-12-07 12:07 UTC, main 7f74eff",
+    "the owner's word: tools/validate_spec.py and the harness judge the work"
    ],
    "artifacts": [
     "commit b12b22a on branch infra/verify-proposals (pull request #13)"
    ],
    "owner_approval_required": true,
-   "measured": "2026-12-07: 6 committed stories name no network (divergences_v1.json); with the rule, 0 integrity errors"
+   "measured": "2026-12-07: 6 committed stories name no network (divergences_v1.json); with the rule, 0 integrity errors ; 2026-12-07 12:07 UTC: merged with pull request #13 (squashed as 7f74eff) after the owner's review lane repeated the gate, the nightly tier and the ladder"
   },
   {
    "id": "GEN-016",
@@ -585,7 +585,7 @@
    "kind": "process-improvement",
    "category": "test-quality",
    "priority": "P3",
-   "status": "measured",
+   "status": "done",
    "hypothesis": "A story whose expected buttons contain a label with a line break ('Single Native Segwit\\nm/84h/1h/') becomes a Robot list literal with a real line break inside the string; Robot stops the test with 'Argument buttons got value ... that cannot be converted to list or None'. No committed story has such a label today; a generated one does.",
    "evidence": [
     "build/specgen/landing-2/robot-rust-tier/output.xml, gen.012 (after 4e8f9f2): ValueError on the argument 'buttons' (2026-12-07)",
@@ -604,14 +604,14 @@
     "GEN-018"
    ],
    "dependencies": [
-    "the owner's word: tools/gen_robot.py generates the suites the gate runs",
-    "pull request #13: merge, or part of it"
+    "merged: pull request #13, 2026-12-07 12:07 UTC, main 7f74eff",
+    "the owner's word: tools/gen_robot.py generates the suites the gate runs"
    ],
    "artifacts": [
     "commit 57ac71f on branch infra/verify-proposals (pull request #13)"
    ],
    "owner_approval_required": true,
-   "measured": "2026-12-07: with the change the line-break story runs on the spec model; 35 of 36 pass, the one left is GEN-013"
+   "measured": "2026-12-07: with the change the line-break story runs on the spec model; 35 of 36 pass, the one left is GEN-013 ; 2026-12-07 12:07 UTC: merged with pull request #13 (squashed as 7f74eff) after the owner's review lane repeated the gate, the nightly tier and the ladder"
   },
   {
    "id": "GEN-018",
@@ -619,7 +619,7 @@
    "kind": "process-improvement",
    "category": "test-quality",
    "priority": "P2",
-   "status": "measured",
+   "status": "done",
    "hypothesis": "python/specter_harness/spec.py sets as_popup for every host request and clears it on a branch that cannot run: _enter() replaces target before comparing it with $pop, and a request answered from the tables never passes $pop. After the first host request of a session every screen reads popup: true on the spec target; the firmware and the Rust model say false.",
    "evidence": [
     "tools/specgen/rust/snapshot_parity.rs on 352ce53: 127 of 2,856 whole snapshots differ between the models, in 74 stories; every one is the field popup, Python true / Rust false (build/specgen/verify-first/snapshot-parity.txt, 2026-12-07)",
@@ -640,15 +640,15 @@
     "IMP-016"
    ],
    "dependencies": [
-    "the owner's word: python/specter_harness/spec.py judges every story",
-    "pull request #13: merge, or part of it"
+    "merged: pull request #13, 2026-12-07 12:07 UTC, main 7f74eff",
+    "the owner's word: python/specter_harness/spec.py judges every story"
    ],
    "artifacts": [
     "commit f072802 on branch infra/verify-proposals (pull request #13)",
     "docs/research/experiments/2026-12-07-retrospective-generative-migration.md (2.8, 5.1)"
    ],
    "owner_approval_required": true,
-   "measured": "2026-12-07: with the change, 0 of 2,683 snapshots differ; the generated tier goes from 250 to 202 stories with the same 197 rows reached (48 stories differed only by the flag)"
+   "measured": "2026-12-07: with the change, 0 of 2,683 snapshots differ; the generated tier goes from 250 to 202 stories with the same 197 rows reached (48 stories differed only by the flag) ; 2026-12-07 12:07 UTC: merged with pull request #13 (squashed as 7f74eff) after the owner's review lane repeated the gate, the nightly tier and the ladder"
   },
   {
    "id": "GEN-019",
@@ -656,7 +656,7 @@
    "kind": "process-improvement",
    "category": "test-quality",
    "priority": "P2",
-   "status": "measured",
+   "status": "done",
    "hypothesis": "rust/model/tests/stories.rs:54-55 accepts a message found anywhere inside the model's message; the harness compares it as a text of the screen (python/specter_harness/expectations.py:57-58, snapshot_texts). The session's differential test copied the weaker rule and said 0 differing steps while 40 steps of 30 stories differed. The gate's cargo step is weaker than its Robot step for every story that carries a message.",
    "evidence": [
     "rust/model/tests/stories.rs:54-55: !last.message.contains(msg)",
@@ -678,14 +678,14 @@
     "GEN-020"
    ],
    "dependencies": [
-    "the owner's word: the file is a test the gate runs",
-    "pull request #13: merge, or part of it"
+    "merged: pull request #13, 2026-12-07 12:07 UTC, main 7f74eff",
+    "the owner's word: the file is a test the gate runs"
    ],
    "artifacts": [
     "commit 511ea7b on branch infra/verify-proposals (pull request #13)"
    ],
    "owner_approval_required": true,
-   "measured": "2026-12-07: cargo test --test stories passes with the 120 committed stories; buttons_exact and response_regex are still missing from the Rust test (IMP-016)"
+   "measured": "2026-12-07: cargo test --test stories passes with the 120 committed stories; buttons_exact and response_regex are still missing from the Rust test (IMP-016) ; 2026-12-07 12:07 UTC: merged with pull request #13 (squashed as 7f74eff) after the owner's review lane repeated the gate, the nightly tier and the ladder"
   },
   {
    "id": "GEN-020",
@@ -727,7 +727,7 @@
     "docs/research/experiments/2026-12-07-retrospective-generative-migration.md (section 3)"
    ],
    "owner_approval_required": true,
-   "measured": "2026-12-07: reproduces every number of the hand runs in 10 min 41 s; its first run found GEN-018"
+   "measured": "2026-12-07: reproduces every number of the hand runs in 10 min 41 s; its first run found GEN-018 ; after the merge of #13 the ladder is clean on main: 0 of 2,683 whole snapshots differ, the tier has 202 stories (36 firmware-replayable)"
   },
   {
    "id": "GEN-021",
@@ -760,16 +760,16 @@
   },
   {
    "id": "GEN-022",
-   "title": "The spec model's button lists differ from the firmware's on five classes of screens; no story compares a whole list",
+   "title": "The spec model's button lists differ from the firmware's on four classes of screens; no story compares a whole list",
    "kind": "process-improvement",
    "category": "spec",
    "priority": "P2",
    "status": "measured",
-   "hypothesis": "A story's buttons expectation is a subset test. Compared as a whole list, the model's buttons and the firmware's differ on text-input screens (the device shows Back and Done, the model lists none), in order on QRWithSD, ExportMnemonicScreen, QRAlert, Bip85MnemonicScreen and XPubScreen (the device lists Close or OK first), on Prompt and HostSettings (the device lists each button twice), in the file list of Select a file and in the arrows of WalletScreen.",
+   "hypothesis": "A story's buttons expectation is a subset test. Compared as a whole list on the traces of the fixed tracer (339 screen checks of the 36 firmware-replayable stories), the model's buttons and the firmware's differ on text-input screens (the device shows Back and Done, the model lists none), in the arrows of WalletScreen and the file entries of Select a file (the model lists them, the device does not show them), and in the order of the PIN-change screen (the spec row pin.change.old lists Next, Cancel; the firmware draws Cancel on the left). Three checks sit at differences the landing already records. The 30 other differences counted at first were the tracer's (GEN-023).",
    "evidence": [
-    "tools/specgen/button_diff.py on the traces of build/specgen/verify-first (main 352ce53, 2026-12-07): 387 screen checks of the 45 firmware-replayable stories; whole list equal 191; equal without the keyboard keys 345; the 42 left fall in six classes (table in the experiment)",
+    "tools/specgen/button_diff.py on the traces of build/specgen/verify-tracer (main 7f74eff with pull request #14, 2026-12-07): 339 screen checks; whole list equal 203; equal without the keyboard keys 326; the 13 left: InputScreen 5, WalletScreen 2, Menu 1, PinScreen 2 (pin.change.old), recorded differences 3",
     "0 of the 120 committed stories use buttons_exact; the gate passes 61 of 61 on the three executors",
-    "the generated tier with whole lists: 43 of 45 on the spec model and on rust_sim, 0 of 45 on the firmware simulator"
+    "the generated tier with whole lists: 43 of 45 on the spec model and on rust_sim before the merge of #13, 0 of 45 on the firmware simulator"
    ],
    "affected_components": [
     "python/specter_harness/expectations.py",
@@ -777,16 +777,18 @@
     "spec/menus.json"
    ],
    "experiment": "Decide per class whether the firmware or the model is right. For the harness: a third form of the button comparison for the firmware (the whole list in order, without the keyboard keys and symbols without a word); then generated stories with whole lists on every executor.",
-   "baseline_metric": "42 of 387 screen checks differ once keys are left out; 191 of 387 with the harness's whole list (2026-12-07, main 352ce53)",
+   "baseline_metric": "13 of 339 screen checks differ once keys are left out (2026-12-07, main 7f74eff with the tracer of pull request #14); 203 of 339 with the harness's whole list",
    "success_criteria": "generated stories compare whole lists on every executor; the classes decided are either fixed in the model or recorded as differences",
    "estimated_effort": "medium",
    "risk": "low: a stricter comparison; stories that rely on the subset form would fail visibly",
    "related": [
     "GEN-020",
+    "GEN-023",
     "IMP-016",
     "IMP-008"
    ],
    "dependencies": [
+    "pull request #14: merge (the tracer the comparison was made with)",
     "the owner's word: python/specter_harness/ and the spec tables"
    ],
    "artifacts": [
@@ -794,7 +796,42 @@
     "docs/research/experiments/2026-12-07-whole-button-lists.md"
    ],
    "owner_approval_required": true,
-   "measured": "2026-12-07: 14 of 15 seeded defects killed by the generated tier with whole lists (12 with subsets), in the Python model"
+   "measured": "2026-12-07: 14 of 15 seeded defects killed by the generated tier with whole lists (12 with subsets), in the Python model, before the merge of #13"
+  },
+  {
+   "id": "GEN-023",
+   "title": "The legacy tracer registered a button of a pair twice and listed buttons in the order of creation",
+   "kind": "defect",
+   "category": "tooling",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "tools/legacy_sim/trace_sim.py wraps gui.common.add_button to register a button and add_button_pair to register its two; the firmware's own add_button_pair calls add_button by name, which is the wrapper by then, so every Prompt, HostSettings, Bip85MnemonicScreen and XPubScreen listed buttons twice in the traces. The snapshot also listed the registered buttons in creation order, the base class's button first, where the spec lists a screen's buttons as they stand.",
+   "evidence": [
+    "gen.008 on HostSettings, gen.010 on Prompt: Cancel, Confirm, Cancel, Confirm in the traces of build/specgen/verify-first",
+    "gen.016 on Bip85MnemonicScreen: six buttons for four; gen.012 on XPubScreen: Close once, Save to SD and Create wallet twice",
+    "QRWithSD: Close at y 700 listed before Save to SD card at y 610 (src/apps/bip85.py: QRAlert creates Close first)",
+    "firmware source /root/src/specter-diy at 8eab8c3: src/gui/common.py add_button_pair calls add_button; align_button_pair puts the first button on the left"
+   ],
+   "affected_components": [
+    "tools/legacy_sim/trace_sim.py"
+   ],
+   "experiment": "Two commits, pull request #14: _register leaves out a button already registered for the screen; snapshot() sorts the registered buttons by their coordinates, top to bottom then left to right. Measured on main 7f74eff with them: gate PASS 61 of 61 on three executors; nightly 59 of 59; the ladder clean with the figures of main (35, 35, 17 of 36).",
+   "baseline_metric": "30 of 387 screen checks of E7 differed for the tracer (18 listed twice, 12 in creation order)",
+   "success_criteria": "no screen lists a button twice; every screen whose buttons the spec lists in drawn order equals the model's whole list; no committed story changes its result",
+   "estimated_effort": "small",
+   "risk": "low: the committed stories use the subset form of buttons; tools/crawl_legacy.py pressed a pair's buttons twice and will press them once; tools that diff traces across versions see the order change once",
+   "related": [
+    "GEN-022"
+   ],
+   "dependencies": [
+    "pull request #14: the owner's word"
+   ],
+   "artifacts": [
+    "pull request #14 (commits 9277d00, 4f25098 on main 7f74eff)",
+    "build/specgen/verify-tracer (gate, nightly and ladder logs of the branch)"
+   ],
+   "owner_approval_required": true,
+   "measured": "2026-12-07 12:23 UTC: on 4f25098 gate PASS, nightly 59 of 59 three times, ladder clean, 35/35/17 of 36; on the new traces 326 of 339 screen checks equal without the keys (was 345 of 387 on another tier), no screen lists a button twice"
   }
  ]
 }
