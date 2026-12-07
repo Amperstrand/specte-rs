@@ -1,7 +1,7 @@
 # The Rust port on the board, report 2: built end to end, checked on the host, not yet run
 
 Lane `rust/board-f469`, 2026-12-07 evening. Everything in it is on the remote; pull request #19
-carries it (13 commits with this report, `main` merged in). This follows
+carries it, with `main` merged in. This follows
 [rust-board-01-plan.md](rust-board-01-plan.md). Nothing in this report ran on a board.
 
 ## Outcome
