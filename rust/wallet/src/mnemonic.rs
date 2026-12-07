@@ -43,6 +43,7 @@ mod tests {
     use super::*;
     use bitcoin::hex::DisplayHex;
 
+    /// The test mnemonic of the spec: twelve words with a valid checksum.
     const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 
     /// The root key is BIP-32 master key of the seed, at the fingerprint the legacy
