@@ -18,8 +18,12 @@
 //! [`Model::with_crypto`]. With the default feature `std` the
 //! model reads the system clock and [`Model::new`] exists.
 //!
-//! The model holds no key: what the host asks of the wallet goes through [`Crypto`], and
-//! the words of a new key are the model's only while the screen that shows them is up. By
+//! The model holds no key: what the host asks of the wallet goes through [`Crypto`]. The
+//! words of a key are the model's only while the screen that shows them is up or waits
+//! under the screen that is up: a new key's from the moment its screen opens until it is
+//! left; the export's from the Confirm on the warning before it, before the PIN is asked
+//! for, until the export is left for good. Under the PIN, the QR screens and a popup of
+//! the host they wait. By
 //! default the recorded answers of the spec stand in ([`VectorCrypto`]), which is what the
 //! stories are replayed against; a device hands the model its wallet with
 //! [`Model::with_crypto`].
@@ -980,12 +984,30 @@ impl Model {
         Ok(())
     }
 
-    /// The words of the key are the model's only while a screen that shows them is up, or
-    /// waits under the screen that is up: the screen of a new key, or the export of the
-    /// key and what is on its way (the PIN, the format of its QR code).
+    /// The screens between the Confirm on the warning before the export of the key and
+    /// the export, and the ones the export opens that come back to it: the phrase the
+    /// wallet gave for the export waits in the model under them. Not the wipe the last
+    /// wrong PIN brings: there the phrase goes with the key.
+    const ON_THE_WAY_TO_EXPORT: [&str; 6] = [
+        "pin.enter",
+        "alert.pin_error",
+        "menu.mnemonic_qr_format",
+        "qr.mnemonic",
+        "prompt.mnemonic_sd_warning",
+        "alert.mnemonic_saved",
+    ];
+
+    /// The words of the key are the model's only while the screen that shows them is up
+    /// or waits under the screen that is up, a popup of the host included: a popup is
+    /// over the screen that was up when it opened, and what that screen kept, it keeps.
     fn words_leave_with_their_screens(&mut self) {
-        let shows = |state: &String| state == "mnemonic.new" || state == "mnemonic.export";
-        if !shows(&self.state) && !self.stack.last().is_some_and(shows) {
+        if self.in_host_request {
+            return;
+        }
+        let shows = |state: &str| state == "mnemonic.new" || state == "mnemonic.export";
+        let waits = self.stack.last().is_some_and(|state| state == "mnemonic.export")
+            && Self::ON_THE_WAY_TO_EXPORT.contains(&self.state.as_str());
+        if !shows(&self.state) && !waits {
             self.set("device phrase", Var::Str(String::new()));
         }
     }
@@ -998,7 +1020,6 @@ impl Model {
             _ => 1,
         }
     }
-
 
     /// True while the model is on one of the screens the command table names for the request
     /// under way.

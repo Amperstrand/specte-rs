@@ -815,6 +815,8 @@ fn an_import_loads_what_its_screen_showed() {
         "refused"
     );
     assert_eq!(model.state, "mnemonic.imported");
+    assert!(model.host_result.is_none(), "a refusal is no answer");
+    assert!(model.in_host_request(), "and no end of the request");
     assert_eq!(
         model.phrase_for("mnemonic.imported"),
         WORDS,
@@ -860,6 +862,134 @@ fn a_return_to_the_screen_of_a_new_key_makes_no_new_key() {
         .act(&Action::Click("\u{F053} Back".into()))
         .expect("back");
     assert_eq!(model.str_var("device phrase"), "", "gone with the screen");
+}
+
+/// The phrase the wallet gave for the export of the key waits in the model under every
+/// screen on the way to the export and around it, popups of the host included: reached,
+/// the export shows it. Left for good, however that happens, it is gone.
+#[test]
+fn the_phrase_of_the_export_waits_under_the_screens_on_its_way() {
+    let made: String = "zoo ".repeat(23) + "vote";
+    let shown = |model: &Model| model.words_shown("mnemonic.export").join(" ");
+    let start = |log: &Log| {
+        let (mut model, _) = model_at(
+            "prompt.mnemonic_warning",
+            Fake {
+                made: made.clone(),
+                ..wallet(log, Ok(true), one_input(), true)
+            },
+        );
+        model
+            .vars
+            .insert("pin".to_string(), Var::Str("123456".into()));
+        model.vars.insert("attempts_left".to_string(), Var::Int(3));
+        model
+            .act(&Action::Click("Confirm".into()))
+            .expect("on the way");
+        model
+    };
+
+    let log = Log::default();
+    let mut model = start(&log);
+    assert_eq!(
+        (model.state.as_str(), shown(&model).as_str()),
+        ("pin.enter", made.as_str())
+    );
+    // the PIN pad under a popup of the host, a wrong PIN, the PIN
+    model.host_begin("setlabel Bar").expect("the screen");
+    model.act(&Action::Click("Cancel".into())).expect("closed");
+    assert_eq!(
+        (model.state.as_str(), shown(&model).as_str()),
+        ("pin.enter", made.as_str())
+    );
+    model.act(&Action::Pin("000000".into())).expect("wrong");
+    assert_eq!(
+        (model.state.as_str(), shown(&model).as_str()),
+        ("alert.pin_error", made.as_str())
+    );
+    model
+        .act(&Action::Click("OK".into()))
+        .expect("back to the pad");
+    model.act(&Action::Pin("123456".into())).expect("the PIN");
+    assert_eq!(
+        (model.state.as_str(), shown(&model).as_str()),
+        ("mnemonic.export", made.as_str()),
+        "the export shows the words the wallet gave"
+    );
+    // the SD card: its warning under a popup, and the alert of what was saved
+    model
+        .act(&Action::Click("Save to SD card (plaintext)".into()))
+        .expect("the warning");
+    model.host_begin("setlabel Bar").expect("the screen");
+    model.act(&Action::Click("Cancel".into())).expect("closed");
+    assert_eq!(
+        (model.state.as_str(), shown(&model).as_str()),
+        ("prompt.mnemonic_sd_warning", made.as_str())
+    );
+    model.act(&Action::Click("Confirm".into())).expect("saved");
+    assert_eq!(
+        (model.state.as_str(), shown(&model).as_str()),
+        ("alert.mnemonic_saved", made.as_str())
+    );
+    model
+        .act(&Action::Click("\u{F053} Back".into()))
+        .expect("back to the export");
+    assert_eq!(model.state, "mnemonic.export");
+    assert_eq!(shown(&model), made);
+    // the QR code: its format under a popup, and the code itself
+    model
+        .act(&Action::Click("Show as QR code".into()))
+        .expect("the formats");
+    model.host_begin("setlabel Bar").expect("the screen");
+    model.act(&Action::Click("Cancel".into())).expect("closed");
+    assert_eq!(
+        (model.state.as_str(), shown(&model).as_str()),
+        ("menu.mnemonic_qr_format", made.as_str())
+    );
+    model
+        .act(&Action::Click("SeedQR (digits)".into()))
+        .expect("the code");
+    assert_eq!(
+        (model.state.as_str(), shown(&model).as_str()),
+        ("qr.mnemonic", made.as_str())
+    );
+    model
+        .act(&Action::Click("Close".into()))
+        .expect("back to the export");
+    assert_eq!(
+        (model.state.as_str(), shown(&model).as_str()),
+        ("mnemonic.export", made.as_str())
+    );
+    // back from the formats lands on the export the second time (the row pushes it again)
+    model
+        .act(&Action::Click("Show as QR code".into()))
+        .expect("the formats again");
+    model
+        .act(&Action::Click("\u{F053} Back".into()))
+        .expect("back");
+    assert_eq!(model.state, "mnemonic.export");
+    assert_eq!(shown(&model), made);
+
+    // left for good by OK on the export
+    let log = Log::default();
+    let mut model = start(&log);
+    model.act(&Action::Pin("123456".into())).expect("the PIN");
+    model.act(&Action::Click("OK".into())).expect("left");
+    assert_ne!(model.state, "mnemonic.export");
+    assert_eq!(model.str_var("device phrase"), "", "gone with the export");
+
+    // a popup over the PIN pad, left by a row that goes elsewhere: the way to the export
+    // is abandoned, and the words with it
+    let log = Log::default();
+    let mut model = start(&log);
+    model.host_begin(WORDS).expect("the screen");
+    model.act(&Action::Click("Confirm".into())).expect("loaded");
+    assert_eq!(model.state, "menu.main");
+    assert_eq!(
+        model.str_var("device phrase"),
+        "",
+        "gone with the abandoned way"
+    );
 }
 
 /// A wallet confirmed on the device, made from the device's own key, reaches the wallet
