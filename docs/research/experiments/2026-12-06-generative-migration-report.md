@@ -371,6 +371,8 @@ recorded as a difference of the device.
 
 E8 (`2026-12-07-the-eleven-button-checks.md`) took the eleven checks one by one. Five are one
 decision of the spec: the four text-input rows list no button where the firmware's keyboard
-has Back and Done (commit `0b15e0b`, pull request #17, gate PASS, nightly 59 of 59, the ladder clean with the figures of main, 333 of 339 button checks equal without the keys). Two wait on the Rust view model,
+has Back and Done (commit `0b15e0b`, pull request #17, merged at 14:44 UTC as
+`780ec59` on the owner's word: gate PASS, nightly 59 of 59, the ladder clean with the figures of
+main, 333 of 339 button checks equal without the keys). Two wait on the Rust view model,
 which fills a screen's button boxes in the order of the row (GEN-025). Four sit at differences
 the landing document records.

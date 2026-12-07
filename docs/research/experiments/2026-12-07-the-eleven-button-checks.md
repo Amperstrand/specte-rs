@@ -2,7 +2,8 @@
 
 Experiment E8 of the generative-migration session, 2026-12-07, 14:04 to 14:50 UTC.
 Written on `main` `8faf317` (after pull request #14); the spec decision proposed here is the
-commit `0b15e0b` on the branch `infra/spec-buttons-faithful` (pull request #17), not merged.
+commit `0b15e0b` on the branch `infra/spec-buttons-faithful` (pull request #17, merged at 14:44 UTC as
+`780ec59` on the owner's word).
 
 ## Question
 
@@ -33,7 +34,7 @@ screen's template. So the model's whole button list is a property of the row alo
 
 | class | checks | where it is decided | decision |
 |---|---|---|---|
-| the device shows Back and Done on a text-input screen, the model lists no button | 5 | the spec | four rows list no button; the recovery rows list the keys of their keyboard that carry a word. The rows should list theirs: proposed, `0b15e0b` |
+| the device shows Back and Done on a text-input screen, the model lists no button | 5 | the spec | four rows list no button; the recovery rows list the keys of their keyboard that carry a word. The rows should list theirs: `0b15e0b`, merged as `780ec59` |
 | `pin.change.old`: the model lists `Next, Cancel`, the firmware draws Cancel on the left | 2 | the spec, and the Rust view model | the row should list Cancel first. Not proposed today: the gate refuses it (below) |
 | "Select a file": the model lists a key file, the device offers Cancel only | 1 | the firmware, or its store | a difference of state after a save, recorded in the landing document; not a difference of buttons |
 | different buttons on both sides | 3 | the firmware | recorded differences: Back on the recovery screen (gen.031, gen.032), the rename flow (gen.009) |
@@ -86,8 +87,8 @@ differ by an order the firmware does not have.
 
 ## Limits
 
-- The spec's tables are the owner's: `0b15e0b` is a proposal with its measurement, not a
-  change on `main`.
+- The spec's tables are the owner's: `0b15e0b` was a proposal with its measurement until the
+  owner's word of 14:43 UTC put it on `main` as `780ec59`.
 - One measurement of one commit; the ladder regenerates its tier from a cache of its own, so
   the stories compared are those of that run.
 - 36 stories reach the firmware; the four other classes are not changed by this experiment.

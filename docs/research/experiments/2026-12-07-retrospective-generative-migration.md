@@ -25,6 +25,7 @@ branch named with it.
 | 13:32 to 13:57 | the owner's word on pull request #14 (review and merge): a third commit from the review; gate, nightly tier and ladder in a worktree of its own, with a build directory of its own; merged as `0b71305` | 1 min |
 | 14:04 to 14:18 | E8, the eleven button checks: one decision is clean (the four text-input rows); the gate refuses the second three times, because the Rust view model fills the boxes in the order of the row | 14 min |
 | 14:18 to 14:50 | the clean commit measured (gate, nightly tier, ladder, the firmware's lists); E8 written; pull request #17 | 32 min |
+| 14:43 to 14:44 | the owner's word on pull request #17 ("go. merge and continue"): merged as `780ec59`; `main` had moved by documents only since the measurement | 1 min |
 | 12:26 to 12:40 | the comparison tool read as an instrument too (it compared with a different rule on the two sides); one rule, the counts taken again, everything pushed (`f67306e`) | 14 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
@@ -326,8 +327,8 @@ buttons at one position keep the order of their creation); 5 to 7 are not writte
    pull request #14, merged as `0b71305`: a button of a pair is registered once, and the snapshot lists buttons
    as they stand on the screen. Measured on `7f74eff`: gate PASS 61 of 61 on three executors,
    nightly 59 of 59, the ladder clean with the figures of `main`.
-9. **The four text-input rows list Back and Done** (E8, GEN-024), commit `0b15e0b` on pull
-   request #17: the spec model lists the buttons of a row and nothing of the template, the
+9. **The four text-input rows list Back and Done** (E8, GEN-024), commit `0b15e0b`, pull
+   request #17, merged at 14:44 UTC as `780ec59` on the owner's word: the spec model lists the buttons of a row and nothing of the template, the
    recovery rows list the keys of their keyboard that carry a word, and the four rows of the
    text-input screen list none, although every story that types a name clicks Done. Measured on
    `8faf317`: gate PASS 61 of 61 on three executors, nightly 59 of 59, the ladder clean with the figures of `main`; on the firmware 333 of 339 button checks equal without the keys (328 before). Not proposed, because the gate refuses it: the order of `pin.change.old`
