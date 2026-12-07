@@ -1,0 +1,83 @@
+//! A device that is all console: the session behind standard input and output.
+//!
+//! It reads the lines the harness sends the way the firmware's loop reads them (`LineReader`
+//! for the framing, then `Session::command`) and writes what the firmware writes. Nothing
+//! here is on a board. It is the board's line to develop a host-side driver against, and the
+//! one place where framing and session are run together on the host.
+//!
+//! ```
+//! cargo host-run -p specte-device --example loopback -- regtest
+//! ```
+//!
+//! The one argument is the network the device says it is on. The device comes up as a fresh
+//! one, as the firmware's does. `quit` and `!reset` end the process where the firmware would
+//! start the chip over. What it cannot do is feel a finger: there are no taps here.
+
+use std::collections::BTreeMap;
+use std::io::{Read as _, Write as _};
+
+use specte_device::lines::LineReader;
+use specte_device::{Flow, Session};
+use specte_model::{Clock, Model, Spec, Var};
+
+/// The model's clock on a host: the wall clock.
+struct Wallclock;
+
+impl Clock for Wallclock {
+    fn now_ns(&mut self) -> u64 {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos() as u64)
+            .unwrap_or(0)
+    }
+}
+
+fn main() {
+    let network = std::env::args()
+        .nth(1)
+        .unwrap_or_else(|| "regtest".to_string());
+    let mut vars = BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str(network));
+    vars.insert("pin_set".to_string(), Var::Bool(false));
+    vars.insert("first_boot".to_string(), Var::Bool(true));
+    let mut session = Session::new(Model::with_clock(
+        Spec::load(),
+        "boot",
+        vars,
+        Box::new(Wallclock),
+    ));
+    let mut out = Vec::new();
+
+    let stdout = std::io::stdout();
+    let mut stdout = stdout.lock();
+    let say = |stdout: &mut std::io::StdoutLock<'_>, text: &str| {
+        let _ = writeln!(stdout, "{text}");
+        let _ = stdout.flush();
+    };
+    say(
+        &mut stdout,
+        "specte-device loopback: a device that is all console; console up",
+    );
+    let opening = session.opening();
+    say(&mut stdout, &opening);
+
+    let mut reader = LineReader::<512>::new();
+    for byte in std::io::stdin().lock().bytes() {
+        let Ok(byte) = byte else { break };
+        let Some(line) = reader.push(byte) else {
+            continue;
+        };
+        let flow = session.command(line, &mut out, &mut ());
+        for answer in &out {
+            say(&mut stdout, answer);
+        }
+        out.clear();
+        if flow != Flow::Open {
+            say(
+                &mut stdout,
+                "(the device starts over; this loopback ends here)",
+            );
+            break;
+        }
+    }
+}

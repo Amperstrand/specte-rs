@@ -24,6 +24,11 @@ On a shared build host set `CARGO_TARGET_DIR` to a directory of your own.
 step as the harness sends it, checks every expectation on the lines that come back, and
 draws every screen on the way.
 
+`cargo host-run -p specte-device --example loopback` is a device that is all console, on the
+host: it reads the lines the harness sends the way the firmware's loop reads them and writes
+what the firmware writes. It is what a host-side driver can be written against before there
+is a board.
+
 The screen tests of `specte-render` also write PNG pictures of what they drew, for a person
 to look at: every screen of the spec among them. They go to the directory named by
 `SPECTE_RENDER_OUT`, or to a `specte-render` directory under the system's temporary
@@ -66,6 +71,17 @@ thing it carries is the first screen. The rules are in the module docs of
 
 The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
 the firmware). It stores nothing, so a reset starts it over blank; `!wipe` says so.
+
+`tools/console.py` sends lines to the port and prints what comes back, each line once the
+answer to the one before it has arrived; it needs pyserial and nothing else:
+
+```
+python3 tools/console.py --port /dev/ttyACM0 --wait-boot 120 '{"cmd":"screen"}' '!status'
+python3 tools/console.py --loopback '{"cmd":"screen"}'        # the same, no board
+```
+
+Open the port before the board is reset: the boot report and the first screen come once, at
+boot, and a COM port discards what arrived before it was opened.
 
 Memory, as measured on the host with a counting allocator: the parsed spec with the model
 built on it takes about 2.1 MiB of the heap, the canvas the renderer draws into 1.1 MiB,
