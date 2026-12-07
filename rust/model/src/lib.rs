@@ -495,6 +495,12 @@ impl Model {
         self.vars.get(key).map(|v| v.as_str()).unwrap_or_default()
     }
 
+    /// What was typed on the current screen, before any masking: the entry of its text area as
+    /// the model holds it. A device shows only the dots of a PIN; the digits are still here.
+    pub fn typed(&self) -> String {
+        self.str_var(&self.input_buffer(&self.state))
+    }
+
     fn set(&mut self, key: &str, v: Var) {
         self.vars.insert(key.to_string(), v);
     }
@@ -1826,13 +1832,17 @@ mod view_model_tests {
         assert_eq!(vm.areas.len(), 1);
         assert!(vm.areas[0].masked);
         assert_eq!((vm.areas[0].x, vm.areas[0].y, vm.areas[0].w, vm.areas[0].h, vm.areas[0].size, vm.areas[0].spacing, vm.areas[0].text.as_str()), (20, 109, 440, 31, 28, 15, ""));
+        assert_eq!(model.typed(), "");
         model.act(&Action::Digits("1234".into())).expect("digits on the PIN screen");
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!((model.state.as_str(), vm.areas[0].text.as_str()), ("pin.setup.choose", "\u{25cf}\u{25cf}\u{25cf}\u{25cf}"));
+        // the screen shows dots; the model still has the digits
+        assert_eq!(model.typed(), "1234");
         // the clear key starts the entry over and the screen stays
         model.act(&Action::Key("\u{F00D}".into())).expect("clear key of the PIN keypad");
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!((model.state.as_str(), vm.areas[0].text.as_str()), ("pin.setup.choose", ""));
+        assert_eq!(model.typed(), "");
         // the keypad: 3 columns over the 480x480 map = 12 cells of 160x120 holding the ten digits,
         // the clear key and a blank; the digits sit in a new order on every showing, so the set is asserted
         assert_eq!(vm.keys.len(), 12);
