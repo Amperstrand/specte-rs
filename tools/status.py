@@ -116,7 +116,10 @@ def crawl() -> list[str]:
     return out
 
 
-RENDERED_WIDGET_TYPES = {"label", "btn", "page"}  # what rust/sim draws today
+# what rust/sim draws today: one match arm per type in specte_model::snapshot_widgets
+# (rust/model/src/lib.rs). `label` counts as drawn although rows of another role than
+# title / note / message / progress are still skipped there (17 rows over 11 templates).
+RENDERED_WIDGET_TYPES = {"label", "btn", "page", "sw", "table", "ta", "btnm", "qrcode", "arc", "mbox"}
 
 
 def port() -> list[str]:
