@@ -905,10 +905,12 @@ fn the_export_shows_the_words_of_the_wallet_however_it_is_reached() {
         "asked once, where the way begins"
     );
     assert_eq!(model.state, "pin.enter");
-    assert_eq!(
-        model.str_var("new key words"),
-        "",
-        "not the model's on the way"
+    assert!(
+        model
+            .vars
+            .values()
+            .all(|v| !matches!(v, Var::Str(s) if s == &made)),
+        "the words are not the model's on the way"
     );
     // the PIN pad under a popup of the host, a wrong PIN, the PIN
     model.host_begin("setlabel Bar").expect("the screen");
@@ -965,8 +967,9 @@ fn the_export_shows_the_words_of_the_wallet_however_it_is_reached() {
     assert_eq!(model.state, "settings");
 
     // a popup over the PIN pad, walked out of by a row that goes elsewhere: the screen it
-    // opened over stays on the stack, and `$pop` from where the walk-out leads closes on
-    // it, not past it. The export after the PIN shows the words
+    // opened over stays on the stack, so `$pop` closes on it, not past it. The walk-out
+    // goes to the main menu, which has no `$pop` of its own, so the model is put on a
+    // screen whose Close is one. The export after the PIN shows the words
     let log = Log::default();
     let mut model = start(&log);
     let depth = model.stack.len();
@@ -987,6 +990,28 @@ fn the_export_shows_the_words_of_the_wallet_however_it_is_reached() {
         (model.state.as_str(), shown(&model).as_str()),
         ("mnemonic.export", made.as_str())
     );
+}
+
+/// A wallet that cannot give the phrase of the key refuses the way to the export where it
+/// begins: no PIN is asked for on the way to a screen with nothing of the device's.
+#[test]
+fn a_wallet_without_the_phrase_refuses_the_way_to_the_export() {
+    let log = Log::default();
+    let (mut model, _) = model_at(
+        "prompt.mnemonic_warning",
+        Fake {
+            refuses_phrase: true,
+            ..wallet(&log, Ok(true), one_input(), true)
+        },
+    );
+    let depth = model.stack.len();
+    assert_eq!(
+        model.act(&Action::Click("Confirm".into())),
+        Err("error: Wallet error: KeyStoreError".to_string())
+    );
+    assert_eq!(model.state, "prompt.mnemonic_warning", "the screen stays");
+    assert_eq!(model.stack.len(), depth, "nothing pushed for the way");
+    assert_eq!(log.so_far(), ["phrase".to_string()]);
 }
 
 /// A wallet confirmed on the device, made from the device's own key, reaches the wallet
