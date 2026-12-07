@@ -170,15 +170,6 @@ impl Var {
             J::Object(_) => Var::Null,
         }
     }
-    fn truthy(&self) -> bool {
-        match self {
-            Var::Null => false,
-            Var::Bool(b) => *b,
-            Var::Int(i) => *i != 0,
-            Var::Str(s) => !s.is_empty(),
-            Var::List(l) => !l.is_empty(),
-        }
-    }
     fn as_str(&self) -> String {
         match self {
             Var::Str(s) => s.clone(),
@@ -502,6 +493,12 @@ impl Model {
 
     pub fn str_var(&self, key: &str) -> String {
         self.vars.get(key).map(|v| v.as_str()).unwrap_or_default()
+    }
+
+    /// What was typed on the current screen, before any masking: the entry of its text area as
+    /// the model holds it. A device shows only the dots of a PIN; the digits are still here.
+    pub fn typed(&self) -> String {
+        self.str_var(&self.input_buffer(&self.state))
     }
 
     fn set(&mut self, key: &str, v: Var) {
@@ -1075,14 +1072,6 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         }
         Ok(Self::first_popup(&snap, &first_state, self))
     }
-
-    fn answer_prompt(&mut self, confirm: &str) -> Result<(), String> {
-        let (t, flags, _) = self.find_transition(&Action::Click(confirm.into()), None).ok_or_else(|| format!("cannot answer prompt in {} with {:?}", self.state, confirm))?;
-        self.apply_set(&t.set, &flags);
-        self.host_result = self.map_host_result(t.host_result.as_deref());
-        self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "", t.error.as_deref());
-        Ok(())
-    }
 }
 
 // ------------------------------------------------------------------ qr code
@@ -1310,6 +1299,8 @@ pub struct SwVm {
 pub struct TaVm {
     pub x: i64, pub y: i64, pub w: i64, pub h: i64,
     pub text: String, pub size: i64, pub color: String, pub spacing: i64,
+    /// the entry is masked (a PIN): the text is mask characters, never what was typed
+    pub masked: bool,
 }
 
 /// One key of a button map (keypad). `key` is what a tap sends, as the harness names it
@@ -1633,7 +1624,8 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                     Some(mask) => typed.chars().map(|_| mask).collect::<String>(),
                     None => typed,
                 };
-                out.areas.push(TaVm { x, y, w: ww, h, text, size: font_filling(h), color, spacing: jint(ta, "letter_spacing", 0) });
+                let masked = ta["mask"].is_string();
+                out.areas.push(TaVm { x, y, w: ww, h, text, size: font_filling(h), color, spacing: jint(ta, "letter_spacing", 0), masked });
             }
             ("btnm", _) => {
                 // button map: the keys and the column count of this template's keypad (theme layout),
@@ -1731,7 +1723,7 @@ mod view_model_tests {
 
     fn vm_of(state: &str) -> (Model, ScreenWidgets) {
         let spec = Spec::load();
-        let mut model = Model::new(spec, state, BTreeMap::new());
+        let model = Model::new(spec, state, BTreeMap::new());
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         (model, vm)
     }
@@ -1812,6 +1804,8 @@ mod view_model_tests {
         // the text area starts empty, in the font whose line height fills its 31 px box (roboto_28)
         assert_eq!(vm.areas.len(), 1);
         assert_eq!((vm.areas[0].x, vm.areas[0].y, vm.areas[0].w, vm.areas[0].h, vm.areas[0].size, vm.areas[0].text.as_str()), (60, 170, 400, 31, 28, ""));
+        // the account number is shown as typed, not masked
+        assert!(!vm.areas[0].masked);
         // the keypad: 3 columns over the 480x400 map = 12 keys of 160x100, row by row:
         // digits, then backspace, 0, OK (the LVGL symbols as the harness names them)
         assert_eq!(vm.keys.len(), 12);
@@ -1836,14 +1830,19 @@ mod view_model_tests {
         assert_eq!((vm.topbar.as_str(), vm.background.as_str()), ("#192432", "#192432"));
         // the PIN text area starts empty in roboto_28 (31 px box); every digit typed is one bullet
         assert_eq!(vm.areas.len(), 1);
+        assert!(vm.areas[0].masked);
         assert_eq!((vm.areas[0].x, vm.areas[0].y, vm.areas[0].w, vm.areas[0].h, vm.areas[0].size, vm.areas[0].spacing, vm.areas[0].text.as_str()), (20, 109, 440, 31, 28, 15, ""));
+        assert_eq!(model.typed(), "");
         model.act(&Action::Digits("1234".into())).expect("digits on the PIN screen");
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!((model.state.as_str(), vm.areas[0].text.as_str()), ("pin.setup.choose", "\u{25cf}\u{25cf}\u{25cf}\u{25cf}"));
+        // the screen shows dots; the model still has the digits
+        assert_eq!(model.typed(), "1234");
         // the clear key starts the entry over and the screen stays
         model.act(&Action::Key("\u{F00D}".into())).expect("clear key of the PIN keypad");
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!((model.state.as_str(), vm.areas[0].text.as_str()), ("pin.setup.choose", ""));
+        assert_eq!(model.typed(), "");
         // the keypad: 3 columns over the 480x480 map = 12 cells of 160x120 holding the ten digits,
         // the clear key and a blank; the digits sit in a new order on every showing, so the set is asserted
         assert_eq!(vm.keys.len(), 12);
