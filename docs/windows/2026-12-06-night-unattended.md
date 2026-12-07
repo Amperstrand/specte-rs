@@ -144,16 +144,17 @@ wallet crate, IMP-020, every change to a file that judges or reports the work.
   drawn and the maps over-state these templates.
 
 <!-- closeout:start -->
-## Closeout (last version, written from live state at 2026-12-07T04:13Z)
+## Closeout (written from live state at 2026-12-07T08:11Z; refreshed after the window, when the owner asked for the PRs to be reviewed)
 
-**Window.** Opened 21:16Z on 2026-12-06, ends 06:40Z on 2026-12-07 (07:40 CET). This is the
-last wake: after it no tick and no watcher is armed. The supervisor was not armed in this
-window (reason in the 23:16Z line of the ledger); at this writing its service is
-`inactive` and 0 `tools/supervisor.py` process(es) run.
+**Window.** Opened 21:16Z on 2026-12-06, ended 06:40Z on 2026-12-07 (07:40 CET); no tick and
+no watcher was armed after the 04:10Z wake. This version was written after the window, at
+the owner's request. The supervisor was not armed in the window (reason in the 23:16Z line
+of the ledger); at this writing its service is `inactive` and 0
+`tools/supervisor.py` process(es) run.
 
-**On `main` since the open.** 23 commits since `76d2683`: 9 carry the
+**On `main` since the open.** 33 commits since `76d2683`: 11 carry the
 checkpoint subject of this file (its three other notes commits are in the list); the other
-14:
+22:
 
 - `3cd7a14` window: night of 2026-12-06 opened; port map and legacy map regenerated from the full gate (PASS)
 - `402d6e7` widget: arc and mbox drawn by the Slint window (progress spinner, exit dialog)
@@ -169,34 +170,43 @@ checkpoint subject of this file (its three other notes commits are in the list);
 - `034d167` EXP-A step 2: closures are the blind spot; bytes as values; wrapping before the boot
 - `b390416` handoff: decision 8, the shared cargo build directory
 - `c82b724` window notes: closeout from live state
+- `7377c1c` window notes: closeout from live state
+- `d40c9ca` spec: six divergences between the spec model and the firmware fixed, pinned by six stories (IMP-020)
+- `9a35364` supervisor: widget queue in step with what the window draws (#5)
+- `3d0f58b` status: RENDERED_WIDGET_TYPES in step with the window (maps regenerated) (#6)
+- `7e81c8d` research: EXP-E step 1, amplify wallets.rename mechanically (3 rows, one Rust divergence) (#9)
+- `ffd796d` supervisor: a work-list story is replayed on the firmware before a unit is built for it (IMP-021)
+- `a9efa43` supervisor: a unit's brief names the spec model, not the firmware, as the one that shows the unexpected screen
+- `a36fde2` EXP-A step 3: attribute traced calls to the defining module (#8)
 
-**Waiting for the owner.**
+**The four PRs of the window** (state read from GitHub at this writing):
 
-- #5 OPEN (infra/supervisor-rendered): supervisor: widget queue in step with what the window draws
-- #6 OPEN (infra/rendered-widget-types): status: RENDERED_WIDGET_TYPES in step with the window (maps regenerate
-- #7 OPEN (research/EXP-E-20261206): research: EXP-E step 0, the transitions one generated story fires (tes
-- #8 OPEN (research/exp-a-step3): EXP-A step 3: attribute traced calls to the defining module
+- #5 MERGED (infra/supervisor-rendered): supervisor: widget queue in step with what the window draws
+- #6 MERGED (infra/rendered-widget-types): status: RENDERED_WIDGET_TYPES in step with the window (maps regenerate
+- #7 CLOSED (research/EXP-E-20261206): research: EXP-E step 0, the transitions one generated story fires (tes
+- #8 MERGED (research/exp-a-step3): EXP-A step 3: attribute traced calls to the defining module
 
-#8 is the research of the night (experiment A, steps 1 to 3). None of the four is reviewed
-here beyond what the ledger lines say.
+All four were reviewed after the window at the owner's request: #5, #6, #9 and #8 merged
+(#6 rebuilt on `main` first), #7 closed as superseded by #9. The evidence is in one comment
+on each PR. #8 is the research of the night (experiment A, steps 1 to 3).
 
-**Gates.** In this checkout: last gate run: mode=all at=2026-12-07T05:10:26+01:00 (1m23s old); gate result: PASS. With the isolated build directory
-(`CARGO_TARGET_DIR=/root/.cargo-target-specte-main`): gate result: PASS (rw-night-gate6.log, written 2026-12-07T04:11Z). One failure in the
+**Gates.** In this checkout: last gate run: mode=all at=2026-12-07T09:07:29+01:00 (2m43s old); gate result: PASS. With an isolated build directory: gate result: PASS (rw-review-gate-main.log, written 2026-12-07T08:08Z); that run is the gate on `main` after the merges. One failure in the
 window, at 00:10Z, caused by the shared cargo build directory and not by a change on `main`
 (00:27Z line of the ledger, decision 8 of `docs/handoff/hermes.md`).
 
 **Supervisor.** Ledger at 58 rows, last unit `widget:xpub` green. Not armed: its only queue unit
 is `divergence:text-saved`, the path of the IMP-020 lane (23:16Z line).
 
-**OpenCode lanes at this writing.** Compiler-assisted firmware migration research pl, idle 306 min; U16 RAM layers task in ccid-firmware-rs, idle 342 min; New session - 2026-12-06T09:43:51.385Z, idle 359 min.
+**OpenCode lanes at this writing.** New session - 2026-12-06T09:43:51.385Z, idle 0 min; Compiler-assisted firmware migration research pl, idle 0 min; U16 RAM layers task in ccid-firmware-rs, idle 70 min.
 
 **Worktrees.**
 
-- `specte-rs` e0683b6, 9 modified, 17 untracked
-- `specte-rs-genmigrate` 76d2683, 2 modified, 2 untracked
-- `specte-rs-hermes-widgets` 151c6e8
-- `specte-rs-imp-020` 7de5d96, 6 modified, 2 untracked
-- `specte-rs-infra-rendered` 2aec2bb
+- `specte-rs` 6661081, 27 modified, 17 untracked
+- `specte-rs-genmigrate` 6661081, 2 modified, 2 untracked
+- `specte-rs-hermes-widgets` 64f3a6b
+- `specte-rs-infra-imp-021` a9efa43
+- `specte-rs-infra-initial-state` 6661081
+- `specte-rs-infra-rendered` b8c04f5
 - `specte-rs-research` 088a427
 - `specte-rs-rewrite-harness` a67946a, 194 modified
 - `specte-rs-test-quality` ee82575, 8 modified
@@ -224,7 +234,7 @@ held):
 - 01:44Z, a result "pushed" before it was (01:44Z correction line).
 
 **Left for a next session, in order.**
-1. Merge or close #5, #6, #7, #8 (owner).
+1. Done after the window: #5, #6, #8 and #9 merged, #7 closed.
 2. Decide the cargo build directory (handoff, decision 8).
 3. Experiment A, step 4: emit the first Rust test contract for one of the 18 functions with
    serialisable calls and replay it against `rust/model`; mark the memory card modules in
@@ -233,8 +243,9 @@ held):
 5. The IMP-020 lane's uncommitted work (six files in its detached worktree, the playbook
    edits in this checkout): commit or move (handoff, decisions 1 and 3).
 
-**Cleanup.** `/root/.cargo-target-specte-main`: absent, removed after the last gate run of this window. Scratch
-`/root/.hermes/cache/scratch/rw-exp-a` (107M, pruned after 24 h idle).
+**Cleanup.** `/root/.cargo-target-specte-main`: absent, removed after the last gate run of this window. The review build directory
+`/root/.cargo-target-specte-review` (absent) is removed after the gate on `main`. Scratch
+`/root/.hermes/cache/scratch/rw-exp-a` (110M, pruned after 24 h idle).
 Background processes still alive at this writing:
 
 ```
