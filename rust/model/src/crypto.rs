@@ -97,6 +97,8 @@ pub trait Crypto: Send {
     fn generate(&mut self, words: usize) -> Result<String, String>;
     /// The recovery phrase of the key of the device, for the screen that exports it.
     /// Answered with the words, or with none where the screen shows the recorded ones.
+    /// Asked for where the way to the export begins: a wallet that cannot give the phrase
+    /// answers `Err`, and the way is refused before a PIN is asked for.
     fn phrase(&self) -> Result<String, String>;
     /// The words of a mnemonic reached the device, typed by the user or sent by the
     /// host: the key of the device from now on, and its wallets are the default one.

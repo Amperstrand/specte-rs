@@ -736,32 +736,130 @@ fn a_mnemonic_table_shows_the_words_of_its_own_screen() {
         "the words of the import are gone with it"
     );
 
-    // the export of the key shows the words the wallet holds for it, as many as there
-    // are, read when the screen is reached and gone when it is left
+    // the export of the key shows the words the wallet holds for the device, as many as
+    // there are: asked for where the way to the export begins, kept under the PIN and
+    // under a popup of the host, gone with the export
     let made: String = "zoo ".repeat(23) + "vote";
     let log = Log::default();
     let (mut model, log) = model_at(
-        "prompt.mnemonic_sd_warning",
+        "prompt.mnemonic_warning",
         Fake {
             made: made.clone(),
             ..wallet(&log, Ok(true), one_input(), true)
         },
     );
-    model.stack.push("mnemonic.export".into());
     model
-        .act(&Action::Click("Cancel".into()))
-        .expect("back to the export");
+        .vars
+        .insert("pin".to_string(), Var::Str("123456".into()));
+    model
+        .act(&Action::Click("Confirm".into()))
+        .expect("on the way");
+    assert_eq!(model.state, "pin.enter");
+    assert_eq!(log.so_far(), ["phrase".to_string()]);
+    model.act(&Action::Pin("123456".into())).expect("the PIN");
     assert_eq!(model.state, "mnemonic.export");
     assert_eq!(model.words_shown("mnemonic.export").len(), 24);
-    assert_eq!(log.so_far(), ["phrase".to_string()]);
-    model
-        .act(&Action::Click("OK".into()))
-        .expect("left the export");
+    // a popup of the host over the export keeps it; left by a row that goes elsewhere,
+    // the words go with the export
+    model.host_begin(WORDS).expect("the screen");
+    assert_eq!(model.str_var("device phrase"), made);
+    model.act(&Action::Click("Confirm".into())).expect("loaded");
+    assert_eq!(model.state, "menu.main");
     assert_eq!(
         model.str_var("device phrase"),
         "",
-        "the words go with the screen"
+        "the words go with the screen that showed them"
     );
+}
+
+/// An import loads what its screen showed: the words the host sent, all of them, and
+/// not words typed on the device under the popup. A load the wallet refuses leaves them
+/// on the screen, which still can be turned down.
+#[test]
+fn an_import_loads_what_its_screen_showed() {
+    // words typed on the recover screen, under a popup of the host
+    let log = Log::default();
+    let (mut model, log) = model_at(
+        "mnemonic.recover",
+        wallet(&log, Ok(true), one_input(), true),
+    );
+    model.vars.insert(
+        "recover_text".to_string(),
+        Var::Str("typed on the device".into()),
+    );
+    model.host_begin(WORDS).expect("the screen");
+    model.act(&Action::Click("Confirm".into())).expect("loaded");
+    assert_eq!(
+        log.so_far(),
+        [format!("load {WORDS}"), "cancel".to_string()],
+        "what the import screen showed"
+    );
+
+    // a phrase of 24 words is shown whole, and loaded whole
+    let made: String = "zoo ".repeat(23) + "vote";
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    model
+        .host_begin(&format!("import_mnemonic {made}"))
+        .expect("the screen");
+    assert_eq!(model.words_shown("mnemonic.imported").len(), 24);
+    model.act(&Action::Click("Confirm".into())).expect("loaded");
+    assert_eq!(log.so_far()[0], format!("load {made}"));
+
+    // a load the wallet refuses: the screen stays, and the words with it
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), false));
+    model.host_begin(WORDS).expect("the screen");
+    assert!(
+        model.act(&Action::Click("Confirm".into())).is_err(),
+        "refused"
+    );
+    assert_eq!(model.state, "mnemonic.imported");
+    assert_eq!(
+        model.phrase_for("mnemonic.imported"),
+        WORDS,
+        "the words the user is asked about are still shown"
+    );
+    model.act(&Action::Click("Cancel".into())).expect("left");
+    assert_eq!(model.str_var("import words"), "");
+    assert_eq!(
+        log.so_far(),
+        [format!("load {WORDS}"), "cancel".to_string()]
+    );
+}
+
+/// A return to the screen of a new key (a popup of the host over it, closed) makes no
+/// new key: the words the user may have written down stay. They go with the screen.
+#[test]
+fn a_return_to_the_screen_of_a_new_key_makes_no_new_key() {
+    let log = Log::default();
+    let (mut model, log) = model_at(
+        "menu.init",
+        Fake {
+            made: WORDS.into(),
+            ..wallet(&log, Ok(true), one_input(), true)
+        },
+    );
+    model
+        .act(&Action::Click("Generate new key".into()))
+        .expect("the screen");
+    model.host_begin("setlabel Bar").expect("the screen");
+    assert_eq!(
+        model.str_var("device phrase"),
+        WORDS,
+        "kept under the popup"
+    );
+    model.act(&Action::Click("Cancel".into())).expect("closed");
+    assert_eq!(model.state, "mnemonic.new");
+    assert_eq!(
+        log.so_far(),
+        ["generate 12".to_string(), "cancel".to_string()]
+    );
+    assert_eq!(model.words_shown("mnemonic.new").len(), 12);
+    model
+        .act(&Action::Click("\u{F053} Back".into()))
+        .expect("back");
+    assert_eq!(model.str_var("device phrase"), "", "gone with the screen");
 }
 
 /// A wallet confirmed on the device, made from the device's own key, reaches the wallet

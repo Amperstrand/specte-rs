@@ -870,17 +870,20 @@ impl Model {
         if target == "$next" {
             let snap = self.next_stage();
             self.signed();
+            self.words_leave_with_their_screens();
             return Ok(snap);
         }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" && matches!(action, Action::Pin(_)) {
             // the new PIN was confirmed: it is the PIN from now on (set below after enter)
         }
+        // what the request was signed to, read before the screen changes: closing the request
+        // forgets it, and it is the answer whatever closed it
+        let signed = self.answer_signed.clone();
         let mut snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), t.error.as_deref());
         self.signed();
         if was_request && (target == "$pop" || !self.in_request_screens()) {
             // the request is over, and its tables do not always say how it ended: a popup that
             // closed, or a Cancel, is a user who backed out, a way that went through is a success
-            let signed = self.answer_signed.take();
             self.leave_request();
             // the screen the way ended on is a screen: a popup only where it is a modal one
             let modal = self.spec.states.get(&self.state).is_some_and(|st| st.modal);
@@ -908,22 +911,24 @@ impl Model {
                 self.set("attempts_left", Var::Int(max));
             }
         }
+        self.words_leave_with_their_screens();
         Ok(snap)
     }
 
     /// What the wallet must do before a row is applied, or the row is refused: the model
     /// never says a key is loaded, or a wallet added, that the wallet does not have.
     fn wallet_before(&mut self, t: &Transition) -> Result<(), String> {
-        let lands_on = self.lands_on(t);
         // the screen of a new key shows what the wallet makes for it: when the screen
         // opens, and again when the user asks for another count of words. Its Done makes
-        // the words shown the key.
-        if lands_on == "mnemonic.new" {
+        // the words shown the key. A return to the screen (a popup over it closed) makes
+        // no new key: the words the user may have written down stay.
+        if t.to.as_deref() == Some("mnemonic.new") {
             self.make_phrase(self.int_var("words").max(0) as usize)?;
         }
-        // the export of the key shows the phrase the wallet holds for the device, read
-        // each time the screen is reached
-        if lands_on == "mnemonic.export" {
+        // the export of the key shows the phrase the wallet holds for the device, asked
+        // for where the way to it begins (a PIN is entered on the way): a wallet that
+        // cannot give it refuses the way where it can still be turned down
+        if t.from == "prompt.mnemonic_warning" && t.push.as_deref() == Some("mnemonic.export") {
             let held = self.crypto.phrase()?;
             let shown = if held.is_empty() { self.recorded_phrase() } else { held };
             self.set("device phrase", Var::Str(shown));
@@ -951,11 +956,15 @@ impl Model {
                 "storage.select_file" | "alert.key_loaded_storage" => self.crypto.load_kept("storage")?,
                 "alert.card_key_loaded" => self.crypto.load_kept("card")?,
                 // the words the new-key screen showed, the ones typed on the recover
-                // screen, or the ones the host sent to the import screen. The words of
-                // an import are forgotten with the request, which its Confirm always ends
+                // screen, or the ones the host sent to the import screen: which of them,
+                // the screen the row is on says. The words of an import are forgotten
+                // with the request, which its Confirm always ends
                 _ => {
-                    let typed = self.str_var("recover_text");
-                    let words = if t.from == "mnemonic.new" { self.words_shown("mnemonic.new").join(" ") } else if typed.is_empty() { self.str_var("import words") } else { typed };
+                    let words = match t.from.as_str() {
+                        "mnemonic.new" => self.words_shown("mnemonic.new").join(" "),
+                        "mnemonic.imported" => self.str_var("import words"),
+                        _ => self.str_var("recover_text"),
+                    };
                     self.crypto.load_mnemonic(&words)?;
                 }
             }
@@ -968,11 +977,17 @@ impl Model {
                 self.crypto.add_wallet(&name, &descriptor)?;
             }
         }
-        // the words of the key are the model's only while the screen that shows them is up
-        if t.from == "mnemonic.export" || (t.from == "mnemonic.new" && t.to.as_deref() != Some("$self")) {
+        Ok(())
+    }
+
+    /// The words of the key are the model's only while a screen that shows them is up, or
+    /// waits under the screen that is up: the screen of a new key, or the export of the
+    /// key and what is on its way (the PIN, the format of its QR code).
+    fn words_leave_with_their_screens(&mut self) {
+        let shows = |state: &String| state == "mnemonic.new" || state == "mnemonic.export";
+        if !shows(&self.state) && !self.stack.last().is_some_and(shows) {
             self.set("device phrase", Var::Str(String::new()));
         }
-        Ok(())
     }
 
     /// How many screens a row's `$pop` takes off the stack.
@@ -984,24 +999,6 @@ impl Model {
         }
     }
 
-    /// The screen a row lands on, `$pop` read from the stack as [`enter`](Self::enter)
-    /// reads it once the row's own push is on it.
-    fn lands_on(&self, t: &Transition) -> String {
-        let Some(target) = t.to.as_deref() else { return String::new() };
-        if target != "$pop" {
-            return target.to_string();
-        }
-        let pushed = t.push.as_ref().map(|p| if p == "$from" { self.state.clone() } else { p.clone() });
-        let len = self.stack.len() + usize::from(pushed.is_some());
-        let depth = self.depth_of(t).min(len).max(1);
-        if len == 0 {
-            return "menu.main".into();
-        }
-        match self.stack.get(len - depth) {
-            Some(state) => state.clone(),
-            None => pushed.unwrap_or_default(),
-        }
-    }
 
     /// True while the model is on one of the screens the command table names for the request
     /// under way.
@@ -1029,6 +1026,7 @@ impl Model {
             self.vars.remove(var);
         }
         self.forget_words();
+        self.answer_signed = None;
         self.crypto.cancel();
     }
 
@@ -1290,7 +1288,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         self.in_host_request = false;
         self.as_popup = false;
         let first = self.host_first_screen(&cmd_id);
-        match first.as_deref() {
+        let first = match first.as_deref() {
             Some("prompt.signmessage") => {
                 self.set("path", Var::Str(request.splitn(3, ' ').nth(1).unwrap_or("").into()));
                 Some(self.open_host("prompt.signmessage"))
@@ -1354,7 +1352,9 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                 self.host_args.clear();
                 None
             }
-        }
+        };
+        self.words_leave_with_their_screens();
+        first
     }
 
     /// A host request driven to its end by always tapping `confirm`, as the stories do.
@@ -1815,8 +1815,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
             }
         }
     }
-    // table: the mnemonic word table (index | word pairs over 12 rows), filled with the words
-    // `Model::words_shown` lists for the state
+    // table: the mnemonic word table (index | word pairs over 12 rows), its words from `Model::words_shown`
     let table_cols: Vec<i64> = layout["table_col_widths"].as_array().map(|a| a.iter().map(|v| v.as_i64().unwrap_or(0)).collect())
         .unwrap_or_else(|| vec![40, 180, 40, 180]);
     let table_rows = jint(layout, "table_rows", 12).max(1);
@@ -2041,8 +2040,8 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
 mod view_model_tests {
     use super::*;
 
-    /// A wallet that answers every review with the warning it was made with, and every
-    /// other call with nothing.
+    /// A wallet that answers every review with the warning it was made with, signs, and
+    /// answers every other call with nothing.
     struct Warned(bool);
 
     impl Crypto for Warned {
