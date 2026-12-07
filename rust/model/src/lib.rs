@@ -18,13 +18,10 @@
 //! [`Model::with_crypto`]. With the default feature `std` the
 //! model reads the system clock and [`Model::new`] exists.
 //!
-//! The model holds no key: what the host asks of the wallet goes through [`Crypto`]. The
-//! words of a key are the model's only while the screen that shows them is up or waits
-//! under the screen that is up: a new key's from the moment its screen opens until it is
-//! left; the export's from the Confirm on the warning before it, before the PIN is asked
-//! for, until the export is left for good. Under the PIN, the QR screens and a popup of
-//! the host they wait. By
-//! default the recorded answers of the spec stand in ([`VectorCrypto`]), which is what the
+//! The model holds no key: what the host asks of the wallet goes through [`Crypto`], and
+//! the export of the key asks the wallet for its words each time it is drawn. The words
+//! of a new key are the model's only while the screen that shows them is up. By default
+//! the recorded answers of the spec stand in ([`VectorCrypto`]), which is what the
 //! stories are replayed against; a device hands the model its wallet with
 //! [`Model::with_crypto`].
 
@@ -929,13 +926,11 @@ impl Model {
         if t.to.as_deref() == Some("mnemonic.new") {
             self.make_phrase(self.int_var("words").max(0) as usize)?;
         }
-        // the export of the key shows the phrase the wallet holds for the device, asked
-        // for where the way to it begins (a PIN is entered on the way): a wallet that
-        // cannot give it refuses the way where it can still be turned down
+        // the export of the key asks the wallet for its words each time it is drawn. The
+        // way to it begins here (a PIN is entered on the way), so a wallet that cannot
+        // give them refuses the way where it can still be turned down
         if t.from == "prompt.mnemonic_warning" && t.push.as_deref() == Some("mnemonic.export") {
-            let held = self.crypto.phrase()?;
-            let shown = if held.is_empty() { self.recorded_phrase() } else { held };
-            self.set("device phrase", Var::Str(shown));
+            self.crypto.phrase()?;
         }
         if t.from == "mnemonic.new" {
             for op in &t.set {
@@ -952,7 +947,7 @@ impl Model {
                 // a wipe: the phrase the model showed goes with the key
                 self.crypto.unload();
                 self.forget_words();
-                self.set("device phrase", Var::Str(String::new()));
+                self.set("new key words", Var::Str(String::new()));
                 continue;
             }
             // where the key comes from is the screen the row is on
@@ -984,31 +979,12 @@ impl Model {
         Ok(())
     }
 
-    /// The screens between the Confirm on the warning before the export of the key and
-    /// the export, and the ones the export opens that come back to it: the phrase the
-    /// wallet gave for the export waits in the model under them. Not the wipe the last
-    /// wrong PIN brings: there the phrase goes with the key.
-    const ON_THE_WAY_TO_EXPORT: [&str; 6] = [
-        "pin.enter",
-        "alert.pin_error",
-        "menu.mnemonic_qr_format",
-        "qr.mnemonic",
-        "prompt.mnemonic_sd_warning",
-        "alert.mnemonic_saved",
-    ];
-
-    /// The words of the key are the model's only while the screen that shows them is up
-    /// or waits under the screen that is up, a popup of the host included: a popup is
-    /// over the screen that was up when it opened, and what that screen kept, it keeps.
+    /// The words of a new key are the model's only while the screen that shows them is
+    /// up, under a popup of the host included: a popup is over the screen that was up when
+    /// it opened, and what that screen kept, it keeps.
     fn words_leave_with_their_screens(&mut self) {
-        if self.in_host_request {
-            return;
-        }
-        let shows = |state: &str| state == "mnemonic.new" || state == "mnemonic.export";
-        let waits = self.stack.last().is_some_and(|state| state == "mnemonic.export")
-            && Self::ON_THE_WAY_TO_EXPORT.contains(&self.state.as_str());
-        if !shows(&self.state) && !waits {
-            self.set("device phrase", Var::Str(String::new()));
+        if !self.in_host_request && self.state != "mnemonic.new" {
+            self.set("new key words", Var::Str(String::new()));
         }
     }
 
@@ -1027,12 +1003,13 @@ impl Model {
         self.command_screens(self.host_cmd.as_deref().unwrap_or("")).contains(&self.state)
     }
 
-    /// Closes what a request left open when a row walked out of it without `$pop`.
+    /// Closes what a request left open when a row walked out of it without `$pop`. The
+    /// screen the request opened over stays on the stack: a row that walks out does not
+    /// take it, only `$pop` does, so the way back from the walk-out closes on it.
     fn leave_request(&mut self) {
         if self.in_host_request {
             self.in_host_request = false;
             self.as_popup = false;
-            self.stack.pop();
             self.request_over();
         }
     }
@@ -1062,7 +1039,7 @@ impl Model {
     fn make_phrase(&mut self, words: usize) -> Result<(), String> {
         let made = self.crypto.generate(words)?;
         let shown = if made.is_empty() { self.recorded_phrase() } else { made };
-        self.set("device phrase", Var::Str(shown));
+        self.set("new key words", Var::Str(shown));
         Ok(())
     }
 
@@ -1073,17 +1050,26 @@ impl Model {
     }
 
     /// The phrase a mnemonic table shows on a state: what the user typed on a state that
-    /// takes a mnemonic; on the screen of a new key and on the export of the key what the
-    /// wallet gave for it while the screen is up; on an import the words the host sent,
-    /// as they were sent; on any other table a phrase a row took from the harness. Where
-    /// nothing is there to show, the test vector, the key of the model device.
+    /// takes a mnemonic; on the export of the key what the wallet holds for the device,
+    /// asked of it each time; on the screen of a new key what the wallet made for it while
+    /// the screen is up; on an import the words the host sent, as they were sent; on any
+    /// other table a phrase a row took from the harness. Where nothing is there to show,
+    /// the test vector, the key of the model device; where the wallet refuses the export
+    /// its words, no words at all, never another key's.
     pub fn phrase_for(&self, state: &str) -> String {
         let recorded = self.recorded_phrase();
         if self.spec.transitions.iter().any(|t| t.from == state && t.do_ == Some("mnemonic".into())) {
             return self.str_var("recover_text");
         }
+        if state == "mnemonic.export" {
+            return match self.crypto.phrase() {
+                Ok(held) if !held.is_empty() => held,
+                Ok(_) => recorded,
+                Err(_) => String::new(),
+            };
+        }
         let (held, as_sent) = match state {
-            "mnemonic.new" | "mnemonic.export" => (self.str_var("device phrase"), false),
+            "mnemonic.new" => (self.str_var("new key words"), false),
             "mnemonic.imported" => (self.str_var("import words"), true),
             _ => (self.str_var("mnemonic"), false),
         };
