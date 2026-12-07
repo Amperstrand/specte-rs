@@ -22,6 +22,7 @@ branch named with it.
 | 11:11 to 11:38 | E7, whole button lists in the generated stories: two more seeded defects die between the models; on the firmware, 42 differences beyond the keyboards | 27 min |
 | 11:38 to 11:54 | the ladder reports every measure (coverage, mutants); one run holds them all; `main` moved a third time, rebased | 16 min |
 | 11:54 to 12:26 | the tracer of the firmware simulator read against the firmware's source: 32 of E7's 42 were the tracer's; two commits, pull request #14. #13 merged at 12:07 by the owner's review lane; the tracer's measurement, one minute old, stopped and repeated on the rebased tip | 32 min |
+| 12:26 to 12:40 | the comparison tool read as an instrument too (it compared with a different rule on the two sides); one rule, the counts taken again, everything pushed (`f67306e`) | 14 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
 
