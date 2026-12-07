@@ -54,9 +54,11 @@ step on the work tree of the moment:
    model showed after the same step (state, screen, popup flag, title, note,
    message, labels, every button's text and value, the host's answer)
 5. `tools/gen_robot.py`: `tests/robot/generated/generated.robot`
-6. Robot on the firmware-replayable stories, on the spec model, on rust_sim and
+6. with `--defects FILE`: `mutate.py`, which seeded defects the committed stories
+   and the tier notice
+7. Robot on the firmware-replayable stories, on the spec model, on rust_sim and
    on the firmware simulator
-7. the tree is put back
+8. the tree is put back
 
 One command runs the ladder, in the background, and writes `report.md` and
 `report.json`:
@@ -66,7 +68,9 @@ One command runs the ladder, in the background, and writes `report.md` and
 ```
 
 `--stories FILE` verifies a tier that exists, `--build-sim` builds `specte-sim`
-first, `--skip robot-legacy_sim` leaves a step out. The exit status is 0 when
+first, `--skip robot-legacy_sim` leaves a step out, `--defects FILE` adds the
+seeded-defect measure to the report (how many mutants the committed stories and
+the tier kill). The exit status is 0 when
 every story replays in the Python model and the Rust model agrees at every
 step, 2 when they disagree, 1 when a step did not run. What the firmware shows
 is reported and not judged: about 11 minutes wall clock (measured: 10 min 41 s

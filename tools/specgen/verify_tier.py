@@ -14,8 +14,10 @@ The ladder; each step writes <out>/<step>.log:
   4. rust        the Rust model against every step: the expectations of the stories (a message
                  is the exact text) and whole snapshots against the Python model
   5. gen_robot   tools/gen_robot.py
-  6. robot       the firmware-replayable stories on the spec model, rust_sim and the firmware
-  7. restore     the tree is put back, whatever happened above
+  6. mutants     with --defects FILE: which seeded defects the committed stories and the tier
+                 notice (tools/specgen/mutate.py); reported, not judged
+  7. robot       the firmware-replayable stories on the spec model, rust_sim and the firmware
+  8. restore     the tree is put back, whatever happened above
 
 Exit status: 0 when the stories replay in the Python model and both Rust comparisons are clean;
 1 when a step did not run; 2 when a story does not replay in the Python model or the models
@@ -133,6 +135,7 @@ def main() -> int:
     ap.add_argument("--out", help="where the logs and the report go")
     ap.add_argument("--build-sim", action="store_true", help="build specte-sim before the ladder")
     ap.add_argument("--exact-buttons", action="store_true", help="generate stories that compare the whole button list")
+    ap.add_argument("--defects", default="", help="seeded-defect definitions (seeded_defects.py): which mutants the stories kill")
     ap.add_argument("--skip", default="", help="steps to skip, comma separated: generate,robot-spec,robot-rust_sim,robot-legacy_sim")
     args = ap.parse_args()
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
@@ -222,6 +225,13 @@ def main() -> int:
             if (ROOT / "build/specgen" / name).is_file():
                 (out / name).write_bytes((ROOT / "build/specgen" / name).read_bytes())
         step("gen_robot", [PY, "tools/gen_robot.py"])
+        if args.defects:
+            if step("mutate", [PY, "tools/specgen/mutate.py", "--defects", str(Path(args.defects).resolve()),
+                               "--json", str(out / "mutation.json")]) == 0:
+                rows = [x for x in json.loads((out / "mutation.json").read_text()) if x["id"] != "none"]
+                applied = [x for x in rows if "tiers" in x]
+                report["mutants"] = {"definitions": len(rows), "applied": len(applied),
+                                     "killed": {t: sum(1 for x in applied if x["tiers"][t]["killed_by"]) for t in ("committed", "generated")}}
 
         jobs = []
         for target in ("spec", "rust_sim", "legacy_sim"):
@@ -279,6 +289,10 @@ def markdown(report: dict) -> str:
              f"| Python model, every story replays | {replay} |",
              f"| Rust model, the stories' expectations | {r.get('expectations') or 'not run'} |",
              f"| Rust model, whole snapshots against the Python model | {r.get('snapshots') or 'not run'}; {r.get('by_field', '')} |"]
+    m = report.get("mutants")
+    if m:
+        lines.append(f"| Seeded defects killed ({m['applied']} of {m['definitions']} definitions apply) | "
+                     f"committed stories {m['killed']['committed']}, generated tier {m['killed']['generated']} |")
     for target, res in report.get("robot", {}).items():
         lines.append(f"| Robot {target}, firmware-replayable stories | {res['passed']} of {res['tests']} passed |")
     if sim:
