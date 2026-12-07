@@ -746,7 +746,7 @@ class SpecModel:
                     self._enter("$pop")
                     return snap
                 self.state = first_screen
-                snap = self._emit()
+                self._emit()
             else:
                 self.state = first_screen
                 snap = self._emit()

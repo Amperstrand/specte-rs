@@ -22,6 +22,7 @@ as long as `--check` runs in CI.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import re
 import sys
@@ -29,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
-from specter_harness.spec import load_spec  # noqa: E402
+from specter_harness.spec import DEFAULT_VARS, load_spec  # noqa: E402
 
 OUT = ROOT / "rust" / "model" / "spec.json"
 
@@ -195,11 +196,7 @@ def compile_spec(spec: dict) -> dict:
                                      "qr_with_sd": "QRWithSD", "exit_dialog": "mbox"},
         "network_names": spec["menus"]["network_names"],
         "network_short_names": spec["menus"].get("network_short_names", {}),
-        "default_variables": {"pin_set": False, "first_boot": True, "attempts_left": 10, "attempts_max": 10, "network": "main",
-                              "account": 0, "wallets": [], "has_lock": True, "has_show_mnemonic": True, "has_storage_button": True,
-                              "host.usb.enabled": False, "host.qr.enabled": True, "host.sd.enabled": True, "sd_present": False,
-                              "keystore.storage_button": "Flash & SD card storage", "keystore.load_button": "Load key",
-                              "firmware_note": "Firmware version 1.10.5", "label": "Specter-DIY"},
+        "default_variables": copy.deepcopy(DEFAULT_VARS),
         "states": states, "menus": menus, "transitions": transitions,
         "pipelines": {name: {"stages": [{"state": st["state"], "when": compile_guard(None if st.get("when") == "always" else st.get("when"))}
                                           for st in pipe["stages"]]}
