@@ -15,14 +15,14 @@ use alloc::vec;
 use bitcoin::bip32::{ChainCode, ChildNumber, Fingerprint, Xpriv, Xpub};
 use bitcoin::key::PublicKey;
 use bitcoin::secp256k1::{Secp256k1, SecretKey, Signing, Verification};
-use zeroize::Zeroize;
+use zeroize::{Zeroize, Zeroizing};
 
 use crate::{error::Error, network, path::HARDENED};
 
 /// An extended key: 78 bytes starting with the version, exactly as it travels in base58.
 /// The version is whatever the key came with: the crate does not need to know it.
 /// The bytes are wiped when the key is dropped.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct HdKey {
     raw: [u8; 78],
 }
@@ -33,12 +33,29 @@ impl Drop for HdKey {
     }
 }
 
+/// Where the key sits in its tree, never the key itself: a key may end up in a log, and
+/// a private key must not.
+impl core::fmt::Debug for HdKey {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("HdKey")
+            .field("private", &self.is_private())
+            .field("depth", &self.depth())
+            .field("child", &self.child_number())
+            .finish()
+    }
+}
+
 fn four(bytes: &[u8]) -> [u8; 4] {
     [bytes[0], bytes[1], bytes[2], bytes[3]]
 }
 
 fn thirtytwo(bytes: &[u8]) -> [u8; 32] {
     bytes.try_into().expect("32 bytes")
+}
+
+/// Wipes the secret of an extended private key the crate is done with.
+fn wipe(xpriv: &mut Xpriv) {
+    xpriv.private_key.non_secure_erase();
 }
 
 fn xpriv(raw: &[u8; 78]) -> Result<Xpriv, Error> {
@@ -65,20 +82,22 @@ fn xpub(raw: &[u8; 78]) -> Result<Xpub, Error> {
 }
 
 impl HdKey {
-    /// Master key of a BIP-39 seed, with mainnet `xprv` version.
+    /// Master key of a BIP-39 seed, with mainnet `xprv` version. The seed is the caller's
+    /// to wipe: a device calls [`crate::mnemonic::root_key`], which wipes it.
     pub fn from_seed(seed: &[u8]) -> Result<HdKey, Error> {
-        let master =
+        let mut master =
             Xpriv::new_master(bitcoin::NetworkKind::Main, seed).map_err(|_| Error::HDError)?;
-        Ok(HdKey {
-            raw: master.encode(),
-        })
+        let raw = master.encode();
+        wipe(&mut master);
+        Ok(HdKey { raw })
     }
 
     /// Decodes base58 text. A wrong checksum is a `ValueError`. An unknown version, a key
     /// that is not a valid curve point or scalar, or depth zero with a parent or an index
     /// is an `HDError`.
     pub fn parse(text: &str) -> Result<HdKey, Error> {
-        let bytes = bitcoin::base58::decode_check(text).map_err(|_| Error::ValueError)?;
+        let bytes =
+            Zeroizing::new(bitcoin::base58::decode_check(text).map_err(|_| Error::ValueError)?);
         if bytes.len() < 78 {
             return Err(Error::HDError);
         }
@@ -89,11 +108,13 @@ impl HdKey {
             return Err(Error::HDError);
         }
         if key.is_private() {
-            xpriv(&raw)?;
+            let mut check = xpriv(&raw)?;
+            wipe(&mut check);
         } else {
             xpub(&raw)?;
         }
-        let tag = bitcoin::base58::encode_check(&raw).as_bytes()[1..4].to_vec();
+        let encoded = Zeroizing::new(bitcoin::base58::encode_check(&raw));
+        let tag = encoded.as_bytes()[1..4].to_vec();
         if tag != if key.is_private() { b"prv" } else { b"pub" } {
             return Err(Error::HDError);
         }
@@ -137,6 +158,7 @@ impl HdKey {
 
     /// Base58Check, with the key's own version unless other bytes are passed.
     /// A version whose base58 form does not say `prv` or `pub` for this key is an `HDError`.
+    /// For a private key the text is the key: wiping it is the caller's work.
     pub fn to_base58(&self, version: Option<[u8; 4]>) -> Result<String, Error> {
         let text = bitcoin::base58::encode_check(
             &self.with_version(version.unwrap_or(self.version())).raw,
@@ -148,7 +170,8 @@ impl HdKey {
         Ok(text)
     }
 
-    /// The secret scalar. `HDError` for a public key.
+    /// The secret scalar, a copy of its own: wiping it is the caller's work. `HDError` for
+    /// a public key.
     pub fn secret_key(&self) -> Result<SecretKey, Error> {
         if !self.is_private() {
             return Err(Error::HDError);
@@ -164,7 +187,9 @@ impl HdKey {
     /// The public key, with a context of the caller.
     pub fn public_key_with<C: Signing>(&self, secp: &Secp256k1<C>) -> Result<PublicKey, Error> {
         if self.is_private() {
-            let public = xpriv(&self.raw)?.private_key.public_key(secp);
+            let mut parent = xpriv(&self.raw)?;
+            let public = parent.private_key.public_key(secp);
+            wipe(&mut parent);
             Ok(PublicKey::new(public))
         } else {
             Ok(PublicKey::new(xpub(&self.raw)?.public_key))
@@ -219,10 +244,12 @@ impl HdKey {
         } else {
             ChildNumber::Normal { index }
         };
-        let raw = xpriv(&self.raw)?
-            .derive_priv(secp, &[number])
-            .map_err(|_| Error::HDError)?
-            .encode();
+        let mut parent = xpriv(&self.raw)?;
+        let derived = parent.derive_priv(secp, &[number]);
+        wipe(&mut parent);
+        let mut child = derived.map_err(|_| Error::HDError)?;
+        let raw = child.encode();
+        wipe(&mut child);
         Ok(HdKey { raw }.with_version(self.version()))
     }
 
@@ -311,7 +338,7 @@ impl HdKey {
     /// The public key with the same derivation, with a context of the caller.
     pub fn to_public_with<C: Signing>(&self, secp: &Secp256k1<C>) -> Result<HdKey, Error> {
         let version = crate::slip132::pub_version_for_priv(self.version()).ok_or(Error::HDError)?;
-        let parent = xpriv(&self.raw)?;
+        let mut parent = xpriv(&self.raw)?;
         let public = Xpub {
             network: parent.network,
             depth: parent.depth,
@@ -320,6 +347,7 @@ impl HdKey {
             public_key: parent.private_key.public_key(secp),
             chain_code: parent.chain_code,
         };
+        wipe(&mut parent);
         Ok(HdKey {
             raw: public.encode(),
         }
@@ -327,7 +355,9 @@ impl HdKey {
     }
 }
 
-/// A WIF private key.
+/// A WIF private key. `Copy`, so the secret is not wiped when a `Wif` is dropped: it
+/// is the key of a descriptor with private keys in it, which nothing of the device
+/// flow of this crate loads.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Wif {
     /// The secret scalar.
@@ -341,7 +371,8 @@ pub struct Wif {
 impl Wif {
     /// Decodes WIF text: a known prefix, 32 bytes, and a `0x01` flag when compressed.
     pub fn parse(text: &str) -> Result<Wif, Error> {
-        let bytes = bitcoin::base58::decode_check(text).map_err(|_| Error::ValueError)?;
+        let bytes =
+            Zeroizing::new(bitcoin::base58::decode_check(text).map_err(|_| Error::ValueError)?);
         let (prefix, rest) = bytes.split_first().ok_or(Error::ValueError)?;
         let (secret, flag) = match rest.len() {
             32 => (rest, None),
@@ -372,22 +403,43 @@ impl Wif {
 /// WIF text.
 impl core::fmt::Display for Wif {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        let mut bytes = vec![self.prefix];
-        bytes.extend_from_slice(&self.secret.secret_bytes());
+        let mut bytes = Zeroizing::new(vec![self.prefix]);
+        let secret = Zeroizing::new(self.secret.secret_bytes());
+        bytes.extend_from_slice(&secret[..]);
         if self.compressed {
             bytes.push(0x01);
         }
-        f.write_str(&bitcoin::base58::encode_check(&bytes))
+        let text = Zeroizing::new(bitcoin::base58::encode_check(&bytes));
+        f.write_str(&text)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{descriptor::Descriptor, network::Network, slip132};
+    use crate::{descriptor::Descriptor, mnemonic, network::Network, slip132};
     use bitcoin::hex::{DisplayHex, FromHex};
 
     const SEED: &str = "5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4";
+
+    /// A private key prints where it sits, never what it is.
+    #[test]
+    fn the_debug_of_a_key_is_not_the_key() {
+        let root = mnemonic::root_key(
+            "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+            "",
+        )
+        .expect("root");
+        let shown = format!("{root:?}");
+        assert!(shown.starts_with("HdKey { private: true"), "{shown}");
+        let xprv = root.to_base58(None).expect("xprv");
+        assert!(!shown.contains(&xprv[..20]), "{shown}");
+        let seed = Vec::<u8>::from_hex(SEED).expect("hex");
+        let key = HdKey::from_seed(&seed).expect("key");
+        let shown = format!("{key:?}");
+        let head: Vec<String> = (0..12).map(|i| key.raw[i].to_string()).collect();
+        assert!(!shown.contains(&head.join(", ")), "{shown}");
+    }
 
     /// BIP-84 vector 1, derived with a context of the caller and with the path of the
     /// legacy: the same keys, the same addresses.

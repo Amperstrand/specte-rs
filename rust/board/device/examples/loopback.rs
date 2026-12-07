@@ -12,6 +12,12 @@
 //! The one argument is the network the device says it is on. The device comes up as a fresh
 //! one, as the firmware's does. `quit` and `!reset` end the process where the firmware would
 //! start the chip over. What it cannot do is feel a finger: there are no taps here.
+//!
+//! A request of the host is a line too, the USB side of the device:
+//! `{"cmd":"host","request":"fingerprint"}` is answered with `{"event":"host",..}` and the
+//! acknowledgement; `{"cmd":"host","request":"sign cHNi..."}` shows the confirmation and
+//! waits for the user, who is not here: without a `confirm` label nothing is ever tapped, so
+//! the request waits until the line `{"cmd":"click","text":"Cancel"}` (or `Confirm`) comes.
 
 use std::collections::BTreeMap;
 use std::io::{Read as _, Write as _};

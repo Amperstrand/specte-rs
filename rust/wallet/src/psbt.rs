@@ -265,15 +265,36 @@ pub struct Signed {
     pub signature: Vec<u8>,
 }
 
+/// Secrets on their way to a signature: wiped when they are dropped, however the
+/// signing ends.
+struct Secrets(Vec<(SecretKey, PublicKey)>);
+
+impl Drop for Secrets {
+    fn drop(&mut self) {
+        for (secret, _) in &mut self.0 {
+            secret.non_secure_erase();
+        }
+    }
+}
+
 /// Signs the inputs of a PSBT as `PSBTView.sign_input` of the legacy does for the
 /// device: with the keystore root, or with the one private key a wallet's descriptor
 /// derives for the input.
+///
+/// The key is wiped when the signer is dropped. A clone of it is a key of its own,
+/// wiped when it is dropped.
 #[derive(Clone)]
 pub struct Signer {
     root: Option<HdKey>,
     secret: SecretKey,
     key: PublicKey,
     fingerprint: Option<[u8; 4]>,
+}
+
+impl Drop for Signer {
+    fn drop(&mut self) {
+        self.secret.non_secure_erase();
+    }
 }
 
 impl Signer {
@@ -357,21 +378,22 @@ impl Signer {
         let Some(number) = input_sighash_type(&psbt.inputs[index], required) else {
             return Ok(Vec::new());
         };
+        // held where they are wiped however the signing ends: the keys are read where they lie
         let pairs = self.signing_keys(secp, psbt, index, spent.as_script())?;
         let mut cache = SighashCache::new(psbt.unsigned_tx.clone());
         let message = message(psbt, index, &mut cache, number)?;
         let mut signed = Vec::new();
-        for (secret, pubkey) in pairs {
+        for (secret, pubkey) in pairs.0.iter() {
             let signature = Signature {
-                signature: secp.sign_ecdsa(&message, &secret),
+                signature: secp.sign_ecdsa(&message, secret),
                 sighash_type: sighash_type(number)?,
             };
-            psbt.inputs[index].partial_sigs.insert(pubkey, signature);
+            psbt.inputs[index].partial_sigs.insert(*pubkey, signature);
             let mut bytes = signature.signature.serialize_der().to_vec();
             bytes.push(number as u8);
             signed.push(Signed {
                 input: index,
-                pubkey,
+                pubkey: *pubkey,
                 sighash_type: number,
                 signature: bytes,
             });
@@ -382,16 +404,17 @@ impl Signer {
     /// The keys the legacy signs an input with: for a root, every input derivation that
     /// carries the root fingerprint (the key derived on its path must be the one the
     /// derivation names), and for any key the key itself when the script that is signed
-    /// names its public key or its hash.
+    /// names its public key or its hash. Answered where they are wiped however they are
+    /// used, also when the way to them is cut short.
     fn signing_keys<C: Signing + Verification>(
         &self,
         secp: &Secp256k1<C>,
         psbt: &Psbt,
         index: usize,
         spent: &Script,
-    ) -> Result<Vec<(SecretKey, PublicKey)>, Error> {
+    ) -> Result<Secrets, Error> {
         let input = &psbt.inputs[index];
-        let mut pairs = Vec::new();
+        let mut pairs = Secrets(Vec::new());
         if let (Some(root), Some(fingerprint)) = (&self.root, self.fingerprint) {
             for (pubkey, (derivation_fingerprint, derivation)) in &input.bip32_derivation {
                 if *derivation_fingerprint.as_bytes() != fingerprint {
@@ -412,7 +435,7 @@ impl Signer {
                     return Err(Error::PSBTError);
                 }
                 let secret = child.secret_key().map_err(|_| Error::PSBTError)?;
-                pairs.push((secret, PublicKey::new(*pubkey)));
+                pairs.0.push((secret, PublicKey::new(*pubkey)));
             }
         }
         let script = input
@@ -425,7 +448,7 @@ impl Signer {
         if script.as_bytes().windows(33).any(|window| window == sec)
             || script.as_bytes().windows(20).any(|window| window == hash)
         {
-            pairs.push((self.secret, self.key));
+            pairs.0.push((self.secret, self.key));
         }
         Ok(pairs)
     }
@@ -680,5 +703,27 @@ mod tests {
                 expected.as_slice()
             );
         }
+    }
+
+    /// The key of a signer is wiped when the signer is dropped, whichever way it goes
+    /// out of scope; a copy taken before it still signs.
+    #[test]
+    fn a_dropped_signer_leaves_no_secret_behind() {
+        let root = HdKey::from_seed(&[0x07; 64]).expect("root");
+        let signer = Signer::new(&root).expect("signer");
+        let before = signer.secret.secret_bytes();
+        let mut slot = core::mem::MaybeUninit::<Signer>::uninit();
+        let at = slot.as_mut_ptr();
+        // SAFETY: `at` is valid for one `Signer`, written here and dropped in place.
+        let copy = unsafe {
+            at.write(signer);
+            let copy = core::ptr::read(at);
+            core::ptr::drop_in_place(at);
+            let after = core::ptr::read_volatile(&(*at).secret).secret_bytes();
+            assert_ne!(after, before, "the secret was not wiped");
+            copy
+        };
+        let mut psbt = one_p2pkh_input(&root.secret_key().expect("the key of the root"), None);
+        assert_eq!(copy.sign(&mut psbt, None).expect("signed").len(), 1);
     }
 }
