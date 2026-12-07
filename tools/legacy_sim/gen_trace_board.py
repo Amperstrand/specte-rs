@@ -302,7 +302,8 @@ class TraceGUI(SpecterGUI):
                     continue
                 while b"\\n" in res:
                     line, res = res.split(b"\\n", 1)
-                    line = line.strip()
+                    # NUL bytes come with a first boot after a flash: line noise, not a command
+                    line = line.strip(b"\\x00 \\t\\r\\n")
                     if not line:
                         continue
                     if line.startswith(b"!"):
@@ -316,8 +317,9 @@ class TraceGUI(SpecterGUI):
     async def _spike(self, line):
         # spike-only control lines, not part of the harness protocol
         if line == b"!status":
+            import platform
             self._write({"event": "status", "seq": self.seq, "screen": type(self.scr).__name__ if self.scr else None,
-                         "gc_mem_free": gc.mem_free(), "waiting": self.waiting})
+                         "gc_mem_free": gc.mem_free(), "waiting": self.waiting, "sd": platform.sdcard.is_present})
         elif line == b"!wipe":
             self._write({"event": "status", "wiping": True})
             import platform
@@ -388,6 +390,11 @@ def main() -> None:
     methods = substitute(methods, 'os.getenv("SPECTER_TRACE_DEBUG")', "TRACE_DEBUG", 1)
     quit_old = '            print("QUIT!")\n            sys.exit(1)'
     methods = substitute_once(methods, quit_old, '            self._write({"event": "ack", "cmd": "quit", "ok": True})\n            pyb.hard_reset()')
+    methods = substitute_once(
+        methods,
+        'self._write({"event": "ack", "ok": False, "error": "bad command: %s" % e})',
+        'self._write({"event": "ack", "ok": False, "error": "bad command: %s" % e, "line": str(line)[:80]})',
+    )
 
     commit = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True,
                             cwd=str(TRACE_SIM.parent)).stdout.strip() or "unknown"
