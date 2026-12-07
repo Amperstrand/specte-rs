@@ -1,0 +1,225 @@
+# Learning from the generative-migration session
+
+Written 2026-12-07 by the research session that ran the six experiments of 2026-12-06 and
+landed their patches. Question: what does that session teach about making the work better and
+repeatable? Method: the session's own records read against what was measured afterwards, the
+reports, the logs with their timestamps and the git reflog. "Verified" means seen in a file or
+a log today. Everything here is on `main` at `352ce53` or named with its commit.
+
+## 1. The session in time
+
+| when (UTC) | what | time |
+|---|---|---|
+| 12-06 19:27 | start of the session | |
+| night | six experiments (E1 to E6), the report, the proposed backlog entries | |
+| 12-07 07:25 to 08:17 | first landing run: the patches applied on `d40c9ca`, measured, merged into the local `main` (`6661081`) | 52 min |
+| 08:17 to about 08:45 | the same change measured again on the merged tree: the tier regenerated, replayed on the firmware, the nightly suite on three executors | 28 min |
+| 09:22 to 09:55 | second landing run: `origin/main` had moved by nine commits; the change re-based onto `219f7b5` and measured a third time, then pushed | 33 min |
+| 09:56 to 10:05 | the tools committed (`352ce53`), after eight of seventeen known-answer tests were restated for the new tables | 9 min |
+| 10:05 to 10:36 | one command for the whole verification ladder; whole snapshots of the two models compared for the first time | 31 min |
+
+One change was measured three times: about 1 h 50 min of a session of 15 h.
+
+## 2. What went wrong, and what changed
+
+### 2.1 A comparison between the models that was weaker than the harness
+
+The differential test of the generated stories (`rust/model/tests/generated_divergences.rs`
+when staged) compared a message with `contains`. It had the rule of
+`rust/model/tests/stories.rs:54-55`, the Rust story test of the gate, which the improvement
+session had listed on 2026-12-06 as IMP-016: the harness compares a message as the exact text.
+With the weaker rule the test said "0 differing steps" in two documents while 40 steps of 30
+stories differed: the Rust model kept `{{file}}` where the spec model shows an empty file
+name. Nothing found it until the generated tier ran on rust_sim for the first time,
+minutes before the push.
+
+Changed: the test compares as the harness does; the model was fixed (`4e8f9f2`); the documents
+were corrected (`f1bdc09`). Proposal 5.2 makes the Rust story test of the gate exact too.
+
+Rule: a comparison between models takes its rules from the harness
+(`python/specter_harness/expectations.py`), never from another test. A tier is verified when
+it has run on every executor.
+
+### 2.2 The generator and the Robot suites disagreed on a default
+
+A story whose setup names no network ran on `main` in the Python model and on `regtest` in
+every Robot suite, because `Start Device` hands its network to the backend
+(`python/specter_harness/device.py:179`). Seven of the 45 firmware-replayable stories failed
+on a label that names the current network. The failure looked like a difference between the
+spec model and the firmware; it was a difference between two defaults.
+
+Changed: the explorer pins the network the suites use (`tools/specgen/explore.py`,
+`ROBOT_NETWORK`), recorded as GEN-015. Proposal 5.4 removes the second default.
+
+### 2.3 The change was measured three times because `main` moved twice
+
+The first measurement (07:25 to 07:44) was made on `d40c9ca`. By 09:22 `origin/main` was nine
+commits further, none of them touching the four files of the change, and the only gate input
+that differed was `spec/legacy-map.json`. The change had to be re-based and measured again
+before it could be pushed. The improvement session measured the same thing inside the
+supervisor (IMP-015: of 36 red rows, 24 were infrastructure).
+
+Changed: the order of a landing, written down in section 3: fetch, worktree from `origin/main`,
+measure there, fetch again, push. Measure on the commit that will be pushed, never on a
+branch of one's own.
+
+### 2.4 A command timeout turned into a list of failures
+
+The shell of the session kills a command after 120 seconds. A Robot suite on rust_sim takes
+two minutes and on the firmware simulator ten. Two runs were killed that way, and each
+printed "Test execution stopped due to a fatal error" for every story it did not run: lines
+that look like failing stories. Both lists were nearly reported.
+
+Changed: long runs go to the background and the exit status and the last summary line are
+read before any count is; `verify_tier.py` runs them without a timeout and reads `output.xml`.
+
+### 2.5 Known-answer tests stated facts of one commit
+
+`tools/specgen/test_identity.py` names rows by their position in a file and states counts:
+259 rows, twelve rows without a driver, a dead guard at `core:40`. IMP-020 changed the tables;
+on `main` eight of the seventeen tests failed: the rows had moved by one to eight positions. The tests
+were run only because the tools were about to be committed.
+
+Changed: rows are named by what they are (where they start, where they go, what drives them);
+the counts live in one block `FACTS` with the commit they hold for, and the first test says
+"the tables changed since <commit>: re-derive FACTS" when they do.
+
+Rule: a fact about the spec that a test states carries the commit it was read at.
+
+### 2.6 A record written before it was true
+
+The landing document of the first run said the infrastructure worktree was removed while it
+still existed, and it named three of the firmware failures from memory: one was a stale stack
+after a wallet rename, not an address screen; two were on the recovery screen, not after a
+rename. All of it was caught by reading the `output.xml` and the traces again, before the
+commit.
+
+Rule: a close-out is read from the state (worktree list, `git status`, the evidence files),
+never written from the intention.
+
+### 2.7 The simulator a rust_sim run starts is the one cargo built last
+
+`python/specter_harness/rust_sim.py:37-47` takes the first `specte-sim` it finds; every
+worktree of the host builds into `/root/.cargo-target`, so another lane's build replaces the
+binary under a running measurement. IMP-022 measured this once inside a hand run. In this
+session the provenance was checked by hand each time (the binary built at 09:25 was checked
+for a symbol of the commit under test).
+
+Changed: `verify_tier.py` names the binary in its report and lists the sources newer than
+it. A real guard is proposal 5.5.
+
+### 2.8 A flag no story looks at
+
+The first comparison of whole snapshots between the two models (10:05) found 127 snapshots of
+74 stories in which the spec model says `popup: true` and the Rust model `false`: the main
+menu and the wallet screens after a host request. The firmware traces show the main menu with
+`popup: false` after a host request (`gen.023` step 22, `gen.028` step 18 of the tier's
+traces), so the spec model is wrong. The cause is `python/specter_harness/spec.py:407-408`:
+the reset compares `target` with `$pop` after lines 389 to 394 have already replaced it, and
+a request answered from the tables (line 685 sets the flag, the branch at 790 returns without
+clearing it) never passes `$pop` at all. No committed story expects `popup` (0 of 370), so
+the gate cannot see it.
+
+Changed: nothing in the harness (proposal 5.1); `rust/snapshot_parity.rs` is now a step of
+the ladder.
+
+Rule: expectations look at some fields of some steps; a standing comparison of whole snapshots
+is what finds a difference no expectation names.
+
+## 3. What is repeatable now
+
+```
+.venv/bin/python tools/specgen/verify_tier.py --out build/specgen/verify-$(git rev-parse --short HEAD) &
+```
+
+| step | what it guards | time |
+|---|---|---|
+| generate (`explore.py`) | 250 stories to 197 of the 272 rows | 6 min, 37 s with the cache |
+| `tools/validate_spec.py` | every story replays in the Python model | 1 s |
+| `tools/compile_spec.py` | the tier is in `rust/model/spec.json` | 1 s |
+| `generated_divergences.rs` | the Rust model meets every expectation, a message exactly | 17 s for both |
+| `snapshot_parity.rs` | the Rust model shows what the Python model shows, in every field | |
+| `tools/gen_robot.py` | the suites exist | 1 s |
+| Robot, spec model | the stories replay through the harness | 1 s |
+| Robot, rust_sim | the Rust window's model under the harness | 2 min |
+| Robot, firmware simulator | the firmware | 10 min |
+
+The three Robot steps run at the same time: 10 min 41 s wall clock on `352ce53`. The ladder refuses a
+tree that carries changes in the files it regenerates, and puts the tree back whatever
+happens. Its exit status is 0 when the models agree, 2 when they do not, 1 when a step did
+not run; what the firmware shows is reported.
+
+The order of a landing, learned in 2.3:
+
+1. `git fetch origin`; an infrastructure worktree from `origin/main`; the change applied there.
+2. `heavy cargo build -q -p specte-sim` in `rust/` (about 90 s), then `tools/gate.sh`: it
+   takes 85 s with warm builds.
+3. the nightly suite on the three executors (about a minute each), and the ladder.
+4. commit; move the local `main` (`merge --ff-only`, or `reset --keep` when it carries
+   another session's files); `git fetch origin` again; push when `origin/main` is unchanged.
+5. the worktree removed, the report read from the state.
+
+## 4. The measures of the improvement loop, on `main` today
+
+The baseline of the improvement session is `experiments/2026-12-06-baseline.md` (commit
+`2e0ddf8`). The same measures, taken today on `352ce53`:
+
+| measure | 12-06, `2e0ddf8` | 12-07, `352ce53` | source |
+|---|---|---|---|
+| specified | 104 states, 246 transitions | 108 states, 272 transitions | `tools/compile_spec.py` |
+| stories | 99 | 120 committed; the generated tier adds 250 | `spec/stories/` |
+| transitions fired by the committed stories | 99 of 246 (92 of 173 simulator-testable) | 118 of 272 (102 of 177 simulator-testable) | `tools/coverage.py --json` |
+| states seen by the committed stories | 65 of 104 | 74 of 108 | same |
+| host commands exercised by the committed stories | 8 of 18 | 8 of 18 | same |
+| rows the committed stories fire, counted per row | not counted | 124 of 272 | `tools/specgen/identity.py` |
+| rows the generated tier reaches | none | 197 of 272 (172 of the 189 live simulator rows) | `explore.py` |
+| transitions fired with the generated tier added | not counted | 178 of 272 (152 of 177 simulator-testable) | `tools/coverage.py --json` |
+| seeded defects | 13: 6 noticed, 7 alive | 15 mutants at `76d2683`: committed stories kill 8, the generated tier 12, with whole button lists 14 | `experiments/2026-12-06-generated-stories-vs-seeded-defects.md` |
+| model against model | 8 requests: 2 answers differ | 2,606 steps: 0 expectations differ; 2,856 whole snapshots: 127 differ, one cause (2.8) | the ladder |
+| the generated tier on the firmware | none | 45 stories: 25 pass; 20 differences between the spec model and the firmware, listed in the landing document | Robot `legacy_sim` |
+| the generated tier on rust_sim | none | 43 of 45 (GEN-017, GEN-013) | Robot `rust_sim` |
+| the generated tier on the spec model | none | 43 of 45 (the same two) | Robot spec |
+
+Two tools count what the stories fire and do not count alike: `tools/coverage.py` by key
+(`from`, action, argument), `identity.py` per row of the tables. Each number is given as its
+tool prints it.
+
+The generated tier is the largest single change in these measures: it reaches 62 rows that
+no committed story fires, and it kills four of the seven defects the committed stories leave
+alive; two more die only when a story compares the whole button list, which the generated
+stories do not carry yet (the Rust story test has no exact form).
+
+## 5. Proposals for the owner's word
+
+Each one changes a file that judges work, so each is a proposal. The first two are one line
+each.
+
+1. **`python/specter_harness/spec.py`: clear the popup flag** (2.8). Reset it where `$pop` is
+   resolved, before `target` is replaced, and where a request is answered from the tables.
+   Measured by the ladder: 127 differences become 0.
+2. **`rust/model/tests/stories.rs:54-55`: a message is the exact text**, as the harness
+   compares it (IMP-016). Four expectations of the committed stories carry a message.
+3. **`tools/gen_robot.py`: a label with a line break** (GEN-017): one story of the tier
+   cannot run on any executor because the generator writes the break into a Robot list.
+4. **One default network** (GEN-015): either the integrity check refuses a setup without a
+   network, or the validator and the suites read the same default.
+5. **A rust_sim run refuses a binary older than its sources, or builds into a target
+   directory of its own** (IMP-022).
+6. **The ladder as a standing check**: nightly on `main`, and the two Rust comparisons as a
+   step of the gate on a tier kept in the repository. The ladder found two defects in its
+   first run that 370 stories and the gate had not.
+
+## 6. Limits
+
+- The numbers of section 4 are of one day and one commit; they are to be taken again the
+  same way before they are compared with a later day.
+- The snapshot comparison is between the two models. Against the firmware there is only what
+  a story expects: the harness compares the fields a story names, so a difference in a field
+  no story names (like the popup flag) would not be seen on the firmware simulator either.
+- The ladder's freshness check of the simulator is by modification time; a file rewritten by
+  a checkout with the same content reads as newer (it did in the first run).
+- The 20 firmware failures of the tier are classified by hand from messages and traces; the
+  classification is in the landing document, not in the report.
+- This retrospective is written by the session it reads. Its records are complete for the
+  landings (logs with timestamps) and thin for the night (the experiments have documents,
+  not times).
