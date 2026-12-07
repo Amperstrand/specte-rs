@@ -144,7 +144,7 @@ wallet crate, IMP-020, every change to a file that judges or reports the work.
   drawn and the maps over-state these templates.
 
 <!-- closeout:start -->
-## Closeout (written from live state at 2026-12-07T08:11Z; refreshed after the window, when the owner asked for the PRs to be reviewed)
+## Closeout (written from live state at 2026-12-07T08:12Z; refreshed after the window, when the owner asked for the PRs to be reviewed)
 
 **Window.** Opened 21:16Z on 2026-12-06, ended 06:40Z on 2026-12-07 (07:40 CET); no tick and
 no watcher was armed after the 04:10Z wake. This version was written after the window, at
@@ -152,9 +152,9 @@ the owner's request. The supervisor was not armed in the window (reason in the 2
 of the ledger); at this writing its service is `inactive` and 0
 `tools/supervisor.py` process(es) run.
 
-**On `main` since the open.** 33 commits since `76d2683`: 11 carry the
+**On `main` since the open.** 34 commits since `76d2683`: 11 carry the
 checkpoint subject of this file (its three other notes commits are in the list); the other
-22:
+23:
 
 - `3cd7a14` window: night of 2026-12-06 opened; port map and legacy map regenerated from the full gate (PASS)
 - `402d6e7` widget: arc and mbox drawn by the Slint window (progress spinner, exit dialog)
@@ -178,32 +178,34 @@ checkpoint subject of this file (its three other notes commits are in the list);
 - `ffd796d` supervisor: a work-list story is replayed on the firmware before a unit is built for it (IMP-021)
 - `a9efa43` supervisor: a unit's brief names the spec model, not the firmware, as the one that shows the unexpected screen
 - `a36fde2` EXP-A step 3: attribute traced calls to the defining module (#8)
+- `9281fa6` window notes: closeout from live state
 
-**The four PRs of the window** (state read from GitHub at this writing):
+**The PRs of the window** (four opened in it, #9 by the research wake at 06:40 CET; state read from GitHub at this writing):
 
 - #5 MERGED (infra/supervisor-rendered): supervisor: widget queue in step with what the window draws
 - #6 MERGED (infra/rendered-widget-types): status: RENDERED_WIDGET_TYPES in step with the window (maps regenerate
 - #7 CLOSED (research/EXP-E-20261206): research: EXP-E step 0, the transitions one generated story fires (tes
 - #8 MERGED (research/exp-a-step3): EXP-A step 3: attribute traced calls to the defining module
+- #9 MERGED (research/EXP-E-20261207): research: EXP-E step 1, amplify wallets.rename mechanically (3 rows, o
 
-All four were reviewed after the window at the owner's request: #5, #6, #9 and #8 merged
+All five were reviewed after the window at the owner's request: #5, #6, #9 and #8 merged
 (#6 rebuilt on `main` first), #7 closed as superseded by #9. The evidence is in one comment
 on each PR. #8 is the research of the night (experiment A, steps 1 to 3).
 
-**Gates.** In this checkout: last gate run: mode=all at=2026-12-07T09:07:29+01:00 (2m43s old); gate result: PASS. With an isolated build directory: gate result: PASS (rw-review-gate-main.log, written 2026-12-07T08:08Z); that run is the gate on `main` after the merges. One failure in the
+**Gates.** In this checkout: last gate run: mode=all at=2026-12-07T09:07:29+01:00 (3m10s old); gate result: PASS. With an isolated build directory: gate result: PASS (rw-review-gate-main.log, written 2026-12-07T08:08Z); that run is the gate on `main` after the merges. One failure in the
 window, at 00:10Z, caused by the shared cargo build directory and not by a change on `main`
 (00:27Z line of the ledger, decision 8 of `docs/handoff/hermes.md`).
 
 **Supervisor.** Ledger at 58 rows, last unit `widget:xpub` green. Not armed: its only queue unit
 is `divergence:text-saved`, the path of the IMP-020 lane (23:16Z line).
 
-**OpenCode lanes at this writing.** New session - 2026-12-06T09:43:51.385Z, idle 0 min; Compiler-assisted firmware migration research pl, idle 0 min; U16 RAM layers task in ccid-firmware-rs, idle 70 min.
+**OpenCode lanes at this writing.** Compiler-assisted firmware migration research pl, idle 0 min; New session - 2026-12-06T09:43:51.385Z, idle 0 min; U16 RAM layers task in ccid-firmware-rs, idle 71 min.
 
 **Worktrees.**
 
 - `specte-rs` 6661081, 27 modified, 17 untracked
 - `specte-rs-genmigrate` 6661081, 2 modified, 2 untracked
-- `specte-rs-hermes-widgets` 64f3a6b
+- `specte-rs-hermes-widgets` 9281fa6
 - `specte-rs-infra-imp-021` a9efa43
 - `specte-rs-infra-initial-state` 6661081
 - `specte-rs-infra-rendered` b8c04f5
