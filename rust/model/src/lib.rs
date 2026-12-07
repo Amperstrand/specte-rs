@@ -11,10 +11,23 @@
 //! 2. replay the user stories (`spec/stories`) as tests, so every story is
 //!    checked against the model in `cargo test` exactly as it is checked
 //!    against the legacy simulator by the Robot suites.
+//!
+//! The crate also builds without `std` (`--no-default-features`), for the microcontroller:
+//! `alloc` only. The one thing it cannot do there is read a clock, so a `no_std` caller hands
+//! the model one: see [`Clock`] and [`Model::with_clock`]. With the default feature `std` the
+//! model reads the system clock and [`Model::new`] exists.
 
+#![cfg_attr(not(feature = "std"), no_std)]
+extern crate alloc;
+
+use alloc::boxed::Box;
+use alloc::collections::BTreeMap;
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec;
+use alloc::vec::Vec;
 use serde::Deserialize;
 use serde_json::Value as J;
-use std::collections::BTreeMap;
 
 pub const SPEC_JSON: &str = include_str!("../spec.json");
 
@@ -88,6 +101,8 @@ pub struct Transition {
     pub host_result: Option<String>,
     #[serde(default)]
     pub pipeline: Option<String>,
+    #[serde(default)]
+    pub error: Option<String>,
 }
 
 fn default_depth() -> J {
@@ -111,6 +126,8 @@ pub struct Spec {
     pub legacy_commit: String,
     pub template_to_legacy_class: BTreeMap<String, String>,
     pub network_names: BTreeMap<String, String>,
+    #[serde(default)]
+    pub network_short_names: BTreeMap<String, String>,
     pub default_variables: BTreeMap<String, J>,
     pub states: BTreeMap<String, State>,
     pub menus: BTreeMap<String, Menu>,
@@ -300,7 +317,7 @@ pub fn normalize_label(label: &str) -> String {
     if stripped.is_empty() { label.to_string() } else { stripped }
 }
 
-pub fn template(text: &str, vars: &BTreeMap<String, Var>) -> String {
+pub fn template(text: &str, vars: &BTreeMap<String, Var>, spec: &Spec) -> String {
     let mut out = String::new();
     let mut rest = text;
     while let Some(start) = rest.find("{{") {
@@ -309,7 +326,7 @@ pub fn template(text: &str, vars: &BTreeMap<String, Var>) -> String {
         match after.find("}}") {
             Some(end) => {
                 let key = after[..end].trim();
-                out.push_str(&lookup(key, vars));
+                out.push_str(&lookup(key, vars, spec));
                 rest = &after[end + 2..];
             }
             None => {
@@ -322,28 +339,23 @@ pub fn template(text: &str, vars: &BTreeMap<String, Var>) -> String {
     out
 }
 
-fn lookup(key: &str, vars: &BTreeMap<String, Var>) -> String {
+fn lookup(key: &str, vars: &BTreeMap<String, Var>, spec: &Spec) -> String {
+    // network names come from the compiled spec (spec/menus.json), never from a table here
+    let net = || vars.get("network").map(|v| v.as_str()).unwrap_or_default();
     match key {
-        "network_name" => {
-            let net = vars.get("network").map(|v| v.as_str()).unwrap_or_default();
-            NET_NAMES.iter().find(|(k, _)| *k == net).map(|(_, v)| v.to_string()).unwrap_or(net)
-        }
-        "coin" => {
-            let net = vars.get("network").map(|v| v.as_str()).unwrap_or_default();
-            match net.as_str() {
-                "test" | "regtest" | "signet" | "liquidtestnet" | "elementsregtest" => "1",
-                _ => "0",
-            }
-            .to_string()
-        }
-        _ => vars.get(key).map(|v| v.as_str()).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("{{{{{}}}}}", key)),
+        "network_name" => spec.network_names.get(&net()).cloned().unwrap_or_else(|| net()),
+        "network_short" => spec.network_short_names.get(&net()).cloned().unwrap_or_else(|| net()),
+        "coin" => match net().as_str() {
+            "test" | "regtest" | "signet" | "liquidtestnet" | "elementsregtest" => "1".to_string(),
+            _ => "0".to_string(),
+        },
+        _ => match vars.get(key) {
+            Some(Var::Str(s)) => s.clone(),
+            Some(v) if !v.as_str().is_empty() => v.as_str(),
+            _ => format!("{{{{{}}}}}", key),
+        },
     }
 }
-
-const NET_NAMES: &[(&str, &str)] = &[
-    ("main", "Bitcoin Mainnet"), ("test", "Testnet"), ("regtest", "Regtest"), ("signet", "Signet"),
-    ("liquidv1", "Liquid Mainnet"), ("liquidtestnet", "Liquid Testnet"), ("elementsregtest", "Liquid Regtest"),
-];
 
 // ------------------------------------------------------------------ snapshot
 #[derive(Clone, Debug, PartialEq)]
@@ -390,6 +402,29 @@ impl Action {
     }
 }
 
+// -------------------------------------------------------------------- clock
+/// The time the model needs. One use: the seed of a shuffled keypad, which must differ on
+/// every showing. With the `std` feature the model reads the system clock (`SystemClock`);
+/// without it there is no clock to read and the caller supplies one in [`Model::with_clock`],
+/// so a device states where the unpredictability of its keypad comes from.
+///
+/// The model asks for a `Send` clock: the simulator shares one model between its threads.
+pub trait Clock: Send {
+    /// Nanoseconds since the Unix epoch, or any other number that changes on every call.
+    fn now_ns(&mut self) -> u64;
+}
+
+/// The clock of the host: the system clock (`std` only).
+#[cfg(feature = "std")]
+pub struct SystemClock;
+
+#[cfg(feature = "std")]
+impl Clock for SystemClock {
+    fn now_ns(&mut self) -> u64 {
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0)
+    }
+}
+
 // -------------------------------------------------------------------- model
 pub struct Model {
     pub spec: Spec,
@@ -403,10 +438,24 @@ pub struct Model {
     in_host_request: bool,
     as_popup: bool,
     host_cmd: Option<String>,
+    /// keys of the screen's button map in the order they are shown (a shuffled keypad changes
+    /// them every time the screen is shown), empty when the spec order is used
+    pad: Vec<String>,
+    pad_seq: u64,
+    /// where the seed of a shuffled keypad comes from (see [`Clock`])
+    clock: Box<dyn Clock>,
 }
 
 impl Model {
+    /// The model with the clock of the host. `std` only: the simulator and the tests use it.
+    #[cfg(feature = "std")]
     pub fn new(spec: Spec, start: &str, variables: BTreeMap<String, Var>) -> Model {
+        Model::with_clock(spec, start, variables, Box::new(SystemClock))
+    }
+
+    /// The model with the clock of the caller (see [`Clock`]). Without the `std` feature this
+    /// is the only constructor.
+    pub fn with_clock(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>) -> Model {
         let mut vars = BTreeMap::new();
         for (k, v) in &spec.default_variables {
             vars.insert(k.clone(), Var::from_json(v));
@@ -424,9 +473,17 @@ impl Model {
             in_host_request: false,
             as_popup: false,
             host_cmd: None,
+            pad: vec![],
+            pad_seq: 0,
+            clock,
         };
-        m.enter(start, 1, "");
+        m.enter(start, 1, "", None);
         m
+    }
+
+    /// The clock the model asks for the seed of a shuffled keypad (see [`Clock`]).
+    pub fn set_clock(&mut self, clock: Box<dyn Clock>) {
+        self.clock = clock;
     }
 
     /// True while a host request is waiting for the user to answer a popup.
@@ -440,7 +497,7 @@ impl Model {
 
     /// Close the popup of a finished host request (what "OK" on the last alert does).
     pub fn close_host_popup(&mut self) -> Snapshot {
-        self.enter("$pop", 1, "")
+        self.enter("$pop", 1, "", None)
     }
 
     pub fn str_var(&self, key: &str) -> String {
@@ -478,7 +535,7 @@ impl Model {
                 if it.section.is_some() {
                     continue;
                 }
-                out.push(Button { text: template(it.label.as_deref().unwrap_or(""), &self.vars), value: it.value.clone() });
+                out.push(Button { text: template(it.label.as_deref().unwrap_or(""), &self.vars, &self.spec), value: it.value.clone() });
             }
             if let Some(back) = &menu.back {
                 let label = back.get("label").and_then(|l| l.as_str()).unwrap_or("\u{F053} Back").to_string();
@@ -488,7 +545,7 @@ impl Model {
         }
         st.buttons.iter().map(|b| {
             let a = alias(b, &self.spec);
-            Button { text: template(&a, &self.vars), value: None }
+            Button { text: template(&a, &self.vars, &self.spec), value: None }
         }).collect()
     }
 
@@ -497,7 +554,7 @@ impl Model {
         if let Some(mid) = &st.menu {
             for it in self.menu_items(&self.spec.menus[mid]) {
                 if let Some(s) = it.section {
-                    out.push(template(&s, &self.vars).to_uppercase());
+                    out.push(template(&s, &self.vars, &self.spec).to_uppercase());
                 }
             }
         }
@@ -517,9 +574,9 @@ impl Model {
         Snapshot {
             legacy_class: self.spec.template_to_legacy_class.get(&template_id).cloned().unwrap_or_else(|| template_id.clone()),
             template: template_id,
-            title: template(&title, &self.vars),
-            note: note.map(|n| template(&n, &self.vars)).unwrap_or_default(),
-            message: template(st.message.as_deref().unwrap_or(""), &self.vars),
+            title: template(&title, &self.vars, &self.spec),
+            note: note.map(|n| template(&n, &self.vars, &self.spec)).unwrap_or_default(),
+            message: template(st.message.as_deref().unwrap_or(""), &self.vars, &self.spec),
             labels: self.labels_of(st).iter().map(|l| l.clone()).collect(),
             buttons: self.buttons_of(st),
             popup: st.modal || self.as_popup,
@@ -533,7 +590,7 @@ impl Model {
         snap
     }
 
-    fn enter(&mut self, target: &str, depth: usize, pipeline: &str) -> Snapshot {
+    fn enter(&mut self, target: &str, depth: usize, pipeline: &str, error: Option<&str>) -> Snapshot {
         let mut target = target.to_string();
         if target == "$pop" {
             let depth = depth.min(self.stack.len()).max(1);
@@ -549,7 +606,9 @@ impl Model {
         } else if target == "$self" {
             target = self.state.clone();
         } else if target == "error" {
-            let st = State { screen: Some("alert".into()), title: Some("Error!".into()), note: None, message: None,
+            let text = error.unwrap_or("Unknown error");
+            let title = text.split_once(": ").map(|(t, _)| t).unwrap_or(text);
+            let st = State { screen: Some("alert".into()), title: Some(title.into()), note: None, message: None,
                              modal: false, menu: None, buttons: vec!["\u{F053} Back".into()], with_cancel: false };
             self.spec.states.insert("dyn.error".into(), st);
             target = "dyn.error".into();
@@ -570,7 +629,46 @@ impl Model {
                 None => break,
             }
         }
+        self.show_screen();
         self.emit()
+    }
+
+    /// The spec row that completes the text area of this state's template, when it has one.
+    fn text_area(&self, state: &str) -> J {
+        let tpl = self.spec.states.get(state).and_then(|st| st.screen.as_deref()).unwrap_or("");
+        self.spec.theme["layout"]["text_areas"][tpl].clone()
+    }
+
+    /// The model variable a text area of this state shows and that the keypad and the
+    /// `digits` command fill (the spec names it; numeric screens use "account_input").
+    fn input_buffer(&self, state: &str) -> String {
+        self.text_area(state)["buffer"].as_str().unwrap_or("account_input").to_string()
+    }
+
+    /// What a screen shows the moment it is entered: a masked entry (the PIN) starts empty,
+    /// and a shuffled keypad gets a new order from the generator.
+    fn show_screen(&mut self) {
+        let ta = self.text_area(&self.state);
+        if ta["mask"].is_string() {
+            let buf = ta["buffer"].as_str().unwrap_or("account_input").to_string();
+            self.set(&buf, Var::Str(String::new()));
+        }
+        self.pad = vec![];
+        let tpl = self.spec.states.get(&self.state).and_then(|st| st.screen.clone()).unwrap_or_default();
+        let kb = &self.spec.theme["layout"]["keypads"][tpl.as_str()];
+        let mut keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
+        if kb["shuffle"].as_bool() == Some(true) && !keys.is_empty() {
+            self.pad_seq += 1;
+            let clock = self.clock.now_ns();
+            // the digits change cells, the clear key and the blank keep theirs
+            let digits: Vec<usize> = (0..keys.len()).filter(|&i| !keys[i].is_empty() && keys[i].chars().all(|c| c.is_ascii_digit())).collect();
+            let mut rolled: Vec<String> = digits.iter().map(|&i| keys[i].clone()).collect();
+            rolled = shuffle_keys(&rolled, clock ^ self.pad_seq.wrapping_mul(0x9E3779B97F4A7C15));
+            for (i, &cell) in digits.iter().enumerate() {
+                keys[cell] = rolled[i].clone();
+            }
+            self.pad = keys;
+        }
     }
 
     fn start_pipeline(&mut self, name: &str) {
@@ -669,12 +767,11 @@ impl Model {
             return want.starts_with("Switchnetwork");
         }
         if arg == "{{network item}}" {
-            for (net, name) in NET_NAMES {
-                if want == normalize_label(name) {
-                    flags.insert("$value".into(), Val::Str(net.to_string()));
-                    *value = Some(J::from(*net));
-                    return true;
-                }
+            let names: Vec<(String, String)> = self.spec.network_names.clone().into_iter().collect();
+            if let Some((net, _)) = names.iter().find(|(_, name)| want == normalize_label(name)) {
+                flags.insert("$value".into(), Val::Str(net.clone()));
+                *value = Some(J::from(net.clone()));
+                return true;
             }
             return false;
         }
@@ -689,9 +786,19 @@ impl Model {
             return self.host(request, confirm.as_deref());
         }
         if let Action::Digits(d) = action {
-            let cur = self.str_var("account_input");
-            self.set("account_input", Var::Str(cur + d));
+            let buf = self.input_buffer(&self.state);
+            let cur = self.str_var(&buf);
+            self.set(&buf, Var::Str(cur + d));
             return Ok(self.emit());
+        }
+        // the clear key of a masked keypad (LVGL SYMBOL.CLOSE, PinScreen.reset): the entry starts
+        // over and the screen stays; the flow tables have no row for it
+        if let Action::Key(k) = action {
+            if k == "\u{F00D}" && self.pad.iter().any(|p| p == k) && self.text_area(&self.state)["mask"].is_string() {
+                let buf = self.input_buffer(&self.state);
+                self.set(&buf, Var::Str(String::new()));
+                return Ok(self.emit());
+            }
         }
         let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
         let prev_state = self.state.clone();
@@ -724,7 +831,11 @@ impl Model {
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" && matches!(action, Action::Pin(_)) {
             // the new PIN was confirmed: it is the PIN from now on (set below after enter)
         }
-        let snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"));
+        let snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), t.error.as_deref());
+        if self.text_area(&prev_state)["mask"].is_string() {
+            let buf = self.input_buffer(&prev_state);
+            self.set(&buf, Var::Str(String::new()));
+        }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" {
             if let Action::Pin(p) = action {
                 self.set("pin", Var::Str(p.clone()));
@@ -850,12 +961,17 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         }
     }
 
+    /// The screens the command table names for this command, without their notes.
+    fn command_screens(&self, cmd_id: &str) -> Vec<String> {
+        self.spec.commands[cmd_id]["gui"].as_array().map(|a| {
+            a.iter().filter_map(|g| g.as_str().map(|x| x.split(" (").next().unwrap_or("").to_string())).collect()
+        }).unwrap_or_default()
+    }
+
     /// First screen the command table names for this command, if any.
     fn host_first_screen(&self, cmd_id: &str) -> Option<String> {
-        let gui: Vec<String> = self.spec.commands[cmd_id]["gui"].as_array().map(|a| {
-            a.iter().filter_map(|g| g.as_str().map(|x| x.split(" (").next().unwrap_or("").to_string())).collect()
-        }).unwrap_or_default();
-        gui.iter().find(|g| self.spec.states.contains_key(g.as_str()) && !g.starts_with("prompt.wallet_nokey")).cloned()
+        self.command_screens(cmd_id).iter()
+            .find(|g| self.spec.states.contains_key(g.as_str()) && !g.starts_with("prompt.wallet_nokey")).cloned()
     }
 
     /// Answer of a command that needs no interaction (fingerprint, listwallets, ...).
@@ -940,8 +1056,9 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         let Some(first) = self.host_begin(request) else { return Ok(self.snapshot()) };
         let first_state = self.state.clone();
         let mut snap = first;
+        let screens = self.command_screens(self.host_cmd.as_deref().unwrap_or(""));
         for _ in 0..16 {
-            if !self.in_host_request || self.host_result.is_some() || self.state == "alert.tx_signed" {
+            if !self.in_host_request || self.host_result.is_some() || self.state == "alert.tx_signed" || !screens.iter().any(|g| *g == self.state) {
                 break;
             }
             self.act(&Action::Click(confirm.clone()))?;
@@ -954,7 +1071,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         if self.host_cmd.as_deref() == Some("sign") && self.state == "alert.tx_signed" {
             // USB answers with the PSBT itself: the model declares the legacy vector
             self.host_result = self.spec.commands["sign"]["example"]["response"].as_str().map(str::to_string);
-            self.enter("$pop", 1, "");
+            self.enter("$pop", 1, "", None);
         }
         Ok(Self::first_popup(&snap, &first_state, self))
     }
@@ -963,18 +1080,214 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         let (t, flags, _) = self.find_transition(&Action::Click(confirm.into()), None).ok_or_else(|| format!("cannot answer prompt in {} with {:?}", self.state, confirm))?;
         self.apply_set(&t.set, &flags);
         self.host_result = self.map_host_result(t.host_result.as_deref());
-        self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "");
+        self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "", t.error.as_deref());
         Ok(())
+    }
+}
+
+// ------------------------------------------------------------------ qr code
+/// QR encoder of the `qrcode` widget rows (ISO/IEC 18004: byte mode, error correction level M,
+/// versions 1-10, mask 0). Versions 1-10 carry up to 213 bytes, more than a "bitcoin:" address
+/// URI or an xpub; a longer payload gives an empty matrix and no code is drawn.
+pub mod qr {
+    // a module of its own: the items of the alloc prelude are not in scope here
+    use alloc::vec;
+    use alloc::vec::Vec;
+
+    /// level M, per version: error correction codewords per block, then blocks and data codewords of group 1 and 2
+    const BLOCKS: [[usize; 5]; 10] = [
+        [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0],
+        [16, 4, 27, 0, 0], [18, 4, 31, 0, 0], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44],
+    ];
+    /// centres of the alignment patterns, per version
+    const ALIGN: [&[usize]; 10] = [&[], &[6, 18], &[6, 22], &[6, 26], &[6, 30], &[6, 34], &[6, 22, 38], &[6, 24, 42], &[6, 26, 46], &[6, 28, 50]];
+
+    fn gf_mul(mut a: u8, mut b: u8) -> u8 {
+        let mut p = 0;
+        while b != 0 {
+            if b & 1 != 0 { p ^= a; }
+            b >>= 1;
+            a = (a << 1) ^ if a & 0x80 != 0 { 0x1d } else { 0 };
+        }
+        p
+    }
+
+    /// the error correction codewords of one block (Reed-Solomon over GF(2^8), polynomial 0x11d)
+    fn ecc(data: &[u8], count: usize) -> Vec<u8> {
+        let mut gen = vec![1u8];
+        let mut root = 1u8;
+        for _ in 0..count {
+            let mut next = vec![0u8; gen.len() + 1];
+            for (k, &g) in gen.iter().enumerate() {
+                next[k] ^= gf_mul(g, root);
+                next[k + 1] ^= g;
+            }
+            gen = next;
+            root = gf_mul(root, 2);
+        }
+        let mut rem = vec![0u8; count];
+        for &b in data {
+            let f = b ^ rem[0];
+            rem.remove(0);
+            rem.push(0);
+            // the register holds the remainder by falling degree: slot k is degree count-1-k
+            for (k, r) in rem.iter_mut().enumerate() { *r ^= gf_mul(gen[count - 1 - k], f); }
+        }
+        rem
+    }
+
+    fn put(bits: &mut Vec<bool>, val: usize, len: usize) {
+        for k in (0..len).rev() { bits.push(val >> k & 1 == 1); }
+    }
+
+    /// one module of a function pattern; outside the code: ignored
+    fn set(dark: &mut [bool], used: &mut [bool], n: usize, x: i64, y: i64, v: bool) {
+        if x >= 0 && y >= 0 && (x as usize) < n && (y as usize) < n {
+            let i = y as usize * n + x as usize;
+            used[i] = true;
+            dark[i] = v;
+        }
+    }
+
+    /// the format information of level M and a mask, in both copies around the finders
+    fn format(dark: &mut [bool], used: &mut [bool], n: usize, mask: usize) {
+        let mut rem = mask;
+        for _ in 0..10 { rem = (rem << 1) ^ ((rem >> 9) * 0x537); }
+        let bits = ((mask << 10) | rem) ^ 0x5412;
+        let b = |k: i64| bits >> k & 1 == 1;
+        for k in 0..6 { set(dark, used, n, 8, k, b(k)); }
+        set(dark, used, n, 8, 7, b(6));
+        set(dark, used, n, 8, 8, b(7));
+        set(dark, used, n, 7, 8, b(8));
+        for k in 9..15 { set(dark, used, n, 14 - k, 8, b(k)); }
+        for k in 0..8 { set(dark, used, n, n as i64 - 1 - k, 8, b(k)); }
+        for k in 8..15 { set(dark, used, n, 8, n as i64 - 15 + k, b(k)); }
+        set(dark, used, n, 8, n as i64 - 8, true);
+    }
+
+    /// The code as rows of modules (true = dark); empty for no payload or one that does not fit.
+    pub fn encode(text: &str) -> Vec<Vec<bool>> {
+        let bytes = text.as_bytes();
+        if bytes.is_empty() { return vec![]; }
+        let Some((vi, _)) = BLOCKS.iter().enumerate().find(|(i, b)| {
+            let dcw = b[1] * b[2] + b[3] * b[4];
+            8 * bytes.len() + 4 + if *i >= 9 { 16 } else { 8 } <= 8 * dcw
+        }) else { return vec![] };
+        let [ec, n1, d1, n2, d2] = BLOCKS[vi];
+        let dcw = n1 * d1 + n2 * d2;
+        // the bit stream: mode, character count, the bytes, the terminator, then padding to the capacity
+        let mut bits: Vec<bool> = Vec::new();
+        put(&mut bits, 4, 4);
+        put(&mut bits, bytes.len(), if vi >= 9 { 16 } else { 8 });
+        for &b in bytes { put(&mut bits, b as usize, 8); }
+        let terminator = (8 * dcw - bits.len()).min(4);
+        put(&mut bits, 0, terminator);
+        while bits.len() % 8 != 0 { bits.push(false); }
+        let mut fill = 0xecu8;
+        while bits.len() < 8 * dcw {
+            put(&mut bits, fill as usize, 8);
+            fill ^= 0xec ^ 0x11;
+        }
+        let data: Vec<u8> = bits.chunks(8).map(|c| c.iter().fold(0u8, |a, &b| a << 1 | b as u8)).collect();
+        // the blocks, interleaved: the data of every block by position, then the error correction
+        let mut blocks: Vec<&[u8]> = Vec::new();
+        let mut at = 0;
+        for (count, len) in [(n1, d1), (n2, d2)] {
+            for _ in 0..count {
+                blocks.push(&data[at..at + len]);
+                at += len;
+            }
+        }
+        let eccs: Vec<Vec<u8>> = blocks.iter().map(|b| ecc(b, ec)).collect();
+        let mut words: Vec<u8> = Vec::new();
+        for i in 0..d1.max(d2) {
+            for b in &blocks {
+                if let Some(&w) = b.get(i) { words.push(w); }
+            }
+        }
+        for i in 0..ec {
+            for e in &eccs { words.push(e[i]); }
+        }
+        // function patterns: timing, finders with their separators (over the timing at their ends),
+        // alignment, format, version
+        let n = 21 + 4 * vi;
+        let mut dark = vec![false; n * n];
+        let mut used = vec![false; n * n];
+        for i in 0..n as i64 {
+            set(&mut dark, &mut used, n, 6, i, i % 2 == 0);
+            set(&mut dark, &mut used, n, i, 6, i % 2 == 0);
+        }
+        for (cx, cy) in [(3i64, 3i64), (n as i64 - 4, 3), (3, n as i64 - 4)] {
+            for dy in -4i64..=4 {
+                for dx in -4i64..=4 {
+                    let d = dx.abs().max(dy.abs());
+                    set(&mut dark, &mut used, n, cx + dx, cy + dy, d != 2 && d != 4);
+                }
+            }
+        }
+        let last = ALIGN[vi].len().saturating_sub(1);
+        for (i, &py) in ALIGN[vi].iter().enumerate() {
+            for (j, &px) in ALIGN[vi].iter().enumerate() {
+                if i == 0 && j == 0 || i == 0 && j == last || i == last && j == 0 { continue; }
+                for dy in -2i64..=2 {
+                    for dx in -2i64..=2 {
+                        set(&mut dark, &mut used, n, px as i64 + dx, py as i64 + dy, dx.abs().max(dy.abs()) != 1);
+                    }
+                }
+            }
+        }
+        format(&mut dark, &mut used, n, 0);
+        if vi >= 6 {
+            let v = vi + 1;
+            let mut rem = v;
+            for _ in 0..12 { rem = (rem << 1) ^ ((rem >> 11) * 0x1f25); }
+            let bits = v << 12 | rem;
+            for k in 0..18 {
+                let (a, b) = (n as i64 - 11 + (k % 3) as i64, (k / 3) as i64);
+                set(&mut dark, &mut used, n, a, b, bits >> k & 1 == 1);
+                set(&mut dark, &mut used, n, b, a, bits >> k & 1 == 1);
+            }
+        }
+        // the codewords in two-column strips, bottom-up and top-down by turns, mask 0 over them
+        let total = words.len() * 8;
+        let mut i = 0;
+        let mut right = n as i64 - 1;
+        while right >= 1 {
+            if right == 6 { right = 5; }
+            for vert in 0..n as i64 {
+                for j in 0..2 {
+                    let (x, y) = (right - j, if (right + 1) & 2 == 0 { n as i64 - 1 - vert } else { vert });
+                    let idx = y as usize * n + x as usize;
+                    if !used[idx] && i < total {
+                        dark[idx] = words[i / 8] >> (7 - i % 8) & 1 == 1;
+                        i += 1;
+                    }
+                }
+            }
+            right -= 2;
+        }
+        for y in 0..n {
+            for x in 0..n {
+                let idx = y * n + x;
+                if !used[idx] { dark[idx] ^= (x + y) % 2 == 0; }
+            }
+        }
+        format(&mut dark, &mut used, n, 0);
+        dark.chunks(n).map(<[bool]>::to_vec).collect()
     }
 }
 
 // ------------------------------------------------------------- view model
 /// What a renderer draws: plain positioned widgets derived from the spec.
 /// Toolkit-agnostic on purpose: Slint and embedded-graphics both render this.
+/// `opacity` is the text opacity in percent (100 = plain).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lbl {
     pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    pub text: String, pub size: i64, pub color: String, pub center: bool, pub wrap: bool,
+    pub text: String, pub size: i64, pub color: String, pub center: bool, pub wrap: bool, pub opacity: i64,
+    /// a wrapping text without a space to break at (an xpub, an address) breaks anywhere, the way
+    /// lv.label breaks a word longer than its line
+    pub char_wrap: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -983,11 +1296,75 @@ pub struct BtnVm {
     pub text: String, pub color: String, pub text_color: String, pub enabled: bool,
 }
 
+/// An ON/OFF switch: the track fills the box, the knob is a square of the box height.
+/// `action` is the click label a tap sends (the toggle row of the state); empty = no row, no tap.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub on: bool, pub track: String, pub track_on: String, pub knob: String, pub action: String,
+}
+
+/// A single-line text area: the text typed so far, centred in its box. `spacing` is the letter
+/// space in px; a masked area (a PIN) holds one mask character per character typed.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TaVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub text: String, pub size: i64, pub color: String, pub spacing: i64,
+}
+
+/// One key of a button map (keypad). `key` is what a tap sends, as the harness names it
+/// (a digit, or the LVGL symbol of OK / backspace); `text` is what is drawn on the key.
+/// A blank cell has both empty and takes no tap.
+#[derive(Clone, Debug, PartialEq)]
+pub struct KeyVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub key: String, pub text: String, pub size: i64, pub color: String, pub text_color: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct QrVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    /// the payload of the row with the model variables filled in
+    pub text: String,
+    /// modules per side; `modules` is the code row-major, true = dark
+    pub n: usize,
+    pub modules: Vec<bool>,
+    /// the card (box) and the dark modules, and the radius of the card
+    pub card: String, pub module: String, pub radius: i64,
+    /// the square the code fills (quiet zone included), whole modules like lvgl: `zoom` px per module
+    pub zoom: i64, pub quiet: i64, pub mx: i64, pub my: i64, pub ms: i64,
+}
+
+/// A spinner arc (lv.arc, progress.py:17-21): a ring in its box with a 30 degree
+/// segment, the first frame of the legacy animation (angles 0 to 30). `width` is the
+/// thickness of the ring; `track` is the ring, `color` the segment.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ArcVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub width: i64, pub color: String, pub track: String,
+}
+
+/// A message box (lv.mbox, mnemonic.py:378-387): a panel of the box's width holding its
+/// text; `overlay` is the opacity in percent of the dark screen behind it. The buttons
+/// the box adds come after it in `buttons`, in a row under the text.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MboxVm {
+    pub x: i64, pub y: i64, pub w: i64, pub h: i64,
+    pub text: String, pub size: i64, pub color: String, pub panel: String,
+    pub radius: i64, pub overlay: i64,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ScreenWidgets {
     pub template: String,
     pub labels: Vec<Lbl>,
     pub buttons: Vec<BtnVm>,
+    pub switches: Vec<SwVm>,
+    pub areas: Vec<TaVm>,
+    pub keys: Vec<KeyVm>,
+    pub qrs: Vec<QrVm>,
+    pub arcs: Vec<ArcVm>,
+    pub mboxes: Vec<MboxVm>,
     pub background: String,
     pub topbar: String,
 }
@@ -1000,9 +1377,41 @@ fn jint(v: &J, key: &str, default: i64) -> i64 {
     v[key].as_i64().unwrap_or(default)
 }
 
+/// `keys` in a new order: a Fisher-Yates shuffle driven by a counter-based generator
+/// (splitmix64), the way the legacy screen shuffles its keypad with the RNG.
+pub fn shuffle_keys(keys: &[String], seed: u64) -> Vec<String> {
+    let mut out: Vec<String> = keys.to_vec();
+    let mut x = seed;
+    for i in (1..out.len()).rev() {
+        x = x.wrapping_add(0x9E3779B97F4A7C15);
+        let mut z = x;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB);
+        z ^= z >> 31;
+        out.swap(i, (z % (i as u64 + 1)) as usize);
+    }
+    out
+}
+
 /// Display text: private-use glyphs (LVGL symbols) have no font outside LVGL.
 pub fn plain(text: &str) -> String {
-    text.chars().filter(|c| !is_symbol(*c)).collect::<String>().trim().to_string()
+    // LVGL recolor markup ("#708092 \u{F040}#") is a colour directive around a glyph,
+    // not text: drop the colour token, the closing mark and the private-use glyphs
+    let stripped: String = text.chars().filter(|c| !is_symbol(*c)).collect();
+    let mut out = String::new();
+    let mut rest = stripped.as_str();
+    while let Some(pos) = rest.find('#') {
+        let (head, tail) = rest.split_at(pos);
+        out.push_str(head);
+        let hex = tail[1..].chars().take(6).collect::<String>();
+        if hex.len() == 6 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
+            rest = &tail[7..];
+        } else {
+            rest = &tail[1..];
+        }
+    }
+    out.push_str(rest);
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
@@ -1013,16 +1422,22 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let background = s(colors, "background");
     let net = model.str_var("network");
     let topbar = theme["network_names"].get(&net).or(theme["network_colors"].get(&net)).and_then(|c| c.as_str()).unwrap_or("#000000").to_string();
-    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], background, topbar };
+    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], areas: vec![], keys: vec![], qrs: vec![], arcs: vec![], mboxes: vec![], background, topbar };
+    let px_of = |font: &str| jint(&theme["fonts"][font], "px", 22);
     let style_of = |name: &str| -> (i64, String, bool) {
         let st = &theme["styles"][name];
-        let font = &theme["fonts"][st["font"].as_str().unwrap_or("roboto_22")];
-        (jint(font, "px", 22), s(st, "color"), st["align"].as_str() == Some("center"))
+        (px_of(st["font"].as_str().unwrap_or("roboto_22")), s(st, "color"), st["align"].as_str() == Some("center"))
     };
+    // the theme font whose line height fills a box of this height (a 31 px text area is roboto_28);
+    // no font fits: the generic text size
+    let font_filling = |h: i64| theme["fonts"].as_object().and_then(|fs| fs.iter().find(|(_, f)| jint(f, "line_height", 0) == h))
+        .map(|(name, _)| px_of(name)).unwrap_or_else(|| style_of("body").0);
     let st = match spec.states.get(&snap.state) { Some(st) => st, None => return out };
     let push_label = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, style: &str, wrap: bool| {
         let (size, color, center) = style_of(style);
-        out.labels.push(Lbl { x, y, w, h, text: text.to_string(), size, color, center, wrap });
+        let text = plain(text);
+        let char_wrap = wrap && !text.chars().any(char::is_whitespace);
+        out.labels.push(Lbl { x, y, w, h, text, size, color, center, wrap, char_wrap, opacity: 100 });
     };
     if let Some(mid) = &st.menu {
         let menu = &spec.menus[mid];
@@ -1033,19 +1448,19 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
         let mut y = jint(layout, "menu_first_y", 60);
         if !snap.title.is_empty() { push_label(&mut out, pad, 20, width, 31, snap.title.as_str(), "title", false); }
         if let Some(n) = st.note.as_ref().filter(|n| !n.is_empty()).or(menu.note.as_ref()) {
-            push_label(&mut out, pad, 56, width, 18, &template(n, &model.vars), "hint", false);
+            push_label(&mut out, pad, 56, width, 18, &template(n, &model.vars, spec), "hint", false);
         }
         let button_color = s(colors, "button");
         let text_button = s(colors, "text_button");
         for it in model.menu_items(menu) {
             if it.section.is_some() {
-                let text = template(it.section.as_deref().unwrap_or(""), &model.vars).to_uppercase();
+                let text = template(it.section.as_deref().unwrap_or(""), &model.vars, spec).to_uppercase();
                 push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
                 y += jint(layout, "section_title_pitch", 45);
                 continue;
             }
             let Some(label) = &it.label else { y += jint(layout, "menu_spacer", 40); continue };
-            let text = plain(&template(label, &model.vars));
+            let text = plain(&template(label, &model.vars, spec));
             out.buttons.push(BtnVm { x: pad, y, w: width, h: bh, text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
             y += pitch;
         }
@@ -1065,20 +1480,236 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     };
     let button_color = s(colors, "button");
     let text_button = s(colors, "text_button");
-    for w in &widgets {
+    // toggle rows of the state (a `toggle` action, or a click on "toggle"): a switch is ON while
+    // the variables its row sets already hold that value, and a tap repeats the row's action
+    let toggles: Vec<&Transition> = spec.transitions.iter()
+        .filter(|t| t.from == snap.state && matches!(t.do_.as_deref(), Some("toggle") | Some("click"))
+            && (t.do_.as_deref() == Some("toggle") || t.arg.as_deref() == Some("toggle")))
+        .collect();
+    let switch_is_on = |t: Option<&Transition>| -> bool {
+        t.filter(|t| !t.set.is_empty()).map(|t| t.set.iter().all(|op| {
+            op["op"].as_str() == Some("set")
+                && model.vars.get(op["key"].as_str().unwrap_or("")).map(|v| *v == Var::from_json(&op["value"])).unwrap_or(false)
+        })).unwrap_or(false)
+    };
+    let toggle_action = |t: Option<&Transition>| -> String {
+        t.map(|t| if t.do_.as_deref() == Some("click") { t.arg.clone().unwrap_or_default() } else { "toggle".into() }).unwrap_or_default()
+    };
+    let controls: Vec<(&Transition, String)> = spec.transitions.iter()
+        .filter(|t| t.from == snap.state && t.do_ == Some("toggle".into()))
+        .map(|t| (t, template(t.arg.as_deref().unwrap_or(""), &model.vars, spec)))
+        .collect();
+    let switch_on = s(colors, "success");
+    let knob = s(colors, "text");
+    for w in widgets.iter().filter(|w| w["repeat"].as_str() == Some("controls")) {
+        let [x, y, ww, h] = box_of(w);
+        let pitch = w["pitch"].as_i64().unwrap_or(0);
+        for (i, (row, text)) in controls.iter().enumerate() {
+            let y = y + i as i64 * pitch;
+            match s(w, "type").as_str() {
+                "label" => push_label(&mut out, x, y, ww, h, text, w["style"].as_str().unwrap_or("body"), false),
+                "sw" => out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on: switch_is_on(Some(row)), action: toggle_action(Some(row)),
+                                                  track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() }),
+                _ => {}
+            }
+        }
+    }
+    // table: the mnemonic word table (index | word pairs over 12 rows), filled with the phrase the
+    // model holds: what the user typed on a state that takes a mnemonic, else the mnemonic variable
+    // when it is a phrase, else the test vector (the key of the model device)
+    let table_cols: Vec<i64> = layout["table_col_widths"].as_array().map(|a| a.iter().map(|v| v.as_i64().unwrap_or(0)).collect())
+        .unwrap_or_else(|| vec![40, 180, 40, 180]);
+    let table_rows = jint(layout, "table_rows", 12).max(1);
+    let index_opacity = jint(colors, "table_index_opacity", 100);
+    let typed = spec.transitions.iter().any(|t| t.from == snap.state && t.do_ == Some("mnemonic".into()));
+    let phrase = if typed { model.str_var("recover_text") } else {
+        [model.str_var("mnemonic"), spec.test_mnemonic.get("phrase").cloned().unwrap_or_default()]
+            .into_iter().find(|p| p.split_whitespace().count() >= 12).unwrap_or_default()
+    };
+    let mut words: Vec<&str> = phrase.split_whitespace().collect();
+    let count = model.int_var("words");
+    if count > 0 { words.truncate(count as usize); }
+    let push_cell = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, opacity: i64| {
+        let (size, color, center) = style_of("body");
+        out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap: false, char_wrap: false, opacity });
+    };
+    // a template without the network colour bar (PinScreen.network = None) draws it in the background colour
+    if layout["no_topbar"].as_array().map(|a| a.iter().any(|t| t.as_str() == Some(tpl.as_str()))).unwrap_or(false) {
+        out.topbar = out.background.clone();
+    }
+    // the device of the model: it derives nothing, so the test vectors of the spec stand in under
+    // their names for what the key would give (the fingerprint, the one xpub it holds); `origin` is
+    // the descriptor origin of the derivation the user chose: fingerprint/path without its leading m/
+    let mut device = model.vars.clone();
+    for (k, v) in &spec.test_mnemonic {
+        device.entry(k.clone()).or_insert_with(|| Var::Str(v.clone()));
+    }
+    let derivation = template(&model.str_var("derivation"), &model.vars, spec);
+    if !derivation.is_empty() {
+        let fingerprint = device.get("fingerprint").map(|v| v.as_str()).unwrap_or_default();
+        device.insert("origin".into(), Var::Str(format!("{}/{}", fingerprint, derivation.trim_start_matches("m/"))));
+    }
+    let qr_row = &layout["qrs"][tpl.as_str()];
+    // the switch rows at their rank, and the label row right before one that names its caption
+    // (layout.switches carries the fields of the row the compiled spec drops)
+    let plain_row = |w: &J| w["type"].as_str() == Some("label") && !matches!(s(w, "role").as_str(), "title" | "note" | "message");
+    let switch_meta = |w: &J| layout["switches"].get(tpl.as_str()).and_then(|t| t.get(s(w, "role").as_str())).cloned();
+    let switch_ranks: Vec<usize> = widgets.iter().enumerate()
+        .filter(|(_, w)| w["repeat"].as_str() != Some("controls") && w["type"] == "sw").map(|(i, _)| i).collect();
+    let caption_rows: Vec<usize> = switch_ranks.iter().copied()
+        .filter(|&i| i > 0 && plain_row(&widgets[i - 1]) && s(&switch_meta(&widgets[i]).unwrap_or(J::Null), "label") != "")
+        .map(|i| i - 1).collect();
+    // the buttons a message box adds: (x, y, width, button height, buttons placed so far)
+    let mut mbox_row: Option<[i64; 5]> = None;
+    for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w["repeat"].as_str() != Some("controls")) {
+        if caption_rows.contains(&wi) { continue; }
         let [x, y, ww, h] = box_of(w);
         match (s(w, "type").as_str(), s(w, "role").as_str()) {
             ("label", "title") => if !snap.title.is_empty() { push_label(&mut out, x, y, ww, h.max(31), snap.title.as_str(), &s(w, "style"), false) },
             ("label", "note") => if !snap.note.is_empty() { push_label(&mut out, x, y, ww, h.max(18), &snap.note, &s(w, "style"), false) },
-            ("label", "message") => if !snap.message.is_empty() { push_label(&mut out, x, y, ww, h, snap.message.as_str(), &s(w, "style"), true) },
+            ("label", "message") => {
+                // the message of the state, else the text the qr row of the template gives its label
+                let text = if !snap.message.is_empty() { snap.message.clone() } else { template(qr_row["message"].as_str().unwrap_or(""), &device, spec) };
+                if !text.is_empty() && !text.contains("{{") { push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), true) }
+            }
+            ("sw", _) => {
+                // a switch: its state and its tap come from the toggle row of the state at its rank
+                // (the first switch takes the first row); with no row it is as its spec row says
+                // (`on`, layout.switches) and takes no tap. The label row before it is its caption,
+                // running from its box up to the switch
+                let rank = switch_ranks.iter().position(|&i| i == wi);
+                let row = rank.and_then(|i| toggles.get(i)).copied();
+                let meta = switch_meta(w).unwrap_or(J::Null);
+                if wi > 0 && caption_rows.contains(&(wi - 1)) {
+                    let [cx, cy, cw, ch] = box_of(&widgets[wi - 1]);
+                    let (size, color, _) = style_of("body");
+                    let text = plain(&s(&meta, "label"));
+                    out.labels.push(Lbl { x: cx, y: cy, w: cw.max(x - cx), h: ch, text, size, color, center: false, wrap: false, char_wrap: false, opacity: 100 });
+                }
+                out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on: row.is_some() && switch_is_on(row) || meta["on"].as_bool().unwrap_or(false),
+                                         action: toggle_action(row), track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() });
+            }
+            ("table", _) if table_cols.len() >= 2 => {
+                let (iw, wd) = (table_cols[0], table_cols[1]);
+                let row_h = if h > 0 { h / table_rows } else { 26 };
+                for (i, word) in words.iter().enumerate() {
+                    let pair = i / table_rows as usize;
+                    if pair * 2 + 1 >= table_cols.len() { break; }
+                    let cx = x + pair as i64 * (iw + wd);
+                    let cy = y + (i % table_rows as usize) as i64 * row_h;
+                    push_cell(&mut out, cx, cy, iw, row_h, &(i + 1).to_string(), index_opacity);
+                    push_cell(&mut out, cx + iw, cy, wd, row_h, word, 100);
+                }
+            }
             ("btn", _) => {
                 // buttons of the state fill the template's button boxes in order
                 let idx = out.buttons.len();
                 let text = snap.buttons.get(idx).map(|b| plain(&b.text)).filter(|t| !t.is_empty())
                     .or_else(|| w["text"].as_str().map(plain).filter(|t| !t.is_empty()));
                 if let Some(text) = text {
-                    out.buttons.push(BtnVm { x, y, w: ww, h: h.max(70), text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
+                    // a state with `with_cancel` shows the optional button beside this one as a pair
+                    // (theme button_pair_x / button_pair_width) and this one takes the right half:
+                    // "when with_cancel, Next shrinks to the right half" (PinScreen)
+                    let mut bx = [x, y, ww, h.max(70)];
+                    // the buttons a message box adds take a row under its text, side by side (lv.mbox.add_btns)
+                    if let Some(row) = &mut mbox_row {
+                        bx = [row[0] + row[4] * (row[2] / 2), row[1], row[2] / 2, row[3]];
+                        row[4] += 1;
+                    } else if st.with_cancel && widgets[wi + 1..].iter().any(|n| n["type"] == "btn" && n["optional"].as_bool() == Some(true)) {
+                        let xs: Vec<i64> = layout["button_pair_x"].as_array().map(|a| a.iter().filter_map(|v| v.as_i64()).collect()).unwrap_or_default();
+                        bx = [xs.get(1).copied().unwrap_or(x), y, jint(layout, "button_pair_width", ww), h.max(70)];
+                    }
+                    out.buttons.push(BtnVm { x: bx[0], y: bx[1], w: bx[2], h: bx[3], text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
                 }
+            }
+            ("ta", _) => {
+                // single line text area: the text typed so far, in the buffer the spec names for this
+                // template (the account number, the PIN); a masked area draws one mask character per
+                // character typed, with the letter space the spec gives it
+                let ta = &layout["text_areas"][tpl.as_str()];
+                let (_, color, _) = style_of("body");
+                let typed = model.str_var(ta["buffer"].as_str().unwrap_or("account_input"));
+                let text = match ta["mask"].as_str() {
+                    Some(mask) => typed.chars().map(|_| mask).collect::<String>(),
+                    None => typed,
+                };
+                out.areas.push(TaVm { x, y, w: ww, h, text, size: font_filling(h), color, spacing: jint(ta, "letter_spacing", 0) });
+            }
+            ("btnm", _) => {
+                // button map: the keys and the column count of this template's keypad (theme layout),
+                // the map box split evenly like lv.btnm does: `cols` keys of one width per row
+                if let Some(kb) = layout["keypads"].get(tpl.as_str()) {
+                    // a shuffled keypad is drawn in the order the model rolled for this showing
+                    let spec_keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
+                    let rolled: Vec<String> = if kb["shuffle"].as_bool() == Some(true) && model.pad.len() == spec_keys.len() { model.pad.clone() } else { spec_keys };
+                    let keys: Vec<&str> = rolled.iter().map(String::as_str).collect();
+                    let cols = jint(kb, "cols", 1).max(1);
+                    let rows = ((keys.len() as i64) + cols - 1) / cols;
+                    let (kw, kh) = (ww / cols, h / rows);
+                    let (size, _, _) = style_of("body");
+                    let color = s(colors, "button_map_background");
+                    let glyphs = &layout["symbol_glyphs"];
+                    for (i, key) in keys.iter().enumerate() {
+                        // a symbol key (no font outside LVGL) draws the standard glyph of the same meaning
+                        let text = glyphs.get(key).and_then(|g| g.as_str()).map(str::to_string).unwrap_or_else(|| plain(key));
+                        out.keys.push(KeyVm { x: x + (i as i64 % cols) * kw, y: y + (i as i64 / cols) * kh, w: kw, h: kh,
+                                              key: (*key).to_string(), text, size, color: color.clone(), text_color: text_button.clone() });
+                    }
+                }
+            }
+            ("qrcode", _) => {
+                // qr code: the payload of the row (layout.qrs of the template; model variables filled in,
+                // nothing stripped: the legacy passes "bitcoin:"+address verbatim) as modules, in the card
+                // of the box; the code fills the shorter side with whole modules, centred, the quiet zone
+                // in the card colour
+                let text = template(qr_row["text"].as_str().unwrap_or(""), &device, spec);
+                let modules = qr::encode(&text);
+                if !modules.is_empty() {
+                    let n = modules.len();
+                    let quiet = jint(layout, "qr_quiet_zone", 4);
+                    let total = n as i64 + 2 * quiet;
+                    let zoom = (ww.min(h) / total).max(1);
+                    let ms = zoom * total;
+                    out.qrs.push(QrVm {
+                        x, y, w: ww, h, text, n, modules: modules.into_iter().flatten().collect(),
+                        card: s(colors, "qr_card"), module: s(colors, "qr_module"), radius: jint(layout, "qr_radius", 10),
+                        zoom, quiet, mx: x + (ww - ms) / 2, my: y + (h - ms) / 2, ms,
+                    });
+                }
+            }
+            ("arc", _) => {
+                // spinner (lv.arc): the ring in the box and a 30 degree segment of it, the first
+                // frame of the legacy animation (progress.py:19-21: angles 0 to 30)
+                let d = ww.max(h).max(1);
+                out.arcs.push(ArcVm { x: x + (ww - d) / 2, y: y + (h - d) / 2, w: d, h: d, width: jint(layout, "arc_width", 20),
+                                      color: knob.clone(), track: button_color.clone() });
+            }
+            ("mbox", _) => {
+                // message box: the text the theme carries for this template (layout.mboxes: the compiled
+                // spec keeps only the box), in a panel of the box's width; a box without a height is
+                // centred on the screen like the legacy (mnemonic.py:387). The overlay darkens the
+                // screen by half (mnemonic.py:359); the buttons after it take a row under the text
+                let meta = &layout["mboxes"][tpl.as_str()];
+                let text = if !snap.message.is_empty() { snap.message.clone() } else { s(meta, "text") };
+                let (size, color, _) = style_of("body");
+                let line_h = jint(&theme["fonts"][theme["styles"]["body"]["font"].as_str().unwrap_or("roboto_22")], "line_height", 24);
+                let inner = (ww - 2 * pad).max(1);
+                let text = text.trim_matches('\n').to_string();
+                // a line of the text at this font: about 11 px of width per 20 of size, like the
+                // roboto label it stands for; an empty line is a blank line
+                let lines: i64 = text.split('\n').map(|l| if l.is_empty() { 1 } else { ((l.chars().count() as i64 * size * 11 / 20) + inner - 1) / inner }).sum::<i64>();
+                let button_h = jint(layout, "button_height", 70);
+                let panel_h = lines * line_h + 2 * pad + button_h + pad;
+                let top = if h > 0 { y } else { jint(&theme["display"], "height", 800) / 2 - panel_h / 2 };
+                mbox_row = Some([x, top + lines * line_h + 2 * pad, ww, button_h, 0]);
+                out.mboxes.push(MboxVm { x, y: top, w: ww, h: panel_h, text, size, color, panel: button_color.clone(),
+                                         radius: jint(layout, "mbox_radius", 10), overlay: 50 });
+            }
+            ("label", role) => {
+                // a label of another role shows the state variable of its name (the progress read-out);
+                // a number is not a text: the word count is not what the PIN screen calls its words
+                let text = match model.vars.get(role) { Some(Var::Str(t)) => t.clone(), _ => String::new() };
+                if !text.is_empty() { push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false); }
             }
             _ => {}
         }
@@ -1092,4 +1723,358 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
         }
     }
     out
+}
+
+#[cfg(test)]
+mod view_model_tests {
+    use super::*;
+
+    fn vm_of(state: &str) -> (Model, ScreenWidgets) {
+        let spec = Spec::load();
+        let mut model = Model::new(spec, state, BTreeMap::new());
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        (model, vm)
+    }
+
+    fn cells(vm: &ScreenWidgets, y: i64) -> Vec<(i64, i64, &str)> {
+        let mut out: Vec<_> = vm.labels.iter().filter(|l| l.y == y && l.w != 440).map(|l| (l.x, l.opacity, l.text.as_str())).collect();
+        out.sort();
+        out
+    }
+
+    #[test]
+    fn progress_screen_arc_and_read_out() {
+        // the spinner of the progress screen: one ring in its box (progress.py:19, centred 150 px above the middle)
+        let (mut model, vm) = vm_of("progress.card_wait");
+        assert_eq!(vm.template, "progress");
+        assert_eq!(vm.arcs.len(), 1);
+        assert_eq!((vm.arcs[0].x, vm.arcs[0].y, vm.arcs[0].w, vm.arcs[0].h), (140, 150, 200, 200));
+        // the read-out under the message: nothing until the host sets it
+        assert!(!vm.labels.iter().any(|l| l.y == 524));
+        model.vars.insert("progress".into(), Var::Str("42%".into()));
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert!(vm.labels.iter().any(|l| l.y == 524 && l.text == "42%"), "{:?}", vm.labels);
+    }
+
+    #[test]
+    fn exit_dialog_mbox_and_its_buttons() {
+        // the exit dialog: the text of the theme in a panel of the box's width, and its two
+        // buttons in a row under the text, side by side (mnemonic.py:378-387)
+        let (_, vm) = vm_of("modal.mnemonic_exit");
+        assert_eq!(vm.template, "exit_dialog");
+        assert_eq!(vm.mboxes.len(), 1);
+        let mb = &vm.mboxes[0];
+        assert_eq!((mb.x, mb.w, mb.overlay), (40, 400, 50));
+        assert!(mb.text.starts_with("Are you sure you want to exit?"), "{}", mb.text);
+        assert!(mb.text.contains('\n'));
+        assert_eq!(vm.buttons.len(), 2);
+        let (a, b) = (&vm.buttons[0], &vm.buttons[1]);
+        assert_eq!((a.text.as_str(), b.text.as_str()), ("No, stay here", "Yes, leave"));
+        assert_eq!((a.y, b.y), (mb.y + mb.h - 90, mb.y + mb.h - 90));
+        assert_eq!((a.x, a.w, b.x, b.w), (40, 200, 240, 200));
+    }
+
+    #[test]
+    fn mnemonic_new_table_switch_and_buttons() {
+        let (_, vm) = vm_of("mnemonic.new");
+        // title and note of the state, then the word table: 12 rows of (index | word) in the first pair of columns
+        assert_eq!(vm.template, "mnemonic_new");
+        assert_eq!(vm.labels.iter().filter(|l| l.w == 440).map(|l| l.text.as_str()).collect::<Vec<_>>(), ["Your recovery phrase:", "Write it down and never show it to anybody."]);
+        let table = &vm.labels.iter().filter(|l| l.w == 40 || l.w == 180).collect::<Vec<_>>();
+        assert_eq!(table.len(), 24);
+        assert_eq!(cells(&vm, 101), vec![(20, 40, "1"), (60, 100, "abandon")]);
+        assert_eq!(cells(&vm, 101 + 11 * 26), vec![(20, 40, "12"), (60, 100, "about")]);
+        // one switch from its spec box, off, and a tap repeats the toggle row of the state
+        assert_eq!(vm.switches.len(), 1);
+        assert_eq!((vm.switches[0].x, vm.switches[0].y, vm.switches[0].w, vm.switches[0].h), (300, 448, 60, 30));
+        assert_eq!((vm.switches[0].on, vm.switches[0].action.as_str()), (false, "toggle"));
+        // the buttons of the state fill the two button boxes; the hidden bit keyboard draws nothing
+        assert_eq!(vm.buttons.iter().map(|b| (b.x, b.text.as_str())).collect::<Vec<_>>(), vec![(20, "Back"), (250, "Done")]);
+    }
+
+    #[test]
+    fn mnemonic_new_switch_follows_the_toggled_variable() {
+        let (mut model, _) = vm_of("mnemonic.new");
+        model.act(&Action::Click("toggle".into())).expect("toggle row of mnemonic.new");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert!(vm.switches[0].on);
+        // the model holds the 12-word test vector: the toggle does not invent the 12 missing words
+        assert_eq!(vm.labels.iter().filter(|l| l.w == 180 && l.x == 240).count(), 0);
+    }
+
+    #[test]
+    fn numeric_input_text_area_and_keypad() {
+        let (mut model, vm) = vm_of("numeric.account");
+        assert_eq!(vm.template, "numeric_input");
+        // title and note of the state, no buttons: the template has no button box
+        assert_eq!(vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["Enter account number", "Current account number: 0"]);
+        assert!(vm.buttons.is_empty() && vm.switches.is_empty());
+        // the text area starts empty, in the font whose line height fills its 31 px box (roboto_28)
+        assert_eq!(vm.areas.len(), 1);
+        assert_eq!((vm.areas[0].x, vm.areas[0].y, vm.areas[0].w, vm.areas[0].h, vm.areas[0].size, vm.areas[0].text.as_str()), (60, 170, 400, 31, 28, ""));
+        // the keypad: 3 columns over the 480x400 map = 12 keys of 160x100, row by row:
+        // digits, then backspace, 0, OK (the LVGL symbols as the harness names them)
+        assert_eq!(vm.keys.len(), 12);
+        let boxes: Vec<(i64, i64, i64, i64)> = vm.keys.iter().map(|k| (k.x, k.y, k.w, k.h)).collect();
+        assert_eq!(&boxes[..3], &[(0, 400, 160, 100), (160, 400, 160, 100), (320, 400, 160, 100)]);
+        assert_eq!(&boxes[9..], &[(0, 700, 160, 100), (160, 700, 160, 100), (320, 700, 160, 100)]);
+        assert_eq!(vm.keys.iter().map(|k| k.key.as_str()).collect::<Vec<_>>(), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "\u{F053}", "0", "\u{F00C}"]);
+        // digits draw as themselves, the symbol keys as the standard glyph of the same meaning
+        assert_eq!(vm.keys.iter().map(|k| k.text.as_str()).collect::<Vec<_>>(), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "\u{2190}", "0", "\u{2713}"]);
+        // the digits typed so far show in the text area
+        model.act(&Action::Digits("12".into())).expect("digits row of numeric.account");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.areas[0].text, "12");
+    }
+
+    #[test]
+    fn pin_screen_masked_area_and_shuffled_keypad() {
+        let (mut model, vm) = vm_of("pin.setup.choose");
+        assert_eq!(vm.template, "pin");
+        // title and note of the state; a PIN screen has no network bar
+        assert_eq!(vm.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["Choose your PIN code", "Remember these words,they will stay the same on this device."]);
+        assert_eq!((vm.topbar.as_str(), vm.background.as_str()), ("#192432", "#192432"));
+        // the PIN text area starts empty in roboto_28 (31 px box); every digit typed is one bullet
+        assert_eq!(vm.areas.len(), 1);
+        assert_eq!((vm.areas[0].x, vm.areas[0].y, vm.areas[0].w, vm.areas[0].h, vm.areas[0].size, vm.areas[0].spacing, vm.areas[0].text.as_str()), (20, 109, 440, 31, 28, 15, ""));
+        model.act(&Action::Digits("1234".into())).expect("digits on the PIN screen");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!((model.state.as_str(), vm.areas[0].text.as_str()), ("pin.setup.choose", "\u{25cf}\u{25cf}\u{25cf}\u{25cf}"));
+        // the clear key starts the entry over and the screen stays
+        model.act(&Action::Key("\u{F00D}".into())).expect("clear key of the PIN keypad");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!((model.state.as_str(), vm.areas[0].text.as_str()), ("pin.setup.choose", ""));
+        // the keypad: 3 columns over the 480x480 map = 12 cells of 160x120 holding the ten digits,
+        // the clear key and a blank; the digits sit in a new order on every showing, so the set is asserted
+        assert_eq!(vm.keys.len(), 12);
+        let boxes: Vec<(i64, i64, i64, i64)> = vm.keys.iter().map(|k| (k.x, k.y, k.w, k.h)).collect();
+        assert_eq!(&boxes[..3], &[(0, 220, 160, 120), (160, 220, 160, 120), (320, 220, 160, 120)]);
+        assert_eq!(&boxes[9..], &[(0, 580, 160, 120), (160, 580, 160, 120), (320, 580, 160, 120)]);
+        let mut keys: Vec<&str> = vm.keys.iter().map(|k| k.key.as_str()).collect();
+        keys.sort();
+        assert_eq!(keys, ["", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "\u{F00D}"]);
+        // the clear key and the blank cell keep their cells (row 4, first and last); the digit between
+        // them is one of the ten
+        assert_eq!((vm.keys[9].key.as_str(), vm.keys[11].key.as_str(), vm.keys[11].text.as_str()), ("\u{F00D}", "", ""));
+        assert!(vm.keys[10].key.chars().all(|c| c.is_ascii_digit()));
+        assert_eq!(vm.keys[9].text, "\u{2715}");
+        // Next fills the button box of the template
+        assert_eq!(vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.text.as_str())).collect::<Vec<_>>(), [(20, 700, 440, "Next")]);
+    }
+
+    #[test]
+    fn pin_screen_with_cancel_shows_the_button_pair() {
+        let (mut model, _) = vm_of("settings.device");
+        model.act(&Action::Click("Change PIN code".into())).expect("Change PIN code row");
+        assert_eq!(model.state, "pin.change.old");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        // Cancel takes its box on the left, Next shrinks to the right half of the pair
+        assert_eq!(vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.h, b.text.as_str())).collect::<Vec<_>>(),
+                   [(250, 700, 210, 70, "Next"), (20, 700, 210, 70, "Cancel")]);
+    }
+
+    #[test]
+    fn a_submitted_pin_does_not_stay_in_the_entry() {
+        let (mut model, _) = vm_of("pin.setup.choose");
+        model.act(&Action::Digits("1234".into())).expect("digits on the PIN screen");
+        model.act(&Action::Pin("1234".into())).expect("pin row of pin.setup.choose");
+        assert_eq!(model.state, "pin.setup.confirm");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.areas[0].text, "");
+        assert_eq!(model.str_var("pin_input"), "");
+    }
+
+    #[test]
+    fn shuffle_keys_keeps_the_keys_and_follows_the_seed() {
+        let keys: Vec<String> = ('0'..='9').map(|d| d.to_string()).collect();
+        let a = shuffle_keys(&keys, 1);
+        let b = shuffle_keys(&keys, 2);
+        let mut sorted = a.clone();
+        sorted.sort();
+        assert_eq!(sorted, keys);
+        assert_eq!(shuffle_keys(&keys, 1), a);
+        assert_ne!(a, b);
+        assert_ne!(a, keys);
+    }
+
+    /// A clock that always says the same time.
+    struct FixedClock(u64);
+
+    impl Clock for FixedClock {
+        fn now_ns(&mut self) -> u64 {
+            self.0
+        }
+    }
+
+    #[test]
+    fn the_keypad_order_comes_from_the_clock_of_the_model() {
+        // two models with the same clock show the keypad in the same order; another clock
+        // value gives another order; and every key is still on the screen
+        let order = |clock: u64| {
+            let mut model = Model::with_clock(Spec::load(), "pin.setup.choose", BTreeMap::new(), Box::new(FixedClock(clock)));
+            model.act(&Action::Key("\u{F00D}".into())).expect("clear key of the PIN keypad");
+            model.pad.clone()
+        };
+        let (a, b, c) = (order(7), order(7), order(8));
+        assert_eq!(a, b);
+        assert_ne!(a, c);
+        let mut sorted = a.clone();
+        sorted.sort();
+        assert_eq!(sorted, ["", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "\u{F00D}"]);
+    }
+
+    #[test]
+    fn the_model_can_be_shared_between_threads() {
+        // the simulator keeps one model behind a mutex shared by its threads, so the injected
+        // clock has to be `Send` too (`Clock: Send`)
+        fn requires_send<T: Send>(_: &T) {}
+        let model = Model::new(Spec::load(), "boot", BTreeMap::new());
+        requires_send(&model);
+        let model = Model::with_clock(Spec::load(), "boot", BTreeMap::new(), Box::new(FixedClock(1)));
+        requires_send(&model);
+    }
+
+    #[test]
+    fn switch_without_toggle_row_is_off_and_untappable() {
+        let (_, vm) = vm_of("wallet.confirm");
+        assert_eq!(vm.switches.len(), 1);
+        assert_eq!((vm.switches[0].on, vm.switches[0].action.as_str()), (false, ""));
+    }
+
+    #[test]
+    fn xpub_screen_qr_switches_and_captions() {
+        let spec = Spec::load();
+        let xpub = spec.test_mnemonic["xpub_m44h1h0h"].clone();
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("derivation".to_string(), Var::Str("m/84h/{{coin}}h/{{account}}h".into())),
+        ]);
+        let mut model = Model::new(spec, "xpub.show", vars);
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.template, "xpub");
+        // title, the xpub text under the code with its origin, then the two captions of the
+        // switches (left aligned in their boxes, the body font)
+        let texts: Vec<(i64, i64, i64, i64, bool, &str)> = vm.labels.iter().map(|l| (l.x, l.y, l.w, l.h, l.center, l.text.as_str())).collect();
+        let origin_text = format!("[73c5da0a/84h/1h/0h]{xpub}");
+        assert_eq!(texts.len(), 4);
+        assert_eq!(texts[0], (20, 20, 440, 31, true, "Your master public key"));
+        assert_eq!(texts[1], (20, 420, 440, 48, true, origin_text.as_str()));
+        // the xpub has no space to break at: it wraps anywhere, like lv.label breaks a word longer than its line
+        assert_eq!((vm.labels[1].wrap, vm.labels[1].char_wrap), (true, true));
+        // the captions run from their box up to their switch (370), so the 22 px text is not elided
+        assert_eq!(&texts[2..], &[(40, 500, 330, 24, false, "Show derivation path"), (40, 560, 330, 24, false, "Use SLIP-132")]);
+        // two switches in their spec boxes, both on as their rows say, no tap: the flow tables
+        // have no toggle row for this screen
+        let switches: Vec<(i64, i64, i64, i64, bool, &str)> = vm.switches.iter().map(|s| (s.x, s.y, s.w, s.h, s.on, s.action.as_str())).collect();
+        assert_eq!(switches, [(370, 497, 60, 30, true, ""), (370, 557, 60, 30, true, "")]);
+        // one code of the xpub in the 320 px box the legacy passes (qr_width=320): 111 bytes need
+        // version 7 (45 modules), with the quiet zone 53 modules of 6 px = 318 px, centred
+        assert_eq!(vm.qrs.len(), 1);
+        let qr = &vm.qrs[0];
+        assert_eq!((qr.x, qr.y, qr.w, qr.h), (80, 80, 320, 320));
+        assert_eq!(qr.text, xpub);
+        assert_eq!((qr.n, qr.modules.len(), qr.zoom, qr.quiet, qr.mx, qr.my, qr.ms), (45, 2025, 6, 4, 81, 81, 318));
+        // the three buttons of the state fill the three button boxes of the template
+        let buttons: Vec<(i64, i64, i64, i64, &str)> = vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.h, b.text.as_str())).collect();
+        assert_eq!(buttons, [(20, 610, 210, 70, "Save to SD"), (250, 610, 210, 70, "Create wallet"), (20, 700, 440, 70, "Close")]);
+        // the origin follows the derivation the user chose; the code stays the key's xpub
+        model.vars.insert("derivation".to_string(), Var::Str("m/48h/1h/0h/2h".into()));
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.labels[1].text, format!("[73c5da0a/48h/1h/0h/2h]{xpub}"));
+        assert_eq!(vm.qrs[0].text, xpub);
+    }
+
+    #[test]
+    fn wallet_address_qr_code() {
+        let (_, vm) = vm_of("wallet.address");
+        assert_eq!(vm.template, "wallet_address");
+        // one code in the box of the qr row (src/apps/wallets/screens.py:22 qr_width=350):
+        // the payload of the row, in the white card of the legacy QRCode component with dark modules
+        assert_eq!(vm.qrs.len(), 1);
+        let qr = &vm.qrs[0];
+        assert_eq!((qr.x, qr.y, qr.w, qr.h), (65, 113, 350, 350));
+        assert!(qr.text.starts_with("bitcoin:"), "{}", qr.text);
+        assert_eq!((qr.card.as_str(), qr.module.as_str(), qr.radius), ("#FFFFFF", "#000000", 10));
+        // 20 bytes fit version 2 (25 modules); with the quiet zone of 4 that is 33 modules of
+        // 10 px = 330 px, centred in the 350 px box
+        assert_eq!((qr.n, qr.modules.len()), (25, 625));
+        assert_eq!((qr.zoom, qr.quiet, qr.mx, qr.my, qr.ms), (10, 4, 75, 123, 330));
+        // the code changes with the payload: the next address is another code in the same box
+        let (mut model, _) = vm_of("wallet.address");
+        model.vars.insert("address".into(), Var::Str("bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080".into()));
+        model.act(&Action::Click("\u{F054}".into())).expect("next row of wallet.address");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.qrs[0].text, "bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080");
+        assert_ne!(vm.qrs[0].modules, qr.modules);
+        assert_eq!((vm.qrs[0].x, vm.qrs[0].y, vm.qrs[0].w, vm.qrs[0].h), (65, 113, 350, 350));
+    }
+
+    #[test]
+    fn qr_encoder_draws_the_standard_patterns() {
+        // the finder patterns with their separators, and the timing pattern, on every code
+        // (the 132-byte mnemonic needs version 8, the version information included)
+        for (text, n) in [("a", 21), ("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", 41)] {
+            let code = qr::encode(text);
+            assert_eq!(code.len(), n);
+            let at = |x: usize, y: usize| code[y][x];
+            for (fx, fy) in [(0usize, 0usize), (n - 7, 0), (0, n - 7)] {
+                for dy in 0..7 {
+                    for dx in 0..7 {
+                        // the light ring is the set of modules at distance 2 from the centre
+                        let m = (dx as i64 - 3).abs().max((dy as i64 - 3).abs());
+                        assert_eq!(at(fx + dx, fy + dy), m != 2, "{text} finder {fx},{fy} +{dx},{dy}");
+                    }
+                }
+            }
+            for i in 8..n - 8 {
+                assert_eq!(at(6, i), i % 2 == 0);
+                assert_eq!(at(i, 6), i % 2 == 0);
+            }
+        }
+        // format information of level M with mask 0 = 101010000010010 (ISO/IEC 18004 Annex C),
+        // most significant bit next to the top-left finder
+        let code = qr::encode("a");
+        let mut bits = 0usize;
+        for k in (0..15).rev() {
+            let b = match k {
+                0..=5 => code[k][8],
+                6 => code[7][8],
+                7 => code[8][8],
+                8 => code[8][7],
+                _ => code[8][14 - k],
+            };
+            bits = bits << 1 | b as usize;
+        }
+        assert_eq!(bits, 0b101010000010010);
+        // the dark module and the quiet zone are not part of the code: 25 modules for version 2
+        assert!(code[21 - 8][8]);
+        // version 1-M of "a" as a whole: the code the zbarimg decoder reads "a" from
+        let shown: Vec<String> = qr::encode("a").iter().map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect()).collect();
+        assert_eq!(shown.join("\n"), concat!(
+            "#######.....#.#######\n",
+            "#.....#.###.#.#.....#\n",
+            "#.###.#...##..#.###.#\n",
+            "#.###.#..#..#.#.###.#\n",
+            "#.###.#.#.#.#.#.###.#\n",
+            "#.....#..##.#.#.....#\n",
+            "#######.#.#.#.#######\n",
+            "...........##........\n",
+            "#.#.#.#..#.#....#..#.\n",
+            ".##..#.####...#...##.\n",
+            "...#.##.#...#...#...#\n",
+            "#.......##....#...#..\n",
+            "#....##.#...#.#.#.#.#\n",
+            "........#..#.#.#.#.##\n",
+            "#######....#.###.####\n",
+            "#.....#..#.###.###...\n",
+            "#.###.#.#..#.###.##.#\n",
+            "#.###.#.......#...##.\n",
+            "#.###.#.#...#...#...#\n",
+            "#.....#..##...#...##.\n",
+            "#######.##..#.#.#.###\n",
+        ).trim_end());
+        // a payload beyond version 10 gives no code
+        assert!(qr::encode(&"a".repeat(214)).is_empty());
+        assert_eq!(qr::encode(&"a".repeat(213)).len(), 57);
+    }
 }

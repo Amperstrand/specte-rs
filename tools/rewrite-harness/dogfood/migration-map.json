@@ -1,0 +1,2661 @@
+{
+ "schema_version": 1,
+ "source": {
+  "repo": "Amperstrand/specter-diy",
+  "root": "/root/src/specter-diy",
+  "commit": "8eab8c3"
+ },
+ "target": {
+  "repo": "Amperstrand/specte-rs",
+  "root": "/root/rewrite/specte-rs",
+  "commit": "2ad7616"
+ },
+ "axes": {
+  "module-ports": "Python module plus the tests that import it -> one Rust file (gates: cargo check, contract, cargo test, calls recorded from the legacy module)",
+  "tests-to-robot": "pytest/unittest file -> Robot Framework suite (gates: dryrun, contract, real run against the firmware simulator)",
+  "notes": "declared by a person, not discovered by the harness"
+ },
+ "statuses": {
+  "done": "in the new repo, and verified there",
+  "generated": "passed every gate of its axis in the harness; not in the new repo",
+  "stubbed": "a placeholder is in the new repo",
+  "stuck": "attempted; the gates still fail",
+  "blocked": "needs a decision or a person before anything can happen",
+  "skipped": "not going to be migrated; the note says why",
+  "not-started": "nothing done yet"
+ },
+ "summary": {
+  "entries": 94,
+  "by_status": {
+   "done": 0,
+   "generated": 2,
+   "stubbed": 0,
+   "stuck": 1,
+   "blocked": 1,
+   "skipped": 0,
+   "not-started": 90
+  },
+  "by_axis": {
+   "module-ports": {
+    "entries": 77,
+    "tests": 120,
+    "by_status": {
+     "done": 0,
+     "generated": 1,
+     "stubbed": 0,
+     "stuck": 0,
+     "blocked": 0,
+     "skipped": 0,
+     "not-started": 76
+    }
+   },
+   "notes": {
+    "entries": 1,
+    "tests": 0,
+    "by_status": {
+     "done": 0,
+     "generated": 0,
+     "stubbed": 0,
+     "stuck": 0,
+     "blocked": 1,
+     "skipped": 0,
+     "not-started": 0
+    }
+   },
+   "tests-to-robot": {
+    "entries": 16,
+    "tests": 115,
+    "by_status": {
+     "done": 0,
+     "generated": 1,
+     "stubbed": 0,
+     "stuck": 1,
+     "blocked": 0,
+     "skipped": 0,
+     "not-started": 14
+    }
+   }
+  }
+ },
+ "entries": [
+  {
+   "id": "module-ports:src/app.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/app.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/backup.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/backup.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/bip85.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/bip85.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/blindingkeys/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/blindingkeys/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/blindingkeys/app.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/blindingkeys/app.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/compatibility.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/compatibility.py",
+    "exists": true,
+    "tests": 1,
+    "difficulty": "complex",
+    "reasons": [
+     "imports third-party package 'embit' (no crate configured)"
+    ]
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "src/apps/compatibility.rs",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/getrandom.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/getrandom.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/label.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/label.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/signmessage/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/signmessage/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/signmessage/signmessage.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/signmessage/signmessage.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/wallets/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/wallets/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/wallets/app.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/wallets/app.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/wallets/commands.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/wallets/commands.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/wallets/embit_compat.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/wallets/embit_compat.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/wallets/liquid/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/wallets/liquid/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/wallets/liquid/manager.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/wallets/liquid/manager.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/wallets/liquid/wallet.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/wallets/liquid/wallet.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/wallets/manager.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/wallets/manager.py",
+    "exists": true,
+    "tests": 30,
+    "difficulty": "complex",
+    "reasons": [
+     "imports third-party package 'embit' (no crate configured)",
+     "imports third-party package 'embit' (no crate configured)",
+     "imports third-party package 'embit' (no crate configured)",
+     "imports third-party package 'embit' (no crate configured)",
+     "imports third-party package 'embit' (no crate configured)",
+     "imports third-party package 'bcur' (no crate configured)"
+    ]
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "src/apps/wallets/manager.rs",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/wallets/screens.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/wallets/screens.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/wallets/wallet.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/wallets/wallet.py",
+    "exists": true,
+    "tests": 53,
+    "difficulty": "complex",
+    "reasons": [
+     "imports third-party package 'embit' (no crate configured)",
+     "imports third-party package 'embit' (no crate configured)",
+     "imports third-party package 'embit' (no crate configured)",
+     "imports third-party package 'embit' (no crate configured)",
+     "imports third-party package 'embit' (no crate configured)",
+     "imports third-party package 'embit' (no crate configured)",
+     "imports third-party package 'embit' (no crate configured)",
+     "imports MicroPython/hardware module 'lvgl'"
+    ]
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "src/apps/wallets/wallet.rs",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/xpubs/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/xpubs/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/xpubs/screens.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/xpubs/screens.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/apps/xpubs/xpubs.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/apps/xpubs/xpubs.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/config_default.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/config_default.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/errors.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/errors.py",
+    "exists": true,
+    "tests": 16,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "src/errors.rs",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/git_info.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/git_info.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/async_gui.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/async_gui.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/common.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/common.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/components/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/components/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/components/battery.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/components/battery.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/components/keyboard.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/components/keyboard.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/components/mnemonic.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/components/mnemonic.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/components/modal.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/components/modal.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/components/qrcode.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/components/qrcode.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/components/theme.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/components/theme.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/core.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/core.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/decorators.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/decorators.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/screens/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/screens/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/screens/alert.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/screens/alert.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/screens/input.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/screens/input.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/screens/menu.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/screens/menu.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/screens/mnemonic.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/screens/mnemonic.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/screens/progress.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/screens/progress.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/screens/prompt.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/screens/prompt.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/screens/qralert.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/screens/qralert.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/screens/screen.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/screens/screen.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/screens/settings.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/screens/settings.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/screens/transaction.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/screens/transaction.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/specter.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/specter.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/gui/tcp_gui.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/gui/tcp_gui.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/helpers.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/helpers.py",
+    "exists": true,
+    "tests": 1,
+    "difficulty": "complex",
+    "reasons": [
+     "imports third-party package 'embit' (no crate configured)",
+     "imports MicroPython/hardware module 'ucryptolib'",
+     "imports third-party package 'embit' (no crate configured)",
+     "imports MicroPython/hardware module 'utime'"
+    ]
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "src/helpers.rs",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/hosts/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/hosts/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/hosts/core.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/hosts/core.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/hosts/qr.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/hosts/qr.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/hosts/sd.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/hosts/sd.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/hosts/usb.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/hosts/usb.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/core.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/core.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/flash.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/flash.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/javacard/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/javacard/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/javacard/applets/__init__.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/javacard/applets/__init__.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/javacard/applets/applet.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/javacard/applets/applet.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/javacard/applets/blindoracle.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/javacard/applets/blindoracle.py",
+    "exists": true,
+    "discovery": "no functions or classes"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/javacard/applets/memorycard.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/javacard/applets/memorycard.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/javacard/applets/secureapplet.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/javacard/applets/secureapplet.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/javacard/applets/securechannel.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/javacard/applets/securechannel.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/javacard/util.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/javacard/util.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/memorycard.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/memorycard.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/ram.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/ram.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/keystore/sdcard.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/keystore/sdcard.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/main.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/main.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/platform.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/platform.py",
+    "exists": true,
+    "tests": 3,
+    "difficulty": "complex",
+    "reasons": [
+     "imports MicroPython/hardware module 'pyb'",
+     "file_exists: I/O"
+    ]
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "src/platform.rs",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/qrencoder.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/qrencoder.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/rng.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/rng.py",
+    "exists": true,
+    "tests": 16,
+    "difficulty": "complex",
+    "reasons": [
+     "get_trng_bytes: I/O",
+     "get_random_bytes: assigns module state (entropy_pool)",
+     "feed: assigns module state (entropy_pool)"
+    ]
+   },
+   "status": "generated",
+   "status_source": "ledger",
+   "target": {
+    "path": "src/rng.rs",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": {
+    "path": "specter-diy/.rewrite/out/src/rng.rs",
+    "exists": true
+   },
+   "evidence": {
+    "last": {
+     "label": "flash-low-notools",
+     "verdict": "done",
+     "attempts": 3,
+     "gates": [
+      "contract",
+      "differential",
+      "rust_compile",
+      "rust_test"
+     ],
+     "failing": null,
+     "reason": null
+    },
+    "best_done": {
+     "label": "flash-low",
+     "verdict": "done",
+     "attempts": 1,
+     "gates": [
+      "contract",
+      "differential",
+      "rust_compile",
+      "rust_test"
+     ],
+     "failing": null,
+     "reason": null
+    },
+    "history": [
+     {
+      "label": "flash-low",
+      "verdict": "done",
+      "attempts": 1,
+      "gates": [
+       "contract",
+       "differential",
+       "rust_compile",
+       "rust_test"
+      ],
+      "failing": null,
+      "reason": null
+     },
+     {
+      "label": "flash-low-notools",
+      "verdict": "done",
+      "attempts": 3,
+      "gates": [
+       "contract",
+       "differential",
+       "rust_compile",
+       "rust_test"
+      ],
+      "failing": null,
+      "reason": null
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "id": "module-ports:src/specter.py",
+   "axis": "module-ports",
+   "kind": "module",
+   "legacy": {
+    "path": "src/specter.py",
+    "exists": true,
+    "discovery": "no test file imports it"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "notes:test/integration/tests/test_with_rpc.py",
+   "axis": "notes",
+   "kind": "test",
+   "legacy": {
+    "path": "test/integration/tests/test_with_rpc.py",
+    "exists": true,
+    "symbol": "RPCTest::test_miniscript"
+   },
+   "status": "blocked",
+   "status_source": "annotation",
+   "target": {
+    "path": null,
+    "origin": null,
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": [
+    "Timelocked miniscript wallets: the legacy coverage of the feature is this one test. It is the residual of every loop (spikes 001, 002b, 003, 004): 12 of the 13 tests of the file pass on the firmware simulator without it. Its failures are semantic (the expected error '*Exception*' against RpcError: non-BIP68-final), and escalating to glm-5.4 did not help. Needs a person, or a suite written against the specte-rs keyword library."
+   ]
+  },
+  {
+   "id": "tests-to-robot:test/integration/tests/test_basic.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/integration/tests/test_basic.py",
+    "exists": true,
+    "tests": 3,
+    "difficulty": "simple"
+   },
+   "status": "generated",
+   "status_source": "ledger",
+   "target": {
+    "path": "test/integration/tests/test_basic.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": {
+    "path": "specter-tests/.rewrite/out/test/integration/tests/test_basic.robot",
+    "exists": true
+   },
+   "evidence": {
+    "last": {
+     "label": "lib-1",
+     "verdict": "done",
+     "attempts": 2,
+     "gates": [
+      "contract",
+      "robot_dryrun",
+      "run"
+     ],
+     "failing": null,
+     "reason": null
+    },
+    "best_done": {
+     "label": "flash-low-pkg",
+     "verdict": "done",
+     "attempts": 2,
+     "gates": [
+      "contract",
+      "robot_dryrun"
+     ],
+     "failing": null,
+     "reason": null
+    },
+    "history": [
+     {
+      "label": "flash-low",
+      "verdict": "stuck",
+      "attempts": 4,
+      "gates": [
+       "contract",
+       "robot_dryrun"
+      ],
+      "failing": {
+       "gate": "robot_dryrun",
+       "summary": "dryrun reported 1 error(s)",
+       "violations": [
+        "Error in file '/root/.hermes/cache/scratch/rw-dryrun-dgohy679/candidate.robot' on line 2: Library 'util.py' does not exist."
+       ]
+      },
+      "reason": "robot_dryrun"
+     },
+     {
+      "label": "flash-low-pkg",
+      "verdict": "done",
+      "attempts": 2,
+      "gates": [
+       "contract",
+       "robot_dryrun"
+      ],
+      "failing": null,
+      "reason": null
+     },
+     {
+      "label": "sim-1",
+      "verdict": "done",
+      "attempts": 3,
+      "gates": [
+       "contract",
+       "robot_dryrun",
+       "run"
+      ],
+      "failing": null,
+      "reason": null
+     },
+     {
+      "label": "lib-1",
+      "verdict": "done",
+      "attempts": 2,
+      "gates": [
+       "contract",
+       "robot_dryrun",
+       "run"
+      ],
+      "failing": null,
+      "reason": null
+     }
+    ]
+   },
+   "notes": [
+    "The generated suite is the one of spike 002b (label lib-1): 8 calls of the SpecterSim keyword library, 2 Evaluate lines instead of 18. It runs only with spikes/002b-keyword-library/lib on the import path."
+   ]
+  },
+  {
+   "id": "tests-to-robot:test/integration/tests/test_with_rpc.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/integration/tests/test_with_rpc.py",
+    "exists": true,
+    "tests": 13,
+    "difficulty": "simple"
+   },
+   "status": "stuck",
+   "status_source": "ledger",
+   "target": {
+    "path": "test/integration/tests/test_with_rpc.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": {
+     "label": "sim-2-glm54-low",
+     "verdict": "stuck",
+     "attempts": 4,
+     "gates": [
+      "contract",
+      "robot_dryrun",
+      "run"
+     ],
+     "failing": {
+      "gate": "run",
+      "summary": "migrated suite did not pass",
+      "violations": [
+       "test 'test_wpkh': Variable '${EMPTY LIST}' not found.",
+       "test 'test_sh_wpkh': Variable '${EMPTY LIST}' not found.",
+       "test 'test_strange_derivation': Variable '${EMPTY LIST}' not found."
+      ]
+     },
+     "reason": "robot_dryrun"
+    },
+    "best_done": {
+     "label": "flash-low",
+     "verdict": "done",
+     "attempts": 4,
+     "gates": [
+      "contract",
+      "robot_dryrun"
+     ],
+     "failing": null,
+     "reason": null
+    },
+    "history": [
+     {
+      "label": "flash-low",
+      "verdict": "done",
+      "attempts": 4,
+      "gates": [
+       "contract",
+       "robot_dryrun"
+      ],
+      "failing": null,
+      "reason": null
+     },
+     {
+      "label": "sim-1",
+      "verdict": "stuck",
+      "attempts": 4,
+      "gates": [
+       "contract",
+       "robot_dryrun",
+       "run"
+      ],
+      "failing": {
+       "gate": "run",
+       "summary": "migrated suite did not pass",
+       "violations": [
+        "test 'test_wpkh': Parent suite setup failed: | Evaluating expression 'NETWORKS' failed: NameError: name 'NETWORKS' is not defined nor importable as module",
+        "test 'test_sh_wpkh': Parent suite setup failed: | Evaluating expression 'NETWORKS' failed: NameError: name 'NETWORKS' is not defined nor importable as module",
+        "test 'test_strange_derivation': Parent suite setup failed: | Evaluating expression 'NETWORKS' failed: NameError: name 'NETWORKS' is not defined nor importable as module"
+       ]
+      },
+      "reason": "robot_dryrun"
+     },
+     {
+      "label": "sim-2",
+      "verdict": "stuck",
+      "attempts": 4,
+      "gates": [
+       "contract",
+       "robot_dryrun",
+       "run"
+      ],
+      "failing": {
+       "gate": "contract",
+       "summary": "1 contract violation(s)",
+       "violations": [
+        "[error] weakened_asserts: test case 'test_miniscript' has 4 assertion keyword(s) but the source 'test_with_rpc.py::RPCTest::test_miniscript' has 5; every assertion must be kept (Should Be Equal, Should Be True, Should Contain, Run Keyword And Expect Error, ...)"
+       ]
+      },
+      "reason": "robot_dryrun"
+     },
+     {
+      "label": "lib-2",
+      "verdict": "stuck",
+      "attempts": 4,
+      "gates": [
+       "contract",
+       "robot_dryrun",
+       "run"
+      ],
+      "failing": {
+       "gate": "run",
+       "summary": "migrated suite did not pass",
+       "violations": [
+        "test 'test_miniscript': Calling method '__getattribute__' failed: AttributeError: 'bytes' object has no attribute 'data'"
+       ]
+      },
+      "reason": "robot_dryrun"
+     },
+     {
+      "label": "sim-2+escalate",
+      "verdict": "stuck",
+      "attempts": 4,
+      "gates": [],
+      "failing": null,
+      "reason": "generate"
+     },
+     {
+      "label": "sim-2-glm54-low",
+      "verdict": "stuck",
+      "attempts": 4,
+      "gates": [
+       "contract",
+       "robot_dryrun",
+       "run"
+      ],
+      "failing": {
+       "gate": "run",
+       "summary": "migrated suite did not pass",
+       "violations": [
+        "test 'test_wpkh': Variable '${EMPTY LIST}' not found.",
+        "test 'test_sh_wpkh': Variable '${EMPTY LIST}' not found.",
+        "test 'test_strange_derivation': Variable '${EMPTY LIST}' not found."
+       ]
+      },
+      "reason": "robot_dryrun"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests/test_compatibility.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests/test_compatibility.py",
+    "exists": true,
+    "tests": 1,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests/test_compatibility.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests/test_helpers.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests/test_helpers.py",
+    "exists": true,
+    "tests": 1,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests/test_helpers.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests/test_keystore.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests/test_keystore.py",
+    "exists": true,
+    "tests": 3,
+    "difficulty": "complex",
+    "reasons": [
+     "FlashKeyStoreTest::test_change_secret: I/O",
+     "FlashKeyStoreTest::test_change_pin_file: I/O"
+    ]
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests/test_keystore.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests/test_revault.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests/test_revault.py",
+    "exists": true,
+    "tests": 1,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests/test_revault.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests/test_sign.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests/test_sign.py",
+    "exists": true,
+    "tests": 3,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests/test_sign.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests/test_wallets.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests/test_wallets.py",
+    "exists": true,
+    "tests": 10,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests/test_wallets.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests_native/test_change_classification.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests_native/test_change_classification.py",
+    "exists": true,
+    "tests": 14,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests_native/test_change_classification.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests_native/test_change_security.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests_native/test_change_security.py",
+    "exists": true,
+    "tests": 25,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests_native/test_change_security.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests_native/test_embed_git_info.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests_native/test_embed_git_info.py",
+    "exists": true,
+    "tests": 4,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests_native/test_embed_git_info.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests_native/test_manifest_inventory.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests_native/test_manifest_inventory.py",
+    "exists": true,
+    "tests": 2,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests_native/test_manifest_inventory.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests_native/test_rng.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests_native/test_rng.py",
+    "exists": true,
+    "tests": 16,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests_native/test_rng.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests_native/test_transaction_confirmation.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests_native/test_transaction_confirmation.py",
+    "exists": true,
+    "tests": 2,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests_native/test_transaction_confirmation.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests_native/test_wallet_manager_parsing.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests_native/test_wallet_manager_parsing.py",
+    "exists": true,
+    "tests": 5,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests_native/test_wallet_manager_parsing.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  },
+  {
+   "id": "tests-to-robot:test/tests_native/test_wallet_manager_warnings.py",
+   "axis": "tests-to-robot",
+   "kind": "test-file",
+   "legacy": {
+    "path": "test/tests_native/test_wallet_manager_warnings.py",
+    "exists": true,
+    "tests": 12,
+    "difficulty": "simple"
+   },
+   "status": "not-started",
+   "status_source": "discovery",
+   "target": {
+    "path": "test/tests_native/test_wallet_manager_warnings.robot",
+    "origin": "harness",
+    "exists_in_new_repo": false
+   },
+   "artifact": null,
+   "evidence": {
+    "last": null,
+    "best_done": null,
+    "history": []
+   },
+   "notes": []
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+# Dogfood: port modules of the legacy specter-diy firmware (read-only checkout) to Rust.
+# The harness never writes into the checkout; all state lives next to this file.
+
+migration = "python-rust"
+root = "/root/src/specter-diy"
+state_dir = "specter-diy/.rewrite"
+include = ["src/*.py", "src/**/*.py"]
+test_include = ["test/**/test_*.py"]
+exclude = []
+
+# The legacy code hashes with hashlib (MicroPython's port of CPython's module);
+# sha2 is the crate the port may use for it.
+rust_deps = ["sha2 = \"0.10\""]
+require_differential = true        # a port with nothing to compare against is not done
+
+source_pythonpath = ["src"]        # the shim already adds the module's own directory
+vector_extra = true
+# The entropy source is hardware (os.urandom off the board); tests replace it by
+# patching module state, which a Rust port cannot mirror call for call.
+vector_exclude = ["get_random_bytes", "feed"]
+
+golden = [
+    "/root/rewrite/examples/golden-rs/tags.py",
+    "/root/rewrite/examples/golden-rs/test_tags.py",
+    "/root/rewrite/examples/golden-rs/tags.rs",
+]
+
+max_repairs = 3
+jobs = 1
+
+[backend]
+name = "opencode"
+provider = "zai-coding-plan"
+model = "glm-5.3-flash"
+timeout = 900                           # a whole module is a long completion; 300s cut one off
+variant = "low"                         # reasoning effort: without it the model spent 32k tokens thinking and returned nothing
+base_url = "http://127.0.0.1:4199"
+autostart = true
+lean = true

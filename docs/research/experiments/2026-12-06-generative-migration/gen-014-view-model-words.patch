@@ -1,0 +1,14 @@
+--- a/rust/model/src/lib.rs
++++ b/rust/model/src/lib.rs
+@@ -1646,8 +1646,9 @@
+                                          radius: jint(layout, "mbox_radius", 10), overlay: 50 });
+             }
+             ("label", role) => {
+-                // a label of another role shows the state variable of its name (the progress read-out)
+-                let text = model.str_var(role);
++                // a label of another role shows the state variable of its name (the progress read-out);
++                // a number is not a text: the word count is not what the PIN screen calls its words
++                let text = match model.vars.get(role) { Some(Var::Str(t)) => t.clone(), _ => String::new() };
+                 if !text.is_empty() { push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false); }
+             }
+             _ => {}

@@ -1,0 +1,24 @@
+# The migration map of the specter-diy -> specte-rs conversion:  rw map --spec dogfood/map.toml
+#
+# Generated output: migration-map.json (never hand-edit it).
+# Hand-written input: map-annotations.toml, nothing else.
+#
+# Every axis is an rw.toml of the harness: the units it discovers and the verdicts its
+# ledger recorded. The ledger files travel with the map, so the evidence stays readable.
+
+source_repo = "Amperstrand/specter-diy"
+source_root = "/root/src/specter-diy"
+target_repo = "Amperstrand/specte-rs"
+target_root = "/root/rewrite/specte-rs"
+annotations = "map-annotations.toml"
+out = "migration-map.json"
+
+[[axis]]
+name = "module-ports"
+description = "Python module plus the tests that import it -> one Rust file (gates: cargo check, contract, cargo test, calls recorded from the legacy module)"
+config = "specter-diy.toml"
+
+[[axis]]
+name = "tests-to-robot"
+description = "pytest/unittest file -> Robot Framework suite (gates: dryrun, contract, real run against the firmware simulator)"
+config = "specter-tests-all.toml"

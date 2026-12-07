@@ -93,10 +93,12 @@
       "screen": "mnemonic_recover",
       "title": "Enter your recovery phrase",
       "buttons": [
+        "fix",
         " Back",
         "Next word",
         " Done"
       ],
+      "legacy_quirk": "'fix' is a real button of RecoverMnemonicScreen that the firmware keeps hidden: it is the screen's only live button made with add_button in RecoverMnemonicScreen.__init__ (src/gui/screens/mnemonic.py:172; the 'OK' button of MnemonicScreen.__init__, :12, is deleted right away), it sits off-screen at x=-380 (spec/screens.json, mnemonic_recover widget role 'fix', hidden) and is only shown next to the last word of a 12/18/24 word phrase with a wrong checksum, where a tap replaces that word so the checksum becomes valid (fix_cb, src/gui/screens/mnemonic.py:252). The legacy snapshot lists it first, before the keyboard keys, so this row lists it first too: recorded as the first button of 'Enter your recovery phrase' (crawl.039 step 2, edge.009 steps 2 and 3, and the legacy_sim trace of onboarding.recover). The model has no transition for a click on 'fix': no recorded path shows the button, and the crawler never presses it (tools/crawl_legacy.py candidates). Back, Next word and Done are keys of the keyboard map (src/gui/screens/mnemonic.py:187-223); Next word and Done are inactive until the partial word is unambiguous and the checksum valid (check_buttons, src/gui/screens/mnemonic.py:281)",
       "source": "src/gui/screens/mnemonic.py:167 (RecoverMnemonicScreen)"
     },
     "modal.mnemonic_exit": {
@@ -153,6 +155,7 @@
     },
     "input.passphrase": {
       "screen": "input",
+      "buttons": [" Back", " Done"],
       "title": "Enter your passphrase:",
       "note": "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
       "source": "src/gui/async_gui.py:76 (AsyncGUI.get_input)"
@@ -238,7 +241,7 @@
     "host.settings.qr": {
       "screen": "host_settings",
       "title": "QR scanner",
-      "note": "{{scanner version}}",
+      "note": "No Scanner Detected",
       "controls": [
         {
           "label": "Enable QR scanner",
@@ -262,7 +265,8 @@
         "Cancel",
         "Confirm"
       ],
-      "source": "src/hosts/qr.py:636 (QRHost.settings_menu)"
+      "then": "the note is the one without a scanner: the unix simulator has none and the recorded screen shows 'No Scanner Detected' (crawl.030 step 4), the class value of QRHost.version_str. This row used to carry the placeholder '{{scanner version}}', which is not a legacy string (spec/legacy/strings.json has no such literal), so the model showed it verbatim. A scanner that answers gets its version text from QRHost._format_scanner_info (src/hosts/qr.py:545-562: 'Scanner: {} | Firmware: {} | CompactQR fix: {}'); no story records that path",
+      "source": "src/hosts/qr.py:636 (QRHost.settings_menu, HostSettings call at src/hosts/qr.py:655); note: class attribute QRHost.version_str = 'No Scanner Detected' at src/hosts/qr.py:130"
     },
     "host.settings.sd": {
       "screen": "host_settings",
@@ -279,24 +283,27 @@
       ],
       "source": "src/hosts/core.py:86"
     },
-    "alert.settings_updated": {
+    "alert.settings_confirm_error": {
       "screen": "alert",
-      "title": "Success!",
-      "message": "\n\nSettings updated!",
+      "title": "Error!",
+      "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \".../src/hosts/core.py\", line 96, in settings_menu\nTypeError: 'bool' object isn't subscriptable\n",
       "buttons": [
-        "Close"
+        "OK"
       ],
-      "source": "src/hosts/core.py:98"
+      "then": "OK -> the main loop shows the init menu again, the navigation stack is gone (recorded without a key in RAM; the path with a key in RAM is not recorded, the model has no transition for it)",
+      "legacy_quirk": "Confirm on the USB and SD card settings never reaches 'Success! / Settings updated!' (src/hosts/core.py:98) nor the 'Reboot required!' prompt (src/specter.py:501): Host.settings_menu subscripts the boolean that HostSettings (src/hosts/core.py:93) returns and the exception handler shows the traceback. Recorded (crawl.005 step 5): title 'Error!' with the single button 'OK'. The frames carry the build's absolute paths; only the head line (src/specter.py:150) and the raising frame are stable. The TypeError text was taken from the previous attempt's note 'verified on the unix simulator build of legacy commit 8eab8c3'; the title, the button and the head line are confirmed by spec/legacy/inventory.json (src/gui/async_gui.py:161, src/specter.py:150).",
+      "source": "src/specter.py:150-152 (Specter.handle_exception -> gui.error('Something unexpected happened...\\n\\n' + traceback)); title 'Error!' and button 'OK' come from src/gui/async_gui.py:161 (AsyncGUI.error); for the TypeError raised at src/hosts/core.py:96 (Host.settings_menu), reached from src/hosts/usb.py:50 (USBHost.settings_menu) and from the SD card settings"
     },
-    "prompt.reboot_required": {
-      "screen": "prompt",
-      "title": "Reboot required!",
-      "message": "Settings have been updated and will become active after reboot.\n\nDo you want to reboot now?",
+    "alert.qr_settings_confirm_error": {
+      "screen": "alert",
+      "title": "Error!",
+      "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \".../src/hosts/qr.py\", line 702, in settings_menu\nTypeError: 'bool' object isn't iterable\n",
       "buttons": [
-        "Cancel",
-        "Confirm"
+        "OK"
       ],
-      "source": "src/specter.py:501"
+      "then": "OK -> the main loop shows the init menu again, the navigation stack is gone (not recorded: no story reaches this alert; the path with a key in RAM has no transition)",
+      "legacy_quirk": "Confirm on the QR scanner settings never reaches 'Success! / Settings updated!' (src/hosts/qr.py:715): QRHost.settings_menu iterates the boolean that HostSettings (src/hosts/qr.py:655) returns and the exception handler shows the traceback. Not recorded in a story yet: taken from the previous attempt's note 'verified on the unix simulator build of legacy commit 8eab8c3'.",
+      "source": "src/specter.py:150-152 (Specter.handle_exception -> gui.error); title 'Error!' and button 'OK' from src/gui/async_gui.py:161 (AsyncGUI.error); for the TypeError raised at src/hosts/qr.py:702 (QRHost.settings_menu)"
     },
     "pin.change.old": {
       "screen": "pin",
@@ -499,6 +506,9 @@
       "arg": "{{keystore.load_button}}",
       "to": "storage.select_file",
       "push": "menu.init",
+      "set": {
+        "storage.pick": "init"
+      },
       "source": "src/specter.py:280"
     },
     {
@@ -619,10 +629,10 @@
     },
     {
       "from": "import.source",
-      "do": "scan",
-      "arg": "mnemonic",
-      "to": "mnemonic.imported",
-      "source": "src/specter.py:305-322"
+      "do": "click",
+      "arg": "Scan QR code",
+      "to": "qr.scan",
+      "source": "src/specter.py:300 (Specter.import_mnemonic: the 'Scan QR code' button starts the QR host scan) and src/hosts/qr.py:1060-1065 (QRHost.get_data -> show_progress('Scanning...', 'Point scanner to the QR code'): the same screen as from the main menu). No push: the scan runs inside import_mnemonic (src/specter.py:299), so Cancel pops to the entry import.source itself pushed (menu.init), not back to 'What to use for import?'. Recorded: 'Scan QR code' -> 'Scanning...' [Cancel], 'Cancel' -> 'What do you want to do?' (init buttons). A scanned mnemonic then follows the qr.scan rows to mnemonic.imported (src/specter.py:305-322). No camera on the simulator: the screen stays until Cancel, as recorded"
     },
     {
       "from": "mnemonic.imported",
@@ -648,8 +658,38 @@
       "from": "storage.select_file",
       "do": "click",
       "arg": "Cancel",
+      "when": "storage.pick == 'load'",
+      "to": "settings",
+      "set": {
+        "stack": "clear",
+        "settings.is_current": true
+      },
+      "push": "menu.main",
+      "source": "src/keystore/flash.py:256-262 (Cancel -> None -> False), :344-349 (the storage menu returns True after any load attempt, loaded or not), src/specter.py:415-418 (the settings menu again); probe 2026-12-06"
+    },
+    {
+      "from": "storage.select_file",
+      "do": "click",
+      "arg": "Cancel",
       "to": "$pop",
       "source": "src/keystore/flash.py:261 (return False)"
+    },
+    {
+      "from": "storage.select_file",
+      "do": "select",
+      "arg": "file",
+      "when": "storage.pick == 'delete'",
+      "to": "alert.key_deleted",
+      "push": "storage.flash",
+      "source": "src/keystore/flash.py:350-353,294-306 (delete_mnemonic returns True -> the alert, then the storage menu loop); probe 2026-12-06 (alert 'Your key is deleted.', OK, the storage menu, the file is gone)"
+    },
+    {
+      "from": "storage.select_file",
+      "do": "select",
+      "arg": "file",
+      "when": "storage.pick == 'load'",
+      "to": "alert.key_loaded_storage",
+      "source": "src/keystore/flash.py:344-346 (load_mnemonic returns True -> the alert); probe 2026-12-06 (alert 'Your key is loaded.', OK, the settings menu)"
     },
     {
       "from": "storage.select_file",
@@ -708,9 +748,20 @@
       "from": "menu.main",
       "do": "click",
       "arg": "Open SD card file",
+      "to": "alert.sd_no_files",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:379 (Specter.mainmenu: host.get_data, src/hosts/sd.py:43 SDHost.get_data -> :71 SDHost.select_file) and src/hosts/sd.py:80-82 (HostError raised before the 'Select a file' menu of :99 when no file on the card has an allowed extension) -> Specter.handle_exception (src/specter.py:125, gui.error at :135 -> src/gui/async_gui.py:161: Alert, button_text='OK'). Recorded (edge.024 step 4, key in RAM): 'Host error' with the single button 'OK', no menu in between. The exception unwinds to the main loop, so the navigation stack is gone"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Open SD card file",
+      "when": "the SD card has a file with an allowed extension",
       "to": "sd.select_file",
       "push": "menu.main",
-      "source": "src/specter.py:379"
+      "source": "src/specter.py:379 (host.get_data) and src/hosts/sd.py:99 (the 'Select a file' menu is only built when a file on the card has an allowed extension). Not recorded: the legacy simulator emulates a card without matching files, so this path never fires in the models (prose guard)"
     },
     {
       "from": "menu.main",
@@ -726,19 +777,25 @@
       "arg": "Settings",
       "to": "settings",
       "push": "menu.main",
-      "source": "src/specter.py:371 (settingsmenu)"
+      "set": {
+        "settings.is_current": false
+      },
+      "source": "src/specter.py:371 (settingsmenu); while its first item runs the main menu is still the current one (:212-214)"
     },
     {
       "from": "settings",
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/specter.py:412 (255 -> mainmenu)"
+      "set": {
+        "settings.is_current": false
+      },
+      "source": "src/specter.py:412 (255 -> mainmenu); the main menu is the current one again (:212-214)"
     },
     {
       "from": "settings",
       "do": "click",
-      "arg": "Switch network ({{network_name}})",
+      "arg": "Switch network ({{network_short}})",
       "to": "settings.network",
       "push": "settings",
       "source": "src/specter.py:429"
@@ -801,7 +858,10 @@
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/specter.py:452 (255)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/specter.py:452 (255); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "settings.network",
@@ -809,9 +869,10 @@
       "arg": "{{network item}}",
       "to": "$pop",
       "set": {
-        "network": "$value"
+        "network": "$value",
+        "settings.is_current": true
       },
-      "source": "src/specter.py:453 (set_network -> back to settingsmenu)"
+      "source": "src/specter.py:453 (set_network -> back to settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "input.passphrase",
@@ -829,23 +890,30 @@
       "arg": " Done",
       "to": "$pop",
       "set": {
-        "passphrase_set": true
+        "passphrase_set": true,
+        "settings.is_current": true
       },
-      "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu)"
+      "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "input.passphrase",
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/specter.py:421 (pwd None -> settingsmenu)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/specter.py:421 (pwd None -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "prompt.mnemonic_warning",
       "do": "click",
       "arg": "Cancel",
       "to": "$pop",
-      "source": "src/keystore/ram.py:371 (return)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/keystore/ram.py:371 (return); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "prompt.mnemonic_warning",
@@ -927,7 +995,10 @@
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/specter.py:587 (255 -> return)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/specter.py:587 (255 -> return); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "settings.device",
@@ -1024,48 +1095,47 @@
       "from": "host.settings.usb",
       "do": "click",
       "arg": "Confirm",
-      "to": "alert.settings_updated",
-      "set": {
-        "host.usb.enabled": "$toggle",
-        "usb_changed": "$changed"
-      },
-      "source": "src/hosts/core.py:95"
-    },
-    {
-      "from": "alert.settings_updated",
-      "do": "click",
-      "arg": "Close",
-      "when": "not usb_changed",
-      "to": "$pop",
-      "source": "src/hosts/core.py:98 -> back to communication menu loop"
-    },
-    {
-      "from": "alert.settings_updated",
-      "do": "click",
-      "arg": "Close",
-      "when": "usb_changed",
-      "to": "prompt.reboot_required",
-      "set": {
-        "usb_changed": false
-      },
-      "source": "src/hosts/usb.py:58 (reboot required)"
-    },
-    {
-      "from": "prompt.reboot_required",
-      "do": "click",
-      "arg": "Cancel",
-      "to": "$pop",
-      "source": "src/specter.py:505 (declined -> menu loop)"
-    },
-    {
-      "from": "prompt.reboot_required",
-      "do": "click",
-      "arg": "Confirm",
-      "to": "boot",
+      "to": "alert.settings_confirm_error",
       "set": {
         "stack": "clear"
       },
-      "source": "src/specter.py:506 (reboot)"
+      "source": "src/hosts/usb.py:48 (USBHost.settings_menu calls the base Host.settings_menu, src/hosts/core.py:86, that subscripts the boolean HostSettings returns at src/hosts/core.py:96 -> TypeError; nothing is saved)"
+    },
+    {
+      "from": "alert.settings_confirm_error",
+      "do": "click",
+      "arg": "OK",
+      "when": "not mnemonic_loaded",
+      "to": "menu.init",
+      "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons). The path with a key in RAM is the next row (recorded 2026-12-06)."
+    },
+    {
+      "from": "alert.settings_confirm_error",
+      "do": "click",
+      "arg": "OK",
+      "when": "mnemonic_loaded and not settings.is_current",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again: the main menu while the first item of the settings menu is still running, :212-214); probe 2026-12-06"
+    },
+    {
+      "from": "alert.settings_confirm_error",
+      "do": "click",
+      "arg": "OK",
+      "when": "mnemonic_loaded and settings.is_current",
+      "to": "settings",
+      "push": "menu.main",
+      "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again: the settings menu once one of its items is done, :437, :212-214); recorded 2026-12-06 after a network switch; probe 2026-12-06 after a same-network re-selection and after the storage menu"
+    },
+    {
+      "from": "alert.qr_settings_confirm_error",
+      "do": "click",
+      "arg": "OK",
+      "when": "not mnemonic_loaded",
+      "to": "menu.init",
+      "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; same handler as alert.settings_confirm_error, not recorded in a story). Only the path without a key in RAM is modelled."
     },
     {
       "from": "host.settings.qr",
@@ -1076,10 +1146,41 @@
     },
     {
       "from": "host.settings.qr",
+      "do": "toggle",
+      "arg": "Enable QR scanner",
+      "to": "$self",
+      "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); QRHost.settings_menu adds this switch at src/hosts/qr.py:639. Same row as the USB toggle; not recorded in a story"
+    },
+    {
+      "from": "host.settings.qr",
+      "do": "toggle",
+      "arg": "Sound",
+      "to": "$self",
+      "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the switch is added at src/hosts/qr.py:644 ('To beep or not to beep?'). Not recorded in a story"
+    },
+    {
+      "from": "host.settings.qr",
+      "do": "toggle",
+      "arg": "Aim light",
+      "to": "$self",
+      "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the switch is added at src/hosts/qr.py:647 ('Laser eyes!'). Not recorded in a story"
+    },
+    {
+      "from": "host.settings.qr",
+      "do": "toggle",
+      "arg": "Flashlight",
+      "to": "$self",
+      "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the switch is added at src/hosts/qr.py:652 ('Can create blicks on the screen'). Not recorded in a story"
+    },
+    {
+      "from": "host.settings.qr",
       "do": "click",
       "arg": "Confirm",
-      "to": "alert.settings_updated",
-      "source": "src/hosts/qr.py:680 (save_settings + alert)"
+      "to": "alert.qr_settings_confirm_error",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/hosts/qr.py:702 (QRHost.settings_menu iterates the boolean HostSettings returns -> TypeError; nothing is saved)"
     },
     {
       "from": "host.settings.sd",
@@ -1090,10 +1191,20 @@
     },
     {
       "from": "host.settings.sd",
+      "do": "toggle",
+      "arg": "Enable SD card",
+      "to": "$self",
+      "source": "src/gui/screens/settings.py:15 (HostSettings.add_switch); the SD card settings add one switch through Host.settings_menu (src/hosts/core.py:86, hint at src/hosts/core.py:90). Same row as the USB toggle; not recorded in a story"
+    },
+    {
+      "from": "host.settings.sd",
       "do": "click",
       "arg": "Confirm",
-      "to": "alert.settings_updated",
-      "source": "src/hosts/core.py:95"
+      "to": "alert.settings_confirm_error",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/hosts/core.py:96 (Host.settings_menu subscripts the boolean HostSettings returns -> TypeError; nothing is saved)"
     },
     {
       "from": "pin.change.old",
@@ -1137,7 +1248,9 @@
       "do": "click",
       "arg": "Cancel",
       "to": "$pop",
-      "source": "src/specter.py:597 (return -> menu loop)"
+      "depth": 2,
+      "source": "src/specter.py:592-597 (`if await self.prompt(...): self.reboot()` then `return`: a declined prompt leaves the device settings loop, exactly like the About branch at src/specter.py:611-612 and the PIN branch at 608-610; the caller menu is shown again)",
+      "note": "recorded (edge.019 step 4): Cancel -> 'What do you want to do?' with the init menu buttons. A `return` cannot continue the while loop of update_devsettings, so the earlier 'menu loop' reading showed 'Device settings' instead"
     },
     {
       "from": "prompt.reboot",
@@ -1155,7 +1268,9 @@
       "do": "click",
       "arg": "Cancel",
       "to": "$pop",
-      "source": "src/specter.py:607 (return)"
+      "depth": 2,
+      "source": "src/specter.py:600-607 (`if await self.prompt(...)` then `return` at the branch level, same shape as the reboot branch 592-597: a declined prompt leaves the device settings loop, the caller menu is shown again)",
+      "note": "recorded (edge.020 step 4, same divergence as edge.019): Cancel -> 'What do you want to do?' with the init menu buttons"
     },
     {
       "from": "prompt.wipe",
@@ -1180,6 +1295,9 @@
       "do": "click",
       "arg": "Close",
       "to": "$pop",
+      "set": {
+        "settings.is_current": true
+      },
       "source": "src/specter.py:476 -> returns to the caller",
       "depth": "$about_depth",
       "note": "returns to the screen that opened it: 1 level from the Settings menu, 2 levels from Device settings (which returns to its own caller)"

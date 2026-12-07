@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rewrite-harness"
+version = "0.1.0"
+description = "Contract-gated, ledger-driven rewrite harness for cheap LLMs (e.g. pytest/unittest to Robot Framework)"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+robot = ["robotframework>=7.0"]
+dev = ["pytest", "robotframework>=7.0", "robotframework-tidy"]
+
+[project.scripts]
+rw = "rewrite.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rewrite*"]
+
+[tool.setuptools.package-data]
+rewrite = ["prompts/*/*.md", "keywords/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

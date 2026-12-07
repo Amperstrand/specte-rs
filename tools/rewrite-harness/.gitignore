@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+# harness state: the evidence (ledger, attempts, generated files, recorded calls) is
+# versioned with the map; the rebuildable scratch is not
+.rewrite/rust-target/
+.rewrite/rust/
+.rewrite/run/
+*.egg-info/
+.pytest_cache/
+# Robot Framework run artifacts
+log.html
+report.html
+output.xml
+

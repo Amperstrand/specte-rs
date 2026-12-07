@@ -11,8 +11,10 @@
     "host.qr.enabled": "QR scanner enabled (default true)",
     "host.sd.enabled": "SD card channel enabled (default true)",
     "sd_present": "an SD card is inserted",
+    "sd_absent": "the SD card check of an app fails ('... is not present', src/apps/wallets/wallet.py:90), as on a device with the card pulled. Unset by default and by every recorded story: the legacy simulator emulates the card, so recorded saves succeed",
     "network": "selected network id: main | test | signet | regtest | liquidv1 | liquidtestnet | elementsregtest",
     "account": "xpubs app: current account number (default 0)",
+    "xpubs.export": "xpubs app: which menu item opened the identical 'Select a format' menu - account (Export all keys for this account) | range (Export multiple accounts). The legacy code takes a different path for each (src/apps/xpubs/xpubs.py:101-135), so the screen alone does not tell what a format choice does",
     "wallets": "list of {name, watchonly} wallets loaded for this fingerprint+network (Default wallet is created on first key load)",
     "firmware_note": "Firmware version <version> - shown as the note of settings menus",
     "keystore.name": "Smartcard | Internal storage",
@@ -70,6 +72,11 @@
         {
           "value": "app:xpub",
           "label": "Master public keys"
+        },
+        {
+          "label": "Blinding key",
+          "when": "network == 'liquidv1' or network == 'liquidtestnet' or network == 'elementsregtest'",
+          "source": "src/apps/blindingkeys/app.py:17-28 (button only when is_liquid), src/specter.py mainmenu"
         },
         {
           "value": "app:bip85",
@@ -133,7 +140,8 @@
         },
         {
           "value": 5,
-          "label": "Switch network ({{network_name}})"
+          "label": "Switch network ({{network_short}})",
+          "source": "src/specter.py:394-397 (NETWORKS[self.network]['name'])"
         },
         {
           "section": "Key management"
@@ -539,10 +547,15 @@
       "title": "What do you want to do?",
       "note": null,
       "source": "src/keystore/flash.py:320 (FlashKeyStore.storage_menu, title='Manage keys on internal flash')",
-      "items_comment": "The first entry is a section header carrying the menu title: 'Manage keys on internal flash' (SDKeyStore passes 'Manage keys on SD card and internal flash').",
+      "items_comment": "The first entry is a section header carrying the title the caller passes: FlashKeyStore.storage_menu's default 'Manage keys on internal flash' (flash.py:320), while SDKeyStore.storage_menu passes 'Manage keys on SD card and internal flash' (sdcard.py:169). The keystore class is told apart by storage_button (flash.py:33 'Flash storage', sdcard.py:25 'Flash & SD card storage'); '{{title}}' alone never resolved, so the header was drawn literally.",
       "items": [
         {
-          "section": "{{title}}"
+          "section": "Manage keys on SD card and internal flash",
+          "when": "keystore.storage_button == 'Flash & SD card storage'"
+        },
+        {
+          "section": "Manage keys on internal flash",
+          "when": "keystore.storage_button == 'Flash storage'"
         },
         {
           "value": 0,
@@ -747,6 +760,16 @@
     "liquidtestnet": "Liquid Testnet",
     "elementsregtest": "Liquid Regtest"
   },
+  "network_short_names": {
+    "main": "Mainnet",
+    "test": "Testnet",
+    "signet": "Signet",
+    "regtest": "Regtest",
+    "liquidv1": "Liquid",
+    "liquidtestnet": "Liquid Testnet",
+    "elementsregtest": "Liquid Regtest"
+  },
+  "$network_short_names": "embit NETWORKS[net]['name']: the 'Switch network (...)' label (src/specter.py:394-397, embit/liquid/networks.py)",
   "bip32_coin": {
     "main": "0",
     "test": "1",

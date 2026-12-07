@@ -1,0 +1,1044 @@
+{
+ "caveat": "A module is 'observed' when a call of one of its functions through a module attribute, or of one of its methods, was recorded. The tracer wraps module attributes and class methods. A name bound with `from x import y` before the sweep keeps the original function, so a module can be executed and still be absent here. The list of modules never observed mixes code the stories do not reach with code they call through early-bound names; separating the two (by patching every namespace that holds the same function object) is the next step of EXP-A.",
+ "counting": "A module counts as having code when it has at least one `def` or `async def` at any indentation.",
+ "embit_modules": 49,
+ "embit_modules_never_observed": [
+  "embit",
+  "embit.base",
+  "embit.bip85",
+  "embit.descriptor",
+  "embit.descriptor.arguments",
+  "embit.descriptor.base",
+  "embit.descriptor.errors",
+  "embit.descriptor.taptree",
+  "embit.finalizer",
+  "embit.liquid",
+  "embit.liquid.addresses",
+  "embit.liquid.blech32",
+  "embit.liquid.blip32",
+  "embit.liquid.finalizer",
+  "embit.liquid.networks",
+  "embit.liquid.pset",
+  "embit.liquid.transaction",
+  "embit.networks",
+  "embit.psbt",
+  "embit.psbtview",
+  "embit.slip39",
+  "embit.transaction",
+  "embit.util",
+  "embit.util.ctypes_secp256k1",
+  "embit.util.key",
+  "embit.util.py_ripemd160",
+  "embit.util.py_secp256k1",
+  "embit.util.secp256k1",
+  "embit.wordlists",
+  "embit.wordlists.base",
+  "embit.wordlists.bip39",
+  "embit.wordlists.slip39",
+  "embit.wordlists.ubip39",
+  "embit.wordlists.uslip39"
+ ],
+ "embit_modules_observed": [
+  "embit.base58",
+  "embit.bech32",
+  "embit.bip32",
+  "embit.bip39",
+  "embit.compact",
+  "embit.descriptor.checksum",
+  "embit.descriptor.descriptor",
+  "embit.descriptor.miniscript",
+  "embit.ec",
+  "embit.hashes",
+  "embit.liquid.descriptor",
+  "embit.liquid.psetview",
+  "embit.liquid.slip77",
+  "embit.misc",
+  "embit.script"
+ ],
+ "embit_modules_with_a_def": 38,
+ "embit_modules_with_a_def_observed": 15,
+ "firmware_modules": 77,
+ "firmware_modules_never_observed": [
+  "apps.bip85",
+  "apps.blindingkeys.app",
+  "apps.signmessage.signmessage",
+  "apps.wallets.embit_compat",
+  "apps.wallets.liquid.manager",
+  "apps.wallets.screens",
+  "apps.wallets.wallet",
+  "apps.xpubs.xpubs",
+  "gui.common",
+  "gui.components.keyboard",
+  "gui.components.mnemonic",
+  "gui.components.qrcode",
+  "gui.core",
+  "gui.decorators",
+  "gui.screens.alert",
+  "gui.screens.menu",
+  "gui.screens.progress",
+  "gui.screens.prompt",
+  "gui.screens.screen",
+  "gui.screens.settings",
+  "hosts.core",
+  "hosts.qr",
+  "keystore.core",
+  "keystore.flash",
+  "keystore.javacard.applets.applet",
+  "keystore.javacard.applets.memorycard",
+  "keystore.javacard.applets.secureapplet",
+  "keystore.javacard.applets.securechannel",
+  "keystore.javacard.util",
+  "keystore.ram",
+  "keystore.sdcard",
+  "qrencoder"
+ ],
+ "firmware_modules_observed": [
+  "app",
+  "apps.compatibility",
+  "apps.label",
+  "apps.wallets.app",
+  "apps.wallets.liquid.wallet",
+  "apps.wallets.manager",
+  "apps.xpubs.screens",
+  "gui.async_gui",
+  "gui.components",
+  "gui.components.battery",
+  "gui.components.modal",
+  "gui.screens.input",
+  "gui.screens.mnemonic",
+  "gui.screens.qralert",
+  "gui.screens.transaction",
+  "gui.specter",
+  "gui.tcp_gui",
+  "helpers",
+  "hosts",
+  "hosts.sd",
+  "hosts.usb",
+  "keystore",
+  "keystore.memorycard",
+  "main",
+  "platform",
+  "rng",
+  "specter"
+ ],
+ "firmware_modules_observed_with_a_def": [
+  "app",
+  "apps.compatibility",
+  "apps.label",
+  "apps.wallets.app",
+  "apps.wallets.liquid.wallet",
+  "apps.wallets.manager",
+  "apps.xpubs.screens",
+  "gui.async_gui",
+  "gui.components.battery",
+  "gui.components.modal",
+  "gui.screens.input",
+  "gui.screens.mnemonic",
+  "gui.screens.qralert",
+  "gui.screens.transaction",
+  "gui.specter",
+  "gui.tcp_gui",
+  "helpers",
+  "hosts.sd",
+  "hosts.usb",
+  "keystore.memorycard",
+  "main",
+  "platform",
+  "rng",
+  "specter"
+ ],
+ "firmware_modules_with_a_def": 58,
+ "firmware_modules_with_a_def_never_observed": [
+  "apps.backup",
+  "apps.bip85",
+  "apps.blindingkeys.app",
+  "apps.getrandom",
+  "apps.signmessage.signmessage",
+  "apps.wallets.embit_compat",
+  "apps.wallets.liquid.manager",
+  "apps.wallets.screens",
+  "apps.wallets.wallet",
+  "apps.xpubs.xpubs",
+  "gui.common",
+  "gui.components.keyboard",
+  "gui.components.mnemonic",
+  "gui.components.qrcode",
+  "gui.core",
+  "gui.decorators",
+  "gui.screens.alert",
+  "gui.screens.menu",
+  "gui.screens.progress",
+  "gui.screens.prompt",
+  "gui.screens.screen",
+  "gui.screens.settings",
+  "hosts.core",
+  "hosts.qr",
+  "keystore.core",
+  "keystore.flash",
+  "keystore.javacard.applets.applet",
+  "keystore.javacard.applets.memorycard",
+  "keystore.javacard.applets.secureapplet",
+  "keystore.javacard.applets.securechannel",
+  "keystore.javacard.util",
+  "keystore.ram",
+  "keystore.sdcard",
+  "qrencoder"
+ ],
+ "firmware_modules_without_any_def": [
+  "apps.__init__",
+  "apps.blindingkeys.__init__",
+  "apps.signmessage.__init__",
+  "apps.wallets.__init__",
+  "apps.wallets.commands",
+  "apps.wallets.liquid.__init__",
+  "apps.xpubs.__init__",
+  "config_default",
+  "errors",
+  "git_info",
+  "gui.__init__",
+  "gui.components.__init__",
+  "gui.components.theme",
+  "gui.screens.__init__",
+  "hosts.__init__",
+  "keystore.__init__",
+  "keystore.javacard.__init__",
+  "keystore.javacard.applets.__init__",
+  "keystore.javacard.applets.blindoracle"
+ ],
+ "other_modules_observed": [
+  "lvqr"
+ ],
+ "per_module": {
+  "app": {
+   "classes": 2,
+   "functions": 6,
+   "methods": 6
+  },
+  "apps": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "apps.backup": {
+   "classes": 1,
+   "functions": 0,
+   "methods": 0
+  },
+  "apps.bip85": {
+   "classes": 3,
+   "functions": 6,
+   "methods": 6
+  },
+  "apps.blindingkeys": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "apps.blindingkeys.app": {
+   "classes": 1,
+   "functions": 3,
+   "methods": 3
+  },
+  "apps.compatibility": {
+   "classes": 1,
+   "functions": 3,
+   "methods": 2
+  },
+  "apps.getrandom": {
+   "classes": 1,
+   "functions": 0,
+   "methods": 0
+  },
+  "apps.label": {
+   "classes": 1,
+   "functions": 2,
+   "methods": 2
+  },
+  "apps.signmessage": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "apps.signmessage.signmessage": {
+   "classes": 1,
+   "functions": 1,
+   "methods": 1
+  },
+  "apps.wallets": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "apps.wallets.app": {
+   "classes": 1,
+   "functions": 7,
+   "methods": 7
+  },
+  "apps.wallets.commands": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "apps.wallets.embit_compat": {
+   "classes": 0,
+   "functions": 2,
+   "methods": 2
+  },
+  "apps.wallets.liquid": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "apps.wallets.liquid.manager": {
+   "classes": 1,
+   "functions": 16,
+   "methods": 16
+  },
+  "apps.wallets.liquid.wallet": {
+   "classes": 2,
+   "functions": 2,
+   "methods": 2
+  },
+  "apps.wallets.manager": {
+   "classes": 1,
+   "functions": 24,
+   "methods": 24
+  },
+  "apps.wallets.screens": {
+   "classes": 3,
+   "functions": 16,
+   "methods": 15
+  },
+  "apps.wallets.wallet": {
+   "classes": 2,
+   "functions": 28,
+   "methods": 28
+  },
+  "apps.xpubs": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "apps.xpubs.screens": {
+   "classes": 1,
+   "functions": 4,
+   "methods": 4
+  },
+  "apps.xpubs.xpubs": {
+   "classes": 1,
+   "functions": 3,
+   "methods": 3
+  },
+  "config_default": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "embit": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "embit.base": {
+   "classes": 3,
+   "functions": 17,
+   "methods": 17
+  },
+  "embit.base58": {
+   "classes": 0,
+   "functions": 4,
+   "methods": 4
+  },
+  "embit.bech32": {
+   "classes": 1,
+   "functions": 9,
+   "methods": 9
+  },
+  "embit.bip32": {
+   "classes": 2,
+   "functions": 28,
+   "methods": 28
+  },
+  "embit.bip39": {
+   "classes": 0,
+   "functions": 6,
+   "methods": 6
+  },
+  "embit.bip85": {
+   "classes": 1,
+   "functions": 5,
+   "methods": 5
+  },
+  "embit.compact": {
+   "classes": 0,
+   "functions": 3,
+   "methods": 3
+  },
+  "embit.descriptor": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "embit.descriptor.arguments": {
+   "classes": 8,
+   "functions": 59,
+   "methods": 59
+  },
+  "embit.descriptor.base": {
+   "classes": 1,
+   "functions": 3,
+   "methods": 3
+  },
+  "embit.descriptor.checksum": {
+   "classes": 0,
+   "functions": 3,
+   "methods": 3
+  },
+  "embit.descriptor.descriptor": {
+   "classes": 1,
+   "functions": 27,
+   "methods": 27
+  },
+  "embit.descriptor.errors": {
+   "classes": 4,
+   "functions": 0,
+   "methods": 0
+  },
+  "embit.descriptor.miniscript": {
+   "classes": 38,
+   "functions": 123,
+   "methods": 124
+  },
+  "embit.descriptor.taptree": {
+   "classes": 2,
+   "functions": 18,
+   "methods": 18
+  },
+  "embit.ec": {
+   "classes": 5,
+   "functions": 43,
+   "methods": 43
+  },
+  "embit.finalizer": {
+   "classes": 0,
+   "functions": 2,
+   "methods": 2
+  },
+  "embit.hashes": {
+   "classes": 0,
+   "functions": 6,
+   "methods": 6
+  },
+  "embit.liquid": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "embit.liquid.addresses": {
+   "classes": 0,
+   "functions": 4,
+   "methods": 4
+  },
+  "embit.liquid.blech32": {
+   "classes": 0,
+   "functions": 9,
+   "methods": 9
+  },
+  "embit.liquid.blip32": {
+   "classes": 1,
+   "functions": 1,
+   "methods": 1
+  },
+  "embit.liquid.descriptor": {
+   "classes": 3,
+   "functions": 28,
+   "methods": 28
+  },
+  "embit.liquid.finalizer": {
+   "classes": 0,
+   "functions": 2,
+   "methods": 2
+  },
+  "embit.liquid.networks": {
+   "classes": 0,
+   "functions": 1,
+   "methods": 1
+  },
+  "embit.liquid.pset": {
+   "classes": 3,
+   "functions": 29,
+   "methods": 29
+  },
+  "embit.liquid.psetview": {
+   "classes": 2,
+   "functions": 21,
+   "methods": 21
+  },
+  "embit.liquid.slip77": {
+   "classes": 0,
+   "functions": 2,
+   "methods": 2
+  },
+  "embit.liquid.transaction": {
+   "classes": 10,
+   "functions": 40,
+   "methods": 40
+  },
+  "embit.misc": {
+   "classes": 0,
+   "functions": 6,
+   "methods": 6
+  },
+  "embit.networks": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "embit.psbt": {
+   "classes": 7,
+   "functions": 52,
+   "methods": 52
+  },
+  "embit.psbtview": {
+   "classes": 2,
+   "functions": 38,
+   "methods": 38
+  },
+  "embit.script": {
+   "classes": 2,
+   "functions": 27,
+   "methods": 27
+  },
+  "embit.slip39": {
+   "classes": 2,
+   "functions": 18,
+   "methods": 16
+  },
+  "embit.transaction": {
+   "classes": 5,
+   "functions": 26,
+   "methods": 26
+  },
+  "embit.util": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "embit.util.ctypes_secp256k1": {
+   "classes": 0,
+   "functions": 58,
+   "methods": 8
+  },
+  "embit.util.key": {
+   "classes": 3,
+   "functions": 37,
+   "methods": 37
+  },
+  "embit.util.py_ripemd160": {
+   "classes": 0,
+   "functions": 4,
+   "methods": 4
+  },
+  "embit.util.py_secp256k1": {
+   "classes": 0,
+   "functions": 30,
+   "methods": 30
+  },
+  "embit.util.secp256k1": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 1
+  },
+  "embit.wordlists": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "embit.wordlists.base": {
+   "classes": 1,
+   "functions": 5,
+   "methods": 5
+  },
+  "embit.wordlists.bip39": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "embit.wordlists.slip39": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "embit.wordlists.ubip39": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "embit.wordlists.uslip39": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "errors": {
+   "classes": 1,
+   "functions": 0,
+   "methods": 0
+  },
+  "git_info": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "gui": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "gui.async_gui": {
+   "classes": 1,
+   "functions": 7,
+   "methods": 7
+  },
+  "gui.common": {
+   "classes": 0,
+   "functions": 8,
+   "methods": 8
+  },
+  "gui.components": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "gui.components.battery": {
+   "classes": 1,
+   "functions": 2,
+   "methods": 2
+  },
+  "gui.components.keyboard": {
+   "classes": 1,
+   "functions": 4,
+   "methods": 4
+  },
+  "gui.components.mnemonic": {
+   "classes": 1,
+   "functions": 8,
+   "methods": 8
+  },
+  "gui.components.modal": {
+   "classes": 1,
+   "functions": 2,
+   "methods": 2
+  },
+  "gui.components.qrcode": {
+   "classes": 1,
+   "functions": 23,
+   "methods": 23
+  },
+  "gui.components.theme": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "gui.core": {
+   "classes": 0,
+   "functions": 3,
+   "methods": 3
+  },
+  "gui.decorators": {
+   "classes": 0,
+   "functions": 7,
+   "methods": 7
+  },
+  "gui.screens": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "gui.screens.alert": {
+   "classes": 1,
+   "functions": 1,
+   "methods": 1
+  },
+  "gui.screens.input": {
+   "classes": 4,
+   "functions": 13,
+   "methods": 13
+  },
+  "gui.screens.menu": {
+   "classes": 1,
+   "functions": 2,
+   "methods": 2
+  },
+  "gui.screens.mnemonic": {
+   "classes": 5,
+   "functions": 16,
+   "methods": 19
+  },
+  "gui.screens.progress": {
+   "classes": 1,
+   "functions": 3,
+   "methods": 3
+  },
+  "gui.screens.prompt": {
+   "classes": 1,
+   "functions": 1,
+   "methods": 1
+  },
+  "gui.screens.qralert": {
+   "classes": 1,
+   "functions": 2,
+   "methods": 2
+  },
+  "gui.screens.screen": {
+   "classes": 1,
+   "functions": 6,
+   "methods": 6
+  },
+  "gui.screens.settings": {
+   "classes": 2,
+   "functions": 5,
+   "methods": 5
+  },
+  "gui.screens.transaction": {
+   "classes": 1,
+   "functions": 5,
+   "methods": 5
+  },
+  "gui.specter": {
+   "classes": 1,
+   "functions": 1,
+   "methods": 1
+  },
+  "gui.tcp_gui": {
+   "classes": 1,
+   "functions": 2,
+   "methods": 2
+  },
+  "helpers": {
+   "classes": 0,
+   "functions": 16,
+   "methods": 16
+  },
+  "hosts": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "hosts.core": {
+   "classes": 2,
+   "functions": 9,
+   "methods": 9
+  },
+  "hosts.qr": {
+   "classes": 1,
+   "functions": 44,
+   "methods": 46
+  },
+  "hosts.sd": {
+   "classes": 1,
+   "functions": 6,
+   "methods": 6
+  },
+  "hosts.usb": {
+   "classes": 1,
+   "functions": 7,
+   "methods": 7
+  },
+  "keystore": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "keystore.core": {
+   "classes": 3,
+   "functions": 1,
+   "methods": 1
+  },
+  "keystore.flash": {
+   "classes": 1,
+   "functions": 19,
+   "methods": 19
+  },
+  "keystore.javacard": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "keystore.javacard.applets": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "keystore.javacard.applets.applet": {
+   "classes": 3,
+   "functions": 3,
+   "methods": 3
+  },
+  "keystore.javacard.applets.blindoracle": {
+   "classes": 0,
+   "functions": 0,
+   "methods": 0
+  },
+  "keystore.javacard.applets.memorycard": {
+   "classes": 1,
+   "functions": 4,
+   "methods": 4
+  },
+  "keystore.javacard.applets.secureapplet": {
+   "classes": 1,
+   "functions": 17,
+   "methods": 17
+  },
+  "keystore.javacard.applets.securechannel": {
+   "classes": 3,
+   "functions": 8,
+   "methods": 8
+  },
+  "keystore.javacard.util": {
+   "classes": 0,
+   "functions": 3,
+   "methods": 3
+  },
+  "keystore.memorycard": {
+   "classes": 1,
+   "functions": 19,
+   "methods": 19
+  },
+  "keystore.ram": {
+   "classes": 1,
+   "functions": 29,
+   "methods": 29
+  },
+  "keystore.sdcard": {
+   "classes": 1,
+   "functions": 3,
+   "methods": 3
+  },
+  "main": {
+   "classes": 0,
+   "functions": 1,
+   "methods": 1
+  },
+  "platform": {
+   "classes": 2,
+   "functions": 29,
+   "methods": 29
+  },
+  "qrencoder": {
+   "classes": 4,
+   "functions": 25,
+   "methods": 25
+  },
+  "rng": {
+   "classes": 1,
+   "functions": 5,
+   "methods": 3
+  },
+  "specter": {
+   "classes": 2,
+   "functions": 12,
+   "methods": 13
+  }
+ },
+ "step2": {
+  "firmware_modules_with_a_def_never_observed": [
+   "app",
+   "apps.backup",
+   "apps.blindingkeys.app",
+   "apps.signmessage.signmessage",
+   "apps.wallets.embit_compat",
+   "apps.wallets.liquid.manager",
+   "apps.wallets.screens",
+   "apps.wallets.wallet",
+   "apps.xpubs.xpubs",
+   "gui.common",
+   "gui.components.keyboard",
+   "gui.components.mnemonic",
+   "gui.components.qrcode",
+   "gui.core",
+   "gui.decorators",
+   "gui.screens.alert",
+   "gui.screens.input",
+   "gui.screens.menu",
+   "gui.screens.progress",
+   "gui.screens.prompt",
+   "gui.screens.qralert",
+   "gui.screens.screen",
+   "gui.screens.settings",
+   "gui.screens.transaction",
+   "gui.specter",
+   "hosts.core",
+   "hosts.sd",
+   "keystore.core",
+   "keystore.flash",
+   "keystore.javacard.applets.applet",
+   "keystore.javacard.applets.memorycard",
+   "keystore.javacard.applets.secureapplet",
+   "keystore.javacard.applets.securechannel",
+   "keystore.ram",
+   "main",
+   "qrencoder"
+  ],
+  "firmware_modules_with_a_def_observed": [
+   "apps.bip85",
+   "apps.compatibility",
+   "apps.getrandom",
+   "apps.label",
+   "apps.wallets.app",
+   "apps.wallets.liquid.wallet",
+   "apps.wallets.manager",
+   "apps.xpubs.screens",
+   "gui.async_gui",
+   "gui.components.battery",
+   "gui.components.modal",
+   "gui.screens.mnemonic",
+   "gui.tcp_gui",
+   "helpers",
+   "hosts.qr",
+   "hosts.usb",
+   "keystore.javacard.util",
+   "keystore.memorycard",
+   "keystore.sdcard",
+   "platform",
+   "rng",
+   "specter"
+  ],
+  "newly_observed_since_step1": [
+   "apps.bip85",
+   "apps.getrandom",
+   "hosts.qr",
+   "keystore.javacard.util",
+   "keystore.sdcard"
+  ],
+  "trace_summary": "docs/research/exp/a/trace-summary-step2.json (run 6: bytes as hex, aliases patched, closures wrapped; 55 of 55 passed)"
+ },
+ "step3_by_defining_module": {
+  "caveat": "Observed means a call of a function defined in that module was recorded. Not seen here: code run during the tracer's own pre-import, C functions, methods whose name starts with an underscore, a function whose name exists in several modules (ambiguous), and lambdas or nested functions (unknown).",
+  "defs_in_never_observed_firmware_modules": {
+   "apps.wallets.embit_compat": 1,
+   "apps.wallets.liquid.wallet": 2,
+   "apps.xpubs.xpubs": 3,
+   "gui.screens.alert": 1,
+   "gui.screens.progress": 3,
+   "gui.screens.prompt": 1,
+   "gui.screens.qralert": 2,
+   "gui.screens.settings": 5,
+   "hosts.sd": 6,
+   "keystore.core": 1,
+   "keystore.javacard.applets.applet": 3,
+   "keystore.javacard.applets.memorycard": 4,
+   "keystore.javacard.applets.securechannel": 8,
+   "keystore.memorycard": 19,
+   "main": 1,
+   "qrencoder": 23
+  },
+  "functions_ambiguous": 25,
+  "functions_unique": 274,
+  "functions_unknown": 38,
+  "method": "Every recorded function is looked up in a source index of the legacy tree (top level def, and def under the last class above it, any indentation). A method the subclass inherits is looked up by its name alone when that name is defined in exactly one module.",
+  "modules_never_observed_embit": [
+   "embit.descriptor.base",
+   "embit.descriptor.miniscript",
+   "embit.finalizer",
+   "embit.liquid.addresses",
+   "embit.liquid.blip32",
+   "embit.liquid.finalizer",
+   "embit.liquid.networks",
+   "embit.liquid.pset",
+   "embit.liquid.psetview",
+   "embit.liquid.transaction",
+   "embit.slip39",
+   "embit.util.ctypes_secp256k1",
+   "embit.util.key",
+   "embit.util.py_secp256k1",
+   "embit.wordlists.base"
+  ],
+  "modules_never_observed_firmware": [
+   "apps.wallets.embit_compat",
+   "apps.wallets.liquid.wallet",
+   "apps.xpubs.xpubs",
+   "gui.screens.alert",
+   "gui.screens.progress",
+   "gui.screens.prompt",
+   "gui.screens.qralert",
+   "gui.screens.settings",
+   "hosts.sd",
+   "keystore.core",
+   "keystore.javacard.applets.applet",
+   "keystore.javacard.applets.memorycard",
+   "keystore.javacard.applets.securechannel",
+   "keystore.memorycard",
+   "main",
+   "qrencoder"
+  ],
+  "modules_observed": [
+   "app",
+   "apps.bip85",
+   "apps.compatibility",
+   "apps.label",
+   "apps.signmessage.signmessage",
+   "apps.wallets.app",
+   "apps.wallets.liquid.manager",
+   "apps.wallets.manager",
+   "apps.wallets.screens",
+   "apps.wallets.wallet",
+   "apps.xpubs.screens",
+   "embit.base",
+   "embit.base58",
+   "embit.bip32",
+   "embit.bip39",
+   "embit.bip85",
+   "embit.compact",
+   "embit.descriptor.arguments",
+   "embit.descriptor.checksum",
+   "embit.descriptor.descriptor",
+   "embit.descriptor.taptree",
+   "embit.ec",
+   "embit.hashes",
+   "embit.liquid.descriptor",
+   "embit.liquid.slip77",
+   "embit.misc",
+   "embit.psbt",
+   "embit.psbtview",
+   "embit.script",
+   "embit.transaction",
+   "embit.util.py_ripemd160",
+   "gui.async_gui",
+   "gui.common",
+   "gui.components.battery",
+   "gui.components.keyboard",
+   "gui.components.mnemonic",
+   "gui.components.modal",
+   "gui.components.qrcode",
+   "gui.core",
+   "gui.decorators",
+   "gui.screens.input",
+   "gui.screens.menu",
+   "gui.screens.mnemonic",
+   "gui.screens.screen",
+   "gui.screens.transaction",
+   "gui.specter",
+   "gui.tcp_gui",
+   "helpers",
+   "hosts.core",
+   "hosts.qr",
+   "hosts.usb",
+   "keystore.flash",
+   "keystore.ram",
+   "keystore.sdcard",
+   "platform",
+   "rng",
+   "specter"
+  ],
+  "modules_unattributable": [
+   "apps.blindingkeys.app",
+   "embit.bech32",
+   "embit.liquid.blech32",
+   "keystore.javacard.applets.secureapplet",
+   "keystore.javacard.util"
+  ],
+  "modules_with_a_def": 93,
+  "trace_summary": "docs/research/exp/a/trace-summary-step3.json"
+ },
+ "trace_summary": "docs/research/exp/a/trace-summary.json (run 4 of 2026-12-06: 55 of 55 tests passed under the tracer)"
+}

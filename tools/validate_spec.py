@@ -42,7 +42,8 @@ def integrity(spec: dict) -> list[str]:
         to = t.get("to")
         if to and not to.startswith("$") and to != "error" and to not in states:
             errors.append(f"transition {t['from']} -> unknown state {to!r}")
-        if t.get("push") and t["push"] not in states and t["push"] != "$pop":
+        # a pushed return target must be a real state ("$pop" here once broke every pop after it)
+        if t.get("push") and t["push"] not in states and t["push"] != "$from":
             errors.append(f"transition {t['from']}: push of unknown state {t['push']!r}")
     for cmd in spec["commands"].values():
         for g in cmd.get("gui", []):
@@ -79,6 +80,15 @@ def integrity(spec: dict) -> list[str]:
     for sid in states:
         if sid not in seen and not sid.startswith("boot"):
             errors.append(f"state {sid!r} is unreachable from boot")
+    # the name tables live in the spec and in both models: they must not drift
+    for table, module_table in (("network_names", "NETWORK_NAMES"), ("network_short_names", "NETWORK_SHORT_NAMES")):
+        if spec["menus"].get(table) != getattr(sys.modules["specter_harness.spec"], module_table):
+            errors.append(f"spec/menus.json {table} differs from {module_table} in the Python model")
+    # a story names its network: the Robot suites start the device on regtest, so a setup
+    # without one would replay on another network here than in the suites
+    for s in spec["stories"]:
+        if (s.get("setup") or {}).get("vars", {}).get("network") is None:
+            errors.append(f"story {s['id']}: the setup names no network (the Robot suites run it on regtest)")
     # stories reference templates
     for s in spec["stories"]:
         for i, st in enumerate(s["steps"]):

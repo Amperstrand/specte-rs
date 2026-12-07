@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 from specter_harness.spec import SYMBOL_ALIASES, load_spec  # noqa: E402
 
+NIGHTLY = ROOT / "tests" / "robot" / "nightly"
 OUT = ROOT / "tests" / "robot" / "generated"
 
 
@@ -46,8 +47,12 @@ def rf_str(text: str) -> str:
 
 
 def rf_list(items: list) -> str:
-    """Robot list literal: quoted strings so spaces and symbols survive."""
-    return "[" + ", ".join('"' + str(i).replace("\\", "\\\\").replace('"', '\\"') + '"' for i in items) + "]"
+    """Robot list literal: quoted strings so spaces, symbols and line breaks survive. A break is
+    escaped twice: once for the Python literal Robot parses the list with, once for Robot's reader."""
+    def one(i) -> str:
+        literal = str(i).replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace('"', '\\"')
+        return '"' + literal.replace("\\", "\\\\") + '"'
+    return "[" + ", ".join(one(i) for i in items) + "]"
 
 
 def escape_expr(text: str) -> str:
@@ -160,13 +165,16 @@ def main() -> int:
     args = ap.parse_args()
     spec = load_spec()
     OUT.mkdir(parents=True, exist_ok=True)
+    NIGHTLY.mkdir(parents=True, exist_ok=True)
     by_file: dict[str, list[dict]] = {}
     for s in spec["stories"]:
         by_file.setdefault(s["file"], []).append(s)
     stale = 0
     for fname, stories in sorted(by_file.items()):
         text = render_suite(Path(fname), stories, spec["story_meta"])
-        target = OUT / (Path(fname).stem + ".robot")
+        # stories tagged "edge" are the nightly tier: validated everywhere, run outside the gate
+        nightly = any("edge" in (s.get("tags") or []) for s in stories)
+        target = (NIGHTLY if nightly else OUT) / (Path(fname).stem + ".robot")
         if args.check:
             if not target.exists() or target.read_text() != text:
                 print(f"stale: {target}")

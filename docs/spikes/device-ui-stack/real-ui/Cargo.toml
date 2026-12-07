@@ -1,0 +1,26 @@
+[package]
+name = "real-ui"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "specte-rs spike: the project's real Slint window (rust/sim/ui/app.slint, verbatim) as no_std firmware for thumbv7em-none-eabihf, filled with every widget kind (same source builds and renders on the host)"
+
+[dependencies]
+# Exactly the pin and the feature set of rust/sim/Cargo.toml, minus `std` (not available on the target),
+# plus the two features the pinned crate's mcu.md recipe adds for no_std.
+slint = { version = "=1.15.1", default-features = false, features = ["compat-1-2", "unsafe-single-threaded", "libm", "renderer-software"] }
+
+[build-dependencies]
+slint-build = "=1.15.1"
+
+# Size attribution: which widget kinds the compiled window contains (the .slint file is chosen in
+# build.rs accordingly). Exactly one of these is set per build; none = the full window as the
+# no_std target can have it (app.slint minus its Path elements).
+[features]
+default = []
+v1 = []        # labels + buttons only
+v2 = []        # v1 + text area + keypad
+v3 = []        # v2 + QR + spinner + message box (no switches)
+sparse = []    # the full window, but only labels + buttons are filled in (does the optimiser drop the rest?)
+as-is = []     # the verbatim app.slint with the target features (expected to fail: no Path item without std)
+host-std = ["slint/std"]  # the verbatim app.slint with std, host only: the way rust/sim builds it

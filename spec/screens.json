@@ -450,20 +450,48 @@
       "module": "src/gui/screens/settings.py",
       "base": "prompt",
       "purpose": "List of labelled switches (communication channel settings).",
-      "widgets": [
-        {
-          "role": "control_label",
-          "type": "label",
-          "box": [
-            20,
-            100,
-            440,
-            24
-          ],
-          "text": "{{label}}",
-          "repeat": "controls",
-          "pitch": 140
-        },
+       "widgets": [
+         {
+           "role": "title",
+           "type": "label",
+           "style": "title",
+           "box": [
+             20,
+             20,
+             440,
+             31
+           ],
+           "text": "{{title}}",
+           "note": "title bar of the base Screen, same box as every Screen template (src/gui/screens/screen.py:20, Screen.__init__)"
+         },
+         {
+           "role": "note",
+           "type": "label",
+           "style": "hint",
+           "box": [
+             20,
+             56,
+             440,
+             18
+           ],
+           "text": "{{note}}",
+           "optional": true,
+           "note": "only the QR scanner settings carry a note ('No Scanner Detected', src/hosts/qr.py:130); the box is the common Screen note box, no legacy frame of this screen was available to confirm it"
+         },
+         {
+           "role": "control_label",
+           "type": "label",
+           "box": [
+             20,
+             100,
+             440,
+             24
+           ],
+           "text": "{{label}}",
+           "repeat": "controls",
+           "pitch": 140,
+           "note": "one per control; the switch loop of HostSettings draws label, hint and switch for each control (src/gui/screens/settings.py:7-38)"
+         },
         {
           "role": "control_hint",
           "type": "label",
@@ -480,13 +508,15 @@
           "role": "switch",
           "type": "sw",
           "box": [
-            190,
-            180,
-            100,
-            30
-          ],
-          "note": "ON/OFF switch with an ' OFF ... ON ' label centred over it"
-        },
+             190,
+             180,
+             100,
+             30
+           ],
+           "repeat": "controls",
+           "pitch": 140,
+           "note": "ON/OFF switch with an ' OFF ... ON ' label centred over it (the label text is the literal at src/gui/screens/settings.py:26); one switch per control, on the pitch of its label (src/gui/screens/settings.py:7-38)"
+         },
         {
           "role": "cancel",
           "type": "btn",

@@ -1,0 +1,32 @@
+# Dogfood, tests axis: specter-diy's simulator integration tests -> Robot Framework suites.
+# The simulator is not built here, so only the gates that run offline are configured:
+# `robot --dryrun` (every keyword and import must resolve) and contract parity.
+# The harness never writes into the checkout; all state lives next to this file.
+
+migration = "pytest-robot"
+root = "/root/src/specter-diy"
+state_dir = "specter-tests/.rewrite"
+include = ["test/integration/tests/test_*.py"]
+name_transform = "identity"
+skip_complex = true
+
+# so that `Library    util/controller.py` and embit resolve during the dryrun
+robot_pythonpath = ["test/integration", "f469-disco/libs/common/embit/src", "f469-disco/libs/common", "src"]
+keywords_file = "/root/rewrite/rewrite/keywords/robot_builtin.txt"
+golden = [
+    "/root/rewrite/examples/golden/test_calc.py",
+    "/root/rewrite/examples/golden/test_calc.robot",
+]
+
+max_repairs = 3
+jobs = 1
+
+[backend]
+name = "opencode"
+provider = "zai-coding-plan"
+model = "glm-5.3-flash"
+variant = "low"
+timeout = 900
+base_url = "http://127.0.0.1:4199"
+autostart = true
+lean = true

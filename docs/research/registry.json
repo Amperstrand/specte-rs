@@ -1,0 +1,1776 @@
+{
+ "$comment": "Research registry of the standing mission (docs/research/mission.md). One entry per paper, tool or page. `status` says how far an entry was taken: listed < metadata-verified < abstract-read < full-text-read < artifact-inspected < reproduced. `basis` says where the statements of an entry come from; `applicability` is a hypothesis until an experiment records evidence. Never raise a status without writing the evidence into the entry. Validate with: python3 tools/research_registry.py check",
+ "schema_version": 1,
+ "updated": "2026-12-07T08:02Z",
+ "mission": "docs/research/mission.md",
+ "tracks": {
+  "1": "Repository-level program translation",
+  "2": "DARPA TRACTOR and an analogous benchmark",
+  "3": "Observation-based testing and test amplification",
+  "4": "GUI ripping and state-machine discovery",
+  "5": "Software product-line engineering",
+  "6": "Cross-application test transfer",
+  "7": "Bitcoin differential verification",
+  "8": "Real-world migration projects"
+ },
+ "status_vocabulary": {
+  "listed": "the owner named it; nothing fetched",
+  "metadata-verified": "title and at least one of authors, date or venue read from a primary page or API on the dated evidence line",
+  "abstract-read": "the abstract was read (as returned by an API); claims are the authors' and are marked so",
+  "full-text-read": "the paper or the documentation was read; notes with section references in `claims`",
+  "artifact-inspected": "the artifact (repository, zip, corpus) was opened and its structure recorded",
+  "reproduced": "a bounded reproduction was run by us; the measurements are in `evidence` and under docs/research/"
+ },
+ "prior_research_in_repo": [
+  {
+   "path": "docs/research/BRIEF.md",
+   "subject": "research brief of the first digests (mirroring specter-diy as a Rust rewrite)"
+  },
+  {
+   "path": "docs/research/differential-mbt-tooling.md",
+   "subject": "property-based stateful testing, model checking, differential testing; a four-layer harness and a divergence ledger"
+  },
+  {
+   "path": "docs/research/legacy-mirror-method.md",
+   "subject": "characterization testing, rewrites that kept the old suite (uutils, PyPy, MicroPython), passes 0 to 6, parity ledger"
+  },
+  {
+   "path": "docs/research/screenshot-golden-ui.md",
+   "subject": "screenshot and golden-image regression for wallet firmware"
+  },
+  {
+   "path": "docs/research/statechart-spec-codegen.md",
+   "subject": "statechart formats, Rust crates, Robot as test notation"
+  },
+  {
+   "path": "docs/research/wallet-test-vectors.md",
+   "subject": "test vectors, wycheproof, embit"
+  },
+  {
+   "path": "docs/research/cheap-model-rewrites.md",
+   "subject": "the rewrite harness: cheap model proposes, mechanical gates decide (tools/rewrite-harness)"
+  },
+  {
+   "path": "branch research/ai-testing, commit 088a427 (not on main): docs/research/ai-testing/README.md",
+   "subject": "AI-driven testing against the legacy oracle: crawler limits, tap fidelity, QR, timings; scripts under docs/research/ai-testing/scripts"
+  },
+  {
+   "path": "worktree specte-rs-genmigrate, branch research/generative-migration (uncommitted): docs/research/experiments/2026-12-06-transition-identity.md, 2026-12-06-model-exploration.md, tools/specgen/",
+   "subject": "OpenCode lane: transition identity and guard coverage with Z3 (E1); model exploration and generated stories replayed on the other executors (E2)"
+  },
+  {
+   "path": "docs/research/experiment-backlog.json and docs/research/experiments/ (uncommitted in the main checkout)",
+   "subject": "OpenCode improvement backlog IMP-001 to IMP-021; the claim log is in docs/handoff/hermes.md"
+  }
+ ],
+ "items": [
+  {
+   "id": "2504.07483",
+   "kind": "paper",
+   "track": 1,
+   "title": "Program Skeletons for Automated Program Translation",
+   "authors": [
+    "Bo Wang",
+    "Tianyu Li",
+    "Ruishi Li",
+    "Umang Mathur",
+    "Prateek Saxena"
+   ],
+   "published": "2025-04-10",
+   "venue": "Accepted by PLDI 2025 (46th ACM SIGPLAN Conference on Programming Language Design and Implementation)",
+   "urls": [
+    "https://arxiv.org/abs/2504.07483v2"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract returned by the arXiv API (author claims)",
+   "claims": "Translating software between programming languages is a challenging task, for which automated techniques have been elusive and hard to scale up to larger programs. A key difficulty in cross-language translation is that one has to re-express the intended behavior of the source program into idiomatic constructs of a different target language. This task needs abstracting away from the source language-specific details, while keeping the overall functionality the same. In this work, we propose a novel and systematic approach for making such translation amenable to automation based on a framework we call program skeletons. A program skeleton retains the high-level structure of the source program by abstracting away and effectively summarizing lower-level concrete code fragments, which can be mechanically translated to the target programming language. A skeleton, by design, permits many different ways of filling in the concrete implementation for fragments, which can work in conjunction with existing data-driven code synthesizers. Most importantly, skeletons can conceptually enable sound decomposition, i.e., if each individual fragment is correctly translated, taken together with the mechanically translated skeleton, the final translated program is deemed to be correct as a whole. We present a prototype system called Skel embodying the idea of skeleton-based translation from Python to JavaScript. Our results show promising scalability compared to prior works. For 9 real-world Python programs, some with more than about 1k lines of code, 95% of their code fragments can be automatically translated, while about 5% require manual effort. All the final translations are correct with respect to whole-program test suites.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: the skeleton is the part of a translation that can be made before any model is called. Our harness already derives typed signatures and a crate from the Python AST (tools/rewrite-harness/rewrite/contracts_rs.py, rustcrate.py); How far the authors pushed that layer (what the skeleton holds, how it is filled) is not read yet.",
+   "experiment": "EXP-C",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "arXiv REST API"
+  },
+  {
+   "id": "zhang-pldi2025-scalable",
+   "kind": "paper",
+   "track": 1,
+   "title": "Scalable, validated code translation of entire projects using large language models",
+   "authors": [
+    "Hanliang Zhang",
+    "Cristina David",
+    "Meng Wang",
+    "Brandon Paulsen",
+    "Daniel Kroening"
+   ],
+   "published": "2025",
+   "venue": "PLDI 2025 (as given by the owner; the page itself shows no venue)",
+   "urls": [
+    "https://www.amazon.science/publications/scalable-validated-code-translation-of-entire-projects-using-large-language-models"
+   ],
+   "artifact": "https://zenodo.org/records/15242640 (artifact.zip, 2025-04-18, DOI 10.5281/zenodo.15242640)",
+   "status": "metadata-verified",
+   "basis": "Abstract not read in this session; only the metadata was verified.",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: dependency-ordered translation of a whole project with validation per step. The artifact is a zip on Zenodo; inspecting its layout (how the project is ordered, what the validator checks) is cheaper than reading the paper first.",
+   "experiment": "EXP-C",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "amazon.science page citation meta; Zenodo REST API record 15242640"
+  },
+  {
+   "id": "2410.24117",
+   "kind": "paper",
+   "track": 1,
+   "title": "AlphaTrans: A Neuro-Symbolic Compositional Approach for Repository-Level Code Translation and Validation",
+   "authors": [
+    "Ali Reza Ibrahimzada",
+    "Kaiyao Ke",
+    "Mrigank Pawagi",
+    "Muhammad Salman Abid",
+    "Rangeet Pan",
+    "Saurabh Sinha",
+    "Reyhaneh Jabbarvand"
+   ],
+   "published": "2024-10-31",
+   "venue": "Published in FSE 2025",
+   "urls": [
+    "https://arxiv.org/abs/2410.24117v5"
+   ],
+   "artifact": "https://github.com/Intelligent-CAT-Lab/AlphaTrans",
+   "status": "abstract-read",
+   "basis": "abstract returned by the arXiv API (author claims)",
+   "claims": "Code translation transforms programs from one programming language (PL) to another. Several rule-based transpilers have been designed to automate code translation between different pairs of PLs. However, the rules can become obsolete as the PLs evolve and cannot generalize to other PLs. Recent studies have explored the automation of code translation using Large Language Models (LLMs). One key observation is that such techniques may work well for crafted benchmarks but fail to generalize to the scale and complexity of real-world projects with dependencies, custom types, PL-specific features, etc. We propose AlphaTrans, a neuro-symbolic approach to automate repository-level code translation. AlphaTrans translates both source and test code, and employs multiple levels of validation to ensure the translation preserves the functionality of the source program. To break down the problem for LLMs, AlphaTrans leverages program analysis to decompose the program into fragments and translates them in the reverse call order. We leveraged AlphaTrans to translate ten real-world open-source projects consisting of <836, 8575, 2719> classes, methods, and tests. AlphaTrans breaks down these projects into 17874 fragments and translates the entire repository. 96.40% of the translated fragments are syntactically correct, and AlphaTrans validates the translations' runtime behavior and functional correctness for 27.03% and 25.14% of fragments. On average, the integrated translation and validation take 34 hours to translate a project, showing its scalability in practice. For the incorrect translations, AlphaTrans generates a report including existing translation, stack trace, test errors, or assertion failures. We provided these artifacts to two developers to fix the translation bugs in four projects. They were able to fix the issues in 20.1 hours on average and achieve all passing tests.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: decompose the repository, translate in dependency order, validate with tests. The public artifact is Java (repo metadata). For us the unit of decomposition is already the Python module and the gate is already the test step; the open question is the order (which module first).",
+   "experiment": "EXP-C",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "arXiv REST API"
+  },
+  {
+   "id": "2405.11514",
+   "kind": "paper",
+   "track": 1,
+   "title": "Towards Translating Real-World Code with LLMs: A Study of Translating to Rust",
+   "authors": [
+    "Hasan Ferit Eniser",
+    "Hanliang Zhang",
+    "Cristina David",
+    "Meng Wang",
+    "Maria Christakis",
+    "Brandon Paulsen",
+    "Joey Dodds",
+    "Daniel Kroening"
+   ],
+   "published": "2024-05-19",
+   "venue": "12 pages, 12 figures",
+   "urls": [
+    "https://arxiv.org/abs/2405.11514v3"
+   ],
+   "artifact": "FLOURINE (named in the abstract; link not captured)",
+   "status": "abstract-read",
+   "basis": "abstract returned by the arXiv API (author claims)",
+   "claims": "Large language models (LLMs) show promise in code translation - the task of translating code written in one programming language to another language - due to their ability to write code in most programming languages. However, LLM's effectiveness on translating real-world code remains largely unstudied. In this work, we perform the first substantial study on LLM-based translation to Rust by assessing the ability of five state-of-the-art LLMs, GPT4, Claude 3, Claude 2.1, Gemini Pro, and Mixtral. We conduct our study on code extracted from real-world open source projects. To enable our study, we develop FLOURINE, an end-to-end code translation tool that uses differential fuzzing to check if a Rust translation is I/O equivalent to the original source program, eliminating the need for pre-existing test cases. As part of our investigation, we assess both the LLM's ability to produce an initially successful translation, as well as their capacity to fix a previously generated buggy one. If the original and the translated programs are not I/O equivalent, we apply a set of automated feedback strategies, including feedback to the LLM with counterexamples. Our results show that the most successful LLM can translate 47% of our benchmarks, and also provides insights into next steps for improvements.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: a benchmark of real-world code translated to Rust by several models, with a fixed evaluation. Candidate model for EXP-G (how to score a translator on compile, tests, idiomatic Rust).",
+   "experiment": "EXP-G",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "arXiv REST API"
+  },
+  {
+   "id": "2412.14234",
+   "kind": "paper",
+   "track": 1,
+   "title": "Syzygy: Dual Code-Test C to (safe) Rust Translation using LLMs and Dynamic Analysis",
+   "authors": [
+    "Manish Shetty",
+    "Naman Jain",
+    "Adwait Godbole",
+    "Sanjit A. Seshia",
+    "Koushik Sen"
+   ],
+   "published": "2024-12-18",
+   "venue": "Project webpage at https://syzygy-project.github.io/. Preliminary version accepted at LLM4Code 2025, 34 pages",
+   "urls": [
+    "https://arxiv.org/abs/2412.14234v2"
+   ],
+   "artifact": "https://syzygy-project.github.io/",
+   "status": "abstract-read",
+   "basis": "abstract returned by the arXiv API (author claims)",
+   "claims": "Despite extensive usage in high-performance, low-level systems programming applications, C is susceptible to vulnerabilities due to manual memory management and unsafe pointer operations. Rust, a modern systems programming language, offers a compelling alternative. Its unique ownership model and type system ensure memory safety without sacrificing performance. In this paper, we present Syzygy, an automated approach to translate C to safe Rust. Our technique uses a synergistic combination of LLM-driven code and test translation guided by dynamic-analysis-generated execution information. This paired translation runs incrementally in a loop over the program in dependency order of the code elements while maintaining per-step correctness. Our approach exposes novel insights on combining the strengths of LLMs and dynamic analysis in the context of scaling and combining code generation with testing. We apply our approach to successfully translate Zopfli, a high-performance compression library with ~3000 lines of code and 98 functions. We validate the translation by testing equivalence with the source C program on a set of inputs. To our knowledge, this is the largest automated and test-validated C to safe Rust code translation achieved so far.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: translate code and tests as a pair, guided by dynamic traces of the source. Our traces exist in another form: oracle vectors recorded from the legacy functions and stories recorded from the firmware. EXP-A is the same idea one level down (function calls observed while the stories run).",
+   "experiment": "EXP-A",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "arXiv REST API"
+  },
+  {
+   "id": "2605.14634",
+   "kind": "paper",
+   "track": 1,
+   "title": "Documentation-Guided Agentic Codebase Migration from C to Rust",
+   "authors": [
+    "Minh Le-Anh",
+    "Anh Nguyen Hoang",
+    "Bach Le",
+    "Nghi D. Q. Bui"
+   ],
+   "published": "2026-05-14",
+   "venue": "arXiv preprint (no venue in the arXiv record)",
+   "urls": [
+    "https://arxiv.org/abs/2605.14634v3"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract returned by the arXiv API (author claims)",
+   "claims": "Migrating legacy C repositories to Rust promises stronger memory safety, but existing translators often work at the level of files or functions and miss architectural intent. We present RustPrint, a documentation-guided agentic framework for repository-level C-to-Rust migration. RustPrint first converts the source repository into architecture-aware documentation and treats it as a migration blueprint capturing module structure, data flow, APIs, and design rationale. Coding agents then use this blueprint to plan crates, implement modules, check compilability, reduce unsafe code, and iteratively refine the translated repository. RustPrint next compares documentation from the Rust output against the source documentation and uses mismatches as repair signals. It also translates and runs source test suites so runtime failures can guide targeted fixes. Experiments on eight real-world C repositories ranging from 11K to 84K LoC show that RustPrint compiles every target under both an open-weight (Kimi-K2-Instruct) and a closed-weight (GPT-5.4) backbone, while prior LLM-based translators (Self-Repair, EvoC2Rust) fail repository-wide. With the open-weight Kimi-K2-Instruct backbone, RustPrint exceeds an agentic Claude Code baseline on feature preservation (93.26% vs. 52.52%) and on cross-evaluation test pass rate (95.17% vs. 79.85%). These results suggest that documentation-guided coordination is a useful direction for scalable codebase migration.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: turn the repository into architecture-aware documentation first and let agents work from that blueprint. Our maps (spec/legacy-map.json, port/map.json, the migration map) are a blueprint of the same kind, generated instead of written.",
+   "experiment": "EXP-C",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "arXiv REST API"
+  },
+  {
+   "id": "2606.27122",
+   "kind": "paper",
+   "track": 1,
+   "title": "Mostly Automatic Translation of Language Interpreters from C to Safe Rust",
+   "authors": [
+    "Bo Wang",
+    "Brandon Paulsen",
+    "Joey Dodds",
+    "Daniel Kroening",
+    "Umang Mathur",
+    "Prateek Saxena"
+   ],
+   "published": "2026-06-25",
+   "venue": "arXiv preprint (no venue in the arXiv record)",
+   "urls": [
+    "https://arxiv.org/abs/2606.27122v1"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract returned by the arXiv API (author claims)",
+   "claims": "Translating C programs to safe Rust is challenging owing to significant differences in typing constraints, ownership, and borrowing rules. Interpreter programs are particularly important targets for such translation, as they often handle untrusted inputs and suffer from memory-related vulnerabilities. We present Reboot, a mostly-automatic technique that translates real-world interpreter programs from C to safe Rust. Using Reboot, we have translated six interpreters ranging from 6k to 23k lines of C code to safe Rust, with each translation requiring only 1 to 11 brief user interventions. All translations pass 100% of the provided test suites, and achieve 62%--92% pass rates on separately created validation tests that were never exposed to the system. A security case study on mujs shows that memory vulnerabilities such as heap buffer overflows and use-after-free present in C are eliminated in the safe Rust translation. Two ideas underpin Reboot. First, feature reduction decomposes the translation by program features, creating a sequence of milestones where each is a complete, testable program; the translation starts from the simplest version and incrementally restores features, with each milestone validated before proceeding. Second, a multi-agent architecture orchestrates inherently unreliable coding agents through automated validation and feedback, keeping long-running translation workflows on track with minimal human involvement. An ablation study confirms that feature reduction improves translation correctness compared to using multi-agent translation alone, with 6%--20% improvements in pass rates on validation test suites.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: a mostly automatic translation with few, brief human interventions and the old test suite as the oracle. Author claims in the abstract: six interpreters of 6k to 23k lines, 1 to 11 interventions each, all translations pass 100 percent of the test suites. Not reproduced.",
+   "experiment": "EXP-D",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "arXiv REST API"
+  },
+  {
+   "id": "2510.03879",
+   "kind": "paper",
+   "track": 1,
+   "title": "Adversarial Agent Collaboration for Correctness Improvements of C to Safe Rust Translation",
+   "authors": [
+    "Tianyu Li",
+    "Ruishi Li",
+    "Bo Wang",
+    "Brandon Paulsen",
+    "Umang Mathur",
+    "Prateek Saxena"
+   ],
+   "published": "2025-10-04",
+   "venue": "arXiv preprint (no venue in the arXiv record)",
+   "urls": [
+    "https://arxiv.org/abs/2510.03879v3"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract returned by the arXiv API (author claims)",
+   "claims": "Translating C to memory-safe languages, like Rust, prevents critical memory safety vulnerabilities that are prevalent in legacy C software. Even with recent LLM-based and tool-augmented translators, the resulting Rust code frequently diverges from the C source on inputs absent from the test suite used during translation; this correctness gap on unseen inputs remains a dominant obstacle to reliable, automatic C-to-Rust translation. In this work, we present ACToR (Adversarial C To Rust), a simple LLM-agent loop that closes this gap by adversarially searching for inputs on which the translation diverges from the C source, and using them to drive subsequent refinements. Inspired by GANs, ACToR pits a translator agent against a discriminator agent that collaborate to iteratively refine the Rust translation. On each iteration, the translator agent synthesizes and refines a Rust translation to pass an existing suite of tests, and then the discriminator agent finds new failing tests by constructing and refining a differential fuzzer over the C and Rust binaries. Across 63 real-world command-line C utilities, with an average size of 473 lines of code and the longest reaching thousands of lines in size, ACToR achieves over 90% test pass rate with zero human intervention. The improvement holds across seven agent-LLM configurations on our micro-benchmark, indicating that the loop is largely independent of the choice of underlying translator and LLM. Compared to a non-adversarial, coverage-driven test-generation baseline, ACToR improves correctness by up to 36.7%. When applied on top of one recent translator, C2SaferRust, ACToR further improves the validation pass rate by 16.6%.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: an adversarial loop that searches inputs where the translation diverges from the source. This is EXP-D: our differential vectors (legacy call in, recorded out, Rust replay) are the harness for exactly that search.",
+   "experiment": "EXP-D",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "arXiv REST API"
+  },
+  {
+   "id": "sactor-2026",
+   "kind": "paper",
+   "track": 1,
+   "title": "SACTOR: LLM-Driven Correct and Idiomatic C to Rust Translation with Static Analysis and FFI-Based Verification",
+   "authors": null,
+   "published": null,
+   "venue": "ACL 2026 (long papers), as given by the owner",
+   "urls": [
+    "https://aclanthology.org/2026.acl-long.28/"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "Abstract not read in this session; only the metadata was verified. The page metadata did not yield authors or a date.",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: FFI-based verification means the Rust translation is checked against the C original called through FFI. The Python to Rust analogue is a bridge that calls the legacy function from a Rust test; worth one bounded try on one pure function.",
+   "experiment": "EXP-D",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "Title verified on the ACL Anthology page; authors and date not captured.",
+   "metadata_source": "aclanthology.org page title"
+  },
+  {
+   "id": "darpa-tractor",
+   "kind": "program-page",
+   "track": 2,
+   "title": "DARPA TRACTOR (Translating All C to Rust), program page",
+   "authors": null,
+   "published": null,
+   "venue": "darpa.mil",
+   "urls": [
+    "https://www.darpa.mil/research/programs/translating-all-c-to-rust"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "page title only; body text not read",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: the evaluation categories of the program (independent holdout tests, memory safety, idiomatic Rust, maintainability, cost) are the template for EXP-G.",
+   "experiment": "EXP-G",
+   "reproduced": false,
+   "evidence": "page fetched 2026-12-06; title 'TRACTOR | DARPA'",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "Read the body text on the full-text pass.",
+   "metadata_source": "darpa.mil"
+  },
+  {
+   "id": "llmit-tractor-benchmarks",
+   "kind": "benchmark-page",
+   "track": 2,
+   "title": "Translating All C To Rust (TRACTOR) Benchmarks (MIT Lincoln Laboratory)",
+   "authors": null,
+   "published": null,
+   "venue": "ll.mit.edu",
+   "urls": [
+    "https://www.ll.mit.edu/r-d/projects/translating-all-c-rust-tractor-benchmarks"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "page title only; body text not read",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: the independent evaluator's method (what a translation must pass, what is withheld from the translator) is the part to mirror for firmware.",
+   "experiment": "EXP-G",
+   "reproduced": false,
+   "evidence": "page fetched 2026-12-06; title 'Translating All C To Rust (TRACTOR) Benchmarks | MIT Lincoln Laboratory'",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "Read the body text on the full-text pass.",
+   "metadata_source": "ll.mit.edu"
+  },
+  {
+   "id": "tractor-corpus",
+   "kind": "tool",
+   "track": 2,
+   "title": "DARPA TRACTOR PUBLIC-Test-Corpus",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub DARPA-TRACTOR-Program/PUBLIC-Test-Corpus",
+   "urls": [
+    "https://github.com/DARPA-TRACTOR-Program/PUBLIC-Test-Corpus"
+   ],
+   "artifact": "https://github.com/DARPA-TRACTOR-Program/PUBLIC-Test-Corpus",
+   "status": "metadata-verified",
+   "basis": "repository description and metadata (GitHub REST API, 2026-12-06)",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: 'Publicly released test cases and evaluation scripts' (repository description). Reading the scripts shows how holdout tests are withheld and scored; that shape transfers to a MicroPython benchmark.",
+   "experiment": "EXP-G",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"Publicly released test cases and evaluation scripts for the DARPA TRACTOR program\", \"language\": \"C\", \"stars\": 18, \"pushed\": \"2026-09-14\", \"license\": \"MIT\", \"archived\": false}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "2609.25121",
+   "kind": "paper",
+   "track": 2,
+   "title": "TRACTOR Benchmark for Evaluating C to Rust Translators",
+   "authors": [
+    "Hamed Okhravi",
+    "Brandt Ogden",
+    "Noah Luther",
+    "Ian McQuoid",
+    "Howard Mak",
+    "Nathan Burow"
+   ],
+   "published": "2026-09-20",
+   "venue": "arXiv preprint (no venue in the arXiv record)",
+   "urls": [
+    "https://arxiv.org/abs/2609.25121v1"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract returned by the arXiv API (author claims)",
+   "claims": "Memory-safety vulnerabilities remain a persistent source of security risk in critical software, much of which is implemented in memory-unsafe languages such as C and C++. Recent advances in programming languages, program analysis, and artificial intelligence have created new opportunities to modernize these legacy systems through automated translation to memory-safe languages such as Rust. The DARPA Translating All C to Rust (TRACTOR) program seeks to develop scalable techniques for translating large C codebases into safe, performant, and maintainable Rust. MIT Lincoln Laboratory serves as the program's independent test and evaluation organization and has developed a standardized benchmark for systematically assessing C-to-Rust translation tools. This report describes the TRACTOR benchmark, including progressively challenging test batteries and larger milestone projects, as well as the supporting evaluation infrastructure and metrics for assessing correctness, safety, idiomaticity, and performance. The benchmark and associated evaluation infrastructure are publicly available to support the broader development and evaluation of C-to-Rust translation technologies.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: the benchmark paper of the independent evaluator (MIT Lincoln Laboratory, as the abstract says). Its categories and scoring are the model for a firmware migration benchmark (EXP-G): holdout stories never shown to the translator, memory safety, idiomatic Rust, maintainability, translation cost, reproducibility.",
+   "experiment": "EXP-G",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "arXiv REST API"
+  },
+  {
+   "id": "2402.09171",
+   "kind": "paper",
+   "track": 3,
+   "title": "Automated Unit Test Improvement using Large Language Models at Meta",
+   "authors": [
+    "Nadia Alshahwan",
+    "Jubin Chheda",
+    "Anastasia Finegenova",
+    "Beliz Gokkaya",
+    "Mark Harman",
+    "Inna Harper",
+    "Alexandru Marginean",
+    "Shubho Sengupta",
+    "Eddy Wang"
+   ],
+   "published": "2024-02-14",
+   "venue": "12 pages, 8 figures, 32nd ACM Symposium on the Foundations of Software Engineering (FSE 24)",
+   "urls": [
+    "https://arxiv.org/abs/2402.09171v1"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract returned by the arXiv API (author claims)",
+   "claims": "This paper describes Meta's TestGen-LLM tool, which uses LLMs to automatically improve existing human-written tests. TestGen-LLM verifies that its generated test classes successfully clear a set of filters that assure measurable improvement over the original test suite, thereby eliminating problems due to LLM hallucination. We describe the deployment of TestGen-LLM at Meta test-a-thons for the Instagram and Facebook platforms. In an evaluation on Reels and Stories products for Instagram, 75% of TestGen-LLM's test cases built correctly, 57% passed reliably, and 25% increased coverage. During Meta's Instagram and Facebook test-a-thons, it improved 11.5% of all classes to which it was applied, with 73% of its recommendations being accepted for production deployment by Meta software engineers. We believe this is the first report on industrial scale deployment of LLM-generated code backed by such assurances of code improvement.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: improve the tests that exist and keep only what measurably improves them. Author claims in the abstract: on Instagram Reels and Stories 75 percent of the generated test classes built, 57 percent passed reliably, 25 percent increased coverage. The filter (builds, passes, covers more) is the same shape as our gate; the target changes from new tests to better stories. EXP-E.",
+   "experiment": "EXP-E",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "arXiv REST API"
+  },
+  {
+   "id": "meta-observation-based-fse2024",
+   "kind": "paper",
+   "track": 3,
+   "title": "Observation-based unit test generation at Meta",
+   "authors": null,
+   "published": "2024",
+   "venue": "FSE 2024, Industry Papers (page title)",
+   "urls": [
+    "https://2024.esec-fse.org/details/fse-2024-industry/17/Observation-based-unit-test-generation-at-Meta"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "Abstract not read in this session; only the metadata was verified.",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: record what production code calls, with inputs and outputs, while system tests run; turn the observations into unit tests with the collaborators mocked. This is EXP-A one for one: record the legacy firmware's function calls while the 55 stories run.",
+   "experiment": "EXP-A",
+   "reproduced": false,
+   "evidence": "page fetched 2026-12-06 (confs.tech page; title only)",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "Find the open PDF and read the method on the full-text pass.",
+   "metadata_source": "2024.esec-fse.org page title"
+  },
+  {
+   "id": "1811.08330",
+   "kind": "paper",
+   "track": 3,
+   "title": "Automatic Test Improvement with DSpot: a Study with Ten Mature Open-Source Projects",
+   "authors": [
+    "Benjamin Danglot",
+    "Oscar Luis Vera-Pérez",
+    "Benoit Baudry",
+    "Martin Monperrus"
+   ],
+   "published": "2018-11-20",
+   "venue": "Empirical Software Engineering, Springer Verlag, 2019",
+   "urls": [
+    "https://arxiv.org/abs/1811.08330v1"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract returned by the arXiv API (author claims)",
+   "claims": "In the literature, there is a rather clear segregation between manually written tests by developers and automatically generated ones. In this paper, we explore a third solution: to automatically improve existing test cases written by developers. We present the concept, design, and implementation of a system called \\dspot, that takes developer-written test cases as input (junit tests in Java) and synthesizes improved versions of them as output. Those test improvements are given back to developers as patches or pull requests, that can be directly integrated in the main branch of the test code base. We have evaluated DSpot in a deep, systematic manner over 40 real-world unit test classes from 10 notable and open-source software projects. We have amplified all test methods from those 40 unit test classes. In 26/40 cases, DSpot is able to automatically improve the test under study, by triggering new behaviors and adding new valuable assertions. Next, for ten projects under consideration, we have proposed a test improvement automatically synthesized by \\dspot to the lead developers. In total, 13/19 proposed test improvements were accepted by the developers and merged into the main code base. This shows that DSpot is capable of automatically improving unit-tests in real-world, large-scale Java software.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: test amplification (new inputs from the existing ones, more assertions) with the improved tests handed back as patches. EXP-E applies the same to one Robot story: mutate inputs and sequence, add assertions, and measure coverage and mutants killed rather than test count.",
+   "experiment": "EXP-E",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "arXiv REST API"
+  },
+  {
+   "id": "pynguin",
+   "kind": "tool",
+   "track": 3,
+   "title": "Pynguin (PYthoN General UnIt test geNerator)",
+   "authors": null,
+   "published": null,
+   "venue": "pynguin.readthedocs.io",
+   "urls": [
+    "https://pynguin.readthedocs.io/"
+   ],
+   "artifact": "https://github.com/se2p/pynguin (not fetched this session)",
+   "status": "metadata-verified",
+   "basis": "documentation index: 'a framework that allows automated unit test generation for Python'",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: a baseline generator. Run it on the legacy pure-logic modules that have no test and compare what it produces with the contracts EXP-A records: which functions get inputs that leave the error path, which assertions hold.",
+   "experiment": "EXP-A",
+   "reproduced": false,
+   "evidence": "docs page fetched 2026-12-06, version string 0.49.0.dev",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "The MicroPython firmware imports lvgl; Pynguin can only run on modules importable under CPython.",
+   "metadata_source": "pynguin.readthedocs.io"
+  },
+  {
+   "id": "randoop",
+   "kind": "tool",
+   "track": 3,
+   "title": "Randoop",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub randoop/randoop",
+   "urls": [
+    "https://github.com/randoop/randoop"
+   ],
+   "artifact": "https://github.com/randoop/randoop",
+   "status": "metadata-verified",
+   "basis": "repository description and metadata (GitHub REST API, 2026-12-06)",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: 'Automatic test generation for Java' (repository description). FROM MEMORY, NOT VERIFIED THIS SESSION: feedback-directed random sequences of calls with regression assertions from the observed behaviour. The analogue for the Rust model is a property test (proptest) seeded with the sequences the stories already replay.",
+   "experiment": "EXP-E",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"Automatic test generation for Java\", \"language\": \"Java\", \"stars\": 599, \"pushed\": \"2026-12-06\", \"license\": \"MIT\", \"archived\": false}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "crosshair",
+   "kind": "tool",
+   "track": 3,
+   "title": "CrossHair",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub pschanely/CrossHair",
+   "urls": [
+    "https://github.com/pschanely/CrossHair"
+   ],
+   "artifact": "https://github.com/pschanely/CrossHair",
+   "status": "metadata-verified",
+   "basis": "repository description and metadata (GitHub REST API, 2026-12-06)",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: 'An analysis tool for Python that blurs the line between testing and type systems' (repository description). Candidate for boundary inputs to pure legacy functions (CPython only).",
+   "experiment": "EXP-E",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"An analysis tool for Python that blurs the line between testing and type systems.\", \"language\": \"Python\", \"stars\": 1380, \"pushed\": \"2026-12-06\", \"license\": \"NOASSERTION\", \"archived\": false}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "hypothesis",
+   "kind": "tool",
+   "track": 3,
+   "title": "Hypothesis",
+   "authors": null,
+   "published": null,
+   "venue": "hypothesis.readthedocs.io",
+   "urls": [
+    "https://hypothesis.readthedocs.io/"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "documentation index page",
+   "claims": null,
+   "limitations": null,
+   "applicability": "Already covered in docs/research/differential-mbt-tooling.md and legacy-mirror-method.md; not re-investigated here.",
+   "experiment": null,
+   "reproduced": false,
+   "evidence": "docs page fetched 2026-12-06, version string 6.170.30",
+   "prior_coverage": "docs/research/differential-mbt-tooling.md, docs/research/legacy-mirror-method.md",
+   "note": null,
+   "metadata_source": "hypothesis.readthedocs.io"
+  },
+  {
+   "id": "memon-wcre2003",
+   "kind": "paper",
+   "track": 4,
+   "title": "GUI Ripping: Reverse Engineering of Graphical User Interfaces for Testing",
+   "authors": [
+    "Atif M. Memon",
+    "Ishan Banerjee",
+    "Adithya Nagarajan"
+   ],
+   "published": "2003-11",
+   "venue": "Working Conference on Reverse Engineering (WCRE), as printed on the author's page",
+   "urls": [
+    "https://www.cs.umd.edu/~atif/papers/MemonWCRE2003-abstract.html"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "first 900 characters of the author's page (title, venue, the opening of the abstract)",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: the crawler (tools/crawl_legacy.py) is a ripper that reads the buttons the device reports. What the paper adds beyond that (the hierarchical model, the trimming rules) is not read yet.",
+   "experiment": "EXP-E",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "Authors, venue and month are printed on the author's page; the full abstract was not captured.",
+   "metadata_source": "author's page at cs.umd.edu"
+  },
+  {
+   "id": "memon-stvr2007",
+   "kind": "paper",
+   "track": 4,
+   "title": "An event-flow model of GUI-based applications for testing",
+   "authors": [
+    "Atif M. Memon"
+   ],
+   "published": "2007",
+   "venue": "Software Testing, Verification and Reliability, vol. 17, no. 3, 2007, pp. 137-157 (as printed on the author's page)",
+   "urls": [
+    "https://www.cs.umd.edu/~atif/pubs/MemonSTVR2007-abstract.html"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "first 900 characters of the author's page",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: coverage over event sequences of length n and the event-interaction graph as the measure to replace 'number of stories'. FROM MEMORY, NOT VERIFIED THIS SESSION. The OpenCode generative-migration lane already measures transition identity and guard coverage (its E1); any EFG metric must be built on that work, not beside it.",
+   "experiment": "EXP-E",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "The page names one author; the journal article may list more (not verified).",
+   "metadata_source": "author's page at cs.umd.edu"
+  },
+  {
+   "id": "sapienz-issta2016",
+   "kind": "paper",
+   "track": 4,
+   "title": "Sapienz: Multi-objective automated testing for android applications",
+   "authors": null,
+   "published": null,
+   "venue": "UCL Discovery eprint (venue not in the page metadata)",
+   "urls": [
+    "https://discovery.ucl.ac.uk/id/eprint/1508043/"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "Abstract not read in this session; only the metadata was verified.",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: multi-objective search over test sequences (coverage against length). For us: choose the next story to add by a cost that counts new transitions per step, not by crawl order.",
+   "experiment": "EXP-E",
+   "reproduced": false,
+   "evidence": "UCL Discovery page fetched 2026-12-06; title only",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "Authors and abstract not captured; find the PDF on the full-text pass.",
+   "metadata_source": "discovery.ucl.ac.uk"
+  },
+  {
+   "id": "10.1145/3106237.3106298",
+   "kind": "paper",
+   "track": 4,
+   "title": "Guided, stochastic model-based GUI testing of Android apps",
+   "authors": [
+    "Ting Su",
+    "Guozhu Meng",
+    "Yuting Chen",
+    "Ke Wu",
+    "Weiming Yang",
+    "Yao Yao",
+    "Geguang Pu",
+    "Yang Liu",
+    "Zhendong Su"
+   ],
+   "published": "2017-8-21",
+   "venue": "Proceedings of the 2017 11th Joint Meeting on Foundations of Software Engineering",
+   "urls": [
+    "https://doi.org/10.1145/3106237.3106298"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "Abstract not read in this session; only the metadata was verified.",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: a stochastic model-based explorer guided by probabilities learned from models. Our crawler is deterministic and breadth-like; the mission's rule stands: no model inference per action.",
+   "experiment": "EXP-E",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "Abstract not read in this session; only the metadata was verified.",
+   "metadata_source": "Crossref REST API, Semantic Scholar"
+  },
+  {
+   "id": "ape-icse2019",
+   "kind": "paper",
+   "track": 4,
+   "title": "Practical GUI Testing of Android Applications Via Model Abstraction and Refinement",
+   "authors": [
+    "Tianxiao Gu",
+    "Chengnian Sun",
+    "Xiaoxing Ma",
+    "Chun Cao",
+    "... (first four from Crossref)"
+   ],
+   "published": "2019-05",
+   "venue": "ICSE 2019 (dblp record conf/icse/GuSMC0YZLS19, as given by the owner)",
+   "urls": [
+    "https://dblp.org/rec/conf/icse/GuSMC0YZLS19.html"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "Abstract not read in this session; only the metadata was verified. Title, first authors and DOI come from the Crossref search recorded in `evidence`.",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: model abstraction and refinement of an Android GUI for practical testing (from the title). Applicability to text input on our five text screens (the crawler cannot type, per the ai-testing report) is the open point.",
+   "experiment": "EXP-E",
+   "reproduced": false,
+   "evidence": "{\"title\": \"Practical GUI Testing of Android Applications Via Model Abstraction and Refinement\", \"authors\": [\"Tianxiao Gu\", \"Chengnian Sun\", \"Xiaoxing Ma\", \"Chun Cao\", \"... (first four from Crossref)\"], \"published\": \"2019-05\", \"doi\": \"10.1109/icse.2019.00042\", \"venue\": \"2019 IEEE/ACM 41st International Conference on Software Engineering (ICSE)\", \"note\": \"Crossref bibliographic search, top hit; the first four surnames (Gu, Sun, Ma, Cao) match the dblp key conf/icse/GuSMC0YZLS19 given by the owner. Confirm on the dblp record before citing.\"}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "Full author list and abstract not read; confirm on the dblp record.",
+   "metadata_source": "Crossref bibliographic search"
+  },
+  {
+   "id": "10.1145/3597503.3639180",
+   "kind": "paper",
+   "track": 4,
+   "title": "Make LLM a Testing Expert: Bringing Human-like Interaction to Mobile GUI Testing via Functionality-aware Decisions",
+   "authors": [
+    "Zhe Liu",
+    "Chunyang Chen",
+    "Junjie Wang",
+    "Mengzhuo Chen",
+    "Boyu Wu",
+    "Xing Che",
+    "Dandan Wang",
+    "Qing Wang"
+   ],
+   "published": "2024-4-12",
+   "venue": "Proceedings of the IEEE/ACM 46th International Conference on Software Engineering",
+   "urls": [
+    "https://doi.org/10.1145/3597503.3639180"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract via Crossref or Semantic Scholar (author claims)",
+   "claims": "Automated Graphical User Interface (GUI) testing plays a crucial role in ensuring app quality, especially as mobile applications have become an integral part of our daily lives. Despite the growing popularity of learning-based techniques in automated GUI testing due to their ability to generate human-like interactions, they still suffer from several limitations, such as low testing coverage, inadequate generalization capabilities, and heavy reliance on training data. Inspired by the success of Large Language Models (LLMs) like ChatGPT in natural language understanding and question answering, we formulate the mobile GUI testing problem as a Q&A task. We propose GPTDroid, asking LLM to chat wi",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: an LLM decides the next interaction from a functionality-aware view; useful only at the planning level (which workflow to exercise), never per action on the device.",
+   "experiment": "EXP-B",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "Crossref REST API, Semantic Scholar"
+  },
+  {
+   "id": "droidagent",
+   "kind": "tool",
+   "track": 4,
+   "title": "DroidAgent",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub coinse/droidagent",
+   "urls": [
+    "https://github.com/coinse/droidagent"
+   ],
+   "artifact": "https://github.com/coinse/droidagent",
+   "status": "metadata-verified",
+   "basis": "repository description and metadata (GitHub REST API, 2026-12-06)",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: 'Intent-Driven Mobile GUI Testing with Autonomous LLM Agents' (repository description). Same limit as GPTDroid: intent-level planning only.",
+   "experiment": "EXP-B",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"DroidAgent: Intent-Driven Mobile GUI Testing with Autonomous LLM Agents\", \"language\": \"Jupyter Notebook\", \"stars\": 81, \"pushed\": \"2024-03-12\", \"license\": \"none\", \"archived\": false}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "aalpy",
+   "kind": "tool",
+   "track": 4,
+   "title": "AALpy",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub DES-Lab/AALpy",
+   "urls": [
+    "https://github.com/DES-Lab/AALpy"
+   ],
+   "artifact": "https://github.com/DES-Lab/AALpy",
+   "status": "metadata-verified",
+   "basis": "repository description and metadata (GitHub REST API, 2026-12-06)",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: 'An Automata Learning Library Written in Python' (repository description). Open measurement in the handover (docs/handoff/hermes.md): whether AALpy learns the main menu of the legacy simulator. Not run.",
+   "experiment": "EXP-E",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"An Automata Learning Library Written in Python\", \"language\": \"Python\", \"stars\": 257, \"pushed\": \"2026-11-19\", \"license\": \"NOASSERTION\", \"archived\": false}",
+   "prior_coverage": "docs/handoff/hermes.md lists the measurement; no digest covers it",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "kaestner-tse-fm",
+   "kind": "paper",
+   "track": 5,
+   "title": null,
+   "authors": null,
+   "published": null,
+   "venue": null,
+   "urls": [
+    "https://www.cs.cmu.edu/~ckaestne/pdf/tse_fm.pdf"
+   ],
+   "artifact": null,
+   "status": "listed",
+   "basis": "Abstract not read in this session; only the metadata was verified. The PDF was not parsed this session.",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: the vocabulary of feature models (features, mandatory, optional, alternative, cross-tree constraints) is what EXP-F needs for the three wallets.",
+   "experiment": "EXP-F",
+   "reproduced": false,
+   "evidence": "URL as given by the owner; PDF not read",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "Read the PDF first on the track 5 pass.",
+   "metadata_source": "none"
+  },
+  {
+   "id": "but4reuse",
+   "kind": "tool",
+   "track": 5,
+   "title": "BUT4Reuse (Bottom-Up Technologies for Reuse)",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub but4reuse/but4reuse",
+   "urls": [
+    "https://but4reuse.github.io/",
+    "https://github.com/but4reuse/but4reuse"
+   ],
+   "artifact": "https://github.com/but4reuse/but4reuse",
+   "status": "metadata-verified",
+   "basis": "site title and repository description",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: extractive product-line mining (commonality across variants). Heavy for three Python firmware trees; a direct import graph comparison in a script may give the same answer for less.",
+   "experiment": "EXP-F",
+   "reproduced": false,
+   "evidence": "site fetched 2026-12-06 (title 'BUT4Reuse'); {\"description\": \"Bottom-Up Technologies for Reuse\", \"language\": \"HTML\", \"stars\": 19, \"pushed\": \"2025-09-30\", \"license\": \"none\", \"archived\": false}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "but4reuse.github.io, GitHub REST API"
+  },
+  {
+   "id": "10.1007/s10664-021-10104-3",
+   "kind": "paper",
+   "track": 5,
+   "title": "Open-source software product line extraction processes: the ArgoUML-SPL and Phaser cases",
+   "authors": [
+    "Rodrigo André Ferreira Moreira",
+    "Wesley K. G. Assunção",
+    "Jabier Martinez",
+    "Eduardo Figueiredo"
+   ],
+   "published": "2022-4-8",
+   "venue": "Empirical Software Engineering",
+   "urls": [
+    "https://doi.org/10.1007/s10664-021-10104-3"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract via Crossref or Semantic Scholar (author claims)",
+   "claims": "Abstract Software Product Lines (SPLs) are rarely developed from scratch. Commonly, they emerge from one product when there is a need to create tailored variants, or from existing variants created in an ad-hoc way once their separated maintenance and evolution become challenging. Despite the vast literature about re-engineering systems into SPLs and related technical approaches, there is a lack of detailed analysis of the process itself and the effort involved. In this paper, we provide and analyze empirical data of the extraction processes of two open-source case studies, namely ArgoUML and Phaser. Both cases emerged from the transition of a monolithic system into an SPL. The analysis relie",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: the effort and the process of an extractive product line from existing variants, with empirical data. It is the methodological frame for EXP-F (start from the three existing wallets, not from a feature model).",
+   "experiment": "EXP-F",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "Crossref REST API"
+  },
+  {
+   "id": "10.1007/s10664-024-10516-x",
+   "kind": "paper",
+   "track": 5,
+   "title": "Software product line testing: a systematic literature review",
+   "authors": [
+    "Halimeh Agh",
+    "Aidin Azamnouri",
+    "Stefan Wagner"
+   ],
+   "published": "2024-9-2",
+   "venue": "Empirical Software Engineering",
+   "urls": [
+    "https://doi.org/10.1007/s10664-024-10516-x"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract via Crossref or Semantic Scholar (author claims)",
+   "claims": "Abstract A Software Product Line (SPL) is a software development paradigm in which a family of software products shares a set of core assets. Testing has a vital role in both single-system development and SPL development in identifying potential faults by examining the behavior of a product or products, but it is especially challenging in SPL. There have been many research contributions in the SPL testing field; therefore, assessing the current state of research and practice is necessary to understand the progress in testing practices and to identify the gap between required techniques and existing approaches. This paper aims to survey existing research on SPL testing to provide researchers ",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: a systematic review of product-line testing; it should say which sample of configurations must be tested for a given feature model (not read).",
+   "experiment": "EXP-F",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "Crossref REST API"
+  },
+  {
+   "id": "petry-jss2020-mbt-spl",
+   "kind": "paper",
+   "track": 5,
+   "title": "Model-based testing of software product lines: Mapping study and research roadmap",
+   "authors": [
+    "Kleber L. Petry",
+    "Edson OliveiraJr",
+    "Avelino F. Zorzo"
+   ],
+   "published": "2020-09",
+   "venue": "Journal of Systems and Software",
+   "urls": [
+    "https://www.sciencedirect.com/science/article/pii/S0164121220300868",
+    "https://doi.org/10.1016/j.jss.2020.110608"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "Abstract not read in this session; only the metadata was verified.",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: model-based testing over product lines; the closest published frame for 'one spec model, several wallet profiles'.",
+   "experiment": "EXP-F",
+   "reproduced": false,
+   "evidence": "Crossref lookup by the Elsevier PII (filter alternative-id), 2026-12-06",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "The DOI 10.1016/j.jss.2020.110608 belongs to the article at the ScienceDirect address the owner gave.",
+   "metadata_source": "Crossref REST API"
+  },
+  {
+   "id": "featureide",
+   "kind": "tool",
+   "track": 5,
+   "title": "FeatureIDE",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub FeatureIDE/FeatureIDE",
+   "urls": [
+    "https://featureide.github.io/",
+    "https://github.com/FeatureIDE/FeatureIDE"
+   ],
+   "artifact": "https://github.com/FeatureIDE/FeatureIDE",
+   "status": "metadata-verified",
+   "basis": "site title and repository description",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: 'An extensible framework for feature-oriented software development' (repository description, Java). The mission forbids speculative infrastructure: not adopted before a feature model has proven useful once.",
+   "experiment": "EXP-F",
+   "reproduced": false,
+   "evidence": "site fetched 2026-12-06; {\"description\": \"An extensible framework for feature-oriented software development\", \"language\": \"Java\", \"stars\": 150, \"pushed\": \"2026-04-29\", \"license\": \"LGPL-3.0\", \"archived\": false}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "featureide.github.io, GitHub REST API"
+  },
+  {
+   "id": "craftdroid-fse2017",
+   "kind": "paper",
+   "track": 6,
+   "title": "CraftDroid: Test Transfer Across Mobile Apps Through Semantic Mapping",
+   "authors": null,
+   "published": null,
+   "venue": "project page at UC Irvine (title as printed there: 'SEAL - Test Transfer Across Mobile Apps Through Semantic Mapping')",
+   "urls": [
+    "https://ics.uci.edu/~seal/projects/craftdroid/index.html"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "first 600 characters of the project page",
+   "claims": "The page says the framework uses information retrieval with static and dynamic analyses to transfer tests between apps that share a functionality, against three limits it names: no context-aware text inputs, no expressive tests, no test oracles.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: semantic mapping between a source and a target workflow. The three limits it names are the same three we have (text input, expressiveness, oracle). EXP-B steps 2 to 4.",
+   "experiment": "EXP-B",
+   "reproduced": false,
+   "evidence": "project page fetched 2026-12-06",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": "Year and venue in the id are from memory; the page did not yield them.",
+   "metadata_source": "ics.uci.edu project page"
+  },
+  {
+   "id": "10.1145/3650212.3680327",
+   "kind": "paper",
+   "track": 6,
+   "title": "Synthesis-Based Enhancement for GUI Test Case Migration",
+   "authors": [
+    "Yakun Zhang",
+    "Qihao Zhu",
+    "Jiwei Yan",
+    "Chen Liu",
+    "Wenjie Zhang",
+    "Yifan Zhao",
+    "Dan Hao",
+    "Lu Zhang"
+   ],
+   "published": "2024-9-11",
+   "venue": "Proceedings of the 33rd ACM SIGSOFT International Symposium on Software Testing and Analysis",
+   "urls": [
+    "https://doi.org/10.1145/3650212.3680327"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract via Crossref or Semantic Scholar (author claims)",
+   "claims": "GUI test case migration is the process of migrating GUI test cases from a source app to a target app for a specific functionality. However, test cases obtained via existing migration approaches can hardly be directly used to test target functionalities and typically require additional manual modifications. This problem may significantly impact the effectiveness of testing target functionalities and the practical applicability of migration approaches. In this paper, we propose MigratePro, the first approach to enhancing GUI test case migration via synthesizing a new test case based on multiple test cases for the same functionality migrated from various source apps to the target app. The aim o",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: migrated tests usually need manual repair; synthesis repairs them for the target. Author claim in the abstract: first approach to enhance migrated tests so they can directly test the target functionality. For EXP-B step 4 (generate the target-specific actions).",
+   "experiment": "EXP-B",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "Crossref REST API, Semantic Scholar"
+  },
+  {
+   "id": "10.1145/3728978",
+   "kind": "paper",
+   "track": 6,
+   "title": "Intention-Based GUI Test Migration for Mobile Apps using Large Language Models",
+   "authors": [
+    "Shaoheng Cao",
+    "Minxue Pan",
+    "Yuanhong Lan",
+    "Xuandong Li"
+   ],
+   "published": "2025-6-22",
+   "venue": "Proceedings of the ACM on Software Engineering",
+   "urls": [
+    "https://doi.org/10.1145/3728978"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract via Crossref or Semantic Scholar (author claims)",
+   "claims": "Graphical User Interface (GUI) testing is one of the primary quality assurance methods for mobile apps. Manually constructing high-quality test cases for GUI testing is costly and labor-intensive, leading to the development of various automated approaches that migrate test cases from a source app to a target app. Existing approaches predominantly treat this test migration task as a widget-matching problem, which performs well when the interaction logic between apps remains consistent. However, they struggle with variations in interaction logic for specific functionalities, a common scenario across different apps. To address this limitation, a novel approach named ITeM is introduced in this p",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: match by intention instead of by widget when the interaction logic differs between apps. For EXP-B step 2 and 3 (extract the semantic intention, find the candidate workflow).",
+   "experiment": "EXP-B",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "Crossref REST API"
+  },
+  {
+   "id": "10.1145/3728975",
+   "kind": "paper",
+   "track": 6,
+   "title": "Automated Test Transfer across Android Apps using Large Language Models",
+   "authors": [
+    "Benyamin Beyzaei",
+    "Saghar Talebipour",
+    "Ghazal Rafiei",
+    "Nenad Medvidović",
+    "Sam Malek"
+   ],
+   "published": "2025-6-22",
+   "venue": "Proceedings of the ACM on Software Engineering",
+   "urls": [
+    "https://doi.org/10.1145/3728975"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract via Crossref or Semantic Scholar (author claims)",
+   "claims": "The pervasiveness of mobile apps in everyday life necessitates robust testing strategies to ensure quality and efficiency, especially through end-to-end usage-based tests for mobile apps’ user interfaces (UIs). However, manually creating and maintaining such tests can be costly for developers. Since many apps share similar functionalities beneath diverse UIs, previous works have shown the possibility of transferring UI tests across different apps within the same domain, thereby eliminating the need for writing the tests manually. However, these methods have struggled to accommodate real-world variations, often facing limitations in scenarios where source and target apps are not very similar ",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: transfer usage-based UI tests across apps of one domain with an LLM. Our domain is hardware wallets: mnemonic recovery, fingerprint, xpub export, address verification are the four workflows to try first.",
+   "experiment": "EXP-B",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "Crossref REST API"
+  },
+  {
+   "id": "10.1007/s10664-023-10406-8",
+   "kind": "paper",
+   "track": 6,
+   "title": "Semantic matching in GUI test reuse",
+   "authors": [
+    "Farideh Khalili",
+    "Leonardo Mariani",
+    "Ali Mohebbi",
+    "Mauro Pezzè",
+    "Valerio Terragni"
+   ],
+   "published": "2024-5",
+   "venue": "Empirical Software Engineering",
+   "urls": [
+    "https://doi.org/10.1007/s10664-023-10406-8"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract via Crossref or Semantic Scholar (author claims)",
+   "claims": "Abstract Reusing test cases across apps that share similar functionalities reduces both the effort required to produce useful test cases and the time to offer reliable apps to the market. The main approaches to reuse test cases across apps combine different semantic matching and test generation algorithms to migrate test cases across apps. In this paper we define a general framework to evaluate the impact and effectiveness of different choices of semantic matching with approaches on migrating test cases across apps. We offer a thorough comparative evaluation of the many possible choices for the components of test migration processes. We propose an approach that combines the most effective ch",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: a framework that measures which semantic matching choices make migration work. Use its measures (how many migrated tests run and find the functionality on the target) as the yardstick of EXP-B instead of counting stories.",
+   "experiment": "EXP-B",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "Crossref REST API"
+  },
+  {
+   "id": "bitcoinfuzz",
+   "kind": "tool",
+   "track": 7,
+   "title": "bitcoinfuzz",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub bitcoinfuzz/bitcoinfuzz",
+   "urls": [
+    "https://github.com/bitcoinfuzz/bitcoinfuzz"
+   ],
+   "artifact": "https://github.com/bitcoinfuzz/bitcoinfuzz",
+   "status": "metadata-verified",
+   "basis": "repository description and metadata (GitHub REST API, 2026-12-06)",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: 'Differential Fuzzing of Bitcoin protocol implementations and libraries' (repository description, C++). Its harness shape (one input, several implementations, first disagreement) is the adapter interface to copy; whether its build can host a MicroPython implementation is unknown.",
+   "experiment": "EXP-H",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"Differential Fuzzing of Bitcoin protocol implementations and libraries\", \"language\": \"C++\", \"stars\": 97, \"pushed\": \"2026-12-04\", \"license\": \"MIT\", \"archived\": false}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "opensats-bitcoinfuzz",
+   "kind": "program-page",
+   "track": 7,
+   "title": "OpenSats project page for bitcoinfuzz (URL as given by the owner; not fetched)",
+   "authors": null,
+   "published": null,
+   "venue": "opensats.org",
+   "urls": [
+    "https://opensats.org/projects/bitcoinfuzz"
+   ],
+   "artifact": null,
+   "status": "listed",
+   "basis": "not fetched",
+   "claims": null,
+   "limitations": null,
+   "applicability": "Funding record; no technique expected.",
+   "experiment": null,
+   "reproduced": false,
+   "evidence": null,
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "none"
+  },
+  {
+   "id": "fuzzamoto",
+   "kind": "tool",
+   "track": 7,
+   "title": "fuzzamoto",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub oss-garage/fuzzamoto",
+   "urls": [
+    "https://github.com/oss-garage/fuzzamoto"
+   ],
+   "artifact": "https://github.com/oss-garage/fuzzamoto",
+   "status": "metadata-verified",
+   "basis": "repository description and metadata (GitHub REST API, 2026-12-06)",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: 'Holistic Fuzzing for Bitcoin Protocol Implementations' (repository description, Rust). Rust-side candidate to run the same inputs through rust-bitcoin based code.",
+   "experiment": "EXP-H",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"Holistic Fuzzing for Bitcoin Protocol Implementations\", \"language\": \"Rust\", \"stars\": 53, \"pushed\": \"2026-12-01\", \"license\": \"MIT\", \"archived\": false}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "wycheproof",
+   "kind": "tool",
+   "track": 7,
+   "title": "wycheproof (C2SP)",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub C2SP/wycheproof",
+   "urls": [
+    "https://github.com/C2SP/wycheproof"
+   ],
+   "artifact": "https://github.com/C2SP/wycheproof",
+   "status": "metadata-verified",
+   "basis": "repository description and metadata (GitHub REST API, 2026-12-06)",
+   "claims": null,
+   "limitations": null,
+   "applicability": "Covered for Bitcoin in docs/research/wallet-test-vectors.md; here as the source of standard vectors with known answers for any shared primitive.",
+   "experiment": "EXP-H",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"Project Wycheproof tests crypto libraries against known attacks.\", \"language\": \"Go\", \"stars\": 3157, \"pushed\": \"2026-11-29\", \"license\": \"Apache-2.0\", \"archived\": false}",
+   "prior_coverage": "docs/research/wallet-test-vectors.md",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "bips",
+   "kind": "tool",
+   "track": 7,
+   "title": "Bitcoin Improvement Proposals (bitcoin/bips)",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub bitcoin/bips",
+   "urls": [
+    "https://github.com/bitcoin/bips"
+   ],
+   "artifact": "https://github.com/bitcoin/bips",
+   "status": "metadata-verified",
+   "basis": "repository description",
+   "claims": null,
+   "limitations": null,
+   "applicability": "The independent standard: test vectors in BIP 32, 39 and 84 are the oracle that does not share a library with any wallet.",
+   "experiment": "EXP-H",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"Bitcoin Improvement Proposals\", \"language\": \"Wikitext\", \"stars\": 11115, \"pushed\": \"2026-12-06\", \"license\": \"none\", \"archived\": false}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "rust-bitcoin",
+   "kind": "tool",
+   "track": 7,
+   "title": "rust-bitcoin",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub rust-bitcoin/rust-bitcoin",
+   "urls": [
+    "https://github.com/rust-bitcoin/rust-bitcoin"
+   ],
+   "artifact": "https://github.com/rust-bitcoin/rust-bitcoin",
+   "status": "metadata-verified",
+   "basis": "repository description and metadata (GitHub REST API, 2026-12-06)",
+   "claims": null,
+   "limitations": null,
+   "applicability": "The Rust library behind the Rust side of any differential; version must be pinned for a reproducible benchmark.",
+   "experiment": "EXP-H",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"Rust Bitcoin library\", \"language\": \"Rust\", \"stars\": 2702, \"pushed\": \"2026-12-06\", \"license\": \"CC0-1.0\", \"archived\": false}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "embit",
+   "kind": "tool",
+   "track": 7,
+   "title": "embit (diybitcoinhardware/embit)",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub diybitcoinhardware/embit",
+   "urls": [
+    "https://github.com/diybitcoinhardware/embit"
+   ],
+   "artifact": "https://github.com/diybitcoinhardware/embit",
+   "status": "metadata-verified",
+   "basis": "repository description plus the same-day check in `evidence`",
+   "claims": "'A minimal bitcoin library for MicroPython and Python3 with a focus on embedded systems' (repository description).",
+   "limitations": null,
+   "applicability": "SHARED DEPENDENCY, checked 2026-12-06: all three wallets build on embit (Specter-DIY: f469-disco/libs/common/embit, imported by src/helpers.py, the three keystores, apps/bip85.py and apps/xpubs; SeedSigner: src/seedsigner/helpers/embit_utils.py; Krux: vendor/embit). Agreement between any two of them on BIP 39 or BIP 32 logic is one library agreeing with itself, not independent verification; the Rust side (rust-bitcoin) and the BIP test vectors are the independent parties. Paths are in `evidence`.",
+   "experiment": "EXP-H",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"A minimal bitcoin library for MicroPython and Python3 with a focus on embedded systems\", \"language\": \"Python\", \"stars\": 122, \"pushed\": \"2026-12-05\", \"license\": \"MIT\", \"archived\": false} | check: {\"specter-diy (local tree /root/src/specter-diy)\": {\"paths naming embit\": [\"/root/src/specter-diy/src/apps/wallets/embit_compat.py\", \"/root/src/specter-diy/f469-disco/usermods/uebmit/uembit.c\", \"/root/src/specter-diy/f469-disco/manifests/embit.py\", \"/root/src/specter-diy/f469-disco/libs/common/embit\"], \"firmware files importing embit\": [\"/root/src/specter-diy/src/helpers.py\", \"/root/src/specter-diy/src/keystore/ram.py\", \"/root/src/specter-diy/src/keystore/memorycard.py\", \"/root/src/specter-diy/src/keystore/flash.py\", \"/root/src/specter-diy/src/apps/bip85.py\", \"/root/src/specter-diy/src/apps/xpubs/xpubs.py\"], \"build lines naming embit\": []}, \"search SeedSigner\": [[\"SeedSigner/seedsigner\", \"1343\", \"2026-12-06\", \"Use an air-gapped Raspberry Pi Zero to sign for Bitcoin transactions! (and do other cool stuff)\"], [\"SeedSigner/seedsigner-os\", \"188\", \"2026-12-06\", \"SeedSigner OS | Minimal Raspberry Pi image made for SeedSigner\"], [\"SeedSigner/seedsigner-translations\", \"12\", \"2026-12-06\", \"\"], [\"enteropositivo/seedsigner-emulator\", \"58\", \"2025-05-13\", \"Allows to execute SeedSigner air-gapped hardware wallet in your desktop computer (windows/linux/mac)\"], [\"SeedSigner/seedsigner-screenshots\", \"7\", \"2026-07-17\", \"\"], [\"SeedSigner/SeedPills\", \"41\", \"2022-09-26\", \"Print your own set of BIP39 lottery pieces\"]], \"search Krux\": [[\"selfcustody/krux\", \"387\", \"2026-12-02\", \"Open-source signing device firmware for Bitcoin\"], [\"andreasgriffin/bitcoin-safe\", \"122\", \"2026-12-02\", \"Manage your cold storage wallets.\"], [\"coinkite/BBQr\", \"50\", \"2026-07-27\", \"BBQr: Encodes larger files into a series of QR codes so they can cross air gaps\"], [\"noncelab/coconut_vault\", \"22\", \"2026-12-04\", \"\"], [\"odudex/Kern\", \"90\", \"2026-12-05\", \"Experimental project to explore ESP32-P4 as a C-based, air-gapped Bitcoin signer\"], [\"noncelab/coconut_wallet\", \"44\", \"2026-12-04\"]], \"SeedSigner repo SeedSigner/SeedSigner\": \"SeedSigner/seedsigner\\tUse an air-gapped Raspberry Pi Zero to sign for Bitcoin transactions! (and do other cool stuff)\\t2026-12-06\\tfalse\\tdev\", \"SeedSigner paths naming embit\": {\"truncated\": \"false\", \"paths\": [\"src/seedsigner/helpers/embit_utils.py\", \"tests/test_embit_utils.py\"], \"n_paths\": 385}, \"Krux repo selfcustody/krux\": \"selfcustody/krux\\tOpen-source signing device firmware for Bitcoin\\t2026-12-02\\tfalse\\tmain\", \"Krux paths naming embit\": {\"truncated\": \"false\", \"paths\": [\"vendor/embit\"], \"n_paths\": 907}}",
+   "prior_coverage": "docs/research/wallet-test-vectors.md, docs/research/legacy-mirror-method.md",
+   "note": null,
+   "metadata_source": "GitHub REST API, local tree, repository contents API"
+  },
+  {
+   "id": "uutils-coreutils",
+   "kind": "tool",
+   "track": 8,
+   "title": "uutils/coreutils",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub uutils/coreutils",
+   "urls": [
+    "https://github.com/uutils/coreutils"
+   ],
+   "artifact": "https://github.com/uutils/coreutils",
+   "status": "metadata-verified",
+   "basis": "repository description",
+   "claims": "'Cross-platform Rust rewrite of the GNU coreutils' (repository description).",
+   "limitations": null,
+   "applicability": "Covered in docs/research/legacy-mirror-method.md (rewrites that kept the old suite running). Not re-investigated here.",
+   "experiment": null,
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"Cross-platform Rust rewrite of the GNU coreutils\", \"language\": \"Rust\", \"stars\": 24479, \"pushed\": \"2026-12-06\", \"license\": \"MIT\", \"archived\": false}",
+   "prior_coverage": "docs/research/legacy-mirror-method.md, docs/research/differential-mbt-tooling.md, docs/research/BRIEF.md",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "pydantic-core",
+   "kind": "tool",
+   "track": 8,
+   "title": "pydantic/pydantic-core",
+   "authors": null,
+   "published": null,
+   "venue": "GitHub pydantic/pydantic-core",
+   "urls": [
+    "https://github.com/pydantic/pydantic-core"
+   ],
+   "artifact": "https://github.com/pydantic/pydantic-core",
+   "status": "metadata-verified",
+   "basis": "repository description and flags",
+   "claims": "'Core validation logic for pydantic written in rust' (repository description).",
+   "limitations": "The GitHub API reports the repository archived, last push 2026-01-07: where the code lives now was not looked up.",
+   "applicability": "HYPOTHESIS: a Python package whose core moved to Rust behind an unchanged Python interface. That is the strangler shape: a strict legacy profile in Python, Rust underneath. Read how the interface and the test suite were kept.",
+   "experiment": "EXP-I",
+   "reproduced": false,
+   "evidence": "GitHub REST API 2026-12-06: {\"description\": \"Core validation logic for pydantic written in rust\", \"language\": \"Python\", \"stars\": 1906, \"pushed\": \"2026-01-07\", \"license\": \"MIT\", \"archived\": true}",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "GitHub REST API"
+  },
+  {
+   "id": "2604.11518",
+   "kind": "paper",
+   "track": 8,
+   "title": "From Translation to Superset: Benchmark-Driven Evolution of a Production AI Agent from Rust to Python",
+   "authors": [
+    "Jinhua Wang",
+    "Biswa Sengupta"
+   ],
+   "published": "2026-04-13",
+   "venue": "arXiv preprint (no venue in the arXiv record)",
+   "urls": [
+    "https://arxiv.org/abs/2604.11518v1"
+   ],
+   "artifact": null,
+   "status": "abstract-read",
+   "basis": "abstract returned by the arXiv API (author claims)",
+   "claims": "Cross-language migration of large software systems is a persistent engineering challenge, particularly when the source codebase evolves rapidly. We present a methodology for LLM-assisted continuous code translation in which a large language model translates a production Rust codebase (648K LOC, 65 crates) into Python (41K LOC, 28 modules), with public agent benchmarks as the objective function driving iterative refinement. Our subject system is Codex CLI, a production AI coding agent. We demonstrate that: (1) the Python port resolves 59/80 SWE-bench Verified tasks (73.8%) versus Rust's 56/80 (70.0%), and achieves 42.5% on Terminal-Bench versus Rust's 47.5%, confirming near-parity on real-world agentic tasks; (2) benchmark-driven debugging, revealing API protocol mismatches, environment pollution, a silent WebSocket failure mode, and an API 400 crash, is more effective than static testing alone; (3) the architecture supports continuous upstream synchronisation via an LLM-assisted diff-translate-test loop; and (4) the Python port has evolved into a capability superset with 30 feature-flagged extensions (multi-agent orchestration, semantic memory, guardian safety, cost tracking) absent from Rust, while preserving strict parity mode for comparison. Our evaluation shows that for LLM-based agents where API latency dominates, Python's expressiveness yields a 15.9x code reduction with negligible performance cost, while the benchmark-as-objective-function methodology provides a principled framework for growing a cross-language port from parity into an extended platform.",
+   "limitations": null,
+   "applicability": "HYPOTHESIS: a production Rust code base translated to Python with public benchmarks as the objective function, the source evolving meanwhile. Author claims in the abstract: 648K lines of Rust in 65 crates to 41K lines of Python in 28 modules; 59 of 80 SWE-bench Verified tasks against 56 of 80. Not reproduced. The lesson to test for us is upstream synchronisation: how they re-translate when the source moves.",
+   "experiment": "EXP-I",
+   "reproduced": false,
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "arXiv REST API"
+  },
+  {
+   "id": "aws-transform-mainframe",
+   "kind": "tool",
+   "track": 8,
+   "title": "AWS Transform: transformation of mainframe applications (documentation page)",
+   "authors": null,
+   "published": null,
+   "venue": "docs.aws.amazon.com",
+   "urls": [
+    "https://docs.aws.amazon.com/transform/latest/userguide/transform-app-mainframe-workflow.html"
+   ],
+   "artifact": null,
+   "status": "metadata-verified",
+   "basis": "page title only; body text not read",
+   "claims": null,
+   "limitations": null,
+   "applicability": "HYPOTHESIS: an industrial migration workflow (business-case, portfolio analysis, transformation, testing, validation). Read for the validation stage only.",
+   "experiment": "EXP-I",
+   "reproduced": false,
+   "evidence": "page fetched 2026-12-06 (title)",
+   "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
+   "note": null,
+   "metadata_source": "docs.aws.amazon.com"
+  }
+ ],
+ "experiments": [
+  {
+   "id": "EXP-A",
+   "title": "Function-level Rust test contracts from the legacy firmware's calls while the Robot stories run",
+   "status": "running",
+   "priority": 1,
+   "question": "Which legacy functions do the 55 stories execute, with which arguments and results, and which of them can become a Rust test contract (serialisable input, recorded output)?",
+   "method": [
+    "Copy the legacy tree to a scratch directory (never the checkout) and add a tracer to the simulator launcher: a sweeper that wraps module-level functions and methods of the firmware modules and appends one JSON line per call (module, function, arguments, result or exception, time).",
+    "Run the legacy_sim story suite against the copy in a private network namespace, with the trace file outside the tree.",
+    "Analyse: calls per function, functions never called, calls whose arguments and results are plain values, first divergence between two calls with equal arguments.",
+    "Emit candidate contracts for functions that have a counterpart in rust/model and replay them with the harness's vector dispatcher."
+   ],
+   "measure": "functions observed, functions with plain-value calls, candidate contracts, contracts that replay in Rust; suite runtime with and without the tracer",
+   "cost": "low: no model calls; one suite run of about a minute, slower with the tracer",
+   "needs": [
+    "tools/gate.sh (legacy_sim leg)",
+    "a scratch copy of /root/src/specter-diy",
+    "tools/rewrite-harness/rewrite/vectors.py"
+   ],
+   "items": [
+    "2402.09171",
+    "meta-observation-based-fse2024",
+    "2412.14234",
+    "pynguin"
+   ],
+   "evidence": "2026-12-06T22:42Z: step 1 done. Four runs. Default heap of 2 MB: the firmware runs out of memory under the tracer, every test fails. 16 MB heap: run 4 passes 55 of 55 (33,449 call records, 274 functions in 43 modules, 7 functions with plain scalar calls, one function that raises: main.SDKeyStore.load_aead with ENOENT). Run 3 lost crawl.011 to a 20 s wait and an alert; not repeated. Module coverage: 58 of 77 firmware modules have a def, 24 of them observed; the 34 others mix unreached code with names bound by from-import, which the tracer does not see. Next: patch the aliases, record bytes as hex, emit contracts for the functions with a counterpart in rust/model. 2026-12-06T23:15Z: step 2 done ({'add_label': 1461, 'on_release': 1499, 'add_button': 1436, 'cb_with_args': 1163, 'add_button_pair': 15}): bytes as hex, aliases, closures and wrapping before the boot; run 6: 55 of 55, 339 functions, 18 with serialisable calls. Blind spot found: MicroPython names a function that closes over outer variables `closure`; the launcher's five replacements are closures and were skipped before. Open: calls are attributed to the first namespace seen, not to the defining module, so the list of never observed modules is not a coverage statement. 2026-12-07T00:50Z: step 3 done. Calls attributed to the defining module by a source index (run 10: 55 of 55, 58,315 records, 337 functions): 274 functions to one module, 25 ambiguous, 38 not in the source (mostly LVGL methods on firmware subclasses). 93 modules with a definition: 57 observed, 5 reachable only through an ambiguous name, 31 without a call (16 firmware, 15 embit). Established: hosts.sd, keystore.memorycard and keystore.javacard.* are behind a hardware check the simulator fails, so no story trace can carry their contracts. Open: qrencoder and five screens without a call (stories do not trigger them, or a path the tracer does not see); the tracer's sweep thread finishes a pass in 1 of 55 processes since the pre-import pass, cause unknown. Fixed: my callback wrapping re-wrapped every pass and broke crawl.009 with a recursion error. 2026-12-07T01:44Z: hypothesis tested and rejected: skipping the tracer's module scan unless a module appeared leaves the sweep thread where it was (1 of 55 processes reached 200 passes, 11 heartbeat lines, 55 of 55). The scan is not what starves it. 2026-12-07T03:11Z: correction, after re-verification against the legacy source and the trace: of the three module groups I called unreachable behind a hardware check, only the memory card group is established (uscard.CardConnection.isCardInserted returned false in all 55 calls; specter.py:156 selects the keystore by is_available()). hosts.sd is not: the simulator mounts an SD (platform.SDCard.mount, open and file_exists are traced) and its host functions are simply not called by the stories. It moves to the not-established group with qrencoder and the screens.",
+   "note": "The OpenCode generative-migration lane (worktree specte-rs-genmigrate, its E1 and E2) generates stories from the spec model. EXP-A records the firmware itself; the two do not share files.",
+   "result": "docs/research/exp/a/README.md"
+  },
+  {
+   "id": "EXP-B",
+   "title": "Transfer one semantic story between Specter-DIY and another reference wallet",
+   "status": "proposed",
+   "priority": 4,
+   "question": "Can a canonical story (mnemonic recovery first) be found in a second wallet by intention rather than by widget, with its outputs checked against an oracle that shares no library with either wallet?",
+   "method": [
+    "Clone the reference wallet read-only into scratch (no simulator is built).",
+    "Establish the source behaviour in the legacy simulator (recorded trace of the workflow).",
+    "Write the intention as a canonical story: goal, preconditions, inputs, observable outcomes.",
+    "Locate the candidate workflow in the other wallet's source and write its action sequence.",
+    "Check outputs against BIP test vectors, not against embit.",
+    "Record intentional differences and unsupported capabilities; generate the Robot test for the target only where it can run."
+   ],
+   "measure": "steps matched by intention, steps with no counterpart, outputs equal to the standard vectors, differences recorded",
+   "cost": "medium: one clone and reading per wallet; no model calls needed for the matching if done by hand first",
+   "needs": [
+    "read-only clones of the two reference wallets",
+    "BIP 32, 39 and 84 test vectors"
+   ],
+   "items": [
+    "10.1145/3728978",
+    "10.1145/3650212.3680327",
+    "10.1145/3728975",
+    "10.1007/s10664-023-10406-8",
+    "craftdroid-fse2017",
+    "10.1145/3597503.3639180"
+   ],
+   "evidence": null,
+   "note": "No physical hardware: the reference wallets are read as source only."
+  },
+  {
+   "id": "EXP-C",
+   "title": "Mechanically generate a typed Rust skeleton for one bounded subsystem, then measure what the model adds",
+   "status": "proposed",
+   "priority": 3,
+   "question": "How much of a unit can be generated before any model is called (types, signatures, call order, dependency order, test skeleton), and does the model do better on a skeleton than on a blank crate?",
+   "method": [
+    "Pick one bounded subsystem of the legacy firmware (pure logic, several functions, one dependency edge).",
+    "Generate: signatures with types from the Python AST (contracts_rs.py), the call graph and a dependency order, the crate layout (rustcrate.py), the test skeleton from the recorded vectors.",
+    "Run the harness twice on the same unit with the same backend and budget: with and without the skeleton. Same gates.",
+    "Compare attempts, tokens, time and what the model changed in the generated parts."
+   ],
+   "measure": "share of the final file that was generated, attempts to green, tokens, time, in both arms",
+   "cost": "medium: model calls in two arms of one unit",
+   "needs": [
+    "tools/rewrite-harness",
+    "the legacy checkout read-only"
+   ],
+   "items": [
+    "2504.07483",
+    "zhang-pldi2025-scalable",
+    "2410.24117",
+    "2605.14634"
+   ],
+   "evidence": null,
+   "note": "Compare with the rewrite harness as it is; the harness is the baseline, not a second system to build."
+  },
+  {
+   "id": "EXP-D",
+   "title": "Rewrite harness against adversarial translation and verification agents",
+   "status": "proposed",
+   "priority": 5,
+   "question": "Does an adversarial agent that searches for inputs where the Rust port diverges from the legacy function find more than the mechanical gates, at what cost?",
+   "method": [
+    "Take one unit that passed the gates (rng.py, 67 recorded calls agree).",
+    "Give an adversarial agent the legacy function and the Rust port read-only and ask for inputs that make them differ; cap its budget.",
+    "Run every proposed input on both sides with the vector dispatcher; a real divergence is counted only when both sides ran.",
+    "Compare against the existing vectors and against a mechanical input generator (proptest on the same argument types)."
+   ],
+   "measure": "inputs proposed, inputs that ran, true divergences found by each side, tokens and seconds",
+   "cost": "medium to high: model calls; one unit",
+   "needs": [
+    "tools/rewrite-harness",
+    "the opencode backend of the harness (tools must be off by name)"
+   ],
+   "items": [
+    "2510.03879",
+    "2606.27122",
+    "sactor-2026"
+   ],
+   "evidence": null,
+   "note": "Earlier evidence in the same spirit: a stronger model (glm-5.4) did no better than the cheap one on a stuck Robot unit (docs/research/cheap-model-rewrites.md)."
+  },
+  {
+   "id": "EXP-E",
+   "title": "Amplify one acceptance test and measure additional coverage and mutants killed",
+   "status": "running",
+   "priority": 2,
+   "question": "Does an amplified story (mutated inputs, mutated sequence, boundary values, more assertions) cover transitions the original misses, and kill mutants of the Rust model that the 55 stories leave alive?",
+   "method": [
+    "Baseline: mutation score of rust/model under the existing story suites (cargo-mutants if installable; otherwise a hand-made mutant set).",
+    "Amplify one story mechanically: per step vary the input (empty, wrong, boundary), swap or repeat steps, keep only variants the legacy simulator accepts.",
+    "Replay the accepted variants on the spec model and the Rust model; count new transitions and new mutants killed.",
+    "Report coverage and mutation detection, never the number of tests."
+   ],
+   "measure": "mutants killed before and after, transitions newly covered, variants accepted by the legacy simulator, runtime",
+   "cost": "medium: mutation runs are CPU time, no model calls if the amplification is mechanical",
+   "needs": [
+    "tools/coverage.py",
+    "tools/crawl_legacy.py",
+    "a mutation tool for Rust",
+    "the OpenCode lane's E1 guard-coverage work as the baseline metric"
+   ],
+   "items": [
+    "1811.08330",
+    "2402.09171",
+    "memon-stvr2007",
+    "sapienz-issta2016",
+    "aalpy",
+    "randoop"
+   ],
+   "evidence": "2026-12-06T22:37Z: step 0 (the coverage half of the baseline), measured in a test fire of the research wake. tools/research/story_coverage.py (new) replays the 55 tests of tests/robot/generated on the spec model and lists the rows of spec/flows each one fires. All 55 replay without error; together they fire 87 distinct rows (81 simulator-testable; 78 of the 171 simulator-testable keys). All 114 stories fire 114 rows (100 simulator-testable), the 97 keys and 56.7 % that tools/coverage.py reports. 17 rows were never fired by any story although a row with the same key fired, so the (from, do, arg) key of tools/coverage.py hides them; 13 are simulator-testable. wallets.rename, the only generated test with a text step, fires 12 rows and has three unexercised rows next to its path. Numbers and commands: docs/research/exp/e/2026-12-06-story-transition-baseline.md. Unfinished: the method's first step (mutation baseline; no mutation tool for Rust on this host, Q3) and every later step. Nobody holds EXP-E after the test fire. 2026-12-07T05:52Z: step 1 done. tools/research/amplify_story.py (new) makes four variants of wallets.rename with four operators chosen by the kind of step and by the spec (drop the text step; the unchanged name as the boundary value; Back for Done; the title instead of Settings and EDIT) and repairs every later expectation with the spec model. On the spec model the four fire 3 rows no story fires (241, 242, 223; 2 by key). The legacy simulator accepts 3 of 4 (rows 241, both disjuncts of its guard, and 242 confirmed; the title click is rejected by the launcher, and the Rust model skips every title transition, so row 223 is reached by no executor). rust_sim passes 2 of 4: drop_text finds a divergence of the Rust model, Done on the rename screen without typing empties the wallet name (no rename_text default in the compiled spec, Null compares as unequal, lib.rs cmp), where the firmware leaves it unchanged; the gate is green because no story types nothing there. Also found: the spec model accepts a click on a menu item the menu does not show (spec.py _match_templated). Times: rust_sim 20.6 s and legacy_sim 15.5 s for the 4 tests. Numbers, commands and file:line: docs/research/exp/e/2026-12-07-amplify-rename.md. Unfinished: the mutation baseline (Q3, no tool), the Rust fix and the story adoption (owner), the later steps of the method.",
+   "note": "The crawler cannot type (ai-testing report, section 3.4); amplification of the one text step is the first target."
+  },
+  {
+   "id": "EXP-F",
+   "title": "A small feature model that says which semantic tests apply to each wallet profile",
+   "status": "proposed",
+   "priority": 6,
+   "question": "Can one feature model over Specter-DIY, SeedSigner and Krux say, for each of the four workflows, which tests apply, differ or are unsupported, without any product-line infrastructure?",
+   "method": [
+    "Commonality analysis by script: import graphs and file names of the three trees, then a hand table for the four workflows.",
+    "Write the feature model as a JSON file (features, mandatory, optional, alternative, constraints) and a table feature to test.",
+    "Derive the applicable tests for each profile by a 60 line script; no framework.",
+    "Stop there unless one real reuse is shown in specte-rs."
+   ],
+   "measure": "features, constraints, tests per profile, tests shared by all three",
+   "cost": "low: reading and one script",
+   "needs": [
+    "read-only clones of the reference wallets",
+    "EXP-B's canonical story"
+   ],
+   "items": [
+    "kaestner-tse-fm",
+    "10.1007/s10664-021-10104-3",
+    "10.1007/s10664-024-10516-x",
+    "petry-jss2020-mbt-spl",
+    "featureide",
+    "but4reuse"
+   ],
+   "evidence": null,
+   "note": null
+  },
+  {
+   "id": "EXP-G",
+   "title": "An evaluation protocol for MicroPython firmware migration, after the TRACTOR benchmark",
+   "status": "proposed",
+   "priority": 3,
+   "question": "What would an independent evaluator withhold and score for a firmware migration, and how do two backends rank under it on units we already have?",
+   "method": [
+    "Read the benchmark paper and the public corpus scripts; list categories and what is withheld.",
+    "Write the firmware analogue: holdout stories never shown to the translator, function contracts from EXP-A as holdout, memory safety (unsafe count, deny warnings), idiomatic Rust (clippy), maintainability (reviewed by a rubric), cost (tokens, seconds), reproducibility (pinned backend and prompt hash).",
+    "Score two units (rng, tags) translated by two backends."
+   ],
+   "measure": "a score table per backend per category",
+   "cost": "medium: reading plus two small translation runs",
+   "needs": [
+    "tools/rewrite-harness",
+    "docs/research/cheap-model-rewrites.md"
+   ],
+   "items": [
+    "2609.25121",
+    "darpa-tractor",
+    "llmit-tractor-benchmarks",
+    "tractor-corpus",
+    "2405.11514"
+   ],
+   "evidence": null,
+   "note": "Do not treat agreement between two implementations built on embit as independent verification."
+  },
+  {
+   "id": "EXP-H",
+   "title": "Bitcoin differential verification of the Rust model against standards and independent libraries",
+   "status": "proposed",
+   "priority": 4,
+   "question": "Which primitives does specte-rs share with the legacy wallets only through embit, and do the Rust results equal the BIP test vectors where embit and rust-bitcoin might differ?",
+   "method": [
+    "List the Bitcoin primitives the Rust model implements (mnemonic check, derivation paths, address formatting).",
+    "Run the BIP 32, 39 and 84 vectors through the Rust code and through embit; record both results per vector.",
+    "Any disagreement goes to a divergence table with the vector as the judge.",
+    "Synthetic wallet data only."
+   ],
+   "measure": "vectors run, vectors equal on both sides, disagreements",
+   "cost": "low to medium: no model calls",
+   "needs": [
+    "the BIP test vectors",
+    "embit in the legacy tree read-only"
+   ],
+   "items": [
+    "bitcoinfuzz",
+    "fuzzamoto",
+    "wycheproof",
+    "bips",
+    "rust-bitcoin",
+    "embit"
+   ],
+   "evidence": null,
+   "note": "docs/research/wallet-test-vectors.md already covers the vectors; this experiment runs them on the Rust model."
+  },
+  {
+   "id": "EXP-I",
+   "title": "Legacy compatibility profile and upstream-change analysis",
+   "status": "proposed",
+   "priority": 6,
+   "question": "How do mature migrations keep a strict compatibility profile, and can an upstream change in the legacy tree be classified mechanically (parity-neutral, parity-relevant, new behaviour)?",
+   "method": [
+    "Read how uutils, pydantic and the Codex CLI port keep the old interface and tests (sources listed in the items).",
+    "Write the profile as a rule set over the existing maps: a state, transition or story is legacy-compatible when its row cites a legacy file and line and passes the legacy simulator.",
+    "Dry run on the last 20 legacy commits: classify files by path and show which rows they touch."
+   ],
+   "measure": "commits classified, rows touched per commit, misclassifications found by reading",
+   "cost": "medium: reading plus one script",
+   "needs": [
+    "the legacy git history (read-only)",
+    "spec/legacy-map.json, port/map.json"
+   ],
+   "items": [
+    "uutils-coreutils",
+    "pydantic-core",
+    "2604.11518",
+    "aws-transform-mainframe"
+   ],
+   "evidence": null,
+   "note": "No automatic integration of upstream changes."
+  }
+ ],
+ "techniques": {
+  "adopted_before_this_mission": [
+   {
+    "technique": "device-guided crawl (GUI ripping by another name)",
+    "where": "tools/crawl_legacy.py",
+    "evidence": "spec/stories/recorded.json, the gate's three executors"
+   },
+   {
+    "technique": "spec model replay as a gate; three executors in one gate",
+    "where": "tools/gate.sh",
+    "evidence": "build/gate.log"
+   },
+   {
+    "technique": "the snapshot as the unit of parity",
+    "where": "docs/parity.md",
+    "evidence": null
+   },
+   {
+    "technique": "cheap model proposes, mechanical gates decide; tools off by name",
+    "where": "tools/rewrite-harness",
+    "evidence": "docs/research/cheap-model-rewrites.md"
+   },
+   {
+    "technique": "maps generated from the last gate run, never hand-written",
+    "where": "tools/gen_port_map.py, tools/legacy_map.py",
+    "evidence": "port/map.json, spec/legacy-map.json"
+   }
+  ],
+  "under_test": [
+   {
+    "technique": "paired code and test translation guided by dynamic traces",
+    "item": "2412.14234",
+    "experiment": "EXP-A"
+   },
+   {
+    "technique": "observation-based contracts recorded while system tests run",
+    "item": "meta-observation-based-fse2024",
+    "experiment": "EXP-A",
+    "first_measurement": "docs/research/exp/a/README.md: 274 functions observed; contract yield small until bytes are recorded as values"
+   },
+   {
+    "technique": "assured-improvement filter on amplified tests",
+    "item": "2402.09171",
+    "experiment": "EXP-E"
+   },
+   {
+    "technique": "adversarial search for diverging inputs",
+    "item": "2510.03879",
+    "experiment": "EXP-D"
+   },
+   {
+    "technique": "skeleton before model",
+    "item": "2504.07483",
+    "experiment": "EXP-C"
+   }
+  ],
+  "rejected": []
+ },
+ "questions": [
+  {
+   "id": "Q1",
+   "question": "Which of the three wallets vendor embit, and for which primitives? (decides what counts as independent verification)",
+   "status": "answered 2026-12-06 for the where: all three build on embit (paths in the embit entry); which primitives each one calls is open",
+   "experiment": "EXP-H"
+  },
+  {
+   "id": "Q2",
+   "question": "Can the MicroPython firmware be traced from outside the tree (launcher plus sweeper) without changing test outcomes?",
+   "status": "answered 2026-12-06 for the suite: 55 of 55 tests pass under the tracer with a 16 MB heap (run 4); one earlier run lost one test to a 20 s wait (run 3, not repeated); with the default 2 MB heap the firmware runs out of memory under the tracer (run 1). Evidence: docs/research/exp/a/README.md",
+   "experiment": "EXP-A"
+  },
+  {
+   "id": "Q3",
+   "question": "Is there a mutation tool for Rust on this host, and how long does one run of rust/model take?",
+   "status": "answered 2026-12-06 for the tool: {\"cargo-mutants\": null, \"cargo-llvm-cov\": null, \"z3\": \"/usr/bin/z3\", \"proptest\": null, \"robot\": null, \"python z3 module\": \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 1\", \"specte-rs venv z3\": \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 1\"} ; the run time of one mutation pass is open 2026-12-07: timed for the per-mutant cost: a relink of specte-sim after no source change 3.5 s (shared target directory), the four amplified tests 20.6 s on rust_sim and 15.5 s on legacy_sim; cargo test of rust/model not timed. One amplified variant caught a real divergence without any mutant (EXP-E evidence, 2026-12-07).",
+   "experiment": "EXP-E"
+  },
+  {
+   "id": "Q4",
+   "question": "Does the agent-driven Hermes cron wake work on this host? Three agent jobs failed today with an idle timeout at initialisation.",
+   "status": "answered 2026-12-06 for one fire: the agent-driven cron wake `specte-rs-research-wake` (09ef0643d3cf) ran from 22:35Z to 22:38Z with status ok, worked in its own worktree, opened PR #7 and removed the worktree. Three other agent jobs of another project failed the same day with an idle timeout at initialisation, so one success is not a proof. PR #7's numbers were not reviewed by the night window.",
+   "experiment": null
+  },
+  {
+   "id": "Q5",
+   "question": "Does a skeleton measurably help the cheap model, or does it only change which errors appear?",
+   "status": "open",
+   "experiment": "EXP-C"
+  }
+ ],
+ "follow_up": [
+  "Resolve the APE entry (title, authors, DOI) before it is cited anywhere.",
+  "Read the full text of 2609.25121 and the public corpus scripts before writing EXP-G.",
+  "Read the Meta observation-based paper (open PDF not located this session).",
+  "Read the TRACTOR program and benchmark page bodies (only titles were captured).",
+  "EXP-E finding: the Rust model renames a wallet to the empty string when Done is pressed on the rename screen without typing (no rename_text in the compiled default_variables; Null compares as unequal in rust/model/src/lib.rs cmp); the legacy firmware leaves the name unchanged. Fix behind the owner's word: a default in tools/compile_spec.py or the Rust model's comparison. Evidence: docs/research/exp/e/2026-12-07-amplify-rename.md",
+  "EXP-E finding: spec row 223 (wallet.address, click title -> wallet.rename) is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, the Rust model skips every transition with arg title. Decide: a way to press a label in the launcher, or status hardware-only for the row.",
+  "EXP-E decision: may the three amplified variants the legacy simulator accepts become stories of spec/stories/legacy_v1.json (and so gate tests)? They are generated by tools/research/amplify_story.py and are not in the repository."
+ ]
+}

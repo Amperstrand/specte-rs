@@ -1,0 +1,1222 @@
+# system
+You are a deterministic code conversion tool, not a chat assistant.
+You convert ONE pytest or unittest test file into ONE Robot Framework suite file.
+
+Hard rules you never break:
+- You never explain, never comment on the task, never ask questions.
+- You never add tests, never drop tests, never reorder tests, never weaken assertions, never change expected values.
+- Test case naming: use the source test function name exactly as the test case name (e.g. `test_login_works`).
+- You use only keywords that appear in the keyword catalogue you are given. If a needed check has no catalogue keyword, call an existing Python helper through its keyword library instead of inventing a keyword.
+- You output the content of exactly one `.robot` file and nothing else: no markdown fences, no prose before or after.
+
+
+# user
+# Repair task
+Your previous conversion of `test/integration/tests/test_with_rpc.py` failed verification. Fix every listed problem. Change nothing else: do not add or remove tests, do not reorder them, do not change expected values.
+
+# Problems reported by the verifier
+GATE robot_dryrun: dryrun reported 1 error(s)
+- Error in file '/root/.hermes/cache/scratch/rw-dryrun-p14tslmx/candidate.robot' on line 3: Library 'util.py' does not exist.
+
+# Your previous output
+```robotframework
+*** Settings ***
+Library    Collections
+Library    util.py
+
+*** Test Cases ***
+test_wpkh
+    [Documentation]    Native segwit single-sig
+    ${ns}=    New Ns
+    ${path}=    Set Variable    84h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/0/*)
+    ${d2}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/1/*)
+    ${wname}=    Evaluate    wallet_prefix+"_wpkh"    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wpkh m/${path}/0/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_sh_wpkh
+    [Documentation]    Native segwit single-sig
+    ${ns}=    New Ns
+    ${path}=    Set Variable    49h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    sh(wpkh([${fgp}/${path}]${xpub}/0/*))
+    ${d2}=    Set Variable    sh(wpkh([${fgp}/${path}]${xpub}/1/*))
+    ${d3}=    Set Variable    sh(wpkh([${fgp}/${path}]${xpub}/{0,1}/*))
+    ${wname}=    Evaluate    wallet_prefix+"_sh_wpkh"    namespace=${ns}
+    ${res}=    Evaluate    sim.query("addwallet shwpkh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr sh-wpkh m/${path}/0/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_strange_derivation
+    ${ns}=    New Ns
+    ${path}=    Set Variable    84h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/44/8/*)
+    ${d2}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/55/8/*)
+    ${d3}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/{44,55}/8/*)
+    ${res}=    Evaluate    sim.query("addwallet weird&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wpkh m/${path}/44/8/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_weird"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_wsh
+    ${ns}=    New Ns
+    ${cosigner}=    Set Variable    [12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/0/*,${cosigner}/0/*))
+    ${d2}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/1/*,${cosigner}/1/*))
+    ${d3}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/{0,1}/*,${cosigner}/{0,1}/*))
+    ${res}=    Evaluate    sim.query("addwallet wsh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).witness_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wsh m/${path}/0/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_wsh"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_sh_wsh
+    ${ns}=    New Ns
+    ${cosigner}=    Set Variable    [12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    sh(wsh(multi(1,[${fgp}/${path}]${xpub}/0/*,${cosigner}/0/*)))
+    ${d2}=    Set Variable    sh(wsh(multi(1,[${fgp}/${path}]${xpub}/1/*,${cosigner}/1/*)))
+    ${d3}=    Set Variable    sh(wsh(multi(1,[${fgp}/${path}]${xpub}/{0,1}/*,${cosigner}/{0,1}/*)))
+    ${res}=    Evaluate    sim.query("addwallet shwsh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).witness_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr sh-wsh m/${path}/0/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_sh_wsh"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_weird_wsh
+    ${ns}=    New Ns
+    ${cosigner}=    Set Variable    [12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/5/*,${cosigner}/2/5/*))
+    ${d2}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/8/*,${cosigner}/3/5/*))
+    ${d3}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/{5,8}/*,${cosigner}/{2,3}/5/*))
+    ${res}=    Evaluate    sim.query("addwallet wshmeh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).witness_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wsh m/${path}/5/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_wshmeh"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_miniscript
+    ${ns}=    New Ns
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${desc}=    Set Variable    wsh(and_v(v:pk([${fgp}/${path}]${xpub}/{0,1}/*),after(10)))
+    ${res}=    Evaluate    sim.query("addwallet mini&${desc}"\, [True])    namespace=${ns}
+    ${wname}=    Evaluate    wallet_prefix+"_mini"    namespace=${ns}
+    Evaluate    ns.update(d=Descriptor.from_string(r'''${desc}'''))    namespace=${ns}
+    ${addr}=    Evaluate    d.derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    d.derive(5).witness_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wsh m/${path}/0/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Evaluate    ns.update(d1=d.derive(2\, branch_index=0)\, d2=d.derive(3\, branch_index=1))    namespace=${ns}
+    ${addr1}=    Evaluate    d1.address(NETWORKS['regtest'])    namespace=${ns}
+    ${addr2}=    Evaluate    d2.address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("bitcoin:${addr1}?index=2"\, [True])    namespace=${ns}
+    Should Not Be True    b"Can't find wallet" in ${res}
+    ${help}=    Evaluate    rpc.help("createwallet")    namespace=${ns}
+    ${hasdesc}=    Evaluate    "6. descriptors" in ${help}    namespace=${ns}
+    ${created}=    Run Keyword If    ${hasdesc}    Evaluate    rpc.createwallet(wname\, True\, True\, ""\, False\, False)    namespace=${ns}
+    ...    ELSE    Evaluate    rpc.createwallet(wname\, True\, True)    namespace=${ns}
+    Evaluate    ns.update(w=rpc.wallet(wname))    namespace=${ns}
+    ${res}=    Evaluate    w.importmulti([{"scriptPubKey": {"address": addr1}\, "internal": False\, "timestamp": "now"\, "watchonly": True}\, {"scriptPubKey": {"address": addr2}\, "internal": True\, "timestamp": "now"\, "watchonly": True}]\, {"rescan": False})    namespace=${ns}
+    ${ok}=    Evaluate    all([k["success"] for k in ${res}])    namespace=${ns}
+    Should Be True    ${ok}
+    Evaluate    wdefault.sendtoaddress(addr1\, 0.1)    namespace=${ns}
+    Evaluate    rpc.mine()    namespace=${ns}
+    ${unspent}=    Evaluate    w.listunspent()    namespace=${ns}
+    ${n}=    Get Length    ${unspent}
+    Should Be True    ${n} > 0
+    ${usel}=    Evaluate    [{"txid": u["txid"]\, "vout": u["vout"]} for u in ${unspent}[:1]]    namespace=${ns}
+    ${tx}=    Evaluate    w.createrawtransaction(${usel}\, [{wdefault.getnewaddress(): 0.002}\, {addr2: 0.09799}])    namespace=${ns}
+    ${psbt}=    Evaluate    PSBT.from_base64(w.converttopsbt(${tx}))    namespace=${ns}
+    Set To Dictionary    ${ns}    psbt=${psbt}
+    Evaluate    setattr(psbt\, "locktime"\, 11)    namespace=${ns}
+    Evaluate    setattr(psbt.inputs[0]\, "sequence"\, 10)    namespace=${ns}
+    Evaluate    setattr(psbt.inputs[0]\, "witness_script"\, d1.witness_script())    namespace=${ns}
+    Evaluate    ns.update(pub=ec.PublicKey.parse(d1.keys[0].sec()))    namespace=${ns}
+    Evaluate    psbt.inputs[0].bip32_derivations.update({pub: DerivationPath(bytes.fromhex(fgp)\, bip32.parse_path("m/${path}")+[0\, 2])})    namespace=${ns}
+    ${txd}=    Evaluate    w.gettransaction(${usel}[0]["txid"])    namespace=${ns}
+    ${t}=    Evaluate    Transaction.from_string(${txd}["hex"])    namespace=${ns}
+    Set To Dictionary    ${ns}    t=${t}
+    Evaluate    setattr(psbt.inputs[0]\, "witness_utxo"\, t.vout[${usel}[0]["vout"]])    namespace=${ns}
+    Evaluate    setattr(psbt.outputs[1]\, "witness_script"\, d2.witness_script())    namespace=${ns}
+    Evaluate    ns.update(pub2=ec.PublicKey.parse(d2.keys[0].sec()))    namespace=${ns}
+    Evaluate    psbt.outputs[1].bip32_derivations.update({pub2: DerivationPath(bytes.fromhex(fgp)\, bip32.parse_path("m/${path}")+[1\, 3])})    namespace=${ns}
+    ${unsigned}=    Evaluate    psbt.to_base64()    namespace=${ns}
+    ${signed}=    Evaluate    sim.query("sign "+${unsigned}\, [True])    namespace=${ns}
+    ${stx}=    Evaluate    PSBT.from_base64(${signed}.decode())    namespace=${ns}
+    ${txobj}=    Evaluate    psbt.tx    namespace=${ns}
+    Set To Dictionary    ${ns}    stx=${stx}    t=${txobj}
+    Evaluate    setattr(t.vin[0]\, "witness"\, Witness([stx.inputs[0].partial_sigs[pub]\, psbt.inputs[0].witness_script.data]))    namespace=${ns}
+    Run Keyword And Expect Error    *Exception*    Evaluate    rpc.sendrawtransaction(t.serialize().hex())    namespace=${ns}
+    Evaluate    rpc.mine(11)    namespace=${ns}
+    ${res}=    Evaluate    rpc.sendrawtransaction(t.serialize().hex())    namespace=${ns}
+    Evaluate    rpc.mine()    namespace=${ns}
+    ${rlen}=    Evaluate    len(bytes.fromhex(${res}))    namespace=${ns}
+    Should Be Equal As Integers    ${rlen}    ${32}
+
+test_legacy
+    [Documentation]    Native segwit single-sig
+    ${ns}=    New Ns
+    ${path}=    Set Variable    44h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    pkh([${fgp}/${path}]${xpub}/0/*)
+    ${d2}=    Set Variable    pkh([${fgp}/${path}]${xpub}/1/*)
+    ${d3}=    Set Variable    pkh([${fgp}/${path}]${xpub})
+    ${wname}=    Evaluate    wallet_prefix+"_pkh"    namespace=${ns}
+    ${res}=    Evaluate    sim.query("addwallet pkh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr pkh m/${path}/0/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_legacy_sh
+    ${ns}=    New Ns
+    ${cosigner}=    Set Variable    [12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    sh(sortedmulti(1,[${fgp}/${path}]${xpub}/0/*,${cosigner}/0/*))
+    ${d2}=    Set Variable    sh(sortedmulti(1,[${fgp}/${path}]${xpub}/1/*,${cosigner}/1/*))
+    ${d3}=    Set Variable    sh(sortedmulti(1,[${fgp}/${path}]${xpub}/{0,1}/*,${cosigner}/{0,1}/*))
+    ${res}=    Evaluate    sim.query("addwallet legsh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).redeem_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr sh m/${path}/0/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_legsh"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_sighashes
+    [Documentation]    Native segwit single-sig
+    ${ns}=    New Ns
+    ${path}=    Set Variable    84h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/0/*)
+    ${d2}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/1/*)
+    ${wname}=    Evaluate    wallet_prefix+"_wpkhsighash"    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wpkh m/${path}/0/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${True}
+
+test_sighashes_legacy
+    [Documentation]    Native segwit single-sig
+    ${ns}=    New Ns
+    ${path}=    Set Variable    44h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    pkh([${fgp}/${path}]${xpub}/0/*)
+    ${d2}=    Set Variable    pkh([${fgp}/${path}]${xpub}/1/*)
+    ${d3}=    Set Variable    pkh([${fgp}/${path}]${xpub}/{0,1}/*)
+    ${wname}=    Evaluate    wallet_prefix+"_pkhsighash"    namespace=${ns}
+    ${res}=    Evaluate    sim.query("addwallet pkhsighsh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr pkh m/${path}/0/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${True}
+
+test_with_private
+    ${ns}=    New Ns
+    ${cosigner}=    Set Variable    [12345678/41h/2h/0h]tprv8ffduPBLPgcNBZcXgCPo91WbmhXdpLKq8gtq7C6KnXbcqMPrj2NhSWp8WCjFarhBDi2TnPf7AcndKJZeF6Eq3uXXEbsbQZpk94cmrtopNH4
+    ${cosigner_public}=    Set Variable    [12345678/41h/2h/0h]tpubDCMg3oDaY4J352eKZr4PYRAiLj3ZyfWjhzVcPi8dCoQ1fqedMRCHd1RzgLHXN7fbqMFCquaby2ETYKoVmjGLU7rdadZ2MeprqeHrJWHLKYn
+    ${cosigner2}=    Set Variable    cUHFVwhcD4jJnVQkuDw5MdhZQVf2t6qSF6miA7UDnDSyiBNSZ4st
+    ${cosigner2_public}=    Set Variable    0307208358ae8ccce81c81ea7a89683ee854e1002e05be8df39cb0ca5ed44eac29
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wsh(sortedmulti(3,[${fgp}/${path}]${xpub}/0/*,${cosigner_public}/0/*,${cosigner2_public}))
+    ${d2}=    Set Variable    wsh(sortedmulti(3,[${fgp}/${path}]${xpub}/1/*,${cosigner_public}/1/*,${cosigner2_public}))
+    ${d3}=    Set Variable    wsh(sortedmulti(3,[${fgp}/${path}]${xpub}/{0,1}/*,${cosigner}/{0,1}/*,${cosigner2}))
+    ${res}=    Evaluate    sim.query("addwallet wshpriv&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).witness_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wsh m/${path}/0/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_wshprv"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_no_derivation
+    [Documentation]    Default wallet without derivation path
+    ${ns}=    New Ns
+    ${path}=    Set Variable    84h/1h/0h
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wpkh(${xpub}/0/*)
+    ${d2}=    Set Variable    wpkh(${xpub}/1/*)
+    ${wname}=    Evaluate    wallet_prefix+"_wpkh_noder"    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+*** Keywords ***
+New Ns
+    ${ns}=    Evaluate    {'rpc': __import__('util.rpc'\, fromlist=['x']).prepare_rpc()\, 'sim': __import__('util.controller'\, fromlist=['x']).sim\, 'Descriptor': __import__('embit.descriptor'\, fromlist=['x']).Descriptor\, 'NETWORKS': __import__('embit.networks'\, fromlist=['x']).NETWORKS\, 'PSBT': __import__('embit.psbt'\, fromlist=['x']).PSBT\, 'DerivationPath': __import__('embit.psbt'\, fromlist=['x']).DerivationPath\, 'Transaction': __import__('embit.transaction'\, fromlist=['x']).Transaction\, 'SIGHASH': __import__('embit.transaction'\, fromlist=['x']).SIGHASH\, 'ec': __import__('embit.ec'\, fromlist=['x'])\, 'bip32': __import__('embit.bip32'\, fromlist=['x'])\, 'Witness': __import__('embit.script'\, fromlist=['x']).Witness\, 'wallet_prefix': "test/"+__import__('random').randint(0\, 0xFFFFFFFF).to_bytes(4\, 'big').hex()}
+    ${wd}=    Evaluate    rpc.wallet("")    namespace=${ns}
+    Set To Dictionary    ${ns}    wdefault=${wd}
+    Return From Keyword    ${ns}
+
+Sign With Descriptor
+    [Arguments]    ${ns}    ${wname}    ${d1}    ${d2}    ${all_sighashes}=${False}
+    Set To Dictionary    ${ns}    d1=${d1}    d2=${d2}    wname=${wname}
+    Evaluate    ns.update(desc1=Descriptor.from_string(d1)\, desc2=Descriptor.from_string(d2))    namespace=${ns}
+    Evaluate    ns.update(addr1=desc1.derive(2).address(NETWORKS['regtest'])\, addr2=desc2.derive(3).address(NETWORKS['regtest']))    namespace=${ns}
+    ${res}=    Evaluate    sim.query("bitcoin:"+addr1+"?index=2"\, [True])    namespace=${ns}
+    Should Not Be True    b"Can't find wallet" in ${res}
+    Evaluate    ns.update(d1c=rpc.getdescriptorinfo(d1)["descriptor"]\, d2c=rpc.getdescriptorinfo(d2)["descriptor"])    namespace=${ns}
+    Evaluate    rpc.createwallet(wname\, True\, True)    namespace=${ns}
+    Evaluate    ns.update(w=rpc.wallet(wname))    namespace=${ns}
+    Evaluate    ns.update(info=w.getwalletinfo())    namespace=${ns}
+    ${usedesc}=    Evaluate    info.get("descriptors"\, False)    namespace=${ns}
+    ${res}=    Run Keyword If    ${usedesc}    Evaluate    ns.update(res=w.importdescriptors([{"desc": d1c\, "internal": False\, "timestamp": "now"\, "watchonly": True\, "active": True}\, {"desc": d2c\, "internal": True\, "timestamp": "now"\, "watchonly": True\, "active": True}]))    namespace=${ns}
+    ...    ELSE    Evaluate    ns.update(res=w.importmulti([{"desc": d1c\, "internal": False\, "timestamp": "now"\, "watchonly": True\, "range": 10}\, {"desc": d2c\, "internal": True\, "timestamp": "now"\, "watchonly": True\, "range": 10}]\, {"rescan": False}))    namespace=${ns}
+    ${ok}=    Evaluate    all([k["success"] for k in res])    namespace=${ns}
+    Should Be True    ${ok}
+    Evaluate    wdefault.sendtoaddress(addr1\, 0.1)    namespace=${ns}
+    Evaluate    rpc.mine()    namespace=${ns}
+    ${psbtd}=    Evaluate    w.walletcreatefundedpsbt([]\, [{wdefault.getnewaddress(): 0.002}]\, 0\, {"includeWatching": True\, "changeAddress": addr2}\, True)    namespace=${ns}
+    Evaluate    ns.update(unsigned=${psbtd}["psbt"])    namespace=${ns}
+    Evaluate    ns.update(L=[None] + ([SIGHASH.ALL\, SIGHASH.NONE\, SIGHASH.SINGLE] + [s | SIGHASH.ANYONECANPAY for s in [SIGHASH.ALL\, SIGHASH.NONE\, SIGHASH.SINGLE]] if ${all_sighashes} else [])\, _i=0)    namespace=${ns}
+    Evaluate    ns.update(tx=PSBT.from_base64(unsigned))    namespace=${ns}
+    FOR    ${idx}    IN    0    1    2    3    4    5    6    7
+        ${go}=    Evaluate    _i < len(L)    namespace=${ns}
+        Run Keyword If    not ${go}    Continue For Loop
+        Evaluate    ns.update(sh=L[_i]\, _i=_i+1)    namespace=${ns}
+        Evaluate    [setattr(inp\, "sighash_type"\, sh) for inp in tx.inputs]    namespace=${ns}
+        Evaluate    ns.update(unsigned=tx.to_base64().encode())    namespace=${ns}
+        ${plain}=    Evaluate    sh in [SIGHASH.ALL\, None]    namespace=${ns}
+        ${signed}=    Run Keyword If    ${plain}    Evaluate    sim.query(b"sign "+unsigned\, [True])    namespace=${ns}
+        ...    ELSE    Evaluate    sim.query(b"sign "+unsigned\, [True\, True])    namespace=${ns}
+        Should Be True    $signed.startswith(b"cHNi")
+        Evaluate    ns.update(combined=rpc.combinepsbt([unsigned.decode()\, signed.decode()]))    namespace=${ns}
+        Evaluate    ns.update(final=rpc.finalizepsbt(combined))    namespace=${ns}
+        ${complete}=    Evaluate    final["complete"]    namespace=${ns}
+        Should Be True    ${complete}
+        ${allowed}=    Evaluate    rpc.testmempoolaccept([final["hex"]])[0]["allowed"]    namespace=${ns}
+        Should Be True    ${allowed}
+    END
+```
+
+# Source contract (must hold in your output)
+Source file: test_with_rpc.py (framework: unittest; 13 tests)
+- test_with_rpc.py::RPCTest::test_wpkh [103-117]: assertions=1
+- test_with_rpc.py::RPCTest::test_sh_wpkh [119-136]: assertions=1
+- test_with_rpc.py::RPCTest::test_strange_derivation [138-154]: assertions=1
+- test_with_rpc.py::RPCTest::test_wsh [156-174]: assertions=1
+- test_with_rpc.py::RPCTest::test_sh_wsh [176-194]: assertions=1
+- test_with_rpc.py::RPCTest::test_weird_wsh [196-214]: assertions=1
+- test_with_rpc.py::RPCTest::test_miniscript [216-301]: assertions=5; expected exceptions=1; expected values: 'success', '0', '32'; must raise: Exception
+- test_with_rpc.py::RPCTest::test_legacy [304-321]: assertions=1
+- test_with_rpc.py::RPCTest::test_legacy_sh [323-341]: assertions=1
+- test_with_rpc.py::RPCTest::test_sighashes [343-357]: assertions=1
+- test_with_rpc.py::RPCTest::test_sighashes_legacy [359-376]: assertions=1
+- test_with_rpc.py::RPCTest::test_with_private [378-399]: assertions=1
+- test_with_rpc.py::RPCTest::test_no_derivation [401-411]: assertions=0
+Non-test helpers defined in the source module: RPCTest
+Imports from local module 'util': sim (call these through `Library    util.py`; never re-implement them as Robot keywords)
+
+# Source file
+```python
+from unittest import TestCase
+from util.controller import sim
+from util.rpc import prepare_rpc
+import random
+from embit.descriptor import Descriptor
+from embit.networks import NETWORKS
+from embit.psbt import PSBT, DerivationPath
+from embit.transaction import Transaction, SIGHASH
+from embit import ec, bip32
+from embit.script import Witness
+
+rpc = prepare_rpc()
+wdefault = rpc.wallet("")
+wallet_prefix = "test/"+random.randint(0,0xFFFFFFFF).to_bytes(4,'big').hex()
+
+class RPCTest(TestCase):
+    """Complete tests with Core on regtest - should catch problems with signing of transactions"""
+
+    def sign_with_descriptor(self, wname, d1, d2, all_sighashes=False):
+        # to derive addresses
+        desc1 = Descriptor.from_string(d1)
+        desc2 = Descriptor.from_string(d2)
+        # recv addr 2
+        addr1 = desc1.derive(2).address(NETWORKS['regtest'])
+        # change addr 3
+        addr2 = desc2.derive(3).address(NETWORKS['regtest'])
+        res = sim.query(f"bitcoin:{addr1}?index=2", [True])
+        # check it's found
+        self.assertFalse(b"Can't find wallet" in res)
+
+        # to add checksums
+        d1 = rpc.getdescriptorinfo(d1)["descriptor"]
+        d2 = rpc.getdescriptorinfo(d2)["descriptor"]
+        rpc.createwallet(wname, True, True)
+        w = rpc.wallet(wname)
+        info = w.getwalletinfo()
+        # bitcoin core uses descriptor wallets by default so importmulti may fail
+        use_descriptors = info.get("descriptors", False)
+        if not use_descriptors:
+            res = w.importmulti([{
+                    "desc": d1,
+                    "internal": False,
+                    "timestamp": "now",
+                    "watchonly": True,
+                    "range": 10,
+                },{
+                    "desc": d2,
+                    "internal": True,
+                    "timestamp": "now",
+                    "watchonly": True,
+                    "range": 10,
+                }],{"rescan": False})
+        else:
+            res = w.importdescriptors([{
+                    "desc": d1,
+                    "internal": False,
+                    "timestamp": "now",
+                    "watchonly": True,
+                    "active": True,
+                },{
+                    "desc": d2,
+                    "internal": True,
+                    "timestamp": "now",
+                    "watchonly": True,
+                    "active": True,
+                }])
+        self.assertTrue(all([k["success"] for k in res]))
+        wdefault.sendtoaddress(addr1, 0.1)
+        rpc.mine()
+        psbt = w.walletcreatefundedpsbt([], [{wdefault.getnewaddress(): 0.002}], 0, {"includeWatching": True, "changeAddress": addr2}, True)
+        unsigned = psbt["psbt"]
+        sighashes = [None]
+        if all_sighashes:
+            sh = [SIGHASH.ALL, SIGHASH.NONE, SIGHASH.SINGLE]
+            sighashes += sh + [s | SIGHASH.ANYONECANPAY for s in sh]
+        tx = PSBT.from_base64(unsigned)
+        for sh in sighashes:
+            for inp in tx.inputs:
+                inp.sighash_type = sh
+            unsigned = tx.to_base64().encode()
+            # confirm signing
+            if sh in [SIGHASH.ALL, None]:
+                signed = sim.query(b"sign "+unsigned, [True])
+            else:
+                # confirm warning
+                signed = sim.query(b"sign "+unsigned, [True, True])
+            # signed tx
+            if not signed.startswith(b"cHNi"):
+                print(signed)
+                with open("%s.wallet" % wname, "w") as f:
+                    f.write(d1)
+                with open("%s_%d.psbt" % (wname, sh or 1), "wb") as f:
+                    f.write(unsigned)
+                raise RuntimeError()
+            self.assertTrue(signed.startswith(b"cHNi"))
+            combined = rpc.combinepsbt([unsigned.decode(), signed.decode()])
+            final = rpc.finalizepsbt(combined)
+            self.assertTrue(final["complete"])
+            # broadcast
+            res = rpc.testmempoolaccept([final["hex"]])
+            self.assertTrue(res[0]["allowed"])
+
+    def test_wpkh(self):
+        """Native segwit single-sig"""
+        path = "84h/1h/0h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        d1 = f"wpkh([{fgp}/{path}]{xpub}/0/*)"
+        d2 = f"wpkh([{fgp}/{path}]{xpub}/1/*)"
+        wname = wallet_prefix+"_wpkh"
+
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        res = sim.query(f"showaddr wpkh m/{path}/0/5", [True])
+        self.assertEqual(res.decode(), addr)
+
+        self.sign_with_descriptor(wname, d1, d2)
+
+    def test_sh_wpkh(self):
+        """Native segwit single-sig"""
+        path = "49h/1h/0h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        d1 = f"sh(wpkh([{fgp}/{path}]{xpub}/0/*))"
+        d2 = f"sh(wpkh([{fgp}/{path}]{xpub}/1/*))"
+        # combined with default derivation {0,1}/*
+        d3 = f"sh(wpkh([{fgp}/{path}]{xpub}"+ "/{0,1}/*))"
+        wname = wallet_prefix+"_sh_wpkh"
+        res = sim.query("addwallet shwpkh&"+d3, [True])
+
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        res = sim.query(f"showaddr sh-wpkh m/{path}/0/5", [True])
+        self.assertEqual(res.decode(), addr)
+
+        self.sign_with_descriptor(wname, d1, d2)
+
+    def test_strange_derivation(self):
+        path = "84h/1h/0h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        d1 = f"wpkh([{fgp}/{path}]{xpub}/44/8/*)"
+        d2 = f"wpkh([{fgp}/{path}]{xpub}/55/8/*)"
+        # combined with default derivation {0,1}/*
+        d3 = f"wpkh([{fgp}/{path}]{xpub}"+ "/{44,55}/8/*)"
+        res = sim.query("addwallet weird&"+d3, [True])
+
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        res = sim.query(f"showaddr wpkh m/{path}/44/8/5", [True])
+        self.assertEqual(res.decode(), addr)
+
+        wname = wallet_prefix+"_weird"
+        self.sign_with_descriptor(wname, d1, d2)
+
+    def test_wsh(self):
+        cosigner = "[12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3"
+        path = "49h/1h/0h/2h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        d1 = f"wsh(sortedmulti(1,[{fgp}/{path}]{xpub}/0/*,{cosigner}/0/*))"
+        d2 = f"wsh(sortedmulti(1,[{fgp}/{path}]{xpub}/1/*,{cosigner}/1/*))"
+        # combined with default derivation {0,1}/*
+        d3 = f"wsh(sortedmulti(1,[{fgp}/{path}]{xpub}/" + "{0,1}/*" + f",{cosigner}/"+"{0,1}/*))"
+        res = sim.query("addwallet wsh&"+d3, [True])
+
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        sc = Descriptor.from_string(d1).derive(5).witness_script().data.hex()
+        res = sim.query(f"showaddr wsh m/{path}/0/5 {sc}", [True])
+        self.assertEqual(res.decode(), addr)
+
+        wname = wallet_prefix+"_wsh"
+        self.sign_with_descriptor(wname, d1, d2)
+
+    def test_sh_wsh(self):
+        cosigner = "[12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3"
+        path = "49h/1h/0h/2h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        d1 = f"sh(wsh(multi(1,[{fgp}/{path}]{xpub}/0/*,{cosigner}/0/*)))"
+        d2 = f"sh(wsh(multi(1,[{fgp}/{path}]{xpub}/1/*,{cosigner}/1/*)))"
+        # combined with default derivation {0,1}/*
+        d3 = f"sh(wsh(multi(1,[{fgp}/{path}]{xpub}/" + "{0,1}/*" + f",{cosigner}/"+"{0,1}/*)))"
+        res = sim.query("addwallet shwsh&"+d3, [True])
+
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        sc = Descriptor.from_string(d1).derive(5).witness_script().data.hex()
+        res = sim.query(f"showaddr sh-wsh m/{path}/0/5 {sc}", [True])
+        self.assertEqual(res.decode(), addr)
+
+        wname = wallet_prefix+"_sh_wsh"
+        self.sign_with_descriptor(wname, d1, d2)
+
+    def test_weird_wsh(self):
+        cosigner = "[12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3"
+        path = "49h/1h/0h/2h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        d1 = f"wsh(sortedmulti(1,[{fgp}/{path}]{xpub}/5/*,{cosigner}/2/5/*))"
+        d2 = f"wsh(sortedmulti(1,[{fgp}/{path}]{xpub}/8/*,{cosigner}/3/5/*))"
+        # combined with default derivation {0,1}/*
+        d3 = f"wsh(sortedmulti(1,[{fgp}/{path}]{xpub}/" + "{5,8}/*" + f",{cosigner}/"+"{2,3}/5/*))"
+        res = sim.query("addwallet wshmeh&"+d3, [True])
+
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        sc = Descriptor.from_string(d1).derive(5).witness_script().data.hex()
+        res = sim.query(f"showaddr wsh m/{path}/5/5 {sc}", [True])
+        self.assertEqual(res.decode(), addr)
+
+        wname = wallet_prefix+"_wshmeh"
+        self.sign_with_descriptor(wname, d1, d2)
+
+    def test_miniscript(self):
+        # and(pk(A),after(100)) -> and_v(v:pk(A),after(100))
+        path = "49h/1h/0h/2h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        desc = f"wsh(and_v(v:pk([{fgp}/{path}]{xpub}"+"/{0,1}/*),after(10)))"
+        res = sim.query("addwallet mini&"+desc, [True])
+
+        wname = wallet_prefix+"_mini"
+        d = Descriptor.from_string(desc)
+
+        addr = d.derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        sc = d.derive(5).witness_script().data.hex()
+        res = sim.query(f"showaddr wsh m/{path}/0/5 {sc}", [True])
+        self.assertEqual(res.decode(), addr)
+
+        d1 = d.derive(2, branch_index=0)
+        d2 = d.derive(3, branch_index=1)
+        # recv addr 2
+        addr1 = d1.address(NETWORKS['regtest'])
+        # change addr 3
+        addr2 = d2.address(NETWORKS['regtest'])
+        res = sim.query(f"bitcoin:{addr1}?index=2", [True])
+        # check it's found
+        self.assertFalse(b"Can't find wallet" in res)
+
+        has_descriptor_support = "6. descriptors" in rpc.help("createwallet")
+        if has_descriptor_support:
+            rpc.createwallet(wname, True, True, "", False, False)
+        else:
+            rpc.createwallet(wname, True, True)
+        w = rpc.wallet(wname)
+        res = w.importmulti([{
+                "scriptPubKey": {"address": addr1},#d1.script_pubkey().data.hex(),
+                # "witnessscript": d1.witness_script().data.hex(),
+                # "pubkeys": [k.sec().hex() for k in d1.keys],
+                "internal": False,
+                "timestamp": "now",
+                "watchonly": True,
+            },{
+                "scriptPubKey": {"address": addr2},#d2.script_pubkey().data.hex(),
+                # "witnessscript": d2.witness_script().data.hex(),
+                # "pubkeys": [k.sec().hex() for k in d2.keys],
+                "internal": True,
+                "timestamp": "now",
+                "watchonly": True,
+            }],{"rescan": False})
+        self.assertTrue(all([k["success"] for k in res]))
+        wdefault.sendtoaddress(addr1, 0.1)
+        rpc.mine()
+        unspent = w.listunspent()
+        self.assertTrue(len(unspent) > 0)
+        unspent = [{"txid": u["txid"], "vout": u["vout"]} for u in unspent[:1]]
+        tx = w.createrawtransaction(unspent, [{wdefault.getnewaddress(): 0.002},{addr2: 0.09799}])
+        psbt = PSBT.from_base64(w.converttopsbt(tx))
+        # locktime magic :)
+        psbt.locktime = 11
+        psbt.inputs[0].sequence = 10
+        # fillinig psbt with data
+        psbt.inputs[0].witness_script = d1.witness_script()
+        pub = ec.PublicKey.parse(d1.keys[0].sec())
+        psbt.inputs[0].bip32_derivations[pub] = DerivationPath(bytes.fromhex(fgp), bip32.parse_path(f"m/{path}")+[0,2])
+        tx = w.gettransaction(unspent[0]["txid"])
+        t = Transaction.from_string(tx["hex"])
+        psbt.inputs[0].witness_utxo = t.vout[unspent[0]["vout"]]
+
+        psbt.outputs[1].witness_script = d2.witness_script()
+        pub2 = ec.PublicKey.parse(d2.keys[0].sec())
+        psbt.outputs[1].bip32_derivations[pub2] = DerivationPath(bytes.fromhex(fgp), bip32.parse_path(f"m/{path}")+[1,3])
+
+        unsigned = psbt.to_base64()
+        # confirm signing
+        signed = sim.query("sign "+unsigned, [True])
+        stx = PSBT.from_base64(signed.decode())
+        # signed tx
+        t = psbt.tx
+        # print(stx)
+        t.vin[0].witness = Witness([stx.inputs[0].partial_sigs[pub], psbt.inputs[0].witness_script.data])
+        # broadcast
+        with self.assertRaises(Exception):
+            res = rpc.sendrawtransaction(t.serialize().hex())
+        rpc.mine(11)
+        res = rpc.sendrawtransaction(t.serialize().hex())
+        rpc.mine()
+        self.assertEqual(len(bytes.fromhex(res)), 32)
+
+
+    def test_legacy(self):
+        """Native segwit single-sig"""
+        path = "44h/1h/0h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        d1 = f"pkh([{fgp}/{path}]{xpub}/0/*)"
+        d2 = f"pkh([{fgp}/{path}]{xpub}/1/*)"
+        # combined
+        d3 = f"pkh([{fgp}/{path}]{xpub})"
+        wname = wallet_prefix+"_pkh"
+        res = sim.query("addwallet pkh&"+d3, [True])
+
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        res = sim.query(f"showaddr pkh m/{path}/0/5", [True])
+        self.assertEqual(res.decode(), addr)
+
+        self.sign_with_descriptor(wname, d1, d2)
+
+    def test_legacy_sh(self):
+        cosigner = "[12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3"
+        path = "49h/1h/0h/2h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        d1 = f"sh(sortedmulti(1,[{fgp}/{path}]{xpub}/0/*,{cosigner}/0/*))"
+        d2 = f"sh(sortedmulti(1,[{fgp}/{path}]{xpub}/1/*,{cosigner}/1/*))"
+        # combined with default derivation {0,1}/*
+        d3 = f"sh(sortedmulti(1,[{fgp}/{path}]{xpub}/" + "{0,1}/*" + f",{cosigner}/"+"{0,1}/*))"
+        res = sim.query("addwallet legsh&"+d3, [True])
+
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        sc = Descriptor.from_string(d1).derive(5).redeem_script().data.hex()
+        res = sim.query(f"showaddr sh m/{path}/0/5 {sc}", [True])
+        self.assertEqual(res.decode(), addr)
+
+        wname = wallet_prefix+"_legsh"
+        self.sign_with_descriptor(wname, d1, d2)
+
+    def test_sighashes(self):
+        """Native segwit single-sig"""
+        path = "84h/1h/0h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        d1 = f"wpkh([{fgp}/{path}]{xpub}/0/*)"
+        d2 = f"wpkh([{fgp}/{path}]{xpub}/1/*)"
+        wname = wallet_prefix+"_wpkhsighash"
+
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        res = sim.query(f"showaddr wpkh m/{path}/0/5", [True])
+        self.assertEqual(res.decode(), addr)
+
+        self.sign_with_descriptor(wname, d1, d2, all_sighashes=True)
+
+    def test_sighashes_legacy(self):
+        """Native segwit single-sig"""
+        path = "44h/1h/0h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        # legacy sighashes
+        d1 = f"pkh([{fgp}/{path}]{xpub}/0/*)"
+        d2 = f"pkh([{fgp}/{path}]{xpub}/1/*)"
+        d3 = f"pkh([{fgp}/{path}]{xpub}"+ "/{0,1}/*)"
+        wname = wallet_prefix+"_pkhsighash"
+
+        res = sim.query("addwallet pkhsighsh&"+d3, [True])
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        res = sim.query(f"showaddr pkh m/{path}/0/5", [True])
+        self.assertEqual(res.decode(), addr)
+
+        self.sign_with_descriptor(wname, d1, d2, all_sighashes=True)
+
+    def test_with_private(self):
+        cosigner = "[12345678/41h/2h/0h]tprv8ffduPBLPgcNBZcXgCPo91WbmhXdpLKq8gtq7C6KnXbcqMPrj2NhSWp8WCjFarhBDi2TnPf7AcndKJZeF6Eq3uXXEbsbQZpk94cmrtopNH4"
+        cosigner_public = "[12345678/41h/2h/0h]tpubDCMg3oDaY4J352eKZr4PYRAiLj3ZyfWjhzVcPi8dCoQ1fqedMRCHd1RzgLHXN7fbqMFCquaby2ETYKoVmjGLU7rdadZ2MeprqeHrJWHLKYn"
+        cosigner2 = "cUHFVwhcD4jJnVQkuDw5MdhZQVf2t6qSF6miA7UDnDSyiBNSZ4st"
+        cosigner2_public = "0307208358ae8ccce81c81ea7a89683ee854e1002e05be8df39cb0ca5ed44eac29"
+        path = "49h/1h/0h/2h"
+        fgp = sim.query("fingerprint").decode()
+        xpub = sim.query(f"xpub m/{path}").decode()
+        d1 = f"wsh(sortedmulti(3,[{fgp}/{path}]{xpub}/0/*,{cosigner_public}/0/*,"+f"{cosigner2_public}))"
+        d2 = f"wsh(sortedmulti(3,[{fgp}/{path}]{xpub}/1/*,{cosigner_public}/1/*,"+f"{cosigner2_public}))"
+        # combined with default derivation {0,1}/*
+        d3 = f"wsh(sortedmulti(3,[{fgp}/{path}]{xpub}/" + "{0,1}/*" + f",{cosigner}/"+"{0,1}/*,"+f"{cosigner2}))"
+        res = sim.query("addwallet wshpriv&"+d3, [True])
+
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+        # check it finds the wallet correctly
+        sc = Descriptor.from_string(d1).derive(5).witness_script().data.hex()
+        res = sim.query(f"showaddr wsh m/{path}/0/5 {sc}", [True])
+        self.assertEqual(res.decode(), addr)
+
+        wname = wallet_prefix+"_wshprv"
+        self.sign_with_descriptor(wname, d1, d2)
+
+    def test_no_derivation(self):
+        """Default wallet without derivation path"""
+        path = "84h/1h/0h"
+        xpub = sim.query(f"xpub m/{path}").decode()
+        d1 = f"wpkh({xpub}/0/*)"
+        d2 = f"wpkh({xpub}/1/*)"
+        wname = wallet_prefix+"_wpkh_noder"
+
+        addr = Descriptor.from_string(d1).derive(5).address(NETWORKS['regtest'])
+
+        self.sign_with_descriptor(wname, d1, d2)
+
+```
+
+# Keyword catalogue (the only keywords you may use)
+# BuiltIn (109 keywords): name    args    # doc
+Call Method    object, method_name, *args, **kwargs    # Calls the named method of the given object with the provided arguments.
+Catenate    *items    # Concatenates the given items together and returns the resulted string.
+Comment    *messages    # Displays the given messages in the log file as keyword arguments.
+Continue For Loop    # Skips the current loop iteration and continues from the next.
+Continue For Loop If    condition    # Skips the current loop iteration if the `condition` is true.
+Convert To Binary    item, base=None, prefix=None, length=None    # Converts the given item to a binary string.
+Convert To Boolean    item    # Converts the given item to Boolean `True` or `False`.
+Convert To Bytes    input, input_type=None    # Converts the given `input` to bytes according to the `input_type`.
+Convert To Hex    item, base=None, prefix=None, length=None, lowercase=None    # Converts the given item to a hexadecimal string.
+Convert To Integer    item, base=None    # Converts the given item to an integer number.
+Convert To Number    item, precision=None    # Converts the given item to a floating point number.
+Convert To Octal    item, base=None, prefix=None, length=None    # Converts the given item to an octal string.
+Convert To String    item    # Converts the given item to a Unicode string.
+Create Dictionary    *items    # Creates and returns a dictionary based on the given `items`.
+Create List    *items    # Creates and returns a list containing the given items.
+Evaluate    expression, modules=None, namespace=None    # Evaluates the given expression in Python and returns the result.
+Exit For Loop    # Stops executing the enclosing loop.
+Exit For Loop If    condition    # Stops executing the enclosing loop if the `condition` is true.
+Fail    msg=None, *tags    # Fails the test or task with the given message and optionally alters its tags.
+Fatal Error    msg=None    # Stops the whole execution.
+Get Count    container, item    # Returns and logs how many times the `item` is found from the `container`.
+Get Length    item    # Returns and logs the length of the given item as an integer.
+Get Library Instance    name=None, all=None    # Returns the currently active instance of the specified library.
+Get Time    format=None, time_=None    # Returns the given time in the requested format.
+Get Variable Value    name, default=None    # Returns variable value or `default` if the variable does not exist.
+Get Variables    no_decoration=None    # Returns a dictionary containing all variables in the current scope.
+Import Library    name, *args    # Imports a library with the given name and optional arguments.
+Import Resource    path    # Imports a resource file with the given path.
+Import Variables    path, *args    # Imports a variable file with the given path and optional arguments.
+Keyword Should Exist    name, msg=None    # Fails unless the given keyword exists in the current scope.
+Length Should Be    item, length, msg=None    # Verifies that the length of the given item is correct.
+Log    message, level=None, html=None, console=None, repr=None, formatter=None    # Logs the given message with the given level.
+Log Many    *messages    # Logs the given messages as separate entries using the INFO level.
+Log To Console    message, stream=None, no_newline=None, format=None    # Logs the given message to the console.
+Log Variables    level=None    # Logs all variables in the current scope with the given log level.
+No Operation    # Does absolutely nothing.
+Pass Execution    message, *tags    # Stops rest of the current test, setup or teardown and sets status to PASS.
+Pass Execution If    condition, message, *tags    # Conditionally skips rest of the current test, setup, or teardown with PASS statu
+Regexp Escape    *strings    # Escape regular expression meta characters in given strings.
+Reload Library    name_or_instance    # Rechecks what keywords the specified library provides.
+Remove Tags    *tags    # Removes given `tags` from the current test or all tests in a suite.
+Repeat Keyword    repeat, name, =None, *args    # Executes the specified keyword multiple times.
+Replace Variables    text    # Replaces variables in the given text with their current values.
+Reset Log Level    # Resets the log level to the original value.
+Return From Keyword    *return_values    # Returns from the enclosing user keyword.
+Return From Keyword If    condition, *return_values    # Returns from the enclosing user keyword if `condition` is true.
+Run Keyword    name, =None, *args    # Executes the given keyword with the given arguments.
+Run Keyword And Continue On Failure    name, =None, *args    # Runs the keyword and continues execution even if a failure occurs.
+Run Keyword And Expect Error    expected_error, name, =None, *args    # Runs the keyword and checks that the expected error occurred.
+Run Keyword And Ignore Error    name, =None, *args    # Runs the given keyword with the given arguments and ignores possible errorw.
+Run Keyword And Return    name, =None, *args    # Runs the specified keyword and returns from the enclosing user keyword.
+Run Keyword And Return If    condition, name, =None, *args    # Conditionally runs the specified keyword and returns from the enclosing user key
+Run Keyword And Return Status    name, =None, *args    # Runs the specified keyword and returns the status as a Boolean value.
+Run Keyword And Warn On Failure    name, =None, *args    # Runs the specified keyword logs a warning if the keyword fails.
+Run Keyword If    condition, name, =None, *args    # Runs the given keyword with the given arguments, if `condition` is true.
+Run Keyword If All Tests Passed    name, =None, *args    # Runs the given keyword with the given arguments, if all tests passed.
+Run Keyword If Any Tests Failed    name, =None, *args    # Runs the given keyword with the given arguments, if one or more tests failed.
+Run Keyword If Test Failed    name, =None, *args    # Runs the given keyword with the given arguments, if the test failed.
+Run Keyword If Test Passed    name, =None, *args    # Runs the given keyword with the given arguments, if the test passed.
+Run Keyword If Timeout Occurred    name, =None, *args    # Runs the given keyword if either a test or a keyword timeout has occurred.
+Run Keyword Unless    condition, name, =None, *args    # *DEPRECATED since RF 5.0. Use native IF/ELSE or `Run Keyword If` instead.*
+Run Keywords    *names_and_args    # Executes all the given keywords in a sequence.
+Set Global Variable    name, =None, *values    # Makes the variable available globally in all tests and suites.
+Set Library Search Order    *search_order    # Sets the resolution order to use when a name matches multiple keywords.
+Set Local Variable    name, =None, *values    # Makes the variable available everywhere within the local scope.
+Set Log Level    level    # Sets the log threshold to the specified level.
+Set Suite Documentation    doc, append=None, top=None, separator=None    # Sets documentation for the current test suite.
+Set Suite Metadata    name, value, append=None, top=None, separator=None    # Sets metadata for the current test suite.
+Set Suite Variable    name, =None, *values    # Makes the variable available everywhere within the scope of the current suite.
+Set Tags    *tags    # Adds The given `tags` for the current test or all tests in a suite.
+Set Task Metadata    name, value, append=None, separator=None    # Sets metadata for the current task.
+Set Task Variable    name, =None, *values    # Makes the variable available everywhere within the scope of the current task.
+Set Test Documentation    doc, append=None, separator=None    # Sets documentation for the current test case.
+Set Test Message    message, append=None, separator=None    # Sets message of the current test case.
+Set Test Metadata    name, value, append=None, separator=None    # Sets metadata for the current test case.
+Set Test Variable    name, =None, *values    # Makes the variable available everywhere within the scope of the current test.
+Set Variable    *values    # Returns the given values which can then be assigned to a variable.
+Set Variable If    condition, =None, *values    # Sets variable based on the given condition.
+Should Be Empty    item, msg=None    # Verifies that the given item is empty.
+Should Be Equal    first, second, msg=None, values=None, ignore_case=None, formatter=None, strip_spaces=None, collapse_spaces=None, type=None, types=None    # Fails if the given objects are unequal.
+Should Be Equal As Integers    first, second, msg=None, values=None, base=None    # Fails if objects are unequal after converting them to integers.
+Should Be Equal As Numbers    first, second, msg=None, values=None, precision=None    # Fails if objects are unequal after converting them to real numbers.
+Should Be Equal As Strings    first, second, msg=None, values=None, ignore_case=None, strip_spaces=None, formatter=None, collapse_spaces=None    # Fails if objects are unequal after converting them to strings.
+Should Be True    condition, msg=None    # Fails if the given condition is not true.
+Should Contain    container, item, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the `container` does not contain the `item` one or more times.
+Should Contain Any    container, *items, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the `container` does not contain any of the `items`.
+Should Contain X Times    container, item, count, msg=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the `container` does not contain the `item` `count` times.
+Should End With    str1, str2, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the string `str1` does not end with the string `str2`.
+Should Match    string, pattern, msg=None, values=None, ignore_case=None    # Fails if the given `string` does not match the given `pattern`.
+Should Match Regexp    string, pattern, msg=None, values=None, flags=None    # Fails if the `string` does not match the regular expression `pattern`.
+Should Not Be Empty    item, msg=None    # Verifies that the given item is not empty.
+Should Not Be Equal    first, second, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the given objects are equal.
+Should Not Be Equal As Integers    first, second, msg=None, values=None, base=None    # Fails if objects are equal after converting them to integers.
+Should Not Be Equal As Numbers    first, second, msg=None, values=None, precision=None    # Fails if objects are equal after converting them to real numbers.
+Should Not Be Equal As Strings    first, second, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if objects are equal after converting them to strings.
+Should Not Be True    condition, msg=None    # Fails if the given condition is true.
+Should Not Contain    container, item, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the `container` contains the `item`.
+Should Not Contain Any    container, *items, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the `container` contains one or more of the `items`.
+Should Not End With    str1, str2, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the string `str1` ends with the string `str2`.
+Should Not Match    string, pattern, msg=None, values=None, ignore_case=None    # Fails if the given `string` matches the given `pattern`.
+Should Not Match Regexp    string, pattern, msg=None, values=None, flags=None    # Fails if the `string` matches the regular expression `pattern`.
+Should Not Start With    str1, str2, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the string `str1` starts with the string `str2`.
+Should Start With    str1, str2, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the string `str1` does not start with the string `str2`.
+Skip    msg=None    # Stops the current test or task and sets its status to SKIP.
+Skip If    condition, msg=None    # Conditionally stops the current test or task and sets its status to SKIP.
+Sleep    time_, reason=None    # Pauses execution for the given time.
+Variable Should Exist    name, message=None    # Fails if the given variable does not exist in the current scope.
+Variable Should Not Exist    name, message=None    # Fails if the given variable exists within the current scope.
+Wait Until Keyword Succeeds    retry, retry_interval, name, =None, *args    # Runs the specified keyword and retries if it fails.
+
+# Collections (43 keywords): name    args    # doc
+Append To List    list_, *values    # Adds `values` to the end of `list`.
+Combine Lists    *lists    # Combines the given `lists` together and returns the result.
+Convert To Dictionary    item    # Converts the given `item` to a Python `dict` type.
+Convert To List    item    # Converts the given `item` to a Python `list` type.
+Copy Dictionary    dictionary, deepcopy=None    # Returns a copy of the given dictionary.
+Copy List    list_, deepcopy=None    # Returns a copy of the given list.
+Count Values In List    list_, value, start=None, end=None    # Returns the number of occurrences of the given `value` in `list`.
+Dictionaries Should Be Equal    dict1, dict2, msg=None, values=None, ignore_keys=None, ignore_case=None, ignore_value_order=None    # Fails if the given dictionaries are not equal.
+Dictionary Should Contain Item    dictionary, key, value, msg=None, ignore_case=None    # Fails is item `key` does not exist and have value `value`.
+Dictionary Should Contain Key    dictionary, key, msg=None, ignore_case=None    # Fails if `key` is not found from `dictionary`.
+Dictionary Should Contain Sub Dictionary    dict1, dict2, msg=None, values=None, ignore_case=None, ignore_value_order=None    # Fails unless all items in `dict2` are found from `dict1`.
+Dictionary Should Contain Value    dictionary, value, msg=None, ignore_case=None    # Fails if `value` is not found from `dictionary`.
+Dictionary Should Not Contain Key    dictionary, key, msg=None, ignore_case=None    # Fails if `key` is found from `dictionary`.
+Dictionary Should Not Contain Value    dictionary, value, msg=None, ignore_case=None    # Fails if `value` is found from `dictionary`.
+Get Dictionary Items    dictionary, sort_keys=None    # Returns items of the given `dictionary` as a list.
+Get Dictionary Keys    dictionary, sort_keys=None    # Returns keys of the given `dictionary` as a list.
+Get Dictionary Values    dictionary, sort_keys=None    # Returns values of the given `dictionary` as a list.
+Get From Dictionary    dictionary, key, default=None    # Returns a value from the given `dictionary` based on the given `key`.
+Get From List    list_, index    # Returns the value specified with an `index` from `list`.
+Get Index From List    list_, value, start=None, end=None    # Returns the index of the first occurrence of the `value` on the list.
+Get Match Count    list, pattern, case_insensitive=None, whitespace_insensitive=None, ignore_case=None, ignore_whitespace=None    # Returns the count of matches to `pattern` in `list`.
+Get Matches    list, pattern, case_insensitive=None, whitespace_insensitive=None, ignore_case=None, ignore_whitespace=None    # Returns a list of matches to `pattern` in `list`.
+Get Slice From List    list_, start=None, end=None    # Returns a slice of the given list between `start` and `end` indices.
+Insert Into List    list_, index, value    # Inserts `value` into `list` to the position specified with `index`.
+Keep In Dictionary    dictionary, *keys    # Keeps the given `keys` in the `dictionary` and removes all others.
+List Should Contain Sub List    list1, list2, msg=None, values=None, ignore_case=None    # Fails if not all elements in `list2` are found in `list1`.
+List Should Contain Value    list_, value, msg=None, ignore_case=None    # Fails if the `value` is not found from `list`.
+List Should Not Contain Duplicates    list_, msg=None, ignore_case=None    # Fails if any element in the `list` is found from it more than once.
+List Should Not Contain Value    list_, value, msg=None, ignore_case=None    # Fails if the `value` is found from `list`.
+Lists Should Be Equal    list1, list2, msg=None, values=None, names=None, ignore_order=None, ignore_case=None    # Fails if given lists are unequal.
+Log Dictionary    dictionary, level=None    # Logs the contents of the `dictionary` using the given `level`.
+Log List    list_, level=None    # Logs contents of the `list` using the given `level`.
+Pop From Dictionary    dictionary, key, default=None    # Removes the given `key` from the `dictionary` and returns its value.
+Remove Duplicates    list_    # Returns a list without duplicates based on the given `list`.
+Remove From Dictionary    dictionary, *keys    # Removes the given `keys` from the `dictionary`.
+Remove From List    list_, index    # Removes and returns the value specified with an `index` from `list`.
+Remove Values From List    list_, *values    # Removes all occurrences of given `values` from `list`.
+Reverse List    list_    # Reverses the given list.
+Set List Value    list_, index, value    # Sets the value of `list` specified by `index` to the given `value`.
+Set To Dictionary    dictionary, *key_value_pairs, **items    # Adds the given `key_value_pairs` and/or `items` to the `dictionary`.
+Should Contain Match    list, pattern, msg=None, case_insensitive=None, whitespace_insensitive=None, ignore_case=None, ignore_whitespace=None    # Fails if `pattern` is not found in `list`.
+Should Not Contain Match    list, pattern, msg=None, case_insensitive=None, whitespace_insensitive=None, ignore_case=None, ignore_whitespace=None    # Fails if `pattern` is found in `list`.
+Sort List    list_    # Sorts the given list.
+
+
+# Output
+Return the full corrected `.robot` file only. No markdown fences. No commentary.
+
+
+# reply (error=None)
+*** Settings ***
+Library    Collections
+
+*** Test Cases ***
+test_wpkh
+    [Documentation]    Native segwit single-sig
+    ${ns}=    New Ns
+    ${path}=    Set Variable    84h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/0/*)
+    ${d2}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/1/*)
+    ${wname}=    Evaluate    wallet_prefix+"_wpkh"    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wpkh m/${path}/0/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_sh_wpkh
+    [Documentation]    Native segwit single-sig
+    ${ns}=    New Ns
+    ${path}=    Set Variable    49h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    sh(wpkh([${fgp}/${path}]${xpub}/0/*))
+    ${d2}=    Set Variable    sh(wpkh([${fgp}/${path}]${xpub}/1/*))
+    ${d3}=    Set Variable    sh(wpkh([${fgp}/${path}]${xpub}/{0,1}/*))
+    ${wname}=    Evaluate    wallet_prefix+"_sh_wpkh"    namespace=${ns}
+    ${res}=    Evaluate    sim.query("addwallet shwpkh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr sh-wpkh m/${path}/0/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_strange_derivation
+    ${ns}=    New Ns
+    ${path}=    Set Variable    84h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/44/8/*)
+    ${d2}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/55/8/*)
+    ${d3}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/{44,55}/8/*)
+    ${res}=    Evaluate    sim.query("addwallet weird&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wpkh m/${path}/44/8/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_weird"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_wsh
+    ${ns}=    New Ns
+    ${cosigner}=    Set Variable    [12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/0/*,${cosigner}/0/*))
+    ${d2}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/1/*,${cosigner}/1/*))
+    ${d3}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/{0,1}/*,${cosigner}/{0,1}/*))
+    ${res}=    Evaluate    sim.query("addwallet wsh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).witness_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wsh m/${path}/0/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_wsh"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_sh_wsh
+    ${ns}=    New Ns
+    ${cosigner}=    Set Variable    [12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    sh(wsh(multi(1,[${fgp}/${path}]${xpub}/0/*,${cosigner}/0/*)))
+    ${d2}=    Set Variable    sh(wsh(multi(1,[${fgp}/${path}]${xpub}/1/*,${cosigner}/1/*)))
+    ${d3}=    Set Variable    sh(wsh(multi(1,[${fgp}/${path}]${xpub}/{0,1}/*,${cosigner}/{0,1}/*)))
+    ${res}=    Evaluate    sim.query("addwallet shwsh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).witness_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr sh-wsh m/${path}/0/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_sh_wsh"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_weird_wsh
+    ${ns}=    New Ns
+    ${cosigner}=    Set Variable    [12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/5/*,${cosigner}/2/5/*))
+    ${d2}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/8/*,${cosigner}/3/5/*))
+    ${d3}=    Set Variable    wsh(sortedmulti(1,[${fgp}/${path}]${xpub}/{5,8}/*,${cosigner}/{2,3}/5/*))
+    ${res}=    Evaluate    sim.query("addwallet wshmeh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).witness_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wsh m/${path}/5/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_wshmeh"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_miniscript
+    ${ns}=    New Ns
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${desc}=    Set Variable    wsh(and_v(v:pk([${fgp}/${path}]${xpub}/{0,1}/*),after(10)))
+    ${res}=    Evaluate    sim.query("addwallet mini&${desc}"\, [True])    namespace=${ns}
+    ${wname}=    Evaluate    wallet_prefix+"_mini"    namespace=${ns}
+    Evaluate    ns.update(d=Descriptor.from_string(r'''${desc}'''))    namespace=${ns}
+    ${addr}=    Evaluate    d.derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    d.derive(5).witness_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wsh m/${path}/0/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Evaluate    ns.update(d1=d.derive(2\, branch_index=0)\, d2=d.derive(3\, branch_index=1))    namespace=${ns}
+    ${addr1}=    Evaluate    d1.address(NETWORKS['regtest'])    namespace=${ns}
+    ${addr2}=    Evaluate    d2.address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("bitcoin:${addr1}?index=2"\, [True])    namespace=${ns}
+    Should Not Be True    b"Can't find wallet" in ${res}
+    ${help}=    Evaluate    rpc.help("createwallet")    namespace=${ns}
+    ${hasdesc}=    Evaluate    "6. descriptors" in ${help}    namespace=${ns}
+    ${created}=    Run Keyword If    ${hasdesc}    Evaluate    rpc.createwallet(wname\, True\, True\, ""\, False\, False)    namespace=${ns}
+    ...    ELSE    Evaluate    rpc.createwallet(wname\, True\, True)    namespace=${ns}
+    Evaluate    ns.update(w=rpc.wallet(wname))    namespace=${ns}
+    ${res}=    Evaluate    w.importmulti([{"scriptPubKey": {"address": addr1}\, "internal": False\, "timestamp": "now"\, "watchonly": True}\, {"scriptPubKey": {"address": addr2}\, "internal": True\, "timestamp": "now"\, "watchonly": True}]\, {"rescan": False})    namespace=${ns}
+    ${ok}=    Evaluate    all([k["success"] for k in ${res}])    namespace=${ns}
+    Should Be True    ${ok}
+    Evaluate    wdefault.sendtoaddress(addr1\, 0.1)    namespace=${ns}
+    Evaluate    rpc.mine()    namespace=${ns}
+    ${unspent}=    Evaluate    w.listunspent()    namespace=${ns}
+    ${n}=    Get Length    ${unspent}
+    Should Be True    ${n} > 0
+    ${usel}=    Evaluate    [{"txid": u["txid"]\, "vout": u["vout"]} for u in ${unspent}[:1]]    namespace=${ns}
+    ${tx}=    Evaluate    w.createrawtransaction(${usel}\, [{wdefault.getnewaddress(): 0.002}\, {addr2: 0.09799}])    namespace=${ns}
+    ${psbt}=    Evaluate    PSBT.from_base64(w.converttopsbt(${tx}))    namespace=${ns}
+    Set To Dictionary    ${ns}    psbt=${psbt}
+    Evaluate    setattr(psbt\, "locktime"\, 11)    namespace=${ns}
+    Evaluate    setattr(psbt.inputs[0]\, "sequence"\, 10)    namespace=${ns}
+    Evaluate    setattr(psbt.inputs[0]\, "witness_script"\, d1.witness_script())    namespace=${ns}
+    Evaluate    ns.update(pub=ec.PublicKey.parse(d1.keys[0].sec()))    namespace=${ns}
+    Evaluate    psbt.inputs[0].bip32_derivations.update({pub: DerivationPath(bytes.fromhex(fgp)\, bip32.parse_path("m/${path}")+[0\, 2])})    namespace=${ns}
+    ${txd}=    Evaluate    w.gettransaction(${usel}[0]["txid"])    namespace=${ns}
+    ${t}=    Evaluate    Transaction.from_string(${txd}["hex"])    namespace=${ns}
+    Set To Dictionary    ${ns}    t=${t}
+    Evaluate    setattr(psbt.inputs[0]\, "witness_utxo"\, t.vout[${usel}[0]["vout"]])    namespace=${ns}
+    Evaluate    setattr(psbt.outputs[1]\, "witness_script"\, d2.witness_script())    namespace=${ns}
+    Evaluate    ns.update(pub2=ec.PublicKey.parse(d2.keys[0].sec()))    namespace=${ns}
+    Evaluate    psbt.outputs[1].bip32_derivations.update({pub2: DerivationPath(bytes.fromhex(fgp)\, bip32.parse_path("m/${path}")+[1\, 3])})    namespace=${ns}
+    ${unsigned}=    Evaluate    psbt.to_base64()    namespace=${ns}
+    ${signed}=    Evaluate    sim.query("sign "+${unsigned}\, [True])    namespace=${ns}
+    ${stx}=    Evaluate    PSBT.from_base64(${signed}.decode())    namespace=${ns}
+    ${txobj}=    Evaluate    psbt.tx    namespace=${ns}
+    Set To Dictionary    ${ns}    stx=${stx}    t=${txobj}
+    Evaluate    setattr(t.vin[0]\, "witness"\, Witness([stx.inputs[0].partial_sigs[pub]\, psbt.inputs[0].witness_script.data]))    namespace=${ns}
+    Run Keyword And Expect Error    *Exception*    Evaluate    rpc.sendrawtransaction(t.serialize().hex())    namespace=${ns}
+    Evaluate    rpc.mine(11)    namespace=${ns}
+    ${res}=    Evaluate    rpc.sendrawtransaction(t.serialize().hex())    namespace=${ns}
+    Evaluate    rpc.mine()    namespace=${ns}
+    ${rlen}=    Evaluate    len(bytes.fromhex(${res}))    namespace=${ns}
+    Should Be Equal As Integers    ${rlen}    ${32}
+
+test_legacy
+    [Documentation]    Native segwit single-sig
+    ${ns}=    New Ns
+    ${path}=    Set Variable    44h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    pkh([${fgp}/${path}]${xpub}/0/*)
+    ${d2}=    Set Variable    pkh([${fgp}/${path}]${xpub}/1/*)
+    ${d3}=    Set Variable    pkh([${fgp}/${path}]${xpub})
+    ${wname}=    Evaluate    wallet_prefix+"_pkh"    namespace=${ns}
+    ${res}=    Evaluate    sim.query("addwallet pkh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr pkh m/${path}/0/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_legacy_sh
+    ${ns}=    New Ns
+    ${cosigner}=    Set Variable    [12345678/41h/2h/0h]tpubDCUwbXdGiV5qFWMyaHBfdtDv1AZtUJmENrLMGEooEdyYka1Gk5FrBdoTp54EFWxopWi9H7udD4d8CxMNa2GUECRCodbBkd4eZfiQzbMXWU3
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    sh(sortedmulti(1,[${fgp}/${path}]${xpub}/0/*,${cosigner}/0/*))
+    ${d2}=    Set Variable    sh(sortedmulti(1,[${fgp}/${path}]${xpub}/1/*,${cosigner}/1/*))
+    ${d3}=    Set Variable    sh(sortedmulti(1,[${fgp}/${path}]${xpub}/{0,1}/*,${cosigner}/{0,1}/*))
+    ${res}=    Evaluate    sim.query("addwallet legsh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).redeem_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr sh m/${path}/0/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_legsh"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_sighashes
+    [Documentation]    Native segwit single-sig
+    ${ns}=    New Ns
+    ${path}=    Set Variable    84h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/0/*)
+    ${d2}=    Set Variable    wpkh([${fgp}/${path}]${xpub}/1/*)
+    ${wname}=    Evaluate    wallet_prefix+"_wpkhsighash"    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wpkh m/${path}/0/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${True}
+
+test_sighashes_legacy
+    [Documentation]    Native segwit single-sig
+    ${ns}=    New Ns
+    ${path}=    Set Variable    44h/1h/0h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    pkh([${fgp}/${path}]${xpub}/0/*)
+    ${d2}=    Set Variable    pkh([${fgp}/${path}]${xpub}/1/*)
+    ${d3}=    Set Variable    pkh([${fgp}/${path}]${xpub}/{0,1}/*)
+    ${wname}=    Evaluate    wallet_prefix+"_pkhsighash"    namespace=${ns}
+    ${res}=    Evaluate    sim.query("addwallet pkhsighsh&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr pkh m/${path}/0/5"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${True}
+
+test_with_private
+    ${ns}=    New Ns
+    ${cosigner}=    Set Variable    [12345678/41h/2h/0h]tprv8ffduPBLPgcNBZcXgCPo91WbmhXdpLKq8gtq7C6KnXbcqMPrj2NhSWp8WCjFarhBDi2TnPf7AcndKJZeF6Eq3uXXEbsbQZpk94cmrtopNH4
+    ${cosigner_public}=    Set Variable    [12345678/41h/2h/0h]tpubDCMg3oDaY4J352eKZr4PYRAiLj3ZyfWjhzVcPi8dCoQ1fqedMRCHd1RzgLHXN7fbqMFCquaby2ETYKoVmjGLU7rdadZ2MeprqeHrJWHLKYn
+    ${cosigner2}=    Set Variable    cUHFVwhcD4jJnVQkuDw5MdhZQVf2t6qSF6miA7UDnDSyiBNSZ4st
+    ${cosigner2_public}=    Set Variable    0307208358ae8ccce81c81ea7a89683ee854e1002e05be8df39cb0ca5ed44eac29
+    ${path}=    Set Variable    49h/1h/0h/2h
+    ${fgp}=    Evaluate    sim.query("fingerprint").decode()    namespace=${ns}
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wsh(sortedmulti(3,[${fgp}/${path}]${xpub}/0/*,${cosigner_public}/0/*,${cosigner2_public}))
+    ${d2}=    Set Variable    wsh(sortedmulti(3,[${fgp}/${path}]${xpub}/1/*,${cosigner_public}/1/*,${cosigner2_public}))
+    ${d3}=    Set Variable    wsh(sortedmulti(3,[${fgp}/${path}]${xpub}/{0,1}/*,${cosigner}/{0,1}/*,${cosigner2}))
+    ${res}=    Evaluate    sim.query("addwallet wshpriv&${d3}"\, [True])    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    ${sc}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).witness_script().data.hex()    namespace=${ns}
+    ${res}=    Evaluate    sim.query("showaddr wsh m/${path}/0/5 ${sc}"\, [True]).decode()    namespace=${ns}
+    Should Be Equal    ${res}    ${addr}
+    ${wname}=    Evaluate    wallet_prefix+"_wshprv"    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+test_no_derivation
+    [Documentation]    Default wallet without derivation path
+    ${ns}=    New Ns
+    ${path}=    Set Variable    84h/1h/0h
+    ${xpub}=    Evaluate    sim.query("xpub m/${path}").decode()    namespace=${ns}
+    ${d1}=    Set Variable    wpkh(${xpub}/0/*)
+    ${d2}=    Set Variable    wpkh(${xpub}/1/*)
+    ${wname}=    Evaluate    wallet_prefix+"_wpkh_noder"    namespace=${ns}
+    ${addr}=    Evaluate    Descriptor.from_string('''${d1}''').derive(5).address(NETWORKS['regtest'])    namespace=${ns}
+    Sign With Descriptor    ${ns}    ${wname}    ${d1}    ${d2}    ${False}
+
+*** Keywords ***
+New Ns
+    ${ns}=    Evaluate    {'rpc': __import__('util.rpc'\, fromlist=['x']).prepare_rpc()\, 'sim': __import__('util.controller'\, fromlist=['x']).sim\, 'Descriptor': __import__('embit.descriptor'\, fromlist=['x']).Descriptor\, 'NETWORKS': __import__('embit.networks'\, fromlist=['x']).NETWORKS\, 'PSBT': __import__('embit.psbt'\, fromlist=['x']).PSBT\, 'DerivationPath': __import__('embit.psbt'\, fromlist=['x']).DerivationPath\, 'Transaction': __import__('embit.transaction'\, fromlist=['x']).Transaction\, 'SIGHASH': __import__('embit.transaction'\, fromlist=['x']).SIGHASH\, 'ec': __import__('embit.ec'\, fromlist=['x'])\, 'bip32': __import__('embit.bip32'\, fromlist=['x'])\, 'Witness': __import__('embit.script'\, fromlist=['x']).Witness\, 'wallet_prefix': "test/"+__import__('random').randint(0\, 0xFFFFFFFF).to_bytes(4\, 'big').hex()}
+    ${wd}=    Evaluate    rpc.wallet("")    namespace=${ns}
+    Set To Dictionary    ${ns}    wdefault=${wd}
+    Return From Keyword    ${ns}
+
+Sign With Descriptor
+    [Arguments]    ${ns}    ${wname}    ${d1}    ${d2}    ${all_sighashes}=${False}
+    Set To Dictionary    ${ns}    d1=${d1}    d2=${d2}    wname=${wname}
+    Evaluate    ns.update(desc1=Descriptor.from_string(d1)\, desc2=Descriptor.from_string(d2))    namespace=${ns}
+    Evaluate    ns.update(addr1=desc1.derive(2).address(NETWORKS['regtest'])\, addr2=desc2.derive(3).address(NETWORKS['regtest']))    namespace=${ns}
+    ${res}=    Evaluate    sim.query("bitcoin:"+addr1+"?index=2"\, [True])    namespace=${ns}
+    Should Not Be True    b"Can't find wallet" in ${res}
+    Evaluate    ns.update(d1c=rpc.getdescriptorinfo(d1)["descriptor"]\, d2c=rpc.getdescriptorinfo(d2)["descriptor"])    namespace=${ns}
+    Evaluate    rpc.createwallet(wname\, True\, True)    namespace=${ns}
+    Evaluate    ns.update(w=rpc.wallet(wname))    namespace=${ns}
+    Evaluate    ns.update(info=w.getwalletinfo())    namespace=${ns}
+    ${usedesc}=    Evaluate    info.get("descriptors"\, False)    namespace=${ns}
+    ${res}=    Run Keyword If    ${usedesc}    Evaluate    ns.update(res=w.importdescriptors([{"desc": d1c\, "internal": False\, "timestamp": "now"\, "watchonly": True\, "active": True}\, {"desc": d2c\, "internal": True\, "timestamp": "now"\, "watchonly": True\, "active": True}]))    namespace=${ns}
+    ...    ELSE    Evaluate    ns.update(res=w.importmulti([{"desc": d1c\, "internal": False\, "timestamp": "now"\, "watchonly": True\, "range": 10}\, {"desc": d2c\, "internal": True\, "timestamp": "now"\, "watchonly": True\, "range": 10}]\, {"rescan": False}))    namespace=${ns}
+    ${ok}=    Evaluate    all([k["success"] for k in res])    namespace=${ns}
+    Should Be True    ${ok}
+    Evaluate    wdefault.sendtoaddress(addr1\, 0.1)    namespace=${ns}
+    Evaluate    rpc.mine()    namespace=${ns}
+    ${psbtd}=    Evaluate    w.walletcreatefundedpsbt([]\, [{wdefault.getnewaddress(): 0.002}]\, 0\, {"includeWatching": True\, "changeAddress": addr2}\, True)    namespace=${ns}
+    Evaluate    ns.update(unsigned=${psbtd}["psbt"])    namespace=${ns}
+    Evaluate    ns.update(L=[None] + ([SIGHASH.ALL\, SIGHASH.NONE\, SIGHASH.SINGLE] + [s | SIGHASH.ANYONECANPAY for s in [SIGHASH.ALL\, SIGHASH.NONE\, SIGHASH.SINGLE]] if ${all_sighashes} else [])\, _i=0)    namespace=${ns}
+    Evaluate    ns.update(tx=PSBT.from_base64(unsigned))    namespace=${ns}
+    FOR    ${idx}    IN    0    1    2    3    4    5    6    7
+        ${go}=    Evaluate    _i < len(L)    namespace=${ns}
+        Run Keyword If    not ${go}    Continue For Loop
+        Evaluate    ns.update(sh=L[_i]\, _i=_i+1)    namespace=${ns}
+        Evaluate    [setattr(inp\, "sighash_type"\, sh) for inp in tx.inputs]    namespace=${ns}
+        Evaluate    ns.update(unsigned=tx.to_base64().encode())    namespace=${ns}
+        ${plain}=    Evaluate    sh in [SIGHASH.ALL\, None]    namespace=${ns}
+        ${signed}=    Run Keyword If    ${plain}    Evaluate    sim.query(b"sign "+unsigned\, [True])    namespace=${ns}
+        ...    ELSE    Evaluate    sim.query(b"sign "+unsigned\, [True\, True])    namespace=${ns}
+        Should Be True    $signed.startswith(b"cHNi")
+        Evaluate    ns.update(combined=rpc.combinepsbt([unsigned.decode()\, signed.decode()]))    namespace=${ns}
+        Evaluate    ns.update(final=rpc.finalizepsbt(combined))    namespace=${ns}
+        ${complete}=    Evaluate    final["complete"]    namespace=${ns}
+        Should Be True    ${complete}
+        ${allowed}=    Evaluate    rpc.testmempoolaccept([final["hex"]])[0]["allowed"]    namespace=${ns}
+        Should Be True    ${allowed}
+    END

@@ -1,0 +1,309 @@
+# system
+You are a deterministic code conversion tool, not a chat assistant.
+You convert ONE pytest or unittest test file into ONE Robot Framework suite file.
+
+Hard rules you never break:
+- You never explain, never comment on the task, never ask questions.
+- You never add tests, never drop tests, never reorder tests, never weaken assertions, never change expected values.
+- Test case naming: drop the `test_` prefix, replace underscores with spaces, write in Title Case (e.g. `test_login_works` -> `Login Works`). Keep the rest of the name recognizable.
+- You use only keywords that appear in the keyword catalogue you are given. If a needed check has no catalogue keyword, call an existing Python helper through its keyword library instead of inventing a keyword.
+- You output the content of exactly one `.robot` file and nothing else: no markdown fences, no prose before or after.
+
+
+# user
+# Task
+Convert the pytest/unittest file `sample/test_math.py` into ONE Robot Framework suite file.
+
+# Hard rules
+1. One test case per source test, in the same order. Test case naming: drop the `test_` prefix, replace underscores with spaces, write in Title Case (e.g. `test_login_works` -> `Login Works`). Keep the rest of the name recognizable.
+2. Every source assertion becomes an assertion keyword (`Should Be Equal`, `Should Be True`, `Should Contain`, `Should Not Be Equal`, `Length Should Be`, ...). Keep every expected value exactly as written.
+3. `pytest.raises(E)` / `self.assertRaises(E)` becomes `Run Keyword And Expect Error    <pattern containing E>    <the call>`.
+4. Keep pytest/unittest markers as `[Tags]`.
+   - `skip` / `skipif` / `skipUnless` -> tag `robot:skip`
+   - `xfail` / `expectedFailure` -> tags `xfail` and `robot:skip`
+5. Fixtures and helpers: never re-implement logic that already exists in Python. Import the module the source imports with `Library    <module>.py` and call its functions as keywords (`moving_average(x)` -> `Moving Average    ${x}`), or move shared setup into `*** Keywords ***` user keywords in the suite. Never define a Robot keyword that duplicates an imported function: the test would check its own copy.
+6. Sections in this order: `*** Settings ***`, `*** Variables ***` (optional), `*** Test Cases ***`, `*** Keywords ***` (optional). Separate cells with four spaces. One keyword call per line. Indent test body lines with four spaces.
+7. Strings with leading or trailing spaces: write one `${SPACE}` per space directly next to the text, with no separator spaces inside (`${SPACE}${SPACE}Hello World${SPACE}`); the empty string is `${EMPTY}`. Returned values need an assignment: `${result}=    My Keyword    arg`, then `Should Be Equal    ${result}    expected`.
+8. Numbers and compound values: a bare `2` is the string `2` in Robot. Pass numbers as `${2}`, `${3.5}`, `${-1}`; pass lists and dictionaries inline as `${{[1, 2]}}` and `${{{'a': 1}}}`.
+
+# Keyword catalogue (the only keywords you may use)
+# BuiltIn (109 keywords): name    args    # doc
+Call Method    object, method_name, *args, **kwargs    # Calls the named method of the given object with the provided arguments.
+Catenate    *items    # Concatenates the given items together and returns the resulted string.
+Comment    *messages    # Displays the given messages in the log file as keyword arguments.
+Continue For Loop    # Skips the current loop iteration and continues from the next.
+Continue For Loop If    condition    # Skips the current loop iteration if the `condition` is true.
+Convert To Binary    item, base=None, prefix=None, length=None    # Converts the given item to a binary string.
+Convert To Boolean    item    # Converts the given item to Boolean `True` or `False`.
+Convert To Bytes    input, input_type=None    # Converts the given `input` to bytes according to the `input_type`.
+Convert To Hex    item, base=None, prefix=None, length=None, lowercase=None    # Converts the given item to a hexadecimal string.
+Convert To Integer    item, base=None    # Converts the given item to an integer number.
+Convert To Number    item, precision=None    # Converts the given item to a floating point number.
+Convert To Octal    item, base=None, prefix=None, length=None    # Converts the given item to an octal string.
+Convert To String    item    # Converts the given item to a Unicode string.
+Create Dictionary    *items    # Creates and returns a dictionary based on the given `items`.
+Create List    *items    # Creates and returns a list containing the given items.
+Evaluate    expression, modules=None, namespace=None    # Evaluates the given expression in Python and returns the result.
+Exit For Loop    # Stops executing the enclosing loop.
+Exit For Loop If    condition    # Stops executing the enclosing loop if the `condition` is true.
+Fail    msg=None, *tags    # Fails the test or task with the given message and optionally alters its tags.
+Fatal Error    msg=None    # Stops the whole execution.
+Get Count    container, item    # Returns and logs how many times the `item` is found from the `container`.
+Get Length    item    # Returns and logs the length of the given item as an integer.
+Get Library Instance    name=None, all=None    # Returns the currently active instance of the specified library.
+Get Time    format=None, time_=None    # Returns the given time in the requested format.
+Get Variable Value    name, default=None    # Returns variable value or `default` if the variable does not exist.
+Get Variables    no_decoration=None    # Returns a dictionary containing all variables in the current scope.
+Import Library    name, *args    # Imports a library with the given name and optional arguments.
+Import Resource    path    # Imports a resource file with the given path.
+Import Variables    path, *args    # Imports a variable file with the given path and optional arguments.
+Keyword Should Exist    name, msg=None    # Fails unless the given keyword exists in the current scope.
+Length Should Be    item, length, msg=None    # Verifies that the length of the given item is correct.
+Log    message, level=None, html=None, console=None, repr=None, formatter=None    # Logs the given message with the given level.
+Log Many    *messages    # Logs the given messages as separate entries using the INFO level.
+Log To Console    message, stream=None, no_newline=None, format=None    # Logs the given message to the console.
+Log Variables    level=None    # Logs all variables in the current scope with the given log level.
+No Operation    # Does absolutely nothing.
+Pass Execution    message, *tags    # Stops rest of the current test, setup or teardown and sets status to PASS.
+Pass Execution If    condition, message, *tags    # Conditionally skips rest of the current test, setup, or teardown with PASS statu
+Regexp Escape    *strings    # Escape regular expression meta characters in given strings.
+Reload Library    name_or_instance    # Rechecks what keywords the specified library provides.
+Remove Tags    *tags    # Removes given `tags` from the current test or all tests in a suite.
+Repeat Keyword    repeat, name, =None, *args    # Executes the specified keyword multiple times.
+Replace Variables    text    # Replaces variables in the given text with their current values.
+Reset Log Level    # Resets the log level to the original value.
+Return From Keyword    *return_values    # Returns from the enclosing user keyword.
+Return From Keyword If    condition, *return_values    # Returns from the enclosing user keyword if `condition` is true.
+Run Keyword    name, =None, *args    # Executes the given keyword with the given arguments.
+Run Keyword And Continue On Failure    name, =None, *args    # Runs the keyword and continues execution even if a failure occurs.
+Run Keyword And Expect Error    expected_error, name, =None, *args    # Runs the keyword and checks that the expected error occurred.
+Run Keyword And Ignore Error    name, =None, *args    # Runs the given keyword with the given arguments and ignores possible errorw.
+Run Keyword And Return    name, =None, *args    # Runs the specified keyword and returns from the enclosing user keyword.
+Run Keyword And Return If    condition, name, =None, *args    # Conditionally runs the specified keyword and returns from the enclosing user key
+Run Keyword And Return Status    name, =None, *args    # Runs the specified keyword and returns the status as a Boolean value.
+Run Keyword And Warn On Failure    name, =None, *args    # Runs the specified keyword logs a warning if the keyword fails.
+Run Keyword If    condition, name, =None, *args    # Runs the given keyword with the given arguments, if `condition` is true.
+Run Keyword If All Tests Passed    name, =None, *args    # Runs the given keyword with the given arguments, if all tests passed.
+Run Keyword If Any Tests Failed    name, =None, *args    # Runs the given keyword with the given arguments, if one or more tests failed.
+Run Keyword If Test Failed    name, =None, *args    # Runs the given keyword with the given arguments, if the test failed.
+Run Keyword If Test Passed    name, =None, *args    # Runs the given keyword with the given arguments, if the test passed.
+Run Keyword If Timeout Occurred    name, =None, *args    # Runs the given keyword if either a test or a keyword timeout has occurred.
+Run Keyword Unless    condition, name, =None, *args    # *DEPRECATED since RF 5.0. Use native IF/ELSE or `Run Keyword If` instead.*
+Run Keywords    *names_and_args    # Executes all the given keywords in a sequence.
+Set Global Variable    name, =None, *values    # Makes the variable available globally in all tests and suites.
+Set Library Search Order    *search_order    # Sets the resolution order to use when a name matches multiple keywords.
+Set Local Variable    name, =None, *values    # Makes the variable available everywhere within the local scope.
+Set Log Level    level    # Sets the log threshold to the specified level.
+Set Suite Documentation    doc, append=None, top=None, separator=None    # Sets documentation for the current test suite.
+Set Suite Metadata    name, value, append=None, top=None, separator=None    # Sets metadata for the current test suite.
+Set Suite Variable    name, =None, *values    # Makes the variable available everywhere within the scope of the current suite.
+Set Tags    *tags    # Adds The given `tags` for the current test or all tests in a suite.
+Set Task Metadata    name, value, append=None, separator=None    # Sets metadata for the current task.
+Set Task Variable    name, =None, *values    # Makes the variable available everywhere within the scope of the current task.
+Set Test Documentation    doc, append=None, separator=None    # Sets documentation for the current test case.
+Set Test Message    message, append=None, separator=None    # Sets message of the current test case.
+Set Test Metadata    name, value, append=None, separator=None    # Sets metadata for the current test case.
+Set Test Variable    name, =None, *values    # Makes the variable available everywhere within the scope of the current test.
+Set Variable    *values    # Returns the given values which can then be assigned to a variable.
+Set Variable If    condition, =None, *values    # Sets variable based on the given condition.
+Should Be Empty    item, msg=None    # Verifies that the given item is empty.
+Should Be Equal    first, second, msg=None, values=None, ignore_case=None, formatter=None, strip_spaces=None, collapse_spaces=None, type=None, types=None    # Fails if the given objects are unequal.
+Should Be Equal As Integers    first, second, msg=None, values=None, base=None    # Fails if objects are unequal after converting them to integers.
+Should Be Equal As Numbers    first, second, msg=None, values=None, precision=None    # Fails if objects are unequal after converting them to real numbers.
+Should Be Equal As Strings    first, second, msg=None, values=None, ignore_case=None, strip_spaces=None, formatter=None, collapse_spaces=None    # Fails if objects are unequal after converting them to strings.
+Should Be True    condition, msg=None    # Fails if the given condition is not true.
+Should Contain    container, item, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the `container` does not contain the `item` one or more times.
+Should Contain Any    container, *items, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the `container` does not contain any of the `items`.
+Should Contain X Times    container, item, count, msg=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the `container` does not contain the `item` `count` times.
+Should End With    str1, str2, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the string `str1` does not end with the string `str2`.
+Should Match    string, pattern, msg=None, values=None, ignore_case=None    # Fails if the given `string` does not match the given `pattern`.
+Should Match Regexp    string, pattern, msg=None, values=None, flags=None    # Fails if the `string` does not match the regular expression `pattern`.
+Should Not Be Empty    item, msg=None    # Verifies that the given item is not empty.
+Should Not Be Equal    first, second, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the given objects are equal.
+Should Not Be Equal As Integers    first, second, msg=None, values=None, base=None    # Fails if objects are equal after converting them to integers.
+Should Not Be Equal As Numbers    first, second, msg=None, values=None, precision=None    # Fails if objects are equal after converting them to real numbers.
+Should Not Be Equal As Strings    first, second, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if objects are equal after converting them to strings.
+Should Not Be True    condition, msg=None    # Fails if the given condition is true.
+Should Not Contain    container, item, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the `container` contains the `item`.
+Should Not Contain Any    container, *items, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the `container` contains one or more of the `items`.
+Should Not End With    str1, str2, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the string `str1` ends with the string `str2`.
+Should Not Match    string, pattern, msg=None, values=None, ignore_case=None    # Fails if the given `string` matches the given `pattern`.
+Should Not Match Regexp    string, pattern, msg=None, values=None, flags=None    # Fails if the `string` matches the regular expression `pattern`.
+Should Not Start With    str1, str2, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the string `str1` starts with the string `str2`.
+Should Start With    str1, str2, msg=None, values=None, ignore_case=None, strip_spaces=None, collapse_spaces=None    # Fails if the string `str1` does not start with the string `str2`.
+Skip    msg=None    # Stops the current test or task and sets its status to SKIP.
+Skip If    condition, msg=None    # Conditionally stops the current test or task and sets its status to SKIP.
+Sleep    time_, reason=None    # Pauses execution for the given time.
+Variable Should Exist    name, message=None    # Fails if the given variable does not exist in the current scope.
+Variable Should Not Exist    name, message=None    # Fails if the given variable exists within the current scope.
+Wait Until Keyword Succeeds    retry, retry_interval, name, =None, *args    # Runs the specified keyword and retries if it fails.
+
+# Collections (43 keywords): name    args    # doc
+Append To List    list_, *values    # Adds `values` to the end of `list`.
+Combine Lists    *lists    # Combines the given `lists` together and returns the result.
+Convert To Dictionary    item    # Converts the given `item` to a Python `dict` type.
+Convert To List    item    # Converts the given `item` to a Python `list` type.
+Copy Dictionary    dictionary, deepcopy=None    # Returns a copy of the given dictionary.
+Copy List    list_, deepcopy=None    # Returns a copy of the given list.
+Count Values In List    list_, value, start=None, end=None    # Returns the number of occurrences of the given `value` in `list`.
+Dictionaries Should Be Equal    dict1, dict2, msg=None, values=None, ignore_keys=None, ignore_case=None, ignore_value_order=None    # Fails if the given dictionaries are not equal.
+Dictionary Should Contain Item    dictionary, key, value, msg=None, ignore_case=None    # Fails is item `key` does not exist and have value `value`.
+Dictionary Should Contain Key    dictionary, key, msg=None, ignore_case=None    # Fails if `key` is not found from `dictionary`.
+Dictionary Should Contain Sub Dictionary    dict1, dict2, msg=None, values=None, ignore_case=None, ignore_value_order=None    # Fails unless all items in `dict2` are found from `dict1`.
+Dictionary Should Contain Value    dictionary, value, msg=None, ignore_case=None    # Fails if `value` is not found from `dictionary`.
+Dictionary Should Not Contain Key    dictionary, key, msg=None, ignore_case=None    # Fails if `key` is found from `dictionary`.
+Dictionary Should Not Contain Value    dictionary, value, msg=None, ignore_case=None    # Fails if `value` is found from `dictionary`.
+Get Dictionary Items    dictionary, sort_keys=None    # Returns items of the given `dictionary` as a list.
+Get Dictionary Keys    dictionary, sort_keys=None    # Returns keys of the given `dictionary` as a list.
+Get Dictionary Values    dictionary, sort_keys=None    # Returns values of the given `dictionary` as a list.
+Get From Dictionary    dictionary, key, default=None    # Returns a value from the given `dictionary` based on the given `key`.
+Get From List    list_, index    # Returns the value specified with an `index` from `list`.
+Get Index From List    list_, value, start=None, end=None    # Returns the index of the first occurrence of the `value` on the list.
+Get Match Count    list, pattern, case_insensitive=None, whitespace_insensitive=None, ignore_case=None, ignore_whitespace=None    # Returns the count of matches to `pattern` in `list`.
+Get Matches    list, pattern, case_insensitive=None, whitespace_insensitive=None, ignore_case=None, ignore_whitespace=None    # Returns a list of matches to `pattern` in `list`.
+Get Slice From List    list_, start=None, end=None    # Returns a slice of the given list between `start` and `end` indices.
+Insert Into List    list_, index, value    # Inserts `value` into `list` to the position specified with `index`.
+Keep In Dictionary    dictionary, *keys    # Keeps the given `keys` in the `dictionary` and removes all others.
+List Should Contain Sub List    list1, list2, msg=None, values=None, ignore_case=None    # Fails if not all elements in `list2` are found in `list1`.
+List Should Contain Value    list_, value, msg=None, ignore_case=None    # Fails if the `value` is not found from `list`.
+List Should Not Contain Duplicates    list_, msg=None, ignore_case=None    # Fails if any element in the `list` is found from it more than once.
+List Should Not Contain Value    list_, value, msg=None, ignore_case=None    # Fails if the `value` is found from `list`.
+Lists Should Be Equal    list1, list2, msg=None, values=None, names=None, ignore_order=None, ignore_case=None    # Fails if given lists are unequal.
+Log Dictionary    dictionary, level=None    # Logs the contents of the `dictionary` using the given `level`.
+Log List    list_, level=None    # Logs contents of the `list` using the given `level`.
+Pop From Dictionary    dictionary, key, default=None    # Removes the given `key` from the `dictionary` and returns its value.
+Remove Duplicates    list_    # Returns a list without duplicates based on the given `list`.
+Remove From Dictionary    dictionary, *keys    # Removes the given `keys` from the `dictionary`.
+Remove From List    list_, index    # Removes and returns the value specified with an `index` from `list`.
+Remove Values From List    list_, *values    # Removes all occurrences of given `values` from `list`.
+Reverse List    list_    # Reverses the given list.
+Set List Value    list_, index, value    # Sets the value of `list` specified by `index` to the given `value`.
+Set To Dictionary    dictionary, *key_value_pairs, **items    # Adds the given `key_value_pairs` and/or `items` to the `dictionary`.
+Should Contain Match    list, pattern, msg=None, case_insensitive=None, whitespace_insensitive=None, ignore_case=None, ignore_whitespace=None    # Fails if `pattern` is not found in `list`.
+Should Not Contain Match    list, pattern, msg=None, case_insensitive=None, whitespace_insensitive=None, ignore_case=None, ignore_whitespace=None    # Fails if `pattern` is found in `list`.
+Sort List    list_    # Sorts the given list.
+
+
+# Examples of the expected style
+## Example 1 (test_calc.py)
+```python
+import pytest
+
+from calc import add, divide
+
+
+@pytest.mark.smoke
+def test_add_two_numbers():
+    assert add(2, 3) == 5
+
+
+def test_divide_by_zero():
+    with pytest.raises(ValueError, match="zero"):
+        divide(1, 0)
+
+
+@pytest.mark.skip(reason="not implemented yet")
+def test_subtract():
+    assert add(2, -3) == -1
+```
+
+## Example 2 (test_calc.robot)
+```robotframework
+*** Settings ***
+Library    calc.py
+
+*** Test Cases ***
+Add Two Numbers
+    [Tags]    smoke
+    ${sum}=    Add    ${2}    ${3}
+    Should Be Equal    ${sum}    ${5}
+
+Divide By Zero
+    Run Keyword And Expect Error    ValueError: *zero*    Divide    ${1}    ${0}
+
+Subtract
+    [Tags]    robot:skip
+    ${diff}=    Add    ${2}    ${-3}
+    Should Be Equal    ${diff}    ${-1}
+```
+
+## Example 3 (test_strutil.py)
+```python
+import unittest
+
+from strutil import slugify
+
+
+class TestSlugify(unittest.TestCase):
+    def test_basic(self):
+        self.assertEqual(slugify("Hello World", "-"), "hello-world")
+
+    def test_empty_raises(self):
+        with self.assertRaises(ValueError):
+            slugify("", "-")
+```
+
+## Example 4 (test_strutil.robot)
+```robotframework
+*** Settings ***
+Library    strutil.py
+
+*** Variables ***
+${SEP}    -
+
+*** Test Cases ***
+Basic
+    ${text}=    Slugify    Hello World    ${SEP}
+    Should Be Equal    ${text}    hello-world
+
+Empty Raises
+    Run Keyword And Expect Error    ValueError: *empty*    Slugify    ${EMPTY}    ${SEP}
+```
+
+# Source contract (extracted mechanically from the source; every item must hold in your output)
+Source file: test_math.py (framework: pytest; 2 tests)
+- test_math.py::TestMovingAverage::test_window_two [11-12]: assertions=1; expected values: '2', '1.5', '2.5', '3.5'; fixtures/params: series
+- test_math.py::TestMovingAverage::test_window_larger_than_series [15-17]: assertions=0; expected exceptions=1; must raise: ValueError; tags: slow; fixtures/params: series
+Imports from local module 'utils': moving_average (call these through `Library    utils.py`; never re-implement them as Robot keywords)
+
+# Source file
+```python
+import pytest
+
+from utils import moving_average
+
+
+class TestMovingAverage:
+    @pytest.fixture
+    def series(self):
+        return [1, 2, 3, 4]
+
+    def test_window_two(self, series):
+        assert moving_average(series, 2) == [1.5, 2.5, 3.5]
+
+    @pytest.mark.slow
+    def test_window_larger_than_series(self, series):
+        with pytest.raises(ValueError):
+            moving_average(series, 10)
+
+```
+
+# Output
+Return only the contents of the `.robot` file. Start with `*** Settings ***`. No markdown fences. No commentary.
+
+
+# reply (error=None)
+*** Settings ***
+Library    utils.py
+
+*** Variables ***
+${SERIES}    ${{[1, 2, 3, 4]}}
+
+*** Test Cases ***
+Window Two
+    ${result}=    Moving Average    ${SERIES}    ${2}
+    Should Be Equal    ${result}    ${{[1.5, 2.5, 3.5]}}
+
+Window Larger Than Series
+    [Tags]    slow
+    Run Keyword And Expect Error    ValueError: *    Moving Average    ${SERIES}    ${10}

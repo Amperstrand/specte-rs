@@ -93,6 +93,7 @@
     },
     "wallet.name_input": {
       "screen": "input",
+      "buttons": [" Back", " Done"],
       "title": "Name your wallet",
       "note": "",
       "suggestion": "{{Native|Nested|Legacy|Taproot|Wallet}} {{account}}",
@@ -136,15 +137,44 @@
       ],
       "source": "src/apps/bip85.py:115"
     },
-    "bip85.result": {
+    "bip85.wif": {
       "screen": "qr_with_sd",
-      "title": "{{Derived private key|Derived master private key|Derived N-byte entropy}}",
+      "title": "Derived private key",
       "note": "index: {{index}}",
       "buttons": [
         "Save to SD card",
         "Close"
       ],
-      "source": "src/apps/bip85.py:173 (QRWithSD)"
+      "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD); recorded 2026-12-06"
+    },
+    "bip85.xprv": {
+      "screen": "qr_with_sd",
+      "title": "Derived master private key",
+      "note": "index: {{index}}",
+      "buttons": [
+        "Save to SD card",
+        "Close"
+      ],
+      "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD); recorded 2026-12-06"
+    },
+    "bip85.entropy": {
+      "screen": "qr_with_sd",
+      "title": "Derived {{bytes}}-byte entropy",
+      "note": "index: {{index}}",
+      "buttons": [
+        "Save to SD card",
+        "Close"
+      ],
+      "source": "src/apps/bip85.py:152-163,166,173-174 (QRWithSD); probe 2026-12-06 with 32 and 64 bytes (15 and 65 are refused)"
+    },
+    "alert.bip85_bytes": {
+      "screen": "alert",
+      "title": "Application error",
+      "message": "Only 16-64 bytes can be generated with BIP-85",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/apps/bip85.py:164-165 (raise AppError), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-142 (gui.alert(e.NAME, str(e))); recorded 2026-12-06 with one byte"
     },
     "prompt.set_mnemonic": {
       "screen": "prompt",
@@ -177,6 +207,7 @@
     },
     "storage.name": {
       "screen": "input",
+      "buttons": [" Back", " Done"],
       "title": "Enter a name for this seed",
       "note": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!",
       "source": "src/keystore/flash.py:308 (get_input)"
@@ -315,6 +346,16 @@
       "title": "Smartcard is not inserted",
       "message": "Please insert the smartcard...",
       "source": "src/keystore/memorycard.py:303 (check_card)"
+    },
+    "blinding.key": {
+      "screen": "qr_alert",
+      "title": "Standard SLIP-77 blinding key",
+      "note": "Blinding private key allows your software wallet\nto track your balance.",
+      "message": "{{slip77_wif}}",
+      "buttons": [
+        "Close"
+      ],
+      "source": "src/apps/blindingkeys/app.py:31-35 (QRAlert with the SLIP-77 key as WIF); home menu button only on Liquid networks (app.py:26-28)"
     }
   },
   "transitions": [
@@ -375,8 +416,10 @@
       "do": "click",
       "arg": "Export all keys for this account",
       "to": "xpubs.save_format",
-      "push": "xpubs.menu",
-      "source": "src/apps/xpubs/xpubs.py:101"
+      "set": {
+        "xpubs.export": "account"
+      },
+      "source": "src/apps/xpubs/xpubs.py:101-104 (menuitem 3: save_menu, then save_all_to_sd for the current account). No push: the menu returns False at :139 and the app loop ends (src/specter.py:376)"
     },
     {
       "from": "xpubs.menu",
@@ -443,9 +486,10 @@
       "arg": "",
       "to": "xpubs.save_format",
       "set": {
-        "to_account": "$account_input or account"
+        "to_account": "$account_input or account",
+        "xpubs.export": "range"
       },
-      "source": "src/apps/xpubs/xpubs.py:132"
+      "source": "src/apps/xpubs/xpubs.py:132 (menuitem 4: the format menu is followed by export_multiple_accounts_xpubs, :133-135)"
     },
     {
       "from": "derivation.input",
@@ -480,7 +524,7 @@
       "do": "click",
       "arg": " Save to SD",
       "to": "alert.xpub_saved_single",
-      "push": "$pop",
+      "push": null,
       "source": "src/apps/xpubs/xpubs.py:300-309"
     },
     {
@@ -502,82 +546,130 @@
       "from": "xpubs.save_format",
       "do": "click",
       "arg": " Back",
-      "to": "$pop",
-      "source": "src/apps/xpubs/xpubs.py:398 (None)"
+      "when": "xpubs.export == 'account'",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/apps/xpubs/xpubs.py:398-399 (save_menu returns None), :103 (nothing is saved), then :139 (return False ends the app loop, src/specter.py:376). Recorded: Back on 'Select a format' -> 'What do you want to do?'"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": " Back",
+      "when": "xpubs.export == 'range' and sd_absent",
+      "error": "Application error: Please insert SD card",
+      "to": "error",
+      "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None, the export still runs), :199 -> :150-151. The guard is sd_absent like every other row of the :150-151 check (sd_present is false by default in both models). From the source, not recorded"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": " Back",
+      "when": "xpubs.export == 'range' and not sd_absent",
+      "to": "alert.xpubs_saved_all_cc",
+      "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded. Guard: not sd_absent, see the Back row above"
     },
     {
       "from": "xpubs.save_format",
       "do": "click",
       "arg": "Specter-DIY (plaintext)",
-      "when": "sd_present and exporting one account",
-      "to": "alert.xpub_saved",
-      "set": {
-        "format": "specter-diy"
-      },
-      "source": "src/apps/xpubs/xpubs.py:400"
+      "when": "xpubs.export == 'account' and sd_absent",
+      "error": "Application error: Please insert SD card",
+      "to": "error",
+      "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError). sd_absent instead of sd_present, as for the wallet export (src/apps/wallets/wallet.py:90): the models start with sd_present false, which is the card the legacy simulator emulates as present. From the source, not recorded"
     },
     {
       "from": "xpubs.save_format",
       "do": "click",
       "arg": "Cold Card (json)",
-      "when": "sd_present and exporting one account",
-      "to": "alert.xpub_saved",
-      "set": {
-        "format": "ckcc"
-      },
-      "source": "src/apps/xpubs/xpubs.py:402"
+      "when": "xpubs.export == 'account' and sd_absent",
+      "error": "Application error: Please insert SD card",
+      "to": "error",
+      "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError). sd_absent for the same reason as the Specter-DIY format. From the source, not recorded"
     },
     {
       "from": "xpubs.save_format",
       "do": "click",
       "arg": "Specter-DIY (plaintext)",
-      "when": "sd_present and exporting range",
+      "when": "xpubs.export == 'account' and not sd_absent",
+      "to": "alert.xpub_saved",
+      "set": {
+        "format": "specter-diy"
+      },
+      "source": "src/apps/xpubs/xpubs.py:400-401, :104 -> :145-148 (specter-diy-<fingerprint>-<account>-all.txt), :158-161, then :139 (return False ends the app loop, src/specter.py:376) after the Alert('Saved!', button_text='Close') of :105-110. Recorded (session 25, edge.036 step 6: 'Saved!' with the single button 'Close' after 'Export all keys for this account'). The guard is sd_absent, not sd_present: the legacy simulator emulates the card, so the save succeeds without SD hardware"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Cold Card (json)",
+      "when": "xpubs.export == 'account' and not sd_absent",
+      "to": "alert.xpub_saved",
+      "set": {
+        "format": "ckcc"
+      },
+      "source": "src/apps/xpubs/xpubs.py:402-403, :104 -> :145-148 (ckcc-<fingerprint>-<account>-all.json), :158-161, :105-110 Alert('Saved!', button_text='Close'): the same alert for both formats. Not recorded: the recording's 'Cold Card (json)' -> 'Success!' edge was taken after 'Export multiple accounts'. The crawl merges both 'Select a format' screens into one node, so crawl.010 and edge.038 pair that session-26 edge with the session-25 path and expect 'Success!' where the firmware shows this alert: the 'Success!' alerts exist only in export_multiple_accounts_xpubs (:190, :201; spec/legacy/inventory.json)"
+    },
+    {
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Specter-DIY (plaintext)",
+      "when": "xpubs.export == 'range'",
       "to": "alert.xpubs_saved_all",
       "set": {
         "format": "specter-diy"
       },
-      "source": "src/apps/xpubs/xpubs.py:189"
+      "source": "src/apps/xpubs/xpubs.py:132-135 -> :175-195 (all accounts in one file; this branch has no SD card check). From the source, not recorded"
     },
     {
       "from": "xpubs.save_format",
       "do": "click",
       "arg": "Cold Card (json)",
-      "when": "sd_present and exporting range",
-      "to": "alert.xpubs_saved_all_cc",
-      "set": {
-        "format": "ckcc"
-      },
-      "source": "src/apps/xpubs/xpubs.py:200"
+      "when": "xpubs.export == 'range' and sd_absent",
+      "error": "Application error: Please insert SD card",
+      "to": "error",
+      "source": "src/apps/xpubs/xpubs.py:132-135 -> :199 -> :150-151 (raise AppError). sd_absent instead of sd_present, as for the single-account rows: the models start with sd_present false and the legacy simulator emulates the card, so the recorded save of session 26 succeeds without SD hardware"
     },
     {
       "from": "xpubs.save_format",
       "do": "click",
-      "arg": "{{format}}",
-      "when": "not sd_present",
-      "to": "error",
-      "error": "Application error: Please insert SD card",
-      "source": "src/apps/xpubs/xpubs.py:150"
+      "arg": "Cold Card (json)",
+      "when": "xpubs.export == 'range' and not sd_absent",
+      "to": "alert.xpubs_saved_all_cc",
+      "set": {
+        "format": "ckcc"
+      },
+      "source": "src/apps/xpubs/xpubs.py:132-135 -> :196-206. Recorded (session 26, crawl.json edges 87-88): 'Export multiple accounts', START 1, END 1 -> 'Cold Card (json)' -> 'Success!' with the single button 'OK' -> OK -> 'What do you want to do?'. The guard was sd_present, false by default in both models, so this recorded path took the 'Please insert SD card' row instead; it is not sd_absent now, like the single-account rows: the legacy simulator emulates the card"
     },
     {
       "from": "alert.xpub_saved",
       "do": "click",
       "arg": "Close",
-      "to": "$pop",
-      "source": "src/apps/xpubs/xpubs.py:106 -> menu()"
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/apps/xpubs/xpubs.py:105-110, then :139 (return False ends the app loop, src/specter.py:376)"
     },
     {
       "from": "alert.xpubs_saved_all",
       "do": "click",
       "arg": "OK",
-      "to": "$pop",
-      "source": "src/apps/xpubs/xpubs.py:189 -> menu()"
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/apps/xpubs/xpubs.py:189-195, then :139 (return False ends the app loop, src/specter.py:376)"
     },
     {
       "from": "alert.xpubs_saved_all_cc",
       "do": "click",
       "arg": "OK",
-      "to": "$pop",
-      "source": "src/apps/xpubs/xpubs.py:200 -> menu()"
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/apps/xpubs/xpubs.py:200-206, then :139 (return False ends the app loop, src/specter.py:376). Recorded (session 26): OK -> 'What do you want to do?'"
     },
     {
       "from": "xpubs.create_wallet",
@@ -668,22 +760,51 @@
       "from": "numeric.bip85_index",
       "do": "key",
       "arg": "",
-      "when": "bip85.item == 3 or bip85.item == 4",
-      "to": "bip85.result",
+      "when": "bip85.item == 3",
+      "to": "bip85.wif",
       "set": {
         "index": "$account_input or 0"
       },
-      "source": "src/apps/bip85.py:144-175"
+      "source": "src/apps/bip85.py:144-147,173-174"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 4",
+      "to": "bip85.xprv",
+      "set": {
+        "index": "$account_input or 0"
+      },
+      "source": "src/apps/bip85.py:148-151,173-174"
     },
     {
       "from": "numeric.bip85_bytes",
       "do": "key",
       "arg": "",
-      "to": "bip85.result",
+      "when": "account_input == \"\"",
+      "to": "bip85.entropy",
       "set": {
-        "bytes": "$account_input or 32"
+        "bytes": 32
       },
-      "source": "src/apps/bip85.py:166-175"
+      "source": "src/apps/bip85.py:161-162,166,173-174 (an empty entry is 32 bytes); probe 2026-12-06"
+    },
+    {
+      "from": "numeric.bip85_bytes",
+      "do": "key",
+      "arg": "",
+      "to": "bip85.entropy",
+      "set": {
+        "bytes": "$account_input or 0"
+      },
+      "source": "src/apps/bip85.py:163,166,173-174"
+    },
+    {
+      "from": "bip85.entropy",
+      "do": "auto",
+      "when": "bytes < 16 or bytes > 64",
+      "to": "alert.bip85_bytes",
+      "source": "src/apps/bip85.py:164-165 (raise AppError before anything is shown); recorded 2026-12-06 with one byte"
     },
     {
       "from": "bip85.mnemonic",
@@ -716,19 +837,59 @@
       "source": "src/apps/bip85.py:118-136"
     },
     {
-      "from": "bip85.result",
+      "from": "bip85.wif",
       "do": "click",
       "arg": "Close",
       "to": "$pop",
-      "source": "src/apps/bip85.py:175 -> return True"
+      "source": "src/apps/bip85.py:174-175 -> return True"
     },
     {
-      "from": "bip85.result",
+      "from": "bip85.wif",
       "do": "click",
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
       "push": "bip85.menu",
       "source": "src/apps/bip85.py:176-187"
+    },
+    {
+      "from": "bip85.xprv",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/bip85.py:174-175 -> return True"
+    },
+    {
+      "from": "bip85.xprv",
+      "do": "click",
+      "arg": "Save to SD card",
+      "to": "alert.bip85_saved",
+      "push": "bip85.menu",
+      "source": "src/apps/bip85.py:176-187"
+    },
+    {
+      "from": "bip85.entropy",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/bip85.py:174-175 -> return True"
+    },
+    {
+      "from": "bip85.entropy",
+      "do": "click",
+      "arg": "Save to SD card",
+      "to": "alert.bip85_saved",
+      "push": "bip85.menu",
+      "source": "src/apps/bip85.py:176-187"
+    },
+    {
+      "from": "alert.bip85_bytes",
+      "do": "click",
+      "arg": "OK",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again), :372-376 (the app was started from mainmenu); recorded 2026-12-06"
     },
     {
       "from": "alert.bip85_saved",
@@ -771,7 +932,10 @@
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/keystore/flash.py:336 (255 -> return False)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/keystore/flash.py:336 (255 -> return False); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "storage.flash",
@@ -786,19 +950,19 @@
       "from": "storage.flash",
       "do": "click",
       "arg": "Save key",
-      "when": "mnemonic_loaded and flash keystore",
+      "when": "mnemonic_loaded and keystore.storage_button == 'Flash storage'",
       "to": "storage.name",
       "push": "storage.flash",
-      "source": "src/keystore/flash.py:223"
+      "source": "src/keystore/flash.py:223 (FlashKeyStore.save_mnemonic -> get_input); keystore told apart by storage_button: flash.py:33 'Flash storage', sdcard.py:25 'Flash & SD card storage'"
     },
     {
       "from": "storage.flash",
       "do": "click",
       "arg": "Save key",
-      "when": "mnemonic_loaded and sd keystore",
+      "when": "mnemonic_loaded and keystore.storage_button == 'Flash & SD card storage'",
       "to": "storage.media",
       "push": "storage.flash",
-      "source": "src/keystore/sdcard.py:61"
+      "source": "src/keystore/sdcard.py:61 (SDKeyStore.save_mnemonic -> get_keypath('Where to save?', 'Select media') at :62, Menu at :51); keystore told apart by storage_button: sdcard.py:25 'Flash & SD card storage', flash.py:33 'Flash storage'"
     },
     {
       "from": "storage.media",
@@ -884,26 +1048,35 @@
       "do": "click",
       "arg": "Load key",
       "to": "storage.select_file",
-      "push": "alert.key_loaded_storage",
-      "source": "src/keystore/flash.py:344-349"
+      "push": "storage.flash",
+      "set": {
+        "storage.pick": "load"
+      },
+      "source": "src/keystore/flash.py:344 (load_mnemonic -> select_file); the storage menu ends after any load attempt (:344-349)"
     },
     {
       "from": "alert.key_loaded_storage",
       "do": "click",
       "arg": "OK",
-      "to": "$pop",
+      "to": "settings",
       "set": {
-        "mnemonic_loaded": true
+        "mnemonic_loaded": true,
+        "stack": "clear",
+        "settings.is_current": true
       },
-      "source": "src/keystore/flash.py:346 (return True -> init_apps, settings)"
+      "push": "menu.main",
+      "source": "src/keystore/flash.py:346 (return True), src/specter.py:415-418 (the settings menu again); probe 2026-12-06"
     },
     {
       "from": "storage.flash",
       "do": "click",
       "arg": "Delete key",
       "to": "storage.select_file",
-      "push": "alert.key_deleted",
-      "source": "src/keystore/flash.py:350-353"
+      "push": "storage.flash",
+      "set": {
+        "storage.pick": "delete"
+      },
+      "source": "src/keystore/flash.py:350-353 (delete_mnemonic -> select_file), :295-297 (Cancel -> False: the storage menu stays); recorded 2026-12-06"
     },
     {
       "from": "alert.key_deleted",
@@ -917,7 +1090,10 @@
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/keystore/memorycard.py:383 (255 -> return False)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/keystore/memorycard.py:383 (255 -> return False); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "storage.smartcard",
@@ -985,7 +1161,7 @@
       "do": "click",
       "arg": "Load key from the card",
       "to": "alert.card_key_loaded",
-      "push": "$pop",
+      "push": "menu.main",
       "source": "src/keystore/memorycard.py:387-392"
     },
     {
@@ -1074,6 +1250,20 @@
       "arg": " Back",
       "to": "$pop",
       "source": "src/keystore/memorycard.py:469 -> storage menu loop"
+    },
+    {
+      "from": "menu.main",
+      "do": "click",
+      "arg": "Blinding key",
+      "to": "blinding.key",
+      "source": "src/specter.py mainmenu -> app.menu -> show_screen(QRAlert)"
+    },
+    {
+      "from": "blinding.key",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/blindingkeys/app.py:36 (menu returns False: back to the main menu)"
     }
   ]
 }

@@ -1,0 +1,10 @@
+attempt 0: run gate ok=False | migrated suite did not pass | 1 failure(s) | rig 45s
+   - test 'test_miniscript': Evaluating expression 'rpc.createwallet(wname, True, True, "", False, False)' failed: NameError: name 'wname' is not defined nor importable as module
+   repair call: 76s tokens_in=21706 tokens_out=8125 tools=0 error=None
+attempt 1: run gate ok=False | migrated suite did not pass | 1 failure(s) | rig 47s
+   - test 'test_miniscript': Evaluating expression 'psbt.inputs[0].bip32_derivations.update({pub: DerivationPath(bytes.fromhex(fgp), bip32.parse_path("m/49h/1h/0h/2h")+[0, 2])})' failed: NameError: name 'fgp' is not defined n
+   repair call: 75s tokens_in=21757 tokens_out=8164 tools=0 error=None
+attempt 2: run gate ok=False | migrated suite did not pass | 1 failure(s) | rig 56s
+   - test 'test_miniscript': Expected error '*Exception*' but got 'Evaluating expression 'rpc.sendrawtransaction(t.serialize().hex())' failed: RpcError: Request error: non-BIP68-final'.
+spike finished
+spike rc=0

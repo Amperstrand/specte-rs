@@ -1,0 +1,369 @@
+# Learning from the generative-migration session
+
+Written 2026-12-07 by the research session that ran the six experiments of 2026-12-06 and
+landed their patches. Question: what does that session teach about making the work better and
+repeatable? Method: the session's own records read against what was measured afterwards, the
+reports, the logs with their timestamps and the git reflog. "Verified" means seen in a file or
+a log today. Everything here is on `main` (the commits are named where it matters) or on the
+branch named with it.
+
+## 1. The session in time
+
+| when (UTC) | what | time |
+|---|---|---|
+| 12-06 19:27 | start of the session | |
+| night | six experiments (E1 to E6), the report, the proposed backlog entries | |
+| 12-07 07:25 to 08:17 | first landing run: the patches applied on `d40c9ca`, measured, merged into the local `main` (`6661081`) | 52 min |
+| 08:17 to about 08:45 | the same change measured again on the merged tree: the tier regenerated, replayed on the firmware, the nightly suite on three executors | 28 min |
+| 09:22 to 09:55 | second landing run: `origin/main` had moved by nine commits; the change re-based onto `219f7b5` and measured a third time, then pushed | 33 min |
+| 09:56 to 10:05 | the tools committed (`352ce53`), after eight of seventeen known-answer tests were restated for the new tables | 9 min |
+| 10:05 to 10:36 | one command for the whole verification ladder; whole snapshots of the two models compared for the first time | 31 min |
+| 10:36 to 10:58 | four proposals for files that judge work, each one commit on an infrastructure branch, measured once each and once together | 22 min |
+| 11:11 to 11:38 | E7, whole button lists in the generated stories: two more seeded defects die between the models; on the firmware, 42 differences beyond the keyboards | 27 min |
+| 11:38 to 11:54 | the ladder reports every measure (coverage, mutants); one run holds them all; `main` moved a third time, rebased | 16 min |
+| 11:54 to 12:26 | the tracer of the firmware simulator read against the firmware's source: 32 of E7's 42 were the tracer's; two commits, pull request #14. #13 merged at 12:07 by the owner's review lane; the tracer's measurement, one minute old, stopped and repeated on the rebased tip | 32 min |
+| 13:32 to 13:57 | the owner's word on pull request #14 (review and merge): a third commit from the review; gate, nightly tier and ladder in a worktree of its own, with a build directory of its own; merged as `0b71305` | 1 min |
+| 14:04 to 14:18 | E8, the eleven button checks: one decision is clean (the four text-input rows); the gate refuses the second three times, because the Rust view model fills the boxes in the order of the row | 14 min |
+| 14:18 to 14:50 | the clean commit measured (gate, nightly tier, ladder, the firmware's lists); E8 written; pull request #17 | 32 min |
+| 14:43 to 14:44 | the owner's word on pull request #17 ("go. merge and continue"): merged as `780ec59`; `main` had moved by documents only since the measurement | 1 min |
+| 12:26 to 12:40 | the comparison tool read as an instrument too (it compared with a different rule on the two sides); one rule, the counts taken again, everything pushed (`f67306e`) | 14 min |
+
+One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
+
+## 2. What went wrong, and what changed
+
+### 2.1 A comparison between the models that was weaker than the harness
+
+The differential test of the generated stories (`rust/model/tests/generated_divergences.rs`
+when staged) compared a message with `contains`. It had the rule of
+`rust/model/tests/stories.rs:54-55`, the Rust story test of the gate, which the improvement
+session had listed on 2026-12-06 as IMP-016: the harness compares a message as the exact text.
+With the weaker rule the test said "0 differing steps" in two documents while 40 steps of 30
+stories differed: the Rust model kept `{{file}}` where the spec model shows an empty file
+name. Nothing found it until the generated tier ran on rust_sim for the first time,
+minutes before the push.
+
+Changed: the test compares as the harness does; the model was fixed (`4e8f9f2`); the documents
+were corrected (`f1bdc09`). Proposal 5.2 makes the Rust story test of the gate exact too.
+
+Rule: a comparison between models takes its rules from the harness
+(`python/specter_harness/expectations.py`), never from another test. A tier is verified when
+it has run on every executor.
+
+### 2.2 The generator and the Robot suites disagreed on a default
+
+A story whose setup names no network ran on `main` in the Python model and on `regtest` in
+every Robot suite, because `Start Device` hands its network to the backend
+(`python/specter_harness/device.py:179`). Seven of the 45 firmware-replayable stories failed
+on a label that names the current network. The failure looked like a difference between the
+spec model and the firmware; it was a difference between two defaults.
+
+Changed: the explorer pins the network the suites use (`tools/specgen/explore.py`,
+`ROBOT_NETWORK`), recorded as GEN-015. Proposal 5.4 removes the second default.
+
+### 2.3 The change was measured three times because `main` moved twice
+
+The first measurement (07:25 to 07:44) was made on `d40c9ca`. By 09:22 `origin/main` was nine
+commits further, none of them touching the four files of the change, and the only gate input
+that differed was `spec/legacy-map.json`. The change had to be re-based and measured again
+before it could be pushed. The improvement session measured the same thing inside the
+supervisor (IMP-015: of 36 red rows, 24 were infrastructure).
+
+Changed: the order of a landing, written down in section 3: fetch, worktree from `origin/main`,
+measure there, fetch again, push. Measure on the commit that will be pushed, never on a
+branch of one's own. It happened a third time while this was written (11:51: three commits,
+none touching a measured file). The step that keeps it cheap: `git diff --name-only` from the
+measured commit to the new `origin/main`, and a new measurement only when a measured path is
+in the list. A fourth time, an hour later, #13 was merged while a measurement on the previous
+`main` was a minute old: it was stopped (its processes, found by the worktree's path) and
+repeated on the rebased tip.
+
+### 2.4 A command timeout turned into a list of failures
+
+The shell of the session kills a command after 120 seconds. A Robot suite on rust_sim takes
+two minutes and on the firmware simulator ten. Two runs were killed that way, and each
+printed "Test execution stopped due to a fatal error" for every story it did not run: lines
+that look like failing stories. Both lists were nearly reported.
+
+Changed: long runs go to the background and the exit status and the last summary line are
+read before any count is; `verify_tier.py` runs them without a timeout and reads `output.xml`.
+
+### 2.5 Known-answer tests stated facts of one commit
+
+`tools/specgen/test_identity.py` named rows by their position in a file and stated counts:
+259 rows, twelve rows without a driver, a dead guard at `core:40`. IMP-020 changed the tables;
+on `main` eight of the seventeen tests failed: the rows had moved by one to eight positions.
+The tests were run only because the tools were about to be committed.
+
+Changed: rows are named by what they are (where they start, where they go, what drives them);
+the counts live in one block `FACTS` with the commit they hold for, and the first test says
+"the tables changed since <commit>: re-derive FACTS" when they do.
+
+Rule: a fact about the spec that a test states carries the commit it was read at.
+
+### 2.6 A record written before it was true
+
+The landing document of the first run said the infrastructure worktree was removed while it
+still existed, and it named three of the firmware failures from memory: one was a stale stack
+after a wallet rename, not an address screen; two were on the recovery screen, not after a
+rename. All of it was caught by reading the `output.xml` and the traces again, before the
+commit.
+
+Rule: a close-out is read from the state (worktree list, `git status`, the evidence files),
+never written from the intention.
+
+### 2.7 The simulator a rust_sim run starts is the one cargo built last
+
+`python/specter_harness/rust_sim.py:37-47` takes the first `specte-sim` it finds; every
+worktree of the host builds into `/root/.cargo-target`, so another lane's build replaces the
+binary under a running measurement. IMP-022 measured this once inside a hand run. In this
+session the provenance was checked by hand each time (the binary built at 09:25 was checked
+for a symbol of the commit under test).
+
+Changed: `verify_tier.py` names the binary in its report and lists the sources newer than
+it. A real guard is proposal 5.5.
+
+### 2.8 A flag no story looks at
+
+The first comparison of whole snapshots between the two models (10:05) found 127 snapshots of
+74 stories in which the spec model says `popup: true` and the Rust model `false`: the main
+menu and the wallet screens after a host request. The firmware traces show the main menu with
+`popup: false` after a host request (`gen.023` step 22, `gen.028` step 18 of the tier's
+traces), so the spec model is wrong. The cause is `python/specter_harness/spec.py:407-408`:
+the reset compares `target` with `$pop` after lines 389 to 394 have already replaced it, and
+a request answered from the tables (line 685 sets the flag, the branch at 790 returns without
+clearing it) never passes `$pop` at all. No story expects `popup` (0 of 370, committed and
+generated), so the gate cannot see it.
+
+Changed: `rust/snapshot_parity.rs` is a step of the ladder, and the fix is proposal 5.1,
+tested: 127 differences become 0, and the generated tier goes from 250 to 202 stories with
+the same 197 rows reached. The 48 stories had differed only by the flag.
+
+Rule: expectations look at some fields of some steps; a standing comparison of whole snapshots
+is what finds a difference no expectation names.
+
+### 2.9 An exit status read after a command substitution
+
+The script that ran the gate on the proposal branch printed `rc=0` for every step, and the
+gate had failed its first step: the script read `$?` inside an `echo` after a `$(date)`, so
+every line carried the exit status of `date`. The failure was real and correct: the fourth
+proposal changes six committed stories, and the compiled spec that embeds them was stale. The
+gate caught it; my wrapper hid it. It was found by reading the gate's own last line.
+
+Changed: the compiled spec is regenerated in the same commit; the script reads the status
+into a variable first.
+
+Rule: a verdict is read from the line of the tool that produced it, never from a wrapper's.
+And a change to a story file goes with the regeneration of `rust/model/spec.json`.
+
+### 2.10 Differences that were the instrument's
+
+E7 found 42 screen checks on which the firmware's button list differs from the spec model's
+whole list, beyond the keyboards, and wrote them down as "five classes of difference between
+the spec model and the firmware" (`9f7b456`). An hour later the firmware's source was read for
+the first of them, the buttons listed twice on every prompt: the firmware draws two buttons.
+The double listing came from `tools/legacy_sim/trace_sim.py`, the launcher that produces the
+harness's traces of the simulator: it registers the two buttons of a pair twice, and it lists
+buttons in the order the firmware creates them. Thirty-two of the 42 were the tracer's. Ten
+are the spec model's or recorded differences, and one more, the order of a single spec row,
+appeared once the tracer reported positions.
+
+It happened again inside the correction, with the other instrument: the comparison tool
+(`tools/specgen/button_diff.py`) left the symbols without a word out of the device's list and
+not out of the model's, which counted the arrows of the wallet screen, shown by the firmware
+and listed by the model, as a difference. A run with the tracer's debug switch showed the
+arrows in the snapshot; the tool was read after the device. The rule is the same on both sides
+now.
+
+Changed: two commits on the tracer (pull request #14), measured on `7f74eff`; the tool
+compares with one rule for both sides; E7 carries both corrections; the backlog has GEN-023.
+
+Rule: a difference between the model and the device is read in both instruments before it is
+recorded as a difference of the device: the tool that compares, then the one that produces
+the snapshot, then the firmware's source. A document that is corrected says so where it was
+wrong, and counts its first version's numbers again.
+
+### 2.11 The order of a row was an interface
+
+E8 decided that the spec row `pin.change.old` should list Cancel before Next, as the firmware
+draws them, and reordered it. The gate refused it in ninety seconds:
+`view_model_tests::pin_screen_with_cancel_shows_the_button_pair`. The first repair changed
+the test, in the wrong direction; its failure's own lines had not been read. Read, they said
+that the view model had drawn Cancel at x 250 and Next at x 20: the Rust view model fills the
+template's button boxes in the order of the row (`snapshot_widgets`, arm `("btn", _)`), and
+Cancel stood on the left only because the row listed it second. The compiled spec carries no
+text for a box, so nothing there can pair a button with its box except the order.
+
+Changed: the commit is dropped from the proposal and kept as patches; the backlog has
+GEN-025 with the two candidate designs; E8 records the three refusals.
+
+Rule: when the gate refuses, its failure's own lines are read before anything is changed. An
+order that a consumer fills "in order" is an interface, and it is changed at the consumer
+first, never at the table alone.
+
+## 3. What is repeatable now
+
+```
+.venv/bin/python tools/specgen/verify_tier.py --out build/specgen/verify-$(git rev-parse --short HEAD) &
+```
+
+| step | what it guards | time |
+|---|---|---|
+| generate (`explore.py`) | 202 stories to 197 of the 272 rows (250 before #13) | 6 min, 37 s with the cache |
+| `tools/validate_spec.py` | every story replays in the Python model | 1 s |
+| `tools/compile_spec.py` | the tier is in `rust/model/spec.json` | 1 s |
+| `generated_divergences.rs` | the Rust model meets every expectation, a message exactly | 17 s for both |
+| `snapshot_parity.rs` | the Rust model shows what the Python model shows, in every field | |
+| `tools/gen_robot.py` | the suites exist | 1 s |
+| `mutate.py`, with `--defects FILE` | which seeded defects the committed stories and the tier notice | 20 s |
+| Robot, spec model | the stories replay through the harness | 1 s |
+| Robot, rust_sim | the Rust window's model under the harness | 2 min |
+| Robot, firmware simulator | the firmware | 10 min |
+
+The three Robot steps run at the same time: 10 min 41 s wall clock on `352ce53`. The ladder refuses a
+tree that carries changes in the files it regenerates, and puts the tree back whatever
+happens. Its exit status is 0 when the models agree, 2 when they do not, 1 when a step did
+not run; what the firmware shows is reported. `--stories FILE` verifies a tier that exists,
+`--exact-buttons` the tier with whole button lists (E7), `--defects FILE` adds the seeded-defect
+measure to the report.
+
+The order of a landing, learned in 2.3:
+
+1. `git fetch origin`; an infrastructure worktree from `origin/main`; the change applied there.
+2. generated files regenerated in the same commit as their source (`rust/model/spec.json`
+   embeds the stories; the gate's first step refuses a stale one);
+3. `heavy cargo build -q -p specte-sim` in `rust/` (about 90 s), then `tools/gate.sh`: it
+   takes 85 s with warm builds.
+4. the nightly suite on the three executors (about a minute each), and the ladder.
+5. commit; move the local `main` (`merge --ff-only`, or `reset --keep` when it carries
+   another session's files); `git fetch origin` again; push when `origin/main` is unchanged.
+6. the worktree removed, the report read from the state.
+
+## 4. The measures of the improvement loop, on `main` today
+
+The baseline of the improvement session is `experiments/2026-12-06-baseline.md` (commit
+`2e0ddf8`). The same measures, taken today on `main`: before #13 (the counts at `352ce53`,
+the mutants at `d75cd19`; the model code is the same in both) and after it, at `7f74eff`.
+An empty cell means: unchanged, or not taken again.
+
+| measure | 12-06, `2e0ddf8` | 12-07 before #13 | 12-07 after #13, `7f74eff` | source |
+|---|---|---|---|---|
+| specified | 104 states, 246 transitions | 108 states, 272 transitions | | `tools/compile_spec.py` |
+| stories | 99 | 120 committed; the generated tier adds 250 | 120 committed; the generated tier adds 202 | `spec/stories/` |
+| transitions fired by the committed stories | 99 of 246 (92 of 173 simulator-testable) | 118 of 272 (102 of 177 simulator-testable) | same | `tools/coverage.py --json` |
+| states seen by the committed stories | 65 of 104 | 74 of 108 | same | same |
+| host commands exercised by the committed stories | 8 of 18 | 8 of 18 | same | same |
+| rows the committed stories fire, counted per row | not counted | 124 of 272 | same (`test_identity.py` passes) | `tools/specgen/identity.py` |
+| rows the generated tier reaches | none | 197 of 272 (172 of the 189 live simulator rows) | same, in 202 stories | `explore.py` |
+| transitions fired with the generated tier added | not counted | 178 of 272 (152 of 177 simulator-testable) | same | `tools/coverage.py --json` |
+| seeded defects | 13: 6 noticed, 7 alive | 15 mutants apply: committed stories kill 8, the generated tier 12, with whole button lists 14 (E7) | same | `verify_tier.py --defects`; `2026-12-07-whole-button-lists.md` |
+| model against model | 8 requests: 2 answers differ | 2,606 steps: 0 expectations differ; 2,856 whole snapshots: 127 differ, one cause (2.8) | 2,481 steps: 0 differ; 2,683 whole snapshots: 0 differ | the ladder |
+| the generated tier on the firmware | none | 45 stories: 25 pass; 20 differences between the spec model and the firmware, listed in the landing document | 36 stories: 17 pass; 19 differences | Robot `legacy_sim` |
+| the generated tier on rust_sim | none | 43 of 45 (GEN-017, GEN-013) | 35 of 36 (GEN-013) | Robot `rust_sim` |
+| the generated tier on the spec model | none | 43 of 45 (the same two) | 35 of 36 | Robot spec |
+| the firmware's buttons against the model's whole list | not compared | 387 screen checks: 191 equal as the harness compares, 345 without the keyboard keys; 42 left, of which 32 the tracer's (2.10) | 339 screen checks, with the tracer of #14: 203 and 328; 11 left; with the rows of pull request #17 (`0b15e0b`), not merged: 333; 6 left | `tools/specgen/button_diff.py` (E7, E8) |
+
+One run of the ladder holds every row it measures (11 min 09 s):
+`build/specgen/verify-main-final/report.md`. It ran before the rebase onto `abdb46d`; for every
+file the ladder reads the tree measured is that of `a8083b4` (the commits in between touch
+`README.md`, `docs/` and `tools/lanes.py`). The column after #13 is the ladder's report on
+`4f25098` (`7f74eff` plus the two commits of #14, which change no story's result).
+
+Two tools count what the stories fire and do not count alike: `tools/coverage.py` by key
+(`from`, action, argument), `identity.py` per row of the tables. Each number is given as its
+tool prints it.
+
+The generated tier is the largest single change in these measures: it reaches 62 rows that
+no committed story fires, and it kills four of the seven defects the committed stories leave
+alive; two more die when a story compares the whole button list, which the generated stories
+carry with `--exact-buttons` (E7). That form holds between the two models and not against the
+firmware, which lists the keys of its keyboards among its buttons.
+
+## 5. Proposals for the owner's word
+
+Each one changes a file that judges work, so each is a proposal: one commit each on the
+branch `infra/verify-proposals` (pull request #13), measured alone and together (5.7). Each commit
+stands alone. Proposals 1 to 4 were merged at 12:07 UTC as `7f74eff`, by the lane the owner
+asked to review and merge: it verified them in a worktree of its own and repeated the gate
+and the nightly tier on the `main` of the moment (the pull request's comment). Proposal 8 was
+merged at 13:57 UTC as `0b71305` by the research session itself, on the owner's word ("review and
+merge if you think it is an improvement"): measured again in a worktree of its own, with a
+build directory of its own and no cache of earlier runs; the review added a third commit (two
+buttons at one position keep the order of their creation); 5 to 7 are not written.
+
+1. **`python/specter_harness/spec.py`: clear the popup flag** (2.8, GEN-018), commit
+   `f072802`. Measured alone: the ladder's snapshot comparison goes from 127 differing
+   snapshots of 2,856 to 0 of 2,683; the generated tier from 250 to 202 stories with the same
+   197 rows reached.
+2. **`rust/model/tests/stories.rs:54-55`: a message is a text of the screen**, as the harness
+   compares it (IMP-016, GEN-019), commit `511ea7b`. Measured alone: `cargo test --test
+   stories` passes with the 120 committed stories. `buttons_exact` and `response_regex` are
+   still missing from that test (the session's own test under `tools/specgen/rust/` compares
+   `buttons_exact` since E7).
+3. **`tools/gen_robot.py`: a label with a line break** (GEN-017), commit `57ac71f`. A break
+   is escaped twice: once for the Python literal Robot parses the list with, once for Robot's
+   reader. Measured alone: the story runs on the spec model; the committed suites do not
+   change.
+4. **One named network per story** (GEN-015), commit `b12b22a`. The integrity check refuses a
+   setup without a network, and the six committed stories that had none
+   (`spec/stories/divergences_v1.json`) name `regtest`, the network the suites already ran
+   them on; the compiled spec is regenerated in the same commit. Measured alone: with the six
+   setups as on `main` the rule reports 6 errors; after it, integrity errors 0, stories 0 of
+   120.
+5. **A rust_sim run refuses a simulator older than its sources, or builds into a target
+   directory of its own** (IMP-022). Not written: a rule by modification time would refuse
+   every fresh checkout on this host. The ladder reports the binary and the sources newer
+   than it.
+6. **The ladder as a standing check**: nightly on `main`, and the two Rust comparisons as a
+   step of the gate on a tier kept in the repository. Its first run found one defect (2.8)
+   that 370 stories and the gate had not; running the tier on rust_sim by hand had found
+   another shortly before (2.1).
+7. **A third form of the button comparison, for the firmware** (E7, GEN-022): the whole list
+   in order, after the keyboard keys and symbols without a word are left out. With it the
+   generated stories could carry whole lists on every executor, and 11 screen checks in three
+   classes, and at recorded differences, say where the spec model's buttons differ from the
+   firmware's.
+8. **The tracer of the firmware simulator** (2.10, GEN-023), commits `9277d00`, `4f25098` and `3d16e21`,
+   pull request #14, merged as `0b71305`: a button of a pair is registered once, and the snapshot lists buttons
+   as they stand on the screen. Measured on `7f74eff`: gate PASS 61 of 61 on three executors,
+   nightly 59 of 59, the ladder clean with the figures of `main`.
+9. **The four text-input rows list Back and Done** (E8, GEN-024), commit `0b15e0b`, pull
+   request #17, merged at 14:44 UTC as `780ec59` on the owner's word: the spec model lists the buttons of a row and nothing of the template, the
+   recovery rows list the keys of their keyboard that carry a word, and the four rows of the
+   text-input screen list none, although every story that types a name clicks Done. Measured on
+   `8faf317`: gate PASS 61 of 61 on three executors, nightly 59 of 59, the ladder clean with the figures of `main`; on the firmware 333 of 339 button checks equal without the keys (328 before). Not proposed, because the gate refuses it: the order of `pin.change.old`
+   (GEN-025).
+
+### 5.7 The four changes together
+
+On `b12b22a` (`main` `767213d` plus the four commits), 10:56 to 11:09 UTC:
+
+| check | `main` | with the four |
+|---|---|---|
+| `tools/gate.sh` | PASS | PASS: 61 of 61 on three executors, cargo 13 + 1 + 1, compiled spec and suites up to date |
+| nightly suite, spec model, rust_sim, firmware simulator | 59, 59, 59 | 59, 59, 59 |
+| ladder: stories that fail in the Python model | 0 of 370 | 0 of 322 |
+| ladder: expectations that differ | 0 of 2,606 | 0 of 2,481 |
+| ladder: whole snapshots that differ | 127 of 2,856 | 0 of 2,683 |
+| ladder: the tier on the spec model, rust_sim, firmware | 43, 43, 25 of 45 | 35, 35, 17 of 36 |
+
+The tier is not the same on both sides: the first change removes 48 stories that differed only
+by the leaked flag, so 45 firmware-replayable stories become 36.
+
+## 6. Limits
+
+- The numbers of section 4 are of one day and one commit; they are to be taken again the
+  same way before they are compared with a later day.
+- The snapshot comparison is between the two models. Against the firmware there is only what
+  a story expects: the harness compares the fields a story names, so a difference in a field
+  no story names (like the popup flag) would not be seen on the firmware simulator either.
+- The ladder's freshness check of the simulator is by modification time; a file rewritten by
+  a checkout with the same content reads as newer (it did in the first run).
+- The firmware failures of the tier (20 before #13, 19 after) are classified by hand from
+  messages and traces; the classification is in the landing document, not in the report.
+- The firmware's button lists (E7) were read from the traces of the run with the subset form,
+  aligned by order and by title; the 42 checks left are classified from the lists, not from
+  the firmware's code.
+- This retrospective is written by the session it reads. Its records are complete for the
+  landings (logs with timestamps) and thin for the night (the experiments have documents,
+  not times).

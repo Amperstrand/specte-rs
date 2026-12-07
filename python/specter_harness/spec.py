@@ -61,6 +61,10 @@ DEFAULT_VARS = {
     "first word": "abandon", "label": "Specter-DIY",
 }
 
+NETWORK_SHORT_NAMES = {  # embit NETWORKS[net]["name"]: the "Switch network (...)" label
+    "main": "Mainnet", "test": "Testnet", "signet": "Signet", "regtest": "Regtest",
+    "liquidv1": "Liquid", "liquidtestnet": "Liquid Testnet", "elementsregtest": "Liquid Regtest",
+}
 NETWORK_NAMES = {
     "main": "Bitcoin Mainnet", "test": "Testnet", "regtest": "Regtest", "signet": "Signet",
     "liquidv1": "Liquid Mainnet", "liquidtestnet": "Liquid Testnet", "elementsregtest": "Liquid Regtest",
@@ -149,6 +153,8 @@ def template(text: Any, variables: dict) -> Any:
         key = m.group(1).strip()
         if key == "network_name":
             return NETWORK_NAMES.get(variables.get("network", "main"), str(variables.get("network")))
+        if key == "network_short":
+            return NETWORK_SHORT_NAMES.get(variables.get("network", "main"), str(variables.get("network")))
         if key == "coin":
             return BIP32_COIN.get(variables.get("network", "main"), "0")
         if key in variables and not isinstance(variables[key], (list, dict)) and variables[key] is not None:
@@ -380,6 +386,7 @@ class SpecModel:
     def _enter(self, target: str, flags: dict | None = None) -> None:
         """Move to `target` and follow automatic transitions until a visible screen."""
         flags = flags or {}
+        previous = self.state
         if target == "$pop":
             depth = max(1, int(flags.pop("$depth", 1)))
             depth = min(depth, len(self.stack))
@@ -387,6 +394,7 @@ class SpecModel:
             for _ in range(depth):
                 if self.stack:
                     self.stack.pop()
+            self.as_popup = False
         elif target == "$pipeline":
             self._start_pipeline(flags.pop("$pipeline", "tx.sign"))
             return
@@ -397,8 +405,6 @@ class SpecModel:
             target = self.state
         self.state = target
         self.in_host_request = False
-        if target == "$pop":
-            self.as_popup = False
         # automatic transitions (boot)
         for _ in range(10):
             auto = [t for t in self.spec["transitions"]
@@ -410,6 +416,9 @@ class SpecModel:
             if t.get("push"):
                 self.stack.append(t["push"])
             self.state = t["to"]
+        if self.state not in self.states:
+            # a dynamic target with nothing behind it: report it, never crash the replay
+            raise SpecError(f"landed on unknown state {self.state!r} (stack {self.stack}, came from {previous!r})")
         self._emit()
 
     def _start_pipeline(self, name: str) -> None:
@@ -422,8 +431,10 @@ class SpecModel:
     def _show_error(self, message: str) -> None:
         title, _, rest = message.partition(": ")
         self.state = "dyn.error"
-        self.states.setdefault("dyn.error", {"screen": "alert", "title": title, "buttons": ["\uf053 Back"],
-                                             "source": "dynamic: Specter.handle_exception -> gui.alert(e.NAME, str(e))"})
+        # the states table is shared between the models of one process: each error carries
+        # its own title, setdefault kept the first one for every later error
+        self.states["dyn.error"] = {"screen": "alert", "title": title, "buttons": ["\uf053 Back"],
+                                    "source": "dynamic: Specter.handle_exception -> gui.alert(e.NAME, str(e))"}
         self._emit()
         # legacy: an alert returns the coroutine to the enclosing menu loop
         self.stack = [s for s in self.stack if s != "dyn.error"]
@@ -734,7 +745,7 @@ class SpecModel:
                     self._enter("$pop")
                     return snap
                 self.state = first_screen
-                snap = self._emit()
+                self._emit()
             else:
                 self.state = first_screen
                 snap = self._emit()
@@ -776,6 +787,7 @@ class SpecModel:
             self._answer_prompt(confirm, "Confirm", "Cancel")
             return snap
         # no GUI: answer from the command examples / simple derivations
+        self.as_popup = False   # no screen was opened, so nothing is a popup
         example = cmd.get("example", {})
         if cmd_id == "fingerprint":
             self.host_result = self.spec["story_meta"]["test_mnemonic"]["fingerprint"] if self.vars.get("test_mnemonic") else "73c5da0a"
