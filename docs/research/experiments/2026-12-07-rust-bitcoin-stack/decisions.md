@@ -26,13 +26,13 @@ owner's word. Nothing here is committed. Every number has its source in the fold
 
 - **Context.** With the default `ECMULT_WINDOW_SIZE` of the C library behind `secp256k1`, the
   tables for verification are static data: two of 512 KiB and one of 64 KiB. The wallet probe
-  is 1,869,296 bytes of flash with them, 89 % of the 2 MiB of the STM32F469. The Slint spike
+  is 1,874,324 bytes of flash with them, 89 % of the 2 MiB of the STM32F469. The Slint spike
   measured 225,017 bytes for a real window and 555,992 bytes for the model crate compiled whole:
   with the default tables the three do not fit.
 - **Decision.** `specte-wallet` has the feature `low-memory` (`bitcoin/secp-lowmemory`,
   `bitcoin_hashes/small-hash`); the board build enables it. The host and the tests keep the
   default features.
-- **Consequences.** 768,960 bytes of flash (37 %); with the window and the model about 534 KiB
+- **Consequences.** 773,952 bytes of flash (37 %); with the window and the model about 529 KiB
   left for the board firmware (a sum of a probe and two crates compiled whole, not a program).
   The same vectors pass on the target, the same signatures and transaction. The stack is up to
   608 bytes deeper where SHA-512 runs. Verification and signing are slower; not measured (QEMU

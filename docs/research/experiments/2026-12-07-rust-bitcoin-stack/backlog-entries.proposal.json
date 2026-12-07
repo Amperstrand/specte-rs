@@ -14,7 +14,7 @@
         "rust/board/firmware (board lane, read-only here): the feature set the board build gives specte-wallet",
         "docs/spikes/wallet-mcu: the probe and its logs"
       ],
-      "baseline_metric": "flash of the wallet probe for thumbv7em-none-eabihf: 1,869,296 bytes with the crate's default features, 768,960 bytes with low-memory (docs/spikes/wallet-mcu/logs/11-size-default.txt and 21-size-low-memory.txt, 2026-12-07), against 2,097,152 bytes of flash on the STM32F469 and 225,017 + 555,992 bytes for the Slint window and the model crate (docs/spikes/device-ui-stack, 2026-12-07)",
+      "baseline_metric": "flash of the wallet probe for thumbv7em-none-eabihf: 1,874,324 bytes with the crate's default features, 773,952 bytes with low-memory (docs/spikes/wallet-mcu/logs/11-size-default.txt and 21-size-low-memory.txt, 2026-12-07), against 2,097,152 bytes of flash on the STM32F469 and 225,017 + 555,992 bytes for the Slint window and the model crate (docs/spikes/device-ui-stack, 2026-12-07)",
       "hypothesis": "The board build enables low-memory for specte-wallet and the window and the model fit with about 534 KiB left; without it the wallet alone leaves 227,856 bytes.",
       "experiment": "1) The board build enables the feature and is linked with the window and the model (board lane). 2) The size of that one program is read from the ELF, not summed from crates. 3) Signing time is measured on the board with the dwt feature of the probe (QEMU counts no cycles).",
       "success_criteria": [

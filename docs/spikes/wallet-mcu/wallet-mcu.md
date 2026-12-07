@@ -81,8 +81,8 @@ transaction as the `-legacy` ones.
 | build | text | of which code (`.text`) | of which read-only data (`.rodata`) | data | bss |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | floor (`--no-default-features`) | 8,159 | 6,324 | 1,707 | 0 | 66,096 |
-| wallet, default crate features | **1,869,296** | 564,244 | 1,304,924 | 4 | 66,096 |
-| wallet, `--features low-memory` | **768,960** | 544,732 | 224,100 | 4 | 66,096 |
+| wallet, default crate features | **1,874,324** | 568,804 | 1,305,392 | 4 | 66,096 |
+| wallet, `--features low-memory` | **773,952** | 549,264 | 224,560 | 4 | 66,096 |
 
 Bytes, `arm-none-eabi-size` and `-readelf -S` (`logs/11-…`, `logs/21-…`, `logs/41-…`).
 
@@ -90,7 +90,7 @@ The difference is one setting of the C library behind `secp256k1`: with the defa
 `ECMULT_WINDOW_SIZE` of 15, the precomputed tables for verification are static data in flash,
 `pre_g` and `pre_g_128` at 512 KiB each, plus the 64 KiB generator table; with `lowmemory`
 (window 4) the two big tables disappear and the generator table shrinks to 32 KiB. The code
-itself changes little (564,244 against 544,732 bytes).
+itself changes little (568,804 against 549,264 bytes).
 
 Flash per crate, from the sized symbols (`logs/30-…`, `logs/31-…`; the sums cover the symbols
 `nm` sizes, so they are below the section totals):
@@ -98,27 +98,27 @@ Flash per crate, from the sized symbols (`logs/30-…`, `logs/31-…`; the sums 
 | crate | default | low-memory |
 | --- | ---: | ---: |
 | `secp256k1-sys` (the C library) | 1,144,106 | 63,274 |
-| `miniscript` | 187,256 | 187,188 |
-| `bitcoin` | 77,246 | 77,314 |
-| `secp256k1` (the Rust wrapper) | 68,188 | 68,188 |
-| `specte-wallet` (own code) | 44,588 | 44,588 |
-| `bitcoin_hashes` | 43,586 | 24,418 |
-| `wallet-probe` (the operations) | 23,222 | 23,226 |
-| the rest (`core`, `alloc`, `bip39`, hex, base58, bech32, normalization, builtins, unnamed) | 95,126 | 94,770 |
+| `miniscript` | 188,416 | 188,328 |
+| `bitcoin` | 77,588 | 77,656 |
+| `secp256k1` (the Rust wrapper) | 63,278 | 63,278 |
+| `specte-wallet` (own code) | 51,552 | 51,552 |
+| `bitcoin_hashes` | 43,590 | 24,422 |
+| `wallet-probe` (the operations) | 23,938 | 23,938 |
+| the rest (`core`, `alloc`, `bip39`, hex, base58, bech32, normalization, builtins, unnamed) | 95,390 | 95,038 |
 
 The largest functions, both builds (`logs/12-…`, `logs/22-…`): miniscript's
 `Descriptor<DescriptorPublicKey>::translate_pk` 18,952 bytes, `sha512::HashEngine::input`
 26,328 bytes in the default build and 9,540 in the low-memory one (the input transformation
 of HMAC-SHA-512, unrolled unless `small-hash`), `Descriptor<String>::translate_pk`
-11,060 and 11,296 bytes, `psbt::Input::insert_pair` 11,504, `Psbt::deserialize_from_reader`
-9,976, `specte_wallet::psbt::final_descriptor` 9,136. Own code is 2.6 % of the default build and
-7.6 % of the low-memory one.
+11,048 and 11,240 bytes, `psbt::Input::insert_pair` 11,248, `Psbt::deserialize_from_reader`
+9,980, `specte_wallet::psbt::final_descriptor` 9,148. Own code is 2.8 % of the default build and
+6.7 % of the low-memory one.
 
 ### C. RAM
 
 Every operation ran with a heap of 64 KiB of SRAM (`.bss` is 66,096 bytes: the heap and the
-counters). The largest heap peak of any operation is 30,286 bytes, the largest stack
-high-water mark 10,048 bytes. Default build, `logs/10-…`; "over" is the peak over the 11,646
+counters). The largest heap peak of any operation is 30,362 bytes, the largest stack
+high-water mark 11,088 bytes. Default build, `logs/10-…`; "over" is the peak over the 11,646
 bytes of live fixtures.
 
 | operation | heap peak | over | allocations | stack | note |
@@ -138,7 +138,7 @@ bytes of live fixtures.
 | `psbt-decode` | 17,011 | +5,365 | 32 | 7,624 | 2 inputs, 2 outputs |
 | `psbt-encode` | 18,120 | +6,474 | 138 | 7,624 | 475 bytes |
 | `signer-new-legacy` | 11,822 | +176 | 2 | 2,616 | pass |
-| `signer-new-shared` | 11,646 | +0 | 1 | 2,640 | pass |
+| `signer-new-shared` | 11,646 | +0 | 1 | 2,616 | pass |
 | `psbt-sign-legacy` | 26,862 | +15,216 | 84 | 8,072 | 2 signatures |
 | `psbt-sign-shared` | 26,682 | +15,036 | 81 | 8,088 | 2 signatures, as legacy |
 | `signature-verify-legacy` | 20,223 | +8,577 | 57 | 5,584 | 2 signatures verified |
@@ -147,9 +147,9 @@ bytes of live fixtures.
 | `psbt-finalize-shared` | 21,328 | +9,682 | 41 | 7,000 | 2 inputs finalized |
 | `psbt-extract-legacy` | 21,508 | +9,862 | 64 | 7,152 | 371 bytes, the transaction id |
 | `psbt-extract-shared` | 21,328 | +9,682 | 63 | 7,144 | the same transaction id |
-| `review` | 18,355 | +6,709 | 222 | 8,816 | spend 20,000 sat, fee 1,000 sat (5 sat/vB), change 19,000 sat |
-| `authorize-sign` | 30,286 | +18,640 | 309 | 10,048 | 2 signatures, the same transaction id |
-| `authorize-denied` | 18,355 | +6,709 | 223 | 9,048 | fee-limit: fee 1,000 sat over the limit of 500 sat |
+| `review` | 19,059 | +7,413 | 216 | 9,408 | spend 20,000 sat, fee 1,000 sat (5 sat/vB), change 19,000 sat |
+| `authorize-sign` | 30,362 | +18,716 | 311 | 11,088 | 2 signatures, the same transaction id |
+| `authorize-denied` | 19,059 | +7,413 | 217 | 9,656 | fee-limit: fee 1,000 sat over the limit of 500 sat |
 | `ecdsa-sign-legacy`, `ecdsa-verify-legacy` | 11,826 | +180 | 2 | 1,776 / 5,008 | pass |
 | `schnorr-sign-legacy`, `schnorr-verify-legacy` | 11,826 | +180 | 2 | 1,824 / 5,024 | pass |
 
@@ -171,7 +171,7 @@ What the table says:
   scripts), finalizing (10 KiB), verifying a signature (8.5 KiB), and reading a PSBT or a
   descriptor (4 to 6 KiB).
 - **The stack is small.** The deepest operation, review plus authorization plus signing, uses
-  10,048 bytes; reading a descriptor 8,832. The window of the mark is 96 KiB, far above what
+  11,088 bytes; reading a descriptor 8,832. The window of the mark is 96 KiB, far above what
   was used.
 
 ### D. The authorization on the target
@@ -186,23 +186,23 @@ finalizes and extracts: the transaction is the one the context-free path signs.
 ## 5. What the numbers mean for the board
 
 The STM32F469 has 2 MiB of flash (2,097,152 bytes). The wallet build with the crate's default
-features takes 1,869,296 bytes of it: 89 %, leaving 227,856 bytes. The Slint spike measured
+features takes 1,874,324 bytes of it: 89 %, leaving 222,828 bytes. The Slint spike measured
 225,017 bytes for a real window (262,017 with fonts), and the model crate at 555,992 bytes
 before the linker drops what a program does not call. With the default tables the wallet, the
-window and the model do not fit; with `low-memory` (768,960 bytes, 37 %) they do, with about
-534 KiB left for the board firmware.
+window and the model do not fit; with `low-memory` (773,952 bytes, 37 %) they do, with about
+529 KiB left for the board firmware.
 
 | flash | bytes | of 2 MiB |
 | --- | ---: | ---: |
-| wallet probe, default features | 1,869,296 | 89.1 % |
-| wallet probe, `low-memory` | 768,960 | 36.7 % |
+| wallet probe, default features | 1,874,324 | 89.4 % |
+| wallet probe, `low-memory` | 773,952 | 36.9 % |
 | Slint, real window (spike `device-ui-stack`) | 225,017 | 10.7 % |
 | model crate, compiled whole (the same spike) | 555,992 | 26.5 % |
-| `low-memory` wallet + window + model | 1,549,969 | 73.9 % |
+| `low-memory` wallet + window + model | 1,554,961 | 74.1 % |
 
 The sums add a probe to two crates compiled whole: the size of one program with all three is
 not established. RAM is not the constraint: 192 KiB of SRAM at 0x20000000 (the board's
-`memory.x` gives 320 KiB) against 66 KiB of static data and heap, and 10 KiB of stack.
+`memory.x` gives 320 KiB) against 66 KiB of static data and heap, and 11 KiB of stack.
 
 ## 6. What is not established
 
@@ -230,7 +230,7 @@ not established. RAM is not the constraint: 192 KiB of SRAM at 0x20000000 (the b
 - **A key is wiped when dropped.** `HdKey` is no longer `Copy`: its 78 bytes are zeroed on
   drop (`zeroize 1.9.2`, one crate more).
 - **`low-memory`, a feature of the crate** (`bitcoin/secp-lowmemory`, `bitcoin_hashes/small-hash`):
-  1,100,336 bytes of flash saved, the same results.
+  1,100,372 bytes of flash saved, the same results.
 - **`signing.rs`: the authorization to sign.** `Request::parse(bytes, &policy)` reads the PSBT
   against a `Policy` (the descriptor, the network, a fee limit, a fee-rate limit, foreign
   inputs, sighash types, the gap limit) and yields a `Summary` for the user; `Request::authorize`
@@ -238,14 +238,25 @@ not established. RAM is not the constraint: 192 KiB of SRAM at 0x20000000 (the b
   read, that cannot be copied and is spent by `sign`. An input is signed when its derivation
   names the wallet and the derived script is the one spent; a foreign input, a script that is
   not the derived one, an output that claims to be change and is not, a fee over the limit, or
-  an unusual sighash type stops the request before anything is signed. 13 unit tests on the
+  an unusual sighash type stops the request before anything is signed. 29 unit tests on the
   host; `review`, `authorize-sign` and `authorize-denied` on the target.
+- **An independent review of `signing.rs`** (2026-12-07, by a second agent, read-only, its
+  findings reproduced with proofs of concept before anything was changed) found no way to a
+  signature without an authorization, and one high and five medium defects, all fixed and each
+  with a regression test: the signer would also have used derivations of the wallet's seed that
+  the review had not looked at (now `unknown-derivation`, and `sign` leaves only the accepted
+  derivations on an input while it signs); replaceable was read one value off (BIP-125);
+  hostile amounts could overflow; the gap scan derived for every output (now one window,
+  derived once, and not for a request that stops anyway); an output without an address form was
+  shown as data; and requests the signer would have refused were allowed (a utxo of another
+  transaction, an input missing its script, a sighash type the crate cannot sign). Nine smaller
+  findings, fixed the same way.
 - One defect of the crate found by the change: for a descriptor key without an origin, the
   derived key's origin was the fingerprint of the child, not of the key itself
   (`descriptor.derive/legacy-wallets-*` vectors).
 
 Evidence: `cargo test -p specte-wallet -p specte-wallet-vectors -p specte-model` on the host:
-16 unit tests, 2,334 vectors, 16 model tests and 1 story pass; `cargo check --target
+32 unit tests, 2,334 vectors, 16 model tests and 1 story pass; `cargo check --target
 thumbv7em-none-eabihf -p specte-wallet --no-default-features --locked` passes; `cargo clippy
 --all-targets` on the crate has no warning.
 

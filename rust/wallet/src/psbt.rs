@@ -41,15 +41,11 @@ pub fn anyonecanpay(sighash_type: EcdsaSighashType) -> EcdsaSighashType {
     }
 }
 
-/// A PSBT from the base64 text the host hands over.
-#[cfg(feature = "std")]
-pub fn decode_base64(text: &str) -> Result<Psbt, Error> {
-    let psbt: Psbt = text.parse().map_err(|_| Error::PSBTError)?;
-    // The legacy refuses the fields of PSBTv2 in a PSBT of version 0 (embit
-    // `V2_FIELDS`); the deserializer of rust-bitcoin keeps them as unknown keys.
+/// Whether a PSBT of version 0 carries the fields of PSBTv2: the legacy refuses them
+/// (embit `V2_FIELDS`); the deserializer of rust-bitcoin keeps them as unknown keys.
+pub(crate) fn has_v2_fields(psbt: &Psbt) -> bool {
     let in_range = |type_value: u8, low: u8, high: u8| (low..=high).contains(&type_value);
-    if psbt
-        .unknown
+    psbt.unknown
         .keys()
         .any(|key| in_range(key.type_value, 0x02, 0x06))
         || psbt.inputs.iter().any(|input| {
@@ -64,7 +60,30 @@ pub fn decode_base64(text: &str) -> Result<Psbt, Error> {
                 .keys()
                 .any(|key| in_range(key.type_value, 0x03, 0x04))
         })
-    {
+}
+
+/// A PSBT from the bytes of BIP-174 the host hands over. Refuses what
+/// [`decode_base64`] refuses, and bytes after the PSBT: the reader of rust-bitcoin stops
+/// at the end of the PSBT and does not look at what follows.
+pub fn decode(bytes: &[u8]) -> Result<Psbt, Error> {
+    let mut rest: &[u8] = bytes;
+    let psbt = Psbt::deserialize_from_reader(&mut rest).map_err(|_| Error::PSBTError)?;
+    if !rest.is_empty() || has_v2_fields(&psbt) {
+        return Err(Error::PSBTError);
+    }
+    Ok(psbt)
+}
+
+/// A PSBT as the bytes of BIP-174.
+pub fn encode(psbt: &Psbt) -> Vec<u8> {
+    psbt.serialize()
+}
+
+/// A PSBT from the base64 text the host hands over.
+#[cfg(feature = "std")]
+pub fn decode_base64(text: &str) -> Result<Psbt, Error> {
+    let psbt: Psbt = text.parse().map_err(|_| Error::PSBTError)?;
+    if has_v2_fields(&psbt) {
         return Err(Error::PSBTError);
     }
     Ok(psbt)

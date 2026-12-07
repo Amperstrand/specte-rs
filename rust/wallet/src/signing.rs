@@ -4,6 +4,15 @@
 //! request is read against the wallet's descriptor and limits, the user is shown what it
 //! spends and where it goes, and only then does an `Authorization` exist, bound to the
 //! exact bytes that were read. It is spent once, on signing.
+//!
+//! A request is denied, and nothing is signed, when an input is not the wallet's (unless
+//! the policy allows foreign inputs), when a derivation names a key of the wallet's seed
+//! that the descriptor does not place, when the script or the key a derivation names is
+//! not the one the wallet derives there, when an input is already finalized, when an
+//! input has no utxo or names a transaction that is not the one it spends from, when
+//! the fee or its rate is over a limit, when an output claims to be change and pays
+//! another script, when an amount does not add up, or when nothing of the wallet is
+//! there to sign. Taproot is outside what the crate signs.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -15,7 +24,7 @@ use bitcoin::hashes::{sha256, Hash};
 use bitcoin::psbt::Psbt;
 use bitcoin::secp256k1;
 use bitcoin::secp256k1::{Secp256k1, Signing, Verification};
-use bitcoin::{Amount, Script, Sequence, TxOut};
+use bitcoin::{Amount, Script, ScriptBuf, Sequence, TxOut};
 use core::fmt;
 
 use crate::{
@@ -40,17 +49,22 @@ pub struct Policy<'a> {
     /// Whether inputs of other wallets are accepted, for a request that needs this
     /// wallet's signatures next to theirs.
     pub allow_foreign_inputs: bool,
-    /// Whether an input may name a sighash type other than `SIGHASH_ALL`.
+    /// Whether an input of the wallet may name `SIGHASH_NONE`, `SIGHASH_SINGLE`, or one
+    /// of the three with `ANYONECANPAY` added. Any other type is denied: the crate
+    /// cannot sign it.
     pub allow_unusual_sighash: bool,
-    /// How many unused addresses in a row are looked at to recognise a change output
-    /// that carries no derivation (the gap limit of BIP-44).
+    /// How many addresses of the change branch (the last branch of the descriptor) are
+    /// looked at to recognise a change output that carries no derivation (the gap limit
+    /// of BIP-44).
     pub gap_limit: u32,
 }
 
 impl fmt::Debug for Policy<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // Not the descriptor: it may carry a private key.
         f.debug_struct("Policy")
-            .field("descriptor", &self.descriptor.to_string())
+            .field("form", &self.descriptor.kind())
+            .field("keys", &self.descriptor.keys().len())
             .field("network", &self.network)
             .field("max_fee", &self.max_fee)
             .field("max_fee_rate", &self.max_fee_rate)
@@ -103,9 +117,10 @@ pub struct Finding {
 pub enum Destination {
     /// Change the PSBT names a derivation for, and the wallet confirms the script.
     VerifiedChange,
-    /// An output with no derivation whose script is one of the next addresses.
+    /// An output with no derivation whose script is one of the first `gap_limit`
+    /// addresses of the change branch.
     ChangeByScan,
-    /// An address of another wallet.
+    /// An address of another wallet, or of this one outside its change branch.
     External,
     /// Unspendable data.
     OpReturn,
@@ -118,6 +133,8 @@ pub struct Payment {
     pub destination: Destination,
     /// The address paid, when the script has one.
     pub address: Option<String>,
+    /// The script paid.
+    pub script: ScriptBuf,
     /// What it pays.
     pub amount: Amount,
 }
@@ -125,12 +142,14 @@ pub struct Payment {
 /// What the request does, for the user to review before anything is signed.
 #[derive(Clone, Debug)]
 pub struct Summary {
-    /// The value of the inputs.
+    /// The value of the inputs of the wallet.
     pub spending: Amount,
+    /// The value of the inputs of other wallets, when the policy allows them.
+    pub theirs: Amount,
     /// What the inputs spend beyond the outputs.
     pub fee: Amount,
-    /// The fee over the size of the transaction once signed, in satoshi per virtual
-    /// byte, rounded up.
+    /// The fee over the estimated size of the transaction once signed, in satoshi per
+    /// virtual byte, rounded up. An estimate: the constants are in this file.
     pub fee_rate: Option<u64>,
     /// What goes back to the wallet.
     pub change: Amount,
@@ -153,12 +172,11 @@ impl Summary {
 
 impl fmt::Display for Summary {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "spend {} sat, fee {} sat",
-            self.spending.to_sat(),
-            self.fee.to_sat()
-        )?;
+        write!(f, "spend {} sat", self.spending.to_sat())?;
+        if self.theirs != Amount::ZERO {
+            write!(f, " and {} sat of other wallets", self.theirs.to_sat())?;
+        }
+        write!(f, ", fee {} sat", self.fee.to_sat())?;
         if let Some(rate) = self.fee_rate {
             write!(f, " ({rate} sat/vB)")?;
         }
@@ -169,12 +187,13 @@ impl fmt::Display for Summary {
             {
                 continue;
             }
-            write!(
-                f,
-                "\n{} {} sat",
-                payment.address.as_deref().unwrap_or("op_return"),
-                payment.amount.to_sat()
-            )?;
+            // A script without an address form is shown as itself: it is not data.
+            let paid = match (&payment.address, payment.destination) {
+                (Some(address), _) => address.clone(),
+                (None, Destination::OpReturn) => String::from("unspendable data"),
+                (None, _) => format!("script {}", payment.script.to_hex_string()),
+            };
+            write!(f, "\n{paid} {} sat", payment.amount.to_sat())?;
         }
         for finding in self
             .findings
@@ -187,13 +206,20 @@ impl fmt::Display for Summary {
     }
 }
 
+/// An input of the wallet, with the keys of it the review accepted.
+#[derive(Debug)]
+struct Reviewed {
+    index: usize,
+    keys: Vec<secp256k1::PublicKey>,
+}
+
 /// A request that was read and checked. Nothing was signed yet.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct Request {
     psbt: Psbt,
     digest: [u8; 32],
     summary: Summary,
-    ours: Vec<usize>,
+    ours: Vec<Reviewed>,
 }
 
 /// Why a request stops: the finding that denied it, with everything that was read.
@@ -216,9 +242,21 @@ impl Request {
     /// cannot be read is an error; a request the policy denies is a request with a
     /// `Deny` finding in its summary.
     pub fn parse(bytes: &[u8], policy: &Policy<'_>) -> Result<Self, Error> {
-        let psbt = Psbt::deserialize(bytes).map_err(|_| Error::PSBTError)?;
+        Request::parse_with(&Secp256k1::new(), bytes, policy)
+    }
+
+    /// The same, with a context of the caller.
+    pub fn parse_with<C: Signing + Verification>(
+        secp: &Secp256k1<C>,
+        bytes: &[u8],
+        policy: &Policy<'_>,
+    ) -> Result<Self, Error> {
+        let psbt = psbt::decode(bytes)?;
+        let descriptor = policy.descriptor;
+        let roots = descriptor.root_fingerprints_with(secp);
         let mut summary = Summary {
             spending: Amount::ZERO,
+            theirs: Amount::ZERO,
             fee: Amount::ZERO,
             fee_rate: None,
             change: Amount::ZERO,
@@ -226,35 +264,43 @@ impl Request {
             ours: 0,
             findings: Vec::new(),
         };
-        let descriptor = policy.descriptor;
-        let mut push = |severity: Severity, code: &'static str, detail: String| {
-            summary.findings.push(Finding {
-                severity,
-                code,
-                detail,
-            });
-        };
         let mut ours = Vec::new();
         let mut non_witness: u64 = 10;
         let mut witness: u64 = 0;
-        let mut spending: u64 = 0;
         let mut unknown_fee = false;
+        let mut overflow = false;
 
         for (index, input) in psbt.inputs.iter().enumerate() {
             non_witness += 41;
-            let Some(spent) = spent_output(&psbt, index) else {
-                unknown_fee = true;
-                push(
-                    Severity::Deny,
-                    "no-utxo",
-                    format!("input {index}: the PSBT does not say what it spends"),
-                );
-                continue;
+            let spent = match spent_output(&psbt, index) {
+                Spent::Output(spent) => spent,
+                Spent::Foreign => {
+                    unknown_fee = true;
+                    push(
+                        &mut summary,
+                        Severity::Deny,
+                        "utxo-mismatch",
+                        format!(
+                            "input {index}: names a transaction that is not the one its output is spent from"
+                        ),
+                    );
+                    continue;
+                }
+                Spent::Missing => {
+                    unknown_fee = true;
+                    push(
+                        &mut summary,
+                        Severity::Deny,
+                        "no-utxo",
+                        format!("input {index}: the PSBT does not say what it spends"),
+                    );
+                    continue;
+                }
             };
             let spent_script = spent.script_pubkey.as_script();
-            spending += spent.value.to_sat();
             if spent_script.is_p2tr() {
                 push(
+                    &mut summary,
                     Severity::Deny,
                     "taproot",
                     format!("input {index}: taproot is outside what this wallet signs"),
@@ -266,38 +312,78 @@ impl Request {
             non_witness += bytes;
             witness += weight;
 
+            // The derivations of the input, until one of them stops the request.
             let mut claimed = false;
-            let mut matches = false;
+            let mut keys = Vec::new();
             for (pubkey, (fingerprint, derivation)) in &input.bip32_derivation {
-                let Some((at, branch)) = wallet_derivation(descriptor, fingerprint, derivation)
+                let Some((at, branch)) =
+                    wallet_derivation_with(secp, descriptor, fingerprint, derivation)
                 else {
+                    // A key of the wallet's seed at a place the descriptor does not
+                    // place: the signer would sign with it.
+                    if roots.contains(fingerprint.as_bytes()) {
+                        push(
+                            &mut summary,
+                            Severity::Deny,
+                            "unknown-derivation",
+                            format!(
+                                "input {index}: names a key of the wallet's seed outside the descriptor, at {derivation}"
+                            ),
+                        );
+                        break;
+                    }
                     continue;
                 };
                 claimed = true;
-                let derived = descriptor.derive(at, branch)?;
-                let signed = signed_script(&derived);
+                let Ok(derived) = descriptor.derive_with(at, branch, secp) else {
+                    push(
+                        &mut summary,
+                        Severity::Deny,
+                        "bad-derivation",
+                        format!("input {index}: its derivation cannot be followed"),
+                    );
+                    break;
+                };
+                // The scripts the wallet derives must be the ones the input carries:
+                // the signer refuses an input that lacks one of them.
                 let same = derived.script_pubkey.as_script() == spent_script
-                    && redeem.is_none_or(|script| Some(script) == derived.redeem_script.as_deref())
-                    && witness_script
-                        .is_none_or(|script| Some(script) == derived.witness_script.as_deref());
+                    && derived.redeem_script.as_deref() == redeem
+                    && derived.witness_script.as_deref() == witness_script;
                 if !same {
                     push(
+                        &mut summary,
                         Severity::Deny,
                         "script-mismatch",
                         format!("input {index}: its derivation is the wallet's, its script is not"),
                     );
+                    break;
                 }
-                if !names(signed, pubkey) {
+                if !names(signed_script(&derived), pubkey) {
                     push(
+                        &mut summary,
                         Severity::Deny,
                         "key-mismatch",
-                        format!("input {index}: the key of its derivation is not the one the wallet derives there"),
+                        format!(
+                            "input {index}: the key of its derivation is not the one the wallet derives there"
+                        ),
+                    );
+                    break;
+                }
+                keys.push(*pubkey);
+            }
+            let matches = !keys.is_empty();
+
+            if matches {
+                if input.final_script_sig.is_some() || input.final_script_witness.is_some() {
+                    push(
+                        &mut summary,
+                        Severity::Deny,
+                        "finalized-input",
+                        format!("input {index}: already finalized"),
                     );
                 }
-                matches |= same && names(signed, pubkey);
-            }
-            if matches {
-                ours.push(index);
+                ours.push(Reviewed { index, keys });
+                overflow |= !more(&mut summary.spending, spent.value);
             } else if !claimed {
                 let severity = if policy.allow_foreign_inputs {
                     Severity::Warn
@@ -305,27 +391,41 @@ impl Request {
                     Severity::Deny
                 };
                 push(
+                    &mut summary,
                     severity,
                     "foreign-input",
                     format!("input {index}: not this wallet's"),
                 );
+                overflow |= !more(&mut summary.theirs, spent.value);
             }
-            if let Some(found) = input.sighash_type {
-                if found.to_u32() != psbt::SIGHASH_ALL.to_u32() && found.to_u32() != 0 {
-                    let severity = if policy.allow_unusual_sighash {
-                        Severity::Warn
-                    } else {
-                        Severity::Deny
-                    };
-                    push(
-                        severity,
-                        "sighash",
-                        format!("input {index}: sighash type {}", found.to_u32()),
-                    );
+            // The sighash type is this wallet's business on this wallet's inputs only.
+            if matches {
+                if let Some(found) = input.sighash_type {
+                    let found = found.to_u32();
+                    if found != 0 && found != psbt::SIGHASH_ALL.to_u32() {
+                        let standard = matches!(found, 2 | 3 | 0x81 | 0x82 | 0x83);
+                        let severity = if policy.allow_unusual_sighash && standard {
+                            Severity::Warn
+                        } else {
+                            Severity::Deny
+                        };
+                        let signable = if standard {
+                            String::new()
+                        } else {
+                            String::from(", which this wallet cannot sign")
+                        };
+                        push(
+                            &mut summary,
+                            severity,
+                            "sighash",
+                            format!("input {index}: sighash type {found}{signable}"),
+                        );
+                    }
                 }
             }
-            if psbt.unsigned_tx.input[index].sequence < Sequence::ENABLE_RBF_NO_LOCKTIME {
+            if psbt.unsigned_tx.input[index].sequence.is_rbf() {
                 push(
+                    &mut summary,
                     Severity::Warn,
                     "replaceable",
                     format!("input {index} can be replaced (BIP-125)"),
@@ -334,12 +434,15 @@ impl Request {
         }
         if ours.is_empty() {
             push(
+                &mut summary,
                 Severity::Deny,
                 "nothing-to-sign",
                 String::from("no input is this wallet's"),
             );
         }
 
+        let change_branch = descriptor.num_branches().saturating_sub(1) as u32;
+        let mut window: Option<Vec<ScriptBuf>> = None;
         for (index, (input, output)) in psbt
             .outputs
             .iter()
@@ -349,119 +452,188 @@ impl Request {
             let script = output.script_pubkey.as_script();
             non_witness += 8 + varint(script.len()) + script.len() as u64;
             let amount = output.value;
+            let address = policy
+                .network
+                .address(script)
+                .ok()
+                .map(|address| address.to_string());
             if script.is_op_return() {
                 push(
+                    &mut summary,
                     Severity::Warn,
                     "op-return",
                     format!("output {index}: unspendable data, {} sat", amount.to_sat()),
                 );
                 summary.payments.push(Payment {
                     destination: Destination::OpReturn,
-                    address: None,
+                    address,
+                    script: output.script_pubkey.clone(),
                     amount,
                 });
                 continue;
             }
             let mut claim = None;
             for (fingerprint, derivation) in input.bip32_derivation.values() {
-                if let Some((at, branch)) = wallet_derivation(descriptor, fingerprint, derivation) {
-                    claim = Some((at, branch));
-                    break;
+                match wallet_derivation_with(secp, descriptor, fingerprint, derivation) {
+                    Some(found) => {
+                        claim = Some(found);
+                        break;
+                    }
+                    None => {
+                        // Shown as a payment, and said: it is this wallet's seed, at a
+                        // place the descriptor does not place.
+                        if roots.contains(fingerprint.as_bytes()) {
+                            push(
+                                &mut summary,
+                                Severity::Warn,
+                                "unknown-derivation",
+                                format!(
+                                    "output {index}: pays a key of the wallet's seed outside the descriptor"
+                                ),
+                            );
+                            break;
+                        }
+                    }
                 }
             }
             let destination = match claim {
-                Some((at, branch)) => {
-                    let derived = descriptor.derive(at, branch)?;
-                    if derived.script_pubkey == output.script_pubkey {
+                Some((at, branch)) => match descriptor.derive_with(at, branch, secp) {
+                    Ok(derived) if derived.script_pubkey == output.script_pubkey => {
                         Destination::VerifiedChange
-                    } else {
+                    }
+                    Ok(_) => {
                         push(
+                            &mut summary,
                             Severity::Deny,
                             "false-change",
-                            format!("output {index}: claims a derivation of the wallet, pays another script"),
+                            format!(
+                                "output {index}: claims a derivation of the wallet, pays another script"
+                            ),
                         );
                         Destination::External
                     }
-                }
-                None => {
-                    let mut found = false;
-                    'branches: for branch in 0..descriptor.num_branches() {
-                        for at in 0..policy.gap_limit {
-                            if descriptor.derive(at, branch as u32)?.script_pubkey
-                                == output.script_pubkey
-                            {
-                                found = true;
-                                break 'branches;
-                            }
-                        }
+                    Err(_) => {
+                        push(
+                            &mut summary,
+                            Severity::Deny,
+                            "bad-derivation",
+                            format!("output {index}: its derivation cannot be followed"),
+                        );
+                        Destination::External
                     }
-                    if found {
+                },
+                // The scan is the policy's work on the device: not done for a request that stops anyway.
+                None if summary.denied().is_some() => Destination::External,
+                None => {
+                    if window.is_none() {
+                        window = Some(change_window(
+                            secp,
+                            descriptor,
+                            change_branch,
+                            policy.gap_limit,
+                        ));
+                    }
+                    if window
+                        .as_ref()
+                        .is_some_and(|scripts| scripts.contains(&output.script_pubkey))
+                    {
                         Destination::ChangeByScan
                     } else {
                         Destination::External
                     }
                 }
             };
+            if destination == Destination::External && address.is_none() {
+                push(
+                    &mut summary,
+                    Severity::Warn,
+                    "unknown-script",
+                    format!("output {index}: pays a script that has no address form"),
+                );
+            }
             if destination != Destination::External {
-                summary.change += amount;
+                overflow |= !more(&mut summary.change, amount);
             }
             summary.payments.push(Payment {
                 destination,
-                address: policy
-                    .network
-                    .address(script)
-                    .ok()
-                    .map(|address| address.to_string()),
+                address,
+                script: output.script_pubkey.clone(),
                 amount,
             });
         }
 
+        if overflow {
+            push(
+                &mut summary,
+                Severity::Deny,
+                "amount-overflow",
+                String::from("an amount of the request does not add up"),
+            );
+        }
         if !unknown_fee {
-            if let Ok(fee) = psbt.fee() {
-                summary.fee = fee;
-                if let Some(max_fee) = policy.max_fee {
-                    if fee > max_fee {
-                        push(
-                            Severity::Deny,
-                            "fee-limit",
-                            format!(
-                                "fee {} sat over the limit of {} sat",
-                                fee.to_sat(),
-                                max_fee.to_sat()
-                            ),
-                        );
+            match psbt.fee() {
+                Ok(fee) => {
+                    summary.fee = fee;
+                    if let Some(max_fee) = policy.max_fee {
+                        if fee > max_fee {
+                            push(
+                                &mut summary,
+                                Severity::Deny,
+                                "fee-limit",
+                                format!(
+                                    "fee {} sat over the limit of {} sat",
+                                    fee.to_sat(),
+                                    max_fee.to_sat()
+                                ),
+                            );
+                        }
+                    }
+                    if witness > 0 {
+                        witness += 2;
+                    }
+                    let vsize = (4 * non_witness + witness).div_ceil(4);
+                    let rate = fee.to_sat().div_ceil(vsize);
+                    summary.fee_rate = Some(rate);
+                    if let Some(max_rate) = policy.max_fee_rate {
+                        if rate > max_rate {
+                            push(
+                                &mut summary,
+                                Severity::Deny,
+                                "fee-rate-limit",
+                                format!("fee rate {rate} sat/vB over the limit of {max_rate}"),
+                            );
+                        }
                     }
                 }
-                if witness > 0 {
-                    witness += 2;
+                Err(bitcoin::psbt::Error::NegativeFee) => {
+                    push(
+                        &mut summary,
+                        Severity::Deny,
+                        "negative-fee",
+                        String::from("the outputs spend more than the inputs"),
+                    );
                 }
-                let vsize = (4 * non_witness + witness).div_ceil(4);
-                let rate = fee.to_sat().div_ceil(vsize);
-                summary.fee_rate = Some(rate);
-                if let Some(max_rate) = policy.max_fee_rate {
-                    if rate > max_rate {
-                        push(
-                            Severity::Deny,
-                            "fee-rate-limit",
-                            format!("fee rate {rate} sat/vB over the limit of {max_rate}"),
-                        );
-                    }
+                Err(_) => {
+                    push(
+                        &mut summary,
+                        Severity::Deny,
+                        "fee-overflow",
+                        String::from("the fee of the request does not fit an amount"),
+                    );
                 }
-            } else {
-                push(
-                    Severity::Deny,
-                    "negative-fee",
-                    String::from("the outputs spend more than the inputs"),
-                );
             }
         }
-        summary.spending = Amount::from_sat(spending);
         summary.ours = ours.len();
-        if psbt.unsigned_tx.lock_time != LockTime::ZERO {
+        let tx = &psbt.unsigned_tx;
+        // A lock time holds only when an input lets it (BIP-68: a final sequence disables it).
+        if tx.lock_time != LockTime::ZERO
+            && tx.input.iter().any(|input| input.sequence != Sequence::MAX)
+        {
             push(
+                &mut summary,
                 Severity::Info,
                 "locktime",
-                format!("locked until {}", psbt.unsigned_tx.lock_time),
+                format!("locked until {}", tx.lock_time),
             );
         }
         Ok(Request {
@@ -530,8 +702,9 @@ impl Authorization {
         sha256::Hash::hash(bytes).to_byte_array() == self.request.digest
     }
 
-    /// Signs the inputs of this wallet and nothing else, then returns the PSBT with
-    /// its signatures. `AppError` when an input of the wallet did not get a signature.
+    /// Signs the inputs of this wallet and nothing else, then returns the PSBT as it
+    /// was read, with a signature on every input of the wallet. `AppError` when an
+    /// input of the wallet did not get a signature.
     pub fn sign<C: Signing + Verification>(
         self,
         signer: &Signer,
@@ -539,17 +712,24 @@ impl Authorization {
     ) -> Result<SignedTransaction, Error> {
         let mut psbt = self.request.psbt;
         let mut signatures = Vec::new();
-        // The policy has read the sighash types: every input signs with its own.
-        for &index in &self.request.ours {
-            signatures.extend(signer.sign_input_with(secp, &mut psbt, index, None)?);
-        }
-        if self
-            .request
-            .ours
-            .iter()
-            .any(|&index| psbt.inputs[index].partial_sigs.is_empty())
-        {
-            return Err(Error::AppError);
+        for reviewed in &self.request.ours {
+            // The signer signs with every derivation that names its root. While the
+            // input signs, it carries the keys the review accepted, and no other.
+            let input = &mut psbt.inputs[reviewed.index];
+            let derivations = core::mem::take(&mut input.bip32_derivation);
+            input.bip32_derivation = derivations
+                .iter()
+                .filter(|(pubkey, _)| reviewed.keys.contains(pubkey))
+                .map(|(pubkey, derivation)| (*pubkey, derivation.clone()))
+                .collect();
+            let before = signatures.len();
+            let signed = signer.sign_input_with(secp, &mut psbt, reviewed.index, None);
+            psbt.inputs[reviewed.index].bip32_derivation = derivations;
+            // The policy has read the sighash types: every input signs with its own.
+            signatures.extend(signed?);
+            if signatures.len() == before {
+                return Err(Error::AppError);
+            }
         }
         Ok(SignedTransaction {
             psbt,
@@ -573,19 +753,42 @@ pub struct SignedTransaction {
     pub digest: [u8; 32],
 }
 
-/// The output an input spends, as the PSBT names it.
-fn spent_output(psbt: &Psbt, index: usize) -> Option<TxOut> {
-    let input = psbt.inputs.get(index)?;
+/// What an input spends, as the PSBT names it.
+enum Spent {
+    /// The PSBT says.
+    Output(TxOut),
+    /// The transaction the input names is not the one its output is spent from.
+    Foreign,
+    /// The PSBT does not say.
+    Missing,
+}
+
+fn spent_output(psbt: &Psbt, index: usize) -> Spent {
+    let Some(input) = psbt.inputs.get(index) else {
+        return Spent::Missing;
+    };
     if let Some(witness) = &input.witness_utxo {
-        return Some(witness.clone());
+        return Spent::Output(witness.clone());
     }
-    let vout = psbt.unsigned_tx.input.get(index)?.previous_output.vout as usize;
-    input.non_witness_utxo.as_ref()?.output.get(vout).cloned()
+    let Some(previous) = psbt.unsigned_tx.input.get(index) else {
+        return Spent::Missing;
+    };
+    let Some(tx) = &input.non_witness_utxo else {
+        return Spent::Missing;
+    };
+    if tx.compute_txid() != previous.previous_output.txid {
+        return Spent::Foreign;
+    }
+    match tx.output.get(previous.previous_output.vout as usize) {
+        Some(output) => Spent::Output(output.clone()),
+        None => Spent::Missing,
+    }
 }
 
 /// The index and branch a derivation names in the descriptor, `None` for one of
-/// another wallet.
-fn wallet_derivation(
+/// another place.
+fn wallet_derivation_with<C: Signing + Verification>(
+    secp: &Secp256k1<C>,
     descriptor: &Descriptor,
     fingerprint: &Fingerprint,
     derivation: &DerivationPath,
@@ -597,7 +800,26 @@ fn wallet_derivation(
             ChildNumber::Hardened { index } => *index + HARDENED,
         })
         .collect();
-    descriptor.check_derivation(*fingerprint.as_bytes(), &path)
+    descriptor.check_derivation_with(secp, *fingerprint.as_bytes(), &path)
+}
+
+/// The output scripts of the first `gap` addresses of a branch.
+fn change_window<C: Signing + Verification>(
+    secp: &Secp256k1<C>,
+    descriptor: &Descriptor,
+    branch: u32,
+    gap: u32,
+) -> Vec<ScriptBuf> {
+    (0..gap)
+        .map(|at| descriptor.derive_with(at, branch, secp))
+        .collect::<Result<Vec<_>, Error>>()
+        .map(|derived| {
+            derived
+                .into_iter()
+                .map(|output| output.script_pubkey)
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// The script the wallet's key signs for a derived output: the witness script, else
@@ -618,6 +840,25 @@ fn names(script: &Script, pubkey: &secp256k1::PublicKey) -> bool {
         || bytes
             .windows(20)
             .any(|window| window == network::hash160(&key))
+}
+
+/// Adds a value to a sum; false when the sum does not fit.
+fn more(sum: &mut Amount, value: Amount) -> bool {
+    match sum.checked_add(value) {
+        Some(total) => {
+            *sum = total;
+            true
+        }
+        None => false,
+    }
+}
+
+fn push(summary: &mut Summary, severity: Severity, code: &'static str, detail: String) {
+    summary.findings.push(Finding {
+        severity,
+        code,
+        detail,
+    });
 }
 
 /// The length prefix of a script of `len` bytes.

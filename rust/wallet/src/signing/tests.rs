@@ -1,4 +1,5 @@
 use super::*;
+use alloc::vec;
 use bitcoin::absolute::LockTime;
 use bitcoin::bip32::ChildNumber;
 use bitcoin::hashes::{sha256d, Hash};
@@ -8,6 +9,7 @@ use bitcoin::psbt::PsbtSighashType;
 use bitcoin::sighash::EcdsaSighashType;
 use bitcoin::transaction::Version;
 use bitcoin::{OutPoint, ScriptBuf, Sequence, TxIn, Txid, Witness};
+use core::str::FromStr;
 
 use crate::{key::HdKey, path::HARDENED, psbt, slip132};
 
@@ -195,7 +197,7 @@ fn ordinary() -> (Wallet, Vec<u8>) {
         ],
         &[Pay::change(&wallet, 1, 0, 9_500), Pay::to(outside, 10_200)],
         None,
-        Sequence::ENABLE_RBF_NO_LOCKTIME,
+        Sequence::MAX,
     );
     (wallet, bytes)
 }
@@ -287,7 +289,7 @@ fn foreign_input_is_denied_unless_allowed() {
         &[Spend::ours(&wallet, 0, 0, 10_000), Spend::foreign(5_000)],
         &[Pay::change(&wallet, 1, 0, 14_700)],
         None,
-        Sequence::ENABLE_RBF_NO_LOCKTIME,
+        Sequence::MAX,
     );
     let mut policy = Policy::new(&wallet.descriptor, Network::Main);
     let denied = read(&bytes, &policy).expect_err("denied");
@@ -311,7 +313,7 @@ fn input_claiming_the_wallet_with_another_script_is_denied() {
         &[Spend::ours(&wallet, 0, 0, 10_000)],
         &[Pay::change(&wallet, 1, 0, 9_000)],
         None,
-        Sequence::ENABLE_RBF_NO_LOCKTIME,
+        Sequence::MAX,
     ))
     .expect("psbt");
     // The derivation still names index 0; the script is the one of index 1.
@@ -333,7 +335,7 @@ fn input_claiming_the_wallet_with_another_key_is_denied() {
         &[Spend::ours(&wallet, 0, 0, 10_000)],
         &[Pay::change(&wallet, 1, 0, 9_000)],
         None,
-        Sequence::ENABLE_RBF_NO_LOCKTIME,
+        Sequence::MAX,
     ))
     .expect("psbt");
     // The script is the wallet's; the key of the derivation is another one.
@@ -368,7 +370,7 @@ fn output_claiming_change_and_paying_elsewhere_is_denied() {
             claim: Some((1, 0)),
         }],
         None,
-        Sequence::ENABLE_RBF_NO_LOCKTIME,
+        Sequence::MAX,
     );
     let policy = Policy::new(&wallet.descriptor, Network::Main);
     let denied = read(&bytes, &policy).expect_err("denied");
@@ -400,7 +402,7 @@ fn request_with_nothing_of_the_wallet_is_denied() {
         &[Spend::foreign(10_000)],
         &[Pay::to(outside, 9_000)],
         None,
-        Sequence::ENABLE_RBF_NO_LOCKTIME,
+        Sequence::MAX,
     );
     let mut policy = Policy::new(&wallet.descriptor, Network::Main);
     policy.allow_foreign_inputs = true;
@@ -416,7 +418,7 @@ fn change_without_a_derivation_is_recognised_by_its_script() {
         &[Spend::ours(&wallet, 0, 0, 10_000)],
         &[Pay::to(change, 9_000)],
         None,
-        Sequence::ENABLE_RBF_NO_LOCKTIME,
+        Sequence::MAX,
     );
     let policy = Policy::new(&wallet.descriptor, Network::Main);
     let request = Request::parse(&bytes, &policy).expect("parsed");
@@ -435,7 +437,7 @@ fn unusual_sighash_is_denied_unless_allowed() {
         &[Spend::ours(&wallet, 0, 0, 10_000)],
         &[Pay::change(&wallet, 1, 0, 9_000)],
         Some(2),
-        Sequence::ENABLE_RBF_NO_LOCKTIME,
+        Sequence::MAX,
     );
     let mut policy = Policy::new(&wallet.descriptor, Network::Main);
     let denied = read(&bytes, &policy).expect_err("denied");
@@ -452,28 +454,13 @@ fn unusual_sighash_is_denied_unless_allowed() {
 }
 
 #[test]
-fn replaceable_request_is_warned_about() {
-    let (wallet, _) = ordinary();
-    let bytes = bytes(
-        &[Spend::ours(&wallet, 0, 0, 10_000)],
-        &[Pay::change(&wallet, 1, 0, 9_000)],
-        None,
-        Sequence::from_consensus(0xFFFF_FFFC),
-    );
-    let policy = Policy::new(&wallet.descriptor, Network::Main);
-    let request = Request::parse(&bytes, &policy).expect("parsed");
-    assert!(request.allowed());
-    assert_eq!(codes(request.summary()), ["replaceable"]);
-}
-
-#[test]
 fn without_a_utxo_the_request_is_denied() {
     let (wallet, _) = ordinary();
     let mut psbt = Psbt::deserialize(&bytes(
         &[Spend::ours(&wallet, 0, 0, 10_000)],
         &[Pay::change(&wallet, 1, 0, 9_000)],
         None,
-        Sequence::ENABLE_RBF_NO_LOCKTIME,
+        Sequence::MAX,
     ))
     .expect("psbt");
     psbt.inputs[0].witness_utxo = None;
@@ -483,15 +470,435 @@ fn without_a_utxo_the_request_is_denied() {
 }
 
 #[test]
-fn the_digest_and_summary_survive_a_denial() {
+fn a_denial_carries_the_summary() {
     let (wallet, bytes) = ordinary();
     let mut policy = Policy::new(&wallet.descriptor, Network::Main);
     policy.max_fee = Some(Amount::from_sat(200));
     let request = Request::parse(&bytes, &policy).expect("parsed");
-    let digest = request.digest();
     let denied = request.authorize().expect_err("denied");
     assert_eq!(denied.finding.code, "fee-limit");
     assert_eq!(denied.summary.spending.to_sat(), 20_000);
-    let _ = digest;
     assert!(denied.to_string().contains("fee-limit"));
+}
+
+#[test]
+fn a_derivation_of_the_seed_outside_the_descriptor_is_denied() {
+    let (wallet, _) = ordinary();
+    let mut psbt = Psbt::deserialize(&bytes(
+        &[Spend::ours(&wallet, 0, 0, 10_000)],
+        &[Pay::change(&wallet, 1, 0, 9_000)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt");
+    // Another account of the same seed, named on the wallet's input: the signer would
+    // sign with it, for a transaction the review never mentioned.
+    let elsewhere = wallet
+        .root
+        .derive(&[84 + HARDENED, HARDENED, HARDENED + 1, 0, 0])
+        .expect("key")
+        .public_key()
+        .expect("public key");
+    let other = [84 + HARDENED, HARDENED, HARDENED + 1, 0, 0]
+        .into_iter()
+        .map(ChildNumber::from)
+        .collect();
+    psbt.inputs[0]
+        .bip32_derivation
+        .insert(elsewhere.inner, (wallet.fingerprint, other));
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let denied = read(&psbt.serialize(), &policy).expect_err("denied");
+    assert_eq!(denied.finding.code, "unknown-derivation");
+}
+
+#[test]
+fn a_derivation_of_another_wallet_on_the_wallets_input_is_left_alone() {
+    let (wallet, _) = ordinary();
+    let other = wallet_of(0x43);
+    let mut psbt = Psbt::deserialize(&bytes(
+        &[Spend::ours(&wallet, 0, 0, 10_000)],
+        &[Pay::change(&wallet, 1, 0, 9_000)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt");
+    let (_, cosigner) = address(&other, 0, 0);
+    psbt.inputs[0]
+        .bip32_derivation
+        .insert(cosigner.inner, (other.fingerprint, path(0, 0)));
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let request = Request::parse(&psbt.serialize(), &policy).expect("parsed");
+    assert!(request.allowed(), "{:?}", request.summary().findings);
+    let secp = Secp256k1::new();
+    let signer = Signer::new_with(&secp, &wallet.root).expect("signer");
+    let signed = request
+        .authorize()
+        .expect("allowed")
+        .sign(&signer, &secp)
+        .expect("signed");
+    assert_eq!(signed.signatures.len(), 1);
+    // The PSBT goes back as it came, with the cosigner's derivation.
+    assert_eq!(signed.psbt.inputs[0].bip32_derivation.len(), 2);
+}
+
+#[test]
+fn a_cosigner_can_its_own_sighash_type() {
+    let (wallet, _) = ordinary();
+    let mut psbt = Psbt::deserialize(&bytes(
+        &[Spend::ours(&wallet, 0, 0, 10_000), Spend::foreign(5_000)],
+        &[Pay::change(&wallet, 1, 0, 14_700)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt");
+    // SIGHASH_SINGLE on the other wallet's input: not this wallet's business.
+    psbt.inputs[1].sighash_type = Some(PsbtSighashType::from_str("3").expect("type"));
+    let mut policy = Policy::new(&wallet.descriptor, Network::Main);
+    policy.allow_foreign_inputs = true;
+    let request = Request::parse(&psbt.serialize(), &policy).expect("parsed");
+    assert!(request.allowed(), "{:?}", request.summary().findings);
+    assert_eq!(codes(request.summary()), ["foreign-input"]);
+}
+
+#[test]
+fn amounts_that_do_not_add_up_are_denied() {
+    let (wallet, _) = ordinary();
+    let bytes = bytes(
+        &[Spend::ours(&wallet, 0, 0, u64::MAX)],
+        &[
+            Pay::change(&wallet, 1, 0, u64::MAX),
+            Pay::change(&wallet, 1, 1, 1),
+        ],
+        None,
+        Sequence::MAX,
+    );
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let denied = read(&bytes, &policy).expect_err("denied");
+    assert_eq!(denied.finding.code, "amount-overflow");
+}
+
+#[test]
+fn an_output_without_an_address_form_is_shown_by_its_script() {
+    let (wallet, _) = ordinary();
+    let anyone = ScriptBuf::from_bytes(vec![0x51]);
+    let bytes = bytes(
+        &[Spend::ours(&wallet, 0, 0, 10_000)],
+        &[Pay::to(anyone, 9_000)],
+        None,
+        Sequence::MAX,
+    );
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let request = Request::parse(&bytes, &policy).expect("parsed");
+    let summary = request.summary();
+    assert_eq!(summary.payments[0].destination, Destination::External);
+    assert!(summary.payments[0].address.is_none());
+    assert!(summary.to_string().contains("\nscript 51 9000 sat"));
+    assert_eq!(codes(summary), ["unknown-script"]);
+}
+
+#[test]
+fn an_input_spending_another_transaction_is_denied() {
+    let (wallet, _) = ordinary();
+    let spend = Spend::ours(&wallet, 0, 0, 10_000);
+    let mut psbt = Psbt::deserialize(&bytes(
+        core::slice::from_ref(&spend),
+        &[Pay::change(&wallet, 1, 0, 9_000)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt");
+    // A legacy input: its utxo is the whole transaction, which must be the one named.
+    let funding = bitcoin::Transaction {
+        version: Version::TWO,
+        lock_time: LockTime::ZERO,
+        input: Vec::new(),
+        output: vec![TxOut {
+            value: Amount::from_sat(10_000),
+            script_pubkey: spend.script.clone(),
+        }],
+    };
+    psbt.inputs[0].witness_utxo = None;
+    psbt.inputs[0].non_witness_utxo = Some(funding);
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let denied = read(&psbt.serialize(), &policy).expect_err("denied");
+    assert_eq!(denied.finding.code, "utxo-mismatch");
+
+    let named = psbt.inputs[0]
+        .non_witness_utxo
+        .as_ref()
+        .expect("utxo")
+        .compute_txid();
+    psbt.unsigned_tx.input[0].previous_output.txid = named;
+    let request = Request::parse(&psbt.serialize(), &policy).expect("parsed");
+    assert!(request.allowed(), "{:?}", request.summary().findings);
+    assert_eq!(request.summary().spending.to_sat(), 10_000);
+}
+
+#[test]
+fn an_input_missing_its_scripts_is_denied() {
+    let root = HdKey::from_seed(&[0x44; 64]).expect("root");
+    let fingerprint = Fingerprint::from(root.my_fingerprint().expect("fingerprint"));
+    let ypub = root
+        .derive(&ACCOUNT)
+        .expect("account")
+        .to_public()
+        .expect("public")
+        .with_version(slip132::version(Network::Main, "ypub").expect("ypub"));
+    let text = format!(
+        "sh(wpkh([{}/84h/0h/0h]{}/{{0,1}}/*))",
+        fingerprint.as_bytes().to_lower_hex_string(),
+        ypub.to_base58(None).expect("base58")
+    );
+    let descriptor = Descriptor::parse(&text).expect("descriptor");
+    let derived = descriptor.derive(0, 0).expect("derived");
+    let key = root
+        .derive(&[84 + HARDENED, HARDENED, HARDENED, 0, 0])
+        .expect("key")
+        .public_key()
+        .expect("public key");
+    let spend = Spend {
+        script: derived.script_pubkey.clone(),
+        key,
+        fingerprint,
+        path: path(0, 0),
+        sat: 10_000,
+    };
+    let outside = address(&wallet_of(0x42), 0, 500).0;
+    let mut psbt = Psbt::deserialize(&bytes(
+        &[spend],
+        &[Pay::to(outside, 9_000)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt");
+    let policy = Policy::new(&descriptor, Network::Main);
+    // Without its redeem script the signer would refuse it after the user's word.
+    let denied = read(&psbt.serialize(), &policy).expect_err("denied");
+    assert_eq!(denied.finding.code, "script-mismatch");
+
+    // With it: the wallet's input, and it signs.
+    psbt.inputs[0].redeem_script = derived.redeem_script.clone();
+    let request = Request::parse(&psbt.serialize(), &policy).expect("parsed");
+    assert!(request.allowed(), "{:?}", request.summary().findings);
+    let secp = Secp256k1::new();
+    let signer = Signer::new_with(&secp, &root).expect("signer");
+    let signed = request
+        .authorize()
+        .expect("allowed")
+        .sign(&signer, &secp)
+        .expect("signed");
+    let finalized = psbt::finalize_with(&secp, &signed.psbt).expect("finalized");
+    let transaction = psbt::extract(&finalized).expect("transaction");
+    assert!(!transaction.input[0].witness.is_empty());
+}
+
+#[test]
+fn a_sighash_type_that_cannot_be_signed_is_denied() {
+    let (wallet, _) = ordinary();
+    let mut psbt = Psbt::deserialize(&bytes(
+        &[Spend::ours(&wallet, 0, 0, 10_000)],
+        &[Pay::change(&wallet, 1, 0, 9_000)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt");
+    psbt.inputs[0].sighash_type = Some(PsbtSighashType::from_str("4").expect("type"));
+    let mut policy = Policy::new(&wallet.descriptor, Network::Main);
+    policy.allow_unusual_sighash = true;
+    let denied = read(&psbt.serialize(), &policy).expect_err("denied");
+    assert_eq!(denied.finding.code, "sighash");
+}
+
+#[test]
+fn a_signer_of_another_wallet_signs_nothing_and_says_so() {
+    let (wallet, _) = ordinary();
+    let mut psbt = Psbt::deserialize(&bytes(
+        &[Spend::ours(&wallet, 0, 0, 10_000)],
+        &[Pay::change(&wallet, 1, 0, 9_000)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt");
+    // A signature the host put there is not the wallet's.
+    let key = address(&wallet, 0, 0).1;
+    // The wallet key's signature over another message, with the type SIGHASH_ALL.
+    let secret = wallet
+        .root
+        .derive(&[84 + HARDENED, HARDENED, HARDENED, 0, 0])
+        .expect("key")
+        .secret_key()
+        .expect("secret");
+    let other =
+        Secp256k1::signing_only().sign_ecdsa(&secp256k1::Message::from_digest([0; 32]), &secret);
+    let stale = bitcoin::ecdsa::Signature {
+        signature: other,
+        sighash_type: EcdsaSighashType::All,
+    };
+    psbt.inputs[0].partial_sigs.insert(key, stale);
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let secp = Secp256k1::new();
+    let stranger = Signer::new_with(&secp, &wallet_of(0x43).root).expect("signer");
+    let authorization = read(&psbt.serialize(), &policy).expect("allowed");
+    assert!(authorization.sign(&stranger, &secp).is_err());
+
+    // The wallet's own signer signs over it.
+    let signer = Signer::new_with(&secp, &wallet.root).expect("signer");
+    let authorization = read(&psbt.serialize(), &policy).expect("allowed");
+    let signed = authorization.sign(&signer, &secp).expect("signed").psbt;
+    assert_ne!(signed.inputs[0].partial_sigs[&key], stale);
+}
+
+#[test]
+fn a_payment_to_a_receiving_address_is_shown_as_one() {
+    let (wallet, _) = ordinary();
+    let mine = address(&wallet, 0, 0).0;
+    let bytes = bytes(
+        &[Spend::ours(&wallet, 0, 1, 10_000)],
+        &[Pay::to(mine, 9_000)],
+        None,
+        Sequence::MAX,
+    );
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let request = Request::parse(&bytes, &policy).expect("parsed");
+    let summary = request.summary();
+    assert_eq!(summary.payments[0].destination, Destination::External);
+    assert_eq!(summary.change.to_sat(), 0);
+    assert!(summary.to_string().contains("\nbc1q"), "{}", summary);
+}
+
+#[test]
+fn bytes_after_the_psbt_are_refused() {
+    let (wallet, bytes) = ordinary();
+    let mut more = bytes.clone();
+    more.push(0x00);
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    assert!(matches!(
+        Request::parse(&more, &policy),
+        Err(Error::PSBTError)
+    ));
+    assert!(psbt::decode(&more).is_err());
+    let psbt = psbt::decode(&bytes).expect("decoded");
+    assert_eq!(psbt::encode(&psbt), bytes);
+}
+
+#[test]
+fn a_finalized_input_of_the_wallet_is_denied() {
+    let (wallet, _) = ordinary();
+    let mut psbt = Psbt::deserialize(&bytes(
+        &[Spend::ours(&wallet, 0, 0, 10_000)],
+        &[Pay::change(&wallet, 1, 0, 9_000)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt");
+    psbt.inputs[0].final_script_witness = Some(Witness::default());
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let denied = read(&psbt.serialize(), &policy).expect_err("denied");
+    assert_eq!(denied.finding.code, "finalized-input");
+}
+
+#[test]
+fn the_spend_shown_is_the_wallets_own() {
+    let (wallet, _) = ordinary();
+    let bytes = bytes(
+        &[Spend::ours(&wallet, 0, 0, 10_000), Spend::foreign(5_000)],
+        &[Pay::change(&wallet, 1, 0, 14_700)],
+        None,
+        Sequence::MAX,
+    );
+    let mut policy = Policy::new(&wallet.descriptor, Network::Main);
+    policy.allow_foreign_inputs = true;
+    let summary = Request::parse(&bytes, &policy).expect("parsed").summary;
+    assert_eq!(summary.spending.to_sat(), 10_000);
+    assert_eq!(summary.theirs.to_sat(), 5_000);
+    assert!(
+        summary
+            .to_string()
+            .contains("spend 10000 sat and 5000 sat of other wallets, fee 300 sat"),
+        "{summary}"
+    );
+}
+
+#[test]
+fn the_policy_does_not_print_its_keys() {
+    let (wallet, _) = ordinary();
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let printed = format!("{policy:?}");
+    assert!(printed.contains("Wpkh"), "{printed}");
+    assert!(!printed.contains("zpub"), "{printed}");
+}
+
+#[test]
+fn a_derivation_the_wallet_cannot_follow_is_denied() {
+    let (wallet, _) = ordinary();
+    let mut spend = Spend::ours(&wallet, 0, 0, 10_000);
+    // A hardened index where the wallet's wildcard is not hardened.
+    spend.path = [84 + HARDENED, HARDENED, HARDENED, 0, HARDENED]
+        .into_iter()
+        .map(ChildNumber::from)
+        .collect();
+    let bytes = bytes(
+        &[spend],
+        &[Pay::change(&wallet, 1, 0, 9_000)],
+        None,
+        Sequence::MAX,
+    );
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let denied = read(&bytes, &policy).expect_err("denied");
+    assert_eq!(denied.finding.code, "bad-derivation");
+}
+
+#[test]
+fn replaceable_is_what_bip_125_calls_it() {
+    let (wallet, _) = ordinary();
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let none: [&'static str; 0] = [];
+    for (sequence, replaceable) in [
+        (0xFFFF_FFFC, true),
+        (0xFFFF_FFFD, true),
+        (0xFFFF_FFFE, false),
+        (0xFFFF_FFFF, false),
+    ] {
+        let bytes = bytes(
+            &[Spend::ours(&wallet, 0, 0, 10_000)],
+            &[Pay::change(&wallet, 1, 0, 9_000)],
+            None,
+            Sequence::from_consensus(sequence),
+        );
+        let summary = Request::parse(&bytes, &policy).expect("parsed").summary;
+        let expected: [&'static str; 1] = ["replaceable"];
+        assert_eq!(
+            codes(&summary),
+            if replaceable {
+                expected.as_slice()
+            } else {
+                none.as_slice()
+            },
+            "sequence {sequence}"
+        );
+    }
+}
+
+#[test]
+fn a_lock_time_that_no_input_enables_is_not_reported() {
+    let (wallet, _) = ordinary();
+    let mut psbt = Psbt::deserialize(&bytes(
+        &[Spend::ours(&wallet, 0, 0, 10_000)],
+        &[Pay::change(&wallet, 1, 0, 9_000)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt");
+    psbt.unsigned_tx.lock_time = LockTime::from_consensus(500_000);
+    let policy = Policy::new(&wallet.descriptor, Network::Main);
+    let summary = Request::parse(&psbt.serialize(), &policy)
+        .expect("parsed")
+        .summary;
+    assert!(codes(&summary).is_empty(), "{:?}", summary.findings);
+
+    psbt.unsigned_tx.input[0].sequence = Sequence::from_consensus(0xFFFF_FFFE);
+    let summary = Request::parse(&psbt.serialize(), &policy)
+        .expect("parsed")
+        .summary;
+    assert_eq!(codes(&summary), ["locktime"]);
 }

@@ -1063,4 +1063,32 @@ impl Descriptor {
             .iter()
             .find_map(|key| key.claim_with(secp, &claim))
     }
+
+    /// The fingerprints a derivation of this wallet's seed can name: the origin of each
+    /// of its keys, and each extended key itself. A derivation with one of them that
+    /// `check_derivation` does not place names a key of the seed outside the descriptor.
+    pub fn root_fingerprints(&self) -> Vec<[u8; 4]> {
+        self.root_fingerprints_with(&Secp256k1::signing_only())
+    }
+
+    /// The same, with a context of the caller.
+    pub fn root_fingerprints_with<C: Signing>(&self, secp: &Secp256k1<C>) -> Vec<[u8; 4]> {
+        let mut roots: Vec<[u8; 4]> = Vec::new();
+        let mut add = |fingerprint: [u8; 4]| {
+            if !roots.contains(&fingerprint) {
+                roots.push(fingerprint);
+            }
+        };
+        for key in &self.keys {
+            if let Some(origin) = &key.origin {
+                add(origin.fingerprint);
+            }
+            if let Material::Extended(extended) = &key.material {
+                if let Ok(fingerprint) = extended.my_fingerprint_with(secp) {
+                    add(fingerprint);
+                }
+            }
+        }
+        roots
+    }
 }

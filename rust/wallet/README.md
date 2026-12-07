@@ -17,8 +17,8 @@ extract), and the authorization that stands before it (`signing`). It replaces w
 
 Gates at the end of the third run: `cargo test -p specte-wallet -p specte-wallet-vectors` 2335
 passed, 0 failed; (2026-12-07, lane `wallet/signing-stack`, with `signing.rs`: 2,334 vectors
-and 16 unit tests pass, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`
-clean for the two crates; `cargo test --workspace` 2336 passed, 0 failed; the board build passes (it
+and 32 unit tests pass, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`
+clean for the two crates; `tools/gate.sh all` passes over the workspace; the board build passes (it
 caught one `std::` path in the finalizer in the second run, fixed; ledger 10); `cargo fmt --check`
 and `cargo clippy --all-targets -- -D warnings` are clean for the two crates of this lane
 (`-p specte-wallet -p specte-wallet-vectors`). For the whole workspace both fail: `cargo fmt
@@ -290,7 +290,7 @@ transaction does with the coins. `signing.rs` is the step between the host's PSB
 
 ```rust
 let policy = Policy::new(&descriptor, Network::Main);
-let request = Request::parse(&psbt_bytes, &policy)?;      // read, nothing signed
+let request = Request::parse(&psbt_bytes, &policy)?;      // read, nothing signed (`parse_with` takes a context)
 let summary = request.summary();                          // for the user: spend, fee, change, payments
 let authorization = request.authorize()?;                 // one use, bound to the digest of `psbt_bytes`
 let signed = authorization.sign(&signer, &secp)?;         // the wallet's inputs, with the wallet's sighash types
@@ -298,13 +298,23 @@ let signed = authorization.sign(&signer, &secp)?;         // the wallet's inputs
 
 A request is denied (a `Deny` finding in its summary) when an input is not the wallet's (unless
 `allow_foreign_inputs`), when a derivation of the wallet names a script that is not the one
-spent or a key that is not the one derived there, when an output claims to be change and pays
-another script, when a PSBT input has no utxo, when an input names a sighash type other than
-`SIGHASH_ALL` (unless `allow_unusual_sighash`), when the fee or the fee rate is over a limit, or
-when nothing of the wallet is there to sign. A replaceable input is a warning; a lock time is
-information. An output with no derivation is change when its script is one of the next
-`gap_limit` addresses (100 by default), and a payment otherwise. Taproot inputs are denied: the
-crate does not sign them.
+spent or a key that is not the one derived there, or when a derivation names a key of the
+wallet's seed at a place the descriptor does not place; when an input is already finalized, has
+no utxo, or names a transaction that is not the one its output is spent from; when an output
+claims to be change and pays another script; when an input of the wallet names a sighash type
+other than `SIGHASH_ALL` (unless `allow_unusual_sighash`, and never one the crate cannot sign);
+when the fee or the fee rate is over a limit; when an amount does not add up; or when nothing of
+the wallet is there to sign. A replaceable input (BIP-125), an unspendable-data output, and an
+output whose script has no address form are warnings; a lock time is information. An output with
+no derivation is change when its script is one of the first `gap_limit` addresses (100 by
+default) of the change branch, the last branch of the descriptor, and a payment otherwise.
+Taproot inputs are denied: the crate does not sign them. `sign` leaves on each input of the
+wallet only the derivations the review accepted while the signer runs, and fails when an input
+of the wallet gets no signature.
+
+The bytes come from `psbt::decode` (BIP-174; it refuses the fields of PSBTv2, as
+`decode_base64` does, and anything after the PSBT) and go back with `psbt::encode`.
+`Request::parse_with` takes the caller's secp256k1 context, as the other `_with` forms do.
 
 The unit tests are in `src/signing/tests.rs`; `docs/spikes/wallet-mcu/wallet-mcu.md` has the
 review, the authorization and a denial measured on an emulated Cortex-M4.
@@ -399,9 +409,9 @@ How the numbers were taken, and what they are not:
   A linked build with LTO is smaller: unused code is dropped there.
 - **The size of a linked program** (added 2026-12-07, from `docs/spikes/wallet-mcu/`): one
   probe program that runs the crate's whole path as `no_std` firmware for `thumbv7em-none-eabihf`
-  is 1,869,296 bytes of flash with the crate's default features, of which 1,304,924 are the
+  is 1,874,324 bytes of flash with the crate's default features, of which 1,305,392 are the
   verification tables of the C library in read-only data; with the feature `low-memory` it is
-  768,960 bytes. The probe's largest heap peak is 30,286 bytes and its deepest stack 10,048.
+  773,952 bytes. The probe's largest heap peak is 30,362 bytes and its deepest stack 11,088.
   The runs and the sections are in that folder's `logs/`.
 - `cargo bloat` is not installed on the host; nothing was installed, so there is no per-function
   breakdown.

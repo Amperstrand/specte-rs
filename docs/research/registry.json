@@ -1781,7 +1781,7 @@
     "bitbox02-firmware",
     "rust-bitcoin"
    ],
-   "evidence": "docs/spikes/wallet-mcu/wallet-mcu.md and logs/ (2026-12-07): floor 8,159 bytes of flash; wallet default 1,869,296 bytes (1,304,924 of them the verification tables of secp256k1 in read-only data), low-memory 768,960 bytes; largest heap peak 30,286 bytes, deepest stack 10,048 bytes; all 41 operations pass in both builds, exit 0; the `_with` forms give byte-for-byte the signatures and the transaction of the context-free forms; `review` and `authorize-sign` on the target, a request over its fee limit denied with nothing signed. Host: 2,334 vectors and 16 unit tests pass.",
+   "evidence": "docs/spikes/wallet-mcu/wallet-mcu.md and logs/ (2026-12-07): floor 8,159 bytes of flash; wallet default 1,874,324 bytes (1,305,392 of them the verification tables of secp256k1 in read-only data), low-memory 773,952 bytes; largest heap peak 30,362 bytes, deepest stack 11,088 bytes; all 41 operations pass in both builds, exit 0; the `_with` forms give byte-for-byte the signatures and the transaction of the context-free forms; `review` and `authorize-sign` on the target, a request over its fee limit denied with nothing signed. Host: 2,334 vectors and 32 unit tests pass.",
    "note": "No timing (QEMU counts no cycles); one script form (P2WPKH) and one PSBT shape on the target. The crate changes are not committed."
   }
  ],

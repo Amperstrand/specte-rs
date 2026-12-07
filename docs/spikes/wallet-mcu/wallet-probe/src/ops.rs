@@ -347,7 +347,7 @@ fn address_legacy(s: &Setup) -> Note {
 // ---- one transaction, as the device signs it ---------------------------------------------------
 
 fn psbt_decode(s: &Setup) -> Note {
-    let psbt = Psbt::deserialize(black_box(&s.psbt_bytes)).map_err(said)?;
+    let psbt = psbt::decode(black_box(&s.psbt_bytes)).map_err(said)?;
     let note = format!("{} inputs, {} outputs", psbt.inputs.len(), psbt.outputs.len());
     black_box(&psbt);
     Ok(note)
@@ -398,8 +398,8 @@ fn psbt_extract_legacy(s: &Setup) -> Note {
 }
 
 fn psbt_encode_legacy(s: &Setup) -> Note {
-    let psbt = Psbt::deserialize(&s.psbt_bytes).map_err(said)?;
-    let bytes = psbt.serialize();
+    let psbt = psbt::decode(&s.psbt_bytes).map_err(said)?;
+    let bytes = psbt::encode(&psbt);
     let note = format!("{} bytes", bytes.len());
     black_box(&bytes);
     Ok(note)
