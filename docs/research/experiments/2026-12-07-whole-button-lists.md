@@ -1,9 +1,9 @@
 # E7: whole button lists in the generated stories
 
 Session of 2026-12-07, research worktree `research/generative-migration`, measured on `main`
-`d75cd19` (the model code is that of `4e8f9f2`), 11:12 to 11:30 UTC. Corrected at 12:30 UTC:
-thirty of the 42 differences counted here were the harness's tracer (the section
-"Correction").
+`d75cd19` (the model code is that of `4e8f9f2`), 11:12 to 11:30 UTC. Corrected at 12:30 UTC
+and again at 12:40: thirty-two of the 42 differences counted here were the harness's tracer,
+and two more were the comparison tool's own (the section "Correction").
 
 ## Question
 
@@ -67,19 +67,23 @@ The 42 checks that remain:
 | class | checks | firmware screens | measured example | cause (read afterwards, below) |
 |---|---|---|---|---|
 | each button listed twice on the device | 11 | Prompt 8, HostSettings 3 | model `Cancel, Confirm`; device `Cancel, Confirm, Cancel, Confirm` | the tracer |
-| the same buttons in another order, the device listing Close or OK first | 12 | QRWithSD 6, ExportMnemonicScreen 5, QRAlert 1 | QRWithSD, "Derived 32-byte entropy": model `Save to SD card, Close`; device `Close, Save to SD card`. ExportMnemonicScreen: model `Show as QR code, Save to SD card (plaintext), OK`; device `OK, Show as QR code, Save to SD card (plaintext)` | the tracer |
+| the same buttons in another order, the device listing Close or OK first | 14 | QRWithSD 6, ExportMnemonicScreen 5, WalletScreen 2, QRAlert 1 | QRWithSD, "Derived 32-byte entropy": model `Save to SD card, Close`; device `Close, Save to SD card`. ExportMnemonicScreen: model `Show as QR code, Save to SD card (plaintext), OK`; device `OK, Show as QR code, Save to SD card (plaintext)` | the tracer |
 | the same buttons, some listed twice on the device and in another order | 7 | Bip85MnemonicScreen 5, XPubScreen 2 | XPubScreen: model `Save to SD, Create wallet, Close`; device `Close, Save to SD, Create wallet, Save to SD, Create wallet` | the tracer |
 | the device shows Back and Done on a text-input screen; the model lists no button | 5 | InputScreen 5 | "Enter a name for this seed": model none; device `Back, Done` | the spec model |
-| the model lists buttons the device does not show | 4 | Menu "Select a file" 2 (the model lists two `Default` entries, the device lists no file); WalletScreen 2 (the model lists the previous and the next arrow) | | the spec model |
+| the model lists a file the device does not show | 2 | Menu "Select a file" 2 (the model lists two `Default` entries, the device lists none) | | the simulator's card, or the model |
 | different buttons on both sides, at two differences the landing already records | 3 | RecoverMnemonicScreen 2 (gen.041, gen.042: Back on the recovery screen), Menu 1 (gen.011: the rename flow) | gen.041: model `No, stay here, Yes, leave`; device `Back, Next word, Done` | recorded differences |
 
-### Correction: thirty of the 42 were the tracer's
+### Correction: thirty-two of the 42 were the tracer's
 
 The first version of this document (`9f7b456`) recorded the 42 as "five classes of
-difference between the spec model and the firmware". Reading how the traces are made
+difference between the spec model and the firmware" and counted the wallet screen's arrows
+among the buttons the model lists and the device does not show. Both readings were wrong, and
+both in the instruments: the harness's tracer, and the comparison tool of this document.
+
+**The tracer.** Reading how the traces are made
 (`tools/legacy_sim/trace_sim.py`, the launcher the harness starts in the firmware simulator)
-and the firmware's source (`/root/src/specter-diy` at `8eab8c3`) shows that the first three
-classes, 30 checks, are two properties of the tracer:
+and the firmware's source (`/root/src/specter-diy` at `8eab8c3`) shows that three
+classes, 32 checks, are two properties of the tracer:
 
 1. **A button of a pair was registered twice.** The tracer cannot enumerate a screen's
    children in this build, so it registers every button the firmware creates: it wraps
@@ -89,38 +93,45 @@ classes, 30 checks, are two properties of the tracer:
    Prompt, HostSettings, Bip85MnemonicScreen, XPubScreen.
 2. **The list was in the order of creation.** `Alert` creates its Close button before a
    subclass adds another above it (`QRWithSD`, `src/apps/bip85.py`: Close at y 700, "Save to
-   SD card" at y 610). The spec lists a screen's buttons as they stand.
+   SD card" at y 610). The wallet screen creates its arrows after Close and places them at
+   y 253. The spec lists a screen's buttons as they stand.
 
-Two commits fix both (pull request #14): a button is registered once, and the snapshot sorts
-the registered buttons by their coordinates, top to bottom then left to right. Measured on
-`main` `7f74eff` with them: gate PASS 61 of 61 on the three executors; nightly 59 of 59; the
-ladder clean with the tier at 35 of 36 on the spec model and on rust_sim, 17 of 36 on the
+**The comparison tool.** The second form of `tools/specgen/button_diff.py` left the symbols
+without a word out of the device's list and not out of the model's. On a keyboard that is
+right (the backspace and the clear key), on the wallet screen it is wrong: the arrows are
+buttons there, on both sides. The rule is the same on both sides now: on a screen that shows
+ten or more single digits or letters, symbols without a word are keys.
+
+Two commits fix the tracer (pull request #14): a button is registered once, and the snapshot
+sorts the registered buttons by their coordinates, top to bottom then left to right. Measured
+on `main` `7f74eff` with them: gate PASS 61 of 61 on the three executors; nightly 59 of 59;
+the ladder clean with the tier at 35 of 36 on the spec model and on rust_sim, 17 of 36 on the
 firmware, the figures of `main`. The same comparison as above, on the new traces (36
 firmware-replayable stories, 339 screen checks):
 
 | comparison | checks equal |
 |---|---|
 | the whole list, as the harness compares it | 203 of 339 |
-| without the keyboard keys, the keyboard control `fix` and symbols without a word | 326 of 339 |
+| without the keyboard keys, the keyboard control `fix` and the symbols without a word | 328 of 339 |
 
 No screen lists a button twice; QRWithSD, ExportMnemonicScreen, QRAlert, Bip85MnemonicScreen,
-XPubScreen, Prompt and HostSettings equal the model's whole list on every check. The 13
+XPubScreen, Prompt and HostSettings equal the model's whole list on every check. The 11
 left:
 
 | class | checks | where |
 |---|---|---|
 | the device shows Back and Done on a text-input screen; the model lists no button | 5 | InputScreen |
-| the model lists buttons the device does not show | 3 | WalletScreen 2 (the arrows), Menu "Select a file" 1 |
+| the model lists a file the device does not show | 1 | Menu "Select a file" |
 | different buttons on both sides, at differences the landing records | 3 | RecoverMnemonicScreen 2, Menu 1 |
 | the same two buttons in a row, the model listing `Next, Cancel` and the firmware drawing Cancel on the left | 2 | PinScreen, "First enter your old PIN code" (gen.033, gen.034) |
 
-The last class appeared with the second commit, so it is named exactly: the spec row
-`pin.change.old` (`spec/flows/core.json`) lists the buttons in the order the firmware creates
-them (`next_button` first), and `align_button_pair(cancel_button, next_button)` puts Cancel on
-the left. On prompts the spec lists Cancel first, which is both.
-
-No committed story compares a whole button list (0 of the 120 stories use `buttons_exact`), and
-the gate passes 61 of 61 on the three executors: the gate sees none of these.
+Read in the firmware's source. Back and Done on a text-input screen are keys of its
+keyboard (`CHARSET` in `src/gui/screens/input.py`), as they are on the recovery screen, where
+the spec lists them as buttons; the input rows of the spec list none, and a story clicks Done
+all the same. The last class appeared with the second commit, so it is named exactly: the
+spec row `pin.change.old` (`spec/flows/core.json`) lists the buttons in the order the firmware
+creates them (`next_button` first), and `align_button_pair(cancel_button, next_button)` puts
+Cancel on the left. On prompts the spec lists Cancel first, which is both.
 
 ## What this shows
 
@@ -128,11 +139,12 @@ the gate passes 61 of 61 on the three executors: the gate sees none of these.
   the two models agree on every list.
 - Against the firmware the harness's whole list is not usable as it is: the firmware reports
   every tappable widget, the keyboard's keys among them, where the spec model lists the logical
-  buttons. A comparison that leaves keys and bare symbols out passes 326 of 339 checks on the
-  traces of the fixed tracer and leaves 13, in four classes, each now between the spec model
-  and the firmware.
-- Thirty of the 42 differences counted at first were the measuring instrument's. A class of
-  differences is read in the instrument before it is recorded as a difference of the device.
+  buttons. A comparison that leaves the keys out passes 328 of 339 checks on the
+  traces of the fixed tracer and leaves 11: three classes between the spec model and the
+  firmware or its card, and three at recorded differences.
+- Thirty-two of the 42 differences counted at first were the tracer's, and two more the
+  comparison tool's own. A class of differences is read in the instruments, both of them,
+  before it is recorded as a difference of the device.
 
 ## Proposed changes (not made)
 
@@ -144,8 +156,8 @@ the gate passes 61 of 61 on the three executors: the gate sees none of these.
    symbols without a word are left out. With it, the generated stories could carry whole lists
    on every executor.
 3. Spec model, as candidates for the owner's divergence work: the button lists of the
-   text-input screens (Back, Done), the arrows of WalletScreen, the file entries of "Select a
-   file", and the order of `pin.change.old`.
+   text-input screens (Back and Done, listed on the recovery screen and not on the input
+   rows), the files of "Select a file", and the order of `pin.change.old`.
 4. The generated tier for the spec model and rust_sim with whole lists: 14 mutants instead of
    12. The option exists (`--exact-buttons`); the standing use is a decision (GEN-020).
 
@@ -169,8 +181,9 @@ the gate passes 61 of 61 on the three executors: the gate sees none of these.
    list costs nothing and kills two more seeded defects.
 2. Against the firmware, compare the logical buttons: the firmware lists the keys of its
    keyboards.
-3. Whole lists turned up 42 differences; 30 were the tracer's, 12 the spec model's or recorded,
-   and one more the order of one spec row. Read the instrument before the device.
+3. Whole lists turned up 42 differences; 32 were the tracer's and 10 the spec model's or
+   recorded, and one more was the order of one spec row. Read both instruments before the
+   device.
 4. A story's path on the firmware is read from the traces of the run with the weaker form,
    because there the stories run furthest.
 5. `tools/specgen/verify_tier.py --exact-buttons` measures all of it in one command.

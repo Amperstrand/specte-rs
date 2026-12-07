@@ -10,6 +10,12 @@ classes every difference between the model's list and the device's.
 
 A trace holds one observation of the initial screen and then one after every action. A story is
 followed from its first check to the check where its title check would fail on the device.
+
+Two comparisons are made on every check. The whole list, as the harness compares it. And a
+second one that leaves the keys of a keyboard out: a screen that shows ten or more single
+digits or letters has a keyboard, and there the keys and the symbols without a word are keys.
+The same rule is applied to the model's list and to the device's; a symbol without a word on
+a screen without a keyboard is a button on both sides (the arrows of the wallet screen).
 """
 import argparse
 import collections
@@ -29,6 +35,11 @@ def is_key(label: str) -> bool:
 
 def is_bare_symbol(label: str) -> bool:
     return bool(label) and all(ord(c) in range(0xF000, 0xF100) or c.isspace() for c in label)
+
+
+def logical_buttons(labels: list[str], keyboard: bool) -> list[str]:
+    """The labels without the keys of a keyboard; the same rule for both sides."""
+    return [b for b in labels if not is_key(b) and not (keyboard and is_bare_symbol(b))]
 
 
 def classify(want: list[str], have: list[str]) -> str:
@@ -84,8 +95,9 @@ def main() -> int:
             row[0] += 1
             exact += want == have
             row[1] += want == have
-            want_logical = [b for b in want if not is_key(b)]
-            have_logical = [b for b in have if not is_key(b) and not is_bare_symbol(b)]
+            keyboard = sum(1 for b in have if len(b) == 1 and b.isalnum()) >= 10
+            want_logical = logical_buttons(want, keyboard)
+            have_logical = logical_buttons(have, keyboard)
             same = want_logical == have_logical
             logical += same
             row[2] += same

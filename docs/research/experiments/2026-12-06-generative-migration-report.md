@@ -217,11 +217,11 @@ cp build/specgen/rust-tests/*.rs rust/model/tests/
 
 Then the commands in each document; since 2026-12-07 one command does it all,
 `tools/specgen/verify_tier.py` (`tools/specgen/README.md`). Snapshots:
-`build/snapshots/final-generative-migration-r6.tar` (tools, documents, patches, every artifact
-named here, the ladder's reports of its five runs, and the gate and nightly logs of the
-proposal branch; sha256 beside it), with earlier ones `e1-e2-identity-exploration.tar`,
-`e2-e3-e6-generated-stories.tar`, `final-generative-migration.tar`, `-r2.tar`, `-r3.tar`,
-`-r4.tar` and `-r5.tar` (states of the earlier same-day close-outs).
+`build/snapshots/final-generative-migration-r7.tar` (tools, documents, patches, every artifact
+named here, the ladder's reports of its six runs, and the gate and nightly logs of the two
+proposal branches; sha256 beside it), with earlier ones `e1-e2-identity-exploration.tar`,
+`e2-e3-e6-generated-stories.tar`, `final-generative-migration.tar`, `-r2.tar` to `-r6.tar`
+(states of the earlier same-day close-outs).
 
 ## Use of the host and of models
 
@@ -358,11 +358,12 @@ and the nightly tier 59 of 59 (the review lane repeated both on `96745e1` with t
 commits; `tools/specgen/test_identity.py` passes on `7f74eff`).
 
 A correction to E7 followed. Of the 42 screen checks on which the firmware's button list
-differed from the model's whole list, 30 were two properties of the harness's tracer
+differed from the model's whole list, 32 were two properties of the harness's tracer
 (`tools/legacy_sim/trace_sim.py`): it registered the two buttons of a pair twice, and it
 listed buttons in the order the firmware creates them. Two commits fix both (pull request
 #14, on `7f74eff`: gate PASS, nightly 59 of 59, the ladder clean with the figures of `main`;
-on the new traces 326 of 339 screen checks equal without the keyboard keys). Thirteen remain,
-between the spec model and the firmware, among them the order of one spec row,
+on the new traces 328 of 339 screen checks equal without the keyboard keys). Eleven remain,
+between the spec model and the firmware or its card, among them the order of one spec row,
 `pin.change.old`. The lesson is 2.10 of the retrospective: a difference between the model and
-the device is read in the instrument before it is recorded as a difference of the device.
+the device is read in both instruments, the comparison tool and the tracer, before it is
+recorded as a difference of the device.

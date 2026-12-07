@@ -21,7 +21,7 @@ branch named with it.
 | 10:36 to 10:58 | four proposals for files that judge work, each one commit on an infrastructure branch, measured once each and once together | 22 min |
 | 11:11 to 11:38 | E7, whole button lists in the generated stories: two more seeded defects die between the models; on the firmware, 42 differences beyond the keyboards | 27 min |
 | 11:38 to 11:54 | the ladder reports every measure (coverage, mutants); one run holds them all; `main` moved a third time, rebased | 16 min |
-| 11:54 to 12:26 | the tracer of the firmware simulator read against the firmware's source: 30 of E7's 42 were the tracer's; two commits, pull request #14. #13 merged at 12:07 by the owner's review lane; the tracer's measurement, one minute old, stopped and repeated on the rebased tip | 32 min |
+| 11:54 to 12:26 | the tracer of the firmware simulator read against the firmware's source: 32 of E7's 42 were the tracer's; two commits, pull request #14. #13 merged at 12:07 by the owner's review lane; the tracer's measurement, one minute old, stopped and repeated on the rebased tip | 32 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
 
@@ -159,16 +159,24 @@ the spec model and the firmware" (`9f7b456`). An hour later the firmware's sourc
 the first of them, the buttons listed twice on every prompt: the firmware draws two buttons.
 The double listing came from `tools/legacy_sim/trace_sim.py`, the launcher that produces the
 harness's traces of the simulator: it registers the two buttons of a pair twice, and it lists
-buttons in the order the firmware creates them. Thirty of the 42 were the tracer's. Twelve are
-the spec model's or recorded differences, and one more, the order of a single spec row,
+buttons in the order the firmware creates them. Thirty-two of the 42 were the tracer's. Ten
+are the spec model's or recorded differences, and one more, the order of a single spec row,
 appeared once the tracer reported positions.
 
-Changed: two commits on the tracer (pull request #14), measured on `7f74eff`; E7 carries its
-correction; the backlog has GEN-023.
+It happened again inside the correction, with the other instrument: the comparison tool
+(`tools/specgen/button_diff.py`) left the symbols without a word out of the device's list and
+not out of the model's, which counted the arrows of the wallet screen, shown by the firmware
+and listed by the model, as a difference. A run with the tracer's debug switch showed the
+arrows in the snapshot; the tool was read after the device. The rule is the same on both sides
+now.
 
-Rule: a difference between the model and the device is read in the instrument before it is
-recorded as a difference of the device: how the snapshot is made, then the firmware's source.
-A document that is corrected says so where it was wrong.
+Changed: two commits on the tracer (pull request #14), measured on `7f74eff`; the tool
+compares with one rule for both sides; E7 carries both corrections; the backlog has GEN-023.
+
+Rule: a difference between the model and the device is read in both instruments before it is
+recorded as a difference of the device: the tool that compares, then the one that produces
+the snapshot, then the firmware's source. A document that is corrected says so where it was
+wrong, and counts its first version's numbers again.
 
 ## 3. What is repeatable now
 
@@ -230,7 +238,7 @@ An empty cell means: unchanged, or not taken again.
 | the generated tier on the firmware | none | 45 stories: 25 pass; 20 differences between the spec model and the firmware, listed in the landing document | 36 stories: 17 pass; 19 differences | Robot `legacy_sim` |
 | the generated tier on rust_sim | none | 43 of 45 (GEN-017, GEN-013) | 35 of 36 (GEN-013) | Robot `rust_sim` |
 | the generated tier on the spec model | none | 43 of 45 (the same two) | 35 of 36 | Robot spec |
-| the firmware's buttons against the model's whole list | not compared | 387 screen checks: 191 equal as the harness compares, 345 without the keyboard keys; 42 left, of which 30 the tracer's (2.10) | 339 screen checks, with the tracer of #14: 203 and 326; 13 left | `tools/specgen/button_diff.py` (E7) |
+| the firmware's buttons against the model's whole list | not compared | 387 screen checks: 191 equal as the harness compares, 345 without the keyboard keys; 42 left, of which 32 the tracer's (2.10) | 339 screen checks, with the tracer of #14: 203 and 328; 11 left | `tools/specgen/button_diff.py` (E7) |
 
 One run of the ladder holds every row it measures (11 min 09 s):
 `build/specgen/verify-main-final/report.md`. It ran before the rebase onto `abdb46d`; for every
@@ -286,8 +294,9 @@ open (pull request #14); 5 to 7 are not written.
    another shortly before (2.1).
 7. **A third form of the button comparison, for the firmware** (E7, GEN-022): the whole list
    in order, after the keyboard keys and symbols without a word are left out. With it the
-   generated stories could carry whole lists on every executor, and 13 screen checks in four
-   classes say where the spec model's buttons differ from the firmware's.
+   generated stories could carry whole lists on every executor, and 11 screen checks in three
+   classes, and at recorded differences, say where the spec model's buttons differ from the
+   firmware's.
 8. **The tracer of the firmware simulator** (2.10, GEN-023), commits `9277d00` and `4f25098`
    on pull request #14: a button of a pair is registered once, and the snapshot lists buttons
    as they stand on the screen. Measured on `7f74eff`: gate PASS 61 of 61 on three executors,

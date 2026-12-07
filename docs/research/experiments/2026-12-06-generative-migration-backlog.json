@@ -1,8 +1,8 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
- "updated": "2026-12-07T12:30:00Z",
- "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added",
+ "updated": "2026-12-07T12:45:00Z",
+ "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again",
  "entries": [
   {
    "id": "GEN-001",
@@ -760,14 +760,15 @@
   },
   {
    "id": "GEN-022",
-   "title": "The spec model's button lists differ from the firmware's on four classes of screens; no story compares a whole list",
+   "title": "The spec model's button lists differ from the firmware's in three places; no story compares a whole list",
    "kind": "process-improvement",
    "category": "spec",
    "priority": "P2",
    "status": "measured",
-   "hypothesis": "A story's buttons expectation is a subset test. Compared as a whole list on the traces of the fixed tracer (339 screen checks of the 36 firmware-replayable stories), the model's buttons and the firmware's differ on text-input screens (the device shows Back and Done, the model lists none), in the arrows of WalletScreen and the file entries of Select a file (the model lists them, the device does not show them), and in the order of the PIN-change screen (the spec row pin.change.old lists Next, Cancel; the firmware draws Cancel on the left). Three checks sit at differences the landing already records. The 30 other differences counted at first were the tracer's (GEN-023).",
+   "hypothesis": "A story's buttons expectation is a subset test. Compared as a whole list, without the keys of a keyboard, on the traces of the fixed tracer (339 screen checks of the 36 firmware-replayable stories), 328 checks equal and 11 differ: the text-input screens show Back and Done, keys of the firmware's keyboard, where the spec's input rows list no button although a story clicks Done (the recovery row lists the same keys as buttons, 5 checks); the model lists a file of Select a file that the simulator's card does not hold (1); the spec row pin.change.old lists Next, Cancel where the firmware draws Cancel on the left (2); and three sit at differences the landing already records. The 32 other differences counted at first were the tracer's (GEN-023).",
    "evidence": [
-    "tools/specgen/button_diff.py on the traces of build/specgen/verify-tracer (main 7f74eff with pull request #14, 2026-12-07): 339 screen checks; whole list equal 203; equal without the keyboard keys 326; the 13 left: InputScreen 5, WalletScreen 2, Menu 1, PinScreen 2 (pin.change.old), recorded differences 3",
+    "tools/specgen/button_diff.py on the traces of build/specgen/verify-tracer (main 7f74eff with pull request #14, 2026-12-07 12:23 UTC): 339 screen checks; whole list equal 203; equal without the keys 328; the 11 left: InputScreen 5, PinScreen 2 (pin.change.old), Menu 1, recorded differences 3",
+    "firmware source /root/src/specter-diy at 8eab8c3: src/gui/screens/input.py CHARSET carries Back and Done as keys of the text keyboard; src/gui/screens/input.py PinScreen creates next_button before cancel_button and align_button_pair puts the first on the left",
     "0 of the 120 committed stories use buttons_exact; the gate passes 61 of 61 on the three executors",
     "the generated tier with whole lists: 43 of 45 on the spec model and on rust_sim before the merge of #13, 0 of 45 on the firmware simulator"
    ],
@@ -776,8 +777,8 @@
     "spec/flows/*.json",
     "spec/menus.json"
    ],
-   "experiment": "Decide per class whether the firmware or the model is right. For the harness: a third form of the button comparison for the firmware (the whole list in order, without the keyboard keys and symbols without a word); then generated stories with whole lists on every executor.",
-   "baseline_metric": "13 of 339 screen checks differ once keys are left out (2026-12-07, main 7f74eff with the tracer of pull request #14); 203 of 339 with the harness's whole list",
+   "experiment": "Decide per class whether the firmware or the model is right: list Back and Done on the input rows as on the recovery row, or let a story's click on them be refused; the order of pin.change.old; where the files of Select a file come from on the simulator. For the harness: a third form of the button comparison for the firmware (the whole list in order, without the keys of a keyboard); then generated stories with whole lists on every executor.",
+   "baseline_metric": "11 of 339 screen checks differ once the keys are left out (2026-12-07, main 7f74eff with the tracer of pull request #14); 203 of 339 with the harness's whole list",
    "success_criteria": "generated stories compare whole lists on every executor; the classes decided are either fixed in the model or recorded as differences",
    "estimated_effort": "medium",
    "risk": "low: a stricter comparison; stories that rely on the subset form would fail visibly",
@@ -816,7 +817,7 @@
     "tools/legacy_sim/trace_sim.py"
    ],
    "experiment": "Two commits, pull request #14: _register leaves out a button already registered for the screen; snapshot() sorts the registered buttons by their coordinates, top to bottom then left to right. Measured on main 7f74eff with them: gate PASS 61 of 61 on three executors; nightly 59 of 59; the ladder clean with the figures of main (35, 35, 17 of 36).",
-   "baseline_metric": "30 of 387 screen checks of E7 differed for the tracer (18 listed twice, 12 in creation order)",
+   "baseline_metric": "32 of 387 screen checks of E7 differed for the tracer (18 listed twice, 14 in creation order)",
    "success_criteria": "no screen lists a button twice; every screen whose buttons the spec lists in drawn order equals the model's whole list; no committed story changes its result",
    "estimated_effort": "small",
    "risk": "low: the committed stories use the subset form of buttons; tools/crawl_legacy.py pressed a pair's buttons twice and will press them once; tools that diff traces across versions see the order change once",
@@ -831,7 +832,7 @@
     "build/specgen/verify-tracer (gate, nightly and ladder logs of the branch)"
    ],
    "owner_approval_required": true,
-   "measured": "2026-12-07 12:23 UTC: on 4f25098 gate PASS, nightly 59 of 59 three times, ladder clean, 35/35/17 of 36; on the new traces 326 of 339 screen checks equal without the keys (was 345 of 387 on another tier), no screen lists a button twice"
+   "measured": "2026-12-07 12:23 UTC: on 4f25098 gate PASS, nightly 59 of 59 three times, ladder clean, 35/35/17 of 36; on the new traces 328 of 339 screen checks equal without the keys, no screen lists a button twice, no screen lists a subclass's button below the base class's"
   }
  ]
 }
