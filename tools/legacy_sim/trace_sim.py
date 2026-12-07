@@ -143,7 +143,12 @@ def _instrument():
             if getattr(cbk, "__name__", "") == "set_value" and len(args) == 1:
                 value = args[0]
                 has_value = True
-        SCREEN_BTNS.setdefault(id(screen), []).append(
+        # The firmware's add_button_pair calls add_button, which is wrapped by now, so a
+        # button of a pair arrives here twice, once from each wrapper. Registered once.
+        entries = SCREEN_BTNS.setdefault(id(screen), [])
+        if any(e["btn"] is btn for e in entries):
+            return
+        entries.append(
             {"btn": btn, "text": text, "value": value, "has_value": has_value,
              "cb": callback, "scr": screen, "gen": _STATE["gen"]})
 
