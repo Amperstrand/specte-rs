@@ -60,13 +60,26 @@ MASKS = [
     r"\b\d{2,}\b",
     r"(?:[a-z]{3,8}\s+){5,}[a-z]{3,8}",
 ]
-HINT = re.compile(r"""((?:these words|recognize these words)[^"']*["'],\s*["'])([A-Za-z]+)(["'])""")
+ONE_WORD = re.compile(r"[a-z]+")
 
 
 def hush(text: str) -> str:
     for rx in MASKS:
         text = re.sub(rx, "<masked>", text)
-    return HINT.sub(r"\1<hint>\3", text)
+    return text
+
+
+def hush_hint(step: dict) -> dict:
+    """A screen that says 'these words' shows a word of the device's mnemonic next to it: every
+    one-word lowercase text of such a screen is replaced."""
+    texts = [w.get("text") for w in step.get("widgets", []) if isinstance(w.get("text"), str)]
+    if not any("these words" in t for t in texts):
+        return step
+    for w in step.get("widgets", []):
+        text = w.get("text")
+        if isinstance(text, str) and ONE_WORD.fullmatch(text):
+            w["text"] = "<hint>"
+    return step
 
 
 def load_stories(suite: str, ids: list[str]) -> list[dict]:
@@ -96,7 +109,12 @@ def observe(d, first: float, quiet: float = 0.8) -> dict | None:
     return last
 
 
-def run_story(d, story: dict) -> dict:
+SD_STEP = re.compile(r"Save to SD|Open SD card file|\(plaintext\)")
+
+
+def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
+    """One story from a fresh device. A step that needs something the board reports as absent
+    (absent: names of !status flags) ends the story as skipped at that step."""
     import crawl_legacy as C
     from specter_harness.expectations import check_expectation
 
@@ -107,6 +125,10 @@ def run_story(d, story: dict) -> dict:
         res["ok"] = True
         for i, step in enumerate(story["steps"]):
             expect = step.get("expect") or {}
+            text = " ".join(str(v) for k, v in step.items() if k not in ("action", "expect"))
+            if "sd" in (absent or []) and SD_STEP.search(text):
+                res.update(ok="skip", skipped_at=i, reason="needs an SD card; the board reports none")
+                break
             errs = check_expectation(cur, expect)
             pending = not expect or bool(errs)
             C.perform(d, [{"do": step["action"], **{k: v for k, v in step.items() if k not in ("action", "expect")}}])
@@ -119,7 +141,7 @@ def run_story(d, story: dict) -> dict:
                 break
         else:
             res["steps_passed"] = len(story["steps"])
-    except Exception as ex:  # noqa: BLE001
+    except Exception as ex:
         res.update(ok=None, error=hush(f"{type(ex).__name__}: {str(ex)[:200]}"))
     res["seconds"] = round(time.monotonic() - t0, 1)
     return res
@@ -150,14 +172,20 @@ def main() -> int:
     from specter_harness.device import diff_traces, normalize_trace
 
     summary: dict = {"target": args.target, "suite": args.suite, "stories": {}}
+    absent = None
     if args.target == "serial":
         from specter_harness.device import DeviceSession
 
         d = DeviceSession(target="serial", fresh=False, artifacts=str(out / args.target / "artifacts"))
         try:
             ident = d._backend.read_identity()
+            sd = d._backend.status().get("sd")
         finally:
             d.close()
+        summary["board"] = {"sd": sd}
+        absent = ["sd"] if sd is False else None
+        if sd is False:
+            print("board: no SD card; a story stops as skipped at its first step that needs one", flush=True)
         summary["identity"] = {k: ident.get(k) for k in ("firmware", "head_end", "tail_end", "device", "git")}
         if args.image is not None:
             import bundle_identity
@@ -178,24 +206,30 @@ def main() -> int:
         d = None
         try:
             d = new_session(args.target, out)
-            r = run_story(d, story)
+            r = run_story(d, story, absent)
             path = out / "traces" / f"{sid}.{args.target}.json"
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(hush(json.dumps({"target": args.target, "id": sid,
-                                             "steps": normalize_trace(d.trace.steps, MASKS)}, ensure_ascii=False)) + "\n")
+            path.write_text(json.dumps({"target": args.target, "id": sid,
+                                        "steps": normalize_trace(d.trace.steps, MASKS)}, ensure_ascii=False) + "\n")
+            path.with_suffix(".layout.json").write_text(json.dumps(
+                {"target": args.target, "id": sid,
+                 "steps": [hush_hint(s) for s in normalize_trace(d.trace.steps, MASKS, True)]}, ensure_ascii=False) + "\n")
         finally:
             if d is not None:
                 d.close()
         summary["stories"][sid] = r
-        line = (f"{sid:<9} {'PASS' if r['ok'] else 'FAIL' if r['ok'] is False else 'NONE'} "
-                f"{r.get('steps_passed', 0)}/{r['steps_total']} steps {r['seconds']:6.1f} s")
+        verdict = {True: "PASS", False: "FAIL", "skip": "SKIP"}.get(r["ok"], "NONE")
+        line = f"{sid:<9} {verdict} {r.get('steps_passed', 0)}/{r['steps_total']} steps {r['seconds']:6.1f} s"
         if r["ok"] is False:
             line += f"  step {r['failed_step']} {r['action']}: {r['errors'][0][:150]}"
         elif r["ok"] is None:
             line += f"  {r['error'][:150]}"
-        other = ([p for p in args.against.glob(f"{sid}.*.json") if not p.name.endswith(f".{args.target}.json")]
+        elif r["ok"] == "skip":
+            line += f"  step {r['skipped_at']} {r['reason']}"
+        other = ([p for p in args.against.glob(f"{sid}.*.json")
+                  if not p.name.endswith(f".{args.target}.json") and not p.name.endswith(".layout.json")]
                  if args.against else [])
-        if other:
+        if other and r["ok"] != "skip":
             base = json.loads(other[0].read_text())
             diffs = diff_traces(json.loads(path.read_text())["steps"], base["steps"])
             summary["stories"][sid]["trace_diffs"] = diffs
@@ -211,6 +245,7 @@ def main() -> int:
     verdicts = [v["ok"] for v in summary["stories"].values()]
     summary["passed"] = verdicts.count(True)
     summary["failed"] = verdicts.count(False)
+    summary["skipped"] = verdicts.count("skip")
     summary["not_judged"] = verdicts.count(None)
     print(json.dumps(summary, ensure_ascii=False), flush=True)
     return 0 if verdicts and summary["failed"] == 0 and summary["not_judged"] == 0 else 1
