@@ -1,0 +1,268 @@
+warning: real-ui@0.1.0: warning: Path element is not supported with the software renderer
+warning: real-ui@0.1.0:    --> SP/real-ui/ui/app.slint:148:9
+warning: real-ui@0.1.0:     |
+warning: real-ui@0.1.0: 148 |         Path {
+warning: real-ui@0.1.0:     |         ^^^^^
+warning: real-ui@0.1.0:     |
+warning: real-ui@0.1.0: warning: Path element is not supported with the software renderer
+warning: real-ui@0.1.0:    --> SP/real-ui/ui/app.slint:155:9
+warning: real-ui@0.1.0:     |
+warning: real-ui@0.1.0: 155 |         Path {
+warning: real-ui@0.1.0:     |         ^^^^^
+   Compiling real-ui v0.1.0 (SP/real-ui)
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3045:22
+     |
+3045 |              + sp :: r#Path :: FIELD_OFFSETS . r#anti_alias) . apply_pin (_self) . set ({
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3050:22
+     |
+3050 |              + sp :: r#Path :: FIELD_OFFSETS . r#elements) . apply_pin (_self) . set ({
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `PathData` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3051:25
+     |
+3051 | ...   (sp :: PathData :: Events (sp :: SharedVector :: < _ > :: from_slice (& sp :: Slice :: from_slice (& [sp :: r#PathEvent :: r...
+     |              ^^^^^^^^ could not find `PathData` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3180:22
+     |
+3180 |              + sp :: r#Path :: FIELD_OFFSETS . r#fill) . apply_pin (_self) . set ({
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3186:26
+     |
+3186 |                  + sp :: r#Path :: FIELD_OFFSETS . r#stroke) . apply_pin (_self) , & self_rc , move | self_rc | {
+     |                          ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3196:26
+     |
+3196 |                  + sp :: r#Path :: FIELD_OFFSETS . r#stroke_width) . apply_pin (_self) , & self_rc , move | self_rc | {
+     |                          ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3205:22
+     |
+3205 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_height) . apply_pin (_self) . set ({
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3210:22
+     |
+3210 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_width) . apply_pin (_self) . set ({
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3215:22
+     |
+3215 |              + sp :: r#Path :: FIELD_OFFSETS . r#anti_alias) . apply_pin (_self) . set ({
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3220:22
+     |
+3220 |              + sp :: r#Path :: FIELD_OFFSETS . r#elements) . apply_pin (_self) . set ({
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `PathData` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3221:25
+     |
+3221 | ...   (sp :: PathData :: Events (sp :: SharedVector :: < _ > :: from_slice (& sp :: Slice :: from_slice (& [sp :: r#PathEvent :: r...
+     |              ^^^^^^^^ could not find `PathData` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3245:22
+     |
+3245 |              + sp :: r#Path :: FIELD_OFFSETS . r#fill) . apply_pin (_self) . set ({
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3251:26
+     |
+3251 |                  + sp :: r#Path :: FIELD_OFFSETS . r#stroke) . apply_pin (_self) , & self_rc , move | self_rc | {
+     |                          ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3261:26
+     |
+3261 |                  + sp :: r#Path :: FIELD_OFFSETS . r#stroke_width) . apply_pin (_self) , & self_rc , move | self_rc | {
+     |                          ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3270:22
+     |
+3270 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_height) . apply_pin (_self) . set ({
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3275:22
+     |
+3275 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_width) . apply_pin (_self) . set ({
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3280:22
+     |
+3280 |              + sp :: r#Path :: FIELD_OFFSETS . r#anti_alias) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3283:22
+     |
+3283 |              + sp :: r#Path :: FIELD_OFFSETS . r#clip) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3286:22
+     |
+3286 |              + sp :: r#Path :: FIELD_OFFSETS . r#fill) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3289:22
+     |
+3289 |              + sp :: r#Path :: FIELD_OFFSETS . r#fill_rule) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3292:22
+     |
+3292 |              + sp :: r#Path :: FIELD_OFFSETS . r#stroke_line_cap) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3295:22
+     |
+3295 |              + sp :: r#Path :: FIELD_OFFSETS . r#stroke_line_join) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3298:22
+     |
+3298 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_height) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3301:22
+     |
+3301 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_width) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3304:22
+     |
+3304 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_x) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3307:22
+     |
+3307 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_y) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3310:22
+     |
+3310 |              + sp :: r#Path :: FIELD_OFFSETS . r#anti_alias) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3313:22
+     |
+3313 |              + sp :: r#Path :: FIELD_OFFSETS . r#clip) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3316:22
+     |
+3316 |              + sp :: r#Path :: FIELD_OFFSETS . r#fill) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3319:22
+     |
+3319 |              + sp :: r#Path :: FIELD_OFFSETS . r#fill_rule) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3322:22
+     |
+3322 |              + sp :: r#Path :: FIELD_OFFSETS . r#stroke_line_cap) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3325:22
+     |
+3325 |              + sp :: r#Path :: FIELD_OFFSETS . r#stroke_line_join) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3328:22
+     |
+3328 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_height) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3331:22
+     |
+3331 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_width) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3334:22
+     |
+3334 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_x) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0433]: cannot find `Path` in `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:3337:22
+     |
+3337 |              + sp :: r#Path :: FIELD_OFFSETS . r#viewbox_y) . apply_pin (_self) . set_constant () ;
+     |                      ^^^^^^ could not find `Path` in `sp`
+
+error[E0425]: cannot find type `Path` in module `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:2773:61
+     |
+2773 | ...   r#rectangle_23 : sp :: r#Empty , r#path_24 : sp :: r#Path , r#path_25 : sp :: r#Path , r#model_data : sp :: Property < r#Spi...
+     |                                                          ^^^^^^ not found in `sp`
+
+error[E0425]: cannot find type `Path` in module `sp`
+    --> SP/target/thumbv7em-none-eabihf/release/build/real-ui/00dcd963780299a5/out/app.rs:2773:88
+     |
+2773 | ...   r#rectangle_23 : sp :: r#Empty , r#path_24 : sp :: r#Path , r#path_25 : sp :: r#Path , r#model_data : sp :: Property < r#Spi...
+     |                                                                                     ^^^^^^ not found in `sp`
+
+warning: use of deprecated method `core::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+  --> real-ui/src/main.rs:27:14
+   |
+27 |         TAPS.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |v| Some(v.wrapping_mul(31).wrapping_add(i.max(0) as usize + 1))).ok();
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+27 -         TAPS.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |v| Some(v.wrapping_mul(31).wrapping_add(i.max(0) as usize + 1))).ok();
+27 +         TAPS.try_update(Ordering::Relaxed, Ordering::Relaxed, |v| Some(v.wrapping_mul(31).wrapping_add(i.max(0) as usize + 1))).ok();
+   |
+
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.
+warning: `real-ui` (bin "real-ui") generated 1 warning
+warning: real-ui@0.1.0: warning: Path element is not supported with the software renderer
+warning: real-ui@0.1.0:    --> SP/real-ui/ui/app.slint:148:9
+warning: real-ui@0.1.0:     |
+warning: real-ui@0.1.0: 148 |         Path {
+warning: real-ui@0.1.0:     |         ^^^^^
+warning: real-ui@0.1.0:     |
+warning: real-ui@0.1.0: warning: Path element is not supported with the software renderer
+warning: real-ui@0.1.0:    --> SP/real-ui/ui/app.slint:155:9
+warning: real-ui@0.1.0:     |
+warning: real-ui@0.1.0: 155 |         Path {
+warning: real-ui@0.1.0:     |         ^^^^^
+error: could not compile `real-ui` (bin "real-ui") due to 38 previous errors; 1 warning emitted

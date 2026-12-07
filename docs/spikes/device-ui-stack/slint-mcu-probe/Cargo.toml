@@ -1,0 +1,23 @@
+[package]
+name = "slint-mcu-probe"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "specte-rs spike: Slint 1.15.1 no_std software-renderer probe for thumbv7em-none-eabihf (same source builds and renders on the host)"
+
+[dependencies]
+# The exact pin specte-rs uses (rust/sim/Cargo.toml), with the std-bearing features removed.
+# Which features are needed is decided by experiment; see the [features] table and REPORT.md.
+slint = { version = "=1.15.1", default-features = false }
+
+[build-dependencies]
+slint-build = "=1.15.1"
+
+[features]
+default = ["compat-1-2", "unsafe-single-threaded", "libm", "renderer-software"]
+compat-1-2 = ["slint/compat-1-2"]
+unsafe-single-threaded = ["slint/unsafe-single-threaded"]
+libm = ["slint/libm"]
+renderer-software = ["slint/renderer-software"]
+# Escape hatch for the host build only (NOT used: the host build uses the same features as the MCU).
+host-std = ["slint/std"]

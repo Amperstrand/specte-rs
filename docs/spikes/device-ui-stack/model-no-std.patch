@@ -1,0 +1,61 @@
+--- a/rust/model/Cargo.toml
++++ b/rust/model/Cargo.toml
+@@ -8,5 +8,7 @@
+ publish.workspace = true
+ 
+ [dependencies]
+-serde = { version = "1", features = ["derive"] }
+-serde_json = "1"
++# SPIKE CHANGE (no_std enumeration): serde's default `std` feature off, derive kept;
++# serde_json in `alloc` mode instead of `std`. No other change.
++serde = { version = "1", default-features = false, features = ["derive"] }
++serde_json = { version = "1", default-features = false, features = ["alloc"] }
+--- a/rust/model/src/lib.rs
++++ b/rust/model/src/lib.rs
+@@ -10,11 +10,21 @@
+ //!    code of the firmware is this interpreter, specialised;
+ //! 2. replay the user stories (`spec/stories`) as tests, so every story is
+ //!    checked against the model in `cargo test` exactly as it is checked
+-//!    against the legacy simulator by the Robot suites.
++//! against the legacy simulator by the Robot suites.
++
++// SPIKE CHANGE (no_std enumeration): the crate must opt out of std explicitly.
++#![no_std]
++extern crate alloc;
++
++// SPIKE CHANGE (no_std enumeration): items the std prelude provided (no semantics change).
++use alloc::format;
++use alloc::string::{String, ToString};
++use alloc::vec;
++use alloc::vec::Vec;
+ 
+ use serde::Deserialize;
+ use serde_json::Value as J;
+-use std::collections::BTreeMap;
++use alloc::collections::BTreeMap;
+ 
+ pub const SPEC_JSON: &str = include_str!("../spec.json");
+ 
+@@ -607,7 +617,10 @@
+         let mut keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
+         if kb["shuffle"].as_bool() == Some(true) && !keys.is_empty() {
+             self.pad_seq += 1;
+-            let clock = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0);
++            // SPIKE CHANGE (no_std enumeration): stand-in for the one real std dependency.
++            // Original: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
++            // A firmware port needs an injected time/entropy source instead of this constant.
++            let clock: u64 = 0;
+             // the digits change cells, the clear key and the blank keep theirs
+             let digits: Vec<usize> = (0..keys.len()).filter(|&i| !keys[i].is_empty() && keys[i].chars().all(|c| c.is_ascii_digit())).collect();
+             let mut rolled: Vec<String> = digits.iter().map(|&i| keys[i].clone()).collect();
+@@ -1038,6 +1051,10 @@
+ /// versions 1-10, mask 0). Versions 1-10 carry up to 213 bytes, more than a "bitcoin:" address
+ /// URI or an xpub; a longer payload gives an empty matrix and no code is drawn.
+ pub mod qr {
++    // SPIKE CHANGE (no_std enumeration): items the std prelude provided (no semantics change).
++    use alloc::vec;
++    use alloc::vec::Vec;
++
+     /// level M, per version: error correction codewords per block, then blocks and data codewords of group 1 and 2
+     const BLOCKS: [[usize; 5]; 10] = [
+         [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0],

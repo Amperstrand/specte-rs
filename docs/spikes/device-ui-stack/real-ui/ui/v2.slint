@@ -1,0 +1,133 @@
+// specte-rs: generic, data-driven device screen.
+//
+// The view model is the harness snapshot (template + texts + buttons) laid out
+// by the spec: `labels` and `buttons` come with their boxes, styles and colors
+// from the compiled spec (rust/model/spec.json), so this file holds no theme
+// values and no per-screen code. Another toolkit (embedded-graphics) renders
+// the same view model; the Robot suites assert the snapshot, not the toolkit.
+export struct Lbl {
+    x: length, y: length, w: length, h: length,
+    text: string, size: length, color: color, center: bool, wrap: bool, char-wrap: bool, opacity: float,
+}
+export struct Btn {
+    x: length, y: length, w: length, h: length,
+    text: string, color: color, text-color: color, enabled: bool,
+}
+export struct Sw {
+    x: length, y: length, w: length, h: length,
+    is-on: bool, track: color, track-on: color, knob: color, action: string,
+}
+
+export struct Ta {
+    x: length, y: length, w: length, h: length,
+    text: string, size: length, color: color, spacing: length,
+}
+export struct PadKey {
+    x: length, y: length, w: length, h: length,
+    key: string, text: string, size: length, color: color, text-color: color,
+}
+export struct Qr {
+    x: length, y: length, w: length, h: length,
+    card: color, radius: length,
+    mx: length, my: length, ms: length,
+    image: image,
+}
+// spinner arc: a ring with a 30 degree segment, the first frame of the legacy animation
+export struct Spinner {
+    x: length, y: length, w: length, h: length,
+    width: length, color: color, track: color,
+}
+// message box: a panel with its text over a dark overlay (`overlay` = 0..1)
+export struct Mbox {
+    x: length, y: length, w: length, h: length,
+    text: string, size: length, color: color, panel: color, radius: length, overlay: float,
+}
+
+export component DeviceWindow inherits Window {
+    width: 480px;
+    height: 800px;
+    in property <color> bg;
+    in property <color> topbar;
+    in property <[Lbl]> labels;
+    in property <[Btn]> buttons;
+    in property <[Sw]> switches;
+    in property <[Ta]> areas;
+    in property <[PadKey]> keys;
+    in property <[Qr]> qrs;
+    in property <[Spinner]> arcs;
+    in property <[Mbox]> mboxes;
+    callback button-clicked(int);
+    callback switch-clicked(int);
+    callback key-clicked(int);
+
+    background: bg;
+    // network color bar (regtest blue, mainnet orange, ...)
+    Rectangle { x: 0; y: 0; width: parent.width; height: 5px; background: topbar; }
+
+    // labels fill their box from the spec: a Text without explicit size fills its parent
+    for l in labels: Rectangle {
+        x: l.x; y: l.y; width: l.w; height: l.h;
+        Text {
+            // the width of the box is the line to wrap at; the height stays implicit
+            width: parent.width;
+            text: l.text;
+            font-size: l.size;
+            color: l.color;
+            opacity: l.opacity;
+            horizontal-alignment: l.center ? TextHorizontalAlignment.center : TextHorizontalAlignment.left;
+            vertical-alignment: TextVerticalAlignment.top;
+            // a long text (an alert message, the xpub under a code) wraps in its box like the
+            // legacy label: at words, or anywhere when there is no space to break at
+            wrap: !l.wrap ? TextWrap.no-wrap : (l.char-wrap ? TextWrap.char-wrap : TextWrap.word-wrap);
+            overflow: elide;
+        }
+    }
+    // text area: the text typed so far, centred in its box
+    for ta in areas: Rectangle {
+        x: ta.x; y: ta.y; width: ta.w; height: ta.h;
+        Text {
+            text: ta.text;
+            font-size: ta.size;
+            color: ta.color;
+            horizontal-alignment: TextHorizontalAlignment.center;
+            vertical-alignment: TextVerticalAlignment.center;
+            overflow: elide;
+            letter-spacing: ta.spacing;
+        }
+    }
+    // button map (keypad): flat keys that tile the map box, each reporting its index;
+    // a blank cell (no key) takes no tap
+    for k[i] in keys: Rectangle {
+        x: k.x; y: k.y; width: k.w; height: k.h;
+        background: k.color;
+        Text {
+            text: k.text;
+            font-size: k.size;
+            color: k.text-color;
+            horizontal-alignment: TextHorizontalAlignment.center;
+            vertical-alignment: TextVerticalAlignment.center;
+            overflow: elide;
+        }
+        if k.key != "": TouchArea {
+            clicked => { root.key-clicked(i); }
+        }
+    }
+    for b[i] in buttons: Rectangle {
+        x: b.x; y: b.y; width: b.w; height: b.h;
+        border-radius: 10px;
+        background: b.color;
+        opacity: b.enabled ? 1 : 0.5;
+        Text {
+            text: b.text;
+            font-size: 22px;
+            color: b.text-color;
+            horizontal-alignment: TextHorizontalAlignment.center;
+            vertical-alignment: TextVerticalAlignment.center;
+            overflow: elide;
+        }
+        TouchArea {
+            enabled: b.enabled;
+            clicked => { root.button-clicked(i); }
+        }
+    }
+}
