@@ -1,0 +1,13 @@
+13:02:04 start
+2026-12-07T13:03:01 INFO common_flash.c: Flash written and verified! jolly good!
+2026-12-07T13:03:01 INFO common.c: Go to Thumb mode
+13:03:01 flashed
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+shutdown command invoked
+13:03:02 reset run issued, rc=0
+{"start": "13:03:10", "mode": "story"}
+{"pass": false, "template": "pin", "screen_ok": true, "title_ok": false, "buttons_missing": [], "step": {"cmd": "pin", "value": "1234"}, "ack": {"seq": 1, "event": "ack", "error": null, "cmd": "pin", "ok": true}, "secs": 5.4, "got": {"seq": 1, "screen": "PinScreen", "popup": false, "title": "Choose your PIN code", "note": "", "buttons": ["Next", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ""]}}
+{"story": "crawl.033", "start": 0, "steps_passed": 0, "steps_total": 4}
+{"end": "13:03:15", "events": 2, "text": []}
+13:03:15 done

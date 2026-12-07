@@ -1,0 +1,30 @@
+Identity of the installed firmware, read back from the board with !identity (2026-12-07, CET)
+
+== Builds of the lane (bin/specter-diy.bin) and the value the host predicts from the image file
+build D: 1510932 bytes, sha256 da55fb8a0922a4c1abc448a06fa03a4a491c5657fee2b06e797e854fff672d19
+   predicted: {"firmware": "cd85386f98c7e05841e93b296930e9d1155c3fda0efaf8f6da3c3df723c3d931", "head_end": "0x8003b0a", "tail_end": "0x8170e0d", "image_end": "0x8170e14"}
+build E: 1512900 bytes, sha256 7cdc49a7b3c67b20825ed90acb5fa36ecc4e5cd7580ccc29dcfb3264d9825bc9
+   predicted: {"firmware": "94024c7ae08e6aefe1d9ddf61923ed94b0d713339e10d4793c95c2df9ba3ee19", "head_end": "0x8003b0a", "tail_end": "0x81715bd", "image_end": "0x81715c4"}
+build F: 1512884 bytes, sha256 4ee34ad35bdadd496a6d3317a9d9c2f962757a48e3855cafda091acd547eb47e
+   predicted: {"firmware": "298624325d9df6c6d5fcb95acc68f5ec9d343f0237a7a0aa04a6ece1e40ddb49", "head_end": "0x8003b0a", "tail_end": "0x81715ad", "image_end": "0x81715b4"}
+build G: 1512996 bytes, sha256 07e4b6ee3038dfa1ea930391559d8c40c58dd86e754b3b282872e58f61be2fab
+   predicted: {"firmware": "d9b0def6ce5384a307e88281738d077e9fe4a036a56e74ce230239dbcba82845", "head_end": "0x8003b0a", "tail_end": "0x817161d", "image_end": "0x8171624"}
+
+== Build F on the board (first build whose command worked)
+15:24:27  first attempt of the previous build (E) had been sent before the application was listening: only its first byte arrived.
+15:24:27 clean flash of build F, first call (the hash is computed once per boot)
+   {"event": "identity", "firmware": "298624325d9df6c6d5fcb95acc68f5ec9d343f0237a7a0aa04a6ece1e40ddb49", "tail_end": "0x81715ad", "head_end": "0x8003b0a", "identity": "0da9ba4adb5a104735d493cc88ab2ec9730bbc63fd1d33299e10071a78d6e2f0"}
+15:27:10 2 KiB of 0xA5 written at 0x08180000, behind the image: stale data is part of the value, tail_end shows it
+   {"event": "identity", "firmware": "860bd1b2dac2729e04e20facd046b3d25f8bfebfb6327a857d19d4de0971df9c", "tail_end": "0x8180800", "head_end": "0x8003b0a", "identity": "cdee90545979d1fa339ac2defe22b0ae0d71284f515166de093ad8cdcfbd385f"}
+15:29:05 after "st-flash erase" (no arguments) and the same image again: the stale bytes survived the erase
+   {"event": "identity", "firmware": "860bd1b2dac2729e04e20facd046b3d25f8bfebfb6327a857d19d4de0971df9c", "tail_end": "0x8180800", "head_end": "0x8003b0a", "identity": "cdee90545979d1fa339ac2defe22b0ae0d71284f515166de093ad8cdcfbd385f"}
+15:30:40 after "st-flash erase 0x08180000 0x20000" and a reset: the expected value again
+   {"event": "identity", "firmware": "298624325d9df6c6d5fcb95acc68f5ec9d343f0237a7a0aa04a6ece1e40ddb49", "tail_end": "0x81715ad", "head_end": "0x8003b0a", "identity": "0da9ba4adb5a104735d493cc88ab2ec9730bbc63fd1d33299e10071a78d6e2f0"}
+15:32:20 after !wipe and the story crawl.033 (PIN set, files written): unchanged
+   {"event": "identity", "firmware": "298624325d9df6c6d5fcb95acc68f5ec9d343f0237a7a0aa04a6ece1e40ddb49", "tail_end": "0x81715ad", "head_end": "0x8003b0a", "identity": "0da9ba4adb5a104735d493cc88ab2ec9730bbc63fd1d33299e10071a78d6e2f0"}
+
+== Read-back of the flash behind the image (st-flash read 0x08170000 0x12000), after the plain mass erase
+0x081715a0..0x081715d0: 0800000007000000060000000500000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+0x0817fff0..0x08180020: ffffffffffffffffffffffffffffffffa5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5
+last non-blank byte in the read-back: 0x081807ff, count 0xa5: 2048  -> the junk survived "Mass erase completed successfully." (st-flash v1.8.0)
+after "st-flash erase 0x08180000 0x20000": last non-blank byte 0x081715ac, 0xa5 bytes: 0

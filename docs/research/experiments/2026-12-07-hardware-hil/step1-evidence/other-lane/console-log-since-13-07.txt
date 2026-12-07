@@ -1,0 +1,37 @@
+2026-12-07T13:07:07 b'[trace] console up\r\n{"labels": ["Choose your PIN code", "using #FF9A00 internal storage #", "Remember these words,they will stay the same on this device.", "<hint-word>"], "event": "screen", "n
+2026-12-07T13:07:07 b'Choose your PIN code", "note": null, "popup": false, "widgets": [{"color": "#FFEEEEEE", "radius": 10, "x": 20, "font": "roboto_22", "has_value": false, "h": 70, "role": "button", "bg": "#F
+2026-12-07T13:07:17 b'o_28"}, {"h": 24, "text": "Next \xef\x81\x94", "role": "next_label", "color": "#FFEEEEEE", "t": "label", "w": 66, "y": 723, "x": 207, "font": "roboto_22"}], "seq": 1}\r\n'
+13:07:37 >>> b'{"cmd": "pin", "value": "1234"}\n'
+2026-12-07T13:07:38 b'{"seq": 1, "event": "ack", "error": null, "cmd": "pin", "ok": true}\r\n{"labels": ["Confirm your PIN code", "using #FF9A00 internal storage #", "Remember these words,they will stay the sam
+2026-12-07T13:07:39 b'e, "value": null, "has_value": false}], "title": "Confirm your PIN code", "note": null, "popup": false, "widgets": [{"color": "#FFEEEEEE", "radius": 10, "x": 20, "font": "roboto_22", "has_
+2026-12-07T13:07:49 b'": "ta", "w": 440, "y": 109, "x": 20, "font": "roboto_28"}, {"h": 24, "text": "Next \xef\x81\x94", "role": "next_label", "color": "#FFEEEEEE", "t": "label", "w": 66, "y": 723, "x": 207, "f
+13:07:49 >>> b'TEST_STATUS\n'
+2026-12-07T13:07:59 b'{"event": "ack", "ok": false, "error": "bad command: syntax error in JSON"}\r\n'
+13:07:59 >>> b'{"cmd": "pin", "value": "1234"}\n'
+2026-12-07T13:08:09 b'{"seq": 2, "event": "ack", "error": null, "cmd": "pin", "ok": true}\r\n'
+2026-12-07T13:08:13 b'{"labels": ["What do you want to do?", "KEY MANAGEMENT", "SETTINGS"], "event": "screen", "network": "regtest", "screen": "Menu", "buttons": [{"text": "Generate new key", "g": [20, 105, 440
+2026-12-07T13:08:13 b'"w": 440, "y": 190}, {"text": "Import recovery phrase", "color": "#FFEEEEEE", "x": 20, "font": "roboto_22", "radius": 10, "h": 70, "role": "button", "has_value": true, "bg": "#FF506072", "
+13:08:13 >>> b'TEST_STATUS\n'
+2026-12-07T13:08:23 b'"w": 440, "y": 455, "x": 20, "font": "roboto_mono_16"}, {"color": "#FFFFFFFF", "t": "page", "w": 480, "role": "page", "y": 60, "h": 720, "x": 0, "font": "roboto_28"}], "seq": 3}\r\n{"event
+13:08:33 >>> b'TEST_GC\n'
+2026-12-07T13:08:43 b'{"event": "ack", "ok": false, "error": "bad command: syntax error in JSON"}\r\n'
+13:09:43 >>> b'TEST_STATUS\n'
+2026-12-07T13:09:53 b'{"event": "ack", "ok": false, "error": "bad command: syntax error in JSON"}\r\n'
+13:10:33 >>> b'TEST_STATUS\n'
+2026-12-07T13:10:43 b'{"event": "ack", "ok": false, "error": "bad command: syntax error in JSON"}\r\n'
+13:11:53 >>> b'TEST_STATUS\n'
+2026-12-07T13:12:03 b'{"event": "ack", "ok": false, "error": "bad command: syntax error in JSON"}\r\n'
+13:12:03 >>> b'TEST_GC\n'
+2026-12-07T13:12:13 b'{"event": "ack", "ok": false, "error": "bad command: syntax error in JSON"}\r\n'
+13:12:33 >>> b'{"cmd": "click", "text": "Device settings"}\n'
+2026-12-07T13:12:34 b'{"seq": 3, "event": "ack", "error": null, "cmd": "click", "ok": true}\r\n{"labels": ["Device settings", "Firmware version 1.10.5", "CATEGORIES", "GLOBAL SETTINGS"], "event": "screen", "net
+2026-12-07T13:12:34 b't": "About this device", "color": "#FFEEEEEE", "x": 20, "font": "roboto_22", "radius": 10, "h": 70, "role": "button", "has_value": true, "bg": "#FF506072", "t": "btn", "w": 440, "y": 253},
+2026-12-07T13:12:44 b'FFFFFFFF", "t": "label", "w": 440, "y": 20, "x": 20, "font": "roboto_28"}, {"style": "hint", "h": 18, "text": "Firmware version 1.10.5", "role": "label", "color": "#FF8B9AA5", "t": "label"
+13:12:54 >>> b'{"cmd": "click", "text": "About this device"}\n'
+2026-12-07T13:12:55 b'{"seq": 4, "event": "ack", "error": null, "cmd": "click", "ok": true}\r\n{"labels": ["About this device", "Firmware version 1.10.5\\n\\nCommit: 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf\\n\
+2026-12-07T13:13:05 b'pe: Disco", "role": "label", "color": "#FFE5ECF2", "t": "label", "w": 440, "y": 71, "x": 20, "font": "roboto_22"}, {"color": "#FFFFFFFF", "t": "page", "w": 480, "role": "page", "y": 51, "h
+13:13:15 >>> b'TEST_STATUS\n'
+2026-12-07T13:13:25 b'{"event": "ack", "ok": false, "error": "bad command: syntax error in JSON"}\r\n'
+13:13:35 >>> b'TEST_GC\n'
+
+=== console daemon armed 2026-12-07 13:13:37 ===

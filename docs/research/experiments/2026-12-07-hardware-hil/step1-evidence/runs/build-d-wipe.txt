@@ -1,0 +1,2 @@
+  7.00 {"wiping": true, "event": "status"}
+ 19.51 {"raw": "[trace] console up"}

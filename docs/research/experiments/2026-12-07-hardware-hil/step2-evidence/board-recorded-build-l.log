@@ -1,0 +1,40 @@
+board: no SD card; a story stops as skipped at its first step that needs one
+crawl.001 PASS 9/9 steps   44.8 s  | trace = legacy_sim
+crawl.002 PASS 11/11 steps   50.3 s  | trace = legacy_sim
+crawl.003 PASS 9/9 steps   44.8 s  | trace = legacy_sim
+crawl.004 PASS 8/8 steps   41.8 s  | trace = legacy_sim
+crawl.005 PASS 6/6 steps   29.8 s  | trace = legacy_sim
+crawl.006 PASS 8/8 steps   42.8 s  | trace vs legacy_sim: 1 differences
+crawl.007 PASS 8/8 steps   39.8 s  | trace = legacy_sim
+crawl.008 PASS 9/9 steps   42.8 s  | trace = legacy_sim
+crawl.009 PASS 8/8 steps  133.5 s  | trace = legacy_sim
+crawl.011 PASS 8/8 steps   41.3 s  | trace = legacy_sim
+crawl.012 PASS 4/4 steps   24.8 s  | trace = legacy_sim
+crawl.013 SKIP 7/9 steps   41.3 s  step 8 needs an SD card; the board reports none
+crawl.014 PASS 8/8 steps   43.3 s  | trace = legacy_sim
+crawl.015 PASS 8/8 steps   41.8 s  | trace = legacy_sim
+crawl.016 PASS 9/9 steps   43.8 s  | trace = legacy_sim
+crawl.017 PASS 9/9 steps   44.8 s  | trace = legacy_sim
+crawl.018 PASS 9/9 steps   45.8 s  | trace = legacy_sim
+crawl.019 SKIP 7/9 steps   42.3 s  step 8 needs an SD card; the board reports none
+crawl.020 SKIP 5/7 steps   36.8 s  step 6 needs an SD card; the board reports none
+crawl.021 PASS 7/7 steps   39.3 s  | trace = legacy_sim
+crawl.022 PASS 7/7 steps   38.8 s  | trace = legacy_sim
+crawl.023 PASS 7/7 steps   39.8 s  | trace = legacy_sim
+crawl.024 PASS 7/7 steps   39.8 s  | trace = legacy_sim
+crawl.025 PASS 7/7 steps   39.3 s  | trace = legacy_sim
+crawl.026 PASS 6/6 steps   34.3 s  | trace = legacy_sim
+crawl.027 PASS 6/6 steps   34.3 s  | trace = legacy_sim
+crawl.028 PASS 6/6 steps   35.3 s  | trace = legacy_sim
+crawl.029 PASS 6/6 steps   34.3 s  | trace = legacy_sim
+crawl.030 PASS 5/5 steps   28.3 s  | trace = legacy_sim
+crawl.031 PASS 5/5 steps   26.8 s  | trace = legacy_sim
+crawl.032 PASS 5/5 steps   32.8 s  | trace = legacy_sim
+crawl.033 PASS 4/4 steps   25.8 s  | trace = legacy_sim
+crawl.034 PASS 4/4 steps   25.8 s  | trace = legacy_sim
+crawl.035 PASS 4/4 steps   24.3 s  | trace = legacy_sim
+crawl.036 PASS 4/4 steps   24.8 s  | trace = legacy_sim
+crawl.037 SKIP 2/4 steps   22.3 s  step 3 needs an SD card; the board reports none
+crawl.038 PASS 3/3 steps   22.3 s  | trace = legacy_sim
+crawl.039 PASS 3/3 steps   22.3 s  | trace = legacy_sim
+{"target": "serial", "suite": "recorded", "stories": {"crawl.001": {"ok": true, "steps_total": 9, "seconds": 44.8, "steps_passed": 9, "trace_diffs": []}, "crawl.002": {"ok": true, "steps_total": 11, "seconds": 50.3, "steps_passed": 11, "trace_diffs": []}, "crawl.003": {"ok": true, "steps_total": 9, "seconds": 44.8, "steps_passed": 9, "trace_diffs": []}, "crawl.004": {"ok": true, "steps_total": 8, "seconds": 41.8, "steps_passed": 8, "trace_diffs": []}, "crawl.005": {"ok": true, "steps_total": 6, "seconds": 29.8, "steps_passed": 6, "trace_diffs": []}, "crawl.006": {"ok": true, "steps_total": 8, "seconds": 42.8, "steps_passed": 8, "trace_diffs": ["step 14: buttons: baseline ['Native Segwit', 'Nested Segwit', 'Legacy', 'Taproot', '\\uf053 Back'] != device ['Native Segwit', 'Legacy', 'Taproot', 'Nested Segwit', '\\uf053 Back']"]}, "crawl.007": {"ok": true, "steps_total": 8, "seconds": 39.8, "steps_passed": 8, "trace_diffs": []}, "crawl.008": {"ok": true, "steps_total": 9, "seconds": 42.8, "steps_passed": 9, "trace_diffs": []}, "crawl.009": {"ok": true, "steps_total": 8, "seconds": 133.5, "steps_passed": 8, "trace_diffs": []}, "crawl.011": {"ok": true, "steps_total": 8, "seconds": 41.3, "steps_passed": 8, "trace_diffs": []}, "crawl.012": {"ok": true, "steps_total": 4, "seconds": 24.8, "steps_passed": 4, "trace_diffs": []}, "crawl.013": {"ok": "skip", "steps_total": 9, "seconds": 41.3, "steps_passed": 7, "skipped_at": 8, "reason": "needs an SD card; the board reports none"}, "crawl.014": {"ok": true, "steps_total": 8, "seconds": 43.3, "steps_passed": 8, "trace_diffs": []}, "crawl.015": {"ok": true, "steps_total": 8, "seconds": 41.8, "steps_passed": 8, "trace_diffs": []}, "crawl.016": {"ok": true, "steps_total": 9, "seconds": 43.8, "steps_passed": 9, "trace_diffs": []}, "crawl.017": {"ok": true, "steps_total": 9, "seconds": 44.8, "steps_passed": 9, "trace_diffs": []}, "crawl.018": {"ok": true, "steps_total": 9, "seconds": 45.8, "steps_passed": 9, "trace_diffs": []}, "crawl.019": {"ok": "skip", "steps_total": 9, "seconds": 42.3, "steps_passed": 7, "skipped_at": 8, "reason": "needs an SD card; the board reports none"}, "crawl.020": {"ok": "skip", "steps_total": 7, "seconds": 36.8, "steps_passed": 5, "skipped_at": 6, "reason": "needs an SD card; the board reports none"}, "crawl.021": {"ok": true, "steps_total": 7, "seconds": 39.3, "steps_passed": 7, "trace_diffs": []}, "crawl.022": {"ok": true, "steps_total": 7, "seconds": 38.8, "steps_passed": 7, "trace_diffs": []}, "crawl.023": {"ok": true, "steps_total": 7, "seconds": 39.8, "steps_passed": 7, "trace_diffs": []}, "crawl.024": {"ok": true, "steps_total": 7, "seconds": 39.8, "steps_passed": 7, "trace_diffs": []}, "crawl.025": {"ok": true, "steps_total": 7, "seconds": 39.3, "steps_passed": 7, "trace_diffs": []}, "crawl.026": {"ok": true, "steps_total": 6, "seconds": 34.3, "steps_passed": 6, "trace_diffs": []}, "crawl.027": {"ok": true, "steps_total": 6, "seconds": 34.3, "steps_passed": 6, "trace_diffs": []}, "crawl.028": {"ok": true, "steps_total": 6, "seconds": 35.3, "steps_passed": 6, "trace_diffs": []}, "crawl.029": {"ok": true, "steps_total": 6, "seconds": 34.3, "steps_passed": 6, "trace_diffs": []}, "crawl.030": {"ok": true, "steps_total": 5, "seconds": 28.3, "steps_passed": 5, "trace_diffs": []}, "crawl.031": {"ok": true, "steps_total": 5, "seconds": 26.8, "steps_passed": 5, "trace_diffs": []}, "crawl.032": {"ok": true, "steps_total": 5, "seconds": 32.8, "steps_passed": 5, "trace_diffs": []}, "crawl.033": {"ok": true, "steps_total": 4, "seconds": 25.8, "steps_passed": 4, "trace_diffs": []}, "crawl.034": {"ok": true, "steps_total": 4, "seconds": 25.8, "steps_passed": 4, "trace_diffs": []}, "crawl.035": {"ok": true, "steps_total": 4, "seconds": 24.3, "steps_passed": 4, "trace_diffs": []}, "crawl.036": {"ok": true, "steps_total": 4, "seconds": 24.8, "steps_passed": 4, "trace_diffs": []}, "crawl.037": {"ok": "skip", "steps_total": 4, "seconds": 22.3, "steps_passed": 2, "skipped_at": 3, "reason": "needs an SD card; the board reports none"}, "crawl.038": {"ok": true, "steps_total": 3, "seconds": 22.3, "steps_passed": 3, "trace_diffs": []}, "crawl.039": {"ok": true, "steps_total": 3, "seconds": 22.3, "steps_passed": 3, "trace_diffs": []}}, "board": {"sd": false}, "identity": {"firmware": "76b7d16da1ac1645785722498da908b3f6cd64fdf4b813272784d1e914fc95ff", "head_end": "0x8003b0a", "tail_end": "0x817185d", "device": "1e0036000d50315239353020", "git": ["unknown", "unknown", "ee3f320bdb33881e0dbe01525e36ec9bd24b0904"]}, "image": {"file": "/tmp/opencode/hil-spike/build-l.bin", "firmware": "76b7d16da1ac1645785722498da908b3f6cd64fdf4b813272784d1e914fc95ff", "head_end": "0x8003b0a", "tail_end": "0x817185d"}, "passed": 34, "failed": 0, "skipped": 4, "not_judged": 0}

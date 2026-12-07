@@ -1,0 +1,6 @@
+12:47:17
+{"start": "12:47:17", "mode": "story"}
+{"pass": false, "screen_ok": true, "title_ok": true, "buttons_ok": false, "note_ok": null, "step": {"cmd": "pin", "value": "1234"}, "ack": {"seq": 2, "event": "ack", "error": null, "cmd": "pin", "ok": true}, "secs": 14.6, "got": {"seq": 3, "screen": "PinScreen", "popup": false, "title": "Confirm your PIN code", "note": "", "buttons": ["Next", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ""]}}
+{"story": "crawl.033", "steps_passed": 0, "steps_total": 4}
+{"end": "12:47:32", "events": 2, "text": []}
+12:47:32

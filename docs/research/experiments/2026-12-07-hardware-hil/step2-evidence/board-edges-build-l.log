@@ -1,0 +1,61 @@
+board: no SD card; a story stops as skipped at its first step that needs one
+edge.001  PASS 4/4 steps   24.8 s  | trace = legacy_sim
+edge.002  PASS 7/7 steps   32.8 s  | trace = legacy_sim
+edge.003  PASS 8/8 steps   92.0 s  | trace = legacy_sim
+edge.004  PASS 9/9 steps   46.8 s  | trace = legacy_sim
+edge.005  PASS 7/7 steps   39.3 s  | trace = legacy_sim
+edge.006  PASS 6/6 steps   35.3 s  | trace = legacy_sim
+edge.007  SKIP 5/8 steps   35.8 s  step 6 needs an SD card; the board reports none
+edge.008  PASS 6/6 steps   36.3 s  | trace = legacy_sim
+edge.009  PASS 4/4 steps   28.5 s  | trace = legacy_sim
+edge.010  PASS 5/5 steps   29.5 s  | trace = legacy_sim
+edge.011  PASS 5/5 steps   28.8 s  | trace = legacy_sim
+edge.012  PASS 5/5 steps   32.5 s  | trace = legacy_sim
+edge.013  PASS 4/4 steps   24.8 s  | trace = legacy_sim
+edge.014  SKIP 2/5 steps   22.3 s  step 3 needs an SD card; the board reports none
+edge.015  PASS 4/4 steps   25.3 s  | trace = legacy_sim
+edge.016  PASS 6/6 steps   30.8 s  | trace = legacy_sim
+edge.017  PASS 6/6 steps   30.3 s  | trace = legacy_sim
+edge.018  PASS 5/5 steps   27.3 s  | trace = legacy_sim
+edge.019  PASS 5/5 steps   27.3 s  | trace = legacy_sim
+edge.020  PASS 5/5 steps   27.3 s  | trace = legacy_sim
+edge.021  PASS 9/9 steps   45.3 s  | trace = legacy_sim
+edge.022  PASS 6/6 steps   34.8 s  | trace = legacy_sim
+edge.023  PASS 5/5 steps   32.3 s  | trace = legacy_sim
+edge.024  SKIP 3/5 steps   29.8 s  step 4 needs an SD card; the board reports none
+edge.025  PASS 8/8 steps   42.3 s  | trace = legacy_sim
+edge.026  PASS 8/8 steps   41.8 s  | trace = legacy_sim
+edge.027  PASS 8/8 steps   41.8 s  | trace = legacy_sim
+edge.028  PASS 8/8 steps   42.8 s  | trace = legacy_sim
+edge.029  PASS 7/7 steps   38.8 s  | trace = legacy_sim
+edge.030  PASS 6/6 steps   38.5 s  | trace = legacy_sim
+edge.031  PASS 6/6 steps   30.3 s  | trace = legacy_sim
+edge.032  PASS 6/6 steps   30.8 s  | trace = legacy_sim
+edge.033  PASS 6/6 steps   29.8 s  | trace = legacy_sim
+edge.034  PASS 7/7 steps   38.8 s  | trace = legacy_sim
+edge.035  PASS 7/7 steps   39.8 s  | trace = legacy_sim
+edge.036  SKIP 5/7 steps   33.8 s  step 6 needs an SD card; the board reports none
+edge.037  PASS 10/10 steps   47.8 s  | trace = legacy_sim
+edge.039  PASS 9/9 steps   45.8 s  | trace = legacy_sim
+edge.040  PASS 6/6 steps   34.8 s  | trace = legacy_sim
+edge.041  PASS 6/6 steps   33.8 s  | trace = legacy_sim
+edge.042  PASS 6/6 steps   34.3 s  | trace = legacy_sim
+edge.043  PASS 6/6 steps   34.8 s  | trace = legacy_sim
+edge.044  PASS 6/6 steps   34.3 s  | trace = legacy_sim
+edge.045  PASS 6/6 steps   35.8 s  | trace = legacy_sim
+edge.046  PASS 6/6 steps   34.8 s  | trace = legacy_sim
+edge.047  PASS 6/6 steps   34.3 s  | trace = legacy_sim
+edge.048  PASS 7/7 steps   36.8 s  | trace = legacy_sim
+edge.049  PASS 6/6 steps   34.8 s  | trace = legacy_sim
+edge.050  PASS 7/7 steps   38.8 s  | trace = legacy_sim
+edge.051  PASS 7/7 steps   37.8 s  | trace = legacy_sim
+edge.052  PASS 7/7 steps   38.8 s  | trace = legacy_sim
+edge.053  PASS 7/7 steps   38.3 s  | trace = legacy_sim
+edge.054  PASS 7/7 steps   37.3 s  | trace = legacy_sim
+edge.055  PASS 7/7 steps   36.8 s  | trace = legacy_sim
+edge.056  PASS 8/8 steps   41.8 s  | trace = legacy_sim
+edge.057  PASS 8/8 steps   42.3 s  | trace = legacy_sim
+edge.058  PASS 7/7 steps   37.8 s  | trace = legacy_sim
+edge.059  PASS 8/8 steps   42.3 s  | trace = legacy_sim
+edge.060  PASS 7/7 steps   36.3 s  | trace = legacy_sim
+{"target": "serial", "suite": "edges", "stories": {"edge.001": {"ok": true, "steps_total": 4, "seconds": 24.8, "steps_passed": 4, "trace_diffs": []}, "edge.002": {"ok": true, "steps_total": 7, "seconds": 32.8, "steps_passed": 7, "trace_diffs": []}, "edge.003": {"ok": true, "steps_total": 8, "seconds": 92.0, "steps_passed": 8, "trace_diffs": []}, "edge.004": {"ok": true, "steps_total": 9, "seconds": 46.8, "steps_passed": 9, "trace_diffs": []}, "edge.005": {"ok": true, "steps_total": 7, "seconds": 39.3, "steps_passed": 7, "trace_diffs": []}, "edge.006": {"ok": true, "steps_total": 6, "seconds": 35.3, "steps_passed": 6, "trace_diffs": []}, "edge.007": {"ok": "skip", "steps_total": 8, "seconds": 35.8, "steps_passed": 5, "skipped_at": 6, "reason": "needs an SD card; the board reports none"}, "edge.008": {"ok": true, "steps_total": 6, "seconds": 36.3, "steps_passed": 6, "trace_diffs": []}, "edge.009": {"ok": true, "steps_total": 4, "seconds": 28.5, "steps_passed": 4, "trace_diffs": []}, "edge.010": {"ok": true, "steps_total": 5, "seconds": 29.5, "steps_passed": 5, "late_screens": 2, "trace_diffs": []}, "edge.011": {"ok": true, "steps_total": 5, "seconds": 28.8, "steps_passed": 5, "trace_diffs": []}, "edge.012": {"ok": true, "steps_total": 5, "seconds": 32.5, "steps_passed": 5, "trace_diffs": []}, "edge.013": {"ok": true, "steps_total": 4, "seconds": 24.8, "steps_passed": 4, "trace_diffs": []}, "edge.014": {"ok": "skip", "steps_total": 5, "seconds": 22.3, "steps_passed": 2, "skipped_at": 3, "reason": "needs an SD card; the board reports none"}, "edge.015": {"ok": true, "steps_total": 4, "seconds": 25.3, "steps_passed": 4, "trace_diffs": []}, "edge.016": {"ok": true, "steps_total": 6, "seconds": 30.8, "steps_passed": 6, "trace_diffs": []}, "edge.017": {"ok": true, "steps_total": 6, "seconds": 30.3, "steps_passed": 6, "trace_diffs": []}, "edge.018": {"ok": true, "steps_total": 5, "seconds": 27.3, "steps_passed": 5, "trace_diffs": []}, "edge.019": {"ok": true, "steps_total": 5, "seconds": 27.3, "steps_passed": 5, "trace_diffs": []}, "edge.020": {"ok": true, "steps_total": 5, "seconds": 27.3, "steps_passed": 5, "trace_diffs": []}, "edge.021": {"ok": true, "steps_total": 9, "seconds": 45.3, "steps_passed": 9, "trace_diffs": []}, "edge.022": {"ok": true, "steps_total": 6, "seconds": 34.8, "steps_passed": 6, "trace_diffs": []}, "edge.023": {"ok": true, "steps_total": 5, "seconds": 32.3, "steps_passed": 5, "trace_diffs": []}, "edge.024": {"ok": "skip", "steps_total": 5, "seconds": 29.8, "steps_passed": 3, "skipped_at": 4, "reason": "needs an SD card; the board reports none"}, "edge.025": {"ok": true, "steps_total": 8, "seconds": 42.3, "steps_passed": 8, "trace_diffs": []}, "edge.026": {"ok": true, "steps_total": 8, "seconds": 41.8, "steps_passed": 8, "trace_diffs": []}, "edge.027": {"ok": true, "steps_total": 8, "seconds": 41.8, "steps_passed": 8, "trace_diffs": []}, "edge.028": {"ok": true, "steps_total": 8, "seconds": 42.8, "steps_passed": 8, "trace_diffs": []}, "edge.029": {"ok": true, "steps_total": 7, "seconds": 38.8, "steps_passed": 7, "trace_diffs": []}, "edge.030": {"ok": true, "steps_total": 6, "seconds": 38.5, "steps_passed": 6, "trace_diffs": []}, "edge.031": {"ok": true, "steps_total": 6, "seconds": 30.3, "steps_passed": 6, "trace_diffs": []}, "edge.032": {"ok": true, "steps_total": 6, "seconds": 30.8, "steps_passed": 6, "trace_diffs": []}, "edge.033": {"ok": true, "steps_total": 6, "seconds": 29.8, "steps_passed": 6, "trace_diffs": []}, "edge.034": {"ok": true, "steps_total": 7, "seconds": 38.8, "steps_passed": 7, "trace_diffs": []}, "edge.035": {"ok": true, "steps_total": 7, "seconds": 39.8, "steps_passed": 7, "trace_diffs": []}, "edge.036": {"ok": "skip", "steps_total": 7, "seconds": 33.8, "steps_passed": 5, "skipped_at": 6, "reason": "needs an SD card; the board reports none"}, "edge.037": {"ok": true, "steps_total": 10, "seconds": 47.8, "steps_passed": 10, "trace_diffs": []}, "edge.039": {"ok": true, "steps_total": 9, "seconds": 45.8, "steps_passed": 9, "trace_diffs": []}, "edge.040": {"ok": true, "steps_total": 6, "seconds": 34.8, "steps_passed": 6, "trace_diffs": []}, "edge.041": {"ok": true, "steps_total": 6, "seconds": 33.8, "steps_passed": 6, "trace_diffs": []}, "edge.042": {"ok": true, "steps_total": 6, "seconds": 34.3, "steps_passed": 6, "trace_diffs": []}, "edge.043": {"ok": true, "steps_total": 6, "seconds": 34.8, "steps_passed": 6, "trace_diffs": []}, "edge.044": {"ok": true, "steps_total": 6, "seconds": 34.3, "steps_passed": 6, "trace_diffs": []}, "edge.045": {"ok": true, "steps_total": 6, "seconds": 35.8, "steps_passed": 6, "trace_diffs": []}, "edge.046": {"ok": true, "steps_total": 6, "seconds": 34.8, "steps_passed": 6, "trace_diffs": []}, "edge.047": {"ok": true, "steps_total": 6, "seconds": 34.3, "steps_passed": 6, "trace_diffs": []}, "edge.048": {"ok": true, "steps_total": 7, "seconds": 36.8, "steps_passed": 7, "trace_diffs": []}, "edge.049": {"ok": true, "steps_total": 6, "seconds": 34.8, "steps_passed": 6, "trace_diffs": []}, "edge.050": {"ok": true, "steps_total": 7, "seconds": 38.8, "steps_passed": 7, "trace_diffs": []}, "edge.051": {"ok": true, "steps_total": 7, "seconds": 37.8, "steps_passed": 7, "trace_diffs": []}, "edge.052": {"ok": true, "steps_total": 7, "seconds": 38.8, "steps_passed": 7, "trace_diffs": []}, "edge.053": {"ok": true, "steps_total": 7, "seconds": 38.3, "steps_passed": 7, "trace_diffs": []}, "edge.054": {"ok": true, "steps_total": 7, "seconds": 37.3, "steps_passed": 7, "trace_diffs": []}, "edge.055": {"ok": true, "steps_total": 7, "seconds": 36.8, "steps_passed": 7, "trace_diffs": []}, "edge.056": {"ok": true, "steps_total": 8, "seconds": 41.8, "steps_passed": 8, "trace_diffs": []}, "edge.057": {"ok": true, "steps_total": 8, "seconds": 42.3, "steps_passed": 8, "trace_diffs": []}, "edge.058": {"ok": true, "steps_total": 7, "seconds": 37.8, "steps_passed": 7, "trace_diffs": []}, "edge.059": {"ok": true, "steps_total": 8, "seconds": 42.3, "steps_passed": 8, "trace_diffs": []}, "edge.060": {"ok": true, "steps_total": 7, "seconds": 36.3, "steps_passed": 7, "trace_diffs": []}}, "board": {"sd": false}, "identity": {"firmware": "76b7d16da1ac1645785722498da908b3f6cd64fdf4b813272784d1e914fc95ff", "head_end": "0x8003b0a", "tail_end": "0x817185d", "device": "1e0036000d50315239353020", "git": ["unknown", "unknown", "ee3f320bdb33881e0dbe01525e36ec9bd24b0904"]}, "image": {"file": "/tmp/opencode/hil-spike/build-l.bin", "firmware": "76b7d16da1ac1645785722498da908b3f6cd64fdf4b813272784d1e914fc95ff", "head_end": "0x8003b0a", "tail_end": "0x817185d"}, "passed": 55, "failed": 0, "skipped": 4, "not_judged": 0}
