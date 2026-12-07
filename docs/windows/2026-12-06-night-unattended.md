@@ -142,14 +142,16 @@ wallet crate, IMP-020, every change to a file that judges or reports the work.
   drawn and the maps over-state these templates.
 
 <!-- closeout:start -->
-## Closeout (rewritten from live state at 2026-12-07T03:13Z; the 04:10Z tick writes the last version)
+## Closeout (last version, written from live state at 2026-12-07T04:13Z)
 
-**Window.** Opened 21:16Z on 2026-12-06, ends 06:40Z on 2026-12-07 (07:40 CET). The last
-tick is at 04:10Z; after it no wake is armed, and the supervisor was not armed in this
-window (reason in the 23:16Z line of the ledger).
+**Window.** Opened 21:16Z on 2026-12-06, ends 06:40Z on 2026-12-07 (07:40 CET). This is the
+last wake: after it no tick and no watcher is armed. The supervisor was not armed in this
+window (reason in the 23:16Z line of the ledger); at this writing its service is
+`inactive` and 0 `tools/supervisor.py` process(es) run.
 
-**On `main` since the open.** 21 commits since `76d2683`: 8 are the
-checkpoint lines of this file; the other 13:
+**On `main` since the open.** 23 commits since `76d2683`: 9 carry the
+checkpoint subject of this file (its three other notes commits are in the list); the other
+14:
 
 - `3cd7a14` window: night of 2026-12-06 opened; port map and legacy map regenerated from the full gate (PASS)
 - `402d6e7` widget: arc and mbox drawn by the Slint window (progress spinner, exit dialog)
@@ -164,6 +166,7 @@ checkpoint lines of this file; the other 13:
 - `03526cc` research registry: the Hermes wake works (one test fire, status ok, PR #7)
 - `034d167` EXP-A step 2: closures are the blind spot; bytes as values; wrapping before the boot
 - `b390416` handoff: decision 8, the shared cargo build directory
+- `c82b724` window notes: closeout from live state
 
 **Waiting for the owner.**
 
@@ -175,19 +178,19 @@ checkpoint lines of this file; the other 13:
 #8 is the research of the night (experiment A, steps 1 to 3). None of the four is reviewed
 here beyond what the ledger lines say.
 
-**Gates.** In this checkout: last gate run: mode=all at=2026-12-07T01:27:31+01:00 (2h44m old); gate result: PASS. With the isolated build directory
-(`CARGO_TARGET_DIR=/root/.cargo-target-specte-main`): gate result: PASS, log written 2026-12-07T00:29Z. One failure in the
+**Gates.** In this checkout: last gate run: mode=all at=2026-12-07T05:10:26+01:00 (1m23s old); gate result: PASS. With the isolated build directory
+(`CARGO_TARGET_DIR=/root/.cargo-target-specte-main`): gate result: PASS (rw-night-gate6.log, written 2026-12-07T04:11Z). One failure in the
 window, at 00:10Z, caused by the shared cargo build directory and not by a change on `main`
 (00:27Z line of the ledger, decision 8 of `docs/handoff/hermes.md`).
 
 **Supervisor.** Ledger at 58 rows, last unit `widget:xpub` green. Not armed: its only queue unit
 is `divergence:text-saved`, the path of the IMP-020 lane (23:16Z line).
 
-**OpenCode lanes at this writing.** Compiler-assisted firmware migration research pl, idle 246 min; U16 RAM layers task in ccid-firmware-rs, idle 282 min; New session - 2026-12-06T09:43:51.385Z, idle 300 min.
+**OpenCode lanes at this writing.** Compiler-assisted firmware migration research pl, idle 306 min; U16 RAM layers task in ccid-firmware-rs, idle 342 min; New session - 2026-12-06T09:43:51.385Z, idle 359 min.
 
 **Worktrees.**
 
-- `specte-rs` dea38de, 9 modified, 17 untracked
+- `specte-rs` e0683b6, 9 modified, 17 untracked
 - `specte-rs-genmigrate` 76d2683, 2 modified, 2 untracked
 - `specte-rs-hermes-widgets` 151c6e8
 - `specte-rs-imp-020` 7de5d96, 6 modified, 2 untracked
@@ -206,7 +209,9 @@ in the simulator (`uscard.CardConnection.isCardInserted` returned false in all 5
 Not established: why `qrencoder`, `hosts.sd` and five screens have no call, and why the
 tracer's sweep thread finishes a pass in 1 of 55 processes. Experiments B to I are proposed
 only. The daily research wake (`specte-rs-research-wake`) continues this on a branch and a
-PR; PR #7 is its test fire.
+PR; PR #7 is its test fire. The ledger records its schedule as daily at 06:40 CET, which
+falls inside this window; that schedule was not re-verified at this writing, and that wake
+builds in the shared cargo build directory (decision 8 of the handoff file).
 
 **Corrections made during the window** (the ledger keeps the wrong lines, these say what
 held):
@@ -226,11 +231,11 @@ held):
 5. The IMP-020 lane's uncommitted work (six files in its detached worktree, the playbook
    edits in this checkout): commit or move (handoff, decisions 1 and 3).
 
-**Cleanup.** `/root/.cargo-target-specte-main` (2.2G), scratch
+**Cleanup.** `/root/.cargo-target-specte-main`: absent, removed after the last gate run of this window. Scratch
 `/root/.hermes/cache/scratch/rw-exp-a` (107M, pruned after 24 h idle).
 Background processes still alive at this writing:
 
 ```
-1895297 sleep 24473
+none
 ```
 <!-- closeout:end -->
