@@ -5,6 +5,8 @@
 
 #![no_std]
 #![forbid(unsafe_code)]
+// the session holds the model, and the model is made of strings and maps
+extern crate alloc;
 
 /// The unit tests run on the host and may use `std`.
 #[cfg(test)]
@@ -12,3 +14,7 @@ extern crate std;
 
 pub mod lines;
 pub mod pointer;
+pub mod session;
+pub mod tap;
+
+pub use session::{Board, Flow, Session};

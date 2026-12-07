@@ -1,0 +1,821 @@
+//! The device as the harness sees it: one model behind a line protocol and behind a panel.
+//!
+//! The lines are the ones the simulator speaks (`rust/sim/src/main.rs`, `run_command`), on the
+//! carrier of the legacy board's trace console (`hil/trace_board.py`):
+//!
+//! - In: one command per line. A line that starts with `{` is a command object; any other line
+//!   is a bare JSON value, which the legacy protocol sets on the screen (`set`). NUL bytes and
+//!   blanks around a line are dropped, as the legacy console does after a flash. `quit` ends
+//!   the session: the device starts over. A line that starts with `!` is one of the spike's
+//!   control lines: `!status`, `!identity`, `!reset`, `!wipe`.
+//! - Out: `{"event":"screen",..,"seq":N}` for every screen shown, then
+//!   `{"event":"ack","cmd":..,"ok":..,"error":..,"seq":N}`. A command the model refuses answers
+//!   with the acknowledgement alone, and the sequence stays where it was.
+//!
+//! A tap on the panel is the command of the widget it lands on, and is answered with the same
+//! lines, so a console log reads the same whether the harness or a finger acted.
+
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+
+use serde_json::{json, Value as J};
+use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Snapshot};
+
+use crate::tap::{hit, Tap};
+
+/// How many screens of the way the model keeps. It notes every screen it emits and forgets
+/// none, which a simulator on a host can afford; a device that stays on for days cannot.
+const WAY_KEPT: usize = 64;
+
+/// What a line from the harness means for the session.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Flow {
+    /// The session goes on.
+    Open,
+    /// The harness ended it (`quit`): the lines go out, then the device starts over.
+    Quit,
+    /// The spike's `!reset`: the lines go out, then the device starts over.
+    Reset,
+}
+
+/// What the board knows and the session does not. Asked for the spike's control lines.
+pub trait Board {
+    /// The board's own fields of a `!status` line: memory still free, time since boot, what is
+    /// plugged in.
+    fn status(&mut self) -> J;
+    /// The board's own fields of an `!identity` line: the build that runs and the chip it runs on.
+    fn identity(&mut self) -> J;
+}
+
+impl Board for () {
+    fn status(&mut self) -> J {
+        J::Null
+    }
+
+    fn identity(&mut self) -> J {
+        J::Null
+    }
+}
+
+pub struct Session {
+    model: Model,
+    /// The screen last shown: what the panel draws and what a tap hits.
+    screen: ScreenWidgets,
+    seq: u64,
+    /// A screen was shown that the panel has not been told of yet.
+    fresh: bool,
+}
+
+impl Session {
+    pub fn new(model: Model) -> Session {
+        let screen = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        Session {
+            model,
+            screen,
+            seq: 0,
+            fresh: true,
+        }
+    }
+
+    pub fn model(&self) -> &Model {
+        &self.model
+    }
+
+    pub fn seq(&self) -> u64 {
+        self.seq
+    }
+
+    /// The screen last shown.
+    pub fn screen(&self) -> &ScreenWidgets {
+        &self.screen
+    }
+
+    /// The screen to draw, once each time one was shown; `None` while the panel is up to date.
+    pub fn take_screen(&mut self) -> Option<&ScreenWidgets> {
+        if self.fresh {
+            self.fresh = false;
+            Some(&self.screen)
+        } else {
+            None
+        }
+    }
+
+    /// The screen the device shows when its console comes up, as the first event: sequence 1.
+    pub fn opening(&mut self) -> String {
+        self.seq += 1;
+        self.screen_event(&self.model.snapshot())
+    }
+
+    /// One line from the harness, without its end. The lines to send back are appended to `out`.
+    pub fn command(&mut self, line: &[u8], out: &mut Vec<String>, board: &mut dyn Board) -> Flow {
+        let line = trim(line);
+        if line.is_empty() {
+            return Flow::Open;
+        }
+        if line[0] == b'!' {
+            return self.spike(line, out, board);
+        }
+        if line == b"quit" {
+            out.push(ack("quit", self.seq, true, None));
+            return Flow::Quit;
+        }
+        let parsed = if line[0] == b'{' {
+            serde_json::from_slice::<J>(line)
+        } else {
+            // the legacy protocol: a bare JSON value is a value set on the screen
+            let mut wrapped = Vec::with_capacity(line.len() + 2);
+            wrapped.push(b'[');
+            wrapped.extend_from_slice(line);
+            wrapped.push(b']');
+            serde_json::from_slice::<Vec<J>>(&wrapped)
+                .map(|mut values| json!({"cmd": "set", "value": values.pop().unwrap_or(J::Null)}))
+        };
+        let cmd = match parsed {
+            Ok(cmd) => cmd,
+            Err(e) => {
+                let head = String::from_utf8_lossy(&line[..line.len().min(80)]).into_owned();
+                out.push(
+                    json!({
+                        "event": "ack",
+                        "ok": false,
+                        "error": format!("bad command: {e}"),
+                        "line": head,
+                    })
+                    .to_string(),
+                );
+                return Flow::Open;
+            }
+        };
+        self.run(&cmd, out);
+        Flow::Open
+    }
+
+    /// A finger tapped the panel at (`x`, `y`).
+    ///
+    /// The widget there does what its command does and the console says so with the same
+    /// lines: a button or a switch is a `click`, a digit of a keypad is `digits`, any other key
+    /// is `key`. A tap that lands on nothing is silent.
+    pub fn tap(&mut self, x: i64, y: i64, out: &mut Vec<String>) {
+        // what the tap sends is copied first: nothing may be borrowed from the screen while
+        // the model acts
+        let (kind, action, button) = match hit(&self.screen, x, y) {
+            None => return,
+            Some(Tap::Button(b)) => ("click", Action::Click(b.text.clone()), true),
+            Some(Tap::Switch(s)) => ("click", Action::Click(s.action.clone()), false),
+            Some(Tap::Key(k)) if is_digit(&k.key) => {
+                ("digits", Action::Digits(k.key.clone()), false)
+            }
+            Some(Tap::Key(k)) => ("key", Action::Key(k.key.clone()), false),
+        };
+        if button {
+            self.press(action, out);
+        } else {
+            let result = self.act(&action);
+            self.answered(kind, result, out);
+        }
+    }
+
+    /// A button was pressed.
+    ///
+    /// On a masked screen the one button the model refuses is the one that submits the entry:
+    /// the rows of a PIN screen take a `pin`, never a `click`. The tap then submits what was
+    /// typed, as the legacy PIN screen does when the finger presses it, and the refusal is not
+    /// reported.
+    fn press(&mut self, click: Action, out: &mut Vec<String>) {
+        match self.act(&click) {
+            Ok(snap) => self.answered("click", Ok(snap), out),
+            Err(refused) if !self.masked() => self.answered("click", Err(refused), out),
+            Err(_) => {
+                let typed = self.model.typed();
+                let result = self.act(&Action::Pin(typed));
+                self.answered("pin", result, out)
+            }
+        }
+    }
+
+    /// The spike's control lines.
+    fn spike(&mut self, line: &[u8], out: &mut Vec<String>, board: &mut dyn Board) -> Flow {
+        let word = line.split(|b| *b == b' ').next().unwrap_or_default();
+        match word {
+            b"!status" => {
+                let snap = self.model.snapshot();
+                let mut event = json!({
+                    "event": "status",
+                    "seq": self.seq,
+                    "screen": snap.legacy_class,
+                    "template": snap.template,
+                });
+                merge(&mut event, board.status());
+                out.push(event.to_string());
+            }
+            b"!identity" => {
+                let mut event = json!({"event": "identity"});
+                merge(&mut event, board.identity());
+                out.push(event.to_string());
+            }
+            b"!reset" => {
+                out.push(ack("!reset", self.seq, true, None));
+                return Flow::Reset;
+            }
+            b"!wipe" => out.push(ack(
+                "!wipe",
+                self.seq,
+                false,
+                Some("nothing to wipe: this device keeps no data"),
+            )),
+            _ => {
+                let named = String::from_utf8_lossy(line);
+                out.push(ack(&named, self.seq, false, Some("unknown spike command")));
+            }
+        }
+        Flow::Open
+    }
+
+    /// One command object, as the simulator's `run_command` takes it.
+    fn run(&mut self, cmd: &J, out: &mut Vec<String>) {
+        let kind = cmd["cmd"].as_str().unwrap_or_default().to_string();
+        let text = |key: &str| cmd[key].as_str().unwrap_or_default().to_string();
+        let result = match kind.as_str() {
+            "click" => self.act(&Action::Click(text("text"))),
+            "set" => self.act(&Action::Click(
+                cmd["value"].to_string().trim_matches('"').to_string(),
+            )),
+            "pin" => self.act(&Action::Pin(text("value"))),
+            "type" => self.act(&Action::Text(text("value"))),
+            "mnemonic" => self.act(&Action::Mnemonic(text("value"))),
+            "digits" => self.act(&Action::Digits(text("value"))),
+            "key" => {
+                let value = text("value");
+                match self.act(&Action::Key(value.clone())) {
+                    Ok(snap) => Ok(snap),
+                    // "<OK> Done" style keys act as buttons on screens without a keyboard callback
+                    Err(_) => self
+                        .act(&Action::Click(
+                            value
+                                .chars()
+                                .next()
+                                .map(|c| c.to_string())
+                                .unwrap_or_default(),
+                        ))
+                        .or_else(|_| self.act(&Action::Click(value))),
+                }
+            }
+            "screen" => Ok(self.model.snapshot()),
+            "cancel" => self.act(&Action::Click("\u{F053} Cancel".into())),
+            other => return out.push(ack(other, self.seq, false, Some("unknown command"))),
+        };
+        self.answered(&kind, result, out);
+    }
+
+    fn act(&mut self, action: &Action) -> Result<Snapshot, String> {
+        let result = self.model.act(action);
+        if self.model.trace.len() > WAY_KEPT {
+            let forget = self.model.trace.len() - WAY_KEPT;
+            self.model.trace.drain(..forget);
+        }
+        result
+    }
+
+    /// A screen was shown: it is drawn from now on, and the console hears of it first.
+    fn answered(&mut self, kind: &str, result: Result<Snapshot, String>, out: &mut Vec<String>) {
+        match result {
+            Ok(snap) => {
+                self.seq += 1;
+                self.screen = snapshot_widgets(&self.model.spec, &self.model, &snap);
+                self.fresh = true;
+                out.push(self.screen_event(&snap));
+                out.push(ack(kind, self.seq, true, None));
+            }
+            Err(e) => out.push(ack(kind, self.seq, false, Some(&e))),
+        }
+    }
+
+    fn masked(&self) -> bool {
+        self.screen.areas.iter().any(|a| a.masked)
+    }
+
+    fn screen_event(&self, snap: &Snapshot) -> String {
+        json!({
+            "event": "screen",
+            "seq": self.seq,
+            "screen": snap.legacy_class,
+            "template": snap.template,
+            "title": snap.title,
+            "note": snap.note,
+            "message": snap.message,
+            "labels": snap.labels,
+            "buttons": snap.buttons.iter().map(|b| json!({"text": b.text, "value": b.value})).collect::<Vec<_>>(),
+            "popup": snap.popup,
+        })
+        .to_string()
+    }
+}
+
+fn is_digit(key: &str) -> bool {
+    key.len() == 1 && key.as_bytes()[0].is_ascii_digit()
+}
+
+/// The line without what a terminal or a fresh flash adds around it.
+fn trim(line: &[u8]) -> &[u8] {
+    let noise = |b: u8| matches!(b, 0 | b' ' | b'\t' | b'\r' | b'\n');
+    let start = line.iter().position(|b| !noise(*b)).unwrap_or(line.len());
+    let end = line
+        .iter()
+        .rposition(|b| !noise(*b))
+        .map_or(start, |i| i + 1);
+    &line[start..end]
+}
+
+fn ack(cmd: &str, seq: u64, ok: bool, error: Option<&str>) -> String {
+    json!({"event": "ack", "cmd": cmd, "ok": ok, "error": error, "seq": seq}).to_string()
+}
+
+/// The board's fields join the event; anything the board does not say is left out.
+fn merge(event: &mut J, fields: J) {
+    if let (J::Object(event), J::Object(fields)) = (event, fields) {
+        event.extend(fields);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use specte_model::{Clock, Spec, Var};
+    use std::boxed::Box;
+    use std::collections::BTreeMap;
+    use std::vec;
+
+    /// A clock for tests that never stands still, so shuffled keypads are shuffled.
+    struct Ticking(u64);
+
+    impl Clock for Ticking {
+        fn now_ns(&mut self) -> u64 {
+            self.0 += 1;
+            self.0
+        }
+    }
+
+    fn session(state: &str) -> Session {
+        let mut vars = BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("pin_set".to_string(), Var::Bool(false));
+        vars.insert("first_boot".to_string(), Var::Bool(true));
+        Session::new(Model::with_clock(
+            Spec::load(),
+            state,
+            vars,
+            Box::new(Ticking(0)),
+        ))
+    }
+
+    /// Send one line; the lines that come back, parsed.
+    fn ask(s: &mut Session, line: &str) -> (Flow, Vec<J>) {
+        let mut out = Vec::new();
+        let flow = s.command(line.as_bytes(), &mut out, &mut ());
+        assert!(
+            out.iter().all(|l| !l.contains(['\n', '\r'])),
+            "every answer is one line: {out:?}"
+        );
+        (flow, parsed(out))
+    }
+
+    fn parsed(out: Vec<String>) -> Vec<J> {
+        out.iter()
+            .map(|l| serde_json::from_str(l).expect("JSON"))
+            .collect()
+    }
+
+    /// The middle of a box given as `x, y, w, h`.
+    fn centre(x: i64, y: i64, w: i64, h: i64) -> (i64, i64) {
+        (x + w / 2, y + h / 2)
+    }
+
+    fn tap_button(s: &mut Session, text: &str) -> Vec<J> {
+        let b = s
+            .screen()
+            .buttons
+            .iter()
+            .find(|b| b.text == text)
+            .expect("the button");
+        let (x, y) = centre(b.x, b.y, b.w, b.h);
+        let mut out = Vec::new();
+        s.tap(x, y, &mut out);
+        parsed(out)
+    }
+
+    fn tap_key(s: &mut Session, key: &str) -> Vec<J> {
+        let k = s
+            .screen()
+            .keys
+            .iter()
+            .find(|k| k.key == key)
+            .expect("the key");
+        let (x, y) = centre(k.x, k.y, k.w, k.h);
+        let mut out = Vec::new();
+        s.tap(x, y, &mut out);
+        parsed(out)
+    }
+
+    #[test]
+    fn the_first_screen_is_the_one_the_model_boots_into() {
+        let mut s = session("boot");
+        let event: J = serde_json::from_str(&s.opening()).expect("JSON");
+        assert_eq!(event["event"], "screen");
+        assert_eq!(event["seq"], 1);
+        assert_eq!(event["title"], "Choose your PIN code");
+        assert_eq!(
+            s.model().state,
+            "pin.setup.choose",
+            "no PIN set: the setup screen"
+        );
+        assert!(s.take_screen().is_some(), "the panel has a screen to draw");
+        assert!(s.take_screen().is_none(), "and it is told once");
+    }
+
+    #[test]
+    fn a_click_answers_with_the_new_screen_then_an_acknowledgement() {
+        let mut s = session("menu.main");
+        let (flow, out) = ask(&mut s, r#"{"cmd":"click","text":"Wallets"}"#);
+        assert_eq!(flow, Flow::Open);
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[0]["event"], "screen");
+        assert_eq!(out[0]["seq"], 1);
+        assert_eq!(
+            out[1],
+            json!({"event": "ack", "cmd": "click", "ok": true, "error": null, "seq": 1})
+        );
+        assert_eq!(s.model().state, "wallets.list");
+        assert!(s.take_screen().is_some(), "the new screen is drawn");
+    }
+
+    #[test]
+    fn a_command_the_model_refuses_answers_once_and_the_sequence_stays() {
+        let mut s = session("menu.main");
+        s.opening();
+        assert!(s.take_screen().is_some(), "the first screen");
+        let (_, out) = ask(&mut s, r#"{"cmd":"click","text":"No such button"}"#);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0]["event"], "ack");
+        assert_eq!(out[0]["cmd"], "click");
+        assert_eq!(out[0]["ok"], false);
+        assert_eq!(out[0]["seq"], 1, "the sequence did not move");
+        assert_eq!(
+            out[0]["error"],
+            "no transition for \"click\" in state \"menu.main\""
+        );
+        assert!(s.take_screen().is_none(), "nothing new to draw");
+    }
+
+    #[test]
+    fn an_unknown_command_is_refused() {
+        let mut s = session("menu.main");
+        let (_, out) = ask(&mut s, r#"{"cmd":"fly"}"#);
+        assert_eq!(
+            out,
+            [
+                json!({"event": "ack", "cmd": "fly", "ok": false, "error": "unknown command", "seq": 0})
+            ]
+        );
+    }
+
+    #[test]
+    fn screen_is_sent_again_with_the_next_sequence() {
+        let mut s = session("menu.main");
+        let (_, out) = ask(&mut s, r#"{"cmd":"screen"}"#);
+        assert_eq!(out.len(), 2);
+        assert_eq!(
+            (
+                out[0]["event"].clone(),
+                out[0]["seq"].clone(),
+                out[1]["seq"].clone()
+            ),
+            (json!("screen"), json!(1), json!(1))
+        );
+        let (_, again) = ask(&mut s, r#"{"cmd":"screen"}"#);
+        assert_eq!(again[0]["seq"], 2);
+        assert_eq!(s.model().state, "menu.main");
+    }
+
+    #[test]
+    fn a_bare_value_is_set_as_the_legacy_console_takes_it() {
+        let mut s = session("menu.main");
+        // with the carriage return a terminal adds
+        let (_, out) = ask(&mut s, "\"Wallets\"\r");
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[1]["ok"], true);
+        assert_eq!(s.model().state, "wallets.list");
+    }
+
+    #[test]
+    fn a_line_that_is_not_json_is_answered_not_ignored() {
+        let mut s = session("menu.main");
+        let (_, out) = ask(&mut s, "hello");
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0]["event"], "ack");
+        assert_eq!(out[0]["ok"], false);
+        assert_eq!(out[0]["line"], "hello");
+        assert!(out[0]["error"]
+            .as_str()
+            .unwrap()
+            .starts_with("bad command: "));
+    }
+
+    #[test]
+    fn an_empty_line_and_line_noise_are_ignored() {
+        let mut s = session("menu.main");
+        for line in ["", "\0 \t\r\n", "\0\0"] {
+            assert_eq!(ask(&mut s, line), (Flow::Open, vec![]), "{line:?}");
+        }
+    }
+
+    #[test]
+    fn quit_ends_the_session() {
+        let mut s = session("menu.main");
+        let (flow, out) = ask(&mut s, "quit");
+        assert_eq!(flow, Flow::Quit);
+        assert_eq!(
+            out,
+            [json!({"event": "ack", "cmd": "quit", "ok": true, "error": null, "seq": 0})]
+        );
+    }
+
+    struct ABoard {
+        heap: u64,
+    }
+
+    impl Board for ABoard {
+        fn status(&mut self) -> J {
+            json!({"heap_free": self.heap})
+        }
+
+        fn identity(&mut self) -> J {
+            json!({"build": "abc123"})
+        }
+    }
+
+    #[test]
+    fn the_spike_control_lines_say_what_the_board_knows() {
+        let mut s = session("menu.main");
+        let mut out = Vec::new();
+        let mut board = ABoard { heap: 1234 };
+        s.command(b"!status", &mut out, &mut board);
+        s.command(b"!identity now", &mut out, &mut board);
+        let out = parsed(out);
+        assert_eq!(out[0]["event"], "status");
+        assert_eq!(out[0]["seq"], 0);
+        assert_eq!(
+            (out[0]["screen"].as_str(), out[0]["template"].as_str()),
+            (Some("Menu"), Some("menu"))
+        );
+        assert_eq!(out[0]["heap_free"], 1234);
+        assert_eq!(out[1], json!({"event": "identity", "build": "abc123"}));
+    }
+
+    #[test]
+    fn without_a_board_the_status_line_still_comes() {
+        let mut s = session("menu.main");
+        let (flow, out) = ask(&mut s, "!status");
+        assert_eq!(flow, Flow::Open);
+        assert_eq!(out.len(), 1);
+        assert_eq!(
+            (out[0]["event"].clone(), out[0]["seq"].clone()),
+            (json!("status"), json!(0))
+        );
+        assert!(out[0].get("heap_free").is_none());
+    }
+
+    #[test]
+    fn reset_is_asked_for_and_wipe_is_refused() {
+        let mut s = session("menu.main");
+        let (flow, out) = ask(&mut s, "!reset");
+        assert_eq!(flow, Flow::Reset);
+        assert_eq!(
+            out,
+            [json!({"event": "ack", "cmd": "!reset", "ok": true, "error": null, "seq": 0})]
+        );
+        let (_, out) = ask(&mut s, "!wipe");
+        assert_eq!(
+            (out[0]["cmd"].clone(), out[0]["ok"].clone()),
+            (json!("!wipe"), json!(false))
+        );
+        assert!(out[0]["error"]
+            .as_str()
+            .unwrap()
+            .contains("nothing to wipe"));
+        let (_, out) = ask(&mut s, "!fly");
+        assert_eq!(out[0]["error"], "unknown spike command");
+        assert_eq!(out[0]["cmd"], "!fly");
+    }
+
+    #[test]
+    fn a_tap_on_a_button_does_what_the_command_does() {
+        let mut by_tap = session("menu.main");
+        let tapped = tap_button(&mut by_tap, "Wallets");
+        let mut by_command = session("menu.main");
+        let (_, commanded) = ask(&mut by_command, r#"{"cmd":"click","text":"Wallets"}"#);
+        assert_eq!(tapped, commanded);
+        assert_eq!(by_tap.model().state, "wallets.list");
+    }
+
+    #[test]
+    fn a_tap_that_lands_on_nothing_is_silent() {
+        let mut s = session("menu.main");
+        for (x, y) in [(-5, -5), (470, 2)] {
+            let mut out = Vec::new();
+            s.tap(x, y, &mut out);
+            assert!(out.is_empty(), "({x}, {y}) is no widget");
+        }
+        assert_eq!(s.model().state, "menu.main");
+    }
+
+    #[test]
+    fn a_tap_on_a_key_of_the_keypad_types_the_digit() {
+        let mut s = session("pin.setup.choose");
+        let seven = s
+            .screen()
+            .keys
+            .iter()
+            .find(|k| k.key == "7")
+            .expect("a 7")
+            .clone();
+        let (x, y) = centre(seven.x, seven.y, seven.w, seven.h);
+        let mut out = Vec::new();
+        s.tap(x, y, &mut out);
+        // the keypad does not move while the screen stays: the same place is the 7 again
+        s.tap(x, y, &mut out);
+        assert_eq!(s.model().typed(), "77");
+        let out = parsed(out);
+        assert_eq!(out.len(), 4, "a screen and an acknowledgement per tap");
+        assert_eq!(
+            (
+                out[1]["cmd"].clone(),
+                out[1]["ok"].clone(),
+                out[1]["seq"].clone()
+            ),
+            (json!("digits"), json!(true), json!(1))
+        );
+        assert_eq!(out[3]["seq"], 2);
+        assert_eq!(s.screen().areas[0].text, "\u{25cf}\u{25cf}");
+    }
+
+    #[test]
+    fn a_tap_on_next_of_a_pin_screen_submits_the_digits_typed() {
+        let mut s = session("pin.setup.choose");
+        let mut out = Vec::new();
+        for digit in ["1", "2", "3", "4"] {
+            let k = s
+                .screen()
+                .keys
+                .iter()
+                .find(|k| k.key == digit)
+                .expect("the key")
+                .clone();
+            let (x, y) = centre(k.x, k.y, k.w, k.h);
+            s.tap(x, y, &mut out);
+        }
+        assert_eq!(s.model().typed(), "1234");
+        let next = s
+            .screen()
+            .buttons
+            .iter()
+            .find(|b| b.text == "Next")
+            .expect("Next")
+            .clone();
+        let (x, y) = centre(next.x, next.y, next.w, next.h);
+        let before = out.len();
+        s.tap(x, y, &mut out);
+        assert_eq!(s.model().state, "pin.setup.confirm");
+        let out = parsed(out.split_off(before));
+        // one acknowledgement, for the PIN: the refused click is not reported
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[0]["event"], "screen");
+        assert_eq!(
+            out[1],
+            json!({"event": "ack", "cmd": "pin", "ok": true, "error": null, "seq": 5})
+        );
+        // the next screen starts empty
+        assert_eq!(
+            (
+                s.model().typed().as_str(),
+                s.screen().areas[0].text.as_str()
+            ),
+            ("", "")
+        );
+    }
+
+    #[test]
+    fn a_tap_on_next_of_an_empty_pin_submits_the_empty_pin_as_the_legacy_screen_does() {
+        // neither the legacy PIN screen nor the model looks at the length: an empty entry goes through
+        let mut s = session("pin.setup.choose");
+        let out = tap_button(&mut s, "Next");
+        assert_eq!(
+            out.len(),
+            2,
+            "a screen and one acknowledgement, for the PIN"
+        );
+        assert_eq!(out[1]["cmd"], "pin");
+        assert_eq!(out[1]["ok"], true);
+        assert_eq!(s.model().state, "pin.setup.confirm");
+    }
+
+    #[test]
+    fn a_tap_on_the_clear_key_starts_the_entry_over() {
+        let mut s = session("pin.setup.choose");
+        tap_key(&mut s, "1");
+        tap_key(&mut s, "2");
+        assert_eq!(s.model().typed(), "12");
+        let out = tap_key(&mut s, "\u{F00D}");
+        assert_eq!(out[1]["cmd"], "key");
+        assert_eq!(
+            (s.model().typed().as_str(), s.model().state.as_str()),
+            ("", "pin.setup.choose")
+        );
+    }
+
+    #[test]
+    fn the_clear_key_as_a_command_starts_the_entry_over_too() {
+        let mut s = session("pin.setup.choose");
+        ask(&mut s, r#"{"cmd":"digits","value":"12"}"#);
+        assert_eq!(s.model().typed(), "12");
+        let (_, out) = ask(&mut s, "{\"cmd\":\"key\",\"value\":\"\u{F00D}\"}");
+        assert_eq!(
+            (out[1]["ok"].clone(), out[1]["cmd"].clone()),
+            (json!(true), json!("key"))
+        );
+        assert_eq!(s.model().typed(), "");
+    }
+
+    fn tap_switch(s: &mut Session, rank: usize) -> Vec<J> {
+        let switch = s.screen().switches[rank].clone();
+        let (x, y) = centre(switch.x, switch.y, switch.w, switch.h);
+        let mut out = Vec::new();
+        s.tap(x, y, &mut out);
+        parsed(out)
+    }
+
+    #[test]
+    fn a_tap_on_a_switch_sends_the_toggle_row_of_its_state() {
+        let mut s = session("mnemonic.new");
+        assert_eq!(s.screen().switches[0].action, "toggle");
+        assert!(!s.screen().switches[0].on);
+        let out = tap_switch(&mut s, 0);
+        assert!(s.screen().switches[0].on, "the switch turned");
+        assert_eq!(s.model().state, "mnemonic.new", "the screen stays");
+        assert_eq!(out.len(), 2);
+        assert_eq!(
+            (out[1]["cmd"].clone(), out[1]["ok"].clone()),
+            (json!("click"), json!(true))
+        );
+        // the row sets the word count to 24, it does not flip back: a second tap leaves it on
+        let out = tap_switch(&mut s, 0);
+        assert!(s.screen().switches[0].on);
+        assert_eq!(out[1]["ok"], true);
+    }
+
+    #[test]
+    fn a_switch_the_model_has_no_row_for_is_refused_as_its_command_is() {
+        // The QR scanner settings toggle through `toggle` rows, which the model has no action for;
+        // the simulator's window answers the same way. Recorded for the model's owner.
+        let mut s = session("host.settings.qr");
+        let switch = s.screen().switches[0].clone();
+        assert_eq!(switch.action, "toggle");
+        let mut by_command = session("host.settings.qr");
+        let (_, commanded) = ask(&mut by_command, r#"{"cmd":"click","text":"toggle"}"#);
+        assert_eq!(commanded.len(), 1);
+        assert_eq!(commanded[0]["ok"], false);
+        assert_eq!(tap_switch(&mut s, 0), commanded);
+        assert_eq!(
+            s.screen().switches[0].on,
+            switch.on,
+            "the switch did not turn"
+        );
+    }
+
+    #[test]
+    fn the_way_the_model_keeps_is_bounded() {
+        let mut s = session("pin.setup.choose");
+        for _ in 0..WAY_KEPT + 20 {
+            ask(&mut s, r#"{"cmd":"digits","value":"1"}"#);
+        }
+        assert_eq!(s.model().trace.len(), WAY_KEPT);
+        assert_eq!(s.model().trace.last().unwrap().state, "pin.setup.choose");
+    }
+
+    #[test]
+    fn a_pin_command_from_the_harness_is_taken_as_it_is() {
+        // on a masked screen a refused click stays refused when it comes over the line:
+        // only a finger's tap is read as "submit"
+        let mut s = session("pin.setup.choose");
+        let (_, out) = ask(&mut s, r#"{"cmd":"click","text":"Next"}"#);
+        assert_eq!(out.len(), 1);
+        assert_eq!(
+            (out[0]["ok"].clone(), out[0]["cmd"].clone()),
+            (json!(false), json!("click"))
+        );
+        let (_, out) = ask(&mut s, r#"{"cmd":"pin","value":"1234"}"#);
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[1]["ok"], true);
+        assert_eq!(s.model().state, "pin.setup.confirm");
+    }
+}

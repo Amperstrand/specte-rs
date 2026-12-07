@@ -1004,6 +1004,10 @@ dependencies = [
 [[package]]
 name = "specte-device"
 version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "specte-model",
+]
 
 [[package]]
 name = "specte-model"

@@ -1,0 +1,178 @@
+//! Where a tap lands: the widget under one point of the screen.
+
+use specte_model::{BtnVm, KeyVm, ScreenWidgets, SwVm};
+
+/// The widget a tap lands on.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Tap<'a> {
+    /// A button, one that can be pressed.
+    Button(&'a BtnVm),
+    /// An ON/OFF switch whose row has a toggle.
+    Switch(&'a SwVm),
+    /// A key of a keypad: a digit, or a key the harness knows by its symbol.
+    Key(&'a KeyVm),
+}
+
+fn within(x: i64, y: i64, w: i64, h: i64, px: i64, py: i64) -> bool {
+    px >= x && px < x + w && py >= y && py < y + h
+}
+
+/// The widget a tap at (`x`, `y`) lands on, in the order a screen is stacked: a button before
+/// a switch or a key underneath it.
+///
+/// Three things take no tap: a button that cannot be pressed, a blank cell of a keypad, and a
+/// switch whose row has no toggle to send. The box of a widget runs from its corner up to, not
+/// including, the far edge.
+pub fn hit<'a>(screen: &'a ScreenWidgets, x: i64, y: i64) -> Option<Tap<'a>> {
+    screen
+        .buttons
+        .iter()
+        .filter(|b| b.enabled)
+        .find(|b| within(b.x, b.y, b.w, b.h, x, y))
+        .map(Tap::Button)
+        .or_else(|| {
+            screen
+                .switches
+                .iter()
+                .filter(|s| !s.action.is_empty())
+                .find(|s| within(s.x, s.y, s.w, s.h, x, y))
+                .map(Tap::Switch)
+        })
+        .or_else(|| {
+            screen
+                .keys
+                .iter()
+                .filter(|k| !k.key.is_empty())
+                .find(|k| within(k.x, k.y, k.w, k.h, x, y))
+                .map(Tap::Key)
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use specte_model::Lbl;
+    use std::string::String;
+    use std::vec;
+    use std::vec::Vec;
+
+    fn button(x: i64, y: i64, w: i64, h: i64, text: &str, enabled: bool) -> BtnVm {
+        BtnVm {
+            x,
+            y,
+            w,
+            h,
+            text: String::from(text),
+            color: String::new(),
+            text_color: String::new(),
+            enabled,
+        }
+    }
+
+    fn key(x: i64, y: i64, key: &str) -> KeyVm {
+        KeyVm {
+            x,
+            y,
+            w: 160,
+            h: 120,
+            key: String::from(key),
+            text: String::new(),
+            size: 28,
+            color: String::new(),
+            text_color: String::new(),
+        }
+    }
+
+    fn switch(x: i64, y: i64, action: &str) -> SwVm {
+        SwVm {
+            x,
+            y,
+            w: 100,
+            h: 40,
+            on: false,
+            track: String::new(),
+            track_on: String::new(),
+            knob: String::new(),
+            action: String::from(action),
+        }
+    }
+
+    fn screen(buttons: Vec<BtnVm>, switches: Vec<SwVm>, keys: Vec<KeyVm>) -> ScreenWidgets {
+        ScreenWidgets {
+            template: String::new(),
+            labels: Vec::<Lbl>::new(),
+            buttons,
+            switches,
+            areas: Vec::new(),
+            keys,
+            qrs: Vec::new(),
+            arcs: Vec::new(),
+            mboxes: Vec::new(),
+            background: String::new(),
+            topbar: String::new(),
+        }
+    }
+
+    fn which(screen: &ScreenWidgets, x: i64, y: i64) -> Option<&str> {
+        hit(screen, x, y).map(|t| match t {
+            Tap::Button(b) => b.text.as_str(),
+            Tap::Switch(s) => s.action.as_str(),
+            Tap::Key(k) => k.key.as_str(),
+        })
+    }
+
+    #[test]
+    fn a_tap_lands_inside_the_box_of_a_widget_and_on_its_edges() {
+        let s = screen(vec![button(20, 700, 440, 70, "Next", true)], vec![], vec![]);
+        assert_eq!(which(&s, 20, 700), Some("Next"), "the corner is inside");
+        assert_eq!(
+            which(&s, 459, 769),
+            Some("Next"),
+            "the last pixel is inside"
+        );
+        for (x, y) in [(19, 700), (460, 700), (20, 699), (240, 770), (460, 769)] {
+            assert_eq!(which(&s, x, y), None, "({x}, {y}) is outside");
+        }
+    }
+
+    #[test]
+    fn a_button_that_cannot_be_pressed_takes_no_tap() {
+        let s = screen(
+            vec![button(20, 700, 440, 70, "Next", false)],
+            vec![],
+            vec![],
+        );
+        assert_eq!(which(&s, 240, 735), None);
+    }
+
+    #[test]
+    fn a_button_takes_the_tap_before_what_lies_under_it() {
+        let s = screen(
+            vec![button(0, 0, 480, 800, "Yes", true)],
+            vec![switch(300, 100, "qr")],
+            vec![key(160, 220, "5")],
+        );
+        assert_eq!(which(&s, 350, 120), Some("Yes"));
+        assert_eq!(which(&s, 200, 280), Some("Yes"));
+    }
+
+    #[test]
+    fn a_switch_is_found_under_a_tap_and_only_when_its_row_toggles() {
+        let s = screen(
+            vec![],
+            vec![switch(300, 100, "qr"), switch(300, 300, "")],
+            vec![],
+        );
+        assert_eq!(which(&s, 340, 119), Some("qr"));
+        assert_eq!(which(&s, 340, 319), None, "a switch with nothing to send");
+        assert_eq!(which(&s, 299, 100), None);
+    }
+
+    #[test]
+    fn a_key_is_found_under_a_tap_and_a_blank_cell_is_not_a_key() {
+        let s = screen(vec![], vec![], vec![key(0, 220, "7"), key(320, 580, "")]);
+        assert_eq!(which(&s, 159, 339), Some("7"));
+        assert_eq!(which(&s, 400, 640), None, "the blank cell");
+        assert_eq!(which(&s, 160, 220), None, "the next cell over");
+    }
+}
