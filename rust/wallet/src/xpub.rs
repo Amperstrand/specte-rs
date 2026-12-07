@@ -1,0 +1,148 @@
+//! No crate knows what the `fingerprint` and `xpub` commands of the device answer (the
+//! account public key with the version its account type calls for, the origin line of
+//! the account file), so this module builds those texts from `HdKey` and `slip132`.
+
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
+
+use bitcoin::hex::{Case, DisplayHex};
+
+use crate::{error::Error, key::HdKey, network::Network, path, slip132};
+
+/// One account type the device offers in its "Master public keys" menu and account file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AccountType {
+    /// Name of the account type in the legacy file format.
+    pub name: &'static str,
+    /// Script type as the legacy names it.
+    pub script_type: &'static str,
+    /// First path step.
+    pub purpose: u32,
+    /// Hardened step after the account, for the two BIP-48 multisig types.
+    pub last_hardened: Option<u32>,
+}
+
+/// The account types, in the order the device lists them.
+pub const ACCOUNT_TYPES: [AccountType; 6] = [
+    AccountType {
+        name: "bip84",
+        script_type: "p2wpkh",
+        purpose: 84,
+        last_hardened: None,
+    },
+    AccountType {
+        name: "bip86",
+        script_type: "p2tr",
+        purpose: 86,
+        last_hardened: None,
+    },
+    AccountType {
+        name: "bip49",
+        script_type: "p2sh-p2wpkh",
+        purpose: 49,
+        last_hardened: None,
+    },
+    AccountType {
+        name: "bip44",
+        script_type: "p2pkh",
+        purpose: 44,
+        last_hardened: None,
+    },
+    AccountType {
+        name: "bip48_1",
+        script_type: "p2sh-p2wsh",
+        purpose: 48,
+        last_hardened: Some(1),
+    },
+    AccountType {
+        name: "bip48_2",
+        script_type: "p2wsh",
+        purpose: 48,
+        last_hardened: Some(2),
+    },
+];
+
+/// `m/84'/0'/0'`: the path of an account as the legacy prints it.
+pub fn account_path(account_type: &AccountType, network: Network, account: u32) -> String {
+    let mut path = format!(
+        "m/{}'/{}'/{}'",
+        account_type.purpose,
+        network.bip32_coin_type(),
+        account
+    );
+    if let Some(last) = account_type.last_hardened {
+        path.push_str(&format!("/{last}'"));
+    }
+    path
+}
+
+/// What the xpub screen of the device shows.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct XpubExport {
+    /// The path the host asked for, without trailing slash.
+    pub derivation: String,
+    /// The account public key with plain `xpub` version.
+    pub canonical: String,
+    /// The same key with the SLIP-132 version of the account type, when that differs.
+    pub slip132: Option<String>,
+    /// `[fingerprint/84h/0h/0h]`: the key origin the device reports.
+    pub prefix: String,
+}
+
+/// Answer of the `xpub <path>` command.
+///
+/// `legacy_fingerprint` is the fingerprint the legacy device reports, which is the
+/// identifier of `m/0`, not of the master key.
+pub fn export(
+    root: &HdKey,
+    derivation: &str,
+    network: Network,
+    legacy_fingerprint: [u8; 4],
+) -> Result<XpubExport, Error> {
+    let derivation = derivation.trim_end_matches('/');
+    let indexes = path::parse(derivation)?;
+    let xpub = root.derive(&indexes)?.to_public()?;
+    let account_version = slip132::detect_version(&indexes, "xpub", Some(network))?;
+    let plain = network.version("xpub").ok_or(Error::ValueError)?;
+    let canonical = xpub.to_base58(Some(plain))?;
+    let slip132 = xpub.to_base58(Some(account_version))?;
+    let prefix = format!(
+        "[{}{}]",
+        legacy_fingerprint.as_slice().to_hex_string(Case::Lower),
+        &derivation[1..]
+    );
+    Ok(XpubExport {
+        derivation: String::from(derivation),
+        slip132: if slip132 == canonical {
+            None
+        } else {
+            Some(slip132)
+        },
+        canonical,
+        prefix,
+    })
+}
+
+/// The account file of the device: one `[fingerprint/84h/0h/0h]xpub` line per account type.
+pub fn account_file(
+    root: &HdKey,
+    network: Network,
+    account: u32,
+    legacy_fingerprint: [u8; 4],
+) -> Result<Vec<String>, Error> {
+    let plain = network.version("xpub").ok_or(Error::ValueError)?;
+    ACCOUNT_TYPES
+        .iter()
+        .map(|account_type| {
+            let derivation = account_path(account_type, network, account);
+            let xpub = root.derive(&path::parse(&derivation)?)?.to_public()?;
+            let shown = derivation.replace("m/", "").replace('\'', "h");
+            let fingerprint = legacy_fingerprint.as_slice().to_hex_string(Case::Lower);
+            Ok(format!(
+                "[{fingerprint}/{shown}]{}",
+                xpub.to_base58(Some(plain))?
+            ))
+        })
+        .collect()
+}

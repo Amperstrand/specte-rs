@@ -1,0 +1,65 @@
+Starting Bitcoin Core in regtest mode...
+node: /Satoshi:32.1.0/
+Shutting down Bitcoin Core...
+{"version": "/Satoshi:32.1.0/", "rows": 81, "crate_ok": 81, "crate_complete": 81, "crate_equal": 81, "crate_refused": 0, "crate_finalizer_incomplete": 0, "single_without_output": "9 of 9 rows signed by the crate and accepted", "broadcast": 9, "legacy_lanes": 243, "legacy_allowed": 225, "legacy_rejected": 18, "legacy_no_verdict": 0, "legacy_finalizer_incomplete": 18, "single_cases": 9, "single_allowed": 4, "single_rejected": 8, "seconds": 34.6}
+crate, per form: ok / refused (no transaction) / FAILED
+  pkh                    9 / 0 / 0
+  wpkh                   9 / 0 / 0
+  sh(wpkh)               9 / 0 / 0
+  wsh(multi)             9 / 0 / 0
+  sh(multi)              9 / 0 / 0
+  sh(wsh(multi))         9 / 0 / 0
+  wsh(sortedmulti)       9 / 0 / 0
+  sh(sortedmulti)        9 / 0 / 0
+  sh(wsh(sortedmulti))   9 / 0 / 0
+legacy lanes, Core's verdict on the transaction with the legacy's signature (allowed / total):
+  ALL                  legacy input 0 9/9   legacy input 1 9/9   legacy everywhere 9/9
+  NONE                 legacy input 0 9/9   legacy input 1 9/9   legacy everywhere 9/9
+  SINGLE               legacy input 0 9/9   legacy input 1 6/9   legacy everywhere 6/9
+  ALL|ACP              legacy input 0 9/9   legacy input 1 9/9   legacy everywhere 9/9
+  NONE|ACP             legacy input 0 9/9   legacy input 1 9/9   legacy everywhere 9/9
+  SINGLE|ACP           legacy input 0 9/9   legacy input 1 6/9   legacy everywhere 6/9
+  DEFAULT              legacy input 0 9/9   legacy input 1 9/9   legacy everywhere 9/9
+  SINGLE without output legacy input 0 9/9   legacy input 1 6/9   legacy everywhere 6/9
+  broadcast            legacy input 0 9/9   legacy input 1 9/9   legacy everywhere 9/9
+legacy lanes Core rejected (form, type, lane): reason
+  pkh                    SINGLE               legacy everywhere  x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  pkh                    SINGLE               legacy input 1     x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  pkh                    SINGLE without output legacy everywhere  x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  pkh                    SINGLE without output legacy input 1     x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  pkh                    SINGLE|ACP           legacy everywhere  x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  pkh                    SINGLE|ACP           legacy input 1     x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(multi)              SINGLE               legacy everywhere  x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(multi)              SINGLE               legacy input 1     x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(multi)              SINGLE without output legacy everywhere  x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(multi)              SINGLE without output legacy input 1     x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(multi)              SINGLE|ACP           legacy everywhere  x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(multi)              SINGLE|ACP           legacy input 1     x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(sortedmulti)        SINGLE               legacy everywhere  x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(sortedmulti)        SINGLE               legacy input 1     x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(sortedmulti)        SINGLE without output legacy everywhere  x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(sortedmulti)        SINGLE without output legacy input 1     x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(sortedmulti)        SINGLE|ACP           legacy everywhere  x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+  sh(sortedmulti)        SINGLE|ACP           legacy input 1     x1 mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)
+SIGHASH_SINGLE calls of the recorder, their layout over real coins:
+  pkh              SIGHASH_SINGLE on a non-segwit input input 1, 3 inputs, 2 outputs, sighash [3] | crate on every input: allowed
+      legacy at input 1      finalizepsbt: incomplete; in the transaction: rejected (mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation))
+  pkh              SIGHASH_SINGLE on a non-segwit input input 1, 3 inputs, 2 outputs, sighash [131] | crate on every input: allowed
+      legacy at input 1      finalizepsbt: incomplete; in the transaction: rejected (mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation))
+  sh(multi)        SIGHASH_SINGLE on a non-segwit input input 1, 3 inputs, 2 outputs, sighash [3] | crate on every input: allowed
+      legacy at input 1      finalizepsbt: incomplete; in the transaction: rejected (mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation))
+  sh(multi)        SIGHASH_SINGLE on a non-segwit input input 1, 3 inputs, 2 outputs, sighash [131] | crate on every input: allowed
+      legacy at input 1      finalizepsbt: incomplete; in the transaction: rejected (mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation))
+  sh(sortedmulti)  SIGHASH_SINGLE on a non-segwit input input 1, 3 inputs, 2 outputs, sighash [3] | crate on every input: allowed
+      legacy at input 1      finalizepsbt: incomplete; in the transaction: rejected (mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation))
+  sh(sortedmulti)  SIGHASH_SINGLE on a non-segwit input input 1, 3 inputs, 2 outputs, sighash [131] | crate on every input: allowed
+      legacy at input 1      finalizepsbt: incomplete; in the transaction: rejected (mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation))
+  pkh              SIGHASH_SINGLE without an output   input 1, 2 inputs, 1 outputs, sighash [3] | crate on every input: allowed
+      legacy at input 1      finalizepsbt: incomplete; in the transaction: rejected (mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation))
+      legacy everywhere      finalizepsbt: incomplete; in the transaction: rejected (mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation))
+  wpkh             SIGHASH_SINGLE without an output   input 1, 2 inputs, 1 outputs, sighash [3] | crate on every input: allowed
+      legacy at input 1      finalizepsbt: complete; in the transaction: allowed
+      legacy everywhere      finalizepsbt: complete; in the transaction: allowed
+  sh(wpkh)         SIGHASH_SINGLE without an output   input 1, 2 inputs, 1 outputs, sighash [3] | crate on every input: allowed
+      legacy at input 1      finalizepsbt: complete; in the transaction: allowed
+      legacy everywhere      finalizepsbt: complete; in the transaction: allowed

@@ -1,0 +1,15 @@
+[package]
+name = "specte-wallet-vectors"
+version = "0.1.0"
+edition = "2021"
+description = "Replays the wallet test vectors against specte-wallet: one test per vector, named by the vector id"
+license = "MIT"
+publish = false
+
+[dependencies]
+specte-wallet = { path = "../wallet" }
+bitcoin = "=0.32.102"
+serde_json = "=1.0.154"
+
+[build-dependencies]
+serde_json = "=1.0.154"
