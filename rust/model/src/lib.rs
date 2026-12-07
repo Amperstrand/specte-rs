@@ -1293,6 +1293,8 @@ pub struct SwVm {
 pub struct TaVm {
     pub x: i64, pub y: i64, pub w: i64, pub h: i64,
     pub text: String, pub size: i64, pub color: String, pub spacing: i64,
+    /// the entry is masked (a PIN): the text is mask characters, never what was typed
+    pub masked: bool,
 }
 
 /// One key of a button map (keypad). `key` is what a tap sends, as the harness names it
@@ -1616,7 +1618,8 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                     Some(mask) => typed.chars().map(|_| mask).collect::<String>(),
                     None => typed,
                 };
-                out.areas.push(TaVm { x, y, w: ww, h, text, size: font_filling(h), color, spacing: jint(ta, "letter_spacing", 0) });
+                let masked = ta["mask"].is_string();
+                out.areas.push(TaVm { x, y, w: ww, h, text, size: font_filling(h), color, spacing: jint(ta, "letter_spacing", 0), masked });
             }
             ("btnm", _) => {
                 // button map: the keys and the column count of this template's keypad (theme layout),
@@ -1795,6 +1798,8 @@ mod view_model_tests {
         // the text area starts empty, in the font whose line height fills its 31 px box (roboto_28)
         assert_eq!(vm.areas.len(), 1);
         assert_eq!((vm.areas[0].x, vm.areas[0].y, vm.areas[0].w, vm.areas[0].h, vm.areas[0].size, vm.areas[0].text.as_str()), (60, 170, 400, 31, 28, ""));
+        // the account number is shown as typed, not masked
+        assert!(!vm.areas[0].masked);
         // the keypad: 3 columns over the 480x400 map = 12 keys of 160x100, row by row:
         // digits, then backspace, 0, OK (the LVGL symbols as the harness names them)
         assert_eq!(vm.keys.len(), 12);
@@ -1819,6 +1824,7 @@ mod view_model_tests {
         assert_eq!((vm.topbar.as_str(), vm.background.as_str()), ("#192432", "#192432"));
         // the PIN text area starts empty in roboto_28 (31 px box); every digit typed is one bullet
         assert_eq!(vm.areas.len(), 1);
+        assert!(vm.areas[0].masked);
         assert_eq!((vm.areas[0].x, vm.areas[0].y, vm.areas[0].w, vm.areas[0].h, vm.areas[0].size, vm.areas[0].spacing, vm.areas[0].text.as_str()), (20, 109, 440, 31, 28, 15, ""));
         model.act(&Action::Digits("1234".into())).expect("digits on the PIN screen");
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
