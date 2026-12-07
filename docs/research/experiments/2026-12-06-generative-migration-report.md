@@ -1,0 +1,306 @@
+# Generative migration program: final report
+
+Window 2026-12-06 19:27 to 23:15 UTC on ai-legion, unattended session. Worktree
+`/root/src/worktrees/specte-rs-genmigrate`, branch `research/generative-migration` at `76d2683`
+of Specte-rs; legacy oracle `specter-diy` at `8eab8c3` (MicroPython unix simulator). Tools:
+Python 3.12.3 (the worktree's `.venv`), z3 4.8.12, cargo and rustc 1.100.1, Robot Framework from
+the `.venv`, rewrite harness `rw` from `/root/rewrite/.venv`. `main` moved to `7de5d96` during
+the window; the diff shows renderer-only changes in `rust/model/src/lib.rs` and no change in the
+flow tables, so every finding below applies to it too.
+
+Nothing was committed. Six experiments, six documents in this directory:
+
+| experiment | document |
+|---|---|
+| E1 transition identity, dead rows, guard coverage | `2026-12-06-transition-identity.md` |
+| E2 stories generated from the model, replayed on three executors | `2026-12-06-model-exploration.md` |
+| E6 generated stories against seeded defects | `2026-12-06-generated-stories-vs-seeded-defects.md` |
+| E3 reachability headroom | `2026-12-06-reachability-headroom.md` |
+| E5 guards compiled to Rust, three-way check | `2026-12-06-guard-codegen.md` |
+| E4 one cheap-model port through the rewrite harness | `2026-12-06-rewrite-harness-benchmark.md` |
+
+## The short answer
+
+1. **Coverage is lower than reported, and the report cannot see it.** `coverage.py` credits a
+   transition by `(from, do, arg)`, so rows that differ only in their guard are credited
+   together. Of 259 rows, 54 can never fire (E1, Z3 over the guards with the spec's types); of
+   the 205 that can, the 114 committed stories fire 115 definitions, 101 of the 180 that the
+   simulator can reach: 56.1 %, against 66.1 % per key. 55 distinct guards: 29 are never
+   evaluated by any story, 21 only ever to one side.
+2. **A machine-written story is cheap and covers what no hand-written one does.** The explorer
+   reached 189 of the 259 rows in 113 s and wrote 209 stories (2 257 steps). Replay in the
+   Python model: 323 stories, 0 failures. Coverage on live rows: 148 of 180 (82 %) for the 37
+   stories that can run on the firmware, 164 of 180 (91 %) together; 63 reached rows were fired
+   by no committed story. Cost of a full cycle: 2 min 17 s of model time plus 6.5 min on the
+   firmware simulator, zero model tokens.
+3. **The generated stories notice spec changes the committed stories miss.** Against the 24
+   seeded defects of the improvement session (15 still applicable): committed stories kill 8,
+   generated stories 12, generated stories plus whole button lists 14. The one left is equivalent
+   in the model (a guard on a constant flag).
+4. **The tables are good but not exact: 17 of 37 stories that ran on the firmware stopped at a
+   difference**, in nine classes. Four classes come from three defects of the tables (a stale navigation
+   stack after a rename and after a save; the return target after the PIN change, which the
+   firmware leaves for the top or the onboarding menu). Four are limits of the models (literal
+   placeholders, file lists, a save alert without its file name, the first popup of a host
+   flow). One is firmware behaviour the tables do not state (the first Back on the recovery
+   screen closes the keyboard).
+5. **The two interpreters disagree where the spec is silent.** 27 variables have an initial value
+   only in the Python harness; the compiled spec has 18. Unset is not empty in Rust: 13 of the 26
+   generated stories that differ between the models come from that one cause.
+6. **The rest of the reachability gap is accounted for.** Of 16 live rows no path reaches, 12
+   are reached as soon as the interpreter asks the table where it now answers by itself (the
+   digits action, four host prompts, the signing stages); 4 are dead by construction. No
+   one-variable setup reaches a row the fresh device does not.
+7. **Compiling the tables is cheap to prove right.** 46 guards became 545 lines of Rust in 1.6 s;
+   the compiled form equals the interpreter on 190 850 evaluations, and Python equals Rust on
+   every valuation the stories produce. The gain is 1.9 x on guard evaluation; the value is the
+   check, not the speed.
+8. **The assisted path costs about a hundred tokens per verified output line.** One module
+   (`rng.py`, 116 lines) became 380 lines of Rust with its 16 tests in three attempts: 117 s of
+   model time, 37 304 tokens, no tool call; 67 recorded legacy calls agree. It converts logic no
+   table states; the tables convert navigation at zero tokens. The paths complement each other;
+   neither number replaces the other.
+
+## The pipeline as measured
+
+| stage | input | output | verification | model tokens | time |
+|---|---|---|---|---|---|
+| identity and dead-row analysis (E1) | 259 rows, 55 guards | 256 classes, 54 dead rows with reasons, lint | 550 Z3-against-Python comparisons, 17 unit tests | 0 | seconds |
+| story generation (E2) | spec, 5 setups | 209 stories, 2 257 steps | replay in the Python model | 0 | 113 s + 17 s |
+| mutation check (E6) | 15 mutants, 323 stories | kill table | 3 replays per mutant | 0 | 0.4 s per mutant |
+| headroom (E3) | 27 searches | 12 rows gained, 0 lost | search saturation rule | 0 | 7 min |
+| guard compilation (E5) | 46 guards, 259 rows | 545 lines, index of 120 pairs | 190 850 three-way evaluations | 0 | 1.6 s + 0.2 s |
+| assisted port (E4) | `rng.py`, 116 lines | `rng.rs`, 380 lines, 16 tests | compiler, contract, tests, 67 replayed calls | 37 304 | 117 s model, 2 min wall |
+
+## Findings, consolidated
+
+### Defects of the flow tables (`spec/flows/*.json`)
+
+| id | rows | what | seen as |
+|---|---|---|---|
+| D1 | `wallets:228`, `wallets:222` | every rename visit leaves one `wallets.list` on the navigation stack; a second Back shows the list again where the firmware shows the main menu | firmware `gen.005` step 14 |
+| D2 | `core:60`, `core:65` | the saved-mnemonic alert's Back pops the prompt's target; OK returns to the export screen instead of Settings | firmware `gen.022` step 17 |
+| D3 | change-PIN rows | Cancel and a wrong old PIN return to Device settings or the lock screen; the firmware returns to the menu that opened Device settings (`src/specter.py`, `update_devsettings`) | firmware `gen.037` step 7, `gen.038` step 4 |
+| D4 | `alert.settings_confirm_error`, `alert.qr_settings_confirm_error` | OK is guarded by `not mnemonic_loaded`: with a key the alert cannot be left | dead end of the model |
+| D5 | `backup` command | no wire prefix: the harness sends `backup`, the firmware expects `bip39: <phrase>` (`src/apps/backup.py`) | firmware: no popup |
+| D6 | `wallets:23`, `wallets:24` | Done on an untouched rename screen renames the wallet to the empty string (Python) | Rust: nameless button |
+
+D4, the `{{Derived private key|…}}` title and Cancel after Load key / Delete key were found
+independently by the improvement session (IMP-020, fixed in its own worktree, uncommitted).
+
+### Where the Python model and the Rust model disagree (generated stories)
+
+| id | cause | side |
+|---|---|---|
+| R1 | 27 variables initialised only in Python (`DEFAULT_VARS` has 45 entries, the compiled spec 18): unset is not empty in Rust; a leave dialog appears on an untouched recovery screen, a rename produces an empty name, the saved-mnemonic alert keeps `{{first word}}.txt` | both: the spec defines no initial value |
+| R2 | a mnemonic sent over USB from the main menu: Rust taps Confirm on the menu and refuses | Rust |
+| R3 | the `error` target: Python titles the alert from the row's text, Rust always `Error!` | Rust |
+| R4 | addwallet of a foreign wallet, Confirm: Python returns the last screen of the flow; Rust and the firmware the first | Python |
+
+### Where the firmware differs from the model (37 stories, 17 stops)
+
+| id | class | side |
+|---|---|---|
+| F1 | placeholders shown literally: `{{Derived private key\|…}}`, `{{inputs summary}}`, `{{Mnemonic\|Data}}`, `{{name}}`, later `{{recommended script}}` | model |
+| F2 | stale stack after a rename (D1) | tables |
+| F3 | one OK too many after the mnemonic is saved (D2) | tables |
+| F4 | Cancel after the old-PIN prompt: firmware to the top menu (D3) | tables |
+| F5 | wrong old PIN, then OK: firmware to the onboarding menu (D3) | tables |
+| F6 | Back on the recovery screen after a word was typed: the first Back closes the keyboard | harness cannot type there; tables silent |
+| F7 | the file list shows wallets as files; the firmware shows only Cancel | model |
+| F8 | addwallet of a foreign wallet: first popup is the warning (R4) | Python |
+| F9 | the text of a save alert stops before the file name | model |
+
+The wallet-level host flows agree with the firmware once onboarding is done by recovering the
+test mnemonic: `sign` reaches the transaction screen on the right wallet, `addwallet Legacy`
+shows the wallet prompt, and the three commands without a screen (`fingerprint`, `xpub`,
+`listwallets`) answer what the tables say.
+
+### Where the harness answers without the table (E3)
+
+`digits` bypasses the table; `setlabel` and `slip77` are answered inline (and `slip77` Cancel
+returns `success`); the signing pipeline is entered through prose guards with one PSBT shape.
+Twelve rows depend on it.
+
+### Guards nobody can read
+
+- `new wallet name != ''` (`keys:36`) compiles to `["var", "new"]`: always false; the
+  wallet-creation screen cannot be confirmed in the model.
+- `payload is not a psbt` (`host:14`) compiles to `["var", "payload"]`.
+- `true (only_if_exist=False)` is read differently by the two evaluators.
+- 13 guards read identifiers that are not variables (`sd_absent` 7, `file_exists` 4,
+  `SDKeyStore` 3, `payload`, `new`, `recommended`), 9 name a flag nothing sets.
+- A boolean where a number is expected, or two strings in an ordering comparison, is read
+  differently by Python and Rust (E5: 8 rows, only on valuations of the wrong kind).
+
+### Coverage accounting
+
+- `coverage.py` counts 58 keys as hardware although one of them opens a simulator screen, and
+  counts 6 `toggle`, 3 `select` and 3 `scan` rows as simulator-testable that nothing can drive.
+- 15 rows are credited as live whose guard is never true.
+- The `buttons` expectation is a subset test: a button that must not be there is never reported
+  (`buttons_exact` exists, unused by the stories).
+- The `message` expectation is an exact test against every text of the screen, not a substring.
+
+## Negative results (measured, kept)
+
+- Static stack-aware liveness analysis: 1.47 s for one context (678 710 successor calls), useless
+  inside a search; the predicate abstraction over guard atoms was cheaper and precise enough.
+- One-variable setups: 20 tried, none reaches a row the fresh device does not; turning a
+  capability off only removes rows. `pin_set` without `pin` is a broken setup (the search ends
+  on the lock screen).
+- Compiling guards for speed: 1.9 x in release; the lookup by variable name and string copies
+  dominate, not the tree walk.
+- Guard lint on its own finds the malformed guards but cannot say whether a story cares: the
+  row `keys:36` is dead and no story presses Done there, so no suite reports it.
+- The legacy simulator cannot type into the recovery screen and ends on reboot and wipe; 172 of
+  the 209 generated stories have no firmware counterpart (130 need an initialised device).
+
+## What this does not show
+
+- Nothing ran on the real device. "The firmware" here is the MicroPython simulator of the
+  legacy code.
+- The cost of writing the tables is not measured: they were written earlier by AI-assisted
+  manual porting. The mechanical path's zero tokens assume them.
+- A generated story is a differential test between implementations, not a test of the product.
+  To keep one as a regression test its expectations must be re-recorded on the firmware.
+- Whether generated stories save work on a real change (fewer hand-written stories, defects
+  caught earlier) needs a run on a real spec change; the mutation check is the proxy.
+- E4 is one unit, one model, one run.
+
+## Recommendations, in order of evidence over cost
+
+1. **One source of initial state.** Put the 27 missing values into `default_variables` of the
+   spec; make `tools/validate_spec.py` refuse a variable the harness initialises and the spec
+   does not, and refuse a value of the wrong kind. Removes R1 and R5 (13 stories) and the empty
+   rename. A data change plus ten lines of check.
+2. **Whole button lists where the executors agree.** `buttons_exact` on the spec and Rust
+   executors for the generated tier; the firmware executor once it agrees on what is drawn.
+   Mutation kill rate 12 of 15 to 14 of 15. One keyword in `tools/gen_robot.py`.
+3. **Fix D1 to D6 in the tables.** Three are already fixed in IMP-020's worktree: merge rather
+   than redo. Removes four of the 17 firmware stops.
+4. **Ask the table where the harness answers alone.** `digits` through the `"$digits"` row; the
+   host prompts through the step-wise mode the Robot spec target already has; the signing
+   stages through a scenario variable agreed in the spec. 12 rows, and one wrong answer removed
+   (`slip77` Cancel). Changes to `python/specter_harness/spec.py` and `rust/model/src/lib.rs`,
+   the owner's word needed.
+5. **Count coverage per definition on live rows.** Adopt E1's identity in `tools/coverage.py`:
+   report definitions fired over definitions that can fire, list dead rows separately.
+6. **Keep a generated tier, grown from what passes everywhere.** Today 19 of the 37 stories that
+   can run on the firmware pass there and agree with the Rust model (20 pass on the firmware;
+   one of them differs in Rust); start with those, regenerate with the
+   explorer on every spec change, and let the ones that fail name the divergence to fix.
+7. **Compile the guards in `tools/compile_spec.py` and run the three-way check in the gate.**
+   0.2 s for certainty that the compiled form, the interpreter and Python agree.
+8. **Render or declare the placeholders.** `{{a|b|c}}`, `{{recommended script}}`,
+   `{{inputs summary}}`, `{{name}}`, `{{Mnemonic|Data}}`, `{{first word}}`; give the save alerts
+   their file names; give the file lists the files the firmware lists.
+9. **Model fixes:** `slip77` Cancel answers `error: User cancelled` (Python); the host flow
+   returns the first popup (Python, R4); a mnemonic can be imported from the main menu (Rust,
+   R2); error alerts take the row's title (Rust, R3).
+10. **A snapshot restore in the legacy simulator**, so the 130 stories that need an initialised
+    device can run against the firmware.
+
+Proposed backlog entries in the same order, in the backlog's own schema (prefix `GEN-`, not
+applied to `experiment-backlog.json`): `2026-12-06-generative-migration-backlog.json`.
+
+## Reproduction
+
+At close-out the generated tier and the two Rust tests are out of the tree, so the worktree is
+as it was found plus untracked tools and documents. To reproduce E2, E6 and E5:
+
+```
+cp build/specgen/generated.json spec/stories/generated.json
+cp build/specgen/rust-tests/*.rs rust/model/tests/
+.venv/bin/python tools/gen_robot.py && .venv/bin/python tools/compile_spec.py
+```
+
+Then the commands in each document. Snapshots: `build/snapshots/final-generative-migration-r5.tar`
+(tools, documents, patches, every artifact named here, sha256 beside it), with earlier ones
+`e1-e2-identity-exploration.tar`, `e2-e3-e6-generated-stories.tar`, `final-generative-migration.tar`,
+`-r2.tar`, `-r3.tar` and `-r4.tar` (states of the earlier same-day close-outs).
+
+## Use of the host and of models
+
+- Model usage: 38 036 tokens on `zai-coding-plan/glm-5.3-flash` (E4, probe and run), tools off.
+  Everything else ran without a model.
+- Legacy simulator: five Robot runs of 34 to 37 generated stories each, 6.5 min per run, and one
+  by-hand run of the committed suites at close-out (55 tests, 67 s), each in its own network
+  namespace (`tools/netns-exec`). A legacy run of another worktree was active at the same
+  moment as the last one; the namespaces keep them apart and both passed.
+- The `opencode serve` the rewrite harness started on port 4199 for E4 was stopped after the
+  run; its state directory under `/tmp/opencode/e4` is removed after copying to
+  `build/specgen/e4/`.
+
+## Close-out state
+
+- Worktree: tracked files as at `76d2683` (`git status`: only untracked `tools/specgen/` and
+  `docs/research/experiments/`). Checked by hand at close-out, on that state: `validate_spec`
+  0 / 114; `coverage.py` 113 / 259; `cargo test` in `rust` 1 passed; `compile_spec --check`,
+  `gen_robot --check`, `port_map --check` clean; Robot target `spec` 55 tests, 55 passed; Robot
+  target `legacy_sim` 55 tests, 55 passed, 67 s. Not run: the `rust_sim` target (needs a
+  `specte-sim` build) and `gen_port_map --check` (reads the gate's outputs). `tools/gate.sh`
+  itself was not run: the script says the supervisor calls it, not agents.
+- Untracked in the worktree: `tools/specgen/` (8 files, tools and tests only), six experiment
+  documents plus this report, the list of proposed backlog entries (17), three addendum documents
+  and five patch files, everything else under the ignored `build/`.
+
+## Addendum, 2026-12-07: recommendation 1 measured as a patch
+
+The first recommendation (one initial state for both interpreters) was taken one step further
+at 06:50 UTC, in a scratch copy of `76d2683`; the worktree was not touched. The patch
+(`2026-12-06-generative-migration/gen-001.patch`, three lines added, six removed) makes
+`tools/compile_spec.py` take the initial values from the harness's table instead of a copy
+written by hand. With it the Rust model starts from the same 45 values as the Python model:
+
+| generated stories in the Rust model | before | with the patch |
+|---|---|---|
+| differing expectations | 72 | 18 |
+| stories | 26 | 13 |
+| refused actions | 10 | 7 |
+
+The 13 stories that remain are the three other classes of finding 5 (a mnemonic refused from
+the main menu, the error alert's title, the first popup of addwallet) and need the fixes of
+recommendation 9. The committed stories still pass in the Rust model (1 passed), the unit tests
+and the three-way guard check are unchanged, `validate_spec` is 0 / 323. Details and limits:
+`2026-12-07-initial-state-patch.md`. The patch applies cleanly to `76d2683`; the file it
+touches and the tables are identical on `main` at `ede8a6a`.
+
+## Addendum, 2026-12-07, second part: recommendation 9 measured as two patches
+
+On top of GEN-001, in the same scratch copy, the three remaining classes were fixed with two
+small patches (`gen-009-rust.patch`, 21 lines added and 12 removed in the Rust model;
+`gen-009-python.patch`, one line in the Python harness). Measured:
+
+| generated stories in the Rust model | before | GEN-001 | + Rust patch | + Python patch, tier regenerated |
+|---|---|---|---|---|
+| differing expectations | 72 | 18 | 10 | **0** |
+| stories | 26 | 13 | 5 | **0** |
+| refused actions | 10 | 7 | 0 | 0 |
+
+All 209 generated stories (2 257 steps) now replay identically in the Python and the Rust
+model. The committed stories still pass in the Rust model, the unit tests and the three-way
+guard check are unchanged, `validate_spec` is 0 / 323. On the firmware simulator the same 20 of
+37 stories pass and the same 17 fail; one failure changed its cause: `gen.029` now passes its
+popup check (the device shows the warning popup) and stops because the legacy executor taps one
+popup per request (new entry GEN-013). Details: `2026-12-07-model-fix-patches.md`. The three
+patches wait for the owner's word; two of them touch files that judge the work.
+
+## Addendum, 2026-12-07, third part: landed on main
+
+With the owner's word, the three patches and two more fixes are on `main` as `6bea5bb` and
+`4e8f9f2`, on top of `219f7b5`. They were applied and measured again in separate infrastructure
+worktrees, as the repository rules ask: the full gate passed on both trees (61 of 61 stories on
+the spec model, rust_sim and the legacy simulator; port map unchanged), and the nightly suite
+passes 59 of 59 on each executor. The two fixes came out of the landings: with the initial values
+shared, the Rust view model drew the word count in the PIN template's label of role `words`; and
+the Rust model kept `{{file}}` on screen where the spec model shows an empty value.
+
+One number of the two addenda before this one needs reading with care: "0 differing steps" of the
+generated tier in the Rust model was measured by a test that compared a message by containment,
+where the harness compares the exact text. With the harness's rule, 40 steps of 30 stories
+differed before `4e8f9f2`; after it none of the 2 606 steps does. On rust_sim the 45 stories the
+firmware can replay went from 38 to 43; on the firmware simulator 25 of 45 pass. The documents of
+2026-12-06 measure `76d2683`; their numbers are those of that commit. Details:
+`2026-12-07-landing-on-main.md`.
+

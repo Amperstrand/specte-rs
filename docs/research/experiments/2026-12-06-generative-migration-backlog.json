@@ -1,0 +1,613 @@
+{
+ "schema": "specte-rs/experiment-backlog/1",
+ "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
+ "updated": "2026-12-07",
+ "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added",
+ "entries": [
+  {
+   "id": "GEN-001",
+   "title": "One source of the initial state for both interpreters",
+   "kind": "process-improvement",
+   "category": "gate",
+   "priority": "P1",
+   "status": "done",
+   "hypothesis": "If the compiled spec carried every initial value the Python harness has, the Rust model would stop inventing a leave dialog, an empty wallet name and an unrendered alert text; a check on kinds would stop the 8 rows where a value of the wrong kind changes the answer.",
+   "evidence": [
+    "DEFAULT_VARS in python/specter_harness/spec.py has 45 entries; default_variables in rust/model/spec.json (tools/compile_spec.py) has 18 at 76d2683",
+    "13 of the 26 generated stories that differ between the models come from the 27 missing values (2026-12-06, rust/model/tests/generated_divergences.rs, kept in build/specgen/rust-tests)",
+    "8 guarded rows read a boolean as a number or two strings as numbers differently in Python and Rust (2026-12-06, build/specgen/guard_fuzz.jsonl, 1 728 of 165 000 random valuations)",
+    "Scratch copy of 76d2683 with the patch, 2026-12-07: generated stories in the Rust model go from 72 differing expectations in 26 stories to 18 in 13; the 13 left are R2 (7), R3 (1) and R4 (5); the 114 committed stories still pass in the Rust model (build/specgen/gen001/patched-rust.txt)",
+    "tools/compile_spec.py, python/specter_harness/spec.py and the flow tables are identical on main at ede8a6a",
+    "Applied on main in 6661081 (2026-12-07, owner's word in the session): full gate PASS in an infrastructure worktree (61 of 61 on the spec model, rust_sim and legacy_sim; port map unchanged); see docs/research/experiments/2026-12-07-landing-on-main.md",
+    "Landed as 6bea5bb and 4e8f9f2 on top of 219f7b5 (second landing run, 2026-12-07 09:25-09:55 UTC): full gate PASS and nightly 59 of 59 on each executor on both trees; docs/research/experiments/2026-12-07-landing-on-main.md",
+    "Second part, 4e8f9f2: seven initial values are empty strings; lookup() in rust/model/src/lib.rs treated an empty value as a missing variable and kept the placeholder on screen"
+   ],
+   "affected_components": [
+    "tools/compile_spec.py",
+    "tools/validate_spec.py",
+    "python/specter_harness/spec.py",
+    "rust/model/src/lib.rs"
+   ],
+   "experiment": "Apply docs/research/experiments/2026-12-06-generative-migration/gen-001.patch in an infrastructure worktree (it takes the initial values from DEFAULT_VARS instead of a copy written by hand, so compile_spec --check fails on any drift); run compile_spec --check, validate_spec and cargo test; then give every variable a kind and make validate_spec refuse a story setup or a set value of another kind.",
+   "baseline_metric": "27 variables without an initial value in the compiled spec; 13 generated stories differ in Rust from that cause (2026-12-06, 76d2683)",
+   "success_criteria": "With the generated tier compiled, generated_divergences reports no exit dialog, no empty wallet name and no unrendered alert text (measured: 72 to 18 lines); with kinds, the three-way guard check shows 0 differences on random valuations of the right kind (not done)",
+   "estimated_effort": "small",
+   "risk": "low",
+   "related": [
+    "GEN-009",
+    "IMP-020",
+    "IMP-024"
+   ],
+   "dependencies": [
+    "the owner's word: the harness and the validator judge the work"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-generative-migration/gen-001.patch",
+    "docs/research/experiments/2026-12-07-initial-state-patch.md",
+    "docs/research/experiments/2026-12-06-model-exploration.md",
+    "docs/research/experiments/2026-12-06-guard-codegen.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-002",
+   "title": "Whole button lists where the executors agree",
+   "kind": "process-improvement",
+   "category": "test-quality",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "A button that must not be there is never reported today; an exact list on the spec and Rust executors would catch the two seeded defects that survived every story.",
+   "evidence": [
+    "python/specter_harness/expectations.py:60-69: buttons is a subset test; buttons_exact exists and no story uses it",
+    "Mutation check of 15 applicable seeded defects: committed stories kill 8, generated 12, generated with whole lists 14 (SD-04 'Blinding key' on every network and SD-05 extra 'Wipe device' button, 187 killers each, 2026-12-06)",
+    "The firmware executor draws more on some screens (a keyboard on the recovery screen), so the exact form would fail there today"
+   ],
+   "affected_components": [
+    "tools/gen_robot.py",
+    "tools/specgen/explore.py",
+    "tools/specgen/mutate.py"
+   ],
+   "experiment": "Let the generator write buttons_exact for stories that run on the spec and Rust executors; run the mutation check with the tier alone; count failures on the firmware executor before widening.",
+   "baseline_metric": "12 of 15 seeded defects killed by the generated tier (14 of 15 with whole lists evaluated outside the stories), 2026-12-06, 76d2683",
+   "success_criteria": "The generated tier alone kills SD-04 and SD-05 in validate_spec and in the Rust model; the firmware executor's failures with the exact form are listed by class",
+   "estimated_effort": "small for the keyword; medium for the firmware comparison",
+   "risk": "medium",
+   "related": [
+    "IMP-008",
+    "IMP-021"
+   ],
+   "dependencies": [
+    "the owner's word: tools/gen_robot.py writes the gate's suites"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-generated-stories-vs-seeded-defects.md",
+    "docs/research/experiments/2026-12-06-model-exploration.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-003",
+   "title": "Six defects of the flow tables found by generated stories on the firmware",
+   "kind": "production",
+   "category": "spec",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "D1 to D6 each stop a generated story on the firmware or the Rust model; three are already fixed in the worktree of IMP-020 and should be merged, not redone.",
+   "evidence": [
+    "D1 wallets:228 and wallets:222: a second Back from the wallet list shows the list again (firmware, gen.005 step 14); D2 core:60 and core:65: one OK too many after the mnemonic is saved (gen.022 step 17)",
+    "D3: Cancel and a wrong old PIN after the change-PIN flow return to Device settings or the lock screen; the firmware returns to the menu that opened Device settings (gen.037 step 7, gen.038 step 4; src/specter.py update_devsettings)",
+    "D4 OK on two settings-error alerts unreachable with a key; D5 backup has no wire prefix (firmware expects bip39:); D6 Done on an untouched rename screen gives an empty name (5 stories in Rust)"
+   ],
+   "affected_components": [
+    "spec/flows/core.json",
+    "spec/flows/wallets.json",
+    "spec/flows/host.json",
+    "spec/menus.json"
+   ],
+   "experiment": "Merge IMP-020's three fixes; change the rows of D1, D2, D3, D5, D6; replay the generated tier on the three executors and count the stops that remain.",
+   "baseline_metric": "4 of 37 firmware-replayable generated stories stop on D1 to D3; 1 dead end (D4); 5 stories in Rust (D6), 2026-12-06, 76d2683",
+   "success_criteria": "gen.005, gen.022, gen.037 and gen.038 pass on the firmware; no story ends in alert.settings_confirm_error; the Rust model lists no nameless wallet",
+   "estimated_effort": "small for the rows; medium for the re-recording of the stories that pinned the old behaviour",
+   "risk": "medium",
+   "related": [
+    "IMP-020"
+   ],
+   "dependencies": [
+    "the owner's word: the tables are the product's definition of the navigation"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-model-exploration.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-004",
+   "title": "Ask the table where the harness answers alone",
+   "kind": "process-improvement",
+   "category": "test-quality",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "Routing the digits action, the setlabel and slip77 prompts and the signing stages through the table makes 12 more rows testable and removes a wrong answer (slip77 Cancel gives success).",
+   "evidence": [
+    "tools/specgen/headroom.py, a subclass outside the harness: 189 rows reached from a fresh device instead of 183, no row lost, no dead end added (2026-12-06, build/specgen/headroom.json)",
+    "host:18 to host:21, keys:10 and 7 signing rows are live and no path reaches them because the interpreter never looks at the table there",
+    "The harness already has the step-wise mode the fix needs (_host stop_at_prompt, used by python/specter_harness/spec_driver.py:98)"
+   ],
+   "affected_components": [
+    "python/specter_harness/spec.py",
+    "rust/model/src/lib.rs",
+    "spec/flows/wallets.json"
+   ],
+   "experiment": "In an infrastructure worktree: make digits take the $digits row; answer the two prompts with their rows; replace the prose guards of the tx.sign pipeline by a scenario variable agreed in the spec; run validate_spec, coverage and the generated tier.",
+   "baseline_metric": "12 live rows no story can reach from a fresh device (16 with the 4 dead by construction), 2026-12-06, 76d2683",
+   "success_criteria": "coverage.py counts host:18 to 21 and keys:10 as fired; slip77 Cancel answers 'error: User cancelled' in both models; the three signing prompts are reached by a story in every executor",
+   "estimated_effort": "medium",
+   "risk": "medium",
+   "related": [],
+   "dependencies": [
+    "the owner's word: the harness judges the work",
+    "an agreement on the PSBT shapes the signing stages model"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-reachability-headroom.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-005",
+   "title": "Coverage per transition definition on the rows that can fire",
+   "kind": "process-improvement",
+   "category": "metrics",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "Reporting definitions fired over definitions that can fire, with dead rows listed apart, makes the gate's number mean what it says.",
+   "evidence": [
+    "tools/specgen/identity.py: 259 definitions, 229 keys, 256 action classes; 54 rows can never fire (12 no driver, 15 guard never true, 27 only behind dead rows); Z3 self-check 550 comparisons, 0 mismatches",
+    "The 114 stories fire 113 of 171 simulator-testable keys (66.1 %) but 101 of the 180 live simulator definitions (56.1 %); 13 keys are credited while a sibling row never fired",
+    "55 distinct guards: 29 never evaluated by a story, 21 only to one side, 5 to both sides"
+   ],
+   "affected_components": [
+    "tools/coverage.py",
+    "tools/specgen/identity.py"
+   ],
+   "experiment": "In an infrastructure worktree: add the per-definition line and the dead-row list to coverage.py from identity.py's analysis; keep the per-key line for comparison over one supervisor cycle.",
+   "baseline_metric": "113/171 per key against 101/180 per live definition; 54 dead rows inside the denominator, 2026-12-06, 76d2683",
+   "success_criteria": "coverage.py prints both numbers and the count of dead rows; tools/status.py reads them without a change of schema",
+   "estimated_effort": "small",
+   "risk": "low",
+   "related": [
+    "IMP-001"
+   ],
+   "dependencies": [
+    "the owner's word: tools/coverage.py judges the work"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-transition-identity.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-006",
+   "title": "A generated tier of stories, produced from the model",
+   "kind": "process-improvement",
+   "category": "discovery",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "Stories the explorer writes cover rows no hand-written story fires and notice spec changes the committed stories miss, at zero model tokens and two minutes per cycle.",
+   "evidence": [
+    "209 stories, 2 257 steps, 113 s + 17 s; 189 of 259 rows reached; 63 reached rows fired by no committed story; validate_spec 323 stories, 0 failures (2026-12-06)",
+    "Mutation check: committed 8 of 15, generated 12 of 15; firmware: 20 of 37 pass, 17 stop in nine classes, three of them defects of the tables",
+    "19 of the 37 firmware-replayable stories pass on the firmware and agree with the Rust model today; 20 pass on the firmware with the three patches (gen.029 then stops on the one-popup limit of the legacy executor, GEN-013)",
+    "On main 6661081 the tier regenerated from 108 states and 272 transitions has 250 stories (2 606 steps; 45 firmware-replayable, 50 model-only, 155 spec-only); 23 of the 45 pass on the firmware simulator; both models agree on every step (build/specgen/main6661081/)",
+    "On 4e8f9f2 with the tier regenerated (250 stories, 2 606 steps): Rust model 0 of 2 606 steps differ under the harness's exact rule for messages (40 steps of 30 stories before 4e8f9f2); Robot rust_sim 43 of 45; firmware simulator 25 of 45 (build/specgen/landing-2/)"
+   ],
+   "affected_components": [
+    "tools/specgen/explore.py",
+    "tools/gen_robot.py",
+    "spec/stories/"
+   ],
+   "experiment": "Regenerate the tier on every spec change; keep in the gate the stories that pass on every executor; let each failing one name a divergence to fix (GEN-001, GEN-003, GEN-009); re-run the mutation check after each batch of fixes.",
+   "baseline_metric": "8 of 15 seeded defects killed by the committed stories; 12 of 15 by the generated tier; 19 stories clean on all executors, 2026-12-06, 76d2683",
+   "success_criteria": "The gate runs a generated tier of at least 19 stories green on the firmware; the mutation kill count of the tier is 14 of 15 or better with GEN-002",
+   "estimated_effort": "medium",
+   "risk": "medium",
+   "related": [
+    "IMP-008",
+    "IMP-021"
+   ],
+   "dependencies": [
+    "GEN-001",
+    "GEN-003",
+    "GEN-009"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-model-exploration.md",
+    "docs/research/experiments/2026-12-06-generated-stories-vs-seeded-defects.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-007",
+   "title": "Compile the guards with the spec and check them three ways in the gate",
+   "kind": "process-improvement",
+   "category": "gate",
+   "priority": "P3",
+   "status": "measured",
+   "hypothesis": "For 1.8 s the compiled guards, the Rust interpreter and the Python evaluator can be shown to agree on every valuation the stories produce.",
+   "evidence": [
+    "tools/specgen/codegen.py: 46 guards as 545 lines of Rust, an index of 120 (state, action) pairs; 1.6 s",
+    "25 850 story evaluations and 165 000 random evaluations: compiled against interpreter 0 differ; Python against Rust 0 differ on story valuations, 1 728 on random ones of the wrong kind",
+    "Release: 440 ns interpreted against 228 ns compiled per guard (1.9 x); the lookup by name dominates"
+   ],
+   "affected_components": [
+    "tools/compile_spec.py",
+    "rust/model/src/lib.rs",
+    "rust/model/tests/"
+   ],
+   "experiment": "In an infrastructure worktree: emit the guard file next to spec.json, use it for the lookup, add the three-way test to the gate; decide by profile whether to compile variables to typed slots.",
+   "baseline_metric": "0 of 46 guards compiled; the three-way check runs only on demand (2026-12-06)",
+   "success_criteria": "The gate runs the three-way check in under 1 s; the Rust model uses the compiled lookup; cargo test reports 1 passed",
+   "estimated_effort": "medium",
+   "risk": "low",
+   "related": [],
+   "dependencies": [
+    "the owner's word: the Rust model is under the gate"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-guard-codegen.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-008",
+   "title": "Placeholders, file names and file lists the models do not render",
+   "kind": "production",
+   "category": "spec",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "Ten of the 17 firmware stops would go away if both models resolved choice placeholders and computed titles, put the file name into a save alert and listed files where the firmware lists files.",
+   "evidence": [
+    "F1: {{Derived private key|...}} as a title, {{inputs summary}}, {{Mnemonic|Data}} and {{name}} in alert texts, later {{recommended script}} as a button (7 stories)",
+    "F9: the text of a save alert stops before the file name: model 'Extended public key is saved to the file:\\n\\n', firmware the same with '73c5da0a-84h-1h-0h.txt' (2 stories)",
+    "F7: storage.select_file lists the wallets as files; the firmware shows only Cancel (1 story)"
+   ],
+   "affected_components": [
+    "spec/screens.json",
+    "spec/flows/core.json",
+    "python/specter_harness/spec.py",
+    "rust/model/src/lib.rs"
+   ],
+   "experiment": "Resolve the placeholders both models can compute (derived key title, save alert with file name, inputs summary) and list the rest as known-unrendered in validate_spec; re-record the affected stories on the firmware.",
+   "baseline_metric": "10 of 37 firmware-replayable generated stories stop on F1, F7, F9, 2026-12-06, 76d2683",
+   "success_criteria": "validate_spec lists every unrendered placeholder; no generated story stops on F1, F7 or F9",
+   "estimated_effort": "medium",
+   "risk": "medium",
+   "related": [
+    "IMP-020"
+   ],
+   "dependencies": [
+    "the owner's word: the harness and the spec templates judge the work"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-model-exploration.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-009",
+   "title": "Four model fixes found by replaying one tier on three executors",
+   "kind": "production",
+   "category": "functional",
+   "priority": "P2",
+   "status": "done",
+   "hypothesis": "Each fix removes one class of difference between the models or between a model and the firmware.",
+   "evidence": [
+    "Python: slip77 Cancel returns success instead of the table's 'error: User cancelled' (spec.py _host); the addwallet flow returns the last popup instead of the first (R4, 5 stories in Rust, gen.029 on the firmware)",
+    "Rust: a mnemonic sent over USB from the main menu is refused (R2, 7 stories); the error alert is always titled Error! where Python uses the row's text (R3)",
+    "26 generated stories differ between the models, 72 expectations, 10 refused actions",
+    "Scratch copy of 76d2683 with GEN-001 and both patches, 2026-12-07: Rust patch removes R2 and R3 and every refused action (18 lines in 13 stories to 10 in 5); Python patch changes the five R4 stories' expected popup; with the tier regenerated the Rust model agrees on all 2 257 steps of 209 stories; committed stories 1 passed, unit tests 11, three-way guard check 4 passed (build/specgen/gen009/)",
+    "Applied on main in 6661081 (2026-12-07, owner's word in the session): full gate PASS in an infrastructure worktree (61 of 61 on the spec model, rust_sim and legacy_sim; port map unchanged); see docs/research/experiments/2026-12-07-landing-on-main.md",
+    "Landed as 6bea5bb and 4e8f9f2 on top of 219f7b5 (second landing run, 2026-12-07 09:25-09:55 UTC): full gate PASS and nightly 59 of 59 on each executor on both trees; docs/research/experiments/2026-12-07-landing-on-main.md"
+   ],
+   "affected_components": [
+    "python/specter_harness/spec.py",
+    "rust/model/src/lib.rs"
+   ],
+   "experiment": "Apply gen-009-rust.patch and gen-009-python.patch (docs/research/experiments/2026-12-06-generative-migration/) after gen-001.patch, in an infrastructure worktree; regenerate the generated tier (its five addwallet stories carry the old expectation); run validate_spec, cargo test and the legacy simulator.",
+   "baseline_metric": "26 stories differ between the models; slip77 Cancel answers success, 2026-12-06, 76d2683",
+   "success_criteria": "With the generated tier compiled, generated_divergences reports 0 differing expectations (measured: 0 of 2 257 steps); slip77 Cancel agrees with the table in both models (not done, GEN-004)",
+   "estimated_effort": "small: both patches exist and are measured",
+   "risk": "low",
+   "related": [
+    "GEN-001",
+    "GEN-013",
+    "GEN-004"
+   ],
+   "dependencies": [
+    "GEN-001 (measured on top of it)",
+    "the owner's word: python/specter_harness/spec.py judges the work"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-generative-migration/gen-009-rust.patch",
+    "docs/research/experiments/2026-12-06-generative-migration/gen-009-python.patch",
+    "docs/research/experiments/2026-12-07-model-fix-patches.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-010",
+   "title": "A snapshot restore in the legacy simulator",
+   "kind": "process-improvement",
+   "category": "discovery",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "With a restored snapshot the 130 generated stories that need an initialised device could run against the firmware instead of the model only.",
+   "evidence": [
+    "The legacy simulator is always a fresh device; the explorer's three initialised setups (device, last-attempt, new-pin-warning) add 6 rows and 130 stories that have no firmware counterpart",
+    "The simulator process ends on reboot and on wipe, so the wipe stories cannot continue there"
+   ],
+   "affected_components": [
+    "python/specter_harness/legacy_sim.py",
+    "python/specter_harness/spec_driver.py"
+   ],
+   "experiment": "Add a setup variable that restores a recorded snapshot of an initialised device (PIN set, key loaded) before the first step; run the spec-only tier with tags spec-only.",
+   "baseline_metric": "130 of 209 generated stories have no firmware counterpart, 2026-12-06",
+   "success_criteria": "The spec-only tier runs on the firmware simulator from a restored snapshot; pass and fail counts are recorded per class",
+   "estimated_effort": "medium",
+   "risk": "medium",
+   "related": [],
+   "dependencies": [
+    "the owner's word: the harness judges the work"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-model-exploration.md",
+    "docs/research/experiments/2026-12-06-reachability-headroom.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-011",
+   "title": "Guards the parser does not read and identifiers that are not variables",
+   "kind": "production",
+   "category": "spec",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "A guard lint in validate_spec would refuse the two malformed guards and the 22 unreadable identifiers before a story is written against them.",
+   "evidence": [
+    "keys:36 'new wallet name != ...' compiles to [\"var\", \"new\"]: always false, the wallet-creation screen cannot be confirmed in the model; host:14 'payload is not a psbt' compiles to [\"var\", \"payload\"]",
+    "Lint: 26 findings over 25 guards: 13 identifiers that are not variables (sd_absent 7, file_exists 4, SDKeyStore 3, payload, new, recommended), 9 flags nothing sets, 3 guards the parser reads in part, 1 the two evaluators read differently (true (only_if_exist=False))",
+    "Neither parser reports an error; no story presses Done on the wallet-creation screen, so no suite shows it"
+   ],
+   "affected_components": [
+    "spec/flows/keys.json",
+    "spec/flows/host.json",
+    "spec/flows/core.json",
+    "tools/validate_spec.py"
+   ],
+   "experiment": "Rewrite the two malformed guards (a variable without spaces; a flag the harness sets); rename or declare the 13 identifiers; add tools/specgen/identity.py's lint to validate_spec as errors for malformed guards and warnings for the rest.",
+   "baseline_metric": "2 malformed guards, 13 unreadable identifiers, 9 unset flags accepted with 0 integrity errors, 2026-12-06, 76d2683",
+   "success_criteria": "validate_spec refuses a guard its parser does not read completely; Done on the wallet-creation screen has a live row",
+   "estimated_effort": "small for the guards; small for the lint",
+   "risk": "low",
+   "related": [
+    "IMP-024"
+   ],
+   "dependencies": [
+    "the owner's word: the validator and the tables judge the work"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-transition-identity.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-012",
+   "title": "'Show recovery phrase' guarded by a constant capability flag",
+   "kind": "production",
+   "category": "spec",
+   "priority": "P3",
+   "status": "measured",
+   "hypothesis": "A guard that is always true in the model cannot be tested: the seeded defect SD-12 changes no screen and survives every story.",
+   "evidence": [
+    "spec/menus.json: the item is guarded by has_show_mnemonic, True in every setup; the model's Settings menu offers it to a device without a key, the firmware never does",
+    "Mutation check: SD-12 is the only applicable mutant no tier kills (equivalent in the model)"
+   ],
+   "affected_components": [
+    "spec/menus.json",
+    "python/specter_harness/spec.py"
+   ],
+   "experiment": "Guard the item on the state the model knows (a key loaded) or give the flag a setup that can be false; re-run the mutation check.",
+   "baseline_metric": "1 of 15 applicable seeded defects is equivalent in the model, 2026-12-06",
+   "success_criteria": "SD-12 is killed by at least one story in every executor; the item is absent from the Settings menu of a device without a key",
+   "estimated_effort": "small",
+   "risk": "low",
+   "related": [
+    "IMP-008"
+   ],
+   "dependencies": [
+    "the owner's word: the tables judge the work"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-generated-stories-vs-seeded-defects.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-013",
+   "title": "The legacy executor taps one popup per host request",
+   "kind": "process-improvement",
+   "category": "test-quality",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "A host request with two popups (addwallet of a wallet whose key is not ours: warning, then wallet prompt) cannot be driven on the firmware simulator: the executor taps the first and waits 60 s for an answer that never comes.",
+   "evidence": [
+    "build/specgen/gen009/legacy-firmware.log, gen.029: 'Host Request And Confirm' ends in _queue.Empty after the popup check passed (2026-12-07)",
+    "python/specter_harness/legacy_sim.py:195-216: UsbChannel.query calls before_response once, then reads the answer; keywords.py:192-232: Host Request And Confirm has one button",
+    "The spec and Rust executors drive both popups (the models loop until the request is answered)",
+    "build/specgen/main6661081/legacy-output.xml, gen.035: popup check passes (Warning!), then _queue.Empty; gen.034 (Cancel) passes with the answer 'error: User cancelled'",
+    "build/specgen/landing-2/robot-rust-tier/output.xml, gen.035: 'error: Device is busy' after one Confirm (2026-12-07)"
+   ],
+   "affected_components": [
+    "python/specter_harness/legacy_sim.py",
+    "python/specter_harness/keywords.py",
+    "tools/gen_robot.py"
+   ],
+   "experiment": "In an infrastructure worktree: let the keyword tap a popup each time one shows before the answer (a list of buttons, or the same button until the answer), with the expectation checked on the first popup; replay the five addwallet stories of the generated tier on the firmware.",
+   "baseline_metric": "1 of 45 firmware-replayable generated stories stops on a second popup on each executor: gen.035 on the firmware simulator (_queue.Empty) and on rust_sim ('error: Device is busy'); the same request cancelled on the warning passes (gen.034)",
+   "success_criteria": "gen.029 passes on the firmware simulator, or stops on a later difference with a mismatch message; no committed story changes result",
+   "estimated_effort": "small to medium",
+   "risk": "medium",
+   "related": [
+    "GEN-009",
+    "GEN-010"
+   ],
+   "dependencies": [
+    "GEN-009 applied (the story expects the warning popup)",
+    "the owner's word: the harness judges the work"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-model-fix-patches.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-014",
+   "title": "The PIN template's label of role `words` has no text in the Rust view model",
+   "kind": "production",
+   "category": "functional",
+   "priority": "P3",
+   "status": "measured",
+   "hypothesis": "The pin template has an optional label of role `words`; the view model shows there the state variable of the same name, which is the word count (an integer). Until 6661081 the count was unset at the start, so the label was never drawn; with the count set from the start it drew '12'. 6661081 lets a label of a role show a text variable only. What the legacy screen shows there, and through which path, is not measured.",
+   "evidence": [
+    "rust/model/spec.json: templates.pin.widgets has {type: label, role: words, optional: true}; rust/model/src/lib.rs, snapshot_widgets, arm (\"label\", role)",
+    "On d40c9ca with GEN-001 alone: view_model_tests::pin_screen_masked_area_and_shuffled_keypad fails, a third label '12' on pin.setup.choose (2026-12-07)",
+    "Legacy source: PinScreen(title, note, get_word, subtitle, with_cancel) at src/gui/screens/input.py:208; setup_pin(get_word) at src/keystore/ram.py:322",
+    "No other role of a template label shares a name with a default variable (checked over the compiled templates)"
+   ],
+   "affected_components": [
+    "rust/model/src/lib.rs",
+    "spec/screens.json"
+   ],
+   "experiment": "Record the PIN setup screen on the firmware simulator with and without get_word; if words are shown, give the template's label its text in the view model and pin it with a view-model test; else remove the unused widget from the template.",
+   "baseline_metric": "The label is never drawn (6661081); the test of the PIN screen expects two labels",
+   "success_criteria": "The Rust window shows what the firmware shows on the PIN setup screen, pinned by a test; no story changes",
+   "estimated_effort": "small",
+   "risk": "low",
+   "related": [
+    "GEN-001",
+    "IMP-020"
+   ],
+   "dependencies": [],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-generative-migration/gen-014-view-model-words.patch",
+    "docs/research/experiments/2026-12-07-landing-on-main.md"
+   ],
+   "owner_approval_required": false
+  },
+  {
+   "id": "GEN-015",
+   "title": "A story without a network in its setup runs on mainnet in validate_spec and on regtest in the Robot suites",
+   "kind": "process-improvement",
+   "category": "test-quality",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "validate_spec replays a story with its setup's variables only, so a setup that names no network runs the spec model on mainnet (DEFAULT_VARS). Every Robot suite starts the device with SPECTER_NETWORK (regtest by default) and the spec target's model gets that network too. A story written against one of the two fails on the other whenever a label depends on the network.",
+   "evidence": [
+    "7 generated stories from the setup {state: boot, vars: {}} expect 'Switch network (Mainnet)' and fail on the firmware simulator started on regtest, which shows 'Switch network (Regtest)' (build/specgen/main6661081/legacy-output.xml, gen.004 to gen.010, 2026-12-07)",
+    "python/specter_harness/device.py:179: SpecBackend(network=network); tests/robot/generated/*.robot: ${SPECTER_NETWORK} regtest",
+    "The label names the current network in the spec (spec/menus.json:143) and in the firmware (src/specter.py:394-397)",
+    "tools/specgen/explore.py now pins regtest on every setup taken from a committed story; the tier was not regenerated after that",
+    "With the tier regenerated after the explorer fix: 2 of the 7 stories pass on the firmware simulator (gen.005, gen.009), 5 go further and stop on other differences (build/specgen/landing-2/robot-legacy-tier/output.xml)"
+   ],
+   "affected_components": [
+    "tools/validate_spec.py",
+    "python/specter_harness/device.py",
+    "tools/gen_robot.py",
+    "spec/stories/divergences_v1.json"
+   ],
+   "experiment": "In an infrastructure worktree: give every committed story its network in the setup, or let validate_spec apply the Robot suites' default; then compare, for every committed and generated story, the replay of validate_spec with the Robot spec target.",
+   "baseline_metric": "The 6 stories of divergences_v1.json have the setup {state: boot} without a network; 7 generated stories differ between the two replays (2026-12-07, main 6661081)",
+   "success_criteria": "No story replays differently in validate_spec and on the Robot spec target; a check in validate_spec refuses a setup whose network differs from the suites' default, or applies it",
+   "estimated_effort": "small",
+   "risk": "low",
+   "related": [
+    "GEN-006",
+    "IMP-020"
+   ],
+   "dependencies": [
+    "the owner's word: tools/validate_spec.py and the harness judge the work"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-landing-on-main.md"
+   ],
+   "owner_approval_required": true
+  },
+  {
+   "id": "GEN-016",
+   "title": "An empty value kept its placeholder in the Rust model, and the differential test could not see it",
+   "kind": "production",
+   "category": "functional",
+   "priority": "P2",
+   "status": "done",
+   "hypothesis": "lookup() in the Rust model returned the placeholder for a variable whose value is an empty string, as for a missing one. The spec model fills a placeholder with the value, an empty one too, and leaves it visible only for a missing, null or list variable. With 18 initial values the two looked alike (the variable was missing in Rust); with the 45 shared ones (GEN-001) the spec model showed an empty file name where the Rust window showed {{file}}. The differential test of the generated tier compared a message by containment, so it reported no difference.",
+   "evidence": [
+    "rust/model/src/lib.rs, lookup(): vars.get(key).map(as_str).filter(!is_empty) before 4e8f9f2",
+    "Robot rust_sim on the generated tier, 219f7b5 + 6bea5bb: 38 of 45; 6 failures show '{{file}}' in the saved-file alerts (build/specgen/landing-2/robot-rust-tier-before/output.xml)",
+    "Rust differential test with the harness's rule for messages: 40 steps of 30 stories differ before 4e8f9f2 (build/specgen/landing-2/rust-before-lookup-fix.txt), 0 of 2 606 after",
+    "Empty initial values: account_input, file, new wallet name, passphrase, recover_text, rename_text, wallet.name",
+    "After 4e8f9f2: Robot rust_sim 43 of 45 (build/specgen/landing-2/robot-rust-tier/output.xml)"
+   ],
+   "affected_components": [
+    "rust/model/src/lib.rs",
+    "rust/model/tests"
+   ],
+   "experiment": "Done in 4e8f9f2. A differential test between two models has to compare with the rules the harness uses (exact text for a message), or it under-reports; the test of this session is kept in build/specgen/rust-tests/generated_divergences.rs and is not committed.",
+   "baseline_metric": "40 steps of 30 generated stories with a differing message text (exact rule); rust_sim 38 of 45",
+   "success_criteria": "No step of the generated tier differs between the two models under the harness's rules; rust_sim shows no placeholder for an empty value",
+   "estimated_effort": "small",
+   "risk": "low",
+   "related": [
+    "GEN-001",
+    "GEN-009",
+    "GEN-008"
+   ],
+   "dependencies": [],
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-generative-migration/gen-016-empty-value.patch",
+    "docs/research/experiments/2026-12-07-landing-on-main.md"
+   ],
+   "owner_approval_required": false
+  },
+  {
+   "id": "GEN-017",
+   "title": "tools/gen_robot.py writes a button label with a line break as a line break",
+   "kind": "process-improvement",
+   "category": "test-quality",
+   "priority": "P3",
+   "status": "measured",
+   "hypothesis": "A story whose expected buttons contain a label with a line break ('Single Native Segwit\\nm/84h/1h/') becomes a Robot list literal with a real line break inside the string; Robot stops the test with 'Argument buttons got value ... that cannot be converted to list or None'. No committed story has such a label today; a generated one does.",
+   "evidence": [
+    "build/specgen/landing-2/robot-rust-tier/output.xml, gen.012 (after 4e8f9f2): ValueError on the argument 'buttons' (2026-12-07)",
+    "tests/robot/generated/generated.robot as generated from spec/stories/generated.json, test gen.012 (reproduce with tools/gen_robot.py on the tier of build/specgen/landing-2/generated.json)"
+   ],
+   "affected_components": [
+    "tools/gen_robot.py"
+   ],
+   "experiment": "In an infrastructure worktree: escape a line break in a string of a list literal (or refuse the label), regenerate, and run the story on every executor.",
+   "baseline_metric": "1 of 45 firmware-replayable generated stories stops on it",
+   "success_criteria": "A story with a line break in a label runs on every Robot target; the generated suites of the committed stories are unchanged",
+   "estimated_effort": "small",
+   "risk": "low",
+   "related": [
+    "GEN-006"
+   ],
+   "dependencies": [
+    "the owner's word: tools/gen_robot.py generates the suites the gate runs"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-landing-on-main.md"
+   ],
+   "owner_approval_required": true
+  }
+ ]
+}
