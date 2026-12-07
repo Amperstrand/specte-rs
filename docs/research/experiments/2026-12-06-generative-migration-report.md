@@ -218,8 +218,8 @@ cp build/specgen/rust-tests/*.rs rust/model/tests/
 Then the commands in each document; since 2026-12-07 one command does it all,
 `tools/specgen/verify_tier.py` (`tools/specgen/README.md`). Snapshots:
 `build/snapshots/final-generative-migration-r7.tar` (tools, documents, patches, every artifact
-named here, the ladder's reports of its seven runs, and the gate, nightly and ladder logs of
-the two proposal branches, the second as reviewed in a worktree of its own; sha256 beside it), with earlier ones `e1-e2-identity-exploration.tar`,
+named here, the ladder's reports of its eight runs, and the gate, nightly and ladder logs of
+the proposal branches, #14 as reviewed in a worktree of its own; sha256 beside it), with earlier ones `e1-e2-identity-exploration.tar`,
 `e2-e3-e6-generated-stories.tar`, `final-generative-migration.tar`, `-r2.tar` to `-r6.tar`
 (states of the earlier same-day close-outs).
 
