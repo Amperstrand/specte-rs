@@ -1,0 +1,47 @@
+// specte-rs device spike: the smallest UI that exercises what the device screen needs:
+// a filled background, text, and a touch target. Size = the STM32F469I-DISCO panel (480x800).
+// No widget library, no images, no custom font (so the default font gets embedded, as it
+// would for a first firmware bring-up).
+export component ProbeWindow inherits Window {
+    width: 480px;
+    height: 800px;
+    background: #000000;
+
+    // a titled panel
+    Rectangle {
+        x: 40px;
+        y: 60px;
+        width: 400px;
+        height: 120px;
+        background: #1f2a44;
+        border-radius: 8px;
+
+        Text {
+            text: "specte-rs probe";
+            color: #ffffff;
+            font-size: 24px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    // a button built from TouchArea + Rectangle + Text
+    Rectangle {
+        x: 140px;
+        y: 300px;
+        width: 200px;
+        height: 80px;
+        border-radius: 10px;
+        background: ta.pressed ? #3b82f6 : #2563eb;
+
+        ta := TouchArea {}
+
+        Text {
+            text: "OK";
+            color: #ffffff;
+            font-size: 20px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}

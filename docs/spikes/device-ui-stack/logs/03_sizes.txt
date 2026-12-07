@@ -1,0 +1,28 @@
+# readelf -SW, final ELFs (thumbv7em-none-eabihf, release: opt-level=z, lto, codegen-units=1, panic=abort)
+## baseline-probe
+ [Nr] Name Type Addr Off Size ES Flg Lk Inf Al
+ [ 1] .vector_table PROGBITS 08000000 010000 000080 00 A 0 0 1
+ [ 2] .text PROGBITS 08000080 010080 000060 00 AX 0 0 4
+ [ 3] .data PROGBITS 20000000 0100e0 000000 00 A 0 0 1
+ [ 4] .bss NOBITS 20000000 020000 000008 00 WA 0 0 8
+ [ 5] .sdram NOBITS c0000000 020000 1bb800 00 WAR 0 0 2
+ Entry point address: 0x8000081
+ Flags: 0x5000400, Version5 EABI, hard-float ABI
+## slint-mcu-probe
+ [Nr] Name Type Addr Off Size ES Flg Lk Inf Al
+ [ 1] .vector_table PROGBITS 08000000 010000 000080 00 A 0 0 1
+ [ 2] .text PROGBITS 08000080 010080 01ffe4 00 AX 0 0 8
+ [ 3] .rodata PROGBITS 08020068 030068 00b70d 00 AMS 0 0 8
+ [ 4] .data PROGBITS 20000000 040000 000078 00 WA 0 0 4
+ [ 5] .bss NOBITS 20000078 040078 000018 00 WA 0 0 8
+ [ 6] .sdram NOBITS c0000000 050000 1bb800 00 WAR 0 0 2
+ Entry point address: 0x8000081
+ Flags: 0x5000400, Version5 EABI, hard-float ABI
+## model-size
+ [Nr] Name Type Addr Off Size ES Flg Lk Inf Al
+ [ 1] .vector_table PROGBITS 08000000 010000 000080 00 A 0 0 1
+ [ 2] .text PROGBITS 08000080 010080 011a54 00 AX 0 0 8
+ [ 3] .rodata PROGBITS 08011ad8 021ad8 070096 00 AMS 0 0 8
+ [ 4] .data PROGBITS 20000000 091b6e 000000 00 A 0 0 1
+ [ 5] .bss NOBITS 20000000 0a0000 000028 00 WA 0 0 8
+ [ 6] .sdram NOBITS c0000000 0a0000 100000 00 WAR 0 0 1

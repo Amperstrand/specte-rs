@@ -1,0 +1,6 @@
+[package]
+name = "baseline-probe"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "specte-rs spike: empty no_std bin with the same allocator, frame buffer and linker script as slint-mcu-probe, to measure the flash floor"
