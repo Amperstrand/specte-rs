@@ -990,13 +990,17 @@ dependencies = [
  "cortex-m",
  "cortex-m-rt",
  "embassy-executor",
+ "embassy-futures",
  "embassy-stm32",
  "embassy-stm32f469i-disco",
  "embassy-time",
  "embedded-graphics",
  "embedded-io-async 0.7.0",
  "linked_list_allocator",
+ "serde_json",
  "specte-device",
+ "specte-model",
+ "specte-render",
  "static_cell",
  "stm32-metapac",
 ]
@@ -1005,8 +1009,10 @@ dependencies = [
 name = "specte-device"
 version = "0.1.0"
 dependencies = [
+ "embedded-graphics",
  "serde_json",
  "specte-model",
+ "specte-render",
 ]
 
 [[package]]

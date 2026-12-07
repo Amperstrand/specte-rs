@@ -1,24 +1,36 @@
 //! specte-board: specte-rs on the STM32F469I-DISCO board.
 //!
-//! What this binary proves first (milestone 1a): it boots through clocks, SDRAM and
-//! display, draws a diagnostic screen on the panel, reports on the ST-LINK virtual COM
-//! port (USART3: PB10 sends, PB11 receives, 115200 8N1), and turns a touch into a
-//! pointer event: a crosshair on the panel and a line on the console.
+//! The whole device side on one board. The compiled spec and its model (`specte-model`), the
+//! session behind the console and the panel (`specte-device`) and the renderer
+//! (`specte-render`) come together here with the hardware they run on: the panel, the touch
+//! controller and the ST-LINK virtual COM port (USART3: PB10 sends, PB11 receives, 115200
+//! 8N1).
 //!
-//! The device side that touches no hardware lives in `specte-device` and is tested on
-//! the host. This crate only wires hardware. SDRAM holds the panel first (the LTDC scans
-//! it from address zero of SDRAM) and the heap behind it.
+//! Over the console: at boot what the board found out about itself, then the line protocol
+//! the harness speaks with the simulator, on the carrier of the legacy board's trace console
+//! (`specte_device::session`), starting with the first screen. And one
+//! `{"event":"pointer",..}` line per touch.
+//!
+//! The device side that touches no hardware is tested on the host; this crate only wires.
+//! SDRAM holds the panel first (the LTDC scans it from address zero of SDRAM) and the heap
+//! behind it.
 
 #![no_std]
 #![no_main]
 
 extern crate alloc;
 
+use alloc::boxed::Box;
+use alloc::collections::BTreeMap;
+use alloc::string::{String, ToString};
+use alloc::vec;
+use alloc::vec::Vec;
 use core::fmt::Write as _;
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use cortex_m::interrupt::free as in_critical_section;
 use embassy_executor::Spawner;
+use embassy_futures::select::{select, Either};
 use embassy_stm32::gpio::{Level, Output, Speed};
 use embassy_stm32::i2c;
 use embassy_stm32::usart::{self, BufferedUart};
@@ -26,20 +38,22 @@ use embassy_stm32::{bind_interrupts, peripherals};
 use embassy_stm32f469i_disco::{
     config_180, sdram_init, BoardHint, DisplayCtrl, EdgeFilter, TouchCtrl, FB_HEIGHT, FB_WIDTH,
 };
-use embassy_time::{Duration, Timer};
-use embedded_graphics::{
-    mono_font::{ascii::FONT_10X20, ascii::FONT_9X18_BOLD, MonoTextStyle},
-    pixelcolor::{Rgb888, WebColors},
-    prelude::{DrawTarget, Drawable, Point, Primitive, RgbColor, Size},
-    primitives::{Circle, Line, PrimitiveStyle, Rectangle},
-    text::{Baseline, Text},
-};
-use embedded_io_async::Write as _;
+use embassy_time::{Duration, Instant, Ticker};
+use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
+use embedded_graphics::prelude::{DrawTarget, Size};
+use embedded_io_async::{Read as _, Write as _};
 use linked_list_allocator::LockedHeap;
-use specte_device::lines::{LineBuf, EOL};
-use specte_device::pointer::{Phase, Pointer, PointerEvent, Sample};
+use serde_json::{json, Value as J};
+use specte_device::lines::{LineBuf, LineReader, EOL};
+use specte_device::pointer::{Phase, Pointer, Sample};
+use specte_device::{Board, Flow, Session};
+use specte_model::{Clock, Model, Spec, Var};
+use specte_render::{draw as draw_screen, present, Canvas};
 use static_cell::StaticCell;
 use stm32_metapac::USART3 as CONSOLE_REGS;
+
+/// The network the device says it is on, as the legacy trace console boots.
+const NETWORK: &str = "regtest";
 
 /// The panel is 480 by 800 pixels, four bytes each.
 const FB_BYTES: usize = FB_WIDTH as usize * FB_HEIGHT as usize * 4;
@@ -48,7 +62,7 @@ const HEAP_PROBE_BYTES: usize = 4 * 1024 * 1024;
 /// A finger must travel this many pixels before it counts as a move.
 const MOVE_THRESHOLD_PX: i32 = 8;
 const TOUCH_POLL: Duration = Duration::from_millis(20);
-const HEARTBEAT_POLLS: u32 = 25;
+const HEARTBEAT_TICKS: u32 = 25;
 
 bind_interrupts!(struct Irqs {
     USART3 => usart::BufferedInterruptHandler<peripherals::USART3>;
@@ -91,29 +105,108 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
     }
 }
 
-/// The console on the ST-LINK virtual COM port.
+/// The console on the ST-LINK virtual COM port, in its two halves: the loop waits for a
+/// line to come in and answers it in the same step, which needs the two directions apart.
 struct Console {
-    uart: BufferedUart<'static>,
+    rx: usart::BufferedUartRx<'static>,
+    tx: usart::BufferedUartTx<'static>,
 }
 
 impl Console {
-    /// Write one line, ended as a terminal expects it.
+    /// Write one short line built from a format, ended as a terminal expects it.
     async fn line(&mut self, args: core::fmt::Arguments<'_>) {
         let mut buf = LineBuf::<160>::new();
         let _ = buf.write_fmt(args);
-        let _ = self.uart.write_all(buf.as_bytes()).await;
-        let _ = self.uart.write_all(EOL).await;
+        self.text(buf.as_str()).await;
+    }
+
+    /// Write one line of any length as it is, ended as a terminal expects it.
+    async fn text(&mut self, text: &str) {
+        let _ = self.tx.write_all(text.as_bytes()).await;
+        let _ = self.tx.write_all(EOL).await;
+    }
+
+    /// Write lines of any length as they are, each ended as a terminal expects it.
+    async fn lines(&mut self, lines: &[String]) {
+        for line in lines {
+            self.text(line).await;
+        }
+    }
+
+    /// Wait until everything written is on the wire.
+    async fn flush(&mut self) {
+        let _ = self.tx.flush().await;
     }
 }
 
-/// What the board found out about itself at boot, for the console and the panel.
-struct Report {
-    sdram_ok: bool,
+/// The model's clock: the time since boot. It seeds the shuffle of a keypad.
+struct Upclock;
+
+impl Clock for Upclock {
+    fn now_ns(&mut self) -> u64 {
+        Instant::now().as_micros() * 1000
+    }
+}
+
+/// What the board knows about itself, for the spike's `!status` and `!identity` lines.
+struct Facts {
+    started: Instant,
     heap_bytes: usize,
-    heap_ok: bool,
-    touch: LineBuf<64>,
-    events: u64,
-    last: Option<PointerEvent>,
+    /// the commit of the legacy firmware the compiled spec was taken from
+    spec: String,
+    draws: u32,
+    last_draw_ms: u64,
+    worst_draw_ms: u64,
+    /// how many times the console lost what came in (more arrived than its buffer holds)
+    rx_errors: u32,
+}
+
+impl Board for Facts {
+    fn status(&mut self) -> J {
+        json!({
+            "heap_bytes": self.heap_bytes,
+            "heap_free": ALLOCATOR.lock().free(),
+            "uptime_ms": Instant::now().duration_since(self.started).as_millis(),
+            "draws": self.draws,
+            "last_draw_ms": self.last_draw_ms,
+            "worst_draw_ms": self.worst_draw_ms,
+            "rx_errors": self.rx_errors,
+        })
+    }
+
+    fn identity(&mut self) -> J {
+        json!({
+            "board": "STM32F469I-DISCO",
+            "chip": embassy_stm32::uid::uid_hex(),
+            "version": env!("CARGO_PKG_VERSION"),
+            "spec": self.spec,
+        })
+    }
+}
+
+/// Draw the session's screen into the canvas and hand the canvas to the panel: how long
+/// each of the two took, in milliseconds.
+fn show<D>(session: &Session, pixels: &mut [Rgb888], panel: &mut D, facts: &mut Facts) -> (u64, u64)
+where
+    D: DrawTarget<Color = Rgb888>,
+{
+    let size = Size::new(FB_WIDTH as u32, FB_HEIGHT as u32);
+    let Some(mut canvas) = Canvas::new(pixels, size) else {
+        return (0, 0);
+    };
+    let began = Instant::now();
+    draw_screen(&mut canvas, session.screen());
+    let drawn = Instant::now();
+    let _ = present(&canvas, panel);
+    let done = Instant::now();
+    let (draw_ms, present_ms) = (
+        drawn.duration_since(began).as_millis(),
+        done.duration_since(drawn).as_millis(),
+    );
+    facts.draws += 1;
+    facts.last_draw_ms = draw_ms + present_ms;
+    facts.worst_draw_ms = facts.worst_draw_ms.max(facts.last_draw_ms);
+    (draw_ms, present_ms)
 }
 
 /// Fill the heap with a pattern and read it back: SDRAM that is not wired right fails here.
@@ -126,98 +219,6 @@ fn heap_probe(bytes: usize) -> bool {
         .iter()
         .enumerate()
         .all(|(i, byte)| *byte == (i % 251) as u8)
-}
-
-fn row<D>(fb: &mut D, y: &mut i32, style: MonoTextStyle<'_, Rgb888>, text: &str)
-where
-    D: DrawTarget<Color = Rgb888>,
-{
-    let _ = Text::with_baseline(text, Point::new(24, *y), style, Baseline::Top).draw(fb);
-    *y += style.font.character_size.height as i32 + 12;
-}
-
-fn crosshair<D>(fb: &mut D, at: Point, color: Rgb888)
-where
-    D: DrawTarget<Color = Rgb888>,
-{
-    let style = PrimitiveStyle::with_stroke(color, 3);
-    let arms = [
-        (Point::new(at.x - 56, at.y), Point::new(at.x - 16, at.y)),
-        (Point::new(at.x + 16, at.y), Point::new(at.x + 56, at.y)),
-        (Point::new(at.x, at.y - 56), Point::new(at.x, at.y - 16)),
-        (Point::new(at.x, at.y + 16), Point::new(at.x, at.y + 56)),
-    ];
-    for (from, to) in arms {
-        let _ = Line::new(from, to).into_styled(style).draw(fb);
-    }
-    let _ = Circle::new(Point::new(at.x - 24, at.y - 24), 48)
-        .into_styled(style)
-        .draw(fb);
-}
-
-/// Draw the diagnostic screen from scratch: simple, and it leaves no traces of an
-/// earlier crosshair.
-fn draw<D>(fb: &mut D, report: &Report)
-where
-    D: DrawTarget<Color = Rgb888>,
-{
-    let _ = fb.clear(Rgb888::BLACK);
-    let _ = Rectangle::new(Point::new(8, 8), fb.bounding_box().size - Size::new(16, 16))
-        .into_styled(PrimitiveStyle::with_stroke(
-            Rgb888::new(0x33, 0x33, 0x33),
-            1,
-        ))
-        .draw(fb);
-
-    let title = MonoTextStyle::new(&FONT_9X18_BOLD, Rgb888::WHITE);
-    let body = MonoTextStyle::new(&FONT_10X20, Rgb888::new(0xC8, 0xC8, 0xC8));
-    let dim = MonoTextStyle::new(&FONT_10X20, Rgb888::new(0x80, 0x80, 0x80));
-
-    let mut y = 32;
-    row(fb, &mut y, title, "specte-rs on the STM32F469I-DISCO");
-    row(fb, &mut y, dim, "milestone 1a: boot, panel, touch");
-    y += 12;
-
-    let mut line = LineBuf::<48>::new();
-    let _ = write!(
-        line,
-        "sdram    quick test {}",
-        if report.sdram_ok { "PASS" } else { "FAIL" }
-    );
-    row(fb, &mut y, body, line.as_str());
-    line.clear();
-    let _ = write!(
-        line,
-        "heap     {} bytes, probe {}",
-        report.heap_bytes,
-        if report.heap_ok { "PASS" } else { "FAIL" }
-    );
-    row(fb, &mut y, body, line.as_str());
-    line.clear();
-    let _ = write!(line, "touch    {}", report.touch.as_str());
-    row(fb, &mut y, body, line.as_str());
-    y += 12;
-    line.clear();
-    let _ = write!(line, "events   {}", report.events);
-    row(fb, &mut y, body, line.as_str());
-    if let Some(ev) = report.last {
-        line.clear();
-        let _ = write!(
-            line,
-            "last     {} at ({}, {}){}",
-            phase_name(ev.phase),
-            ev.x,
-            ev.y,
-            if ev.tap { ", a tap" } else { "" }
-        );
-        row(fb, &mut y, body, line.as_str());
-        let color = if ev.phase == Phase::Up {
-            Rgb888::new(0x80, 0x80, 0x80)
-        } else {
-            Rgb888::CSS_YELLOW
-        };
-        crosshair(fb, Point::new(ev.x, ev.y), color);
-    }
 }
 
 fn phase_name(phase: Phase) -> &'static str {
@@ -248,7 +249,8 @@ async fn main(_spawner: Spawner) {
     )
     .expect("console UART");
     CONSOLE_UP.store(true, Ordering::Relaxed);
-    let mut console = Console { uart };
+    let (tx, rx) = uart.split();
+    let mut console = Console { rx, tx };
     console
         .line(format_args!("specte-board: booting, sysclk 180 MHz"))
         .await;
@@ -314,46 +316,110 @@ async fn main(_spawner: Spawner) {
         .line(format_args!("touch: {}", touch_line.as_str()))
         .await;
 
-    let mut report = Report {
-        sdram_ok,
-        heap_bytes: heap_bytes.len(),
-        heap_ok,
-        touch: touch_line,
-        events: 0,
-        last: None,
-    };
-    draw(&mut fb, &report);
-    green.set_low();
+    // The device as the harness sees it: the compiled spec parsed into the heap, the model
+    // built on it (it boots itself: no PIN is set, so the first screen asks for one), and the
+    // session around both.
+    let began = Instant::now();
+    let mut vars = BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str(NETWORK.into()));
+    vars.insert("pin_set".to_string(), Var::Bool(false));
+    vars.insert("first_boot".to_string(), Var::Bool(true));
+    let spec = Spec::load();
+    let legacy = spec.legacy_commit.clone();
+    let mut session = Session::new(Model::with_clock(spec, "boot", vars, Box::new(Upclock)));
+    let model_ms = began.elapsed().as_millis();
+    let used = ALLOCATOR.lock().used();
     console
-        .line(format_args!("specte-board: up; touch the panel"))
+        .line(format_args!(
+            "model: spec {} parsed, {} ms, {} bytes of heap in use; state {}",
+            legacy,
+            model_ms,
+            used,
+            session.model().state
+        ))
         .await;
 
+    // The renderer draws into pixels of its own; the whole frame goes to the panel in one go.
+    let mut pixels = vec![Rgb888::BLACK; FB_WIDTH as usize * FB_HEIGHT as usize];
+    let mut facts = Facts {
+        started: Instant::now(),
+        heap_bytes: heap_bytes.len(),
+        spec: legacy,
+        draws: 0,
+        last_draw_ms: 0,
+        worst_draw_ms: 0,
+        rx_errors: 0,
+    };
+    let (draw_ms, present_ms) = show(&session, &mut pixels, &mut fb, &mut facts);
+    green.set_low();
+    console
+        .line(format_args!(
+            "specte-board: up; the first screen took {} ms to draw, {} ms to present; console up",
+            draw_ms, present_ms
+        ))
+        .await;
+    let opening = session.opening();
+    console.text(&opening).await;
+
+    let mut reader = LineReader::<512>::new();
+    let mut chunk = [0u8; 64];
+    // the lines one step of the loop has to send, reused
+    let mut out: Vec<String> = Vec::new();
     let mut pointer = Pointer::new(MOVE_THRESHOLD_PX);
-    let mut polls = 0u32;
+    let mut ticker = Ticker::every(TOUCH_POLL);
+    let mut ticks = 0u32;
+    let mut events = 0u64;
+    let mut flow = Flow::Open;
     loop {
-        let reading = touch.get_touch().ok().flatten().map(|t| Sample {
-            x: t.x as i32,
-            y: t.y as i32,
-        });
-        if let Some(ev) = pointer.sample(reading) {
-            report.events += 1;
-            report.last = Some(ev);
-            draw(&mut fb, &report);
-            console
-                .line(format_args!(
-                    "{{\"event\":\"pointer\",\"phase\":\"{}\",\"x\":{},\"y\":{},\"tap\":{},\"n\":{}}}",
-                    phase_name(ev.phase),
-                    ev.x,
-                    ev.y,
-                    ev.tap,
-                    report.events,
-                ))
-                .await;
+        // a line from the harness, or the next look at the touch controller: whichever comes first
+        match select(console.rx.read(&mut chunk), ticker.next()).await {
+            Either::First(Ok(n)) => {
+                reader.feed(&chunk[..n], |line| {
+                    if flow == Flow::Open {
+                        flow = session.command(line, &mut out, &mut facts);
+                    }
+                });
+                console.lines(&out).await;
+                out.clear();
+            }
+            Either::First(Err(_)) => facts.rx_errors += 1,
+            Either::Second(()) => {
+                ticks = ticks.wrapping_add(1);
+                if ticks.is_multiple_of(HEARTBEAT_TICKS) {
+                    green.toggle();
+                }
+                let reading = touch.get_touch().ok().flatten().map(|t| Sample {
+                    x: t.x as i32,
+                    y: t.y as i32,
+                });
+                if let Some(ev) = pointer.sample(reading) {
+                    events += 1;
+                    console
+                        .line(format_args!(
+                            "{{\"event\":\"pointer\",\"phase\":\"{}\",\"x\":{},\"y\":{},\"tap\":{},\"n\":{}}}",
+                            phase_name(ev.phase),
+                            ev.x,
+                            ev.y,
+                            ev.tap,
+                            events,
+                        ))
+                        .await;
+                    // a tap is the command of the widget it lands on
+                    if ev.tap {
+                        session.tap(ev.x as i64, ev.y as i64, &mut out);
+                        console.lines(&out).await;
+                        out.clear();
+                    }
+                }
+            }
         }
-        polls = polls.wrapping_add(1);
-        if polls.is_multiple_of(HEARTBEAT_POLLS) {
-            green.toggle();
+        // the answer goes out first; then the panel shows what the answer was about
+        if session.take_screen().is_some() {
+            show(&session, &mut pixels, &mut fb, &mut facts);
         }
-        Timer::after(TOUCH_POLL).await;
+        if flow != Flow::Open {
+            console.flush().await;
+            cortex_m::peripheral::SCB::sys_reset();
+        }
     }
 }
