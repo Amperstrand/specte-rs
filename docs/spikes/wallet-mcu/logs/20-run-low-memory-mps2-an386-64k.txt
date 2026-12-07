@@ -1,0 +1,42 @@
+floor | live 11649 | peak 11649 | allocs 1 | largest 7 | over1k 0 | stack 140 | cycles 0 | nothing
+ctx-size | live 11714 | peak 11714 | allocs 1 | largest 72 | over1k 0 | stack 300 | cycles 0 | all 192 bytes, sign-only 192, verify-only 192
+ctx-new | live 11658 | peak 11846 | allocs 3 | largest 180 | over1k 0 | stack 440 | cycles 0 | 192 bytes
+ctx-sign-only | live 11658 | peak 11846 | allocs 3 | largest 180 | over1k 0 | stack 440 | cycles 0 | 192 bytes
+ctx-verify-only | live 11658 | peak 11846 | allocs 3 | largest 180 | over1k 0 | stack 440 | cycles 0 | 192 bytes
+bip39-seed | live 11646 | peak 11774 | allocs 2 | largest 128 | over1k 0 | stack 4004 | cycles 0 | pass
+bip39-check | live 11656 | peak 11656 | allocs 1 | largest 14 | over1k 0 | stack 1836 | cycles 0 | valid: true
+bip32-master | live 11646 | peak 11850 | allocs 8 | largest 128 | over1k 0 | stack 2692 | cycles 0 | pass
+bip32-chain-legacy | live 11646 | peak 11850 | allocs 13 | largest 180 | over1k 0 | stack 3636 | cycles 0 | pass
+bip32-xpub-legacy | live 11646 | peak 11850 | allocs 9 | largest 180 | over1k 0 | stack 2852 | cycles 0 | pass
+bip84-root | live 11646 | peak 11850 | allocs 8 | largest 128 | over1k 0 | stack 1964 | cycles 0 | pass
+bip84-zpub | live 11646 | peak 11850 | allocs 8 | largest 128 | over1k 0 | stack 4084 | cycles 0 | pass
+bip84-account-legacy | live 11646 | peak 11850 | allocs 11 | largest 180 | over1k 0 | stack 3476 | cycles 0 | pass
+bip32-chain-shared | live 11646 | peak 11850 | allocs 8 | largest 128 | over1k 0 | stack 3748 | cycles 0 | pass
+bip32-xpub-shared | live 11646 | peak 11850 | allocs 8 | largest 128 | over1k 0 | stack 2860 | cycles 0 | pass
+bip84-account-shared | live 11646 | peak 11850 | allocs 8 | largest 128 | over1k 0 | stack 3580 | cycles 0 | pass
+fingerprint-shared | live 11650 | peak 11650 | allocs 1 | largest 8 | over1k 0 | stack 1832 | cycles 0 | 73c5da0a
+fingerprint-legacy | live 11650 | peak 11822 | allocs 2 | largest 180 | over1k 0 | stack 1832 | cycles 0 | 73c5da0a
+descriptor-parse-legacy | live 11787 | peak 15589 | allocs 231 | largest 1024 | over1k 0 | stack 9188 | cycles 0 | wpkh([73c5da0a/84h/0h/0h]zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs/<0;1>/*)
+descriptor-parse-shared | live 11787 | peak 15409 | allocs 230 | largest 1024 | over1k 0 | stack 8468 | cycles 0 | wpkh([73c5da0a/84h/0h/0h]zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs/<0;1>/*)
+address-legacy | live 11646 | peak 12935 | allocs 896 | largest 432 | over1k 0 | stack 7792 | cycles 0 | pass
+address-shared | live 11646 | peak 12755 | allocs 812 | largest 432 | over1k 0 | stack 7648 | cycles 0 | pass
+psbt-decode | live 11676 | peak 17011 | allocs 32 | largest 888 | over1k 0 | stack 7624 | cycles 0 | 2 inputs, 2 outputs
+psbt-encode | live 11658 | peak 18120 | allocs 138 | largest 888 | over1k 0 | stack 7624 | cycles 0 | 475 bytes
+signer-new-legacy | live 11646 | peak 11822 | allocs 2 | largest 180 | over1k 0 | stack 2616 | cycles 0 | pass
+psbt-sign-legacy | live 11658 | peak 26862 | allocs 84 | largest 1440 | over1k 2 | stack 8072 | cycles 0 | 2 signatures
+signer-new-shared | live 11646 | peak 11646 | allocs 1 | largest 4 | over1k 0 | stack 2640 | cycles 0 | pass
+psbt-sign-shared | live 11686 | peak 26682 | allocs 81 | largest 1440 | over1k 2 | stack 8088 | cycles 0 | 2 signatures, as legacy
+signature-verify-legacy | live 11682 | peak 20223 | allocs 57 | largest 1440 | over1k 4 | stack 5584 | cycles 0 | 2 signatures verified
+signature-verify-shared | live 11682 | peak 20043 | allocs 55 | largest 1440 | over1k 4 | stack 5584 | cycles 0 | 2 signatures verified
+psbt-finalize-legacy | live 11676 | peak 21508 | allocs 42 | largest 1440 | over1k 4 | stack 7024 | cycles 0 | 2 inputs finalized
+psbt-finalize-shared | live 11676 | peak 21328 | allocs 41 | largest 1440 | over1k 4 | stack 7000 | cycles 0 | 2 inputs finalized
+psbt-extract-legacy | live 11722 | peak 21508 | allocs 64 | largest 1440 | over1k 4 | stack 7152 | cycles 0 | 371 bytes, txid f530c8a50295b1f4fe2e5a18b7a0fbf20f5a99f1ca8601342152a52ee443c435
+psbt-extract-shared | live 11722 | peak 21328 | allocs 63 | largest 1440 | over1k 4 | stack 7144 | cycles 0 | 371 bytes, txid f530c8a50295b1f4fe2e5a18b7a0fbf20f5a99f1ca8601342152a52ee443c435
+review | live 11700 | peak 18355 | allocs 222 | largest 888 | over1k 0 | stack 8816 | cycles 0 | spend 20000 sat, fee 1000 sat (5 sat/vB), change 19000 sat
+authorize-sign | live 11725 | peak 30286 | allocs 309 | largest 1440 | over1k 6 | stack 10048 | cycles 0 | 2 signatures, txid f530c8a50295b1f4fe2e5a18b7a0fbf20f5a99f1ca8601342152a52ee443c435
+authorize-denied | live 11691 | peak 18355 | allocs 223 | largest 888 | over1k 0 | stack 9048 | cycles 0 | fee-limit: fee 1000 sat over the limit of 500 sat
+ecdsa-sign-legacy | live 11646 | peak 11826 | allocs 2 | largest 180 | over1k 0 | stack 1776 | cycles 0 | pass
+ecdsa-verify-legacy | live 11646 | peak 11826 | allocs 2 | largest 180 | over1k 0 | stack 5008 | cycles 0 | pass
+schnorr-sign-legacy | live 11646 | peak 11826 | allocs 2 | largest 180 | over1k 0 | stack 1824 | cycles 0 | pass
+schnorr-verify-legacy | live 11646 | peak 11826 | allocs 2 | largest 180 | over1k 0 | stack 5024 | cycles 0 | pass
+exit: heap live 0 peak 11826 of 65536

@@ -1,0 +1,2 @@
+floor | live 24 | peak 24 | allocs 1 | largest 24 | over1k 0 | stack 0 | cycles 0 | no wallet in this binary
+exit: heap live 0 peak 188 of 65536

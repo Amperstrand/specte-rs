@@ -1,0 +1,23 @@
+[package]
+name = "wallet-probe"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "specte-rs wallet spike: specte-wallet on a Cortex-M4 without std, measured in flash, SRAM, heap and stack"
+
+[dependencies]
+embedded-alloc.workspace = true
+critical-section.workspace = true
+specte-wallet = { workspace = true, optional = true }
+bitcoin = { workspace = true, optional = true }
+
+[features]
+default = ["wallet"]
+# The wallet stack; without it the binary is the floor the stack is measured against.
+wallet = ["dep:specte-wallet", "dep:bitcoin"]
+# 4 MiB heap in the SDRAM (board) or the SSRAM (QEMU mps2-an386) instead of 64 KiB of SRAM.
+heap-4m = []
+# The crate with the small tables of secp256k1 and bitcoin_hashes.
+low-memory = ["specte-wallet/low-memory"]
+# The DWT cycle counter of the board (QEMU reads zero).
+dwt = []

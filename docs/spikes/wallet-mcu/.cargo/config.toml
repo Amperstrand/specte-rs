@@ -1,0 +1,5 @@
+# specte-rs wallet spike: rustc ships no crt/linker script for thumbv7em-none-eabihf, so the
+# probe links against the minimal script in this folder (link_probe.ld). The path is relative to
+# the directory cargo is run from: run cargo from this folder.
+[target.thumbv7em-none-eabihf]
+rustflags = ["-C", "link-arg=-Tlink_probe.ld"]

@@ -1,0 +1,8 @@
+   text	   data	    bss	    dec	    hex	filename
+   8159	      0	  66096	  74255	  1220f	wallet-probe-floor.elf
+  [ 1] .vector_table     PROGBITS        00000000 010000 000080 00   A  0   0  1
+  [ 2] .text             PROGBITS        00000080 010080 0018b4 00  AX  0   0  4
+  [ 3] .rodata           PROGBITS        00001934 011934 0006ab 00 AMS  0   0  4
+  [ 4] .data             PROGBITS        20000000 011fdf 000000 00   A  0   0  1
+  [ 5] .bss              NOBITS          20000000 020000 010230 00 WAR  0   0  4
+  [ 6] .heap             NOBITS          20020000 020000 000000 00  WA  0   0  1

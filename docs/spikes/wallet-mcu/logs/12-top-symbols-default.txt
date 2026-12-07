@@ -1,0 +1,14 @@
+00084aac 00001c1c t rustsecp256k1_v0_10_0_sha256_write
+00009e20 00001cb0 t wallet_probe::ops::descriptor_parse_shared
+00060a48 00001e70 t <miniscript::descriptor::Descriptor<alloc::string::String> as core::str::traits::FromStr>::from_str
+00070df4 000023b0 t specte_wallet::psbt::final_descriptor
+00012434 000026f8 t <bitcoin::psbt::Psbt>::deserialize_from_reader::<&[u8]>
+000628b8 00002b34 t <miniscript::descriptor::Descriptor<alloc::string::String>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscript::descri
+00018908 00002bf0 t <bitcoin::psbt::map::input::Input>::insert_pair
+000017f4 00002c20 t <miniscript::descriptor::Descriptor<alloc::string::String>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscript::descri
+000479c8 00004a08 t <miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::translate_pk::<<miniscript::descriptor::De
+000256f0 000066d8 t <bitcoin_hashes::sha512::HashEngine as bitcoin_hashes::HashEngine>::input
+20000004 00010000 b wallet_probe::mcu::HEAP_SPACE
+001b85f4 00010000 R rustsecp256k1_v0_10_0_ecmult_gen_prec_table
+001385f4 00080000 R rustsecp256k1_v0_10_0_pre_g
+000b85f4 00080000 R rustsecp256k1_v0_10_0_pre_g_128
