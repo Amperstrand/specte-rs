@@ -1,0 +1,93 @@
+{
+  "$comment": "Proposed entries for docs/research/experiment-backlog.json (schema specte-rs/experiment-backlog/1), written by the lane wallet/signing-stack on 2026-12-07. The backlog file is edited by the owner, so they stand here: ids are placeholders, and every number is dated with its source.",
+  "entries": [
+    {
+      "id": "IMP-XXX-flash-of-the-wallet-on-the-board",
+      "title": "The wallet core with the default secp256k1 tables does not fit the board next to the window and the model; low-memory does",
+      "kind": "production",
+      "category": "firmware",
+      "priority": "P1",
+      "status": "measured",
+      "owner": "wallet/signing-stack",
+      "affected_components": [
+        "rust/wallet/Cargo.toml: the feature low-memory (bitcoin/secp-lowmemory, bitcoin_hashes/small-hash)",
+        "rust/board/firmware (board lane, read-only here): the feature set the board build gives specte-wallet",
+        "docs/spikes/wallet-mcu: the probe and its logs"
+      ],
+      "baseline_metric": "flash of the wallet probe for thumbv7em-none-eabihf: 1,869,296 bytes with the crate's default features, 768,960 bytes with low-memory (docs/spikes/wallet-mcu/logs/11-size-default.txt and 21-size-low-memory.txt, 2026-12-07), against 2,097,152 bytes of flash on the STM32F469 and 225,017 + 555,992 bytes for the Slint window and the model crate (docs/spikes/device-ui-stack, 2026-12-07)",
+      "hypothesis": "The board build enables low-memory for specte-wallet and the window and the model fit with about 534 KiB left; without it the wallet alone leaves 227,856 bytes.",
+      "experiment": "1) The board build enables the feature and is linked with the window and the model (board lane). 2) The size of that one program is read from the ELF, not summed from crates. 3) Signing time is measured on the board with the dwt feature of the probe (QEMU counts no cycles).",
+      "success_criteria": [
+        "one linked board program with the wallet, the window and the model, its size from the ELF",
+        "the duration of psbt-sign and authorize-sign on the board, in cycles"
+      ],
+      "artifacts": [
+        "docs/spikes/wallet-mcu/wallet-mcu.md and logs/ (worktree specte-rs-wallet-stack, branch wallet/signing-stack, uncommitted)",
+        "docs/research/experiments/2026-12-07-rust-bitcoin-stack/decisions.md (D2)"
+      ],
+      "evidence": [
+        "2026-12-07, QEMU mps2-an386, 64 KiB heap: 41 operations pass in both builds (logs/10, logs/20), exit 0",
+        "2026-12-07: low-memory costs up to 608 bytes more stack where SHA-512 runs (bip39-seed 3,396 -> 4,004)"
+      ],
+      "dependencies": ["the board lane's build of rust/board"],
+      "estimated_effort": "small: one feature in the board build, one run on the board",
+      "owner_approval_required": true,
+      "risk": "low"
+    },
+    {
+      "id": "IMP-XXX-authorization-in-the-device-flow",
+      "title": "The device signs through signing.rs: read, show the summary, the user confirms, authorize, sign",
+      "kind": "production",
+      "category": "firmware",
+      "priority": "P2",
+      "status": "proposed",
+      "owner": "wallet/signing-stack",
+      "affected_components": [
+        "rust/wallet/src/signing.rs (uncommitted in the lane): Request, Summary, Policy, Authorization",
+        "rust/model: the state that carries a PSBT from the transport to the screen and to the signer",
+        "the board firmware's signing call"
+      ],
+      "baseline_metric": "signing operations on the target that go through an authorization: 3 of 3 measured (review, authorize-sign, authorize-denied; docs/spikes/wallet-mcu/logs/10-run-default-mps2-an386-64k.txt, 2026-12-07); device states that use signing.rs: 0 (the model does not know the module)",
+      "hypothesis": "A model state that holds a Request, shows its Summary, and turns it into an Authorization on the user's confirm makes 'what was shown is what was signed' a property of the state machine, checkable by a story: the digest of the PSBT bytes is the one thing that passes from the review to the signature.",
+      "experiment": "1) Name the states of the legacy's signing flow and the snapshot fields of the review screen. 2) Add the request digest to the snapshot at the review state and to the signed state. 3) A story confirms a request whose bytes were changed between review and confirm and expects the denial.",
+      "success_criteria": [
+        "a recorded story with the same digest at review and at signed",
+        "a story with a changed PSBT between review and confirm that signs nothing"
+      ],
+      "artifacts": [
+        "docs/spikes/wallet-mcu/wallet-mcu.md section 4.D",
+        "docs/research/experiments/2026-12-07-rust-bitcoin-stack/decisions.md (D5)"
+      ],
+      "evidence": [
+        "2026-12-07, host: 13 unit tests of signing.rs pass; a request over its fee limit is denied with nothing signed"
+      ],
+      "dependencies": ["IMP-XXX-flash-of-the-wallet-on-the-board", "the owner's word on the flow (who confirms, on what screen)"],
+      "estimated_effort": "medium: model, stories, the board call",
+      "owner_approval_required": true,
+      "risk": "medium: changes the snapshot of the signing states"
+    },
+    {
+      "id": "IMP-XXX-psbt-bytes-in-and-out",
+      "title": "Raw PSBT bytes in and out of the crate without std",
+      "kind": "production",
+      "category": "wallet-core",
+      "priority": "P3",
+      "status": "proposed",
+      "owner": "wallet/signing-stack",
+      "affected_components": [
+        "rust/wallet/src/psbt.rs: decode_base64 and encode_base64 exist under std only",
+        "docs/spikes/wallet-mcu/wallet-probe/src/ops.rs: calls bitcoin::Psbt::serialize and deserialize itself"
+      ],
+      "baseline_metric": "functions of the crate that read a PSBT from bytes without std: 0 (rust/wallet/src/psbt.rs, 2026-12-07); the probe needs 2 calls into bitcoin for it",
+      "hypothesis": "psbt::decode(bytes) and psbt::encode(&psbt) on bitcoin's own Psbt::deserialize and serialize (public in 0.32.102, no std needed) close the gap without a new dependency.",
+      "experiment": "Add the two functions with a unit test each (round trip of the probe's PSBT), run the vector harness.",
+      "success_criteria": ["the probe calls the crate for bytes in and out", "2334 vectors pass"],
+      "artifacts": ["docs/spikes/wallet-mcu/wallet-mcu.md section 10"],
+      "evidence": ["2026-12-07: bitcoin-0.32.102/src/psbt/serialize.rs:46 and :79 are public inherent methods"],
+      "dependencies": [],
+      "estimated_effort": "small",
+      "owner_approval_required": false,
+      "risk": "low"
+    }
+  ]
+}
