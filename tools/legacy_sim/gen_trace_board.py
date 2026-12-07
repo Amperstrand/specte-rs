@@ -39,7 +39,6 @@ def _banner_split(lines: list[str]) -> list[tuple[int, str]]:
 
 def extract_core(lines: list[str]) -> list[str]:
     marks = _banner_split(lines)
-    # core = from the banner before CORE_START up to the banner before CORE_END
     start_title = next(i for i, ln in enumerate(lines) if ln.strip().startswith("# ") and CORE_START in ln)
     start = max(i for i, _ in marks if i < start_title)
     end_title = next(i for i, ln in enumerate(lines) if ln.strip().startswith("# ") and CORE_END in ln)
@@ -124,9 +123,103 @@ def _console_write(obj):
 TRANSPORT = '''# --------------------------------------------------------------------------- #
 # UART transport (ST-LINK VCP = UART3): generated file's own code
 # --------------------------------------------------------------------------- #
+import binascii
+import hashlib
+import uctypes
 import gui.specter
 from gui.specter import SpecterGUI
 from gui.core import update as _gui_update
+
+FLASH_BASE = 0x08000000
+FLASH_END = 0x08200000
+FS_START = 0x08008000
+FS_END = 0x08020000
+UID_ADDR = 0x1FFF7A10
+IMAGE_CHUNK = 0x10000
+BLANK_STEP = 0x400
+IDENTITY_DOMAIN = b"specter-bundle-v1"
+_FIRMWARE = None
+
+
+def _mem(addr, size):
+    return uctypes.bytearray_at(addr, size)
+
+
+def _content_end(start, limit):
+    """Address after the last byte of [start, limit) that is neither erased nor zero."""
+    top = limit
+    while top > start:
+        base = max(start, top - BLANK_STEP)
+        view = _mem(base, top - base)
+        if not bytes(view).strip(b"\\x00\\xff"):
+            top = base
+            continue
+        n = len(view)
+        while n and view[n - 1] in (0, 255):
+            n -= 1
+        return base + n
+    return start
+
+
+def firmware_identity():
+    """The installed firmware: both parts of the image, the filesystem area left out."""
+    global _FIRMWARE
+    if _FIRMWARE is None:
+        head_end = _content_end(FLASH_BASE, FS_START)
+        tail_end = _content_end(FS_END, FLASH_END)
+        digest = hashlib.sha256(IDENTITY_DOMAIN)
+        for start, end in ((FLASH_BASE, head_end), (FS_END, tail_end)):
+            while start < end:
+                n = min(IMAGE_CHUNK, end - start)
+                digest.update(_mem(start, n))
+                start += n
+        _FIRMWARE = {"digest": digest.digest(), "head_end": head_end, "tail_end": tail_end}
+    return _FIRMWARE
+
+
+def _files_under(root):
+    found = []
+    for name in sorted(os.listdir(root)):
+        path = root + "/" + name
+        if os.stat(path)[0] & 0x4000:
+            found += _files_under(path)
+        else:
+            found.append(path)
+    return found
+
+
+def files_identities(paths):
+    """Every file under the given trees, by path and content, and the trees that are missing."""
+    found = {}
+    missing = []
+    for root in sorted(paths):
+        try:
+            under = _files_under(root)
+        except OSError:
+            missing.append(root)
+            continue
+        for path in under:
+            with open(path, "rb") as f:
+                found[path] = hashlib.sha256(path.encode() + b"\\0" + f.read()).digest()
+    return found, missing
+
+
+def identity(paths):
+    """One value over what is installed: the firmware and the files under the given trees."""
+    firmware = firmware_identity()
+    files, missing = files_identities(paths)
+    digest = hashlib.sha256(firmware["digest"])
+    for path in sorted(files):
+        digest.update(files[path])
+    for root in missing:
+        digest.update(b"missing:" + root.encode())
+    import platform
+    return {"event": "identity", "identity": binascii.hexlify(digest.digest()).decode(),
+            "firmware": binascii.hexlify(firmware["digest"]).decode(),
+            "head_end": hex(firmware["head_end"]), "tail_end": hex(firmware["tail_end"]),
+            "device": binascii.hexlify(_mem(UID_ADDR, 12)).decode(),
+            "git": list(platform.get_git_info()),
+            "files": {p: binascii.hexlify(d).decode() for p, d in files.items()}, "missing": missing}
 
 
 class TraceGUI(SpecterGUI):
@@ -199,6 +292,11 @@ class TraceGUI(SpecterGUI):
                 self._write({"event": "fatal", "where": "wipe", "error": str(e)})
         elif line == b"!reset":
             pyb.hard_reset()
+        elif line.split()[0] == b"!identity":
+            try:
+                self._write(identity([p.decode() for p in line.split()[1:]]))
+            except Exception as e:
+                self._write({"event": "error", "where": "identity", "error": str(e)})
         else:
             self._write({"event": "ack", "cmd": line.decode(), "ok": False, "error": "unknown spike command"})
 
