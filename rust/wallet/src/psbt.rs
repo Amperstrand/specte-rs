@@ -378,21 +378,22 @@ impl Signer {
         let Some(number) = input_sighash_type(&psbt.inputs[index], required) else {
             return Ok(Vec::new());
         };
-        let pairs = Secrets(self.signing_keys(secp, psbt, index, spent.as_script())?);
+        // held where they are wiped however the signing ends: the keys are read where they lie
+        let pairs = self.signing_keys(secp, psbt, index, spent.as_script())?;
         let mut cache = SighashCache::new(psbt.unsigned_tx.clone());
         let message = message(psbt, index, &mut cache, number)?;
         let mut signed = Vec::new();
-        for (secret, pubkey) in pairs.0.iter().copied() {
+        for (secret, pubkey) in pairs.0.iter() {
             let signature = Signature {
-                signature: secp.sign_ecdsa(&message, &secret),
+                signature: secp.sign_ecdsa(&message, secret),
                 sighash_type: sighash_type(number)?,
             };
-            psbt.inputs[index].partial_sigs.insert(pubkey, signature);
+            psbt.inputs[index].partial_sigs.insert(*pubkey, signature);
             let mut bytes = signature.signature.serialize_der().to_vec();
             bytes.push(number as u8);
             signed.push(Signed {
                 input: index,
-                pubkey,
+                pubkey: *pubkey,
                 sighash_type: number,
                 signature: bytes,
             });
@@ -403,16 +404,17 @@ impl Signer {
     /// The keys the legacy signs an input with: for a root, every input derivation that
     /// carries the root fingerprint (the key derived on its path must be the one the
     /// derivation names), and for any key the key itself when the script that is signed
-    /// names its public key or its hash.
+    /// names its public key or its hash. Answered where they are wiped however they are
+    /// used, also when the way to them is cut short.
     fn signing_keys<C: Signing + Verification>(
         &self,
         secp: &Secp256k1<C>,
         psbt: &Psbt,
         index: usize,
         spent: &Script,
-    ) -> Result<Vec<(SecretKey, PublicKey)>, Error> {
+    ) -> Result<Secrets, Error> {
         let input = &psbt.inputs[index];
-        let mut pairs = Vec::new();
+        let mut pairs = Secrets(Vec::new());
         if let (Some(root), Some(fingerprint)) = (&self.root, self.fingerprint) {
             for (pubkey, (derivation_fingerprint, derivation)) in &input.bip32_derivation {
                 if *derivation_fingerprint.as_bytes() != fingerprint {
@@ -433,7 +435,7 @@ impl Signer {
                     return Err(Error::PSBTError);
                 }
                 let secret = child.secret_key().map_err(|_| Error::PSBTError)?;
-                pairs.push((secret, PublicKey::new(*pubkey)));
+                pairs.0.push((secret, PublicKey::new(*pubkey)));
             }
         }
         let script = input
@@ -446,7 +448,7 @@ impl Signer {
         if script.as_bytes().windows(33).any(|window| window == sec)
             || script.as_bytes().windows(20).any(|window| window == hash)
         {
-            pairs.push((self.secret, self.key));
+            pairs.0.push((self.secret, self.key));
         }
         Ok(pairs)
     }

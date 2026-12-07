@@ -3,7 +3,8 @@
 //! `KeyStoreError`, a class no crate returns.
 //!
 //! A device calls [`root_key`]: the seed never leaves the function, and its bytes are
-//! wiped the moment the key is built.
+//! wiped the moment the key is built. The parsed mnemonic, which is the words in another
+//! form, wipes itself when it is dropped (the `zeroize` feature of `bip39`).
 
 use bip39::{Language, Mnemonic};
 use zeroize::Zeroizing;
@@ -57,6 +58,7 @@ mod tests {
         );
     }
 
+    /// The passphrase salts the seed: a different one is a different key.
     #[test]
     fn the_passphrase_is_part_of_the_key() {
         let plain = root_key(WORDS, "").expect("root key");
@@ -64,6 +66,8 @@ mod tests {
         assert_ne!(plain, with);
     }
 
+    /// Unknown words, a wrong count or a bad checksum: no key, and always the one error
+    /// the legacy reports.
     #[test]
     fn an_invalid_mnemonic_gives_no_key() {
         assert_eq!(root_key("abandon abandon", ""), Err(Error::KeyStoreError));

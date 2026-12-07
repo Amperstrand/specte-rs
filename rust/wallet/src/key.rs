@@ -108,7 +108,8 @@ impl HdKey {
             return Err(Error::HDError);
         }
         if key.is_private() {
-            xpriv(&raw)?;
+            let mut check = xpriv(&raw)?;
+            wipe(&mut check);
         } else {
             xpub(&raw)?;
         }
@@ -156,6 +157,7 @@ impl HdKey {
 
     /// Base58Check, with the key's own version unless other bytes are passed.
     /// A version whose base58 form does not say `prv` or `pub` for this key is an `HDError`.
+    /// For a private key the text is the key: wiping it is the caller's work.
     pub fn to_base58(&self, version: Option<[u8; 4]>) -> Result<String, Error> {
         let text = bitcoin::base58::encode_check(
             &self.with_version(version.unwrap_or(self.version())).raw,
@@ -401,11 +403,13 @@ impl Wif {
 impl core::fmt::Display for Wif {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         let mut bytes = Zeroizing::new(vec![self.prefix]);
-        bytes.extend_from_slice(&self.secret.secret_bytes());
+        let secret = Zeroizing::new(self.secret.secret_bytes());
+        bytes.extend_from_slice(&secret[..]);
         if self.compressed {
             bytes.push(0x01);
         }
-        f.write_str(&bitcoin::base58::encode_check(&bytes))
+        let text = Zeroizing::new(bitcoin::base58::encode_check(&bytes));
+        f.write_str(&text)
     }
 }
 
