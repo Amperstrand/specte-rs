@@ -13,6 +13,10 @@
 //! the fee or its rate is over a limit, when an output claims to be change and pays
 //! another script, when an amount does not add up, or when nothing of the wallet is
 //! there to sign. Taproot is outside what the crate signs.
+//!
+//! An input is the wallet's when one of its derivations names a place of the descriptor. A
+//! descriptor of bare keys, without an origin and without a path, has no such place: none of
+//! its inputs is recognised, and every request for it is denied with `nothing-to-sign`.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -40,7 +44,9 @@ use crate::{
 pub struct Policy<'a> {
     /// The wallet whose inputs are signed.
     pub descriptor: &'a Descriptor,
-    /// The network its addresses are shown on.
+    /// The network its addresses are shown on. Not checked against the descriptor: its keys
+    /// carry their own version bytes, and a policy of another network shows the addresses
+    /// wrongly while the scripts stay the wallet's.
     pub network: Network,
     /// The largest fee a request may carry.
     pub max_fee: Option<Amount>,
