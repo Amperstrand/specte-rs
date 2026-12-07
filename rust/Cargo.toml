@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["model", "sim"]
+members = ["model", "sim", "wallet", "wallet-vectors"]
 
 [workspace.package]
 version = "0.1.0"

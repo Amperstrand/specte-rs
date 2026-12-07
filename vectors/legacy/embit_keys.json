@@ -1,0 +1,5688 @@
+{
+ "schema": 1,
+ "source": {
+  "repo": "cryptoadvance/specter-diy",
+  "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+  "path": "test/tests_native",
+  "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native"
+ },
+ "recorded": {
+  "by": "tools/wallet_vectors/record_legacy.py",
+  "tests": [
+   "tests_native"
+  ],
+  "embit": {
+   "repo": "diybitcoinhardware/embit",
+   "commit": "eb6104fd85d3becabba628756cd5e1b75619f3a1"
+  },
+  "python": "3.12.3"
+ },
+ "vectors": [
+  {
+   "schema": 1,
+   "id": "bip39.to_seed/legacy-embit_keys-001",
+   "kind": "bip39.to_seed",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "mnemonic": "ability ability ability ability ability ability ability ability ability ability ability acid"
+   },
+   "intermediary": {},
+   "expected": {
+    "seed": "ebe1b21b911d9cd57317dbd0fe09e0c5dc71e5d9d0e0c0191649c8ac255d9cd054d71dcdff8248478a534b8f4ab93922b264111ee5d29d152ee2fe1e00941cc2"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "mnemonic_to_seed"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-001",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "main",
+   "given": {
+    "seed": "ebe1b21b911d9cd57317dbd0fe09e0c5dc71e5d9d0e0c0191649c8ac255d9cd054d71dcdff8248478a534b8f4ab93922b264111ee5d29d152ee2fe1e00941cc2",
+    "path": "m"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_seed"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-002",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "mnemonic": "ability ability ability ability ability ability ability ability ability ability ability acid",
+    "path": "m",
+    "fingerprint": "legacy"
+   },
+   "intermediary": {},
+   "expected": {
+    "fingerprint": "fb7c1f11",
+    "xprv": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "set_mnemonic"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-001",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-003",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/84h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-004",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "mnemonic": "ability ability ability ability ability ability ability ability ability ability ability acid",
+    "path": "m/84h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "get_xpub"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-005",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "version_pub": "043587cf"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-002",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "is_private": false,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "8495c658",
+    "my_fingerprint": "2d19984d"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-006",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGxoWKQykPWCf8aUF6HGyx2iXF4Uonn8jGKDcmHStpeRSzLyenm4m9x2u8QeWbitCY6eK8CGs9z8RbyjAF944iBFvoyqYytmPSYVywdNetQ"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-007",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/0/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGxoWKQykPWCscw4QVcroW4ChrY8E757q8spuUzUp2u3cDPTnghiCdEpRjbe1vVo9pSvi4HpXFQUvrnCaYLMAWE2rBFnCjVPAUcRWXBkNpU"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-008",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/1/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGUH54iKF9M4tUjfEzmUvAQictkgbewpfoy1VsWhM3L28gaHd3T1Lsdn6teKcEpAA9iaUpd8THhozQmikDGac6A7nyjz9TXU3vvtimusNdW"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-003",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     0,
+     0
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-004",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/0/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     0,
+     5
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-005",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/1/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     1,
+     3
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip39.to_seed/legacy-embit_keys-002",
+   "kind": "bip39.to_seed",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "mnemonic": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong"
+   },
+   "intermediary": {},
+   "expected": {
+    "seed": "b6a6d8921942dd9806607ebc2750416b289adea669198769f2e15ed926c3aa92bf88ece232317b4ea463e84b0fcd3b53577812ee449ccc448eb45e6f544e25b6"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "mnemonic_to_seed"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-009",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "main",
+   "given": {
+    "seed": "b6a6d8921942dd9806607ebc2750416b289adea669198769f2e15ed926c3aa92bf88ece232317b4ea463e84b0fcd3b53577812ee449ccc448eb45e6f544e25b6",
+    "path": "m"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9s21ZrQH143K2PfMvkNViFc1fgumGqBew45JD8SxA59Jc5M66n3diqb92JjvaR61zT9P89Grys12kdtV4EFVo6tMwER7U2hcUmZ9VfMYPLC"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_seed"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-010",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "mnemonic": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong",
+    "path": "m",
+    "fingerprint": "legacy"
+   },
+   "intermediary": {},
+   "expected": {
+    "fingerprint": "3f635a63",
+    "xprv": "xprv9s21ZrQH143K2PfMvkNViFc1fgumGqBew45JD8SxA59Jc5M66n3diqb92JjvaR61zT9P89Grys12kdtV4EFVo6tMwER7U2hcUmZ9VfMYPLC"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "set_mnemonic"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-011",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2PfMvkNViFc1fgumGqBew45JD8SxA59Jc5M66n3diqb92JjvaR61zT9P89Grys12kdtV4EFVo6tMwER7U2hcUmZ9VfMYPLC",
+    "path": "m/84h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9yKZSUBfevJrazs1gkF2S88XFPgfuwR36D2daK2KdKZPLZy5wZC9UjdR8aawnHyHZ9kw7E8dNNJnBLcUySu7J7Wysvouq8eHKcFG4oHvCRP"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-012",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "mnemonic": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong",
+    "path": "m/84h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6CJuqyiZVHs9oUwUnmn2oG5FoRXAKQ8tTRxENhRwBf6NDNJEV6WQ2XwtytgqooH6oBqn2ueUXP9Duf1ESmKDdyEnCBoSkXXudoQMVdNEZra"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "get_xpub"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-013",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CJuqyiZVHs9oUwUnmn2oG5FoRXAKQ8tTRxENhRwBf6NDNJEV6WQ2XwtytgqooH6oBqn2ueUXP9Duf1ESmKDdyEnCBoSkXXudoQMVdNEZra",
+    "version_pub": "043587cf"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDCgYNDYFCZpc5H8LExm81BQd8YcpJndx14YXjFV5XZrFxexwZKMVAycjDvmdLJELb6NgeVAM4UyGbqVqqdATXQh5FnYkS4C9DkzmFc9A86Z"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-006",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCgYNDYFCZpc5H8LExm81BQd8YcpJndx14YXjFV5XZrFxexwZKMVAycjDvmdLJELb6NgeVAM4UyGbqVqqdATXQh5FnYkS4C9DkzmFc9A86Z"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "tpubDCgYNDYFCZpc5H8LExm81BQd8YcpJndx14YXjFV5XZrFxexwZKMVAycjDvmdLJELb6NgeVAM4UyGbqVqqdATXQh5FnYkS4C9DkzmFc9A86Z",
+    "is_private": false,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "5978f527",
+    "my_fingerprint": "aed38e99"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-014",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCgYNDYFCZpc5H8LExm81BQd8YcpJndx14YXjFV5XZrFxexwZKMVAycjDvmdLJELb6NgeVAM4UyGbqVqqdATXQh5FnYkS4C9DkzmFc9A86Z",
+    "path": "m/1/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGPshjjrmQJfPXSy8WKo7cVRv66qAYPHeu8VSrguf9Rg9w4xpyXpB7Dr1WAaj4P8LvaEJBRn6z6we2RAKTADwGQwAxFwFVGTSt2CcsxNiD9"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-007",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/1/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     1,
+     5
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-015",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_with_mixed_spending_wallets_is_not_labeled_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCgYNDYFCZpc5H8LExm81BQd8YcpJndx14YXjFV5XZrFxexwZKMVAycjDvmdLJELb6NgeVAM4UyGbqVqqdATXQh5FnYkS4C9DkzmFc9A86Z",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDG9Yg6sHFiuNVQ5K67SLnv8Jd4CQ1y1gmT3dRQKBpuL7bQmzH1Jnaa3QKEp3fCrCBwsFy3ahDYLVgM1Vs6CSjpAHsAZNLdQ8KSuEzFb4qZf"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-008",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_beyond_change_is_not_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/2/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     2,
+     7
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-016",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_beyond_change_is_not_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/2/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGCWs7xGcrwpH6ebEZBTNgcnUF5EsHE3LU2SKqYmN3rFsqm2NxmwP6j8eyLg5Dx3kvG41WXQmA6Kj6vbF5pRpUzs6m8NTy2NFg51SXSCA2Q"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-009",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_index_is_position_not_raw_derivation_value",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/33/4"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     33,
+     4
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-017",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_index_is_position_not_raw_derivation_value",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/33/4"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGf8hqAbrbX4ygS9NAQqQtRMzGb4EpAQ5LKydSSdmitvWbFmia6kfDSmS4xvyYutLqP4eMx6J5Zj1T5Axd4NDJbaVDdidUAZM8NhLcqiXek"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-010",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_index_is_position_not_raw_derivation_value",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/22/4"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     22,
+     4
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-018",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_index_is_position_not_raw_derivation_value",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/22/4"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDFruacHoSkrj6EH2cUbobwU3v4JKXsPd5o4qY3pXuUtkSwcUQ9JhTy31tqitoSV79k18Y8ww14DN9ubH3jxibZneX9vXQUfwgfeoDqVdMdn"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-019",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_forged_branch1_metadata_with_mismatched_script_is_not_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/0/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGxoWKQykPWCnQhuwxJDVL6pquRAKvowuSsTKZUAUNQA2QLe3zxzDqxXw5sRZiUHsMZZBZxgNEqx68z1jk1tEYAUVgjCsxR6jEgGfae1WLj"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-011",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/86h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483734,
+     2147483649,
+     2147483648
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-020",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/86h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9yhS9ui51k5mvjmFtiAUPJ2y1vctURrbi6kap4Pt5mocaYB5NFy9uLd3KykWDfk9vraqCY8H9zUfVZyKdiLioi9X3AV8Kj7aC4fVcsMreL9"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-021",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "mnemonic": "ability ability ability ability ability ability ability ability ability ability ability acid",
+    "path": "m/86h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6CgnZRExr7e59DqizjhUkRyhZxTNstaT5KgBcSoVe7LbTLWDuoHQT8wXBGExmGjAAuYDW4K5A7v5owcK85najk5C2NdzkTGH9SBbFxaj6eK"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "get_xpub"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-022",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CgnZRExr7e59DqizjhUkRyhZxTNstaT5KgBcSoVe7LbTLWDuoHQT8wXBGExmGjAAuYDW4K5A7v5owcK85najk5C2NdzkTGH9SBbFxaj6eK",
+    "version_pub": "043587cf"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDD4R5f4eZPbXR22aSvgZxMK4u5Z2sH5WcxGUxzrdz26VCdAvz28VbacMRJKkHmgPxp587dpwhDk8W86vWwdpdBXV5yPJRyvWjPn11yMHWjE"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-012",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDD4R5f4eZPbXR22aSvgZxMK4u5Z2sH5WcxGUxzrdz26VCdAvz28VbacMRJKkHmgPxp587dpwhDk8W86vWwdpdBXV5yPJRyvWjPn11yMHWjE"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "tpubDD4R5f4eZPbXR22aSvgZxMK4u5Z2sH5WcxGUxzrdz26VCdAvz28VbacMRJKkHmgPxp587dpwhDk8W86vWwdpdBXV5yPJRyvWjPn11yMHWjE",
+    "is_private": false,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "8cc88e25",
+    "my_fingerprint": "bbd88a7d"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-013",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/86h/1h/0h/1/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483734,
+     2147483649,
+     2147483648,
+     1,
+     3
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-023",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDD4R5f4eZPbXR22aSvgZxMK4u5Z2sH5WcxGUxzrdz26VCdAvz28VbacMRJKkHmgPxp587dpwhDk8W86vWwdpdBXV5yPJRyvWjPn11yMHWjE",
+    "path": "m/1/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGHUY6h5PU9RTqjH4A4KKoT9y7YmVZ1uKAhiMkZaHvBRwV1rmP1HMPbFi2ctyaha6t76HkrFUS9asRM2wF6DpCX65PyptwZ8jvczjeBctxd"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-014",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/86h/1h/0h/0/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483734,
+     2147483649,
+     2147483648,
+     0,
+     3
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-024",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_classification.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDD4R5f4eZPbXR22aSvgZxMK4u5Z2sH5WcxGUxzrdz26VCdAvz28VbacMRJKkHmgPxp587dpwhDk8W86vWwdpdBXV5yPJRyvWjPn11yMHWjE",
+    "path": "m/0/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDHJT7xVVCodZuXyfjCdvSi6X8g5aCAgCU6nwxLPBzFzWAT9N8nqbawsrMfu6jQtfCmRDbmoSXHA56dnqatemM2f9m1Myy2Y1yVRmuLYJcok"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-025",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_conflicting_change_claim_on_other_wallet_output_warns",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCgYNDYFCZpc5H8LExm81BQd8YcpJndx14YXjFV5XZrFxexwZKMVAycjDvmdLJELb6NgeVAM4UyGbqVqqdATXQh5FnYkS4C9DkzmFc9A86Z",
+    "path": "m/1/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGPshjjrmQJfHs8UokVKFpBjo5WknHXcnXQcyGoaqQ81AaUmDVHaD87x7Crz7iz49SyNPmDr7VhXVBNL8zgExxewPiTkrqNKyx9s4QsSnf7"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-026",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_conflicting_change_claim_on_other_wallet_output_warns",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/1/9"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGUH54iKF9M5AS6Y1Nn7X4kXwSWcTwsDpgdW6C12uurThPggiGzSqMiBpmvWTTrtofhmrEJyRaqiwEnxb2AqXLenLQjQ9gBJNbWAAsYhdT4"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-015",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_conflicting_change_claim_on_other_wallet_output_warns",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/1/9"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     1,
+     9
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-016",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_forged_change_claim_is_detected_with_valid_receive_claim",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/0/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     0,
+     3
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-027",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_internal_change_address_with_unknown_input_is_not_verified_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/1/10"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGUH54iKF9M5CTGh26Ybh5bdQE5HVRiq8XcMsRRBcU4zq1yvhYGiZLS2PPfKdXT1DU8F3GprpKHxTGAWrbxz68roLKxsWVs37iL2jZjesRu"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-017",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_internal_change_address_with_unknown_input_is_not_verified_change",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/1/10"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     1,
+     10
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-018",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/48h/1h/0h/2h"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483696,
+     2147483649,
+     2147483648,
+     2147483650
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-028",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/48h/1h/0h/2h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA1boM5U1ShBou6KJpusyvdNY9FgnD7wkERQNRJ5MG6CRo9aQRAU89g23C7KjdUtPwofFXHC7EPx6X47cXQXteoLeJjJeZYvWdXpk5u9GfN1"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-029",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": null,
+   "given": {
+    "mnemonic": "ability ability ability ability ability ability ability ability ability ability ability acid",
+    "path": "m/48h/1h/0h/2h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "get_xpub"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-030",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "version_pub": "043587cf"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDExnGppazLhZPNadP8Q5Vgee2QcvbyAf9GvGaEY7ALVJREaG2vdTqv1MHRoDtPaYP3y1DGVx7wrKKhsLhs26GY263uE6Wi3qNbi71AHZ6p7"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-019",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDExnGppazLhZPNadP8Q5Vgee2QcvbyAf9GvGaEY7ALVJREaG2vdTqv1MHRoDtPaYP3y1DGVx7wrKKhsLhs26GY263uE6Wi3qNbi71AHZ6p7"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "tpubDExnGppazLhZPNadP8Q5Vgee2QcvbyAf9GvGaEY7ALVJREaG2vdTqv1MHRoDtPaYP3y1DGVx7wrKKhsLhs26GY263uE6Wi3qNbi71AHZ6p7",
+    "is_private": false,
+    "depth": 4,
+    "child_number": 2147483650,
+    "parent_fingerprint": "8fab1c9b",
+    "my_fingerprint": "52aadbc4"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-031",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDExnGppazLhZPNadP8Q5Vgee2QcvbyAf9GvGaEY7ALVJREaG2vdTqv1MHRoDtPaYP3y1DGVx7wrKKhsLhs26GY263uE6Wi3qNbi71AHZ6p7",
+    "path": "m/0/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDJaqz535ymjgynp1UTH4E4XaxQ5CotpcqzVUCN3qVeco9oezRRCswEQqENH4WWu5GnNdfNgaSpRDZxX9HQkkrVjZivLk8yqZnVLE8FPHqpx"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-032",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDExnGppazLhZPNadP8Q5Vgee2QcvbyAf9GvGaEY7ALVJREaG2vdTqv1MHRoDtPaYP3y1DGVx7wrKKhsLhs26GY263uE6Wi3qNbi71AHZ6p7",
+    "path": "m/1/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDJ6LAD7WerzER7UaxnzhyMWEocgiEqaci52NbG3ajFFASnuG7kqsNDpgQvcxwwZgneXGaViCu4trCgVCP4CNTDXT26h3t4NrRbQ9PZRfGRZ"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-020",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/48h/1h/0h/2h/0/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483696,
+     2147483649,
+     2147483648,
+     2147483650,
+     0,
+     3
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-021",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/48h/1h/0h/2h/1/3"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483696,
+     2147483649,
+     2147483648,
+     2147483650,
+     1,
+     3
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-022",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_suspicious_outputs_keep_warnings_separate",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/1/4"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     1,
+     4
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-033",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_suspicious_outputs_keep_warnings_separate",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/1/4"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGUH54iKF9M4x1koRTKR8iaLjC8davo2AXxhFxJHK7AMAFqWA8GiQ7spfut2YCLJtZ1X4HXAC13ZXKpAVSbsemJJRRFzJgdRSrjv2Cyb7uG"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-034",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_suspicious_outputs_keep_warnings_separate",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_change_security.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/1/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGUH54iKF9M4yj3NNp1QDm4an4y3ocFfgWTKndMP8AEvvGRFEh9ESBnEXNWsjXqw8o3NPyH164H8Aidx1MpTJzXEMBkyJ2J81yGV9UYXm5R"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-023",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_parsing.py::WalletManagerParsingTest.test_descriptor_without_addwallet_prefix_is_parsed",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_parsing.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDEToKMGFhyuP6kfwvjtYaf56khzS1cUcwc47C6aMH6bQ8sNVLMcCK6jr21YDCkU2QhTK5CAnddhfgZ8dD4EL1wGCaAKZaGFeVVdXHaJMTMn"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "tpubDEToKMGFhyuP6kfwvjtYaf56khzS1cUcwc47C6aMH6bQ8sNVLMcCK6jr21YDCkU2QhTK5CAnddhfgZ8dD4EL1wGCaAKZaGFeVVdXHaJMTMn",
+    "is_private": false,
+    "depth": 4,
+    "child_number": 2147483650,
+    "parent_fingerprint": "4baf6107",
+    "my_fingerprint": "01e7c6f5"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-024",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_parsing.py::WalletManagerParsingTest.test_descriptor_without_addwallet_prefix_is_parsed",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_parsing.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDFekS5zvPSdW6WWjH2p7vPRkxmeeNGnirmj36AUyoAYbJvfKBj6UARWR5gQ6FRrr98dzT1XFTi6rfGo9AAAeutY1S6SoWijQ8BKxDhYQzDR"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "tpubDFekS5zvPSdW6WWjH2p7vPRkxmeeNGnirmj36AUyoAYbJvfKBj6UARWR5gQ6FRrr98dzT1XFTi6rfGo9AAAeutY1S6SoWijQ8BKxDhYQzDR",
+    "is_private": false,
+    "depth": 4,
+    "child_number": 2147483650,
+    "parent_fingerprint": "ed6c1be7",
+    "my_fingerprint": "0788313a"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-025",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_parsing.py::WalletManagerParsingTest.test_descriptor_without_addwallet_prefix_is_parsed",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_parsing.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDFnAczXQTHxuBh7FxrpLDHBidkC1Di54pTPSPMu4AQjKziFQQTTEFXEVugqm8ucKQhJfLGesBjRZWtLpqAkAmecoXtvaPwCzf4teqrY7Uu5"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "tpubDFnAczXQTHxuBh7FxrpLDHBidkC1Di54pTPSPMu4AQjKziFQQTTEFXEVugqm8ucKQhJfLGesBjRZWtLpqAkAmecoXtvaPwCzf4teqrY7Uu5",
+    "is_private": false,
+    "depth": 4,
+    "child_number": 2147483650,
+    "parent_fingerprint": "fed20c45",
+    "my_fingerprint": "343a7931"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-026",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_mixed_wallets_tx_produces_warning",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCTb5JhwTc9S3pfEMNMajVPCEgCDxHTiBwmJgzLa2Znne2pPQ4dh1CjpS7ibiPBEXeJRJxddRaW1ZxxWyDvrndrQk8vqfco9Uvr7Eseo55L"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "tpubDCTb5JhwTc9S3pfEMNMajVPCEgCDxHTiBwmJgzLa2Znne2pPQ4dh1CjpS7ibiPBEXeJRJxddRaW1ZxxWyDvrndrQk8vqfco9Uvr7Eseo55L",
+    "is_private": false,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "3b167b96",
+    "my_fingerprint": "eff3a39c"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-027",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_mixed_wallets_tx_produces_warning",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCXmKn7bo4uUsnUDU1CLbCRRjVuurCunD5jRZMtFps71qwTgL1XUM8BJhcJYJqNhqTHUE8kU28GhApgz4o2FHjqE4ZC3QQN3k6VUa3z6ZMQ"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "tpubDCXmKn7bo4uUsnUDU1CLbCRRjVuurCunD5jRZMtFps71qwTgL1XUM8BJhcJYJqNhqTHUE8kU28GhApgz4o2FHjqE4ZC3QQN3k6VUa3z6ZMQ",
+    "is_private": false,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "44e29b24",
+    "my_fingerprint": "541746f0"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-035",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_mixed_wallets_tx_produces_warning",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCTb5JhwTc9S3pfEMNMajVPCEgCDxHTiBwmJgzLa2Znne2pPQ4dh1CjpS7ibiPBEXeJRJxddRaW1ZxxWyDvrndrQk8vqfco9Uvr7Eseo55L",
+    "path": "m/1/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDH51cfxKbMT65Bq2LbypB9hUfw7zZafEGiikA877HrTGdcYqDsZkhZsYvTCkutwd93tJuk6xiswvaWohw7PzLAyaL4cU8izj83ozvKmUrWP"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-036",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_mixed_wallets_tx_produces_warning",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCXmKn7bo4uUsnUDU1CLbCRRjVuurCunD5jRZMtFps71qwTgL1XUM8BJhcJYJqNhqTHUE8kU28GhApgz4o2FHjqE4ZC3QQN3k6VUa3z6ZMQ",
+    "path": "m/1/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDFr14yyhNWUfUS4Ra54SPZ2LggKausAN9oWoa5mh3xbBko26pCiiHJDcpneVwYNGc282YtU3UXQ8W65kxYg6ZBLVMoRtHbE24F2u93LnV5E"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-028",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/48h/1h/0h/2h/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483696,
+     2147483649,
+     2147483648,
+     2147483650,
+     0,
+     0
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-029",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/48h/1h/0h/2h/0/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483696,
+     2147483649,
+     2147483648,
+     2147483650,
+     0,
+     1
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-037",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/48h/1h/0h/2h/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA5Ds4KgWS8DwNCE5EpZctCpUSK8c1a478BAxiGwRT5RYR34N6Zb9f9v5q8Atxr7NqHvKi5FgQiHhuWbmtRq1tfaB7d9XbJnokZwVwGjVTzn"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-038",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/48h/1h/0h/2h/0/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA5Ds4KgWS8DwRCWfoABFJgvmjMecKhGeRygVCuqFYcsQHNnP1Xk87wdGSLh8dkx6uKDZi3bQXY8CDwJxEaGGNLRCfzh237ACTFXSQEDkAUK"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-039",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_single_wallet_tx_produces_no_warning",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCTb5JhwTc9S3pfEMNMajVPCEgCDxHTiBwmJgzLa2Znne2pPQ4dh1CjpS7ibiPBEXeJRJxddRaW1ZxxWyDvrndrQk8vqfco9Uvr7Eseo55L",
+    "path": "m/1/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDH51cfxKbMT66qxDUB9kzTEnjfhA9UGiikMm2tbnA4mgHS1bCBc9Ke6vxoYfDYCEUnUtXw3fiq5trXuxsNRyReSRTTQBU2NrdDAzvdjCD5Q"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-040",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_single_wallet_tx_produces_no_warning",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCTb5JhwTc9S3pfEMNMajVPCEgCDxHTiBwmJgzLa2Znne2pPQ4dh1CjpS7ibiPBEXeJRJxddRaW1ZxxWyDvrndrQk8vqfco9Uvr7Eseo55L",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDG2tk2UNXrbhmefuDMZ9u62gy6ZEQGQkPM5Ej6N1FVS9QFiNUU5ANWq4AtfB1E9pzQArdcmc8Vkb49LibxeXxiwi1uxitqJA6Mwc5azncJk"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-041",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "path": "m/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9zsn9FvkqVdrsmYx1PuuVWvB88KtNbMARnf8wQhxBhCa4AJVvPkgsWik9BTCnM4MA3GsxWCur51AEU8XUf5L26xV5kTHs37QigdWBodvW5M"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-042",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "version_pub": "04b24746"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "zpub6rHpTQsk1dzdbWnjqbEJfUan55PyNpjCVfSoWEyr7co3YgUm7szzZ4HEyX6NqRWQz3FM63nmGACsQhroJ1x6WNMA7FBC4TGyFaHiP4JpfJc"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-030",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/0/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     0,
+     7
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-031",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/1/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     1,
+     7
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-032",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/5/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     5,
+     7
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-033",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     0
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-034",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/0/7/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     0,
+     7,
+     0
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-035",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/0/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     0,
+     7
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-036",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h/1h/0h/1/2147483648"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648,
+     1,
+     2147483648
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-037",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/1/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     1,
+     7
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-038",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/test/tests_native/test_wallet_manager_warnings.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     0
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-039",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "is_private": false,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "8495c658",
+    "my_fingerprint": "2d19984d"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-043",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6GbAz5bJ37YkPLPcnuJBn2hMC7xppQH5BdivGDEJYutXhhgGaZuyciHCf6Krz6meQdZjhYgQL4A5jRV7mPHpBGixsDEXsTEXoUx6DwJV4Gg"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-044",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/1/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6G6eYptdXsPcnnBoqz1CKoY5jTr4C3dgv8jCsyhZUqQnJAqCm2cqjX7dnw8v5ywyuEJmAGFHiXEeGroAmwHo2SrqshnFR19YygyCBoZeQ1Q"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-045",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "version_pub": "045f1cf6"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "vpub5YxmEkC5QupiCL2GWA5oq8CmPCpBcLmCqDMvNfQJbbHXLHDr7FLk4oegthG2qntjMUn869QXRWnfsZQYREJ3KRckdtPVip12Ag38pj8Xmm9"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-046",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/1/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6G6eYptdXsPchvrWvd2K1qjDSwsPpDkc8ss2S5JEnFV3AykYAUJ9Hk7QHLS6D2thLtWTnPm8YxT5UY9LcVyDRZ4wHb1fcVdtS1g5PN2Ty1s"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-047",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/0/2147483647"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6GbAz5bSNn5iWXKyBwKPB9w2jH3mVNeaXdjzfa8bG7iR7TnqxcBDw5vjLzYKumREuC7ykN56JGFzX8GK3khfnigM299iQGoUHgCcra2sZid"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-040",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84'/1'/0'"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-041",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84H/1H/0H"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732,
+     2147483649,
+     2147483648
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-048",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/0/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6GbAz5bJ37YkbpkCxJdmbaiqNjSUEia4HWHXYvwLU899rvikiTrd4BZzBhWrVRYZMuv26Umwz9aSEgHbBgV7H4mjnaWUXCq9aX21ka7ccFd"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-049",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/1/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6G6eYptdXsPcWMCUAuh9Y4QY4HRCwggDeJneRVcSsDKGDQ5YgkVjNvXETRebiqT1XeB4cQASbPXdfdEv8og8W4oaNHBAvqdfG4Nu8as4LpM"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-050",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/0/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6GbAz5bJ37YkgWBozRURrmiikxffe4SAFkzJfFfMSN6BWF8uhstEu3havboTpjed8X1B8PN3HrGZ2iXzSMTC3HdAzAHrEMcz7L9tXCwpDFE"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-051",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/1/2147483647"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6G6eYptmsXvae7bwRVhq7eebNv4VioFAwGcDo5bXJ8WE5wDk6T12kqNrJoMJ9nHaV6fdQJdJj6KLLX44MoBBehHUAqeH7eeySLqj9v4Da4N"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-052",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/2/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6FptLt8auazMg9mXzN1ANdkBs2Fb5RSwAKyCANSFGn1FBCmBVP8hBEQXEgWUthnwXvcDJQr2PXPruHeYNuokw2EzREgihXyTBTkTzVEvkm1"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-053",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/2/2147483647"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6FptLt8jFFXKpbHx65BefuMXvmzSQ1AWM3z82ubAbFBnMkb3hg4tBvYxwRNB83kWh2vVHZREKTh99xAihZUtekfrTW2YrSPMAtqzanixJr3"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-054",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/1/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGUH54iKF9M54aNfJAzHXisT4awiBS8kTmKWEXkhpkAg3TVuqFTvsxnU2yDhcUuDh8qfmqmAFd4gy3HnAo92utK8wJXZ6XonZeZbwqTaK1T"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-055",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "version_pub": "04b24746"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "zpub6rHpTQsk1dzdbWnjqbEJfUan55PyNpjCVfSoWEyr7co3YgUm7szzZ4HEyX6NqRWQz3FM63nmGACsQhroJ1x6WNMA7FBC4TGyFaHiP4JpfJc"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-056",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "version_pub": "0488b21e"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-057",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "version_pub": "045f1cf6"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "vpub5YxmEkC5QupiCL2GWA5oq8CmPCpBcLmCqDMvNfQJbbHXLHDr7FLk4oegthG2qntjMUn869QXRWnfsZQYREJ3KRckdtPVip12Ag38pj8Xmm9"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-058",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "test",
+   "given": {
+    "key": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw",
+    "path": "m/0/2147483647"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDGxoWKR8643AnKWpe8JUP5GQ4Q9RUm9e5GLJ28Bjc2UJrkTZ2q2K5XbZb2d7SGNUh6etMwaxqN63DJkvScYugA8e5ju25oThsdo2cYpo7di"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-042",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "zpub6rHpTQsk1dzdbWnjqbEJfUan55PyNpjCVfSoWEyr7co3YgUm7szzZ4HEyX6NqRWQz3FM63nmGACsQhroJ1x6WNMA7FBC4TGyFaHiP4JpfJc"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "zpub6rHpTQsk1dzdbWnjqbEJfUan55PyNpjCVfSoWEyr7co3YgUm7szzZ4HEyX6NqRWQz3FM63nmGACsQhroJ1x6WNMA7FBC4TGyFaHiP4JpfJc",
+    "is_private": false,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "8495c658",
+    "my_fingerprint": "2d19984d"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-059",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "zpub6rHpTQsk1dzdbWnjqbEJfUan55PyNpjCVfSoWEyr7co3YgUm7szzZ4HEyX6NqRWQz3FM63nmGACsQhroJ1x6WNMA7FBC4TGyFaHiP4JpfJc",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "zpub6vFhbQw8LUdi5vmrTcsSCCtMY4FiheG51rmMq125JveHouJj5tF6rqbUhWF2yv5VDuoMCVsXFNsBVziFCn7qmk6AbtdP3GsWLw5P16VmoW9"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-060",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "zpub6rHpTQsk1dzdbWnjqbEJfUan55PyNpjCVfSoWEyr7co3YgUm7szzZ4HEyX6NqRWQz3FM63nmGACsQhroJ1x6WNMA7FBC4TGyFaHiP4JpfJc",
+    "path": "m/1/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "zpub6umBAAETqEUaVNa3WhaSjyj65Q8x5HcgkMmeSmVLErAYQNTfGLwxyeRuqM465oFpiWYNfDSQdqwk3S2JDL7pcvE3cPB6apnXX96Uxu8TKnX"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-061",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "zpub6rHpTQsk1dzdbWnjqbEJfUan55PyNpjCVfSoWEyr7co3YgUm7szzZ4HEyX6NqRWQz3FM63nmGACsQhroJ1x6WNMA7FBC4TGyFaHiP4JpfJc",
+    "version_pub": "0488b21e"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-062",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "zpub6rHpTQsk1dzdbWnjqbEJfUan55PyNpjCVfSoWEyr7co3YgUm7szzZ4HEyX6NqRWQz3FM63nmGACsQhroJ1x6WNMA7FBC4TGyFaHiP4JpfJc",
+    "version_pub": "045f1cf6"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "vpub5YxmEkC5QupiCL2GWA5oq8CmPCpBcLmCqDMvNfQJbbHXLHDr7FLk4oegthG2qntjMUn869QXRWnfsZQYREJ3KRckdtPVip12Ag38pj8Xmm9"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-063",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "zpub6rHpTQsk1dzdbWnjqbEJfUan55PyNpjCVfSoWEyr7co3YgUm7szzZ4HEyX6NqRWQz3FM63nmGACsQhroJ1x6WNMA7FBC4TGyFaHiP4JpfJc",
+    "version_pub": "043587cf"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "tpubDCzvNKMbRYs8AibMd4e9TDj94GCjUyFGD4zfJ1FDhWoBBmX1gnWxTNdoB9FzN79oxfYeCg7WswKpLK8HFUyJoLSFSAXeaAJEJ5kqMstYiLw"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-064",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "zpub6rHpTQsk1dzdbWnjqbEJfUan55PyNpjCVfSoWEyr7co3YgUm7szzZ4HEyX6NqRWQz3FM63nmGACsQhroJ1x6WNMA7FBC4TGyFaHiP4JpfJc",
+    "path": "m/1/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "zpub6umBAAETqEUaQXEkbLbZS1vDntAHhTjby6uTzs61YGEoHBNzfndGXsRgKkMGCrCYAAk5HLxFUHABF7NU3toF22S92GQWnKGryToNAXGmt6X"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-065",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "zpub6rHpTQsk1dzdbWnjqbEJfUan55PyNpjCVfSoWEyr7co3YgUm7szzZ4HEyX6NqRWQz3FM63nmGACsQhroJ1x6WNMA7FBC4TGyFaHiP4JpfJc",
+    "path": "m/0/2147483647"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "zpub6vFhbQwGg9AgD7iCretdbL835DLfNcdaMrnSEMvN28UBDfRJTvWMBDF1PQTVuaj5iUMbFKGDDay6HhVSV9XhPC3YkpYZa6SSq8KudiTsmLY"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-043",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "is_private": true,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "8495c658",
+    "my_fingerprint": "2d19984d"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-066",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA3bpaa4QCjzTArK9gsmBQtkce68LQwZDpQoKTppgzaMYpuM832bj4uxiooz23PS6f81G8urYXZFKPvtJhyqzuKcaiLoNnfgseP52rEi9oKz"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-067",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "path": "m/1/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA37J9KMjhVqKaJ7LjxUBxfbMBS1ZnauqYuoc5bHwvVsoRNW4DVJbBio9wdsyTJZN8wqpMM16VSpM7n2PxLozqoTaQhRY2chNbDs9u27FXHD"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-068",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "version_prv": "04b2430c"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "zprvAdJU3uLrBGSLP2iGjZhJJLe3X3ZUyN1M8SXChraEZHG4ft9caLgk1Fxm8GGP4F9BEuqzTuTJG8X8osgyhcrBVb7grheFK5QAAqBscuUib6x"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-069",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "version_prv": "045f18bc"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "vprv9KyQqEfBaYGQyqwoQ8YoTzG2qAyhCt3MTzSKaGzh3FkYTUthZi2VX1LD3SS34cXVcMNmU154RV6wGjEipqC8JePHPLrYyS8D5vwJ4c81vt3"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-070",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "version_prv": "04358394"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "tprv8gJtDuKMHBBTHFZZjQyZ3p52VEgoKe4MdmPt1VCvHEznMHGF4PhNGt1w12Ws4oDeo599y3swWAPqWA1bPSN6iB25efThocVEYUp1HVAin4n"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-071",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "path": "m/1/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA37J9KMjhVqKVSn3pbVJehnUtv2uQm2kmewRdgtdDux4JBRPcvytjwnvS4AaErnRYSi7YT2TKzqxzonC5kVCWeTjNUsCg9kdHbWsFeKRq6y"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-072",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "path": "m/0/2147483647"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA3bpaa4YYQXRJ3FW5unNp1zJBFDH5uvjAQpPsBiyhnBSEfThR4ryPHcFViK59MQTuVHUiLh5ZV5g4ybww2My3DZUD2mptTzzmj676fVZpmU"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-073",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "path": "m/0h/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA3VrwViNNNg9b4rdpsqfY4E3Ma75pdgW7ZogP5vgLqZn5WJXDanXGJXis1kbDmuGeF1jRYk2Hx8RCgqtqQGqnPS7tp3sy3u8NZgQDeyxMoe"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-074",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "path": "m/0h/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA3VrwViNNNg9uX2oiAmT2cZhvuTz3yg9ytc4EYRvtsPrshUUpeA3EBGoz8n7Ej5epFW2A1JmieCbAqFaknKAcLg7chtf28uACUJ8wWKuh6p"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-075",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "path": "m/0h/2147483647"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA3VrwViWi3D7hz2p4YWL8QPNfCsWtqHEeQEPrpzjJzehpGu6vkVcvxWyyjrnaym9Kfx1TcBuUAbxbA9Ch3sEpja1UdxeiRXqZofhHo9ibGV"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-076",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "path": "m/1h/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA3vj4Am5rurjEVoA7mVCtvkiU32xZEFRg9nLVWyyDABmQZ4YTWgsMCjag8cxiTnQv196r1FsWnyUxL2Ko8L49kCnEy4mePkBrR69xUWs84T"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-077",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "path": "m/1h/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA3vj4Am5rurj8pkQioRKD8N8z4SfmworWvaKg4zoUTt9rQJp7hxcs1TDSgjtT9x9ijAiz9gns7AMiedabd2Cj61cUC5MYEsQ3VLZugVo1UZ"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-044",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/84h"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483732
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-045",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": []
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-046",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": null,
+   "given": {
+    "key": "xpub6cdhr5xuiguftvqwasf4fjpmj975vakcfsqmwtc5mc3hsurjczfsjvxxw7bcqccaam1jb6belqvme8dfrd84utyxnznltddzi8arbvhe4ps"
+   },
+   "intermediary": {},
+   "expected": {
+    "error": "ValueError"
+   },
+   "compare": [
+    "reject"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-078",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "version_pub": "049d7cb2"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "ypub6XTZ9kCprxT9kDbd1ESgTPVGu7FXSCjhaYvair5xjcRAVafXsDqRvzd6xK8nqWrVaQ8YLaCCoVrKXRFEaKY5i8fZEuUmUYTUyrE4zWj7hCc"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-079",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "version_pub": "044a5262"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "upub5E8Vw5XAGEHEM2q9foJBd37GDEfjfimhv6qhbGWRDaueHBQcrbBBSjzYsVJSqtEowqfKLfoxxrS7zGnyhXt2XBw9mYh58uBXtwyVS9XfRmM"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-047",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "is_private": false,
+    "depth": 4,
+    "child_number": 2147483650,
+    "parent_fingerprint": "8fab1c9b",
+    "my_fingerprint": "52aadbc4"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-080",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6JDDTqDQGVnEagJYLr6dFLmCzLy6R2mxVQ6ZWfM31QxXHqPWe6uQCxEZgQFcufPNwLtZHLcgXNtvwNXwBiw698JE1nEzi71A5Ga7D8WgvxB"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-081",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "path": "m/1/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6HihdyHpwb2nLqnEaaCe2qcfQ1Qbj9Ss1FMPhH2GjwWdAp6bqZ7uShv7k57CDFWP1kVfphnDnbs5gvY8TtAQDsC2sRe1TxquLU4uZWASQey"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-082",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "version_pub": "02aa7ed3"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "Zpub73BuaecBabZ125x7nFhHVYvansSEbBQnow6URWFPVPdTAs3ftHPGeB9AnE3rPrjKDWKKxdnt9NbNXsUZbF73erTpwiHbTrjy9JZaxwjupgv"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-083",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "version_pub": "02aa7ed3"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "Zpub759mVA5B9PPSEjwPYKTDY1r5m1rRiBLBk925hjYGxDKaQL6vERVn2iWitWb5v9A3dtjgyEBKPP7sXGDd3d9q843fZSz3QQVaDpWrcCc1bd9"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-084",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "version_pub": "02575483"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "Vpub5jrrMyvWysP5cuBeSpYnfCYa6zrSphSo9V1bHvfqyN7vxTnksej29vWchQDWQE7dawr6xjQeJjBAzj2JiTSzTujRUMVu8DU24QK1Qf5udp9"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-085",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "version_pub": "02575483"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "Vpub5mpiGVPWYfDWqZAvCtJihfU559GdwhNC5gwCa9xjSBp4Bvr1DnqXYTtAogkjvWYN1LGTyKo5Yjhfz7mNAqVmw7KG66CM4mDd8vGH3zPQmBH"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-086",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "path": "m/1/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6HihdyHpwb2nEawxLn7qXuaE2pZv7A41TELpsPRw5PBYoJgkhpV5GKAiktCQtdTBnYKGzuKVUntmhzeHFxa1e2dLsGzGK736dsVYixQnoqV"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-087",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "path": "m/0/2147483647"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6JDDTqDYcAKChtTts7JoDKq9SPQhYt2969Z2PTDPDFpG7yJHU97D2sKUDnvWwox5jTooBVq3NvPX5qRfp4TX6MwQTXfaVDQDwGAsX2Nt1eY"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-088",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "path": "m/1/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6HihdyHpwb2n3M2sLF6RkDMUvtbrLgwNf7ZN9i3MgZddLScBzhkEzMArUmsCJEnSRDu81tRZDDx2S2UFPVf8NUqGS2vLxhT2cSTcemJV4z1"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-089",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "path": "m/0/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6JDDTqDQGVnEsT198Vej26tADvB1fMGnxikSdKJ5y5QdCKJNePzUFKFqM67wbb1kP8tFZoAo4d7cdbvZAnXkceqEpb6NEmeey3jhMx1Edfc"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-090",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "path": "m/0/5"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6JDDTqDQGVnEoLWCja8FBa24FiTRUw7RgS1MmZQbw7G8xeVX8DTQYpKZbHPBxUeNaB9kZEBkd877PKszUvYURhqjSn4FUVo9XUcxU5emKVa"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-091",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "path": "m/1/2147483647"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6HihdyHyHFZk9p6McHacNTRs98XfNPgPDmu3fy94DWAuii2chR3Q24f17hjzrQ47LuESLWck2AeFAbVcjZTaH2mnCQ6GDJcc5rSBaUMWpxy"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-092",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "version_pub": "0295b43f"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "Ypub6iMeGywGRv1XAnkzwtufHTq5cuHneZRHtpaFe7MW7PFa7mESddDi27V2m26GPx5PosCXDACKgiEpearzsYh2rcnE5NbAswvUsaVwaR38AUD"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-093",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "version_pub": "0295b43f"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "Ypub6kKWBVQFzhqxPSkGhxfbKvkab3hymZLgq2VrvLePaCwhMEHgymLDQerasJdVvEW8EFctDkakvimKdyc4KvjpKpN4h7HcpVg5x6TDDhjLtrv"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-094",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "version_pub": "024289ef"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "Upub5R2b4KFbqBqbmbzXcTmAT7T4w2hzt5TJENVNWXmxbMk3uMyXczZTXrrUgCFvQKTiBJjJDFp5r4pd7SQjzm2yfg3pc1oUYJeXngFN2371TZW"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-095",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "version_pub": "024289ef"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "Upub5SzSxpibPyg2zFyoNXX6VaNZuB8C15NhAaQynm4r4BSB8q2my8fxvQE2nUo9vbtSbh9fDrCX65M86q9oT95m8sdfDkVvUrQ8sCCdfRNsXf6"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "to_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-096",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6Ds8YmTefsCA6FdR7RSurerugAANn451o1ajjo7Zk2jYvxdeTw4wRK3DzS82GfuUXrnxmWMeGgHEezo15pDv8PrSoWMwEbH9hcwXwUy4v26"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-097",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "path": "m/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6G2HJLE1QjbygyqmsZpHwFTPxiVdVSiMaUxVc3stwg75q8CT6TwrY2eT1H6quL3DG9utWRkJ5rCtkdFE8jaWbxNe2QmTbxSgdVP5FwS157X"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-098",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6Ds8YmTefsCAPyYMAbmHDCMooq7WH7BF1CNmS6byUgTXYPHMDwAVB9UC8vAndjSYkMmdQjTvbUCr38uT1jJf6B1kqttUYnHt6s4MT4wGa1b"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-099",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "path": "m/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6G2HJLE1QjbyzrE8hAWKBqZ7MXpbbctpZLcRcpwRg6FynufBz51ndrDpFbMKoneXMCYsJ7YLWfiEXKtCSK44msECvoZwCmYWWXapVTosyLw"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-100",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CdHr5XuiGuftvQWAsf4FJPmj975VakCfSQMwTC5Mc3HSUrJcZfsJvxxw7BCqcCaAm1jb6beLqVme8dfrd84utyxNZnLtddzi8ARbvHe4pS",
+    "path": "m/2147483647"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6Ds8YmTo1Xj8DzVpkEGDpGgDAaNK3BiJJyEjN2YnMLgHyzsjzibdj1u7KpnoBbzqgXukvqNBAKjbXEsiYkZeu1TbyVd9LzCks2YNTb7YohM"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-101",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6Eb9kazuH4k77aPmvwQzHmKGhHXGcafbbeKyDgUxpRjQfwuYxhnNhULX3PiSMtdJb9S6bgz5ar2GdXNjK1ArP6ZnzJUnqBPbne7hFA9SGnh",
+    "path": "m/2147483647"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6G2HJLE9kQ8wqaD4C8kahL996sZRkkpyuSoZeePbTMsnSWA2uo45TDtTwzkNDjc3zfGcXLKkRe9B6JmdLwJhvDENbS9tUxUfEwx2a7JNwkK"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-102",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.parse",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "seed": "d58925c9e0c8dbe3be6d28735efb32de1ded376e260dddd44d1555f150a66343",
+    "path": "m"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9s21ZrQH143K3stW9Yt2DagT1uiTeBvkawo8wzRQFVPcSoeuiAC2jgPJAc3Sn2eKYjthjgtGQ5jf83yEEQ2PwT6XzEmFUvAyjyiLLAU8jJ3"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_seed"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-103",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.parse",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "seed": "2deb48f26873b66eb1e4f9cb0227368c5ae8c8b6c0cde9b8931b0361beb6de67",
+    "path": "m"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9s21ZrQH143K4VTS8HDjfnS7BNV6j319Kq9kg4JqF3vAUASHSnb5tS5K4AfLBtNt5ZE3E1H2a5LNqdmq2UExyz93wXdMLdVjxNpnRenTEJa"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_seed"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-104",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/44h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9yhWemfV1Mp2RqBHxSVj5fcgZxbvx1WRruvvomcSGkmxAnEkGjwaqquNqrsX7uX7EAwgLPHgUYVFd59mFA4L9YiZmadcWVnigTqzPk7pTjq"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-105",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K3stW9Yt2DagT1uiTeBvkawo8wzRQFVPcSoeuiAC2jgPJAc3Sn2eKYjthjgtGQ5jf83yEEQ2PwT6XzEmFUvAyjyiLLAU8jJ3",
+    "path": "m/44h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9ykNJzc2sKyWc2fYzYM26CnhARyG3uGK3sLFtvL4wb8bYktmgVTbfZ7TUmriGWeEhdiWVYaEHwSvjLhTPCBmRKbaBVq6hfTGJWpdeiM3e8A"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-106",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K4VTS8HDjfnS7BNV6j319Kq9kg4JqF3vAUASHSnb5tS5K4AfLBtNt5ZE3E1H2a5LNqdmq2UExyz93wXdMLdVjxNpnRenTEJa",
+    "path": "m/44h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9yw7EhSjaeBfwtfRN1cXSjpaDcNuaiDRNmJpiVHR7FiHsArnLMBNkHHSqoCTeLzoo5KyF5BMxBXVMgkBmvpxPiVZBiAvpmfNj7YNsfUGaHn"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-048",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/44h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483692,
+     2147483649,
+     2147483648
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-049",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9yhWemfV1Mp2RqBHxSVj5fcgZxbvx1WRruvvomcSGkmxAnEkGjwaqquNqrsX7uX7EAwgLPHgUYVFd59mFA4L9YiZmadcWVnigTqzPk7pTjq"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xprv9yhWemfV1Mp2RqBHxSVj5fcgZxbvx1WRruvvomcSGkmxAnEkGjwaqquNqrsX7uX7EAwgLPHgUYVFd59mFA4L9YiZmadcWVnigTqzPk7pTjq",
+    "is_private": true,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "8cf71f01",
+    "my_fingerprint": "d6ab79e8"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-107",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K4VTS8HDjfnS7BNV6j319Kq9kg4JqF3vAUASHSnb5tS5K4AfLBtNt5ZE3E1H2a5LNqdmq2UExyz93wXdMLdVjxNpnRenTEJa",
+    "path": "m/48h/0h/0h/2h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA1t7q8qLQp2ZLZBKQ6BpHzsoWitFZ1FZk5dP7hJwn2o96aURXfznh7vbjAcxmPMTQd1NCPeetrzJESFjqAVHe7DDhHMBNxficEbWAFKnpe2"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-050",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CjiiW8vhhXopWk26Zt2TLjRiTokTMzAR6FrhJjgVvfaRZDvE2mrDMRwL3K4gjpG19TcFWcsqWydN11VVEAwRseoWxzxpDru9b6ZrG63UyB"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xpub6CjiiW8vhhXopWk26Zt2TLjRiTokTMzAR6FrhJjgVvfaRZDvE2mrDMRwL3K4gjpG19TcFWcsqWydN11VVEAwRseoWxzxpDru9b6ZrG63UyB",
+    "is_private": false,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "93aa444f",
+    "my_fingerprint": "feae8e3c"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-108",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K3stW9Yt2DagT1uiTeBvkawo8wzRQFVPcSoeuiAC2jgPJAc3Sn2eKYjthjgtGQ5jf83yEEQ2PwT6XzEmFUvAyjyiLLAU8jJ3",
+    "path": "m/84h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9ySh9B1af7NyQFJ8SxdECbPRhtkj4LJ1cpKKnxodn8LoZq3zMM9JugQ9pjBFr4dqKvLx9me99KUxUxm1JUwxvt1arsAMBmFmmUmzwoFmpfT"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-109",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K4VTS8HDjfnS7BNV6j319Kq9kg4JqF3vAUASHSnb5tS5K4AfLBtNt5ZE3E1H2a5LNqdmq2UExyz93wXdMLdVjxNpnRenTEJa",
+    "path": "m/84h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9zEERxfrcNyrb2BWbGfRKMWpKMiazX5453SF9HrZc4dRG2itg3veFnRkPP3wb9UMJfzRqJgNMGKidA2VL68QGt75RaTsmEwS3RvVeenfsKN"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-051",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CS3YgYUVUwGcjNbYzAEZjLAFvbDTo1rz3EvbMDFLTsnSdP8ttTZTUidg1NQoshttgEgC1uFTohDWNqv82nVY2aRX6s6CfNULFBBtxHqwPA"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xpub6CS3YgYUVUwGcjNbYzAEZjLAFvbDTo1rz3EvbMDFLTsnSdP8ttTZTUidg1NQoshttgEgC1uFTohDWNqv82nVY2aRX6s6CfNULFBBtxHqwPA",
+    "is_private": false,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "6a3434f1",
+    "my_fingerprint": "309dc77a"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-110",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/49h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9zU7jnyczvJH4ojefWpNaNDVwxRKMZuLhtnxb2RtCmF6MJ9CFBS7buKKX5WYDxWfiXYu9ZhMqU4AhVWoPfUDXU3ozxoQYpByk2Z6YTnNUYe"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-111",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K3stW9Yt2DagT1uiTeBvkawo8wzRQFVPcSoeuiAC2jgPJAc3Sn2eKYjthjgtGQ5jf83yEEQ2PwT6XzEmFUvAyjyiLLAU8jJ3",
+    "path": "m/49h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9xk7YjN61GQgFWwgGPH7qroXC9ebpMgVyqcMhpXUUGmBgEfuHgztSuXDGUWstUVkKJVwnxAuqymQi8G6j5J8kJ1bv9nhCsjUZKPjEzRwA5D"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-112",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K4VTS8HDjfnS7BNV6j319Kq9kg4JqF3vAUASHSnb5tS5K4AfLBtNt5ZE3E1H2a5LNqdmq2UExyz93wXdMLdVjxNpnRenTEJa",
+    "path": "m/49h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9yWr3ZwLrKfMskzkSz5EU9UopvmPwpnNURSoSbpoZbycYBQE8xdD9Z6Hus2qiwCjdcDvEJdSwrwqJjPfTzXxwzDGVsVRdehvsCtYx7X9LV7"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-052",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/49h/1h/0h"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483697,
+     2147483649,
+     2147483648
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-053",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9zU7jnyczvJH4ojefWpNaNDVwxRKMZuLhtnxb2RtCmF6MJ9CFBS7buKKX5WYDxWfiXYu9ZhMqU4AhVWoPfUDXU3ozxoQYpByk2Z6YTnNUYe"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xprv9zU7jnyczvJH4ojefWpNaNDVwxRKMZuLhtnxb2RtCmF6MJ9CFBS7buKKX5WYDxWfiXYu9ZhMqU4AhVWoPfUDXU3ozxoQYpByk2Z6YTnNUYe",
+    "is_private": true,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "f59871f5",
+    "my_fingerprint": "e16d002c"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-054",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6BjTxEtyqdxyU129NQp8CzkFkBV6DpQMM4XxWCw62cJAZ313qEK8zhqh7meFEe8cbhWvEfmsBg9mqBvUULdNLKLKJziXj6gTcPvVpoGhVPK"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xpub6BjTxEtyqdxyU129NQp8CzkFkBV6DpQMM4XxWCw62cJAZ313qEK8zhqh7meFEe8cbhWvEfmsBg9mqBvUULdNLKLKJziXj6gTcPvVpoGhVPK",
+    "is_private": false,
+    "depth": 3,
+    "child_number": 2147483648,
+    "parent_fingerprint": "0b0457da",
+    "my_fingerprint": "db06845e"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-113",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K3stW9Yt2DagT1uiTeBvkawo8wzRQFVPcSoeuiAC2jgPJAc3Sn2eKYjthjgtGQ5jf83yEEQ2PwT6XzEmFUvAyjyiLLAU8jJ3",
+    "path": "m/48h/1h/0h/2h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA2BrwoBDjmgJ8PpYVgVTSB6xrACQAqyF5Tz6hd3PmTfJMU1EMukmasRQubW676FhRsXUAPrpqwbQMKTjVr9crShzxyzeHAWArtCjkwPeJLH"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-114",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K4VTS8HDjfnS7BNV6j319Kq9kg4JqF3vAUASHSnb5tS5K4AfLBtNt5ZE3E1H2a5LNqdmq2UExyz93wXdMLdVjxNpnRenTEJa",
+    "path": "m/48h/1h/0h/2h"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA1GSFuRe82agTfSjq1uZvLifF9tARXVhpVEL1b1SbBTTDumi5sUbMMPaTRxjK15EcHbthy3HfBxYDqLzzaN5Btq3x8ejFU29wevbHq7Z2M9"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-055",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprvA1boM5U1ShBou6KJpusyvdNY9FgnD7wkERQNRJ5MG6CRo9aQRAU89g23C7KjdUtPwofFXHC7EPx6X47cXQXteoLeJjJeZYvWdXpk5u9GfN1"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xprvA1boM5U1ShBou6KJpusyvdNY9FgnD7wkERQNRJ5MG6CRo9aQRAU89g23C7KjdUtPwofFXHC7EPx6X47cXQXteoLeJjJeZYvWdXpk5u9GfN1",
+    "is_private": true,
+    "depth": 4,
+    "child_number": 2147483650,
+    "parent_fingerprint": "8fab1c9b",
+    "my_fingerprint": "52aadbc4"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-056",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6FBDMJi7a9EbLsu1bi2ToK3hQC2taJh6SguhW1T1KoCHEGLNuT528fjtku8NL4VV4zNyAFAJ5uky8v8CKmFgrJuLahQqycDMq6JcsJMWcAC"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xpub6FBDMJi7a9EbLsu1bi2ToK3hQC2taJh6SguhW1T1KoCHEGLNuT528fjtku8NL4VV4zNyAFAJ5uky8v8CKmFgrJuLahQqycDMq6JcsJMWcAC",
+    "is_private": false,
+    "depth": 4,
+    "child_number": 2147483650,
+    "parent_fingerprint": "df9169bf",
+    "my_fingerprint": "5016f98e"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-057",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "src/apps/wallets/wallet.py::Wallet.from_descriptor",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/src/apps/wallets/wallet.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6EFnfQxXxQ8yg9XCw3SaHUfPoBiepzDZBi9voyR49WzS6i6rdQnqu9i4JgmRRQ62vSRhunye2UUPQee16xpBGFgxxZHKEkNc7ZQNqgGYUeR"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xpub6EFnfQxXxQ8yg9XCw3SaHUfPoBiepzDZBi9voyR49WzS6i6rdQnqu9i4JgmRRQ62vSRhunye2UUPQee16xpBGFgxxZHKEkNc7ZQNqgGYUeR",
+    "is_private": false,
+    "depth": 4,
+    "child_number": 2147483650,
+    "parent_fingerprint": "623f3dc2",
+    "my_fingerprint": "7d35b7e0"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-058",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": null,
+   "given": {
+    "path": "m/48h/0h/0h/2h"
+   },
+   "intermediary": {},
+   "expected": {
+    "indexes": [
+     2147483696,
+     2147483648,
+     2147483648,
+     2147483650
+    ]
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "parse_path"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.parse/legacy-embit_keys-059",
+   "kind": "bip32.parse",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6EsUEeNEFBarZ3FnW7ipf8pY4kijxTyR7JYyv5iZLNL7yNoa5DK3EvF5aTviqfqs5TWijJ5m3TBVEewM1cviL8WZC4tKJrgKDDQka6syYiz"
+   },
+   "intermediary": {},
+   "expected": {
+    "key": "xpub6EsUEeNEFBarZ3FnW7ipf8pY4kijxTyR7JYyv5iZLNL7yNoa5DK3EvF5aTviqfqs5TWijJ5m3TBVEewM1cviL8WZC4tKJrgKDDQka6syYiz",
+    "is_private": false,
+    "depth": 4,
+    "child_number": 2147483650,
+    "parent_fingerprint": "b5f280cf",
+    "my_fingerprint": "5205c2ab"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "from_base58"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-115",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9yhWemfV1Mp2RqBHxSVj5fcgZxbvx1WRruvvomcSGkmxAnEkGjwaqquNqrsX7uX7EAwgLPHgUYVFd59mFA4L9YiZmadcWVnigTqzPk7pTjq",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA2vRKFyyY51fJySNe9UNM6pt6JvomDGf55zabkrqxGVCFzYJFuxp6qVj5S8FhFsDAknHZ2CL6n2Ft9r6ZSuzkZmo8qhSgUTkHxXYSou42HS"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-116",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9yhWemfV1Mp2RqBHxSVj5fcgZxbvx1WRruvvomcSGkmxAnEkGjwaqquNqrsX7uX7EAwgLPHgUYVFd59mFA4L9YiZmadcWVnigTqzPk7pTjq",
+    "path": "m/1/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA2fbqsWUKVbbtXBMTT2d1qBf4WcxJsJxh5UcSUyLVipRJeTH7yREmFqZMUfjdb6kXqqxKM8yA57Vc9SHs7VHxJiQ96RJzgjSti6trBPbAMF"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-117",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/descriptor/descriptor.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CjiiW8vhhXopWk26Zt2TLjRiTokTMzAR6FrhJjgVvfaRZDvE2mrDMRwL3K4gjpG19TcFWcsqWydN11VVEAwRseoWxzxpDru9b6ZrG63UyB",
+    "path": "m/0/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6FmnMgsAYBuLRikur5zRmTpTo3A9wBz4fWMRQP9gqmnzTFVqD4U1bzYeeTWpKhMFFkZmxjQB7aLBRPUKRKY1HfdfyfxA31yXZ12cWfPqdd2"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-118",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/44h/1h/0h/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA2vRKFyyY51fJySNe9UNM6pt6JvomDGf55zabkrqxGVCFzYJFuxp6qVj5S8FhFsDAknHZ2CL6n2Ft9r6ZSuzkZmo8qhSgUTkHxXYSou42HS"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-119",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/44h/1h/0h/1/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA2fbqsWUKVbbtXBMTT2d1qBf4WcxJsJxh5UcSUyLVipRJeTH7yREmFqZMUfjdb6kXqqxKM8yA57Vc9SHs7VHxJiQ96RJzgjSti6trBPbAMF"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-120",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9ydwSa11suMNgSL34r83tAT3B7Gb682MJDUm94nToGWJZgXA52Mcm8eV5rMD4RqLRdcNxxGBLop33JTrGE29u7kV82FQ9FmBdP4aqmK4w23",
+    "path": "m/1/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA37J9KMjhVqKJSqx4hKu8EWDVWnHfqkAvPdsa6Y949RbGvN2znhM2gs3JFfs8bV4kFWFkiaURXja6coRddhRfKUZWo2kxTjWdYc6ohxH1xT"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-121",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6CS3YgYUVUwGcjNbYzAEZjLAFvbDTo1rz3EvbMDFLTsnSdP8ttTZTUidg1NQoshttgEgC1uFTohDWNqv82nVY2aRX6s6CfNULFBBtxHqwPA",
+    "path": "m/0/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6Gy6St74g3LcgayZHmmWoBM34V7xGXRHwJbT4BwgywZNQ9F1srAQesgbf97LgF9SiQuVteFxfpoy38fR2F99JwMvWhm4TW54NzaeXN67mPL"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-122",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/84h/1h/0h/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA3bpaa4QCjzTArK9gsmBQtkce68LQwZDpQoKTppgzaMYpuM832bj4uxiooz23PS6f81G8urYXZFKPvtJhyqzuKcaiLoNnfgseP52rEi9oKz"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-123",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/84h/1h/0h/1/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA37J9KMjhVqKJSqx4hKu8EWDVWnHfqkAvPdsa6Y949RbGvN2znhM2gs3JFfs8bV4kFWFkiaURXja6coRddhRfKUZWo2kxTjWdYc6ohxH1xT"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-124",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9zU7jnyczvJH4ojefWpNaNDVwxRKMZuLhtnxb2RtCmF6MJ9CFBS7buKKX5WYDxWfiXYu9ZhMqU4AhVWoPfUDXU3ozxoQYpByk2Z6YTnNUYe",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA2UE8sNQoMhDenJUqoXYWRrsVyfUYBtVKWLsJ9mF19GJLnoG9TqmVcfZLVTibgmdZKG83aFqvynU5xYNh7SHSgwb6k5jqa2PV1TMtXN1ExH"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-125",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9zU7jnyczvJH4ojefWpNaNDVwxRKMZuLhtnxb2RtCmF6MJ9CFBS7buKKX5WYDxWfiXYu9ZhMqU4AhVWoPfUDXU3ozxoQYpByk2Z6YTnNUYe",
+    "path": "m/1/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA33ScFJ3BMX1JUAdpZdkTxXNoadiigfoGP72bkkQndo2HpFTmNyPENvvpDp9Cj1KGybyEQ9LqqypejypzQiQUwbhUReCwqfjEkRSLi9114Y"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-126",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6BjTxEtyqdxyU129NQp8CzkFkBV6DpQMM4XxWCw62cJAZ313qEK8zhqh7meFEe8cbhWvEfmsBg9mqBvUULdNLKLKJziXj6gTcPvVpoGhVPK",
+    "path": "m/0/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6HCuMMxCi2SLUfBNMPNfqsP6HKLGML4dfPhCJwUKozgJHHzPLBW8u8yzk4hoCn1g5GvVQTCJ5NYbVuTYpMAGrGH4NitNv4kVVTJz7xdLYkb"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-127",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/49h/1h/0h/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA2UE8sNQoMhDenJUqoXYWRrsVyfUYBtVKWLsJ9mF19GJLnoG9TqmVcfZLVTibgmdZKG83aFqvynU5xYNh7SHSgwb6k5jqa2PV1TMtXN1ExH"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-128",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/49h/1h/0h/1/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA33ScFJ3BMX1JUAdpZdkTxXNoadiigfoGP72bkkQndo2HpFTmNyPENvvpDp9Cj1KGybyEQ9LqqypejypzQiQUwbhUReCwqfjEkRSLi9114Y"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-129",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprvA1boM5U1ShBou6KJpusyvdNY9FgnD7wkERQNRJ5MG6CRo9aQRAU89g23C7KjdUtPwofFXHC7EPx6X47cXQXteoLeJjJeZYvWdXpk5u9GfN1",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA5Ds4KgWS8DwNCE5EpZctCpUSK8c1a478BAxiGwRT5RYR34N6Zb9f9v5q8Atxr7NqHvKi5FgQiHhuWbmtRq1tfaB7d9XbJnokZwVwGjVTzn"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-130",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6FBDMJi7a9EbLsu1bi2ToK3hQC2taJh6SguhW1T1KoCHEGLNuT528fjtku8NL4VV4zNyAFAJ5uky8v8CKmFgrJuLahQqycDMq6JcsJMWcAC",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6HdaSR3HdoLYsBDvSswQTABjFed4dLRq2bwTsGAn6KiH7U8hKr2fconnz6rA8vDXKVv81VtPWRcZL9u5zoh7xPT6jPbNDEi1wh8MXau9Bgn"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-131",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6EFnfQxXxQ8yg9XCw3SaHUfPoBiepzDZBi9voyR49WzS6i6rdQnqu9i4JgmRRQ62vSRhunye2UUPQee16xpBGFgxxZHKEkNc7ZQNqgGYUeR",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6J8AxnbTMv6JaEV4NLbdms21XZ6bm7dYR1jMdx7BC1b76pxVqRxjVMs6cQMCNRqu1jw2G5LF6akPaGTntK6AQ4wwhLdto4LwPRCHQLRYmnh"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-132",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprvA1boM5U1ShBou6KJpusyvdNY9FgnD7wkERQNRJ5MG6CRo9aQRAU89g23C7KjdUtPwofFXHC7EPx6X47cXQXteoLeJjJeZYvWdXpk5u9GfN1",
+    "path": "m/1/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA4jMETkw7DUUrRpiytbc9K7ujP6yyeqjbAz4VJJfgMaVu5En9Uc6N2qY4aG8raAEeV3kzkQ1CENqhWZivhfNrVfE5u3NjrsMaoX8eYJo5Hq"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-133",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6FBDMJi7a9EbLsu1bi2ToK3hQC2taJh6SguhW1T1KoCHEGLNuT528fjtku8NL4VV4zNyAFAJ5uky8v8CKmFgrJuLahQqycDMq6JcsJMWcAC",
+    "path": "m/1/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6JvATfkbLrEwzf3PpjwBpjJqziDefx5ourcHZjec8GxbduKJNGMeXLEtYePsu1GvANBbWu6ddhJQkEpJhG5A7DVjxwZwwF3nmQfoziDQqCz"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-134",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6EFnfQxXxQ8yg9XCw3SaHUfPoBiepzDZBi9voyR49WzS6i6rdQnqu9i4JgmRRQ62vSRhunye2UUPQee16xpBGFgxxZHKEkNc7ZQNqgGYUeR",
+    "path": "m/1/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6HT2jLNeJkmi7fCqadMCAx8wWztAt5cceTkixygE7HCwrMK4jFnC2148obRBVaYWYMCNFhBSrfPXRXn3GiFGunMUoDeNZsjL9cnSovq6ZdJ"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-135",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6FBDMJi7a9EbLsu1bi2ToK3hQC2taJh6SguhW1T1KoCHEGLNuT528fjtku8NL4VV4zNyAFAJ5uky8v8CKmFgrJuLahQqycDMq6JcsJMWcAC",
+    "path": "m/0/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6HdaSR3HdoLZAVJyYpbs259kdgaAAdQ7VY1BqCFPSiBNP8CymaywCqC2VghRgbomNmCH1YhBeCSCgCY4wSe2kZfybSyNpyyePiqv2vHf21Y"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-136",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6EFnfQxXxQ8yg9XCw3SaHUfPoBiepzDZBi9voyR49WzS6i6rdQnqu9i4JgmRRQ62vSRhunye2UUPQee16xpBGFgxxZHKEkNc7ZQNqgGYUeR",
+    "path": "m/0/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6J8AxnbTMv6JtGrmS39LcYc6wznKf4etm36rcYMs9Ubx5JwFYuWBwFeSB1rhro4utf7awmpn5RqJwsux9Qnfc84giqJyLBynG9muxvTDB35"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-137",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xpub6EsUEeNEFBarZ3FnW7ipf8pY4kijxTyR7JYyv5iZLNL7yNoa5DK3EvF5aTviqfqs5TWijJ5m3TBVEewM1cviL8WZC4tKJrgKDDQka6syYiz",
+    "path": "m/0/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xpub": "xpub6K38oLfXoUe8pNKhQJosn4vrn8ZbtsCuFVJ6DQMng2S5Phk9dJTCboUC4E1aHvTsFrJiTUSdPP5YD81x9GpJamrpJ4H7ExpVW4vRLNuN8PB"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-138",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/48h/1h/0h/2h/1/1"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA4jMETkw7DUUrRpiytbc9K7ujP6yyeqjbAz4VJJfgMaVu5En9Uc6N2qY4aG8raAEeV3kzkQ1CENqhWZivhfNrVfE5u3NjrsMaoX8eYJo5Hq"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-139",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprvA1boM5U1ShBou6KJpusyvdNY9FgnD7wkERQNRJ5MG6CRo9aQRAU89g23C7KjdUtPwofFXHC7EPx6X47cXQXteoLeJjJeZYvWdXpk5u9GfN1",
+    "path": "m/0/7"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprvA5Ds4KgWS8Dwexvg2U7iexwRftLXFtYwbVpqpvtUQjseKWyE6rgDhWwMVpMLFMA8bzjpRdoa6fZtVVsK1xjFXWz5in3gyqfusSYw9D8AC4k"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  },
+  {
+   "schema": 1,
+   "id": "bip32.derive/legacy-embit_keys-140",
+   "kind": "bip32.derive",
+   "source": {
+    "repo": "cryptoadvance/specter-diy",
+    "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "path": "embit/src/embit/psbtview.py::PSBTView.sign_input",
+    "url": "https://github.com/cryptoadvance/specter-diy/blob/8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf/embit/src/embit/psbtview.py"
+   },
+   "network": "main",
+   "given": {
+    "key": "xprv9s21ZrQH143K2kHPoV1kEMymSK3gyknumFwT4P8RhG5JZ2mqg5K6T8bkfw1548ZvvHedqH9WzPV5p3GDyzpxo4hy1s6AdYnApHncvGncs1o",
+    "path": "m/0/0"
+   },
+   "intermediary": {},
+   "expected": {
+    "xprv": "xprv9xRsuynfG2wFdKEUYq2E84tNB4nsQtvQG2r5ENPAAx5ihGEvSFESMZ7Z411uWUf4w3DeXijpoxhcXcxBSQMtVE2Vwew8pxDBi4ZyF6DJFgo"
+   },
+   "compare": [
+    "exact"
+   ],
+   "tags": [
+    "legacy",
+    "derive"
+   ]
+  }
+ ]
+}
