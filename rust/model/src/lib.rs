@@ -1171,7 +1171,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
     }
 
     /// A host request driven to its end by always tapping `confirm`, as the stories do.
-    fn host(&mut self, request: &str, confirm: Option<&str>) -> Result<Snapshot, String> {
+    pub fn host(&mut self, request: &str, confirm: Option<&str>) -> Result<Snapshot, String> {
         let confirm = confirm.unwrap_or("Confirm").to_string();
         let Some(first) = self.host_begin(request) else { return Ok(self.snapshot()) };
         let first_state = self.state.clone();

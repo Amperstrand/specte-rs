@@ -21,8 +21,9 @@ arm-none-eabi-size target/thumbv7em-none-eabihf/release/specte-board
 On a shared build host set `CARGO_TARGET_DIR` to a directory of your own.
 
 `cargo host-test` also replays every story of the spec through the session, one line per
-step as the harness sends it, checks every expectation on the lines that come back, and
-draws every screen on the way.
+step as the harness sends it, checks every expectation on the lines that come back (a step
+that asks the host something included: its request goes in as the `host` command, its screens
+and its answer come back), and draws every screen on the way.
 
 `cargo host-run -p specte-device --example loopback` is a device that is all console, on the
 host: it reads the lines the harness sends the way the firmware's loop reads them and writes

@@ -8,9 +8,13 @@
 //!   blanks around a line are dropped, as the legacy console does after a flash. `quit` ends
 //!   the session: the device starts over. A line that starts with `!` is one of the spike's
 //!   control lines: `!status`, `!identity`, `!reset`, `!wipe`.
+//!   A request of the host, as its USB carrier brings it, is
+//!   `{"cmd":"host","request":"<command and arguments>","confirm":"<label>"}` (see
+//!   `Session::host`, which the line reaches through `command`).
 //! - Out: `{"event":"screen",..,"seq":N}` for every screen shown, then
 //!   `{"event":"ack","cmd":..,"ok":..,"error":..,"seq":N}`. A command the model refuses answers
-//!   with the acknowledgement alone, and the sequence stays where it was.
+//!   with the acknowledgement alone, and the sequence stays where it was. The answer of a
+//!   request of the host is `{"event":"host","seq":N,"result":..}`, before the acknowledgement.
 //!
 //! A tap on the panel is the command of the widget it lands on, and is answered with the same
 //! lines, so a console log reads the same whether the harness or a finger acted.
@@ -24,8 +28,7 @@ use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Snapshot};
 
 use crate::tap::{hit, Tap};
 
-/// How many screens of the way the model keeps. It notes every screen it emits and forgets
-/// none, which a simulator on a host can afford; a device that stays on for days cannot.
+/// How many screens of the way the model keeps (see `Session::forget`).
 const WAY_KEPT: usize = 64;
 
 /// What a line from the harness means for the session.
@@ -65,6 +68,8 @@ pub struct Session {
     seq: u64,
     /// A screen was shown that the panel has not been told of yet.
     fresh: bool,
+    /// A request of the host begun without a confirm label, waiting for the user.
+    host_open: bool,
 }
 
 impl Session {
@@ -75,6 +80,7 @@ impl Session {
             screen,
             seq: 0,
             fresh: true,
+            host_open: false,
         }
     }
 
@@ -263,32 +269,119 @@ impl Session {
             }
             "screen" => Ok(self.model.snapshot()),
             "cancel" => self.act(&Action::Click("\u{F053} Cancel".into())),
+            "host" => return self.host(&text("request"), cmd["confirm"].as_str(), out),
             other => return out.push(ack(other, self.seq, false, Some("unknown command"))),
         };
         self.answered(&kind, result, out);
     }
 
+    /// A request of the host, as its USB carrier brings it: the command and its arguments.
+    ///
+    /// With a `confirm` label the request is driven to its end by tapping that label on every
+    /// screen of it, as the stories do, and every screen on the way is sent. Without one the
+    /// request is begun and waits for the user on the panel: a tap goes on as any tap does,
+    /// and the answer is sent (`{"event":"host","seq":N,"result":..}`) before the
+    /// acknowledgement of the tap that finished the request, or of this command when the
+    /// request needed no screen. A request that waits refuses the next.
+    fn host(&mut self, request: &str, confirm: Option<&str>, out: &mut Vec<String>) {
+        if self.host_open {
+            out.push(ack(
+                "host",
+                self.seq,
+                false,
+                Some("a request of the host is waiting for the user"),
+            ));
+            return;
+        }
+        self.host_open = true;
+        let mut refused = None;
+        if let Some(confirm) = confirm {
+            let before = self.model.trace.len();
+            // driven by the model's own driver: the screens on the way are what it noted since,
+            // and the panel draws the last of them
+            if let Err(e) = self.model.host(request, Some(confirm)) {
+                refused = Some(e);
+            }
+            // the alert of a signed request is not among them: USB answers with the PSBT itself
+            let way: Vec<Snapshot> = self.model.trace[before..]
+                .iter()
+                .filter(|snap| snap.state != "alert.tx_signed")
+                .cloned()
+                .collect();
+            for snap in &way {
+                self.shown(snap, out);
+            }
+        } else if let Some(snap) = self.model.host_begin(request) {
+            self.shown(&snap, out);
+        }
+        self.forget();
+        self.finish_host(out);
+        match refused {
+            Some(e) => out.push(ack("host", self.seq, false, Some(&e))),
+            None => out.push(ack("host", self.seq, true, None)),
+        }
+    }
+
+    /// The answer of the request of the host, when it has one.
+    fn finish_host(&mut self, out: &mut Vec<String>) {
+        if !self.host_open {
+            return;
+        }
+        if let Some(result) = self.model.host_result.clone() {
+            self.host_open = false;
+            out.push(json!({ "event": "host", "seq": self.seq, "result": result }).to_string());
+        }
+    }
+
+    /// True on the last alert of a sign request come over USB: the answer is the PSBT itself,
+    /// so the alert is not shown, the screen under it comes back.
+    fn signing_alert_open(&self) -> bool {
+        self.host_open
+            && self.model.in_host_request()
+            && self.model.host_cmd() == "sign"
+            && self.model.state == "alert.tx_signed"
+    }
+
     fn act(&mut self, action: &Action) -> Result<Snapshot, String> {
         let result = self.model.act(action);
+        self.forget();
+        result
+    }
+
+    /// The model notes every screen it emits and forgets none, which a simulator on a host
+    /// can afford; a device that stays on for days cannot.
+    fn forget(&mut self) {
         if self.model.trace.len() > WAY_KEPT {
             let forget = self.model.trace.len() - WAY_KEPT;
             self.model.trace.drain(..forget);
         }
-        result
     }
 
-    /// A screen was shown: it is drawn from now on, and the console hears of it first.
+    /// A command the model took: the screen it shows, the answer of the request of the host
+    /// if this finished it, then the acknowledgement.
     fn answered(&mut self, kind: &str, result: Result<Snapshot, String>, out: &mut Vec<String>) {
         match result {
             Ok(snap) => {
-                self.seq += 1;
-                self.screen = snapshot_widgets(&self.model.spec, &self.model, &snap);
-                self.fresh = true;
-                out.push(self.screen_event(&snap));
+                let under = if self.signing_alert_open() {
+                    Some(self.model.close_host_popup())
+                } else {
+                    None
+                };
+                self.forget();
+                self.shown(under.as_ref().unwrap_or(&snap), out);
+                self.finish_host(out);
                 out.push(ack(kind, self.seq, true, None));
             }
             Err(e) => out.push(ack(kind, self.seq, false, Some(&e))),
         }
+    }
+
+    /// A screen was shown: it is drawn from now on, and the console hears of it.
+    fn shown(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
+        self.seq += 1;
+        self.screen = snapshot_widgets(&self.model.spec, &self.model, snap);
+        self.fresh = true;
+        out.push(self.screen_event(snap));
     }
 
     fn masked(&self) -> bool {
@@ -800,6 +893,138 @@ mod tests {
         }
         assert_eq!(s.model().trace.len(), WAY_KEPT);
         assert_eq!(s.model().trace.last().unwrap().state, "pin.setup.choose");
+    }
+
+    /// The example sign request of the spec, and the answer recorded for it.
+    fn example_sign() -> (String, String) {
+        let spec = Spec::load();
+        let example = &spec.commands["sign"]["example"];
+        (
+            example["request"].as_str().unwrap().to_string(),
+            example["response"].as_str().unwrap().to_string(),
+        )
+    }
+
+    /// A request that needs no screen is answered on the line: the answer, then the
+    /// acknowledgement, and no screen.
+    #[test]
+    fn a_request_of_the_host_that_needs_no_screen_is_answered_on_the_line() {
+        let mut s = session("menu.main");
+        let (flow, out) = ask(&mut s, r#"{"cmd":"host","request":"fingerprint"}"#);
+        assert_eq!(flow, Flow::Open);
+        assert_eq!(out.len(), 2);
+        assert_eq!(
+            out[0],
+            json!({"event": "host", "seq": 0, "result": "73c5da0a"})
+        );
+        assert_eq!(
+            out[1],
+            json!({"event": "ack", "cmd": "host", "ok": true, "error": null, "seq": 0})
+        );
+        assert!(!s.model().in_host_request());
+    }
+
+    /// With a confirm label the request is driven to its end, every screen on the way is
+    /// sent, and the answer comes before the acknowledgement.
+    #[test]
+    fn a_request_with_a_confirm_label_is_driven_to_its_end() {
+        let mut s = session("menu.main");
+        let (request, signed) = example_sign();
+        let line = json!({"cmd": "host", "request": request, "confirm": "Confirm"}).to_string();
+        let (flow, out) = ask(&mut s, &line);
+        assert_eq!(flow, Flow::Open);
+        let shown: Vec<&str> = out
+            .iter()
+            .filter(|e| e["event"] == "screen")
+            .map(|e| e["template"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            shown,
+            ["transaction", "menu"],
+            "no alert on the way: {out:?}"
+        );
+        let answer = &out[out.len() - 2];
+        assert_eq!(answer["event"], "host");
+        assert_eq!(answer["result"], signed);
+        let ack = out.last().unwrap();
+        assert_eq!(
+            (ack["event"].clone(), ack["ok"].clone(), ack["cmd"].clone()),
+            (json!("ack"), json!(true), json!("host"))
+        );
+        assert_eq!(ack["seq"], out[0]["seq"].as_u64().unwrap() + 1);
+        assert_eq!(s.model().state, "menu.main");
+        assert!(!s.model().in_host_request());
+    }
+
+    /// Without a confirm label the request waits for the user: its screen is sent, a tap on
+    /// the panel goes on, and the answer comes before the acknowledgement of the tap that
+    /// finished it. While it waits, the next request is refused.
+    #[test]
+    fn a_request_without_a_confirm_label_waits_for_the_user() {
+        let mut s = session("menu.main");
+        let (flow, out) = ask(
+            &mut s,
+            r#"{"cmd":"host","request":"sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V"}"#,
+        );
+        assert_eq!(flow, Flow::Open);
+        assert_eq!(out.len(), 2);
+        assert_eq!(
+            (out[0]["event"].clone(), out[0]["template"].clone()),
+            (json!("screen"), json!("transaction"))
+        );
+        assert_eq!(out[1]["event"], "ack");
+        let (flow, refused) = ask(&mut s, r#"{"cmd":"host","request":"fingerprint"}"#);
+        assert_eq!((flow, refused.len()), (Flow::Open, 1));
+        assert_eq!(refused[0]["ok"], false);
+        // a finger taps Cancel
+        let out = tap_button(&mut s, "Cancel");
+        assert_eq!(out.len(), 3, "{out:?}");
+        assert_eq!(out[0]["event"], "screen");
+        assert_eq!(out[1]["event"], "host");
+        assert_eq!(out[1]["result"], "error: User cancelled");
+        assert_eq!(out[1]["seq"], out[2]["seq"]);
+        assert_eq!(out[2]["event"], "ack");
+        assert_eq!(s.model().state, "menu.main");
+        // the request is over: the next one is taken
+        let (_, out) = ask(&mut s, r#"{"cmd":"host","request":"fingerprint"}"#);
+        assert_eq!(out[0]["result"], "73c5da0a");
+    }
+
+    /// A sign request confirmed on the panel does not show its alert: USB answers with the
+    /// PSBT itself, so the screen under the request comes back, with the answer.
+    #[test]
+    fn a_sign_request_confirmed_on_the_panel_shows_no_alert() {
+        let mut s = session("menu.main");
+        let (_, signed) = example_sign();
+        ask(
+            &mut s,
+            r#"{"cmd":"host","request":"sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V"}"#,
+        );
+        let out = tap_button(&mut s, "Confirm");
+        assert_eq!(out.len(), 3, "{out:?}");
+        assert_eq!(out[0]["template"], "menu");
+        assert_eq!(out[1]["result"], signed);
+        assert_eq!(out[2]["ok"], true);
+        assert!(!s.model().in_host_request());
+    }
+
+    /// A confirm label no screen of the request offers is refused: the request stays where
+    /// it is, waiting for the user.
+    #[test]
+    fn a_confirm_label_no_screen_offers_is_refused_and_the_request_waits() {
+        let mut s = session("menu.main");
+        let line = r#"{"cmd":"host","request":"sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V","confirm":"Nope"}"#;
+        let (flow, out) = ask(&mut s, line);
+        assert_eq!(flow, Flow::Open);
+        assert_eq!(out[0]["event"], "screen");
+        let ack = out.last().unwrap();
+        assert_eq!(
+            (ack["event"].clone(), ack["ok"].clone(), ack["cmd"].clone()),
+            (json!("ack"), json!(false), json!("host"))
+        );
+        assert!(s.model().in_host_request(), "still waiting for the user");
+        let out = tap_button(&mut s, "Cancel");
+        assert_eq!(out[1]["result"], "error: User cancelled");
     }
 
     #[test]
