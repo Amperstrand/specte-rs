@@ -1,8 +1,8 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
- "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
+ "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
  "updated": "2026-12-07",
- "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added",
+ "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals",
  "entries": [
   {
    "id": "GEN-001",
@@ -525,7 +525,7 @@
     "tools/gen_robot.py",
     "spec/stories/divergences_v1.json"
    ],
-   "experiment": "In an infrastructure worktree: give every committed story its network in the setup, or let validate_spec apply the Robot suites' default; then compare, for every committed and generated story, the replay of validate_spec with the Robot spec target.",
+   "experiment": "In an infrastructure worktree: give every committed story its network in the setup, or let validate_spec apply the Robot suites' default; then compare, for every committed and generated story, the replay of validate_spec with the Robot spec target. Tested on branch infra/verify-proposals, commit b12b22a: the integrity check refuses a setup without a network, and the six committed stories that had none name regtest. With the six setups as they were the rule reports 6 errors; after, integrity errors 0, stories 0 of 120. rust/model/spec.json is regenerated in the same commit (the compiled spec embeds the stories). On the branch's tip with the four proposals: gate PASS, nightly 59 of 59 on three executors, ladder clean.",
    "baseline_metric": "The 6 stories of divergences_v1.json have the setup {state: boot} without a network; 7 generated stories differ between the two replays (2026-12-07, main 6661081)",
    "success_criteria": "No story replays differently in validate_spec and on the Robot spec target; a check in validate_spec refuses a setup whose network differs from the suites' default, or applies it",
    "estimated_effort": "small",
@@ -535,12 +535,14 @@
     "IMP-020"
    ],
    "dependencies": [
-    "the owner's word: tools/validate_spec.py and the harness judge the work"
+    "the owner's word: tools/validate_spec.py and the harness judge the work",
+    "pull request #13: merge, or part of it"
    ],
    "artifacts": [
-    "docs/research/experiments/2026-12-07-landing-on-main.md"
+    "commit b12b22a on branch infra/verify-proposals (pull request #13)"
    ],
-   "owner_approval_required": true
+   "owner_approval_required": true,
+   "measured": "2026-12-07: 6 committed stories name no network (divergences_v1.json); with the rule, 0 integrity errors"
   },
   {
    "id": "GEN-016",
@@ -567,9 +569,8 @@
    "estimated_effort": "small",
    "risk": "low",
    "related": [
-    "GEN-001",
-    "GEN-009",
-    "GEN-008"
+    "GEN-019",
+    "IMP-016"
    ],
    "dependencies": [],
    "artifacts": [
@@ -593,21 +594,169 @@
    "affected_components": [
     "tools/gen_robot.py"
    ],
-   "experiment": "In an infrastructure worktree: escape a line break in a string of a list literal (or refuse the label), regenerate, and run the story on every executor.",
+   "experiment": "In an infrastructure worktree: escape a line break in a string of a list literal (or refuse the label), regenerate, and run the story on every executor. Tested on branch infra/verify-proposals, commit 57ac71f: a break escaped twice (for the Python literal Robot parses the list with, and for Robot's reader); the story runs on the spec model; 34 of 36 -> 35 of 36 on the spec model (the tier after GEN-018); the committed suites do not change.",
    "baseline_metric": "1 of 45 firmware-replayable generated stories stops on it",
    "success_criteria": "A story with a line break in a label runs on every Robot target; the generated suites of the committed stories are unchanged",
    "estimated_effort": "small",
    "risk": "low",
    "related": [
-    "GEN-006"
+    "GEN-006",
+    "GEN-018"
    ],
    "dependencies": [
-    "the owner's word: tools/gen_robot.py generates the suites the gate runs"
+    "the owner's word: tools/gen_robot.py generates the suites the gate runs",
+    "pull request #13: merge, or part of it"
    ],
    "artifacts": [
-    "docs/research/experiments/2026-12-07-landing-on-main.md"
+    "commit 57ac71f on branch infra/verify-proposals (pull request #13)"
    ],
-   "owner_approval_required": true
+   "owner_approval_required": true,
+   "measured": "2026-12-07: with the change the line-break story runs on the spec model; 35 of 36 pass, the one left is GEN-013"
+  },
+  {
+   "id": "GEN-018",
+   "title": "The spec model never clears the popup flag after a host request",
+   "kind": "process-improvement",
+   "category": "test-quality",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "python/specter_harness/spec.py sets as_popup for every host request and clears it on a branch that cannot run: _enter() replaces target before comparing it with $pop, and a request answered from the tables never passes $pop. After the first host request of a session every screen reads popup: true on the spec target; the firmware and the Rust model say false.",
+   "evidence": [
+    "tools/specgen/rust/snapshot_parity.rs on 352ce53: 127 of 2,856 whole snapshots differ between the models, in 74 stories; every one is the field popup, Python true / Rust false (build/specgen/verify-first/snapshot-parity.txt, 2026-12-07)",
+    "firmware traces of the tier: the main menu with popup false after a host request (build/specgen/verify-first/robot-legacy_sim/traces/legacy_sim/gen.023.json step 22, gen.028.json step 18)",
+    "python/specter_harness/spec.py:685 sets the flag, :407-408 the reset that cannot run, :790 the branch that returns without clearing it",
+    "0 of 370 stories expect popup (grep '\"popup\"' spec/stories/*.json), so the gate cannot see it"
+   ],
+   "affected_components": [
+    "python/specter_harness/spec.py"
+   ],
+   "experiment": "Tested on branch infra/verify-proposals, commit f072802: the flag is cleared where $pop is resolved and where the tables answer a request.",
+   "baseline_metric": "127 of 2,856 whole snapshots of the two models differ (2026-12-07, main 352ce53)",
+   "success_criteria": "tools/specgen/verify_tier.py: 0 snapshots differ; gate and nightly suites unchanged",
+   "estimated_effort": "small",
+   "risk": "low: no story expects the flag; the spec target's snapshots change after a host request",
+   "related": [
+    "GEN-020",
+    "IMP-016"
+   ],
+   "dependencies": [
+    "the owner's word: python/specter_harness/spec.py judges every story",
+    "pull request #13: merge, or part of it"
+   ],
+   "artifacts": [
+    "commit f072802 on branch infra/verify-proposals (pull request #13)",
+    "docs/research/experiments/2026-12-07-retrospective-generative-migration.md (2.8, 5.1)"
+   ],
+   "owner_approval_required": true,
+   "measured": "2026-12-07: with the change, 0 of 2,683 snapshots differ; the generated tier goes from 250 to 202 stories with the same 197 rows reached (48 stories differed only by the flag)"
+  },
+  {
+   "id": "GEN-019",
+   "title": "The Rust story test compares a message by substring, as the session's differential test did",
+   "kind": "process-improvement",
+   "category": "test-quality",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "rust/model/tests/stories.rs:54-55 accepts a message found anywhere inside the model's message; the harness compares it as a text of the screen (python/specter_harness/expectations.py:57-58, snapshot_texts). The session's differential test copied the weaker rule and said 0 differing steps while 40 steps of 30 stories differed. The gate's cargo step is weaker than its Robot step for every story that carries a message.",
+   "evidence": [
+    "rust/model/tests/stories.rs:54-55: !last.message.contains(msg)",
+    "python/specter_harness/expectations.py:57-58: expect['message'] not in snapshot_texts(snap)",
+    "40 steps of 30 stories of the generated tier differed at 6bea5bb and were not reported by the containment rule (docs/research/experiments/2026-12-07-landing-on-main.md)",
+    "4 steps of the committed stories carry a message (legacy_v1.json)"
+   ],
+   "affected_components": [
+    "rust/model/tests/stories.rs"
+   ],
+   "experiment": "Tested on branch infra/verify-proposals, commit 511ea7b: the message must equal the title, the note, the message or one of the labels.",
+   "baseline_metric": "40 of 2,606 generated steps differ unseen by the containment rule at 6bea5bb (2026-12-07)",
+   "success_criteria": "cargo test --test stories passes with the harness's rule; a message that differs in one character fails the test",
+   "estimated_effort": "small",
+   "risk": "low: a stricter test; a story that relied on the substring rule would fail visibly",
+   "related": [
+    "IMP-016",
+    "GEN-016",
+    "GEN-020"
+   ],
+   "dependencies": [
+    "the owner's word: the file is a test the gate runs",
+    "pull request #13: merge, or part of it"
+   ],
+   "artifacts": [
+    "commit 511ea7b on branch infra/verify-proposals (pull request #13)"
+   ],
+   "owner_approval_required": true,
+   "measured": "2026-12-07: cargo test --test stories passes with the 120 committed stories; buttons_exact and response_regex are still missing from the Rust test (IMP-016)"
+  },
+  {
+   "id": "GEN-020",
+   "title": "Whole snapshots of the two models compared at every step, and the verification ladder in one command",
+   "kind": "process-improvement",
+   "category": "gate",
+   "priority": "P1",
+   "status": "done",
+   "hypothesis": "The expectations of a story look at some fields of some steps; a standing comparison of whole snapshots between the two models finds a difference no expectation names. A ladder of eight manual steps is skipped under time pressure (the generated tier never ran on rust_sim or on the spec model before it was called verified); one command is not.",
+   "evidence": [
+    "tools/specgen/verify_tier.py and tools/specgen/rust/snapshot_parity.rs (commit cd4a96c); explore.py --snapshots writes what the Python model shows after every step",
+    "first run on 352ce53: 10 min 41 s; 0 of 370 stories fail in the Python model; 0 of 2,606 expectations differ; 127 of 2,856 snapshots differ (GEN-018); 43, 43 and 25 of 45 on the spec model, rust_sim and the firmware (build/specgen/verify-first/report.md)",
+    "the three Robot steps run at the same time; the tree is put back whatever happens"
+   ],
+   "affected_components": [
+    "tools/specgen/verify_tier.py",
+    "tools/specgen/rust/snapshot_parity.rs",
+    "tools/specgen/explore.py"
+   ],
+   "experiment": "Run the ladder on every tier. Proposed, for the owner's decision: nightly on main, and the two Rust comparisons as a step of the gate on a tier kept in the repository. With the popup flag fixed the tier is 202 stories (2,481 steps; 36 firmware-replayable) and the ladder reports 0 snapshots differing.",
+   "baseline_metric": "verification of a tier: eight manual steps over two landing runs; the tier had not run on two of three executors before the first landing",
+   "success_criteria": "one command, a report with every number; exit status 0 when the models agree",
+   "estimated_effort": "done",
+   "risk": "low",
+   "related": [
+    "GEN-006",
+    "GEN-016",
+    "GEN-018",
+    "GEN-019",
+    "IMP-008",
+    "IMP-016",
+    "IMP-022"
+   ],
+   "dependencies": [
+    "standing use: the owner's decision (tools/gate.sh, tools/supervisor.py)"
+   ],
+   "artifacts": [
+    "commit cd4a96c",
+    "docs/research/experiments/2026-12-07-retrospective-generative-migration.md (section 3)"
+   ],
+   "owner_approval_required": true,
+   "measured": "2026-12-07: reproduces every number of the hand runs in 10 min 41 s; its first run found GEN-018"
+  },
+  {
+   "id": "GEN-021",
+   "title": "A known-answer test states facts of one commit",
+   "kind": "process-improvement",
+   "category": "test-quality",
+   "priority": "P3",
+   "status": "done",
+   "hypothesis": "tools/specgen/test_identity.py named rows by their position in a file and stated counts. After IMP-020 changed the tables eight of its seventeen tests failed, by rows that had moved by one to eight positions; the tests were run only because the tools were about to be committed.",
+   "evidence": [
+    "commit 352ce53: tools/specgen/test_identity.py names rows by what they are (rows(), one()) and keeps the counts in FACTS with the commit they hold for"
+   ],
+   "affected_components": [
+    "tools/specgen/test_identity.py"
+   ],
+   "experiment": "Done in 352ce53: lookups by content; FACTS block with its commit; the first test says when the tables changed since.",
+   "baseline_metric": "8 of 17 tests failed on the tables after IMP-020 (2026-12-07)",
+   "success_criteria": "17 of 17 pass; a change of the tables names the commit to re-derive from",
+   "estimated_effort": "done",
+   "risk": "low",
+   "related": [
+    "GEN-006"
+   ],
+   "dependencies": [],
+   "artifacts": [
+    "commit 352ce53"
+   ],
+   "owner_approval_required": true,
+   "measured": "2026-12-07: 17 of 17 pass on f1bdc09"
   }
  ]
 }

@@ -17,6 +17,7 @@ a log today. Everything here is on `main` at `352ce53` or named with its commit.
 | 09:22 to 09:55 | second landing run: `origin/main` had moved by nine commits; the change re-based onto `219f7b5` and measured a third time, then pushed | 33 min |
 | 09:56 to 10:05 | the tools committed (`352ce53`), after eight of seventeen known-answer tests were restated for the new tables | 9 min |
 | 10:05 to 10:36 | one command for the whole verification ladder; whole snapshots of the two models compared for the first time | 31 min |
+| 10:36 to 10:58 | four proposals for files that judge work, each one commit on an infrastructure branch, measured once each and once together | 22 min |
 
 One change was measured three times: about 1 h 50 min of a session of 15 h.
 
@@ -120,11 +121,26 @@ a request answered from the tables (line 685 sets the flag, the branch at 790 re
 clearing it) never passes `$pop` at all. No committed story expects `popup` (0 of 370), so
 the gate cannot see it.
 
-Changed: nothing in the harness (proposal 5.1); `rust/snapshot_parity.rs` is now a step of
-the ladder.
+Changed: `rust/snapshot_parity.rs` is a step of the ladder, and the fix is proposal 5.1,
+tested: 127 differences become 0, and the generated tier goes from 250 to 202 stories with
+the same 197 rows reached. The 48 stories had differed only by the flag.
 
 Rule: expectations look at some fields of some steps; a standing comparison of whole snapshots
 is what finds a difference no expectation names.
+
+### 2.9 An exit status read after a command substitution
+
+The script that ran the gate on the proposal branch printed `rc=0` for every step, and the
+gate had failed its first step: the script read `$?` inside an `echo` after a `$(date)`, so
+every line carried the exit status of `date`. The failure was real and correct: the fourth
+proposal changes six committed stories, and the compiled spec that embeds them was stale. The
+gate caught it; my wrapper hid it. It was found by reading the gate's own last line.
+
+Changed: the compiled spec is regenerated in the same commit; the script reads the status
+into a variable first.
+
+Rule: a verdict is read from the line of the tool that produced it, never from a wrapper's.
+And a change to a story file goes with the regeneration of `rust/model/spec.json`.
 
 ## 3. What is repeatable now
 
@@ -157,7 +173,9 @@ The order of a landing, learned in 2.3:
 3. the nightly suite on the three executors (about a minute each), and the ladder.
 4. commit; move the local `main` (`merge --ff-only`, or `reset --keep` when it carries
    another session's files); `git fetch origin` again; push when `origin/main` is unchanged.
-5. the worktree removed, the report read from the state.
+5. generated files regenerated in the same commit as their source (`rust/model/spec.json`
+   embeds the stories; the gate's first step refuses a stale one);
+6. the worktree removed, the report read from the state.
 
 ## 4. The measures of the improvement loop, on `main` today
 
@@ -191,23 +209,52 @@ stories do not carry yet (the Rust story test has no exact form).
 
 ## 5. Proposals for the owner's word
 
-Each one changes a file that judges work, so each is a proposal. The first two are one line
-each.
+Each one changes a file that judges work, so each is a proposal: one commit each on the
+branch `infra/verify-proposals` (pull request #13), measured alone and together (5.7). Each commit
+stands alone.
 
-1. **`python/specter_harness/spec.py`: clear the popup flag** (2.8). Reset it where `$pop` is
-   resolved, before `target` is replaced, and where a request is answered from the tables.
-   Measured by the ladder: 127 differences become 0.
-2. **`rust/model/tests/stories.rs:54-55`: a message is the exact text**, as the harness
-   compares it (IMP-016). Four expectations of the committed stories carry a message.
-3. **`tools/gen_robot.py`: a label with a line break** (GEN-017): one story of the tier
-   cannot run on any executor because the generator writes the break into a Robot list.
-4. **One default network** (GEN-015): either the integrity check refuses a setup without a
-   network, or the validator and the suites read the same default.
-5. **A rust_sim run refuses a binary older than its sources, or builds into a target
-   directory of its own** (IMP-022).
+1. **`python/specter_harness/spec.py`: clear the popup flag** (2.8, GEN-018), commit
+   `f072802`. Measured alone: the ladder's snapshot comparison goes from 127 differing
+   snapshots of 2,856 to 0 of 2,683; the generated tier from 250 to 202 stories with the same
+   197 rows reached.
+2. **`rust/model/tests/stories.rs:54-55`: a message is a text of the screen**, as the harness
+   compares it (IMP-016, GEN-019), commit `511ea7b`. Measured alone: `cargo test --test
+   stories` passes with the 120 committed stories. `buttons_exact` and `response_regex` are
+   still missing from the Rust test.
+3. **`tools/gen_robot.py`: a label with a line break** (GEN-017), commit `57ac71f`. A break
+   is escaped twice: once for the Python literal Robot parses the list with, once for Robot's
+   reader. Measured alone: the story runs on the spec model; the committed suites do not
+   change.
+4. **One named network per story** (GEN-015), commit `b12b22a`. The integrity check refuses a
+   setup without a network, and the six committed stories that had none
+   (`spec/stories/divergences_v1.json`) name `regtest`, the network the suites already ran
+   them on; the compiled spec is regenerated in the same commit. Measured alone: with the six
+   setups as on `main` the rule reports 6 errors; after it, integrity errors 0, stories 0 of
+   120.
+5. **A rust_sim run refuses a simulator older than its sources, or builds into a target
+   directory of its own** (IMP-022). Not written: a rule by modification time would refuse
+   every fresh checkout on this host. The ladder reports the binary and the sources newer
+   than it.
 6. **The ladder as a standing check**: nightly on `main`, and the two Rust comparisons as a
-   step of the gate on a tier kept in the repository. The ladder found two defects in its
-   first run that 370 stories and the gate had not.
+   step of the gate on a tier kept in the repository. Its first run found one defect (2.8)
+   that 370 stories and the gate had not; running the tier on rust_sim by hand had found
+   another shortly before (2.1).
+
+### 5.7 The four changes together
+
+On `b12b22a` (`main` `767213d` plus the four commits), 10:56 to 11:09 UTC:
+
+| check | `main` | with the four |
+|---|---|---|
+| `tools/gate.sh` | PASS | PASS: 61 of 61 on three executors, cargo 13 + 1 + 1, compiled spec and suites up to date |
+| nightly suite, spec model, rust_sim, firmware simulator | 59, 59, 59 | 59, 59, 59 |
+| ladder: stories that fail in the Python model | 0 of 370 | 0 of 322 |
+| ladder: expectations that differ | 0 of 2,606 | 0 of 2,481 |
+| ladder: whole snapshots that differ | 127 of 2,856 | 0 of 2,683 |
+| ladder: the tier on the spec model, rust_sim, firmware | 43, 43, 25 of 45 | 35, 35, 17 of 36 |
+
+The tier is not the same on both sides: the first change removes 48 stories that differed only
+by the leaked flag, so 45 firmware-replayable stories become 36.
 
 ## 6. Limits
 

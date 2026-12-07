@@ -304,3 +304,34 @@ firmware can replay went from 38 to 43; on the firmware simulator 25 of 45 pass.
 2026-12-06 measure `76d2683`; their numbers are those of that commit. Details:
 `2026-12-07-landing-on-main.md`.
 
+## Addendum, 2026-12-07, fourth part: what the landing taught
+
+The session's records were read against what was measured afterwards; the result is
+`2026-12-07-retrospective-generative-migration.md`. Three things came out of it and are on
+`main` (`cd4a96c`, `767213d`):
+
+- One command verifies a generated tier (`tools/specgen/verify_tier.py`): generate, validate,
+  compile, the Rust model at every step, gen_robot, then the firmware-replayable stories on
+  the spec model, rust_sim and the firmware simulator at the same time. In 10 min 41 s it
+  reproduces every number of the hand runs: 0 of 370 stories fail in the Python model, 0 of
+  2 606 expectations differ, 43, 43 and 25 of 45 on the three executors. Before it existed
+  the tier had never run on the spec model, and it ran on rust_sim for the first time half
+  an hour before the push.
+- Whole snapshots of the two models are compared at every step
+  (`tools/specgen/rust/snapshot_parity.rs`). Its first run found what no expectation names:
+  the spec model never clears the popup flag after a host request (a reset on a branch that
+  cannot run, `python/specter_harness/spec.py:407-408`). 127 of 2 856 snapshots differ, and
+  the firmware traces side with the Rust model. No committed story expects `popup`, which is
+  why the gate cannot see it.
+- The measures of the improvement loop, taken on `main` the same way as the baseline of
+  2026-12-06: the committed stories fire 118 of 272 transitions (102 of the 177
+  simulator-testable, 57.6%; the baseline had 99 of 246, 92 of 173, 53.2%); with the
+  generated tier added 178 of 272 (152 of 177, 85.9%).
+
+Four changes to files that judge work are prepared as proposals on the branch
+`infra/verify-proposals`, one commit each, for the owner's word: the popup flag (127 to 0
+differing snapshots; the tier goes from 250 to 202 stories with the same 197 rows reached),
+the message rule of the Rust story test (IMP-016), the line break in `tools/gen_robot.py`
+(GEN-017) and one named network per story for the validator and the suites (GEN-015). On the
+branch's tip the full gate passes (61 of 61 on three executors), the nightly suite passes 59
+of 59 on each executor, and the ladder is clean. The backlog file carries GEN-018 to GEN-021.
