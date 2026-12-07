@@ -1,0 +1,5 @@
+board: no SD card; a story stops as skipped at its first step that needs one
+crawl.037 PASS 4/4 steps   25.3 s  | trace = legacy_sim
+board: no SD card; a story stops as skipped at its first step that needs one
+edge.014  PASS 5/5 steps   28.3 s  | trace = legacy_sim
+edge.024  PASS 5/5 steps   31.8 s  | trace = legacy_sim
