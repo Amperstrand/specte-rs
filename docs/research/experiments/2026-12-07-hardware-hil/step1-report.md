@@ -166,9 +166,10 @@ Recorded from `flash-access-profiles.md`, section "Decision of the owner":
 
 ## Next
 
-Both answers the 13:25 text waited for are in (see the addendum). In order: the bundle-identity
-command (IMP-032); then step 2: the serial executor behind the `device.py` contract, the board's
-trace compared with the simulator's, and every story on the board with one line per story.
+Both answers the 13:25 text waited for are in (see the addendum). The bundle-identity command
+(IMP-032) is done since 15:50 CET: `unit2-identity.md`. Next, in order: step 2: the serial
+executor behind the `device.py` contract, the board's trace compared with the simulator's, and
+every story on the board with one line per story.
 
 ## Addendum (2026-12-07, 15:00 CET)
 

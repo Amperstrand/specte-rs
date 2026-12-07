@@ -1,0 +1,27 @@
+Identity checks on build G (2026-12-07 15:41 to 15:45 CET)
+
+first run at 15:41:28, right after the flash (observed, not captured to a file):
+  firmware matches the image file: True | ends match: True
+  first call 2.00 s, second call 0.50 s, same answer both times: True
+
+same check again at 15:47 (the value is computed once per boot, so both calls answer at once):
+firmware matches the image file: True | ends match: True
+first call 0.50 s, second call 0.50 s, same answer both times: True
+device: 1e0036000d50315239353020 | git: ['unknown', 'unknown', '2dd6555f25f23640a0e87de801b0a629cf8cc755']
+identity: bb98f51533215703 | firmware: d9b0def6ce5384a3
+trees /qspi /flash (0.50 s): 8 files, missing []
+    /flash/README.txt cf8d899b14d5
+    /flash/boot.py 4370f1c2b4ee
+    /flash/keystore/enc_secret c3c48d01fad6
+    /flash/keystore/pin 14bffcebb137
+    /flash/keystore/secret cea9ba7d99ae
+    /flash/main.py 75840071f2c2
+    /flash/network 1d7b239925a4
+    /flash/pybcdc.inf 97805930fdfc
+trees identity differs from firmware identity: True
+with a missing tree (0.50 s): missing ['/qspi/no-such-tree']
+missing tree changes the value: True
+first event: {"event": "identity", "identity": "bb98f51533215703e6aed0321a75455e0c4447e92299f21a687de5bac2fb16ea", "head_end": "0x8003b0a", "tail_end": "0x817161d", "device": "1e0036000d50315239353020", "git": ["unknown", "unknown", "2dd6555f25f23640a0e87de801b0a629cf8cc755"], "files": {}, "missing": [], "firmware": "d9b0def6ce5384a307e88281738d077e9fe4a036a56e74ce230239dbcba82845", "_t": 0.5}
+
+story crawl.033 from !wipe on build G: 19.0 s to the boot screen, steps [(1, True, 1.5), (2, True, 14.0), (3, True, 1.0), (4, True, 1.5)], 4 of 4
+after !wipe and the story: {"event": "identity", "firmware": "d9b0def6ce5384a307e88281738d077e9fe4a036a56e74ce230239dbcba82845", "tail_end": "0x817161d", "identity": "bb98f51533215703e6aed0321a75455e0c4447e92299f21a687de5bac2fb16ea"}
