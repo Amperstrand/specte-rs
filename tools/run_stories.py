@@ -109,7 +109,7 @@ def observe(d, first: float, quiet: float = 0.8) -> dict | None:
     return last
 
 
-SD_STEP = re.compile(r"Save to SD|Open SD card file|\(plaintext\)")
+SD_STEP = re.compile(r"Save to SD|\(plaintext\)")
 
 
 def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
