@@ -241,12 +241,21 @@ def _tr_module(mod):
                     _tr_named(name, att + "." + ma, obj, ma, fn, cap)
 
 
+_TR_PASSES = [0]
+_TR_LOOPX = []
+
+
+
+
 def _tr_sweep():
     seen = {}
     if _TR_DEBUG:
         _tr_emit(_tjson.dumps({"sweep0": _tr_now()}))
     while True:
         try:
+            _TR_PASSES[0] += 1
+            if _TR_PASSES[0] % 200 == 0:
+                _tr_emit(_tjson.dumps({"pass": _TR_PASSES[0], "t": _tr_now()}))
             for mn in list(_tsys.modules):
                 if mn.split(".")[0] in _TR_TOP:
                     mod = _tsys.modules[mn]
@@ -265,13 +274,20 @@ def _tr_sweep():
                 _TR_LAST[0] = now
                 _tr_emit(_tjson.dumps({"hb": now, "w": _tr_wall(), "calls": _TR_ST["calls"], "dropped": _TR_ST["dropped"], "wraps": _TR_ST["wraps"], "free": _tgc.mem_free()}))
                 _tr_flush()
-        except Exception:
-            pass
+        except Exception as _e:
+            if _TR_DEBUG:
+                try:
+                    _TR_LOOPX.append("%s: %s" % (type(_e).__name__, str(_e)[:90]))
+                except Exception:
+                    pass
         _ttime.sleep_ms(20)
 
 
 def _tr_mark(name, cmd):
     try:
+        if _TR_DEBUG and _TR_LOOPX:
+            _tr_emit(_tjson.dumps({"loopx": _TR_LOOPX[:4], "n": len(_TR_LOOPX)}))
+            del _TR_LOOPX[:]
         arg = None
         if isinstance(cmd, dict):
             arg = cmd.get("value", cmd.get("text", cmd.get("path", None)))
@@ -341,7 +357,7 @@ def legacy_root(dest: Path, heap: str) -> Path:
 
 def modules_of_legacy(root: Path) -> list[str]:
     """Module names of the firmware: everything under src/ with a def, plus the vendored embit.
-    pyb and tcphost (IO glue) and main (the launcher imports it) are left out."""
+    pyb and tcphost (IO glue) are left out."""
     names = []
     for base, prefix in ((root / "src", ""), (root / "f469-disco" / "libs" / "common" / "embit" / "src" / "embit", "embit")):
         for f in sorted(base.rglob("*.py")):
@@ -351,7 +367,7 @@ def modules_of_legacy(root: Path) -> list[str]:
             name = prefix if rel == "__init__" else (prefix + "." + rel if prefix else rel)
             if name.endswith(".__init__"):
                 name = name[:-9]
-            if name in ("pyb", "tcphost", "main"):
+            if name in ("pyb", "tcphost"):
                 continue
             names.append(name)
     return names
@@ -427,7 +443,56 @@ def ticks_to_wall(heartbeats, t):
     return None if best is None else best[1] + (t - best[0])
 
 
-def summary(trace: Path, robot: Path | None) -> dict:
+def source_index(root: Path) -> dict:
+    """What the firmware defines where: ("f", name) and ("m", class, name) -> [modules].
+    A method belongs to the last top level class above it. Naive, and enough to attribute
+    a call to its defining module."""
+    idx: dict = {}
+    for base, prefix in ((root / "src", ""), (root / "f469-disco" / "libs" / "common" / "embit" / "src" / "embit", "embit")):
+        for f in sorted(base.rglob("*.py")):
+            if "__pycache__" in f.parts:
+                continue
+            rel = f.relative_to(base).as_posix()[:-3].replace("/", ".")
+            module = prefix if rel == "__init__" else (prefix + "." + rel if prefix else rel)
+            cls = None
+            for line in f.read_text(errors="replace").splitlines():
+                m = re.match(r"^\s*class (\w+)", line)
+                if m:
+                    cls = m.group(1)
+                    continue
+                m = re.match(r"^(?:async\s+)?def (\w+)", line)
+                if m:
+                    idx.setdefault(("f", m.group(1)), []).append(module)
+                    continue
+                m = re.match(r"^\s+def (\w+)", line)
+                if m and cls:
+                    idx.setdefault(("m", cls, m.group(1)), []).append(module)
+    return idx
+
+
+def defining_module(idx: dict, fname: str) -> tuple[str, str]:
+    """(kind, module): kind is unique, ambiguous or unknown."""
+    if "." in fname:
+        cls, meth = fname.rsplit(".", 1)
+        mods = idx.get(("m", cls, meth))
+        if mods:
+            return ("unique", mods[0]) if len(set(mods)) == 1 else ("ambiguous", ",".join(sorted(set(mods))))
+        # inherited: the subclass was the first holder; a name defined in exactly one module
+        # (in any class) is that module's; a name nowhere in the source is a method of a C base
+        # class (lv.table.set_cell_value on a subclass of lv.table)
+        inherited = sorted({m for k2, ms in idx.items() if k2[0] == "m" and k2[2] == meth for m in ms})
+        if len(inherited) == 1:
+            return ("unique", inherited[0])
+        if inherited:
+            return ("ambiguous", ",".join(inherited))
+        return ("unknown", fname)
+    mods = idx.get(("f", fname))
+    if mods:
+        return ("unique", mods[0]) if len(set(mods)) == 1 else ("ambiguous", ",".join(sorted(set(mods))))
+    return ("unknown", fname)
+
+
+def summary(trace: Path, robot: Path | None, legacy_root: Path | None = None) -> dict:
     funcs: dict = {}
     marks = []
     heartbeats = []
@@ -437,7 +502,8 @@ def summary(trace: Path, robot: Path | None) -> dict:
     out_preimport = []
     calls_total = 0
     prev_tick = -1
-    records = bad = 0
+    records = bad = skipped = 0
+    passes = procs_with_pass = max_passes = 0
     with open(trace) as f:
         for line in f:
             try:
@@ -446,10 +512,20 @@ def summary(trace: Path, robot: Path | None) -> dict:
                 bad += 1
                 continue
             if "boot" in rec:
+                if passes:
+                    procs_with_pass += 1
+                    max_passes = max(max_passes, passes)
+                passes = 0
                 processes += 1
                 continue
             if "preimport" in rec:
                 out_preimport.append(rec)
+                continue
+            if "pass" in rec:
+                passes = max(passes, rec["pass"])
+                continue
+            if "m" not in rec and "hb" not in rec:
+                skipped += 1
                 continue
             if "hb" in rec:
                 heartbeats.append((rec["hb"], rec["w"]))
@@ -491,7 +567,12 @@ def summary(trace: Path, robot: Path | None) -> dict:
                     e["serial_args"].add(json.dumps([args, kw, res], sort_keys=True))
                 except TypeError:
                     pass
-    out = {"trace": str(trace), "unparsable_lines": bad, "call_records": records, "heartbeats": len(heartbeats),
+    if passes:
+        procs_with_pass += 1
+        max_passes = max(max_passes, passes)
+    out = {"trace": str(trace), "unparsable_lines": bad,
+           "sweep": {"processes": processes, "processes_with_pass_lines": procs_with_pass, "max_passes": max_passes,
+                     "pass_line_every": 200}, "other_lines_skipped": skipped, "call_records": records, "heartbeats": len(heartbeats),
            "functions": len(funcs), "modules": len({e["module"] for e in funcs.values()}), "commands": dict(Counter(m["mark"] for m in marks))}
     if heartbeats:
         out["duration_s"] = round((heartbeats[-1][0] - heartbeats[0][0]) / 1000, 1)
@@ -526,6 +607,40 @@ def summary(trace: Path, robot: Path | None) -> dict:
     out["by_module"] = dict(Counter(r["module"] for r in rows).most_common())
     out["top"] = rows[:40]
     out["all_functions"] = [r["function"] for r in rows]
+    if legacy_root:
+        # attribution by defining module: the first namespace seen says nothing about the code
+        idx = source_index(legacy_root)
+        by_def: Counter = Counter()
+        kinds: Counter = Counter()
+        unknown: list = []
+        ambiguous: dict = {}
+        for key, e in funcs.items():
+            kind, mod = defining_module(idx, e["function"])
+            kinds[kind] += 1
+            if kind == "unique":
+                by_def[mod] += e["recorded"]
+            elif kind == "ambiguous":
+                ambiguous[e["function"]] = mod
+            else:
+                unknown.append(e["function"])
+        with_defs = sorted({m for mods in idx.values() for m in mods})
+        n_defs: Counter = Counter(m for mods in idx.values() for m in set(mods))
+        touched_by_ambiguous: Counter = Counter()
+        for fname, mods in ambiguous.items():
+            for m in mods.split(","):
+                touched_by_ambiguous[m] += 1
+        observed = [m for m in with_defs if by_def.get(m)]
+        unattributable = [m for m in with_defs if not by_def.get(m) and touched_by_ambiguous.get(m)]
+        never = [m for m in with_defs if not by_def.get(m) and not touched_by_ambiguous.get(m)]
+        out["attribution_by_defining_module"] = {
+            "functions_unique": kinds["unique"], "functions_ambiguous": kinds["ambiguous"], "functions_unknown": kinds["unknown"],
+            "ambiguous_names": dict(sorted(ambiguous.items())[:40]), "unknown_names": sorted(unknown)[:60],
+            "modules_with_a_def": len(with_defs), "modules_observed": observed, "modules_unattributable": unattributable,
+            "modules_never_observed": never, "defs_per_module_never_observed": {m: n_defs[m] for m in never},
+            "records_by_defining_module": dict(by_def.most_common()),
+            "caveat": ("Observed means a call of a function defined in that module was recorded. Not seen here: code run during "
+                       "the tracer's own pre-import, C functions, methods whose name starts with an underscore, a function "
+                       "whose name exists in several modules (ambiguous), and lambdas or nested functions (unknown).")}
     if robot:
         tests = []
         for t in ET.parse(robot).iter("test"):
@@ -542,6 +657,8 @@ def report(out: dict) -> str:
              f"calls including beyond the cap: {out.get('calls_total_including_beyond_cap')} over {out.get('simulator_processes')} simulator processes | dropped {out.get('dropped')} | wrapped functions {out.get('wrapped_functions')} in the last process | min free heap {out.get('min_free_heap_bytes')} | unparsable lines {out['unparsable_lines']}",
              f"functions with plain scalar calls: {out['functions_with_plain_scalar_calls']} | with serialisable calls (plain or full hex): {out['functions_with_serialisable_calls']} | functions that raised: {len(out['functions_raising'])} | same arguments, different results: {len(out['same_args_different_results'])}",
              "commands: " + json.dumps(out["commands"]),
+             *(["by defining module: " + json.dumps({k: v for k, v in out["attribution_by_defining_module"].items() if k != "records_by_defining_module" and k != "caveat"})]
+               if "attribution_by_defining_module" in out else []),
              "by module: " + json.dumps(out["by_module"])]
     if "robot_tests" in out:
         lines.append(f"robot tests under the tracer: {out['robot_tests'][0]} {json.dumps(out['robot_tests'][1])}")
@@ -559,6 +676,8 @@ def main() -> int:
     ap.add_argument("--trace")
     ap.add_argument("--robot")
     ap.add_argument("--out")
+    ap.add_argument("--legacy-root", default=os.environ.get("SPECTER_LEGACY_ROOT", "/root/src/specter-diy"),
+                    help="for attribution by defining module (default: SPECTER_LEGACY_ROOT, else /root/src/specter-diy)")
     a = ap.parse_args()
     if a.command == "install":
         text = build()
@@ -591,7 +710,7 @@ def main() -> int:
     if not a.trace:
         print("summary needs --trace", file=sys.stderr)
         return 2
-    out = summary(Path(a.trace), Path(a.robot) if a.robot else None)
+    out = summary(Path(a.trace), Path(a.robot) if a.robot else None, Path(a.legacy_root))
     text = json.dumps(out, indent=1) + "\n"
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
