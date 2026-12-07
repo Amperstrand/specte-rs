@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["slint-mcu-probe", "baseline-probe"]
+members = ["slint-mcu-probe", "baseline-probe", "real-ui"]
 
 [workspace.package]
 version = "0.1.0"

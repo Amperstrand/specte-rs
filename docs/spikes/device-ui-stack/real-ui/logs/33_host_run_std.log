@@ -1,0 +1,33 @@
+frame: 480x800 pixels, 768000 bytes RGB565, RepaintBufferType::NewBuffer
+screens: menu (4 labels, 5 buttons, 0 switches, 0 areas, 0 keys, 0 qrs, 0 arcs, 0 mboxes); pin (3 labels, 2 buttons, 0 switches, 1 areas, 12 keys, 0 qrs, 0 arcs, 0 mboxes); xpub (4 labels, 3 buttons, 2 switches, 0 areas, 0 keys, 1 qrs, 0 arcs, 0 mboxes); progress (2 labels, 1 buttons, 0 switches, 0 areas, 0 keys, 0 qrs, 1 arcs, 0 mboxes); exit_dialog (0 labels, 2 buttons, 0 switches, 0 areas, 0 keys, 0 qrs, 0 arcs, 1 mboxes); mnemonic (50 labels, 1 buttons, 0 switches, 0 areas, 0 keys, 0 qrs, 0 arcs, 0 mboxes)
+heap (host, 64-bit pointers, std System allocator counted): empty window live = 3829 B; harness screen data = 273623 B
+  probe         menu (240,  2) network top bar                          ok    got 00cbf7 want 00cbf7
+  probe         menu ( 40,115) menu button fill                         ok    got 526173 want 526173
+  probe         menu (  6, 35) title row background                     ok    got 182431 want 182431
+screen 0         menu: repainted x=0 y=0 w=480 h=800; pixels differing from the base colour 182431: 158440 of 384000; pure white 404, pure black 0; distinct RGB565 colours 144; top ["0x1926:225560", "0x530e:149861", "0x065e:2400", "0xef7d:901", "0xffff:404"]; heap live after fill = 5661 B, after render = 37669 B; transient peak above the previous peak = 31974 B; 750 allocation calls; largest single allocation so far = 768000 B; wrote host-frames/std/screen_0_menu.ppm
+  probe          pin ( 20,240) key fill                                 ok    got 182431 want 182431
+  probe          pin (400,640) blank cell                               ok    got 182431 want 182431
+  probe          pin (240,  2) no network bar (background colour)       ok    got 182431 want 182431
+  keypad: pixels drawn in the cell of the digit '7' (row 0, col 1) = 77; in the cell of the delete key U+2715 (row 3, col 0) = 0; in the blank cell (row 3, col 2) = 0
+screen 1          pin: repainted x=0 y=0 w=480 h=800; pixels differing from the base colour 182431: 32612 of 384000; pure white 905, pure black 0; distinct RGB565 colours 154; top ["0x1926:351388", "0x530e:28328", "0xffff:905", "0xef7d:438", "0xe73c:91"]; heap live after fill = 38933 B, after render = 71805 B; transient peak above the previous peak = 0 B; 1491 allocation calls; largest single allocation so far = 1152015 B; wrote host-frames/std/screen_1_pin.ppm
+  probe         xpub (152,152) QR finder pattern centre (dark)          ok    got 000000 want 000000
+  probe         xpub (104,104) QR quiet zone (card)                     ok    got ffffff want ffffff
+  probe         xpub ( 96, 96) QR card outside the code (card)          ok    got ffffff want ffffff
+  probe         xpub (375,512) switch 1 track, ON (left of the knob)    ok    got 00d300 want 00d300
+  probe         xpub (415,512) switch 1 knob (right)                    ok    got ffffff want ffffff
+  probe         xpub (415,572) switch 2 track, OFF (right of the knob)  ok    got 526173 want 526173
+  probe         xpub (385,572) switch 2 knob (left)                     ok    got ffffff want ffffff
+screen 2         xpub: repainted x=0 y=0 w=480 h=800; pixels differing from the base colour 182431: 175930 of 384000; pure white 74651, pure black 29764; distinct RGB565 colours 202; top ["0x1926:208070", "0xffff:74651", "0x530e:59153", "0x0000:29764", "0x065e:2400"]; heap live after fill = 72709 B, after render = 39661 B; transient peak above the previous peak = 0 B; 703 allocation calls; largest single allocation so far = 1152015 B; wrote host-frames/std/screen_2_xpub.ppm
+  probe     progress (150,250) ring track                               ok    got 526173 want 526173
+  probe     progress (328,234) ring segment                             ok    got ffffff want ffffff
+  probe     progress (240,250) ring middle                              ok    got 182431 want 182431
+screen 3     progress: repainted x=0 y=0 w=480 h=800; pixels differing from the base colour 182431: 48159 of 384000; pure white 1897, pure black 0; distinct RGB565 colours 158; top ["0x1926:335841", "0x530e:38955", "0x065e:2400", "0xffff:1897", "0x31e9:243"]; heap live after fill = 40257 B, after render = 25477 B; transient peak above the previous peak = 0 B; 357 allocation calls; largest single allocation so far = 1152015 B; wrote host-frames/std/screen_3_progress.ppm
+  probe  exit_dialog (240,100) overlay-dimmed background                ok    got 081018 want 081018
+  probe  exit_dialog ( 60,300) message box panel                        ok    got 526173 want 526173
+  probe  exit_dialog ( 60,445) dialog button                            ok    got 526173 want 526173
+screen 4  exit_dialog: repainted x=0 y=0 w=480 h=800; pixels differing from the base colour 081018: 102344 of 384000; pure white 1236, pure black 0; distinct RGB565 colours 96; top ["0x0883:281656", "0x530e:94456", "0x032f:2400", "0xffff:1236", "0x63b0:252"]; heap live after fill = 26053 B, after render = 21397 B; transient peak above the previous peak = 0 B; 263 allocation calls; largest single allocation so far = 1152015 B; wrote host-frames/std/screen_4_exit_dialog.ppm
+  probe     mnemonic (240,100) left of the first word                   ok    got 182431 want 182431
+  probe     mnemonic (240,420) below the table                          ok    got 182431 want 182431
+screen 5     mnemonic: repainted x=0 y=0 w=480 h=800; pixels differing from the base colour 182431: 49325 of 384000; pure white 2960, pure black 0; distinct RGB565 colours 144; top ["0x1926:334675", "0x530e:30278", "0xffff:2960", "0x065e:2400", "0x6bcf:964"]; heap live after fill = 23885 B, after render = 163637 B; transient peak above the previous peak = 0 B; 3279 allocation calls; largest single allocation so far = 1152015 B; wrote host-frames/std/screen_5_mnemonic.ppm
+heap (host): max live over the filled screens = 163637 B; largest transient peak during a screen = 31974 B above the peak before it (Slint side: window, item trees and the models of the current screen; the frame buffer and the harness data are subtracted)
+pixel probes: 0 failed

@@ -296,7 +296,7 @@ spec would need to be compiled into a static representation instead of being par
   (3.8 KB live on the 64-bit host for this tiny UI) and the model's heap need (2.1 MB on the host) are host numbers.
 - Rendering speed is unmeasured (no board): nothing here says how long a 480x800 RGB565 frame takes on a Cortex-M4F at 180 MHz, or whether `render()` into a full buffer vs. `render_by_line()` is the right choice.
 - The real display driver (LTDC/DSI over the FMC/SDRAM frame buffer on the STM32F469I-DISCO) and the touch driver were not written; `MinimalSoftwareWindow` only hands pixels to a buffer.
-- The size numbers are for a two-element UI. The specte-rs device screen (lists, text areas, keypad, QR, switches) will add code (and glyph sets per font size); how much was not measured.
+- The size numbers are for a two-element UI. The real window was measured the same day in a second spike: section 13.
 - The model's `SystemTime` stub changes behaviour (deterministic shuffle); it exists only to show that nothing else blocks `no_std`.
 - Nothing was installed globally; `cargo fetch` from crates.io was the only network use.
 
@@ -366,3 +366,27 @@ readelf -S -W <scratch>/thumbv7em-none-eabihf/release/slint-mcu-probe
 For the model numbers: copy `rust/model` into a scratch workspace, apply `model-no-std.patch`
 with `patch -p1`, add a bin that calls `Spec::load()` and `Model::new(.., "boot", ..)`, and build
 it with the same linker script and profile.
+
+## 13. The real window (second spike, same day)
+
+A second spike built the project's real `rust/sim/ui/app.slint` for the same target with the
+same features, every widget kind filled. Its report is `real-ui.md` in this folder, its crate is
+`real-ui/`. Three facts this report did not have:
+
+1. **The verbatim file does not compile without `std`.** Its spinner uses a `Path` element, and
+   Slint 1.15.1 provides `Path` only with `std` (`i-slint-core-1.15.1/items.rs:62`,
+   `#[cfg(feature = "std")] mod path;`). The file minus its two `Path` elements compiles and
+   links: **225,017 B of flash** with every kind filled (`.text` 191,612,
+   `.rodata` 33,157), 11 % of the board's 2 MiB. The spinner needs another way of
+   drawing on the board.
+2. **Font sizes that are runtime values get no embedded glyph set.** The compiler embeds sets
+   only for literal sizes (12 px and 22 px here); 16 px and 28 px text then draws with those.
+   `SLINT_FONT_SIZES=16,28` at compile time adds them for 37,000 B (262,017 B in total).
+3. **The keypad's symbol glyphs are not in the embedded character set** and draw nothing.
+
+What each group costs: labels and buttons 182,569 B; text area and keypad add 16,536 B; QR,
+spinner box and message box add 18,048 B; switches add 7,864 B. A widget kind that is in the
+window but never filled is not removed by the optimizer. The same crate with the same features
+draws six representative screens on the host (`real-ui/frames/nostd/`); the spinner ring appears
+only in the `std` build (`real-ui/frames/std/`). Slint's heap for a filled screen on the 64-bit
+host: 37,661 B for the menu, 71,797 B for the PIN keypad, 163,597 B for the 50-label word table.
