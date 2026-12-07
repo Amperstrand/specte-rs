@@ -67,6 +67,7 @@
     },
     "wallet.rename": {
       "screen": "input",
+      "buttons": [" Back", " Done"],
       "title": "Enter new wallet name",
       "note": "",
       "suggestion": "{{wallet.name}}",

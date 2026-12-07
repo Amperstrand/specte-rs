@@ -2102,7 +2102,10 @@
    "with_cancel": false
   },
   "input.passphrase": {
-   "buttons": [],
+   "buttons": [
+    " Back",
+    " Done"
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2747,7 +2750,10 @@
    "with_cancel": false
   },
   "storage.name": {
-   "buttons": [],
+   "buttons": [
+    " Back",
+    " Done"
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2872,7 +2878,10 @@
    "with_cancel": false
   },
   "wallet.name_input": {
-   "buttons": [],
+   "buttons": [
+    " Back",
+    " Done"
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2883,7 +2892,10 @@
    "with_cancel": false
   },
   "wallet.rename": {
-   "buttons": [],
+   "buttons": [
+    " Back",
+    " Done"
+   ],
    "menu": null,
    "message": null,
    "modal": false,
