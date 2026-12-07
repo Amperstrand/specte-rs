@@ -18,7 +18,8 @@ fn within(x: i64, y: i64, w: i64, h: i64, px: i64, py: i64) -> bool {
 }
 
 /// The widget a tap at (`x`, `y`) lands on, in the order a screen is stacked: a button before
-/// a switch or a key underneath it.
+/// a switch or a key underneath it, and among those of a kind the one drawn last, which is the
+/// one on top (the buttons a message box adds lie over the buttons of the screen under it).
 ///
 /// Three things take no tap: a button that cannot be pressed, a blank cell of a keypad, and a
 /// switch whose row has no toggle to send. The box of a widget runs from its corner up to, not
@@ -28,14 +29,14 @@ pub fn hit<'a>(screen: &'a ScreenWidgets, x: i64, y: i64) -> Option<Tap<'a>> {
         .buttons
         .iter()
         .filter(|b| b.enabled)
-        .find(|b| within(b.x, b.y, b.w, b.h, x, y))
+        .rfind(|b| within(b.x, b.y, b.w, b.h, x, y))
         .map(Tap::Button)
         .or_else(|| {
             screen
                 .switches
                 .iter()
                 .filter(|s| !s.action.is_empty())
-                .find(|s| within(s.x, s.y, s.w, s.h, x, y))
+                .rfind(|s| within(s.x, s.y, s.w, s.h, x, y))
                 .map(Tap::Switch)
         })
         .or_else(|| {
@@ -43,7 +44,7 @@ pub fn hit<'a>(screen: &'a ScreenWidgets, x: i64, y: i64) -> Option<Tap<'a>> {
                 .keys
                 .iter()
                 .filter(|k| !k.key.is_empty())
-                .find(|k| within(k.x, k.y, k.w, k.h, x, y))
+                .rfind(|k| within(k.x, k.y, k.w, k.h, x, y))
                 .map(Tap::Key)
         })
 }
@@ -154,6 +155,38 @@ mod tests {
         );
         assert_eq!(which(&s, 350, 120), Some("Yes"));
         assert_eq!(which(&s, 200, 280), Some("Yes"));
+    }
+
+    #[test]
+    fn of_two_buttons_under_one_tap_the_one_drawn_last_takes_it() {
+        // the buttons a message box adds come after those of the screen under it: a full-width
+        // Cancel under the box and two half-width buttons in the box's row
+        let s = screen(
+            vec![
+                button(0, 700, 480, 70, "Cancel", true),
+                button(20, 700, 215, 70, "Yes", true),
+                button(245, 700, 215, 70, "No", true),
+            ],
+            vec![],
+            vec![],
+        );
+        assert_eq!(
+            which(&s, 120, 735),
+            Some("Yes"),
+            "not the Cancel under the box"
+        );
+        assert_eq!(which(&s, 350, 735), Some("No"));
+        assert_eq!(which(&s, 10, 735), Some("Cancel"), "where only it lies");
+        // a button that cannot be pressed is not in the way of one that can
+        let s = screen(
+            vec![
+                button(0, 700, 480, 70, "Cancel", true),
+                button(20, 700, 215, 70, "Yes", false),
+            ],
+            vec![],
+            vec![],
+        );
+        assert_eq!(which(&s, 120, 735), Some("Cancel"));
     }
 
     #[test]
