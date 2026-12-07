@@ -1,7 +1,7 @@
 # The Rust port on the board, report 2: built end to end, checked on the host, not yet run
 
-Lane `rust/board-f469`, 2026-12-07 evening. Branch at `d260d6d`, pushed; pull request #19
-carries it (10 commits, `main` merged in, mergeable). This follows
+Lane `rust/board-f469`, 2026-12-07 evening. Branch at `23185c0`, pushed; pull request #19
+carries it (12 commits, `main` merged in, mergeable). This follows
 [rust-board-01-plan.md](rust-board-01-plan.md). Nothing in this report ran on a board.
 
 ## Outcome
@@ -32,6 +32,12 @@ hardware is tested on the host.
 - **The firmware** (`rust/board/firmware`, `specte-board`, 425 lines) wires the three to the
   panel, the touch controller and the console. The diagnostic screen of step 1 is gone: the
   board boots into the port's own first screen and speaks the harness protocol.
+- **The same loop on the host, and a hand at the end of the cable.**
+  `cargo host-run -p specte-device --example loopback` is a device that is all console: the
+  firmware's line framing into the session, the answers out, behind standard input and
+  output. `rust/board/tools/console.py` sends lines to a COM port, prints what comes back,
+  and says by exit code whether every line was answered. The first was the one wiring no
+  test on the host ran; the second is what I will drive the board with.
 
 Numbers, all measured on the host:
 
@@ -58,12 +64,20 @@ Three things I found on the way and did not change, because they are not mine to
    simulator on a host can afford that; a device that stays on for days cannot. The session
    keeps the last 64.
 
+And one about the host side of the cable, found by running the script against a
+pseudo-terminal: **opening a COM port discards what arrived before it was opened** (pyserial
+flushes its input in `open`, `serialposix.py:344`). The board's boot report and its first
+screen come once, at boot. So the window opens the port first and resets the board after;
+the script waits for the boot report (`--wait-boot`) before it sends anything. Had I opened
+the port after flashing, I would have missed the three timings the window is for.
+
 ## State
 
-- Branch `rust/board-f469` at `d260d6d` on the remote. Commits since report 1: the model
+- Branch `rust/board-f469` at `23185c0` on the remote. Commits since report 1: the model
   cleanup and `masked`, the renderer, `typed()`, the session and the tap test, the stories
-  replay, the firmware, the merge of `main` (`9604f1f`). Pull request #19 is open, its title
-  and body describe the whole branch. Not mine to merge.
+  replay, the firmware, the merge of `main` (`9604f1f`), this report, the loopback device and
+  the console script. Pull request #19 is open, its title and body describe the whole branch.
+  Not mine to merge.
 - Nothing is running: no build, no process, no VM, no container.
 - The board was not touched. Nothing was flashed.
 - Build directory of the lane `/root/.cargo-target-specte-board`, 4.5 GB. A copy of the
@@ -82,7 +96,9 @@ All on the host, from `rust/board/` unless said otherwise.
 | tests of the hardware-free crates | `cargo host-test` | device 52 + 1, render 11 + 8 passed, 0 failed |
 | every story through the session | `cargo host-test -p specte-device --test stories` | 112 of 120 to the end, 8 stop at a host request |
 | the firmware | `cargo build --release -p specte-board` | exit 0, 0 warnings |
-| clippy, `-D warnings` | board target, the three crates; host, device and render with `--all-targets` | clean |
+| the firmware's loop on the host | `cargo host-run -p specte-device --example loopback`, driven by `tools/console.py --loopback` | screen, digits, pin, `!status`, `!identity`: 5 of 5 answered in 2 s; a refused command and a line that is not JSON give exit code 1; `quit` answered |
+| the script over a real tty | `tools/console.py --port <pty> --wait-boot`, the loopback behind the far end, port opened before the device started | 4 of 4 answered, the boot report read first; `quit` answered |
+| clippy, `-D warnings` | board target, the three crates; host, device (with the example) and render with `--all-targets` | clean |
 | rustfmt | `cargo fmt --check` | clean |
 | the gate of `rust/` | `cargo test -q`, `cargo build -q -p specte-sim`, from `rust/` | both exit 0, on the branch and again on the tree merged with `main` (the wallet PR's 2,334 vector tests included) |
 | the image | `arm-none-eabi-size`, `objdump`, `nm` | vector table at `0x08000000`, stack top `0x20050000`, reset vector set, vector 39 in `USART3`, vector 43 in `TIM8_BRK_TIM12` |
@@ -122,18 +138,22 @@ the panel shows the first screen.
 One board window of about 30 minutes, with the owner present, on `ai-legion-small`:
 
 1. Their owner stops `f469-campaign.service` and `f469-console.service` for the window.
-2. Flash: `st-flash --connect-under-reset --serial 066FFF505567494867224125 write
-   specte-board.elf` (the image above, copied to that host).
-3. Open the COM port at 115200 and read the boot report. Six plain lines are expected, in
-   this order: booting; `sdram: ... quick test PASS; heap 15241216 bytes at 0xc0177000,
-   probe PASS`; the display; `touch: FT6X06 vendor 0x11, model ...`; `model: spec ... parsed,
-   N ms, about 2150000 bytes of heap in use; state pin.setup.choose`; `specte-board: up; the
-   first screen took D ms to draw, P ms to present; console up`. Then the first screen event,
-   sequence 1, title "Choose your PIN code".
-4. By hand: `{"cmd":"screen"}`, `{"cmd":"digits","value":"1234"}`, `{"cmd":"pin","value":"1234"}`,
-   `!status`, `!identity`, `quit` (which starts the board over: the boot report comes again).
-5. By finger: four keys, then Next. The pointer lines should show coordinates under 480 and
-   800, and the answers should be the same lines the commands gave.
+2. Start the script, which opens the COM port and waits for the board to boot (up to two
+   minutes): `python3 tools/console.py --port /dev/ttyACM0 --wait-boot 120 '{"cmd":"screen"}'
+   '{"cmd":"digits","value":"1234"}' '{"cmd":"pin","value":"1234"}' '!status' '!identity'`.
+   The port has to be open before the board is reset (see the finding above).
+3. Flash, which resets the board: `st-flash --connect-under-reset --serial
+   066FFF505567494867224125 write specte-board.elf` (the image above, copied to that host).
+   The script reads the boot report: six plain lines, in this order: booting; `sdram: ...
+   quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS`; the display; `touch:
+   FT6X06 vendor 0x11, model ...`; `model: spec ... parsed, N ms, about 2150000 bytes of
+   heap in use; state pin.setup.choose`; `specte-board: up; the first screen took D ms to
+   draw, P ms to present; console up`. Then the first screen event, sequence 1, title
+   "Choose your PIN code". Then it sends the five lines and prints the answers.
+4. A second run of the script with `quit`, which starts the board over: the boot report again.
+5. By finger: four keys, then Next, with a run of the script without lines (`--wait-boot 5`)
+   left listening so the pointer lines are written. The coordinates should be under 480 and
+   800, and the answers the same lines the commands gave.
 6. A photo of the panel at steps 3 and 5, next to `first-screen.png` and
    `pin-three-digits.png` from the renderer.
 7. Their owner flashes the board back from
@@ -152,7 +172,7 @@ dark while the console answers.
   once the pull request is merged.
 - `/tmp/opencode/` scratch of this lane (`gate-run.sh`, `gate-run-2.out`, `merge-gate.log`,
   `vm-inventory/`, `vm-dump/`, the `msg-*.txt` and `model-*.patch` files, `pr19-body.md`,
-  the image copy): **quarantined, EXPIRY 2026-12-21**.
+  the image copy, `pty-check.py` and `pty-spy.*`): **quarantined, EXPIRY 2026-12-21**.
 - `/tmp/specte-render/*.png`, the review pictures: **quarantined, EXPIRY 2026-12-21**.
 - The scratch worktree of the trial merge (`/tmp/opencode/merge-trial`) is removed.
 
