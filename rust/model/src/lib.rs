@@ -11,10 +11,23 @@
 //! 2. replay the user stories (`spec/stories`) as tests, so every story is
 //!    checked against the model in `cargo test` exactly as it is checked
 //!    against the legacy simulator by the Robot suites.
+//!
+//! The crate also builds without `std` (`--no-default-features`), for the microcontroller:
+//! `alloc` only. The one thing it cannot do there is read a clock, so a `no_std` caller hands
+//! the model one: see [`Clock`] and [`Model::with_clock`]. With the default feature `std` the
+//! model reads the system clock and [`Model::new`] exists.
 
+#![cfg_attr(not(feature = "std"), no_std)]
+extern crate alloc;
+
+use alloc::boxed::Box;
+use alloc::collections::BTreeMap;
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec;
+use alloc::vec::Vec;
 use serde::Deserialize;
 use serde_json::Value as J;
-use std::collections::BTreeMap;
 
 pub const SPEC_JSON: &str = include_str!("../spec.json");
 
@@ -389,6 +402,29 @@ impl Action {
     }
 }
 
+// -------------------------------------------------------------------- clock
+/// The time the model needs. One use: the seed of a shuffled keypad, which must differ on
+/// every showing. With the `std` feature the model reads the system clock (`SystemClock`);
+/// without it there is no clock to read and the caller supplies one in [`Model::with_clock`],
+/// so a device states where the unpredictability of its keypad comes from.
+///
+/// The model asks for a `Send` clock: the simulator shares one model between its threads.
+pub trait Clock: Send {
+    /// Nanoseconds since the Unix epoch, or any other number that changes on every call.
+    fn now_ns(&mut self) -> u64;
+}
+
+/// The clock of the host: the system clock (`std` only).
+#[cfg(feature = "std")]
+pub struct SystemClock;
+
+#[cfg(feature = "std")]
+impl Clock for SystemClock {
+    fn now_ns(&mut self) -> u64 {
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0)
+    }
+}
+
 // -------------------------------------------------------------------- model
 pub struct Model {
     pub spec: Spec,
@@ -406,10 +442,20 @@ pub struct Model {
     /// them every time the screen is shown), empty when the spec order is used
     pad: Vec<String>,
     pad_seq: u64,
+    /// where the seed of a shuffled keypad comes from (see [`Clock`])
+    clock: Box<dyn Clock>,
 }
 
 impl Model {
+    /// The model with the clock of the host. `std` only: the simulator and the tests use it.
+    #[cfg(feature = "std")]
     pub fn new(spec: Spec, start: &str, variables: BTreeMap<String, Var>) -> Model {
+        Model::with_clock(spec, start, variables, Box::new(SystemClock))
+    }
+
+    /// The model with the clock of the caller (see [`Clock`]). Without the `std` feature this
+    /// is the only constructor.
+    pub fn with_clock(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>) -> Model {
         let mut vars = BTreeMap::new();
         for (k, v) in &spec.default_variables {
             vars.insert(k.clone(), Var::from_json(v));
@@ -429,9 +475,15 @@ impl Model {
             host_cmd: None,
             pad: vec![],
             pad_seq: 0,
+            clock,
         };
         m.enter(start, 1, "", None);
         m
+    }
+
+    /// The clock the model asks for the seed of a shuffled keypad (see [`Clock`]).
+    pub fn set_clock(&mut self, clock: Box<dyn Clock>) {
+        self.clock = clock;
     }
 
     /// True while a host request is waiting for the user to answer a popup.
@@ -607,7 +659,7 @@ impl Model {
         let mut keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
         if kb["shuffle"].as_bool() == Some(true) && !keys.is_empty() {
             self.pad_seq += 1;
-            let clock = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0);
+            let clock = self.clock.now_ns();
             // the digits change cells, the clear key and the blank keep theirs
             let digits: Vec<usize> = (0..keys.len()).filter(|&i| !keys[i].is_empty() && keys[i].chars().all(|c| c.is_ascii_digit())).collect();
             let mut rolled: Vec<String> = digits.iter().map(|&i| keys[i].clone()).collect();
@@ -1038,6 +1090,10 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
 /// versions 1-10, mask 0). Versions 1-10 carry up to 213 bytes, more than a "bitcoin:" address
 /// URI or an xpub; a longer payload gives an empty matrix and no code is drawn.
 pub mod qr {
+    // a module of its own: the items of the alloc prelude are not in scope here
+    use alloc::vec;
+    use alloc::vec::Vec;
+
     /// level M, per version: error correction codewords per block, then blocks and data codewords of group 1 and 2
     const BLOCKS: [[usize; 5]; 10] = [
         [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0],
@@ -1839,6 +1895,43 @@ mod view_model_tests {
         assert_eq!(shuffle_keys(&keys, 1), a);
         assert_ne!(a, b);
         assert_ne!(a, keys);
+    }
+
+    /// A clock that always says the same time.
+    struct FixedClock(u64);
+
+    impl Clock for FixedClock {
+        fn now_ns(&mut self) -> u64 {
+            self.0
+        }
+    }
+
+    #[test]
+    fn the_keypad_order_comes_from_the_clock_of_the_model() {
+        // two models with the same clock show the keypad in the same order; another clock
+        // value gives another order; and every key is still on the screen
+        let order = |clock: u64| {
+            let mut model = Model::with_clock(Spec::load(), "pin.setup.choose", BTreeMap::new(), Box::new(FixedClock(clock)));
+            model.act(&Action::Key("\u{F00D}".into())).expect("clear key of the PIN keypad");
+            model.pad.clone()
+        };
+        let (a, b, c) = (order(7), order(7), order(8));
+        assert_eq!(a, b);
+        assert_ne!(a, c);
+        let mut sorted = a.clone();
+        sorted.sort();
+        assert_eq!(sorted, ["", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "\u{F00D}"]);
+    }
+
+    #[test]
+    fn the_model_can_be_shared_between_threads() {
+        // the simulator keeps one model behind a mutex shared by its threads, so the injected
+        // clock has to be `Send` too (`Clock: Send`)
+        fn requires_send<T: Send>(_: &T) {}
+        let model = Model::new(Spec::load(), "boot", BTreeMap::new());
+        requires_send(&model);
+        let model = Model::with_clock(Spec::load(), "boot", BTreeMap::new(), Box::new(FixedClock(1)));
+        requires_send(&model);
     }
 
     #[test]

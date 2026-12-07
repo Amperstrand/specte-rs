@@ -191,6 +191,10 @@ Minus the 768,000 B host-side frame `Vec`, Slint's own heap for this UI is **3,7
 
 ### D. Model crate no_std blockers (logs `10_..`, `11_..`, `12_..`, `13_..`, `14_..`, `15_..`, `16_..`)
 
+> **Superseded the same day.** The crate itself builds without `std` since the change described
+> in section 14: a `std` feature that is on by default, and a clock the caller injects. The
+> patch below is the record of the spike and no longer applies to `rust/model`.
+
 Copy: `git archive origin/main rust/model | tar -x -C SP/model-ws` -> `SP/model-ws/rust/model/`
 (unchanged content; `Cargo.toml.orig` / `lib.rs.orig` keep the originals for diffing). Workspace root `SP/model-ws/rust/Cargo.toml`
 with `members = ["model"]`, the project's `[workspace.package]`, `[profile.release]` and a copy of the project's `Cargo.lock`.
@@ -390,3 +394,42 @@ window but never filled is not removed by the optimizer. The same crate with the
 draws six representative screens on the host (`real-ui/frames/nostd/`); the spinner ring appears
 only in the `std` build (`real-ui/frames/std/`). Slint's heap for a filled screen on the 64-bit
 host: 37,661 B for the menu, 71,797 B for the PIN keypad, 163,597 B for the 50-label word table.
+
+## 14. The model crate builds without `std` (the change itself, same day)
+
+Section 4.D measured what blocks a `no_std` build of `rust/model`. The block is gone in the
+crate, so the simulator and the firmware share one model:
+
+- `rust/model/Cargo.toml`: a `std` feature, on by default (`serde/std`, `serde_json/std`);
+  both dependencies without their default features otherwise. `Cargo.lock` does not change.
+- `rust/model/src/lib.rs`: `#![cfg_attr(not(feature = "std"), no_std)]`, `alloc` imports, and
+  the one thing the crate cannot do without an operating system, reading a clock, behind a
+  trait. `Model::new` (the simulator, the tests) takes the system clock; without `std` the only
+  constructor is `Model::with_clock(..)`, so a device has to say where the seed of its
+  shuffled keypad comes from. A test with a fixed clock pins that down. `Clock` requires
+  `Send`, because the simulator keeps one model behind a mutex shared by its threads (the
+  first version without it failed the gate on `specte-sim`); a test keeps the model `Send`.
+
+Verified the same way on three builds, each read back from the units cargo recorded
+(`.fingerprint/*.json`: their `features`):
+
+| build | `specte-model` | `serde_json` | `serde` | result |
+|---|---|---|---|---|
+| `cargo test -p specte-model`, default features | `default`, `std` | `alloc`, `std` | `derive`, `serde_derive`, `std` | 15 unit tests and the 120 committed stories pass; the dependency features are those of `main` before the change |
+| `cargo build --release --target thumbv7em-none-eabihf -p specte-model --no-default-features`, from `rust/` | none | `alloc` | `derive`, `serde_derive` | exit 0 |
+| `model-probe`, host (`cargo run -p model-probe --bin host_replay`, from this folder) | none | `alloc` | `derive`, `serde_derive` | the crate built without `std` replays all 120 stories, 932 steps, screen, title and buttons of every step as expected: 0 failures |
+
+**The image** (`cargo build --release --target thumbv7em-none-eabihf -p model-probe --bin model-probe`,
+the same linker script and profile as the other probes; `model-probe/` depends on the crate of
+the main tree by path, not on a copy): flash **555,992 B**, 27 % of the board's 2 MiB, made of
+`.rodata` 461,172 B (448,155 of it the embedded `spec.json`), `.text` 94,692 B and the vector
+table 128 B; `.data` 0, `.bss` 16 B; the heap is the probe's own 4 MiB in SDRAM. Of the `.text`
+symbols (`arm-none-eabi-nm -C -S`): the model crate 48,118 B, `serde_json` 16,160 B, core,
+`alloc` and compiler builtins 24,830 B, the probe's own replay 5,482 B.
+
+What it does not prove: nothing ran on a board. The probe would parse the spec three times
+(one per model and one to read the stories), and the heap that needs with 32-bit pointers was
+not measured (2.1 MB live per parsed spec on the 64-bit host, section 4.D). The crate still
+panics on some inputs it does not check (slice indices, a trace that is empty); a `no_std`
+build has no unwinding, so on a device each of those is a reset. Listing them is the next unit,
+not this one.
