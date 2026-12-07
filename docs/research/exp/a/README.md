@@ -172,12 +172,21 @@ The 16 firmware modules without a call, with the number of definitions in each:
 
 What that means, and what it does not mean:
 
-- **Hardware paths are not reachable in the simulator.** `hosts.sd`, `keystore.memorycard`,
-  `keystore.javacard.*` are behind a hardware check the simulator fails; the stories run on
-  `RAMKeyStore`. No story trace will ever carry a contract for them. They need their own
-  fakes and tests, not more tracing. This is the first firm split of the port map into
-  "a story can prove it" and "only a unit test with a fake can prove it".
-- **Not established** for `qrencoder` and the five screens (`settings`, `alert`, `prompt`,
+- **One hardware gate is established, with direct evidence: the memory card.**
+  `specter.py:156` picks the keystore with `keystore.is_available()`; `MemoryCard.is_available`
+  returns False at `keystore/memorycard.py:51` when no card is inserted; the trace holds 55
+  calls of `uscard.CardConnection.isCardInserted`, every one returning `false`. So
+  `keystore.memorycard` and the javacard applets (`keystore.javacard.applets.*`) cannot be
+  reached by any story in this simulator. The keystore in use is a `RAMKeyStore` (its methods
+  carry 1,263 records). Those modules need their own fakes and unit tests, not more tracing.
+  This is the first firm split of the port map into "a story can prove it" and "only a unit
+  test with a fake can prove it".
+- **Correction (03:10Z).** The first version of this section listed `hosts.sd` under the same
+  gate. That was not verified, and the trace contradicts it: the simulator mounts and opens an
+  SD (`platform.SDCard.mount`, `open` and `file_exists` are traced), and the gate at
+  `hosts/sd.py:31` was never shown to fail. The functions of `SDCardHost` are simply not
+  called by the 55 stories. The module belongs with `qrencoder` and the screens below.
+- **Not established** for `qrencoder`, `hosts.sd` and the five screens (`settings`, `alert`, `prompt`,
   `progress`, `qralert`): whether the stories never trigger them, or the calls take a path the
   tracer does not see (a callback stored in a C object before the tracer ran, a nested
   function, a classmethod or bound method, which are not wrapped). Hypothesis, not a result.
