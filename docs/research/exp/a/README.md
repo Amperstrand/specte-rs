@@ -193,6 +193,13 @@ What that means, and what it does not mean:
   or it dies on memory. The summary reports `sweep` from now on, so the next change to the
   tracer shows at once whether it moved. Practically the pre-import pass carries the run:
   nothing after it gets wrapped.
+- **One cause tested and rejected (01:45Z).** If the module scan were what made a pass slow,
+  skipping it unless a module appeared would let passes finish. It does not: with the scan
+  skipped the result is the same (1 of 55 processes reached 200 passes, 11 heartbeat lines,
+  55 of 55 stories, 58,237 records, 338 functions). The thread is starved whatever a pass
+  contains, which points at the interpreter lock being held by the firmware's main thread
+  (LVGL's C code) rather than at the tracer's own work. That is a hypothesis again; the
+  measurement only rules the scan out. The change was reverted, the tool is as in step 3.
 
 **A regression of step 3, found by the suite and fixed.** A first attempt wrapped the button
 callbacks the launcher registers while screens are built. The wrapper was not marked as one,
