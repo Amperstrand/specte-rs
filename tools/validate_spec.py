@@ -84,6 +84,11 @@ def integrity(spec: dict) -> list[str]:
     for table, module_table in (("network_names", "NETWORK_NAMES"), ("network_short_names", "NETWORK_SHORT_NAMES")):
         if spec["menus"].get(table) != getattr(sys.modules["specter_harness.spec"], module_table):
             errors.append(f"spec/menus.json {table} differs from {module_table} in the Python model")
+    # a story names its network: the Robot suites start the device on regtest, so a setup
+    # without one would replay on another network here than in the suites
+    for s in spec["stories"]:
+        if (s.get("setup") or {}).get("vars", {}).get("network") is None:
+            errors.append(f"story {s['id']}: the setup names no network (the Robot suites run it on regtest)")
     # stories reference templates
     for s in spec["stories"]:
         for i, st in enumerate(s["steps"]):

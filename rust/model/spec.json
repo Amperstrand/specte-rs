@@ -2968,7 +2968,10 @@
   {
    "id": "divergence.bip85_bytes_refused",
    "setup": {
-    "state": "boot"
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
    },
    "steps": [
     {
@@ -3100,7 +3103,10 @@
   {
    "id": "divergence.bip85_wif_title",
    "setup": {
-    "state": "boot"
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
    },
    "steps": [
     {
@@ -3217,7 +3223,10 @@
   {
    "id": "divergence.bip85_xprv_title",
    "setup": {
-    "state": "boot"
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
    },
    "steps": [
     {
@@ -3334,7 +3343,10 @@
   {
    "id": "divergence.storage_delete_cancel",
    "setup": {
-    "state": "boot"
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
    },
    "steps": [
     {
@@ -3457,7 +3469,10 @@
   {
    "id": "divergence.settings_usb_error_with_key",
    "setup": {
-    "state": "boot"
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
    },
    "steps": [
     {
@@ -3651,7 +3666,10 @@
   {
    "id": "divergence.wallet_address_after_info",
    "setup": {
-    "state": "boot"
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
    },
    "steps": [
     {

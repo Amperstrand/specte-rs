@@ -52,8 +52,10 @@ fn check_step(story: &str, i: usize, last: &Snapshot, response: Option<&str>, ex
         }
     }
     if let Some(msg) = expect.get("message").and_then(|v| v.as_str()) {
-        if !last.message.contains(msg) && !last.labels.iter().any(|l| l == msg) {
-            fail!("message {:?} not found; model message {:?}", msg, last.message);
+        let on_screen = last.title == msg || last.note == msg || last.message == msg
+            || last.labels.iter().any(|l| l == msg);
+        if !on_screen {
+            fail!("message {:?} not found on screen; model message {:?}", msg, last.message);
         }
     }
     if let Some(buttons) = expect.get("buttons").and_then(|b| b.as_array()) {
