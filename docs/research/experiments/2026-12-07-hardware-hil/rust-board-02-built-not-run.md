@@ -98,6 +98,7 @@ All on the host, from `rust/board/` unless said otherwise.
 | the firmware | `cargo build --release -p specte-board` | exit 0, 0 warnings |
 | the firmware's loop on the host | `cargo host-run -p specte-device --example loopback`, driven by `tools/console.py --loopback` | screen, digits, pin, `!status`, `!identity`: 5 of 5 answered in 2 s; a refused command and a line that is not JSON give exit code 1; `quit` answered |
 | the script over a real tty | `tools/console.py --port <pty> --wait-boot`, the loopback behind the far end, port opened before the device started | 4 of 4 answered, the boot report read first; `quit` answered |
+| the script over a pyserial URL | `--port socket://127.0.0.1:<port>`, a throwaway TCP bridge on the host with the loopback behind it | 3 of 3 answered, the boot report read first |
 | clippy, `-D warnings` | board target, the three crates; host, device (with the example) and render with `--all-targets` | clean |
 | rustfmt | `cargo fmt --check` | clean |
 | the gate of `rust/` | `cargo test -q`, `cargo build -q -p specte-sim`, from `rust/` | both exit 0, on the branch and again on the tree merged with `main` (the wallet PR's 2,334 vector tests included) |
@@ -119,30 +120,47 @@ takes to parse; how long a screen takes to draw and to present; that the touch m
 with the documentation; that the console carries a whole screen event (the longest is 659 bytes,
   the extended xpub menu, over the console's 512-byte send buffer; the firmware waits for
   the buffer to drain, and does not read while it waits); that
-the panel shows the first screen.
+the panel shows the first screen. Nor the exporter's console itself (`rfc2217`): opening it
+is opening the board's console, which belongs to whoever holds the seat.
 
 ## Blockers
 
-- **The board.** It is in use by another session; the virtual COM port is held by
-  `f469-console.service`, and `f469-campaign.service` resets the board every 7 minutes 38
-  seconds. Both are foreign to this lane and stay as they are until their owner stops them.
-  The window is the owner's to grant.
+- **The board is a seat, and another lane sits in it.** The board is the labgrid place
+  `f469-specter-film`: whoever holds it is the only one who flashes, resets or opens its
+  console. `specte-hil-spike` has held it since 12:50 UTC today (its step 2, the stories over
+  the console). This lane queues behind it. Issue #21 (label `board-window`) is the handoff,
+  and there is an entry for the holder on the seats board (`/root/bench/SEATS.md`). No
+  reservation is placed: an allocated reservation that nobody acquires keeps the board from
+  everyone, so the agent that picks up #21 places it when it starts.
+- **A correction to the first version of this report.** It named two systemd units on
+  `ai-legion-small` (`f469-console.service`, `f469-campaign.service`) as the blockers. That
+  was wrong. Their owner stopped them at 12:46 UTC, the console is the bench exporter's
+  (ser2net), and the seat was the lock all along. The brief told me to ask in my pane once
+  the rest was done, which I did; but I never ran `labgrid-client who` and never wrote on the
+  seats board, so the waiting was invisible to the one lane that could have planned around
+  it.
 - **No serial target on the host side.** The harness has no `target=serial` executor yet (the
-  hil-spike lane's). Until it exists the board is driven by hand over the COM port.
+  hil-spike lane's). Until it exists the board is driven by hand over its console.
 - **Playbook parts 07, 08 and 11** are being rewritten by the playbook's owner after their
   survey, in the shared checkout, not committed. I did not touch them. What this lane learned
   for that rewrite is in the last section.
 
 ## Next
 
-One board window of about 30 minutes, with the owner present, on `ai-legion-small`:
+Whoever picks up #21. The window is about 30 minutes; the seats board and the seats canon
+(conwrt-bench `docs/labgrid-coordination.md`) say how the seat is taken and given back.
 
-1. Their owner stops `f469-campaign.service` and `f469-console.service` for the window.
-2. Start the script, which opens the COM port and waits for the board to boot (up to two
-   minutes): `python3 tools/console.py --port /dev/ttyACM0 --wait-boot 120 '{"cmd":"screen"}'
+1. `labgrid-client who`. Then hold the place: `labgrid-client reserve --wait
+   name=f469-specter-film`, and an entry on the seats board with the estimate.
+2. Save what is on the board before changing it: read the whole 2 MiB of flash (`st-flash
+   read`) into a dated file under `/opt/bench/backups/` on `ai-legion-small`. It runs the
+   hil-spike lane's firmware, with that lane's data on it.
+3. Start the script, which opens the console and waits for the board to boot (up to two
+   minutes): `python3 tools/console.py --port <console> --wait-boot 120 '{"cmd":"screen"}'
    '{"cmd":"digits","value":"1234"}' '{"cmd":"pin","value":"1234"}' '!status' '!identity'`.
+   The console is the exporter's (a pyserial `rfc2217://` URL; the seats board has the port).
    The port has to be open before the board is reset (see the finding above).
-3. Flash, which resets the board: `st-flash --connect-under-reset --serial
+4. Flash, which resets the board: `st-flash --connect-under-reset --serial
    066FFF505567494867224125 write specte-board.elf` (the image above, copied to that host).
    The script reads the boot report: six plain lines, in this order: booting; `sdram: ...
    quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS`; the display; `touch:
@@ -150,14 +168,15 @@ One board window of about 30 minutes, with the owner present, on `ai-legion-smal
    heap in use; state pin.setup.choose`; `specte-board: up; the first screen took D ms to
    draw, P ms to present; console up`. Then the first screen event, sequence 1, title
    "Choose your PIN code". Then it sends the five lines and prints the answers.
-4. A second run of the script with `quit`, which starts the board over: the boot report again.
-5. By finger: four keys, then Next, with a run of the script without lines (`--wait-boot 5`)
+5. A second run of the script with `quit`, which starts the board over: the boot report again.
+6. By finger: four keys, then Next, with a run of the script without lines (`--wait-boot 5`)
    left listening so the pointer lines are written. The coordinates should be under 480 and
    800, and the answers the same lines the commands gave.
-6. A photo of the panel at steps 3 and 5, next to `first-screen.png` and
+7. A photo of the panel at steps 4 and 6, next to `first-screen.png` and
    `pin-three-digits.png` from the renderer.
-7. Their owner flashes the board back from
-   `/opt/bench/backups/f469-micronuts-wallet-2026-11-14.bin` and starts the two services.
+8. Leave the board as it was found: flash the file from step 2 back, write the seats entry,
+   release the place. The two stopped units on `ai-legion-small` stay stopped: that is their
+   owner's decision.
 
 What I expect to learn and cannot say now: the three timings in the boot report, and whether
 the touch coordinates need a mapping. What could go wrong on the first try: a hang before the
