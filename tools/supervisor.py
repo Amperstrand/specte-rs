@@ -65,7 +65,8 @@ NEVER_TOUCH = (
     "python/specter_harness/rust_sim.py", "python/specter_harness/spec_driver.py",
     "port/map.json", "README.md", "docs/prompts/", "docs/windows/",
 )
-RENDERED_WIDGET_TYPES = {"label", "btn", "page"}
+# in step with tools/status.py: the widget types the match arms of specte_model::snapshot_widgets draw
+RENDERED_WIDGET_TYPES = {"label", "btn", "page", "sw", "table", "ta", "btnm", "qrcode", "arc", "mbox"}
 AGENT_TIMEOUT = 1500      # one agent run, seconds
 GATE_TIMEOUT = 2400       # one full gate, seconds
 MAX_ATTEMPTS = 3

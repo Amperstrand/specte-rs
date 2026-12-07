@@ -1,0 +1,908 @@
+{
+  "$comment": "Hand-written stories (2026-12-06) for six paths on which the spec model and the firmware differed. Every expectation is the legacy simulator's own output: the steps are the recorded path, kept in docs/research/experiments/2026-12-06-process-improvement/confirmed-divergence-stories.json. Change a step only with a new recording.",
+  "description": "Firmware-confirmed divergences: BIP-85 results, the storage file list, the settings error alert, the wallet address index.",
+  "stories": [
+    {
+      "id": "divergence.bip85_bytes_refused",
+      "title": "BIP-85 raw entropy: one byte is refused with the alert 'Application error'; OK returns to the main menu",
+      "tags": [
+        "divergences",
+        "bip85"
+      ],
+      "setup": {
+        "state": "boot"
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Raw entropy (16-64 bytes)",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "1"
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Number of bytes to generate"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "1"
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "alert",
+            "title": "Application error",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "divergence.bip85_wif_title",
+      "title": "BIP-85 WIF key: the result screen is titled 'Derived private key'; Save to SD card shows the alert 'Success'",
+      "tags": [
+        "divergences",
+        "bip85"
+      ],
+      "setup": {
+        "state": "boot"
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "WIF key (single private key)",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "1"
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "qr_with_sd",
+            "title": "Derived private key",
+            "note": "index: 1",
+            "buttons": [
+              "Close",
+              "Save to SD card"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Save to SD card",
+          "expect": {
+            "screen": "alert",
+            "title": "Success",
+            "buttons": [
+              "Close"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "divergence.bip85_xprv_title",
+      "title": "BIP-85 master private key: the result screen is titled 'Derived master private key'; Save to SD card shows the alert 'Success'",
+      "tags": [
+        "divergences",
+        "bip85"
+      ],
+      "setup": {
+        "state": "boot"
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master private key (xprv)",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "1"
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "qr_with_sd",
+            "title": "Derived master private key",
+            "note": "index: 1",
+            "buttons": [
+              "Close",
+              "Save to SD card"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Save to SD card",
+          "expect": {
+            "screen": "alert",
+            "title": "Success",
+            "buttons": [
+              "Close"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "divergence.storage_delete_cancel",
+      "title": "Storage menu: Delete key, then Cancel on the file list, returns to the storage menu",
+      "tags": [
+        "divergences",
+        "storage"
+      ],
+      "setup": {
+        "state": "boot"
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Settings",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Flash & SD card storage",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Save key",
+              "Load key",
+              "Delete key",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Delete key",
+          "expect": {
+            "screen": "menu",
+            "title": "Select a file",
+            "buttons": [
+              "Cancel"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Cancel",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Save key",
+              "Load key",
+              "Delete key",
+              " Back"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "divergence.settings_usb_error_with_key",
+      "title": "Device settings, Communication, USB communication, Confirm with a key loaded: OK leaves the error alert for the settings menu",
+      "tags": [
+        "divergences",
+        "settings",
+        "usb"
+      ],
+      "setup": {
+        "state": "boot"
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Settings",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Switch network (Regtest)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Bitcoin Mainnet",
+              "Liquid Mainnet",
+              "Testnet",
+              "Signet",
+              "Regtest",
+              "Liquid Testnet",
+              "Liquid Regtest",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Bitcoin Mainnet",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Device settings",
+          "expect": {
+            "screen": "menu",
+            "title": "Device settings",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "Communication",
+              "About this device",
+              "Change PIN code",
+              "Reboot",
+              "Wipe the device",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Communication",
+          "expect": {
+            "screen": "menu",
+            "title": "Communication settings",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "USB communication",
+              "QR scanner",
+              "SD card",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "USB communication",
+          "expect": {
+            "screen": "host_settings",
+            "title": "USB communication",
+            "buttons": [
+              "Cancel",
+              "Confirm",
+              "Cancel",
+              "Confirm"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Confirm",
+          "expect": {
+            "screen": "alert",
+            "title": "Error!",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              " Back"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "divergence.wallet_address_after_info",
+      "title": "Wallet: after Show detailed information the address screen is back at Receiving address #0",
+      "tags": [
+        "divergences",
+        "wallets"
+      ],
+      "setup": {
+        "state": "boot"
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Settings",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Switch network (Regtest)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Bitcoin Mainnet",
+              "Liquid Mainnet",
+              "Testnet",
+              "Signet",
+              "Regtest",
+              "Liquid Testnet",
+              "Liquid Regtest",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Bitcoin Mainnet",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Wallets",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Default",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Default",
+          "expect": {
+            "screen": "wallet_address",
+            "title_prefix": "Default  #",
+            "note": "Receiving address #0",
+            "buttons": [
+              "Close",
+              "",
+              "",
+              " Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "",
+          "expect": {
+            "screen": "wallet_address",
+            "title_prefix": "Default  #",
+            "note": "Receiving address #1",
+            "buttons": [
+              "Close",
+              "",
+              "",
+              " Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Settings",
+          "expect": {
+            "screen": "menu",
+            "title": "Default",
+            "note": "What do you want to do?",
+            "buttons": [
+              "Show detailed information",
+              "Export wallet descriptor",
+              " Change the name",
+              " Delete wallet",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show detailed information",
+          "expect": {
+            "screen": "wallet_info",
+            "title": "Default",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "wallet_address",
+            "title_prefix": "Default  #",
+            "note": "Receiving address #0",
+            "buttons": [
+              "Close",
+              "",
+              "",
+              " Settings"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
