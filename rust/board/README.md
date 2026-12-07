@@ -95,6 +95,12 @@ and the fonts.
 - The linker is not told to use `link.x` unless someone says so. Without it the link
   "succeeds" with a warning about a missing `_start`, and the image has no vector
   table and no code. `.cargo/config.toml` passes it.
+- `embassy-futures` has no `select!` macro. `embassy_futures::select::select` takes the two
+  futures and answers with an `Either`; the firmware's loop is written that way.
+- `Model::new` needs `std`. On the board, and in the tests of `specte-device`, the model is
+  built with `Model::with_clock`, which takes the clock to use.
+- In a crate without `std` nothing from `alloc` is in the prelude: `format!`, `vec`, `Box`,
+  `String` and `ToString` are each an import away (`use alloc::string::ToString;` and so on).
 
 ## Status
 

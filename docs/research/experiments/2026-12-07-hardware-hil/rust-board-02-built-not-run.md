@@ -66,10 +66,14 @@ Three things I found on the way and did not change, because they are not mine to
 
 And one about the host side of the cable, found by running the script against a
 pseudo-terminal: **opening a COM port discards what arrived before it was opened** (pyserial
-flushes its input in `open`, `serialposix.py:344`). The board's boot report and its first
-screen come once, at boot. So the window opens the port first and resets the board after;
+flushes its input in `open`, `serialposix.py:344`; the `rfc2217` kind purges in `open` too). The
+board's boot report and its first screen come once, at boot. So the window opens the port first and resets the board after;
 the script waits for the boot report (`--wait-boot`) before it sends anything. Had I opened
-the port after flashing, I would have missed the three timings the window is for.
+the port after flashing, I would have missed the three timings the window is for. Two more traps of a host check with a
+pseudo-terminal, each found the slow way and now in the script's comments: until the port is
+opened the terminal echoes, so the device's own first lines come back to it as input; and a
+pipe has no timeout, so a read that waits is a read that never returns, and a buffered reader
+hides lines from `select`.
 
 ## State
 
