@@ -394,6 +394,7 @@ class SpecModel:
             for _ in range(depth):
                 if self.stack:
                     self.stack.pop()
+            self.as_popup = False
         elif target == "$pipeline":
             self._start_pipeline(flags.pop("$pipeline", "tx.sign"))
             return
@@ -404,8 +405,6 @@ class SpecModel:
             target = self.state
         self.state = target
         self.in_host_request = False
-        if target == "$pop":
-            self.as_popup = False
         # automatic transitions (boot)
         for _ in range(10):
             auto = [t for t in self.spec["transitions"]
@@ -788,6 +787,7 @@ class SpecModel:
             self._answer_prompt(confirm, "Confirm", "Cancel")
             return snap
         # no GUI: answer from the command examples / simple derivations
+        self.as_popup = False   # no screen was opened, so nothing is a popup
         example = cmd.get("example", {})
         if cmd_id == "fingerprint":
             self.host_result = self.spec["story_meta"]["test_mnemonic"]["fingerprint"] if self.vars.get("test_mnemonic") else "73c5da0a"
