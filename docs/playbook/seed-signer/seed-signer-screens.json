@@ -1,0 +1,3623 @@
+{
+ "$comment": "Draft of SeedSigner's screens in the lane's screens.json schema, written by crawl_seed_signer.py (Python ast) and not yet reviewed line by line. Every class deriving from BaseScreen (gui/screens/screen.py) is one entry; the id is the class name in snake case without the trailing 'screen'. purpose = class docstring (or 'No docstring.') plus what it draws. widgets: title / message / button / note come from string literals in the class and its crawled bases below BaseScreen, and from the literals views pass when they run the screen (run_screen(Screen, title=..., button_data=...); note says 'passed by a view'); parameter names, colours, units and alphabet samples are left out; text is the literal, the note its file:line; a menu class has one repeated item widget listing its labels in source order; qr / icon / progress / pillow_draw entries are Renderer draw calls (type pillow_draw has no counterpart in the lane). box and color are not in the data because SeedSigner computes them in code. result quotes the return statements; inputs names the input calls and input constants referenced. base is the first base class as resolved by the crawler. screen_base lists the draw primitives instead of the lane's per-screen chrome: the base class has no topbar, battery icon or loader unless it calls them (see its own draw calls in the note).",
+ "screen_base": {
+  "legacy_class": "BaseScreen",
+  "module": "src/seedsigner/gui/screens/screen.py",
+  "widgets": [
+   {
+    "role": "show_image",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 40 call(s) in 19 screen class(es), first at src/seedsigner/views/screensaver.py:94"
+   },
+   {
+    "role": "text",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 21 call(s) in 8 screen class(es), first at src/seedsigner/views/screensaver.py:108"
+   },
+   {
+    "role": "render_buttons",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 13 call(s) in 5 screen class(es), first at src/seedsigner/gui/screens/screen.py:248"
+   },
+   {
+    "role": "render_keys",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 10 call(s) in 3 screen class(es), first at src/seedsigner/gui/screens/screen.py:1215"
+   },
+   {
+    "role": "paste",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 7 call(s) in 4 screen class(es), first at src/seedsigner/views/screensaver.py:90"
+   },
+   {
+    "role": "rounded_rectangle",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 7 call(s) in 3 screen class(es), first at src/seedsigner/gui/screens/scan_screens.py:151"
+   },
+   {
+    "role": "line",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 5 call(s) in 3 screen class(es), first at src/seedsigner/gui/screens/psbt_screens.py:293"
+   },
+   {
+    "role": "render_amount",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 5 call(s) in 1 screen class(es), first at src/seedsigner/gui/screens/psbt_screens.py:595"
+   },
+   {
+    "role": "render_possible_matches",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 4 call(s) in 1 screen class(es), first at src/seedsigner/gui/screens/seed_screens.py:249"
+   },
+   {
+    "role": "draw_line_segment",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 3 call(s) in 1 screen class(es), first at src/seedsigner/gui/screens/psbt_screens.py:472"
+   },
+   {
+    "role": "rectangle",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 3 call(s) in 3 screen class(es), first at src/seedsigner/gui/screens/screen.py:163"
+   },
+   {
+    "role": "arc",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 3 call(s) in 1 screen class(es), first at src/seedsigner/gui/screens/screen.py:176"
+   },
+   {
+    "role": "initialize_display",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 2 call(s) in 2 screen class(es), first at src/seedsigner/views/settings_views.py:254"
+   },
+   {
+    "role": "draw_zone_labels",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 2 call(s) in 1 screen class(es), first at src/seedsigner/gui/screens/seed_screens.py:1322"
+   },
+   {
+    "role": "copy",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 1 call(s) in 1 screen class(es), first at src/seedsigner/views/screensaver.py:198"
+   },
+   {
+    "role": "invert",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 1 call(s) in 1 screen class(es), first at src/seedsigner/views/settings_views.py:257"
+   },
+   {
+    "role": "ellipse",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 1 call(s) in 1 screen class(es), first at src/seedsigner/gui/screens/scan_screens.py:209"
+   },
+   {
+    "role": "render_brightness_tip",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 1 call(s) in 1 screen class(es), first at src/seedsigner/gui/screens/screen.py:846"
+   },
+   {
+    "role": "render_border",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 1 call(s) in 1 screen class(es), first at src/seedsigner/gui/screens/screen.py:1002"
+   },
+   {
+    "role": "show_image_pan",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 1 call(s) in 1 screen class(es), first at src/seedsigner/gui/screens/seed_screens.py:1362"
+   },
+   {
+    "role": "display_blank_screen",
+    "type": "pillow_draw",
+    "note": "Renderer draw primitive available to every screen, not chrome: 1 call(s) in 1 screen class(es), first at src/seedsigner/controller.py:374"
+   }
+  ],
+  "result": "No docstring. Base class methods: __post_init__ L32, get_threads L53, display L60, clear_screen L86, _render L94, _run_callback L105, _run L116; its own draw/menu calls: self.renderer.show_image x1"
+ },
+ "screens": {
+  "address_verification_sig_type": {
+   "legacy_class": "AddressVerificationSigTypeScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Single Sig",
+     "note": "literal at src/seedsigner/views/seed_views.py:1784 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Multisig",
+     "note": "literal at src/seedsigner/views/seed_views.py:1785 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Verify Address",
+     "note": "literal at src/seedsigner/views/seed_views.py:1793 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Sig type can't be auto-detected from this address. Please specify:",
+     "note": "literal at src/seedsigner/views/seed_views.py:1794 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1388"
+  },
+  "base_top_nav": {
+   "legacy_class": "BaseTopNavScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "BaseScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Screen Title",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:211"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "2 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "1 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: _run L258 `self.top_nav.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:208"
+  },
+  "button_list": {
+   "legacy_class": "ButtonListScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "BaseTopNavScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Advanced",
+     "note": "literal at src/seedsigner/views/settings_views.py:16 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Hardware",
+     "note": "literal at src/seedsigner/views/settings_views.py:17 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "I/O test",
+     "note": "literal at src/seedsigner/views/settings_views.py:18 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Donate",
+     "note": "literal at src/seedsigner/views/settings_views.py:19 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Version",
+     "note": "literal at src/seedsigner/views/settings_views.py:20 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "New seed",
+     "note": "literal at src/seedsigner/views/tools_views.py:22 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "New seed",
+     "note": "literal at src/seedsigner/views/tools_views.py:23 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Scan a seed",
+     "note": "literal at src/seedsigner/views/psbt_views.py:24 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Calc 12th/24th word",
+     "note": "literal at src/seedsigner/views/tools_views.py:24 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Enter 12-word seed",
+     "note": "literal at src/seedsigner/views/psbt_views.py:25 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Address explorer",
+     "note": "literal at src/seedsigner/views/tools_views.py:25 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Enter 24-word seed",
+     "note": "literal at src/seedsigner/views/psbt_views.py:26 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Verify address",
+     "note": "literal at src/seedsigner/views/tools_views.py:26 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Enter Electrum seed",
+     "note": "literal at src/seedsigner/views/psbt_views.py:27 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Load a seed",
+     "note": "literal at src/seedsigner/views/seed_views.py:27 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Tools",
+     "note": "literal at src/seedsigner/views/tools_views.py:33 passed by a view"
+    },
+    {
+     "role": "note",
+     "type": "label",
+     "style": "hint",
+     "note": "31 more literals cut; all are in seed-signer-strings.json"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "note",
+     "type": "label",
+     "note": "1 more entries cut by the crawler"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:296"
+  },
+  "dire_warning": {
+   "legacy_class": "DireWarningScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "WarningScreen",
+   "purpose": "Exclamation point icon + orange DIRE_WARNING color Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "I understand | Review & edit | Discard | Proceed anyway | Discard transaction | Discard transaction | Discard transaction | Discard transaction | Discard transa",
+     "repeat": "button_data",
+     "note": "labels in source order: I understand | Review & edit | Discard | Proceed anyway | Discard transaction | Discard transaction | Discard transaction | Discard transaction | Discard transaction | Discard transaction | Discard transaction | Discard transaction | Try again | Review seed words | Try again | Review SeedQR | Review SeedQR"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "Classified Info!",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1058"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Caution",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1045 inherited from WarningScreen"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "Privacy Leak!",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1048 inherited from WarningScreen"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Review & edit",
+     "note": "literal at src/seedsigner/views/seed_views.py:274 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Discard",
+     "note": "literal at src/seedsigner/views/seed_views.py:275 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Invalid Mnemonic!",
+     "note": "literal at src/seedsigner/views/seed_views.py:286 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Checksum failure; not a valid seed phrase.",
+     "note": "literal at src/seedsigner/views/seed_views.py:289 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Proceed anyway",
+     "note": "literal at src/seedsigner/views/psbt_views.py:598 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Caution",
+     "note": "literal at src/seedsigner/views/psbt_views.py:611 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "This address can't be verified as yours unless you scan your descriptor.",
+     "note": "literal at src/seedsigner/views/psbt_views.py:613 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Discard transaction",
+     "note": "literal at src/seedsigner/views/psbt_views.py:666 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Suspicious Transaction",
+     "note": "literal at src/seedsigner/views/psbt_views.py:671 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Likely an Attack!",
+     "note": "literal at src/seedsigner/views/psbt_views.py:672 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "The transaction's change/self-transfer output is not going back to your wallet.",
+     "note": "literal at src/seedsigner/views/psbt_views.py:673 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Discard transaction",
+     "note": "literal at src/seedsigner/views/psbt_views.py:837 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Suspicious Transaction",
+     "note": "literal at src/seedsigner/views/psbt_views.py:842 passed by a view"
+    },
+    {
+     "role": "note",
+     "type": "label",
+     "style": "hint",
+     "note": "44 more literals cut; all are in seed-signer-strings.json"
+    },
+    {
+     "role": "note",
+     "type": "label",
+     "note": "2 more entries cut by the crawler"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/screen.py:928). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/screen.py:928)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:1054"
+  },
+  "donate": {
+   "legacy_class": "DonateScreen",
+   "module": "src/seedsigner/gui/screens/settings_screens.py",
+   "base": "BaseTopNavScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Donate",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:298"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "SeedSigner is 100%% free & open source, funded solely by the Bitcoin community.",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:303"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "2 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "1 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: _run L258 `self.top_nav.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/settings_screens.py:296"
+  },
+  "error": {
+   "legacy_class": "ErrorScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "WarningScreen",
+   "purpose": "X icon + red ERROR color Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "I understand | Back to Main Menu | Back to Main Menu",
+     "repeat": "button_data",
+     "note": "labels in source order: I understand | Back to Main Menu | Back to Main Menu"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Error",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1068"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Caution",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1045 inherited from WarningScreen"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "Privacy Leak!",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1048 inherited from WarningScreen"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "System Error",
+     "note": "literal at src/seedsigner/views/view.py:384 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Back to Main Menu",
+     "note": "literal at src/seedsigner/views/view.py:387 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Hardware Error",
+     "note": "literal at src/seedsigner/views/view.py:399 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Cannot access camera",
+     "note": "literal at src/seedsigner/views/view.py:400 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Disconnect power and check for a loose camera connection.",
+     "note": "literal at src/seedsigner/views/view.py:401 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Back to Main Menu",
+     "note": "literal at src/seedsigner/views/view.py:402 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/screen.py:928). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/screen.py:928)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:1064"
+  },
+  "io_test": {
+   "legacy_class": "IOTestScreen",
+   "module": "src/seedsigner/gui/screens/settings_screens.py",
+   "base": "BaseTopNavScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "I/O Test",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:59"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Clear",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:129"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Clear",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:140"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Exit",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:166"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Capturing image...",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:181"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Clear",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:231"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "9 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "2 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    }
+   ],
+   "result": "Return statements: _run L264 `None`; _run L258 `self.top_nav.selected_button`",
+   "inputs": [
+    "input: CHEVRON_DOWN",
+    "input: CHEVRON_LEFT",
+    "input: CHEVRON_RIGHT",
+    "input: CHEVRON_UP",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_PRESS",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/settings_screens.py:56"
+  },
+  "keyboard": {
+   "legacy_class": "KeyboardScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "BaseTopNavScreen",
+   "purpose": "Generalized Screen for a single Keyboard layout writing user input to a TextEntryDisplay. Args: * rows * cols * keyboard_font_name * keyboard_font_size: Specif Draws with: render_buttons, render_keys, show_image.",
+   "widgets": [
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "5 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "4 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "render_keys",
+     "type": "pillow_draw",
+     "note": "1 call(s), first at src/seedsigner/gui/screens/screen.py:1215"
+    }
+   ],
+   "result": "Return statements: _run L1235 `RET_CODE__BACK_BUTTON`; _run L1249 `self.user_input.strip()`; _run L1290 `self.user_input`; update_title L1321 `False`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEYS__LEFT_RIGHT_UP_DOWN",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_PRESS",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: WRAP_LEFT",
+    "input: WRAP_RIGHT",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:1105"
+  },
+  "large_button": {
+   "legacy_class": "LargeButtonScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "BaseTopNavScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Restart",
+     "note": "literal at src/seedsigner/views/view.py:228 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Power off",
+     "note": "literal at src/seedsigner/views/view.py:229 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Reset / Power",
+     "note": "literal at src/seedsigner/views/view.py:235 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "6 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "2 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: _run L670 `ret`; _run L734 `self.top_nav.selected_button`; _run L735 `self.selected_button`; _run L258 `self.top_nav.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:576"
+  },
+  "large_icon_status": {
+   "legacy_class": "LargeIconStatusScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "OK | Select a different seed | OK | OK",
+     "repeat": "button_data",
+     "note": "labels in source order: OK | Select a different seed | OK | OK"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Success!",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:916"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Select a different seed",
+     "note": "literal at src/seedsigner/views/psbt_views.py:635 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Seed Can't Sign",
+     "note": "literal at src/seedsigner/views/psbt_views.py:644 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "None of the inputs in this transaction are controlled by this seed.",
+     "note": "literal at src/seedsigner/views/psbt_views.py:647 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Backup Verified",
+     "note": "literal at src/seedsigner/views/seed_views.py:1395 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Success!",
+     "note": "literal at src/seedsigner/views/seed_views.py:1397 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "All mnemonic backup words were successfully verified!",
+     "note": "literal at src/seedsigner/views/seed_views.py:1398 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "OK",
+     "note": "literal at src/seedsigner/views/seed_views.py:1399 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Confirm SeedQR",
+     "note": "literal at src/seedsigner/views/seed_views.py:1714 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Success!",
+     "note": "literal at src/seedsigner/views/seed_views.py:1715 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Your transcribed SeedQR successfully scanned and yielded the same seed.",
+     "note": "literal at src/seedsigner/views/seed_views.py:1716 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "OK",
+     "note": "literal at src/seedsigner/views/seed_views.py:1718 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/screen.py:928). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/screen.py:928)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:915"
+  },
+  "load_multisig_wallet_descriptor": {
+   "legacy_class": "LoadMultisigWalletDescriptorScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Multisig Verification",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1564"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Load your multisig wallet descriptor to verify your receive/self-transfer or cha",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1569"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Scan descriptor",
+     "note": "literal at src/seedsigner/views/seed_views.py:2023 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Cancel",
+     "note": "literal at src/seedsigner/views/seed_views.py:2024 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1562"
+  },
+  "logo": {
+   "legacy_class": "LogoScreen",
+   "module": "src/seedsigner/views/screensaver.py",
+   "base": "BaseScreen",
+   "purpose": "No docstring. Draws with: .",
+   "widgets": [],
+   "result": "Return statements: get_random_partner L41 `self.partners[random.randrange(len(self.partners))]`",
+   "inputs": [
+    "none in this class or its crawled bases: no menu and no input call"
+   ],
+   "source": "src/seedsigner/views/screensaver.py:21"
+  },
+  "main_menu": {
+   "legacy_class": "MainMenuScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "LargeButtonScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Scan",
+     "note": "literal at src/seedsigner/views/view.py:192 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Seeds",
+     "note": "literal at src/seedsigner/views/view.py:193 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Tools",
+     "note": "literal at src/seedsigner/views/view.py:194 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Settings",
+     "note": "literal at src/seedsigner/views/view.py:195 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Home",
+     "note": "literal at src/seedsigner/views/view.py:202 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "6 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "2 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: _run L670 `ret`; _run L734 `self.top_nav.selected_button`; _run L735 `self.selected_button`; _run L258 `self.top_nav.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:1326"
+  },
+  "multisig_wallet_descriptor": {
+   "legacy_class": "MultisigWalletDescriptorScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Descriptor Loaded",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1582"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Policy",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1588"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Signing Keys",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1596"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Return to transaction",
+     "note": "literal at src/seedsigner/views/seed_views.py:2122 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Verify addr",
+     "note": "literal at src/seedsigner/views/seed_views.py:2123 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Address explorer",
+     "note": "literal at src/seedsigner/views/seed_views.py:2124 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "OK",
+     "note": "literal at src/seedsigner/views/seed_views.py:2125 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1577"
+  },
+  "opening_splash": {
+   "legacy_class": "OpeningSplashScreen",
+   "module": "src/seedsigner/views/screensaver.py",
+   "base": "LogoScreen",
+   "purpose": "No docstring. Draws with: paste, show_image, text.",
+   "widgets": [
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "mt",
+     "note": "literal at src/seedsigner/views/screensaver.py:108"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "mt",
+     "note": "literal at src/seedsigner/views/screensaver.py:111"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "With support from:",
+     "note": "literal at src/seedsigner/views/screensaver.py:125"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "mt",
+     "note": "literal at src/seedsigner/views/screensaver.py:130"
+    },
+    {
+     "role": "paste",
+     "type": "pillow_draw",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:90"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_random_partner L41 `self.partners[random.randrange(len(self.partners))]`",
+   "inputs": [
+    "none in this class or its crawled bases: no menu and no input call"
+   ],
+   "source": "src/seedsigner/views/screensaver.py:57"
+  },
+  "psbt_address_details": {
+   "legacy_class": "PSBTAddressDetailsScreen",
+   "module": "src/seedsigner/gui/screens/psbt_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Next recipient",
+     "note": "literal at src/seedsigner/views/psbt_views.py:413 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Next",
+     "note": "literal at src/seedsigner/views/psbt_views.py:416 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/psbt_screens.py:655"
+  },
+  "psbt_change_details": {
+   "legacy_class": "PSBTChangeDetailsScreen",
+   "module": "src/seedsigner/gui/screens/psbt_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "change address",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:736"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "receive address",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:738"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "Address verified!",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:777"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "Distant index {}",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:785"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Next",
+     "note": "literal at src/seedsigner/views/psbt_views.py:476 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Skip verification",
+     "note": "literal at src/seedsigner/views/psbt_views.py:477 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Verify multisig change",
+     "note": "literal at src/seedsigner/views/psbt_views.py:478 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Verify multisig addr",
+     "note": "literal at src/seedsigner/views/psbt_views.py:479 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/psbt_screens.py:706"
+  },
+  "psbt_finalize": {
+   "legacy_class": "PSBTFinalizeScreen",
+   "module": "src/seedsigner/gui/screens/psbt_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Sign Transaction",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:935"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Click to approve this transaction",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:949"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Approve transaction",
+     "note": "literal at src/seedsigner/views/psbt_views.py:1283 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/psbt_screens.py:932"
+  },
+  "psbt_math": {
+   "legacy_class": "PSBTMathScreen",
+   "module": "src/seedsigner/gui/screens/psbt_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Review recipients",
+     "repeat": "button_data",
+     "note": "labels in source order: Review recipients"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Transaction Math",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:508"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "fee",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:624"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "{} change",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:644"
+    },
+    {
+     "role": "render_amount",
+     "type": "pillow_draw",
+     "note": "5 call(s), first at src/seedsigner/gui/screens/psbt_screens.py:595"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "line",
+     "type": "pillow_draw",
+     "note": "1 call(s), first at src/seedsigner/gui/screens/psbt_screens.py:293"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/psbt_screens.py:509). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/psbt_screens.py:509)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/psbt_screens.py:495"
+  },
+  "psbt_op_return": {
+   "legacy_class": "PSBTOpReturnScreen",
+   "module": "src/seedsigner/gui/screens/psbt_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "raw hex data",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:853"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "{} bytes not shown",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:868"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "burns {} sats",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:872"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "(no data)",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:894"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Next",
+     "note": "literal at src/seedsigner/views/psbt_views.py:1260 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: __post_init__ L899 `None`; __post_init__ L910 `None`; get_threads L414 `threads`; _run L479 `ret`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/psbt_screens.py:828"
+  },
+  "psbt_overview": {
+   "legacy_class": "PSBTOverviewScreen",
+   "module": "src/seedsigner/gui/screens/psbt_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Review details",
+     "repeat": "button_data",
+     "note": "labels in source order: Review details"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Review Transaction",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:37"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "1 input",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:93"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "input 1",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:95"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "input 2",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:96"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "input {}",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:100"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "input {}",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:101"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "input {}",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:104"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "recipient 1",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:149"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "recipient {}",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:153"
+    },
+    {
+     "role": "button",
+     "type": "btn",
+     "style": "button",
+     "text": "fee",
+     "note": "literal at src/seedsigner/gui/screens/psbt_screens.py:155"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "line",
+     "type": "pillow_draw",
+     "note": "3 call(s), first at src/seedsigner/gui/screens/psbt_screens.py:293"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/psbt_screens.py:39). Return statements: calculate_destination_col_width L184 `(max_destination_text_width, destination_column)`; truncate_destination_addr L135 `addr`; truncate_destination_addr L137 `addr[:truncate_at] + _('...')`; get_threads L414 `threads`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/psbt_screens.py:39)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/psbt_screens.py:19"
+  },
+  "power_off_not_required": {
+   "legacy_class": "PowerOffNotRequiredScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "BaseTopNavScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Just Unplug It",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1092"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "It is safe to disconnect power at any time.",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1097"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "2 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "1 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: _run L258 `self.top_nav.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:1090"
+  },
+  "qr_display": {
+   "legacy_class": "QRDisplayScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "BaseScreen",
+   "purpose": "No docstring. Draws with: .",
+   "widgets": [],
+   "result": "No return statement in the class or its crawled bases: draws once; input is read by the caller",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:743"
+  },
+  "reset": {
+   "legacy_class": "ResetScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "BaseTopNavScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Restarting",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1077"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "SeedSigner is restarting. All in-memory data will be wiped.",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1082"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "2 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "1 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: _run L258 `self.top_nav.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:1075"
+  },
+  "scan": {
+   "legacy_class": "ScanScreen",
+   "module": "src/seedsigner/gui/screens/scan_screens.py",
+   "base": "BaseScreen",
+   "purpose": "Live preview has to balance three competing threads: * Camera capturing frames and making them available to read. * Decoder analyzing frames for QR codes. * Liv Draws with: .",
+   "widgets": [
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "Scan your SeedQR",
+     "note": "literal at src/seedsigner/views/seed_views.py:1640 passed by a view"
+    }
+   ],
+   "result": "Return statements: _run L265 `False`",
+   "inputs": [
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT"
+   ],
+   "source": "src/seedsigner/gui/screens/scan_screens.py:18"
+  },
+  "screensaver": {
+   "legacy_class": "ScreensaverScreen",
+   "module": "src/seedsigner/views/screensaver.py",
+   "base": "LogoScreen",
+   "purpose": "No docstring. Draws with: copy, show_image.",
+   "widgets": [
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "2 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "copy",
+     "type": "pillow_draw",
+     "note": "1 call(s), first at src/seedsigner/views/screensaver.py:198"
+    }
+   ],
+   "result": "Return statements: is_running L179 `self._is_running`; rand_increment L187 `-1.0 * increment`; rand_increment L188 `increment`; start L193 `None`",
+   "inputs": [
+    "input: has_any_input"
+   ],
+   "source": "src/seedsigner/views/screensaver.py:147"
+  },
+  "seed_add_passphrase": {
+   "legacy_class": "SeedAddPassphraseScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "BaseTopNavScreen",
+   "purpose": "No docstring. Draws with: render_buttons, render_keys, show_image.",
+   "widgets": [
+    {
+     "role": "button",
+     "type": "btn",
+     "style": "button",
+     "text": "abc",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:656"
+    },
+    {
+     "role": "button",
+     "type": "btn",
+     "style": "button",
+     "text": "ABC",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:657"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "BIP-39 Passphrase",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:664"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "7 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "render_keys",
+     "type": "pillow_draw",
+     "note": "6 call(s), first at src/seedsigner/gui/screens/screen.py:1215"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    }
+   ],
+   "result": "Return statements: _run L894 `dict(passphrase=self.passphrase)`; _run L898 `dict(passphrase=self.passphrase, is_back_button=True)`; _run L258 `self.top_nav.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEYS__LEFT_RIGHT_UP_DOWN",
+    "input: KEY_CURSOR_LEFT",
+    "input: KEY_CURSOR_RIGHT",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_PRESS",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: WRAP_LEFT",
+    "input: WRAP_RIGHT",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:650"
+  },
+  "seed_address_verification": {
+   "legacy_class": "SeedAddressVerificationScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "\"Skip 10\" feature increments the `ThreadsafeCounter` via its `increment(step=10)` method. Because it is threadsafe, the next brute force round by the `BruteForc Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Verify Address",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1437"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Skip 10",
+     "note": "literal at src/seedsigner/views/seed_views.py:1839 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Cancel",
+     "note": "literal at src/seedsigner/views/seed_views.py:1840 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: _run_callback L1477 `1`; get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1418"
+  },
+  "seed_address_verification_success": {
+   "legacy_class": "SeedAddressVerificationSuccessScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "LargeIconStatusScreen",
+   "purpose": "No docstring. Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "OK",
+     "repeat": "button_data",
+     "note": "labels in source order: OK"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Success!",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1527"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "Address Verified",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1528"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "change address",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1536"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "receive address",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1539"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "index {}",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1553"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/screen.py:928). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/screen.py:928)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1519"
+  },
+  "seed_bip85_select_child_index": {
+   "legacy_class": "SeedBIP85SelectChildIndexScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "KeyboardScreen",
+   "purpose": "No docstring. Draws with: render_buttons, render_keys, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "BIP-85 Index",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:543"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "5 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "4 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "render_keys",
+     "type": "pillow_draw",
+     "note": "1 call(s), first at src/seedsigner/gui/screens/screen.py:1215"
+    }
+   ],
+   "result": "Return statements: _run L1235 `RET_CODE__BACK_BUTTON`; _run L1249 `self.user_input.strip()`; _run L1290 `self.user_input`; update_title L1321 `False`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEYS__LEFT_RIGHT_UP_DOWN",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_PRESS",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: WRAP_LEFT",
+    "input: WRAP_RIGHT",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:541"
+  },
+  "seed_export_xpub_custom_derivation": {
+   "legacy_class": "SeedExportXpubCustomDerivationScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "KeyboardScreen",
+   "purpose": "No docstring. Draws with: render_buttons, render_keys, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Derivation Path",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:576"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "5 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "4 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "render_keys",
+     "type": "pillow_draw",
+     "note": "1 call(s), first at src/seedsigner/gui/screens/screen.py:1215"
+    }
+   ],
+   "result": "Return statements: _run L1235 `RET_CODE__BACK_BUTTON`; _run L1249 `self.user_input.strip()`; _run L1290 `self.user_input`; update_title L1321 `False`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEYS__LEFT_RIGHT_UP_DOWN",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_PRESS",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: WRAP_LEFT",
+    "input: WRAP_RIGHT",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:574"
+  },
+  "seed_export_xpub_details": {
+   "legacy_class": "SeedExportXpubDetailsScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "WarningEdgesMixin",
+   "purpose": "No docstring. Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Export xpub | Fingerprint | Derivation | Xpub",
+     "repeat": "button_data",
+     "note": "labels in source order: Export xpub | Fingerprint | Derivation | Xpub"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Xpub Details",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:601"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/seed_screens.py:600). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/seed_screens.py:600)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:591"
+  },
+  "seed_finalize": {
+   "legacy_class": "SeedFinalizeScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Finalize Seed",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:425"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Done",
+     "note": "literal at src/seedsigner/views/seed_views.py:304 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "BIP-39 Passphrase",
+     "note": "literal at src/seedsigner/views/seed_views.py:305 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:418"
+  },
+  "seed_mnemonic_entry": {
+   "legacy_class": "SeedMnemonicEntryScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "BaseTopNavScreen",
+   "purpose": "No docstring. Draws with: rectangle, render_buttons, render_keys, render_possible_matches, show_image, text.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Seed Word #{}",
+     "note": "literal at src/seedsigner/views/seed_views.py:224 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "a",
+     "note": "literal at src/seedsigner/views/seed_views.py:225 passed by a view"
+    },
+    {
+     "role": "render_possible_matches",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/seed_screens.py:249"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "4 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "render_keys",
+     "type": "pillow_draw",
+     "note": "3 call(s), first at src/seedsigner/gui/screens/screen.py:1215"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "2 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "rectangle",
+     "type": "pillow_draw",
+     "note": "1 call(s), first at src/seedsigner/gui/screens/screen.py:163"
+    }
+   ],
+   "result": "Return statements: render_possible_matches L176 `None`; _run L262 `RET_CODE__BACK_BUTTON`; _run L354 `final_selection`; _run L258 `self.top_nav.selected_button`",
+   "inputs": [
+    "input: ANGLE_DOWN",
+    "input: ANGLE_UP",
+    "input: KEYS__ANYCLICK",
+    "input: KEYS__LEFT_RIGHT_UP_DOWN",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_PRESS",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: WRAP_LEFT",
+    "input: WRAP_RIGHT",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:25"
+  },
+  "seed_options": {
+   "legacy_class": "SeedOptionsScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Scan transaction",
+     "note": "literal at src/seedsigner/views/seed_views.py:529 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Export xpub",
+     "note": "literal at src/seedsigner/views/seed_views.py:530 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Address explorer",
+     "note": "literal at src/seedsigner/views/seed_views.py:531 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Sign message",
+     "note": "literal at src/seedsigner/views/seed_views.py:532 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Backup seed",
+     "note": "literal at src/seedsigner/views/seed_views.py:533 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "BIP-85 child seed",
+     "note": "literal at src/seedsigner/views/seed_views.py:534 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Discard seed",
+     "note": "literal at src/seedsigner/views/seed_views.py:535 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:443"
+  },
+  "seed_review_passphrase": {
+   "legacy_class": "SeedReviewPassphraseScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Verify Passphrase",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1060"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "changes fingerprint",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1069"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Edit passphrase",
+     "note": "literal at src/seedsigner/views/seed_views.py:420 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Done",
+     "note": "literal at src/seedsigner/views/seed_views.py:421 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1053"
+  },
+  "seed_select_seed": {
+   "legacy_class": "SeedSelectSeedScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Scan a seed",
+     "note": "literal at src/seedsigner/views/seed_views.py:75 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Enter 12-word seed",
+     "note": "literal at src/seedsigner/views/seed_views.py:76 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Enter 24-word seed",
+     "note": "literal at src/seedsigner/views/seed_views.py:77 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Enter Electrum seed",
+     "note": "literal at src/seedsigner/views/seed_views.py:78 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1403"
+  },
+  "seed_sign_message_confirm_address": {
+   "legacy_class": "SeedSignMessageConfirmAddressScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Sign message | derivation path",
+     "repeat": "button_data",
+     "note": "labels in source order: Sign message | derivation path"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Confirm Address",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1656"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/seed_screens.py:1659). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/seed_screens.py:1659)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1651"
+  },
+  "seed_sign_message_confirm_message": {
+   "legacy_class": "SeedSignMessageConfirmMessageScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Next",
+     "repeat": "button_data",
+     "note": "labels in source order: Next"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Review Message",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1633"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/seed_screens.py:1638). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/seed_screens.py:1638)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1608"
+  },
+  "seed_transcribe_seed_qr_confirm_qr_prompt": {
+   "legacy_class": "SeedTranscribeSeedQRConfirmQRPromptScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Optionally scan your transcribed SeedQR to confirm that it reads back correctly.",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1380"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Confirm SeedQR",
+     "note": "literal at src/seedsigner/views/seed_views.py:1596 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Done",
+     "note": "literal at src/seedsigner/views/seed_views.py:1597 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Confirm SeedQR?",
+     "note": "literal at src/seedsigner/views/seed_views.py:1609 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1374"
+  },
+  "seed_transcribe_seed_qr_format": {
+   "legacy_class": "SeedTranscribeSeedQRFormatScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Standard",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1128"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "BIP-39 wordlist indices",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1130"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Compact",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1138"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Raw entropy bits",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1140"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Standard: 25x25",
+     "note": "literal at src/seedsigner/views/seed_views.py:1414 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Compact: 21x21",
+     "note": "literal at src/seedsigner/views/seed_views.py:1415 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Standard: 29x29",
+     "note": "literal at src/seedsigner/views/seed_views.py:1418 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Compact: 25x25",
+     "note": "literal at src/seedsigner/views/seed_views.py:1419 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "SeedQR Format",
+     "note": "literal at src/seedsigner/views/seed_views.py:1447 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1121"
+  },
+  "seed_transcribe_seed_qr_whole_qr": {
+   "legacy_class": "SeedTranscribeSeedQRWholeQRScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "WarningEdgesMixin",
+   "purpose": "No docstring. Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "{{label}}",
+     "repeat": "button_data",
+     "note": "no string literal in this class; button_data is built at run time"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Transcribe SeedQR",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1154"
+    },
+    {
+     "role": "button",
+     "type": "btn",
+     "style": "button",
+     "text": "Begin {}x{}",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1156"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/seed_screens.py:1157). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/seed_screens.py:1157)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1149"
+  },
+  "seed_transcribe_seed_qr_zoomed_in": {
+   "legacy_class": "SeedTranscribeSeedQRZoomedInScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "BaseScreen",
+   "purpose": "QR codes are defined by the number of \"modules\" (squares), e.g. 21x21 modules. Each module will be rendered as a square of pixels, e.g. 24x24 pixels. In this Draws with: draw_zone_labels, show_image, show_image_pan.",
+   "widgets": [
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "click to exit",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1249"
+    },
+    {
+     "role": "button",
+     "type": "btn",
+     "style": "button",
+     "text": "A",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1278"
+    },
+    {
+     "role": "button",
+     "type": "btn",
+     "style": "button",
+     "text": "C",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1278"
+    },
+    {
+     "role": "button",
+     "type": "btn",
+     "style": "button",
+     "text": "D",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1278"
+    },
+    {
+     "role": "button",
+     "type": "btn",
+     "style": "button",
+     "text": "E",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1278"
+    },
+    {
+     "role": "button",
+     "type": "btn",
+     "style": "button",
+     "text": "F",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:1278"
+    },
+    {
+     "role": "draw_zone_labels",
+     "type": "pillow_draw",
+     "note": "2 call(s), first at src/seedsigner/gui/screens/seed_screens.py:1322"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "1 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "1 call(s), first at src/seedsigner/gui/screens/seed_screens.py:1362"
+    }
+   ],
+   "result": "Return statements: draw_zone_labels L1309 `zone_labels`; _run L1336 `None`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEYS__LEFT_RIGHT_UP_DOWN",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:1179"
+  },
+  "seed_words_backup_test_prompt": {
+   "legacy_class": "SeedWordsBackupTestPromptScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Verify Backup?",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:560"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Optionally verify that your mnemonic backup is correct.",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:566"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Verify",
+     "note": "literal at src/seedsigner/views/seed_views.py:1214 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Skip",
+     "note": "literal at src/seedsigner/views/seed_views.py:1215 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:558"
+  },
+  "seed_words": {
+   "legacy_class": "SeedWordsScreen",
+   "module": "src/seedsigner/gui/screens/seed_screens.py",
+   "base": "WarningEdgesMixin",
+   "purpose": "No docstring. Draws with: render_buttons, rounded_rectangle, show_image, text.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Seed Words: {}/{}",
+     "note": "literal at src/seedsigner/gui/screens/seed_screens.py:468"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Next",
+     "note": "literal at src/seedsigner/views/seed_views.py:1038 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Done",
+     "note": "literal at src/seedsigner/views/seed_views.py:1039 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "rounded_rectangle",
+     "type": "pillow_draw",
+     "note": "1 call(s), first at src/seedsigner/gui/screens/scan_screens.py:151"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/seed_screens.py:458"
+  },
+  "settings_entry_update_selection": {
+   "legacy_class": "SettingsEntryUpdateSelectionScreen",
+   "module": "src/seedsigner/gui/screens/settings_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Settings",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:27"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/settings_screens.py:20"
+  },
+  "settings_qr_confirmation": {
+   "legacy_class": "SettingsQRConfirmationScreen",
+   "module": "src/seedsigner/gui/screens/settings_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Home",
+     "repeat": "button_data",
+     "note": "labels in source order: Home"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Settings QR",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:425"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Settings updated...",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:426"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Settings QR",
+     "note": "literal at src/seedsigner/views/settings_views.py:338 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/settings_screens.py:431). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/settings_screens.py:431)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/settings_screens.py:423"
+  },
+  "tools_address_explorer_address_list": {
+   "legacy_class": "ToolsAddressExplorerAddressListScreen",
+   "module": "src/seedsigner/gui/screens/tools_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "{{label}}",
+     "repeat": "button_data",
+     "note": "no string literal in this class; button_data is built at run time"
+    },
+    {
+     "role": "button",
+     "type": "btn",
+     "style": "button",
+     "text": "Next {}",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:672"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Change Addrs",
+     "note": "literal at src/seedsigner/views/tools_views.py:731 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Receive Addrs",
+     "note": "literal at src/seedsigner/views/tools_views.py:731 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/tools_screens.py:669). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/tools_screens.py:669)",
+    "input: CHEVRON_RIGHT",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/tools_screens.py:636"
+  },
+  "tools_address_explorer_address_type": {
+   "legacy_class": "ToolsAddressExplorerAddressTypeScreen",
+   "module": "src/seedsigner/gui/screens/tools_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Address Explorer",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:589"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Fingerprint",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:598"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Derivation",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:608"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Derivation",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:617"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Wallet descriptor",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:626"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Receive addresses",
+     "note": "literal at src/seedsigner/views/tools_views.py:570 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Change addresses",
+     "note": "literal at src/seedsigner/views/tools_views.py:573 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/tools_screens.py:581"
+  },
+  "tools_calc_final_word_done": {
+   "legacy_class": "ToolsCalcFinalWordDoneScreen",
+   "module": "src/seedsigner/gui/screens/tools_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "12th Word",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:553"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "24th Word",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:556"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Load seed",
+     "note": "literal at src/seedsigner/views/tools_views.py:469 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Discard",
+     "note": "literal at src/seedsigner/views/tools_views.py:470 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/tools_screens.py:544"
+  },
+  "tools_calc_final_word_finalize_prompt": {
+   "legacy_class": "ToolsCalcFinalWordFinalizePromptScreen",
+   "module": "src/seedsigner/gui/screens/tools_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Build Final Word",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:342"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Coin flip entropy",
+     "note": "literal at src/seedsigner/views/tools_views.py:321 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Word selection entropy",
+     "note": "literal at src/seedsigner/views/tools_views.py:324 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Finalize with zeros",
+     "note": "literal at src/seedsigner/views/tools_views.py:327 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/tools_screens.py:336"
+  },
+  "tools_calc_final_word": {
+   "legacy_class": "ToolsCalcFinalWordScreen",
+   "module": "src/seedsigner/gui/screens/tools_screens.py",
+   "base": "ButtonListScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "Your input: \"{}\"",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:434"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Checksum",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:472"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Final Word: \"{}\"",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:510"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Next",
+     "note": "literal at src/seedsigner/views/tools_views.py:390 passed by a view"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "4 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "3 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/tools_screens.py:394"
+  },
+  "tools_coin_flip_entry": {
+   "legacy_class": "ToolsCoinFlipEntryScreen",
+   "module": "src/seedsigner/gui/screens/tools_screens.py",
+   "base": "KeyboardScreen",
+   "purpose": "No docstring. Draws with: render_buttons, render_keys, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Coin Flip {}/{}",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:362"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Heads = 1",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:376"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Tails = 0",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:381"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Coin Flip {}/{}",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:388"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "5 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "4 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "render_keys",
+     "type": "pillow_draw",
+     "note": "1 call(s), first at src/seedsigner/gui/screens/screen.py:1215"
+    }
+   ],
+   "result": "Return statements: update_title L389 `True`; _run L1235 `RET_CODE__BACK_BUTTON`; _run L1249 `self.user_input.strip()`; _run L1290 `self.user_input`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEYS__LEFT_RIGHT_UP_DOWN",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_PRESS",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: WRAP_LEFT",
+    "input: WRAP_RIGHT",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/tools_screens.py:358"
+  },
+  "tools_dice_entropy_entry": {
+   "legacy_class": "ToolsDiceEntropyEntryScreen",
+   "module": "src/seedsigner/gui/screens/tools_screens.py",
+   "base": "KeyboardScreen",
+   "purpose": "No docstring. Draws with: render_buttons, render_keys, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Dice Roll {}/{}",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:298"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Dice Roll {}/{}",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:330"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "5 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "4 call(s), first at src/seedsigner/views/screensaver.py:94"
+    },
+    {
+     "role": "render_keys",
+     "type": "pillow_draw",
+     "note": "1 call(s), first at src/seedsigner/gui/screens/screen.py:1215"
+    }
+   ],
+   "result": "Return statements: update_title L331 `True`; _run L1235 `RET_CODE__BACK_BUTTON`; _run L1249 `self.user_input.strip()`; _run L1290 `self.user_input`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEYS__LEFT_RIGHT_UP_DOWN",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_PRESS",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: WRAP_LEFT",
+    "input: WRAP_RIGHT",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/tools_screens.py:294"
+  },
+  "tools_image_entropy_final_image": {
+   "legacy_class": "ToolsImageEntropyFinalImageScreen",
+   "module": "src/seedsigner/gui/screens/tools_screens.py",
+   "base": "BaseScreen",
+   "purpose": "No docstring. Draws with: paste, show_image, text.",
+   "widgets": [
+    {
+     "role": "paste",
+     "type": "pillow_draw",
+     "note": "1 call(s), first at src/seedsigner/views/screensaver.py:90"
+    },
+    {
+     "role": "text",
+     "type": "pillow_draw",
+     "note": "1 call(s), first at src/seedsigner/views/screensaver.py:108"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "1 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: _run L289 `RET_CODE__BACK_BUTTON`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/tools_screens.py:251"
+  },
+  "tools_image_entropy_live_preview": {
+   "legacy_class": "ToolsImageEntropyLivePreviewScreen",
+   "module": "src/seedsigner/gui/screens/tools_screens.py",
+   "base": "BaseScreen",
+   "purpose": "No docstring. Draws with: paste, rounded_rectangle, show_image, text.",
+   "widgets": [
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Capturing image...",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:147"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "click a button",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:166"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Collecting entropy frames",
+     "note": "literal at src/seedsigner/gui/screens/tools_screens.py:179"
+    },
+    {
+     "role": "rounded_rectangle",
+     "type": "pillow_draw",
+     "note": "3 call(s), first at src/seedsigner/gui/screens/scan_screens.py:151"
+    },
+    {
+     "role": "paste",
+     "type": "pillow_draw",
+     "note": "2 call(s), first at src/seedsigner/views/screensaver.py:90"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "2 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: _run L65 `RET_CODE__BACK_BUTTON`; _run L156 `preview_images`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_LEFT",
+    "input: update_last_input_time"
+   ],
+   "source": "src/seedsigner/gui/screens/tools_screens.py:20"
+  },
+  "version": {
+   "legacy_class": "VersionScreen",
+   "module": "src/seedsigner/gui/screens/settings_screens.py",
+   "base": "BaseTopNavScreen",
+   "purpose": "No docstring. Draws with: render_buttons, show_image.",
+   "widgets": [
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Version",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:326"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "%Y-%m-%d %H:%M:%S UTC",
+     "note": "literal at src/seedsigner/gui/screens/settings_screens.py:412"
+    },
+    {
+     "role": "render_buttons",
+     "type": "pillow_draw",
+     "note": "2 call(s), first at src/seedsigner/gui/screens/screen.py:248"
+    },
+    {
+     "role": "icon",
+     "type": "image",
+     "note": "1 call(s), first at src/seedsigner/views/screensaver.py:94"
+    }
+   ],
+   "result": "Return statements: _run L258 `self.top_nav.selected_button`",
+   "inputs": [
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/settings_screens.py:319"
+  },
+  "warning": {
+   "legacy_class": "WarningScreen",
+   "module": "src/seedsigner/gui/screens/screen.py",
+   "base": "WarningEdgesMixin",
+   "purpose": "Exclamation point icon + yellow WARNING color Builds a menu.",
+   "widgets": [
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "I understand | Back to Main Menu | Back to main menu | Edit passphrase | Discard passphrase | Skip passphrase | Update setting | Back to Main Menu | Continue | ",
+     "repeat": "button_data",
+     "note": "labels in source order: I understand | Back to Main Menu | Back to main menu | Edit passphrase | Discard passphrase | Skip passphrase | Update setting | Back to Main Menu | Continue | Settings | Keep seed | Discard | Discard transaction | Discard transaction | Discard transaction | Discard transaction | Discard transaction | Discard transaction | Discard transaction | Discard transaction | Discard"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Caution",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1045"
+    },
+    {
+     "role": "text",
+     "type": "label",
+     "style": "hint",
+     "text": "Privacy Leak!",
+     "note": "literal at src/seedsigner/gui/screens/screen.py:1048"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Error",
+     "note": "literal at src/seedsigner/views/scan_views.py:226 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Unknown QR Type",
+     "note": "literal at src/seedsigner/views/scan_views.py:227 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "QRCode is invalid or is a data format not yet supported.",
+     "note": "literal at src/seedsigner/views/scan_views.py:228 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Back to Main Menu",
+     "note": "literal at src/seedsigner/views/scan_views.py:229 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Work In Progress",
+     "note": "literal at src/seedsigner/views/view.py:302 passed by a view"
+    },
+    {
+     "role": "message",
+     "type": "label",
+     "style": "body",
+     "text": "Not Yet Implemented",
+     "note": "literal at src/seedsigner/views/view.py:303 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Back to main menu",
+     "note": "literal at src/seedsigner/views/view.py:305 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Edit passphrase",
+     "note": "literal at src/seedsigner/views/seed_views.py:379 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Discard passphrase",
+     "note": "literal at src/seedsigner/views/seed_views.py:380 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Skip passphrase",
+     "note": "literal at src/seedsigner/views/seed_views.py:381 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Update setting",
+     "note": "literal at src/seedsigner/views/view.py:411 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Back to Main Menu",
+     "note": "literal at src/seedsigner/views/view.py:412 passed by a view"
+    },
+    {
+     "role": "title",
+     "type": "label",
+     "style": "title",
+     "text": "Option Disabled",
+     "note": "literal at src/seedsigner/views/view.py:429 passed by a view"
+    },
+    {
+     "role": "item",
+     "type": "btn",
+     "style": "button",
+     "text": "Continue",
+     "note": "literal at src/seedsigner/views/view.py:445 passed by a view"
+    },
+    {
+     "role": "note",
+     "type": "label",
+     "style": "hint",
+     "note": "53 more literals cut; all are in seed-signer-strings.json"
+    },
+    {
+     "role": "note",
+     "type": "label",
+     "note": "2 more entries cut by the crawler"
+    }
+   ],
+   "result": "Menu screen (Menu call at src/seedsigner/gui/screens/screen.py:928). Return statements: get_threads L414 `threads`; _run L479 `ret`; _run L567 `self.top_nav.selected_button`; _run L568 `self.selected_button`",
+   "inputs": [
+    "choose a menu entry (Menu call at src/seedsigner/gui/screens/screen.py:928)",
+    "input: KEYS__ANYCLICK",
+    "input: KEY_DOWN",
+    "input: KEY_LEFT",
+    "input: KEY_RIGHT",
+    "input: KEY_UP",
+    "input: wait_for"
+   ],
+   "source": "src/seedsigner/gui/screens/screen.py:1041"
+  }
+ }
+}

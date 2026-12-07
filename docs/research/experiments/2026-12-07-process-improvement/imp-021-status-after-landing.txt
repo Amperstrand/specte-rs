@@ -1,0 +1,15 @@
+git: a9efa43 supervisor: a unit's brief names the spec model, not the firmware, as the one that shows the unexpected screen; uncommitted: clean
+spec: 108 states, 272 transitions, 18 host commands; stories: 23 hand-written, 38 recorded (gate), 59 recorded edges (nightly)
+last gate run: none (build/gate.log missing)
+transitions: 118/272 fired (102/177 of the simulator-testable ones = 57.6%, 58 need hardware fixtures)
+states: 74/108 seen (68.5%, 25 hardware-only)
+host commands: 8/18 exercised (18 simulator-testable)
+recording: 173 edges, 68 screens (28m18s old)
+work list: 2 recorded path(s) the spec model does not replay (11m32s old)
+  - crawl.010: step 6: title: expected 'Success!', device shows 'Saved!'
+  - edge.038: step 6: title: expected 'Success!', device shows 'Saved!'
+  firmware replays 0 of 2 of them; does not replay 2 (crawl.010, edge.038) (0m00s old)
+port: templates fully rendered by the Slint window: 23/23; pending widget types: 
+port: states proven on every executor = the coverage numbers above (the Rust model interprets all states)
+port map: 91 done, 56 no test, 1 no ui element; proven by the gate run at 2026-12-07T08:52:20+01:00; 0 done rows sit on a screen the Slint window does not fully draw
+legacy map: 47 UX items -> ported 6, stubbed 30, specified 5, hardware-only 0, missing 6; screen templates rendered completely 23/23; port/map.json rows: 91 done, 56 no test, 1 no ui element

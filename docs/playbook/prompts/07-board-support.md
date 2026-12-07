@@ -1,5 +1,10 @@
 # Task: board support additions for STM32F469I-DISCO (Part 07)
 
+> **UNDER REVISION, do not run as written (after Part 00, 2026-12-05).** `prior-art.md` found that
+> the board package covers display, SDRAM, touch and the USB PHY reset already; SDMMC exists in
+> `embassy-stm32` at source level, and the QSPI flash part of the board is still unidentified. The file is rewritten against that survey before it is used again.
+
+
 You are a firmware engineer. Goal: the board support package gains what a Specter-class device
 needs on this board. Code and on-target tests are prepared by you; they are run only in an
 owner-attended bench session.

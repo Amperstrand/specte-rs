@@ -1,0 +1,116 @@
+{
+ "note": "The spec model after IMP-020: Save key, alert, OK leaves a stale entry on the stack, so the first Back lands in the storage menu again; the firmware needs one press (imp-020-probe-rounds.json, round 5).",
+ "trace": [
+  {
+   "action": "pin",
+   "label": "1234",
+   "state": "pin.setup.confirm",
+   "stack": [
+    "menu.init"
+   ]
+  },
+  {
+   "action": "pin",
+   "label": "1234",
+   "state": "menu.init",
+   "stack": []
+  },
+  {
+   "action": "click",
+   "label": "Generate new key",
+   "state": "mnemonic.new",
+   "stack": []
+  },
+  {
+   "action": "click",
+   "label": " Done",
+   "state": "menu.main",
+   "stack": []
+  },
+  {
+   "action": "click",
+   "label": "Settings",
+   "state": "settings",
+   "stack": [
+    "menu.main"
+   ]
+  },
+  {
+   "action": "click",
+   "label": "Flash & SD card storage",
+   "state": "storage.flash",
+   "stack": [
+    "menu.main",
+    "settings"
+   ]
+  },
+  {
+   "action": "click",
+   "label": "Save key",
+   "state": "storage.media",
+   "stack": [
+    "menu.main",
+    "settings",
+    "storage.flash"
+   ]
+  },
+  {
+   "action": "click",
+   "label": "Internal flash",
+   "state": "storage.name",
+   "stack": [
+    "menu.main",
+    "settings",
+    "storage.flash"
+   ]
+  },
+  {
+   "action": "text",
+   "label": "probe",
+   "state": "storage.name",
+   "stack": [
+    "menu.main",
+    "settings",
+    "storage.flash"
+   ]
+  },
+  {
+   "action": "click",
+   "label": " Done",
+   "state": "alert.key_stored",
+   "stack": [
+    "menu.main",
+    "settings",
+    "storage.flash",
+    "storage.flash"
+   ]
+  },
+  {
+   "action": "click",
+   "label": "OK",
+   "state": "storage.flash",
+   "stack": [
+    "menu.main",
+    "settings",
+    "storage.flash"
+   ]
+  },
+  {
+   "action": "click",
+   "label": " Back",
+   "state": "storage.flash",
+   "stack": [
+    "menu.main",
+    "settings"
+   ]
+  },
+  {
+   "action": "click",
+   "label": " Back",
+   "state": "settings",
+   "stack": [
+    "menu.main"
+   ]
+  }
+ ]
+}

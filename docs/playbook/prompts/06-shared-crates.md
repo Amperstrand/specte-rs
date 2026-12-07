@@ -1,5 +1,11 @@
 # Task: shared crates amp-trace, amp-fake, amp-ui (Part 06)
 
+> **UNDER REVISION, do not run as written (after Part 00, 2026-12-05).** `prior-art.md` found that
+> in-house code already provides the hardware seam, the simulator and the screenshot tool
+> (`micronuts-app`, 0BSD); only the trace protocol is new, and whether it is a crate at all is
+> an owner decision. The file is rewritten against that survey before it is used again.
+
+
 You are an embedded-Rust engineer. Goal: the device side of the test protocol, the host fakes and
 the observable widget registry become reusable crates, proven by driving a small example from the
 existing Specter keyword library without modifying specte-rs.

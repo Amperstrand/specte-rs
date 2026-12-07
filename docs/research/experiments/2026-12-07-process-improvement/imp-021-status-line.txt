@@ -1,0 +1,4 @@
+work list: 2 recorded path(s) the spec model does not replay (0m14s old)
+  - crawl.010: step 6: title: expected 'Success!', device shows 'Saved!'
+  - edge.038: step 6: title: expected 'Success!', device shows 'Saved!'
+  firmware replays 0 of 2 of them; does not replay 2 (crawl.010, edge.038) (0m00s old)

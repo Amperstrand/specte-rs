@@ -1,0 +1,271 @@
+--- a/rust/Cargo.toml
++++ b/rust/Cargo.toml
+@@ -1,6 +1,6 @@
+ [workspace]
+ resolver = "2"
+-members = ["model", "sim"]
++members = ["model", "sim", "wallet"]
+ 
+ [workspace.package]
+ version = "0.1.0"
+--- a/rust/model/Cargo.toml
++++ b/rust/model/Cargo.toml
+@@ -10,3 +10,4 @@
+ [dependencies]
+ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
++specte-wallet = { path = "../wallet" }
+--- a/rust/model/src/lib.rs
++++ b/rust/model/src/lib.rs
+@@ -15,6 +15,10 @@
+ use serde::Deserialize;
+ use serde_json::Value as J;
+ use std::collections::BTreeMap;
++
++pub mod wallet;
++
++use wallet::WalletCore;
+ 
+ pub const SPEC_JSON: &str = include_str!("../spec.json");
+ 
+@@ -400,6 +404,8 @@
+     /// them every time the screen is shown), empty when the spec order is used
+     pad: Vec<String>,
+     pad_seq: u64,
++    /// what the wallet commands answer: the spec's literals until the firmware has a core
++    core: Box<dyn WalletCore>,
+ }
+ 
+ impl Model {
+@@ -409,6 +415,7 @@
+             vars.insert(k.clone(), Var::from_json(v));
+         }
+         vars.extend(variables);
++        let core = Box::new(wallet::TableCore::from_spec(&spec));
+         let mut m = Model {
+             spec,
+             vars,
+@@ -423,6 +430,7 @@
+             host_cmd: None,
+             pad: vec![],
+             pad_seq: 0,
++            core,
+         };
+         m.enter(start, 1, "");
+         m
+@@ -909,10 +917,19 @@
+         gui.iter().find(|g| self.spec.states.contains_key(g.as_str()) && !g.starts_with("prompt.wallet_nokey")).cloned()
+     }
+ 
++    /// Put another wallet core behind the model (the tests and the probe use it).
++    pub fn set_core(&mut self, core: Box<dyn WalletCore>) {
++        self.core = core;
++    }
++
+     /// Answer of a command that needs no interaction (fingerprint, listwallets, ...).
+-    fn table_answer(&self, _request: &str, cmd_id: &str) -> String {
++    fn table_answer(&self, request: &str, cmd_id: &str) -> String {
+         match cmd_id {
+-            "fingerprint" => self.spec.test_mnemonic["fingerprint"].clone(),
++            "fingerprint" => self.core.fingerprint().unwrap_or_default(),
++            "xpub" => {
++                let derivation = request.splitn(2, ' ').nth(1).unwrap_or("").trim();
++                self.core.xpub(derivation).unwrap_or_default()
++            }
+             "listwallets" => {
+                 let names: Vec<String> = match self.vars.get("wallets") { Some(Var::List(l)) => l.clone(), _ => vec![] };
+                 format!("[{}]", names.iter().map(|n| format!("\"{}\"", n)).collect::<Vec<_>>().join(", "))
+--- /dev/null
++++ b/rust/model/src/wallet.rs
+@@ -0,0 +1,154 @@
++//! The wallet core behind the host commands: one trait, two implementations.
++//!
++//! [`TableCore`] is the mock the model had so far: its answers are literals of the spec,
++//! one per command, whatever the request asks. [`SpecteCore`] is the real core
++//! (`specte-wallet`): it derives the answer from the mnemonic the device holds. The model
++//! asks the trait, never a literal.
++
++use specte_wallet::key::HdKey;
++use specte_wallet::mnemonic;
++use specte_wallet::network::Network;
++use specte_wallet::xpub;
++
++use crate::Spec;
++
++pub trait WalletCore {
++    /// Answer of the `fingerprint` command.
++    fn fingerprint(&self) -> Result<String, String>;
++    /// Answer of the `xpub <path>` command.
++    fn xpub(&self, derivation: &str) -> Result<String, String>;
++}
++
++/// The mock: what the spec tables hold.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct TableCore {
++    fingerprint: String,
++    /// The one account public key the spec holds (`m/44h/1h/0h` of the test mnemonic).
++    xpub_m44h1h0h: String,
++}
++
++impl TableCore {
++    pub fn from_spec(spec: &Spec) -> TableCore {
++        TableCore {
++            fingerprint: spec.test_mnemonic.get("fingerprint").cloned().unwrap_or_default(),
++            xpub_m44h1h0h: spec.commands["xpub"]["example"]["response"]
++                .as_str()
++                .unwrap_or_default()
++                .to_string(),
++        }
++    }
++}
++
++impl WalletCore for TableCore {
++    fn fingerprint(&self) -> Result<String, String> {
++        Ok(self.fingerprint.clone())
++    }
++
++    /// The mock knows one key and answers with it for every path: the limit this module exists
++    /// to make visible.
++    fn xpub(&self, _derivation: &str) -> Result<String, String> {
++        Ok(self.xpub_m44h1h0h.clone())
++    }
++}
++
++/// The real core: the mnemonic of the device, on the network it runs on.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct SpecteCore {
++    pub mnemonic: String,
++    pub network: Network,
++}
++
++impl SpecteCore {
++    pub fn new(mnemonic: &str, network: Network) -> SpecteCore {
++        SpecteCore { mnemonic: mnemonic.to_string(), network }
++    }
++
++    fn root(&self) -> Result<HdKey, String> {
++        let seed = mnemonic::to_seed(&self.mnemonic, "").map_err(|e| e.to_string())?;
++        HdKey::from_seed(&seed).map_err(|e| e.to_string())
++    }
++}
++
++impl WalletCore for SpecteCore {
++    fn fingerprint(&self) -> Result<String, String> {
++        let f = self.root()?.my_fingerprint().map_err(|e| e.to_string())?;
++        Ok(f.iter().map(|b| format!("{b:02x}")).collect())
++    }
++
++    fn xpub(&self, derivation: &str) -> Result<String, String> {
++        let root = self.root()?;
++        let fingerprint = root.my_fingerprint().map_err(|e| e.to_string())?;
++        let exported = xpub::export(&root, derivation, self.network, fingerprint).map_err(|e| e.to_string())?;
++        Ok(exported.canonical)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    const PHRASE: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
++    /// Another valid mnemonic.
++    const OTHER: &str = "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong";
++    /// Twelve known words with a wrong checksum (the constant the crawler types).
++    const BAD_CHECKSUM: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon about abandon about";
++    const ACCOUNTS: [&str; 6] = [
++        "m/84h/1h/0h", "m/86h/1h/0h", "m/49h/1h/0h", "m/44h/1h/0h", "m/48h/1h/0h/1h", "m/48h/1h/0h/2h",
++    ];
++
++    fn table() -> TableCore {
++        TableCore::from_spec(&Spec::load())
++    }
++
++    fn real(phrase: &str) -> SpecteCore {
++        SpecteCore::new(phrase, Network::Regtest)
++    }
++
++    #[test]
++    fn table_core_is_what_the_model_answered_before() {
++        let spec = Spec::load();
++        let table = table();
++        assert_eq!(table.fingerprint().unwrap(), spec.test_mnemonic["fingerprint"]);
++        assert_eq!(table.xpub("m/44h/1h/0h").unwrap(), spec.commands["xpub"]["example"]["response"].as_str().unwrap());
++        // ...for every path, which is the defect of a table: one key answers six questions.
++        for path in ACCOUNTS {
++            assert_eq!(table.xpub(path).unwrap(), table.xpub("m/44h/1h/0h").unwrap());
++        }
++    }
++
++    #[test]
++    fn specte_core_agrees_with_the_literals_the_legacy_gave() {
++        let spec = Spec::load();
++        let core = real(&spec.test_mnemonic["phrase"]);
++        assert_eq!(core.fingerprint().unwrap(), spec.test_mnemonic["fingerprint"]);
++        assert_eq!(core.xpub("m/44h/1h/0h").unwrap(), spec.test_mnemonic["xpub_m44h1h0h"]);
++    }
++
++    #[test]
++    fn the_core_answers_the_six_account_types_with_six_keys() {
++        let core = real(PHRASE);
++        let answers: Vec<String> = ACCOUNTS.iter().map(|p| core.xpub(p).unwrap()).collect();
++        for (i, a) in answers.iter().enumerate() {
++            for b in &answers[i + 1..] {
++                assert_ne!(a, b, "{} and another account share a key", ACCOUNTS[i]);
++            }
++        }
++        assert_eq!(answers[3], table().xpub("m/44h/1h/0h").unwrap());
++    }
++
++    #[test]
++    fn the_core_follows_the_mnemonic_and_the_network_the_table_does_not() {
++        assert_ne!(real(PHRASE).fingerprint().unwrap(), real(OTHER).fingerprint().unwrap());
++        assert_ne!(real(PHRASE).xpub("m/84h/1h/0h").unwrap(), SpecteCore::new(PHRASE, Network::Main).xpub("m/84h/1h/0h").unwrap());
++        assert_eq!(table().fingerprint().unwrap(), TableCore::from_spec(&Spec::load()).fingerprint().unwrap());
++        assert_ne!(real(OTHER).fingerprint().unwrap(), table().fingerprint().unwrap());
++    }
++
++    #[test]
++    fn the_core_refuses_what_is_not_a_path() {
++        assert!(real(PHRASE).xpub("not a path").is_err());
++        assert!(SpecteCore::new("not a mnemonic", Network::Regtest).fingerprint().is_err());
++        // known words, wrong checksum: refused the way the legacy reports it
++        assert_eq!(SpecteCore::new(BAD_CHECKSUM, Network::Regtest).fingerprint(), Err("KeyStoreError".to_string()));
++    }
++}
+--- /dev/null
++++ b/rust/model/examples/probe.rs
+@@ -0,0 +1,34 @@
++//! Prints what each wallet core answers to the requests given on the command line, one JSON
++//! line per request: `cargo run -p specte-model --example probe -- <mnemonic> <network> <request>...`
++
++use specte_model::wallet::{SpecteCore, TableCore, WalletCore};
++use specte_model::Spec;
++use specte_wallet::network::Network;
++
++fn main() {
++    let args: Vec<String> = std::env::args().skip(1).collect();
++    let network = Network::from_name(&args[1]).expect("network name");
++    let table = TableCore::from_spec(&Spec::load());
++    let real = SpecteCore::new(&args[0], network);
++    for request in &args[2..] {
++        let (name, path) = match request.split_once(' ') {
++            Some((c, p)) => (c, p.trim()),
++            None => (request.as_str(), ""),
++        };
++        let (mock, core) = match name {
++            "fingerprint" => (table.fingerprint(), real.fingerprint()),
++            "xpub" => (table.xpub(path), real.xpub(path)),
++            _ => continue,
++        };
++        let core_error = core.as_ref().err().cloned();
++        println!(
++            "{}",
++            serde_json::json!({
++                "request": request,
++                "table": mock.unwrap_or_default(),
++                "core": core.unwrap_or_default(),
++                "core_error": core_error,
++            })
++        );
++    }
++}

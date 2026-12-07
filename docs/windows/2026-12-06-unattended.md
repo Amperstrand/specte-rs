@@ -206,3 +206,56 @@ Restarted again at about 07:4xZ: the first real unit was marked red only because
 
 State at 07:55Z: gate suite 48 stories, edge stories 48, 96 replay in both models, work list 19
 recorded paths, port map 73 of 144 rows done, 4 of 23 templates fully drawn by the Slint window.
+
+
+## Closeout (2026-12-06T14:00:21+00:00)
+
+
+Written 2026-12-06T14:00:21+00:00 from live state: ledger, origin/main, the work list.
+
+## Outcome
+
+- units green and merged: 17 ['divergence:crawl.007', 'divergence:crawl.010', 'divergence:crawl.012', 'divergence:crawl.013', 'divergence:crawl.030', 'divergence:crawl.037', 'divergence:crawl.039', 'divergence:edge.019', 'divergence:edge.024', 'divergence:edge.036', 'divergence:edge.038', 'widget:host_settings', 'widget:mnemonic_new', 'widget:numeric_input', 'widget:pin', 'widget:wallet_address', 'widget:xpub']
+- units red (branch kept): 2 ['divergence:crawl.010', 'widget:host_settings']
+- units parked on provider limits: 1 ['widget:numeric_input']
+
+## State
+
+origin/main:
+```
+76d2683 agent: widget:xpub (attempt 1)
+3009a11 agent: widget:wallet_address (attempt 1)
+0b0dac1 agent: widget:pin (attempt 1)
+8c60cd2 agent: widget:numeric_input (attempt 1)
+fa01f3e agent: widget:mnemonic_new (attempt 1)
+63c4e64 agent: widget:host_settings (attempt 3)
+c525e7b agent: divergence:edge.038 (attempt 1)
+ee82575 supervisor: recorded stories that replay after the latest spec fixes (+0 on this base)
+```
+Full gate: run `tools/status.py` in the repo (last run per target).
+
+## Validation
+
+Every green unit passed the full gate in its worktree before the fast-forward push (spec model, Rust model, rust_sim, legacy firmware) and the validator again after rebase.
+
+## Blockers
+
+- window ended
+
+## Next
+
+Remaining queue at closeout:
+- widget:bip85_mnemonic (attempt 1)
+- widget:input (attempt 1)
+- widget:mnemonic_recover (attempt 1)
+- widget:progress (attempt 1)
+- widget:qr_alert (attempt 1)
+- widget:transaction (attempt 1)
+- widget:derivation_input (attempt 1)
+- widget:wallet_confirm (attempt 1)
+- widget:exit_dialog (attempt 1)
+- widget:mnemonic (attempt 1)
+- widget:mnemonic_export (attempt 1)
+- widget:mnemonic_prompt (attempt 1)
+- widget:qr_with_sd (attempt 1)
+First steps: `.venv/bin/python tools/status.py`; inspect red branches with `git log --oneline origin/main..agent/<unit>`; re-arm with the systemd-run command in tools/supervisor.py.

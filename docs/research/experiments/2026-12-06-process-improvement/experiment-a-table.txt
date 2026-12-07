@@ -1,0 +1,38 @@
+arm       edges screens  sec stale | cand crawl ok edge ok | work fw-ok fw-bad | spliceS spliceC
+a-visual    173      68  672     0 |   99       38      59 |    2     0      2 |      14       2
+      crawl.010 firmware: FAILS   Generate new key >  Done > Master public keys > Export all keys for this account > Cold Card (json)
+                spec: step 6: title: expected 'Success!', device shows 'Saved!'
+      edge.038  firmware: FAILS   Generate new key >  Done > Master public keys > Export all keys for this account > Cold Card (json) > OK
+                spec: step 6: title: expected 'Success!', device shows 'Saved!'
+a-content   180      78  658     2 |  100       39      59 |    2     0      2 |       8       0
+      crawl.027 firmware: FAILS   Generate new key >  Done > Master public keys > Export all keys for this account > Cold Card (json)
+                spec: step 6: title: expected 'Success!', device shows 'Saved!'
+      edge.038  firmware: FAILS   Generate new key >  Done > Master public keys > Export all keys for this account > Cold Card (json) > OK
+                spec: step 6: title: expected 'Success!', device shows 'Saved!'
+a-semantic   224     112  688     2 |  100       40      58 |    2     0      2 |       0       0
+      edge.041  firmware: FAILS   Generate new key >  Done > Master public keys > Export all keys for this account > Cold Card (json)
+                spec: step 6: title: expected 'Success!', device shows 'Saved!'
+      edge.042  firmware: FAILS   Generate new key >  Done > Master public keys > Export all keys for this account > Cold Card (json) > OK
+                spec: step 6: title: expected 'Success!', device shows 'Saved!'
+a-history   304     142  776     2 |  100       36      60 |    4     4      0 |       2       0
+      crawl.004 firmware: replays   Generate new key >  Done > Deterministic derivation (BIP-85) > Raw entropy (16-64 bytes) > digits > key > digits > key > OK
+                spec: step 9: screen: expected 'alert', device shows 'qr_with_sd' ('QRWithSD')
+      crawl.010 firmware: replays   Generate new key >  Done > Deterministic derivation (BIP-85) > WIF key (single private key) > digits > key > Save to SD card
+                spec: step 7: title: expected 'Derived private key', device shows '{{Derived private key|Derived master private key|Derived N-byte entro
+      crawl.011 firmware: replays   Generate new key >  Done > Deterministic derivation (BIP-85) > Master private key (xprv) > digits > key > Save to SD card
+                spec: step 7: title: expected 'Derived master private key', device shows '{{Derived private key|Derived master private key|Derived N-byt
+      crawl.024 firmware: replays   Generate new key >  Done > Settings > Flash & SD card storage > Delete key > Cancel
+                spec: step 7: screen: expected 'menu', device shows 'alert' ('Alert')
+a-full      345     178  815     2 |  100       34      60 |    6     6      0 |       0       0
+      crawl.003 firmware: replays   Generate new key >  Done > Settings > Switch network (Regtest) > Bitcoin Mainnet > Device settings > Communication > USB communication > Confirm > OK
+                spec: step 11 (click 'OK'): no transition for {'do': 'click', 'label': 'OK'} in state 'alert.settings_confirm_error'
+      crawl.008 firmware: replays   Generate new key >  Done > Deterministic derivation (BIP-85) > Raw entropy (16-64 bytes) > digits > key > digits > key > OK
+                spec: step 9: screen: expected 'alert', device shows 'qr_with_sd' ('QRWithSD')
+      crawl.014 firmware: replays   Generate new key >  Done > Deterministic derivation (BIP-85) > WIF key (single private key) > digits > key > Save to SD card
+                spec: step 7: title: expected 'Derived private key', device shows '{{Derived private key|Derived master private key|Derived N-byte entro
+      crawl.015 firmware: replays   Generate new key >  Done > Deterministic derivation (BIP-85) > Master private key (xprv) > digits > key > Save to SD card
+                spec: step 7: title: expected 'Derived master private key', device shows '{{Derived private key|Derived master private key|Derived N-byt
+      crawl.018 firmware: replays   Generate new key >  Done > Settings > Switch network (Regtest) > Bitcoin Mainnet >  Back > Wallets > Default >  >  Settings > Show detailed inform
+                spec: step 13: note: expected 'Receiving address #0', device shows 'Receiving address #1'
+      crawl.028 firmware: replays   Generate new key >  Done > Settings > Flash & SD card storage > Delete key > Cancel
+                spec: step 7: screen: expected 'menu', device shows 'alert' ('Alert')
