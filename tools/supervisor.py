@@ -7,8 +7,9 @@
       --setenv=HOME=/root --working-directory=/root/rewrite/specte-rs \\
       /usr/bin/python3 tools/supervisor.py --until 2026-12-06T14:30:00Z --lanes 2
 
-A work unit is either a recorded path the spec model does not replay (the work
-list in build/crawl/legacy_sim/mismatches.json) or, once that list is drained,
+A work unit is either a recorded path that the spec model does not replay but the
+legacy firmware does (the work list in build/crawl/legacy_sim/mismatches.json,
+screened by tools/replay_on_firmware.py) or, once that list is drained,
 a screen template with widget types the Slint port does not render yet.
 
 Per unit: a fresh git worktree on a branch from origin/main, one bounded
@@ -51,6 +52,13 @@ OPENCODE = "/root/.opencode/bin/opencode"
 BRIEF_TEMPLATE = ROOT / "docs" / "prompts" / "supervisor-brief.md"
 RUNBOOK_GLOB = "docs/windows/*-unattended.md"
 MISMATCHES = ROOT / "build" / "crawl" / "legacy_sim" / "mismatches.json"
+CRAWL_RECORDING = MISMATCHES.with_name("crawl.json")
+# IMP-021: which stories of the work list the legacy firmware replays, by id. A unit is
+# built only for a story with "ok": true; a story without a verdict is never queued.
+VERDICTS = OUT / "firmware_verdicts.json"
+VERDICT_FORMAT = 1
+REPLAY_TIMEOUT = 300        # one story on the simulator, seconds
+REPLAY_CHUNK = 10           # stories per run of the replay
 
 # paths an agent may change; everything else in its diff makes the unit red
 ALLOWED_PREFIXES = ("spec/", "python/specter_harness/", "rust/", "tools/", "docs/", "port/", "wireframes/", "tests/baselines/")
@@ -132,11 +140,90 @@ def root_cause(err: str) -> str:
     return "other:" + err[:60]
 
 
-def units_from_worklist() -> list[dict]:
+def worklist_signature() -> str:
+    """Changes when the work list or the recording changes: then every verdict is computed again."""
+    h = hashlib.sha256()
+    for p in (MISMATCHES, CRAWL_RECORDING):
+        h.update(p.read_bytes() if p.exists() else b"missing")
+    return h.hexdigest()[:16]
+
+
+def replay_on_firmware(ids: list[str]) -> dict[str, dict]:
+    """What tools/replay_on_firmware.py says about these story ids. Ten stories per run, so that
+    one run that hangs costs ten verdicts and an hour at most, not all of them; what a run does
+    not answer is simply absent."""
+    out: dict[str, dict] = {}
+    for i in range(0, len(ids), REPLAY_CHUNK):
+        chunk = ids[i:i + REPLAY_CHUNK]
+        try:
+            p = subprocess.run(["tools/netns-exec", ".venv/bin/python", "tools/replay_on_firmware.py", *chunk], cwd=ROOT,
+                               capture_output=True, text=True, timeout=REPLAY_TIMEOUT * len(chunk) + 120,
+                               env={**os.environ, "SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy",
+                                    "PYTHONDONTWRITEBYTECODE": "1"})
+        except (OSError, subprocess.TimeoutExpired) as e:
+            log(f"replay on the firmware did not answer for {len(chunk)} stories: {type(e).__name__}")
+            continue
+        line = next((l for l in reversed(p.stdout.splitlines()) if l.startswith('{"stories": ')), None)
+        if line is None:
+            log(f"replay on the firmware gave no verdict for {chunk[0]} .. {chunk[-1]} (exit {p.returncode}): "
+                f"{p.stderr.strip()[-200:]}")
+            continue
+        try:
+            out.update(json.loads(line)["stories"])
+        except (ValueError, KeyError, TypeError):
+            continue
+    return out
+
+
+_tried_in_this_run: set[str] = set()   # a story that got no verdict is replayed once per supervisor run
+
+
+def firmware_verdicts(replay: bool = True) -> tuple[dict[str, dict], list[str]]:
+    """(verdict by story id, work-list stories without one).
+
+    A recorded story is a valid oracle only if the firmware still does what was recorded
+    (IMP-021). tools/replay_on_firmware.py answers that, one boot of the legacy simulator
+    per story, so the answers are kept until the work list or the recording changes. A
+    dry run only reads them: it starts no simulator.
+    """
     if not MISMATCHES.exists():
-        return []
+        return {}, []
+    ids = [it["id"] for it in json.loads(MISMATCHES.read_text())]
+    cache: dict = {}
+    if VERDICTS.exists():
+        try:
+            cache = json.loads(VERDICTS.read_text())
+        except (OSError, ValueError):
+            cache = {}
+    if cache.get("format") != VERDICT_FORMAT or cache.get("signature") != worklist_signature():
+        cache = {}
+    verdicts: dict[str, dict] = dict(cache.get("stories") or {})
+    wanted = [i for i in ids if verdicts.get(i, {}).get("ok") is not True and i not in _tried_in_this_run]
+    if wanted and replay:
+        _tried_in_this_run.update(wanted)
+        fresh = replay_on_firmware(wanted)
+        verdicts.update({k: v for k, v in fresh.items() if v.get("ok") is not None})   # no verdict: not kept
+        OUT.mkdir(parents=True, exist_ok=True)
+        VERDICTS.write_text(json.dumps({"format": VERDICT_FORMAT, "signature": worklist_signature(), "ts": utc(),
+                                        "stories": verdicts}, indent=1, ensure_ascii=False) + "\n")
+        log(f"firmware replays {sum(1 for v in fresh.values() if v.get('ok') is True)} of {len(fresh)} "
+            f"work-list stories just replayed")
+    missing = [i for i in ids if i not in verdicts]
+    return verdicts, missing
+
+
+def units_from_worklist(replay: bool = True) -> list[dict]:
+    """One unit per cause over the stories of the work list that the legacy firmware replays.
+
+    A story the firmware does not replay is a wrong story: a unit sent on it can turn green
+    only without making anything right, and two did (IMP-021). A story without a verdict is
+    not queued either: nothing is proven for it.
+    """
+    verdicts, _ = firmware_verdicts(replay)
     groups: dict[str, dict] = {}
-    for it in json.loads(MISMATCHES.read_text()):
+    for it in json.loads(MISMATCHES.read_text()) if MISMATCHES.exists() else []:
+        if verdicts.get(it["id"], {}).get("ok") is not True:
+            continue
         errs = it.get("errors", [])
         cause = root_cause(errs[0]) if errs else "other:no error text"
         unit = groups.setdefault(cause, {
@@ -164,7 +251,7 @@ def units_from_widgets() -> list[dict]:
     return out
 
 
-def pending_units(rows: list[dict]) -> list[dict]:
+def pending_units(rows: list[dict], replay: bool = True) -> list[dict]:
     """Units not green and not stuck yet, in order; each with its attempt count."""
     done = {r["unit"] for r in rows if r.get("outcome") == "green"}
     attempts: dict[str, int] = {}
@@ -172,7 +259,7 @@ def pending_units(rows: list[dict]) -> list[dict]:
         if r.get("outcome") in ("red", "no-change") and "agent_rc" in r:   # the agent actually ran
             attempts[r["unit"]] = attempts.get(r["unit"], 0) + 1
     queue = []
-    for u in units_from_worklist() or []:
+    for u in units_from_worklist(replay=replay) or []:
         if u["key"] not in done and attempts.get(u["key"], 0) < MAX_ATTEMPTS:
             queue.append({**u, "attempt": attempts.get(u["key"], 0) + 1})
     if not any(u["kind"] == "divergence" for u in queue):
@@ -657,6 +744,42 @@ def closeout(args, reason: str) -> None:
     log(f"closeout written to {OUT / 'closeout.md'}")
 
 
+def check_worklist(rows: list[dict]) -> int:
+    """The firmware's verdict on every story of the work list and the queue they give (IMP-021).
+    Replays the stories that have no verdict yet and keeps the answers. No unit starts."""
+    if not MISMATCHES.exists():
+        print("work list: none")
+        return 0
+    held = False
+    lock = None
+    if OUT.exists():
+        lock = (OUT / "lock").open("w")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            held = True   # a supervisor runs in this checkout: read its answers, start no simulator
+    verdicts, _ = firmware_verdicts(replay=not held)
+    print(f"work list: {MISMATCHES} ({utc()}), verdicts kept in {VERDICTS.name}" + (", read only: a supervisor runs" if held else ""))
+    for it in json.loads(MISMATCHES.read_text()):
+        v = verdicts.get(it["id"])
+        if v is None:
+            print(f"  - {it['id']}: no verdict: the replay did not answer; not queued")
+        elif v.get("ok") is True:
+            print(f"  - {it['id']}: the firmware replays it")
+        else:
+            print(f"  - {it['id']}: the firmware does NOT replay it: step {v.get('step')} shows {v.get('shown')}"
+                  f", the story expects {json.dumps(v.get('expect'), ensure_ascii=False)[:110]}")
+    queue = pending_units(rows, replay=False)
+    print("queue:")
+    for q in queue:
+        print(f"  - {q['key']} attempt {q['attempt']} ({q['kind']})")
+    if not queue:
+        print("  (empty)")
+    if lock is not None:
+        lock.close()
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--until", help="ISO instant (UTC) when the window ends; no new unit starts in the last 80 minutes")
@@ -664,6 +787,8 @@ def main() -> int:
     ap.add_argument("--lanes", type=int, default=1)
     ap.add_argument("--once", action="store_true", help="one unit per lane, then exit")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--check-worklist", action="store_true",
+                    help="replay the stories of the work list on the firmware and keep the verdicts; no unit starts")
     args = ap.parse_args()
     args.started = utc()
     now = datetime.now(timezone.utc)
@@ -672,7 +797,9 @@ def main() -> int:
     else:
         end = now + timedelta(hours=args.hours or 8)   # default window: 8 hours
     rows = read_ledger()
-    queue = pending_units(rows)
+    if args.check_worklist:
+        return check_worklist(rows)
+    queue = pending_units(rows, replay=not args.dry_run)
     print(f"window: now {utc()} until {end.isoformat()}; lanes {args.lanes}")
     print("queue:")
     for q in queue:
@@ -680,6 +807,10 @@ def main() -> int:
     if not queue:
         print("  (empty)")
     if args.dry_run:
+        _, missing = firmware_verdicts(replay=False)
+        if missing:
+            print(f"  ({len(missing)} work-list story(ies) without a firmware verdict, not queued: "
+                  f"{', '.join(missing[:8])}. `tools/supervisor.py --check-worklist` replays them)")
         return 0
     OUT.mkdir(parents=True, exist_ok=True)
     signal.signal(signal.SIGTERM, _on_term)
