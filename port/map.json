@@ -3,7 +3,7 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-07T08:00:58+01:00",
+  "gate_run": "2026-12-07T08:52:20+01:00",
   "stories": 120,
   "proven_stories": 61,
   "rows_by_status": {
@@ -11,7 +11,7 @@
    "no test": 56,
    "no ui element": 1
   },
-  "done_not_rendered": 31
+  "done_not_rendered": 0
  },
  "targets": {
   "core": "rust/model (navigation, guards) + crates yet to be created",
@@ -258,10 +258,7 @@
     "host.sign_confirm"
    ],
    "source": "src/apps/wallets/manager.py:220 (meta shown by QRHost.send_data)",
-   "rendered": false,
-   "pending_widget_types": [
-    "qrcode"
-   ]
+   "rendered": true
   },
   "alert.wallet_exported": {
    "rust": "rust/model",
@@ -324,10 +321,7 @@
     "divergence.bip85_bytes_refused"
    ],
    "source": "src/apps/bip85.py:152-163,166,173-174 (QRWithSD); probe 2026-12-06 with 32 and 64 bytes (15 and 65 are refused)",
-   "rendered": false,
-   "pending_widget_types": [
-    "qrcode"
-   ]
+   "rendered": true
   },
   "bip85.menu": {
    "rust": "rust/model",
@@ -377,10 +371,7 @@
     "edge.021"
    ],
    "source": "src/apps/bip85.py:24 (Bip85MnemonicScreen)",
-   "rendered": false,
-   "pending_widget_types": [
-    "table"
-   ]
+   "rendered": true
   },
   "bip85.qr": {
    "rust": "rust/model",
@@ -392,10 +383,7 @@
     "crawl.018"
    ],
    "source": "src/apps/bip85.py:115",
-   "rendered": false,
-   "pending_widget_types": [
-    "qrcode"
-   ]
+   "rendered": true
   },
   "bip85.wif": {
    "rust": "rust/model",
@@ -407,10 +395,7 @@
     "divergence.bip85_wif_title"
    ],
    "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD); recorded 2026-12-06",
-   "rendered": false,
-   "pending_widget_types": [
-    "qrcode"
-   ]
+   "rendered": true
   },
   "bip85.xprv": {
    "rust": "rust/model",
@@ -422,10 +407,7 @@
     "divergence.bip85_xprv_title"
    ],
    "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD); recorded 2026-12-06",
-   "rendered": false,
-   "pending_widget_types": [
-    "qrcode"
-   ]
+   "rendered": true
   },
   "blinding.key": {
    "rust": "rust/model",
@@ -433,10 +415,7 @@
    "tests": [],
    "exercised_by": [],
    "source": "src/apps/blindingkeys/app.py:31-35 (QRAlert with the SLIP-77 key as WIF); home menu button only on Liquid networks (app.py:26-28)",
-   "rendered": false,
-   "pending_widget_types": [
-    "qrcode"
-   ]
+   "rendered": true
   },
   "boot": {
    "rust": "rust/model",
@@ -638,11 +617,7 @@
     "crawl.027"
    ],
    "source": "src/apps/xpubs/xpubs.py:88 (DerivationScreen)",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "host.settings.qr": {
    "rust": "rust/model",
@@ -656,10 +631,7 @@
     "edge.032"
    ],
    "source": "src/hosts/qr.py:636 (QRHost.settings_menu, HostSettings call at src/hosts/qr.py:655); note: class attribute QRHost.version_str = 'No Scanner Detected' at src/hosts/qr.py:130",
-   "rendered": false,
-   "pending_widget_types": [
-    "sw"
-   ]
+   "rendered": true
   },
   "host.settings.sd": {
    "rust": "rust/model",
@@ -673,10 +645,7 @@
     "edge.033"
    ],
    "source": "src/hosts/core.py:86",
-   "rendered": false,
-   "pending_widget_types": [
-    "sw"
-   ]
+   "rendered": true
   },
   "host.settings.usb": {
    "rust": "rust/model",
@@ -692,10 +661,7 @@
     "edge.031"
    ],
    "source": "src/hosts/core.py:86 (Host.settings_menu)",
-   "rendered": false,
-   "pending_widget_types": [
-    "sw"
-   ]
+   "rendered": true
   },
   "import.source": {
    "rust": "rust/model",
@@ -724,11 +690,7 @@
     "crawl.028"
    ],
    "source": "src/gui/async_gui.py:76 (AsyncGUI.get_input)",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "menu.init": {
    "rust": "rust/model",
@@ -1093,10 +1055,7 @@
     "edge.048"
    ],
    "source": "src/gui/screens/mnemonic.py:35 (ExportMnemonicScreen)",
-   "rendered": false,
-   "pending_widget_types": [
-    "table"
-   ]
+   "rendered": true
   },
   "mnemonic.imported": {
    "rust": "rust/model",
@@ -1104,10 +1063,7 @@
    "tests": [],
    "exercised_by": [],
    "source": "src/specter.py:322",
-   "rendered": false,
-   "pending_widget_types": [
-    "table"
-   ]
+   "rendered": true
   },
   "mnemonic.new": {
    "rust": "rust/model",
@@ -1245,12 +1201,7 @@
     "xpubs.single_key"
    ],
    "source": "src/gui/screens/mnemonic.py:49 (NewMnemonicScreen)",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "sw",
-    "table"
-   ]
+   "rendered": true
   },
   "mnemonic.recover": {
    "rust": "rust/model",
@@ -1275,11 +1226,7 @@
     "onboarding.recover"
    ],
    "source": "src/gui/screens/mnemonic.py:167 (RecoverMnemonicScreen)",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "table"
-   ]
+   "rendered": true
   },
   "modal.mnemonic_exit": {
    "rust": "rust/model",
@@ -1287,10 +1234,7 @@
    "tests": [],
    "exercised_by": [],
    "source": "src/gui/screens/mnemonic.py:346 (confirm_exit)",
-   "rendered": false,
-   "pending_widget_types": [
-    "mbox"
-   ]
+   "rendered": true
   },
   "numeric.account": {
    "rust": "rust/model",
@@ -1309,11 +1253,7 @@
     "xpubs.single_key"
    ],
    "source": "src/apps/xpubs/xpubs.py:93",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "numeric.account_end": {
    "rust": "rust/model",
@@ -1328,11 +1268,7 @@
     "edge.037"
    ],
    "source": "src/apps/xpubs/xpubs.py:118",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "numeric.account_start": {
    "rust": "rust/model",
@@ -1347,11 +1283,7 @@
     "edge.037"
    ],
    "source": "src/apps/xpubs/xpubs.py:112",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "numeric.bip85_bytes": {
    "rust": "rust/model",
@@ -1363,11 +1295,7 @@
     "divergence.bip85_bytes_refused"
    ],
    "source": "src/apps/bip85.py:153",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "numeric.bip85_index": {
    "rust": "rust/model",
@@ -1397,11 +1325,7 @@
     "edge.044"
    ],
    "source": "src/apps/bip85.py:93",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "pin.change.old": {
    "rust": "rust/model",
@@ -1416,11 +1340,7 @@
     "settings.change_pin"
    ],
    "source": "src/keystore/ram.py:353 (RAMKeyStore.change_pin)",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "pin.enter": {
    "rust": "rust/model",
@@ -1438,11 +1358,7 @@
     "settings.change_pin"
    ],
    "source": "src/keystore/ram.py:302 (RAMKeyStore.get_pin)",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "pin.setup.choose": {
    "rust": "rust/model",
@@ -1633,11 +1549,7 @@
     "xpubs.single_key"
    ],
    "source": "src/keystore/ram.py:322 (RAMKeyStore.setup_pin)",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "pin.setup.confirm": {
    "rust": "rust/model",
@@ -1828,11 +1740,7 @@
     "xpubs.single_key"
    ],
    "source": "src/keystore/ram.py:336",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "progress.card_wait": {
    "rust": "rust/model",
@@ -1840,10 +1748,7 @@
    "tests": [],
    "exercised_by": [],
    "source": "src/keystore/memorycard.py:303 (check_card)",
-   "rendered": false,
-   "pending_widget_types": [
-    "arc"
-   ]
+   "rendered": true
   },
   "prompt.already_signed": {
    "rust": "rust/model",
@@ -1859,10 +1764,7 @@
    "tests": [],
    "exercised_by": [],
    "source": "src/apps/backup.py:26",
-   "rendered": false,
-   "pending_widget_types": [
-    "table"
-   ]
+   "rendered": true
   },
   "prompt.card_delete": {
    "rust": "rust/model",
@@ -2053,10 +1955,7 @@
    "tests": [],
    "exercised_by": [],
    "source": "src/keystore/ram.py:396",
-   "rendered": false,
-   "pending_widget_types": [
-    "qrcode"
-   ]
+   "rendered": true
   },
   "qr.scan": {
    "rust": "rust/model",
@@ -2070,10 +1969,7 @@
     "edge.023"
    ],
    "source": "src/hosts/qr.py:1064 (show_progress)",
-   "rendered": false,
-   "pending_widget_types": [
-    "arc"
-   ]
+   "rendered": true
   },
   "sd.select_file": {
    "rust": "rust/model",
@@ -2282,11 +2178,7 @@
     "crawl.007"
    ],
    "source": "src/keystore/flash.py:308 (get_input)",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "storage.select_file": {
    "rust": "rust/model",
@@ -2324,10 +2216,7 @@
     "host.sign_confirm"
    ],
    "source": "src/apps/wallets/manager.py:370 (confirm_transaction_final)",
-   "rendered": false,
-   "pending_widget_types": [
-    "sw"
-   ]
+   "rendered": true
   },
   "wallet.address": {
    "rust": "rust/model",
@@ -2358,10 +2247,7 @@
     "wallets.rename"
    ],
    "source": "src/apps/wallets/screens.py:8 (WalletScreen)",
-   "rendered": false,
-   "pending_widget_types": [
-    "qrcode"
-   ]
+   "rendered": true
   },
   "wallet.confirm": {
    "rust": "rust/model",
@@ -2373,10 +2259,7 @@
     "host.addwallet"
    ],
    "source": "src/apps/wallets/screens.py:173 (ConfirmWalletScreen)",
-   "rendered": false,
-   "pending_widget_types": [
-    "sw"
-   ]
+   "rendered": true
   },
   "wallet.export": {
    "rust": "rust/model",
@@ -2404,10 +2287,7 @@
     "crawl.001"
    ],
    "source": "src/apps/wallets/wallet.py:86",
-   "rendered": false,
-   "pending_widget_types": [
-    "qrcode"
-   ]
+   "rendered": true
   },
   "wallet.info": {
    "rust": "rust/model",
@@ -2463,11 +2343,7 @@
     "crawl.006"
    ],
    "source": "src/apps/xpubs/xpubs.py:373",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "wallet.rename": {
    "rust": "rust/model",
@@ -2481,11 +2357,7 @@
     "wallets.rename"
    ],
    "source": "src/apps/wallets/manager.py:137",
-   "rendered": false,
-   "pending_widget_types": [
-    "btnm",
-    "ta"
-   ]
+   "rendered": true
   },
   "wallets.list": {
    "rust": "rust/model",
@@ -2544,11 +2416,7 @@
     "xpubs.single_key"
    ],
    "source": "src/apps/xpubs/screens.py:8 (XPubScreen)",
-   "rendered": false,
-   "pending_widget_types": [
-    "qrcode",
-    "sw"
-   ]
+   "rendered": true
   },
   "xpubs.create_wallet": {
    "rust": "rust/model",
