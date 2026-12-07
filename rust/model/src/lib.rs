@@ -14,8 +14,13 @@
 //!
 //! The crate also builds without `std` (`--no-default-features`), for the microcontroller:
 //! `alloc` only. The one thing it cannot do there is read a clock, so a `no_std` caller hands
-//! the model one: see [`Clock`] and [`Model::with_clock`]. With the default feature `std` the
+//! the model one: see [`Clock`] and [`Model::with_crypto`]. With the default feature `std` the
 //! model reads the system clock and [`Model::new`] exists.
+//!
+//! The model holds no key: what the host asks of the wallet goes through [`Crypto`]. By
+//! default the recorded answers of the spec stand in ([`VectorCrypto`]), which is what the
+//! stories are replayed against; a device hands the model its wallet with
+//! [`Model::with_crypto`].
 
 #![cfg_attr(not(feature = "std"), no_std)]
 extern crate alloc;
@@ -30,6 +35,10 @@ use serde::Deserialize;
 use serde_json::Value as J;
 
 pub const SPEC_JSON: &str = include_str!("../spec.json");
+
+mod crypto;
+
+pub use crypto::{Crypto, Review, VectorCrypto};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -435,6 +444,12 @@ pub struct Model {
     pad_seq: u64,
     /// where the seed of a shuffled keypad comes from (see [`Clock`])
     clock: Box<dyn Clock>,
+    /// the wallet that answers what needs a key (see [`Crypto`])
+    crypto: Box<dyn Crypto>,
+    /// the request of the host without its command word, while one is under way
+    host_args: String,
+    /// what the wallet read in the request under way, as the guard flags name it
+    host_flags: BTreeMap<String, Val>,
 }
 
 impl Model {
@@ -444,9 +459,20 @@ impl Model {
         Model::with_clock(spec, start, variables, Box::new(SystemClock))
     }
 
-    /// The model with the clock of the caller (see [`Clock`]). Without the `std` feature this
-    /// is the only constructor.
+    /// The model with the clock of the caller (see [`Clock`]) and the recorded answers of
+    /// the spec for a wallet ([`VectorCrypto`]). Without the `std` feature this is the
+    /// only constructor besides [`Model::with_crypto`].
     pub fn with_clock(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>) -> Model {
+        let crypto = Box::new(VectorCrypto::new(&spec));
+        Model::with_parts(spec, start, variables, clock, crypto)
+    }
+
+    /// The model with the clock of the caller and the wallet of the caller (see [`Crypto`]).
+    pub fn with_crypto(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>, crypto: Box<dyn Crypto>) -> Model {
+        Model::with_parts(spec, start, variables, clock, crypto)
+    }
+
+    fn with_parts(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>, crypto: Box<dyn Crypto>) -> Model {
         let mut vars = BTreeMap::new();
         for (k, v) in &spec.default_variables {
             vars.insert(k.clone(), Var::from_json(v));
@@ -467,6 +493,9 @@ impl Model {
             pad: vec![],
             pad_seq: 0,
             clock,
+            crypto,
+            host_args: String::new(),
+            host_flags: BTreeMap::new(),
         };
         m.enter(start, 1, "", None);
         m
@@ -475,6 +504,12 @@ impl Model {
     /// The clock the model asks for the seed of a shuffled keypad (see [`Clock`]).
     pub fn set_clock(&mut self, clock: Box<dyn Clock>) {
         self.clock = clock;
+    }
+
+    /// The wallet behind the device (see [`Crypto`]). A wallet swapped in under a model
+    /// that already holds a key keeps nothing of what the model did before.
+    pub fn set_crypto(&mut self, crypto: Box<dyn Crypto>) {
+        self.crypto = crypto;
     }
 
     /// True while a host request is waiting for the user to answer a popup.
@@ -596,7 +631,11 @@ impl Model {
                 self.stack.pop();
             }
             self.as_popup = false;
-            self.in_host_request = false;
+            if core::mem::take(&mut self.in_host_request) {
+                // the request is over, signed or not: what was read is forgotten
+                self.crypto.cancel();
+            }
+            self.host_flags.clear();
         } else if target == "$pipeline" {
             self.start_pipeline(pipeline);
             return self.trace.last().unwrap().clone();
@@ -669,7 +708,7 @@ impl Model {
     }
 
     fn start_pipeline(&mut self, name: &str) {
-        let flags = BTreeMap::new();
+        let flags = self.host_flags.clone();
         let stages: Vec<String> = self.spec.pipelines[name]["stages"].as_array().map(|a| {
             a.iter().filter(|s| s.get("when").map(|w| eval(w, &self.vars, &flags)).unwrap_or(true))
                 .filter_map(|s| s["state"].as_str().map(str::to_string)).collect()
@@ -691,7 +730,7 @@ impl Model {
     }
 
     fn find_transition(&self, action: &Action, pin_overlay: Option<&str>) -> Option<(Transition, BTreeMap<String, Val>, Option<J>)> {
-        let mut flags: BTreeMap<String, Val> = BTreeMap::new();
+        let mut flags: BTreeMap<String, Val> = self.host_flags.clone();
         if self.in_host_request {
             flags.insert("host request".into(), Val::Bool(true));
         }
@@ -811,6 +850,7 @@ impl Model {
         if let Action::Click(l) = action {
             flags.insert("$label".into(), Val::Str(l.clone()));
         }
+        self.wallet_before(&t)?;
         self.apply_set(&t.set, &flags);
         self.host_result = self.map_host_result(t.host_result.as_deref());
         let target = t.to.clone().unwrap_or_default();
@@ -823,12 +863,15 @@ impl Model {
             self.stack.push(if push == "$from" { prev_state.clone() } else { push.clone() });
         }
         if target == "$next" {
-            return Ok(self.next_stage());
+            let snap = self.next_stage();
+            self.signed();
+            return Ok(snap);
         }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" && matches!(action, Action::Pin(_)) {
             // the new PIN was confirmed: it is the PIN from now on (set below after enter)
         }
         let snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), t.error.as_deref());
+        self.signed();
         if self.text_area(&prev_state)["mask"].is_string() {
             let buf = self.input_buffer(&prev_state);
             self.set(&buf, Var::Str(String::new()));
@@ -843,10 +886,54 @@ impl Model {
         Ok(snap)
     }
 
+    /// What the wallet must do before a row is applied, or the row is refused: the model
+    /// never says a key is loaded, or a wallet added, that the wallet does not have.
+    fn wallet_before(&mut self, t: &Transition) -> Result<(), String> {
+        for op in &t.set {
+            if op["op"].as_str() == Some("set") && op["key"].as_str() == Some("mnemonic_loaded") {
+                if op["value"].as_bool() == Some(true) {
+                    let typed = self.str_var("recover_text");
+                    let words = if typed.is_empty() { self.str_var("import words") } else { typed };
+                    self.crypto.load_mnemonic(&words)?;
+                } else {
+                    self.crypto.unload();
+                    self.set("import words", Var::Str(String::new()));
+                }
+            }
+        }
+        if t.from == "wallet.confirm" && t.host_result.as_deref() == Some("success") {
+            let (name, descriptor) = self.host_wallet();
+            self.crypto.add_wallet(&name, &descriptor)?;
+        }
+        Ok(())
+    }
+
+    /// The last screen of a request that was signed: USB answers with the PSBT itself,
+    /// so the answer is made the moment that screen is reached.
+    fn signed(&mut self) {
+        if self.host_cmd.as_deref() == Some("sign") && self.state == "alert.tx_signed" && self.host_result.is_none() {
+            self.host_result = Some(self.crypto.sign().unwrap_or_else(|refused| refused));
+        }
+    }
+
+    /// The name and the descriptor of the wallet the host wants to add.
+    fn host_wallet(&self) -> (String, String) {
+        let (name, descriptor) = self.host_args.split_once('&').unwrap_or((self.host_args.as_str(), ""));
+        let name = if name.is_empty() { "Imported" } else { name };
+        (name.to_string(), descriptor.to_string())
+    }
+
     fn map_host_result(&self, result: Option<&str>) -> Option<String> {
+        // the placeholders of the flow tables: what the wallet answers under that name
+        let placeholder = |model: &Self, command: &str| {
+            model
+                .crypto
+                .answer(command, &model.host_args, &model.str_var("network"))
+                .unwrap_or_else(|refused| refused)
+        };
         match result {
-            Some("<base64 signature>") => Some("A".repeat(87) + "="),
-            Some("<wif>") => Some("L".repeat(52)),
+            Some("<base64 signature>") => Some(placeholder(self, "signmessage")),
+            Some("<wif>") => Some(placeholder(self, "slip77")),
             Some("<label>") => Some(self.str_var("label")),
             other => other.map(str::to_string),
         }
@@ -891,6 +978,9 @@ impl Model {
                                 if *w == old { *w = new.clone(); }
                             }
                         }
+                        if old != new {
+                            self.crypto.rename_wallet(&old, &new);
+                        }
                     }
                     self.set(key, var);
                 }
@@ -912,6 +1002,7 @@ impl Model {
                     if let Some(Var::List(l)) = self.vars.get_mut("wallets") {
                         l.retain(|w| *w != name);
                     }
+                    self.crypto.remove_wallet(&name);
                 }
                 "wallet_append" => {
                     let name = self.str_var(key);
@@ -971,18 +1062,19 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             .find(|g| self.spec.states.contains_key(g.as_str()) && !g.starts_with("prompt.wallet_nokey")).cloned()
     }
 
-    /// Answer of a command that needs no interaction (fingerprint, listwallets, ...).
-    fn table_answer(&self, _request: &str, cmd_id: &str) -> String {
+    /// Answer of a command that needs no interaction (fingerprint, listwallets, ...):
+    /// what the model holds, or what the wallet answers.
+    fn table_answer(&mut self, cmd_id: &str) -> String {
         match cmd_id {
-            "fingerprint" => self.spec.test_mnemonic["fingerprint"].clone(),
             "listwallets" => {
                 let names: Vec<String> = match self.vars.get("wallets") { Some(Var::List(l)) => l.clone(), _ => vec![] };
                 format!("[{}]", names.iter().map(|n| format!("\"{}\"", n)).collect::<Vec<_>>().join(", "))
             }
             "getlabel" => { let l = self.str_var("label"); if l.is_empty() { "Specter-DIY".into() } else { l } }
-            _ => {
-                let example = &self.spec.commands[cmd_id]["example"]["response"];
-                example.as_str().unwrap_or("success").to_string()
+            other => {
+                let network = self.str_var("network");
+                let args = self.host_args.clone();
+                self.crypto.answer(other, &args, &network).unwrap_or_else(|refused| refused)
             }
         }
     }
@@ -1002,6 +1094,15 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         let cmd_id = self.cmd_of(request);
         self.host_result = None;
         self.host_cmd = Some(cmd_id.clone());
+        // a request told by its payload (a bare PSBT, a descriptor, the words of a mnemonic)
+        // is all args; one with its command word is what follows the word
+        let word = format!("{cmd_id} ");
+        self.host_args = match request.strip_prefix(&word) {
+            Some(args) => args.to_string(),
+            None if request == cmd_id => String::new(),
+            None => request.to_string(),
+        };
+        self.host_flags.clear();
         self.in_host_request = false;
         self.as_popup = false;
         let first = self.host_first_screen(&cmd_id);
@@ -1019,29 +1120,51 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                 Some(self.open_host("prompt.setlabel"))
             }
             Some("wallet.confirm") => {
-                let name = request.splitn(2, ' ').nth(1).and_then(|r| r.split('&').next()).unwrap_or("Imported").to_string();
+                let (name, descriptor) = self.host_wallet();
                 self.set("new wallet name", Var::Str(name.clone()));
-                self.set("wallet.name", Var::Str(name));
-                // the model only holds the m/44h/1h/0h xpub of the test mnemonic
-                if request.contains("/84h/1h/0h]") {
-                    Some(self.open_host("prompt.wallet_nokey"))
-                } else {
-                    Some(self.open_host("wallet.confirm"))
+                self.set("wallet.name", Var::Str(name.clone()));
+                // whether one of the keys is the device's is the wallet's to say
+                match self.crypto.check_wallet(&name, &descriptor) {
+                    Err(refused) => {
+                        self.host_result = Some(refused);
+                        None
+                    }
+                    Ok(true) => Some(self.open_host("wallet.confirm")),
+                    Ok(false) => Some(self.open_host("prompt.wallet_nokey")),
                 }
             }
-            Some("mnemonic.imported") => Some(self.open_host("mnemonic.imported")),
+            Some("mnemonic.imported") => {
+                self.set("import words", Var::Str(self.host_args.clone()));
+                Some(self.open_host("mnemonic.imported"))
+            }
             Some("prompt.backup") => Some(self.open_host("prompt.backup")),
             _ if cmd_id == "sign" => {
-                self.set("signed_inputs", Var::Int(0));
-                self.set("num_inputs", Var::Int(1));
-                self.stack.push(self.state.clone());
-                self.in_host_request = true;
-                self.as_popup = true;
-                self.start_pipeline("tx.sign");
-                Some(self.trace.last().unwrap().clone())
+                let network = self.str_var("network");
+                let psbt = self.host_args.clone();
+                match self.crypto.review(&psbt, &network) {
+                    Err(refused) => {
+                        // a request the wallet refuses to sign gets no screen
+                        self.host_result = Some(refused);
+                        None
+                    }
+                    Ok(review) => {
+                        self.set("signed_inputs", Var::Int(review.signed as i64));
+                        self.set("num_inputs", Var::Int(review.inputs as i64));
+                        self.set("inputs summary", Var::Str(review.summary.clone()));
+                        self.set("page lines", Var::List(review.page.clone()));
+                        self.set("page2 lines", Var::List(review.page2.clone()));
+                        self.set("custom sighash list", Var::Str(review.sighash_list.clone()));
+                        self.host_flags = Review::flags(&review);
+                        self.stack.push(self.state.clone());
+                        self.in_host_request = true;
+                        self.as_popup = true;
+                        self.start_pipeline("tx.sign");
+                        Some(self.trace.last().unwrap().clone())
+                    }
+                }
             }
             _ => {
-                self.host_result = Some(self.table_answer(request, &cmd_id));
+                self.host_result = Some(self.table_answer(&cmd_id));
                 None
             }
         }
@@ -1066,8 +1189,8 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             self.set("label", Var::Str(old));
         }
         if self.host_cmd.as_deref() == Some("sign") && self.state == "alert.tx_signed" {
-            // USB answers with the PSBT itself: the model declares the legacy vector
-            self.host_result = self.spec.commands["sign"]["example"]["response"].as_str().map(str::to_string);
+            // USB answers with the PSBT itself: no QR alert stays up
+            self.signed();
             self.enter("$pop", 1, "", None);
         }
         Ok(Self::first_popup(&snap, &first_state, self))
@@ -1702,6 +1825,23 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                 // a number is not a text: the word count is not what the PIN screen calls its words
                 let text = match model.vars.get(role) { Some(Var::Str(t)) => t.clone(), _ => String::new() };
                 if !text.is_empty() { push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false); }
+            }
+            ("page", role) => {
+                // a page shows the lines the wallet read for the request, the variable of its
+                // role (`page lines`, `page2 lines`): one label per line from the top of the
+                // box. The details switch (`details`) says which of the two is up
+                let details = model.vars.get("details") == Some(&Var::Bool(true));
+                if details == (role == "page2") {
+                    let font = &theme["fonts"][theme["styles"]["body"]["font"].as_str().unwrap_or("roboto_22")];
+                    let line_h = jint(font, "line_height", 24);
+                    if let Some(Var::List(lines)) = model.vars.get(&format!("{role} lines")) {
+                        for (i, line) in lines.iter().enumerate() {
+                            let top = y + i as i64 * line_h;
+                            if top + line_h > y + h { break; }
+                            push_label(&mut out, x, top, ww, line_h, line, &s(w, "style"), true);
+                        }
+                    }
+                }
             }
             _ => {}
         }
