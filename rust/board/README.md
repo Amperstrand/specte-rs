@@ -7,6 +7,7 @@ touch no hardware build for the host as well and are tested there.
 | crate | runs on | holds |
 |---|---|---|
 | `specte-device` | board, tested on the host | what the device does with a touch and with a line from the harness: no board, no transport, no toolkit |
+| `specte-render` | board, tested on the host | draws one screen of the view model into pixels the caller owns, with embedded-graphics |
 | `specte-board` | board | the firmware: embassy, the Amperstrand BSP for the board, embedded-graphics |
 
 ## Build and test
@@ -18,6 +19,12 @@ arm-none-eabi-size target/thumbv7em-none-eabihf/release/specte-board
 ```
 
 On a shared build host set `CARGO_TARGET_DIR` to a directory of your own.
+
+The screen tests of `specte-render` also write PNG pictures of what they drew, for a person
+to look at: every screen of the spec among them. They go to the directory named by
+`SPECTE_RENDER_OUT`, or to a `specte-render` directory under the system's temporary
+directory. The picture encoder is behind the crate's `png` feature, which the firmware does
+not turn on.
 
 ## The board, as the firmware uses it
 
