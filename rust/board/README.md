@@ -160,6 +160,19 @@ python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --imag
 python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --image specte-board.bin --probe session --out evidence
 ```
 
+`tools/commands.py` sends the device every request of the legacy host's table (`commands` of
+the spec), each as the legacy sends it, answers the panel it opens and judges the answer
+where the host can know it: keys against the derivation of `journey.py`, a signature against
+Bitcoin Core, a `signmessage` signature by the key it recovers to, `slip77` by the rule of
+SLIP-77, the words a panel lists against the key's or the request's. It takes the same
+consoles as `journey.py`, resets the device at the end, and writes `commands.json`,
+`commands.md` (the table), the console log and the pictures to `--out`:
+
+```
+python3 rust/board/tools/commands.py --loopback --real --out /tmp/commands
+python3 rust/board/tools/commands.py --port 'rfc2217://host:port' --image specte-board.bin --out evidence
+```
+
 `tools/firmware.py` computes from an image file what the firmware says of it in
 `!identity` (`image_identity`), and writes the manifest of a build (`manifest`).
 `tools/hw_worker.py` is the board window in one command: it takes the place on the bench
@@ -232,12 +245,17 @@ wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, f
   the entropy of the chip, and the words on the panel are the words of the key. On the image
   this branch builds, the recorded suite is 38 stories, 35 pass, 3 skipped, 0 fail, and the
   edges suite 59 stories, 57 pass, 2 skipped, 0 fail. `!identity` says of the image what
-  `tools/firmware.py` says of the file.
-- Three defects of the port, seen on the board and on the loopback, for the wallet stack
+  `tools/firmware.py` says of the file. Every request of the host's table is sent and judged
+  (`tools/commands.py`): ten commands are answered and right, five are not in this build,
+  and `backup` is wrong.
+- Four defects of the port, seen on the board and on the loopback, for the wallet stack
   lane: `Lock device` does not lock (the key is answered and a transaction is signed after
   one tap); the export on the panel shows the test vector's key, whatever the key and the
-  derivation; "Enter custom derivation" is a stub. `tools/journey.py` has a regression
-  journey for each of the first two.
+  derivation; "Enter custom derivation" is a stub; the `backup` request of the legacy
+  (`bip39:` and a phrase) is not taken (the panel lists `bip39:` as a word and Confirm is
+  refused), and the bare word `backup`, which the legacy refuses, shows the test mnemonic
+  whatever the key holds. `tools/journey.py` has a regression journey for each of the first
+  two and `tools/commands.py` four rows for the fourth.
 
 Not done on the board: a tap on the panel by a hand, a photograph of it, the SD card, a
 phrase of 24 words, a passphrase, mainnet. The device keeps nothing over a power cycle: every

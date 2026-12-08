@@ -3,13 +3,15 @@
 The port with the real wallet on the STM32F469I-DISCO: it boots, it recovers a key and Core
 accepts its signature, it makes keys from the entropy of the chip, a wallet is registered
 with it from the host and it signs for it, every one of its answers is judged from the host,
-and the harness drives it as it drives the board without the wallet. It also shows three
-defects of the port, two of them serious, found by the journeys the brief asks for and
-reproduced on the board. Mission window of 2026-12-08, lane `mission/wallet-on-board` (pull
-request #31, not merged). The evidence is in [`rust-board-04-evidence/`](rust-board-04-evidence/):
+and the harness drives it as it drives the board without the wallet. Every request the legacy
+host can make is sent to it too, and each answer is judged. It also shows four defects of the
+port, two of them serious, found by the journeys the brief asks for and by the table of those
+requests, and reproduced on the board. Mission window of 2026-12-08, lane
+`mission/wallet-on-board` (pull request #31, not merged). The evidence is in
+[`rust-board-04-evidence/`](rust-board-04-evidence/):
 every line of the console of each run, the pictures the board gave, the report of each run
-(the ones that failed at something included), the boot report and the story suites, and the
-manifest of the images.
+(the ones that failed at something included), the boot report and the story suites, the table
+of the host's requests, and the manifest of the images.
 
 Everything below was taken on the image the branch builds, sha256
 `0a0ebce30c47787474dc121c2341321eb3b44bc27b71800e2e16fafa3b4f032a` (2,090,244 bytes, the
@@ -102,11 +104,47 @@ firmware as it is at commit `db17eaf`), unless another image is named.
   present alone 156 to 157 ms. `rx_errors` and `tx_errors` 0 over every run; 12.21 MB of
   heap free before and after the journeys (12,216,144 at boot, 12,207,580 after the last).
 
-### Three defects of the port, found by the new journeys
+- **Every request of the host's table is sent, and each answer is judged from the host**
+  (`tools/commands.py`, the board, 15:26Z,
+  [the table](rust-board-04-evidence/commands-board.md),
+  [the report](rust-board-04-evidence/commands-board.json),
+  [the console](rust-board-04-evidence/console-commands-board.log); the same table on the
+  loopback, [report](rust-board-04-evidence/commands-loopback.json)). The legacy host has a
+  table of 18 requests (`commands` of the spec). Each is sent as the legacy sends it, to the
+  device holding the test vector, and the panel it opens is answered as a user would. Ten
+  commands are answered and the answer is right; five are not in this build; two are a scan
+  of the legacy firmware and not a request; one is wrong (defect 4 below). The ten, and what
+  judges them:
 
-None of them is in the files of this lane; the wallet stack lane was told at 13:20Z with
-the traces, the pictures and the places in its code, and nothing is fixed in this branch.
-Each has a regression journey in `tools/journey.py`, ready for the fix.
+  | request | the panel it opens | the device answers | judged by |
+  |---|---|---|---|
+  | `fingerprint` | none | `73c5da0a` | the vector of BIP-84 |
+  | `xpub m/44h/1h/0h`, `xpub m/84h/1h/0h` | none | the two account keys | a derivation written in the tool |
+  | `getrandom 8` | none | 8 bytes, and other 8 the second time | their length, and that they differ |
+  | `listwallets`, `getlabel` | none | `["Default"]`, `Specter-DIY` | what the legacy answers |
+  | `addwallet Probed&wpkh(…)` | Add wallet "Probed"? | `success` | `listwallets` says `Probed` afterwards |
+  | `sign <PSBT>` | the transaction | the signed PSBT | Core finalizes it, takes it to its mempool and mines it (`f6cbb2a7…`) |
+  | `signmessage m/84h/1h/0h/0/0 ascii:…` | Sign message with private key at m/84h/1h/0h/0/0? | a compact signature, base64 | it recovers to the key at that path, derived here ([the panel](rust-board-04-evidence/signmessage.png)) |
+  | `slip77` | Send master blinding private key to the host? | a WIF | the key SLIP-77 derives from the words, derived here |
+  | `setlabel Mission` | Set device label to: Mission | `Mission` | `getlabel` says `Mission` afterwards |
+  | `backup` (`bip39:` and a phrase) | Imported mnemonic: | Confirm is refused | **wrong** (defect 4) |
+  | the bare word `backup` | Load this mnemonic to memory? | `success` on Confirm | **wrong** (defect 4) |
+
+  The five others (`set_mnemonic`, `showaddr`, `verify_address`, `addasset`, `dumpassets`) say
+  `error: not in this build`. The verifiers are the tool's own, not the port's code: the
+  recovery of a compact signature of Bitcoin is an arithmetic of the tool, as the chain of
+  HMAC-SHA-512 of SLIP-77 is. On the board a request that opens no panel is answered in
+  2.0 s and one that opens a panel in 10 to 12 s; `sign` takes 24.8 s. The panels that show
+  nothing of the key are the same pictures from the board and from the loopback, byte for
+  byte; so are the two panels of defect 4.
+
+### Four defects of the port, found by the new tools
+
+None of them is in the files of this lane; the wallet stack lane was told at 13:20Z and at
+14:22Z with the traces, the pictures and the places in its code, and is told of the fourth
+with what is below; nothing is fixed in this branch. The first three have a regression
+journey in `tools/journey.py` and the fourth four rows of `tools/commands.py`, ready for
+the fix.
 
 1. **`Lock device` does not lock** (the session). After it the panel asks for the PIN, and
    the device goes on answering the host: `fingerprint` and `xpub` are answered over the
@@ -150,6 +188,29 @@ Each has a regression journey in `tools/journey.py`, ready for the fix.
    ("no transition"). The number buffer fills with `digits`, and the key that is entered
    becomes `"m/" + <the digits>` (`apply_set`, `rust/model/src/lib.rs:1173`); the code shown
    stays the default account's. In the legacy `DerivationScreen` returns the path typed.
+4. **The `backup` request of the legacy is not taken, and a request the legacy refuses shows
+   the test mnemonic.** The legacy's app takes `bip39: <phrase>` and nothing else
+   (`src/apps/backup.py`): it shows "Load this mnemonic to memory?" with the words of the
+   request, and Confirm makes them the key; a line that begins with the bare word `backup`
+   matches no app, and the legacy answers it with an error and no panel (`src/specter.py:707`).
+   In the port the request with `bip39:` is taken for an import, and its panel lists `bip39:`
+   as word 1 and the last word of the phrase as number 13
+   ([the panel](rust-board-04-evidence/backup-of-the-legacy-form.png)); Confirm is refused
+   (`error: Invalid mnemonic`), the panel stays, and the host waits until the user
+   cancels. The bare word `backup` opens "Load this mnemonic to memory?" and lists the public
+   test mnemonic, `abandon … about`, whatever the key holds and whatever follows the word: on
+   a device that had made the key `07740223` the panel was the same picture, byte for byte,
+   as on the device holding the test vector, on the board and on the loopback
+   ([the panel](rust-board-04-evidence/backup-of-a-made-key.png)); Confirm answers `success`
+   and the key stays. Two places in `rust/model/src/lib.rs`: the row of the command table is
+   found by the entry's name and not by the legacy's prefix (`cmd_of`, line 1250: `bip39:`
+   falls to `import_mnemonic`, the bare word to the row `backup`), and the panel of the bare
+   word is drawn from the test vector, "where nothing is there to show" (`phrase_for`, line
+   1068; the row opens its panel at line 1381). The python simulator does the same
+   (`python/specter_harness/spec.py`, `_host`), and the port follows it. The hazard is the
+   panel: a user who asks the host for a backup is shown, as words to keep, twelve that the
+   whole world knows; a host that sends its own words after the bare word is told `success`,
+   and the device keeps the key it had. Four rows of the table fail while it stands.
 
 Seen, not chased: a request for `xpub m/84h` (one hardened step) is answered with the key
 that the host derives for `m/0h`; the paths of three steps are answered right.
@@ -183,6 +244,15 @@ question: `locked-transaction.png`, `register.png`).
 4. *Clippy refused the constant-size chunks* in the CRC reader and in the entropy filler
    (`-D warnings`): both take `as_chunks::<4>()` now. Nothing changes in what they do, and
    the image changed, so everything above was taken again on the new one.
+5. *The reading of a made key's words took another phrase for it, once.* On the loopback a
+   line `add` read `rele`, and the search for a phrase that carries the checksum settled on
+   one that begins with `phrase`, a word of the note over the list (the second reading, of the
+   whole picture, is off by three words where the note has words of the list in it): a phrase
+   with a checksum, and not the key's, which the check against the fingerprint said. The
+   reading is held to the key now: the device is asked its fingerprint first, and a phrase is
+   taken only if it derives to it; the second reading is offered to every line. The picture
+   of that run reads right now, and the journeys were taken again on the board with it (the
+   last row of the table of checks).
 
 ### The board
 
@@ -220,12 +290,15 @@ question: `locked-transaction.png`, `register.png`).
 - **Branch and PR.** `mission/wallet-on-board`, pull request #31 against `main`, not merged;
   it carries #25's branch, which the window merged into the lane for a firmware with the
   console fixes.
-- **Running.** Nothing of this lane: the node of Core of each journey run is stopped and its
+- **Running.** Nothing of this lane: the node of Core of each run is stopped and its
   directory removed (the tool does it, and on an abnormal end the node goes with the
-  process); the node of the first exploration is stopped; nothing is left on
-  `ai-legion-small` but the backups.
-- **Tools** (`rust/board/tools/`): `journey.py`, `hw_worker.py`, `firmware.py`, and
-  `console.py` with `SPECTE_LOOPBACK`. One command takes the board window:
+  process); nothing is left on `ai-legion-small` but the backups.
+- **Tools** (`rust/board/tools/`): `journey.py`, `commands.py`, `hw_worker.py`,
+  `firmware.py`, and `console.py` with `SPECTE_LOOPBACK`. `commands.py` sends every request
+  of the host's table, answers the panels and judges the answers (the same consoles as
+  `journey.py`; `commands.json`, `commands.md`, the console log and the pictures in `--out`;
+  exit 0 when the table is written whole). Its checks that fail are `backup`'s while defect 4
+  stands. One command takes the board window:
   `python3 rust/board/tools/hw_worker.py --image <image> --out <evidence> --as
   'specte-rs#<session>~est=1h~<purpose>'`; `--then "<command with {console}>"` runs the
   journeys or the story suites behind it with the seat still held, and `--no-flash` leaves
@@ -260,23 +333,32 @@ question: `locked-transaction.png`, `register.png`).
 | `!status` after the journeys, board | `rx_errors` 0, `tx_errors` 0; heap free 12,207,580 bytes (12,216,144 at boot) |
 | Seat given back | `labgrid-client who` lists nobody on `f469-specter-film` after each run; the worker releases in `finally` |
 
+| The host command table, board, the tools as they stand ([table](rust-board-04-evidence/commands-board.md), [report](rust-board-04-evidence/commands-board.json), [console](rust-board-04-evidence/console-commands-board.log)) | 18 entries: 10 commands answered and right; 5 `error: not in this build`; 2 a scan; 6 checks fail, all on `backup` (defect 4) |
+| `signmessage`, board and loopback | the signature recovers to the key of `m/84h/1h/0h/0/0`; the same bytes from the board and from the loopback |
+| `slip77`, board and loopback | the WIF is the key SLIP-77 derives from the words of the test vector, and from the words of a key made on the device |
+| The bare word `backup`, to a key made on the device | the panel lists the test vector's words (`the_words_on_the_panel_are_the_key_s` FAILS); the device answers `success`; the key stays (`07740223`) |
+| The `backup` request of the legacy (`bip39:` and a phrase), to a key made on the device | the panel lists `bip39:` as word 1; Confirm is refused (`Invalid mnemonic`); the key stays (`the_words_of_the_request_are_loaded` FAILS) |
+| The same table, loopback with the real wallet | the same verdicts; a request takes 0.02 to 0.3 s |
+| The journeys with the tools as they stand, board, final run ([report](rust-board-04-evidence/final-journeys/journey.json), [console](rust-board-04-evidence/final-journeys/console.log)) | the same verdicts: six PASS, `generate` FAIL on the code alone; `recover` / `export` / `register` / `generate` / `again` 36.3 / 19.5 / 32.9 / 69.9 / 20.2 s; keys `2f9aaf09`, `7f4271ac` |
+
 Not validated, said plainly: a tap on the panel by a hand (the journeys drive the buttons
 over the console, as the harness does); a photograph of the panel (the place's camera exposes
 no ADB, as the owner said: the pictures are read from the framebuffer); the statistical
-quality of the generator (shown: six keys made on the board differ, the words carry their
+quality of the generator (shown: twelve keys made on the board differ, the words carry their
 checksum, nothing more); a phrase of 24 words, a passphrase, mainnet, and the SD card; what
 the device keeps over a power cycle (nothing: every boot is a fresh device, the PIN
-included); the behavior over hours (the board was driven from 12:15Z to 14:00Z, about an hour
-and three quarters, with a reset before every story). The signature of the made key and of
-the registered wallet is judged by Core on regtest only.
+included); the behavior over hours (the board was driven from 12:15Z to 15:31Z, about three
+hours and a quarter, with a reset before every story). The signature of the made key and of the
+registered wallet is judged by Core on regtest only.
 
 ## Blockers
 
-- **Three defects for the wallet stack lane** (above), in `rust/model/` and `rust/crypto/`,
+- **Four defects for the wallet stack lane** (above), in `rust/model/` and `rust/crypto/`,
   which are that lane's: the lock that does not lock, the export that shows the test vector's
-  key, the custom derivation that is a stub. Until they are fixed, two of the brief's six
-  journeys do not hold on a key of the device's own; the probes and the `generate` check say
-  the moment they do.
+  key, the custom derivation that is a stub, the `backup` request that is not the legacy's.
+  Until they are fixed, two of the brief's six journeys do not hold on a key of the device's
+  own, and one of the host's requests is wrong; the probes, the `generate` check and four
+  rows of the table say the moment they do.
 - **The profile of the board is the owner's decision.** At `opt-level = 3` the wallet build
   has 6,908 bytes left: the next growth of the wallet (`showaddr`, `verify_address`) will not
   link for the board, or will link over the flash. `opt-level = "s"` makes room (about
@@ -288,9 +370,10 @@ the registered wallet is judged by Core on regtest only.
 
 ## Next
 
-1. The wallet stack lane fixes the three defects; then `journey.py --probe session` and
-   `--probe export-more` say PASS, the `generate` journey passes whole, and the probes join
-   the journeys: one command on the board (`hw_worker.py`, above).
+1. The wallet stack lane fixes the four defects; then `journey.py --probe session` and
+   `--probe export-more` say PASS, the `generate` journey passes whole, the six checks of
+   `commands.py` that fail on `backup` pass, and the probes join the journeys: one command on
+   the board (`hw_worker.py`, above).
 2. The owner says which profile the board runs, and where the device keeps what it keeps.
 3. A person at the bench: one tap on the panel during a journey, and a photograph of the
    confirmation next to `confirmation.png`.

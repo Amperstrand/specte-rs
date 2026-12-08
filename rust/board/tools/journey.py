@@ -266,6 +266,12 @@ def account_of(words: str, path: tuple[int, ...] = ACCOUNT) -> tuple[str, str]:
     )
 
 
+def fingerprint_of(words: str) -> str:
+    """The fingerprint of the master key of the words, as the device answers `fingerprint`."""
+    digest = hmac.new(b"Bitcoin seed", seed_of(words), "sha512").digest()
+    return hash160(compressed(int.from_bytes(digest[:32], "big")))[:4].hex()
+
+
 def self_check() -> None:
     """The arithmetic against the vectors it claims to implement: it stops the run if it is
     wrong."""
@@ -380,13 +386,16 @@ def line_rows(bands: list[tuple[int, int]], height: int) -> list[tuple[int, int]
     return rows
 
 
-def words_on(picture: Path) -> dict:
+def words_on(picture: Path, fingerprint: str | None = None) -> dict:
     """The recovery phrase the panel shows, read from a picture of it. The rows of its lines
     are found by the numbers beside them, and each line is read alone; the whole picture is
     read too, as a second reading. A word the reading got wrong by a letter or two is the
     wordlist's nearest, and the phrase has to carry the checksum of BIP-39; where it does
-    not, another word of one line, then of two, is tried until one carries it. What was read
-    is said with the words, for a person to see."""
+    not, another word of one line at a time, then of two, is tried until one carries it.
+    Where the fingerprint of the key is known (a key the device made: the device is asked),
+    the phrase has to derive to it as well, as the checksum alone takes another phrase now
+    then (the note over the list has words of the list in it). What was read is said with the
+    words, for a person to see."""
     from itertools import product
 
     from mnemonic import Mnemonic
@@ -403,16 +412,15 @@ def words_on(picture: Path) -> dict:
         near = [word for _, word in nearest(token, words, wanted=3)]
         if i < len(whole) and whole[i] not in near:
             near.append(whole[i])
-        candidates.append(near[:16])
+        near = near[:16]
+        # the second reading is offered to every line: the note over the list moves it
+        candidates.append(near + [word for word in whole if word not in near])
     if not all(candidates):
         missing = [read[i] for i, c in enumerate(candidates) if not c]
         raise JourneyError(f"lines of the picture are not words of the list: {missing} (read: {read}; whole: {whole})")
-    # the nearest of every line first; then, where the checksum is not there, another word
-    # of one line at a time, then of two
-    phrase = [c[0] for c in candidates]
-    if mnemonic.check(" ".join(phrase)):
-        return {"words": phrase, "read": read, "whole": whole, "settled_by_the_checksum": []}
-    for count in (1, 2):
+    # the nearest of every line first; then, where nothing is established, another word of one
+    # line at a time, then of two
+    for count in (0, 1, 2):
         for lines in product(range(len(read)), repeat=count):
             if len(set(lines)) != count:
                 continue
@@ -420,8 +428,13 @@ def words_on(picture: Path) -> dict:
                 phrase = [c[0] for c in candidates]
                 for i, word in zip(lines, others):
                     phrase[i] = word
-                if mnemonic.check(" ".join(phrase)):
+                said = " ".join(phrase)
+                if not mnemonic.check(said):
+                    continue
+                if fingerprint is None or fingerprint_of(said) == fingerprint:
                     return {"words": phrase, "read": read, "whole": whole, "settled_by_the_checksum": list(lines)}
+    if fingerprint is not None:
+        raise JourneyError(f"no phrase the lines read derives to the key {fingerprint}: {read} (whole: {whole})")
     raise JourneyError(f"the words read from the picture carry no checksum of BIP-39: {read} (whole: {whole})")
 
 
@@ -855,19 +868,22 @@ def journey_session(device: Device, psbt: str | None) -> dict:
 
 def journey_generate(device: Device, core: Core | None, out: Path) -> dict:
     """A key made on the device, from what the panel shows to a signature Core accepts. What
-    the panel shows is read; where it cannot be established, the journey fails on that, and
-    the key is still asked of the device and judged by Core."""
+    the panel shows is read against the key the device says it holds; where nothing the lines
+    read derives to it, the journey fails on that, and the key is still asked of the device
+    and judged by Core."""
     record = {"name": "generate"}
     began = time.monotonic()
     device.fresh()
     pin_and_enter(device, "Generate new key")
     picture = device.picture("recovery-phrase")
     record["picture"] = picture.name if picture else None
+    device.command(json.dumps({"cmd": "click", "text": DONE}))
+    said = key_of(device)
     words = None
     try:
         if picture is None:
             raise JourneyError("the panel with the words could not be read")
-        read = words_on(picture)
+        read = words_on(picture, said["fingerprint"])
         words = " ".join(read["words"])
         record["words"] = read["words"]
         record["read"] = read["read"]
@@ -875,10 +891,8 @@ def journey_generate(device: Device, core: Core | None, out: Path) -> dict:
         record["settled_by_the_checksum"] = read.get("settled_by_the_checksum")
     except JourneyError as error:
         record["reading"] = f"{error}"
-    device.command(json.dumps({"cmd": "click", "text": DONE}))
     if words is not None:
         record["export"] = journey_export(device, words)
-    said = key_of(device)
     fingerprint, xpub = account_of(words) if words is not None else (None, None)
     record["checks"] = {
         "the_words_on_the_panel_are_read": words is not None,
