@@ -455,11 +455,21 @@ pub struct Model {
     host_flags: BTreeMap<String, Val>,
     /// a sign request of the host was read and is not signed yet
     review_open: bool,
-    /// what a sign request of the host was signed to, until its request is closed
+    /// what a sign request of the host was signed to, until its request is closed; a
+    /// request that shows an address sets it to what the host gets, however its screen
+    /// closes
     answer_signed: Option<String>,
+    /// what the variables a wallet's screens share were before the popup of a request to
+    /// show an address wrote its own into them ([`Model::ADDRESS_VARS`]); put back when
+    /// the request is over
+    address_under: Option<[Option<Var>; 5]>,
 }
 
 impl Model {
+    /// The variables the screens of a wallet share: the wallet, the place in it the
+    /// address screen is at, the address, and what the device says of the wallet.
+    const ADDRESS_VARS: [&str; 5] = ["wallet.name", "index", "branch", "address", "policy"];
+
     /// The model with the clock of the host. `std` only: the simulator and the tests use it.
     #[cfg(feature = "std")]
     pub fn new(spec: Spec, start: &str, variables: BTreeMap<String, Var>) -> Model {
@@ -507,6 +517,7 @@ impl Model {
             host_flags: BTreeMap::new(),
             review_open: false,
             answer_signed: None,
+            address_under: None,
         };
         m.enter(start, 1, "", None);
         m
@@ -932,7 +943,8 @@ impl Model {
     /// The screen of a wallet's address, reached from the wallet list of the device: the
     /// address and the policy the wallet gives for the wallet, index and branch the
     /// screen is at. Where the wallet knows none (the recorded answers), nothing is set
-    /// and the screen keeps the placeholders of its tables.
+    /// and the screen keeps the placeholders of its tables. Where the wallet refuses the
+    /// place, the screen shows no address: the one it showed before is of another place.
     pub fn show_wallet_address(&mut self) {
         let wallet = self.str_var("wallet.name");
         let index = self.int_var("index").max(0) as u32;
@@ -941,9 +953,16 @@ impl Model {
             branch => branch.trim_start_matches("Branch ").trim().parse().unwrap_or(0),
         };
         let network = self.str_var("network");
-        if let Ok(Some(shown)) = self.crypto.wallet_address(&wallet, index, branch, &network) {
-            self.set("address", Var::Str(shown.address.clone()));
-            self.set("policy", Var::Str(shown.policy.clone()));
+        match self.crypto.wallet_address(&wallet, index, branch, &network) {
+            Ok(Some(shown)) => {
+                self.set("address", Var::Str(shown.address.clone()));
+                self.set("policy", Var::Str(shown.policy.clone()));
+            }
+            Ok(None) => {}
+            Err(_) => {
+                self.set("address", Var::Str(String::new()));
+                self.set("policy", Var::Str(String::new()));
+            }
         }
     }
 
@@ -1061,7 +1080,8 @@ impl Model {
     }
 
     /// The request of the host is over, however it ended: what was read or sent for it is
-    /// forgotten here, and in the wallet.
+    /// forgotten here and in the wallet, and what its popup wrote over the screen under
+    /// it is put back.
     fn request_over(&mut self) {
         self.review_open = false;
         self.host_flags.clear();
@@ -1071,6 +1091,18 @@ impl Model {
         }
         self.forget_words();
         self.answer_signed = None;
+        if let Some(under) = self.address_under.take() {
+            for (name, value) in Self::ADDRESS_VARS.iter().zip(under) {
+                match value {
+                    Some(value) => {
+                        self.vars.insert((*name).to_string(), value);
+                    }
+                    None => {
+                        self.vars.remove(*name);
+                    }
+                }
+            }
+        }
         self.crypto.cancel();
     }
 
@@ -1298,7 +1330,9 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             prefix
         } else if request.starts_with("cHNi") || request.starts_with("UR:") {
             "sign".into()
-        } else if request.contains('&') || prefix.starts_with("addwallet") {
+        } else if (request.contains('&') && !request.contains('?')) || prefix.starts_with("addwallet") {
+            // a `?` in it makes it an address to verify, as the wallets app of the legacy
+            // reads it (`parse_stream`)
             "addwallet".into()
         } else if request.starts_with("bitcoin:") || request.starts_with("BITCOIN:") || Self::names_an_index(request) {
             // the wallets app of the legacy claims a request that starts with the scheme of
@@ -1362,6 +1396,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         }
         self.host_result = None;
         self.answer_signed = None;
+        self.address_under = None;
         self.host_cmd = Some(cmd_id.clone());
         // a request told by its payload (a bare PSBT, a descriptor, the words of a mnemonic)
         // is all args; one with its command word is what follows the word
@@ -1438,6 +1473,12 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                     }
                     Ok(shown) => {
                         if let Some(shown) = &shown {
+                            // the popup is another screen, over the one the device is on:
+                            // that one keeps its wallet, place and address for when the
+                            // popup closes on it
+                            self.address_under = Some(core::array::from_fn(|at| {
+                                self.vars.get(Self::ADDRESS_VARS[at]).cloned()
+                            }));
                             self.show_address(shown);
                         }
                         // the legacy answers the address it was asked for, or success for

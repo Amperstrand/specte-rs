@@ -42,16 +42,16 @@ cargo build --release -p specte-board --features wallet
 
 | firmware, release | text | data | bss |
 |---|---|---|---|
-| the recorded answers (default) | 853,824 | 80 | 3,776 |
-| the real wallet, small tables (`wallet`) | 2,090,868 | 84 | 3,776 |
+| the recorded answers (default) | 856,304 | 80 | 3,856 |
+| the real wallet, small tables (`wallet`) | 2,093,652 | 84 | 3,856 |
 
-The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 6,200 of them.
-With the full tables of secp256k1 the wallet does not link: that build needs 3,170,848
-bytes of flash, 1,073,696 more than the board has (the figure the linker reports). Neither
+The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 3,416 of them.
+With the full tables of secp256k1 the wallet does not link: that build needs 3,173,600
+bytes of flash, 1,076,448 more than the board has (the figure the linker reports). Neither
 build with the wallet links in debug. The profile of the board is not changed for it
 (`opt-level = 3`; with `opt-level = "s"`, set for one build with
-`CARGO_PROFILE_RELEASE_OPT_LEVEL=s`, the build with the wallet is 1,577,216 bytes of text
-and leaves 519,852 of the flash, the one without it 732,212). Whether `low-memory` or
+`CARGO_PROFILE_RELEASE_OPT_LEVEL=s`, the build with the wallet is 1,579,976 bytes of text
+and leaves 517,092 of the flash, the one without it 734,028). Whether `low-memory` or
 `opt-level = "s"` becomes the default of the board is the owner's decision.
 
 The screen tests of `specte-render` also write PNG pictures of what they drew, for a person

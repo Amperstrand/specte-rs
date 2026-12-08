@@ -185,7 +185,10 @@ pub trait Crypto: Send {
     fn show_message(&self, request: &str, network: &str) -> Result<ShownMessage, String>;
     /// The screen of one of the wallets' addresses: the wallet `wallet` at `index` of
     /// `branch`, on the network. `Ok(None)` where the wallet knows no addresses (the
-    /// recorded answers): the screen keeps what its tables write.
+    /// recorded answers): the screen keeps what its tables write. `Err` where the wallet
+    /// refuses the place (a wallet the device does not have, a branch or an index it
+    /// cannot derive): the line is what the legacy answers, and the screen shows no
+    /// address.
     fn wallet_address(
         &self,
         wallet: &str,

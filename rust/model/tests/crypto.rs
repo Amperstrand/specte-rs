@@ -38,6 +38,8 @@ struct Fake {
     refuses_message: bool,
     /// The address screen of the wallet, for the wallet list of the device.
     address: Option<ShownAddress>,
+    /// The index the wallet refuses the address of.
+    address_refused_at: Option<u32>,
     /// What a request that shows an address answers: the screen it opens, or its refusal.
     address_request: Result<Option<ShownAddress>, String>,
 }
@@ -61,6 +63,9 @@ impl Crypto for Fake {
         self.log.push(format!(
             "wallet address {wallet} {index} {branch} {network}"
         ));
+        if self.address_refused_at == Some(index) {
+            return Err("error: Invalid index 2147483648".into());
+        }
         Ok(self.address.clone())
     }
     fn show_address(
@@ -174,6 +179,7 @@ fn wallet(
         refuses_slip77: false,
         refuses_message: false,
         address: None,
+        address_refused_at: None,
         address_request: Ok(None),
     }
 }
@@ -1569,6 +1575,39 @@ fn the_address_screen_shows_what_the_wallet_derives() {
         .act(&Action::Click("\u{F054}".into()))
         .expect("the next index");
     assert_eq!(model.str_var("address"), "");
+
+    // a place the wallet refuses leaves the screen no address: the one it showed before
+    // is not shown under this place, and the place before shows it again
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address = Some(default_address(0, 0, a0));
+    fake.address_refused_at = Some(2);
+    let (mut model, _) = model_at("wallet.address", fake);
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the refused index");
+    assert_eq!(
+        (
+            model.str_var("address").as_str(),
+            model.str_var("policy").as_str()
+        ),
+        ("", "")
+    );
+    model
+        .act(&Action::Click("\u{F053}".into()))
+        .expect("the index before");
+    assert_eq!(
+        (
+            model.str_var("address").as_str(),
+            model.str_var("policy").as_str()
+        ),
+        (a0, "Native Segwit, single key")
+    );
 }
 
 /// A request to show an address opens the screen of the wallet that owns it, with what
@@ -1630,6 +1669,117 @@ fn a_request_to_show_an_address_opens_the_screen_of_the_wallet() {
     );
 }
 
+/// A request to show an address over the address screen of the device writes its own
+/// wallet, place and address into the variables the screen shows; the screen under the
+/// popup has its own back when the popup closes, in what it shows and in the wallet a
+/// row of the device acts on.
+#[test]
+fn a_request_over_the_address_screen_leaves_it_as_it_was() {
+    let a0 = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+    let other = "bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw";
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address = Some(default_address(0, 0, a0));
+    fake.address_request = Ok(Some(ShownAddress {
+        wallet: "Nested".into(),
+        index: 2,
+        branch: 1,
+        address: other.into(),
+        policy: "Nested Segwit, single key".into(),
+    }));
+    let (mut model, log) = model_at("wallet.address", fake);
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    let before = model.trace.last().unwrap().clone();
+    let shown = |model: &Model| {
+        (
+            model.str_var("wallet.name"),
+            model.vars.get("index").cloned(),
+            model.str_var("branch"),
+            model.str_var("address"),
+            model.str_var("policy"),
+        )
+    };
+    let mine = (
+        "Default".to_string(),
+        Some(Var::Int(1)),
+        "Receiving".to_string(),
+        a0.to_string(),
+        "Native Segwit, single key".to_string(),
+    );
+    assert_eq!(shown(&model), mine);
+    let first = model
+        .host_begin("showaddr wpkh m/84h/1h/0h/1/2")
+        .expect("a screen");
+    assert!(first.popup);
+    assert_eq!(
+        shown(&model),
+        (
+            "Nested".to_string(),
+            Some(Var::Int(2)),
+            "Change".to_string(),
+            other.to_string(),
+            "Nested Segwit, single key".to_string(),
+        )
+    );
+    let closed = model.act(&Action::Click("Close".into())).expect("closed");
+    // the screen the popup covered is back, with what it showed
+    assert_eq!(
+        (closed.popup, closed.state.as_str()),
+        (false, "wallet.address")
+    );
+    assert_eq!(
+        (
+            closed.title.as_str(),
+            closed.note.as_str(),
+            closed.message.as_str()
+        ),
+        (
+            before.title.as_str(),
+            before.note.as_str(),
+            before.message.as_str()
+        )
+    );
+    assert_eq!(shown(&model), mine);
+    // the host has the address of the request
+    assert_eq!(model.host_result.as_deref(), Some(other));
+    // the way on is the device's own, and so is the wallet a row of the device acts on
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    assert_eq!(
+        (
+            model.str_var("wallet.name").as_str(),
+            model.vars.get("index").cloned(),
+            model.str_var("address").as_str()
+        ),
+        ("Default", Some(Var::Int(2)), a0)
+    );
+    model
+        .act(&Action::Click("\u{F013} Settings".into()))
+        .expect("the menu of the wallet");
+    model
+        .act(&Action::Click("\u{F014} Delete wallet".into()))
+        .expect("the prompt");
+    assert!(model.trace.last().unwrap().message.contains("\"Default\""));
+    model
+        .act(&Action::Click("Confirm".into()))
+        .expect("deleted");
+    assert_eq!(
+        log.so_far(),
+        [
+            "wallet address Default 1 0 regtest",
+            "show address showaddr wpkh m/84h/1h/0h/1/2 regtest",
+            "cancel",
+            "wallet address Default 2 0 regtest",
+            "remove Default"
+        ]
+    );
+}
+
 /// The model on a state with the recorded answers of the spec behind it, as a fresh
 /// regtest device.
 fn recorded_at(state: &str) -> Model {
@@ -1662,6 +1812,15 @@ fn a_request_to_verify_an_address_is_known_by_its_payload() {
     assert_eq!(
         model
             .host_begin("bcrt1qabc?index=1")
+            .expect("a screen")
+            .state,
+        "wallet.address"
+    );
+    model.act(&Action::Click("Close".into())).expect("closed");
+    // an `&` does not make a descriptor of it when a `?` is in it: the index is named
+    assert_eq!(
+        model
+            .host_begin(&format!("bitcoin:{a0}?index=1&foo=bar"))
             .expect("a screen")
             .state,
         "wallet.address"
