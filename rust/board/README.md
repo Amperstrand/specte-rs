@@ -40,12 +40,16 @@ hash functions (`low-memory` of `specte-wallet`): the only build that fits.
 cargo build --release -p specte-board --features wallet
 ```
 
-| firmware, release | text | data | bss |
-|---|---|---|---|
-| the recorded answers (default) | 847,760 | 80 | 3,776 |
-| the real wallet, small tables (`wallet`) | 2,075,480 | 84 | 3,776 |
+| firmware, release | text | data | bss | left in the flash |
+|---|---|---|---|---|
+| the recorded answers (default) | 858,496 | 80 | 4,096 | 1,238,576 |
+| the real wallet, small tables (`wallet`) | 2,090,104 | 84 | 4,440 | 6,964 |
 
-The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 21,588 of them.
+The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 6,964 of them.
+Of that build, the identity of the image, the figures of the wallet's calls and the entropy
+of the chip take 7,992 bytes (`851b3e10…` without them, 2,082,228 bytes): a wallet that
+grows by more than what is left does not link at `opt-level = 3`, and the decision below is
+what makes room.
 With the full tables of secp256k1 the wallet does not link: that build needs 3,155,356
 bytes of flash, 1,058,204 more than the board has (the figure the linker reports). Neither
 build with the wallet links in debug. The profile of the board is not changed for it
@@ -71,6 +75,13 @@ not turn on.
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
   interrupt handler of the time driver only with its `rt` feature, which is on by
   default: keep the default features, or the board hangs shortly after start.
+- Random numbers: the generator of the chip (RNG), for the keys the device makes itself
+  (`firmware/src/entropy.rs`). It is brought up at boot and asked through the wallet's
+  `Entropy`; a generator that gives no word in 50 ms, or reports an error, is refused and
+  the device stays up to say so.
+- Image: the CRC unit of the chip reads the image it is part of at boot
+  (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
+  values of `.data`.
 
 ## The console line
 
@@ -95,12 +106,27 @@ thing it carries is the first screen. The rules are in the module docs of
   run-length coded in base64 parts, then the acknowledgement (`specte_device::frame`). The
   harness decodes the dump of either firmware with `decode_frame` and `frame_to_image` of
   `python/specter_harness/serial_board.py`.
+- `!identity` says what runs: `board`, `chip`, `version`, `spec` (the commit of the legacy
+  firmware the spec was compiled from), `wallet` (whether the real wallet is built in),
+  `crypto` (`specte-wallet` or `recorded`), `renderer`, `entropy` (`stm32-rng`, or why
+  nothing feeds the wallet), `profile`, and `image`: `bytes` and `crc32` of the image as the
+  unit read it, `image_ms` how long that took, and `image_unit`, whether the unit agreed
+  with the software model (`specte_device::identity`) on the example of the reference
+  manual. `tools/firmware_queue.py` computes the same CRC from an image file: a board whose
+  `image.crc32` equals it runs that file.
+- `!status` says `heap_bytes`, `heap_free`, `uptime_ms`, `draws`, `last_draw_ms` (drawing
+  and presenting together), `last_present_ms` (the presenting alone), `worst_draw_ms`,
+  `rx_errors`, `tx_errors`, `sd`, and `crypto`: for every method of the wallet that was
+  called, `calls`, `last_us`, `worst_us` and `total_us` in microseconds
+  (`specte_device::timed`); `null` where the answers are recorded.
 - A tap on the panel does what the command of the widget it lands on does, and is
   answered with the same lines. Each pointer event is reported too, as before: one
   `{"event":"pointer",..}` line per event.
 
 The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
-the firmware). It stores nothing, so a reset starts it over blank. `!wipe` is the legacy
+the firmware). It stores nothing, so a reset starts it over blank. With the feature `wallet`
+a key made on the device ("Generate new key") comes from the generator of the chip; without
+it the screen shows the recorded words. `!wipe` is the legacy
 board's factory reset, which the harness asks for to start from a fresh device: with
 nothing to erase it is answered with `wiping` true, as the legacy board answers it, and the
 board starts over, which leaves it as fresh as a wipe would.
