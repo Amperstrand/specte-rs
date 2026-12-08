@@ -1,9 +1,9 @@
 # Handover: overseeing the two loops of specte-rs
 
-Updated 2026-12-08 16:55 by the second improvement session (OpenCode), which closed its lane on the owner's word
+Updated 2026-12-08 17:05 by the second improvement session (OpenCode), which closed its lane on the owner's word
 of 15:33 UTC. Its audit of the night is in `docs/research/experiments/2026-12-08-unattended-audit/report.md`
-(`IMP-038` to `IMP-046`), pushed on the branch `docs/unattended-audit-2026-12-08` as a pull request for the
-coordinator's merge procedure. In short: `main` at `9b4e8ad` passed the gate; the story tool's traces are clean and
+(`IMP-038` to `IMP-046`), merged as `c82a00d` (#36), by the procedure of `docs/coordination/README.md`, on the
+owner's word. In short: `main` at `9b4e8ad` passed the gate; the story tool's traces are clean and
 its raw console log is not; the bytecode frozen in the default simulator is of another lineage of the sources; the
 simulator gave identical traces in three passes and no failure in 181 runs. The Rust lane ran the port on the board
 on 2026-12-08 (97 stories, 92 pass, 5 skipped for the missing card, 0 fail); PR #25 is open and, since #27, conflicts
@@ -321,8 +321,8 @@ start and one when you stop.
   released the seat the closed spike still held and gave the board to `specte-rs-rust-board`; no device action by
   this session; nothing committed |
 | 2026-12-08 16:38 to 16:55 UTC | opencode, second improvement session, the same run | closing the lane on the owner's
-  word of 15:33 UTC: the audit pushed as a pull request for the coordinator's merge procedure; the merged local
-  branch `rust/board-f469` deleted | no device action; nothing merged by this session |
+  word of 15:33 UTC: the audit merged as #36 (`c82a00d`) by the runbook's merge procedure; the merged local
+  branch `rust/board-f469` deleted | no device action; one pull request of its own, #36, merged on the owner's word |
 | 2026-12-07 09:07 UTC (row written at close, 12:20 UTC) | opencode, Herdr agent `specte-hil-spike` (parallel session) | hardware spike, step 1: trace console on the board (IMP-027) | started under the owner's word of 09:55 CET ("you can flash the stm32f469 as much as you need to"): own worktree `/root/src/worktrees/specter-diy-hil-spike` of the legacy fork, branch `hil-spike/trace-console`; seat `f469-specter-film` acquired 09:07 UTC; the board's former image backed up before the first flash (`ai-legion-small:/opt/bench/backups/f469-hil-unknown-2026-12-07.bin`); this start row was not written at the start |
 | 2026-12-07 09:07 to 12:13 UTC | opencode, Herdr agent `specte-hil-spike` (parallel session) | hardware spike, step 1: done: `crawl.033` passes on the board (IMP-027 measured; IMP-029, IMP-030, IMP-031 written) | at least five flashes (10:18, 12:07, 12:15, 12:35, 13:03 CET), the last at 12:03 UTC, every flashed image kept under `/opt/bench/backups/`; two GCC 13.2.1 fixes and a trace console in the HIL worktree, uncommitted; 4 of 4 steps on two boots, compared with the story's expect values, not with the simulator's trace; found: another lane's boot-enabled campaign resets the board every 7 min 38 s and its daemon holds the console (IMP-029; not stopped, the owner decides); the firmware's wipe does not fit this board, so only a reflash gave a fresh device (IMP-030); the place was released at 12:09:02 UTC while held, taken again 12:11:53 to 12:13:06 UTC and released; no exporter restarted; report in the worktree `/root/src/worktrees/specte-rs-hil-spike`, `docs/research/experiments/2026-12-07-hardware-hil/step1-report.md`, uncommitted; the board is left on the trace firmware with PIN 1234 set, per the owner's default relayed after 12:06 UTC |
 | 2026-12-07 12:30 UTC | opencode, Herdr agent `specte-hil-spike` (parallel session) | the owner's decision on flashing relayed to this lane; recorded in its notes and in the backlog (IMP-028 evidence, IMP-030 extended, IMP-032 written) | no hardware action; waiting in its pane for the owner's answers on the other lane's campaign on the board and on a fresh device per run; step 2 not started |
@@ -457,10 +457,11 @@ questions and follow-ups is `docs/research/registry.json`
 
 ## 10. History of this file
 
-- 2026-12-08 16:38 to 16:55 UTC: the lane closed on the owner's word of 15:33 UTC. The audit of the night pushed
-  on `docs/unattended-audit-2026-12-08` as a pull request, left for the coordinator's merge procedure; the merged
-  local branch `rust/board-f469` deleted; nothing of this session runs. PR #25 found conflicting with `main`
-  since #27, in two files of `rust/board`.
+- 2026-12-08 16:38 to 17:10 UTC: the lane closed on the owner's word of 15:33 UTC. The audit of the night merged
+  as `c82a00d` (#36) by the runbook's merge procedure: the gate passed on the merged tree, the evidence is on the
+  pull request, and the tree of `main` after the merge is the tree that was gated. The merged local branch
+  `rust/board-f469` deleted; nothing of this session runs. PR #25 found conflicting with `main` since #27, in two
+  files of `rust/board`.
 - 2026-12-08 01:02 to 02:52 UTC: the owner asked for research or audits to run unattended for five hours. The closed
   spike's hold on the seat was released and the Rust lane given the board; it ran the port there (97 stories, 92 pass,
   5 skipped, 0 fail; PR #25 open). `main` at `9b4e8ad` passes the gate; the figure for transitions that need hardware
