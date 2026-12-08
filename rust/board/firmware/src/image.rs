@@ -10,7 +10,7 @@
 use core::ptr::addr_of;
 use embassy_stm32::crc::Crc;
 use embassy_time::Instant;
-use specte_device::identity::{crc32, ImageIdentity};
+use specte_device::identity::{crc32_of_flash, ImageIdentity};
 
 /// Where the flash is, and so where the image begins.
 const FLASH: usize = 0x0800_0000;
@@ -90,7 +90,8 @@ pub fn digest(crc: &mut Crc<'_>) -> Digest {
     let example = b"123456789";
     crc.reset();
     feed(crc, example);
-    let unit_agrees = crc.read() == crc32(example);
+    // the example is 9 bytes: as every group short of four, it is made up with zero bytes
+    let unit_agrees = crc.read() == crc32_of_flash(example);
 
     let began = Instant::now();
     let identity = image_bytes().map(|bytes| {
