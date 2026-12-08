@@ -162,6 +162,8 @@ def main() -> int:
     ap.add_argument("--skip", default="", help="steps to skip, comma separated: generate,robot-spec,robot-rust_sim,robot-legacy_sim")
     args = ap.parse_args()
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
+    if args.exact_buttons and "robot-legacy_sim" not in skip:
+        print("note: the firmware step is on with whole button lists: the firmware lists the keys of its keyboards among the buttons, so no story passes there (tools/specgen/README.md)")
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=str(ROOT)).stdout.strip()
     out = Path(args.out).resolve() if args.out else ROOT / "build" / "specgen" / f"verify-{commit}"
     out.mkdir(parents=True, exist_ok=True)

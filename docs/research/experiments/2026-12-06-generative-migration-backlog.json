@@ -1,7 +1,7 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
- "updated": "2026-12-08T14:25:00Z",
+ "updated": "2026-12-08T15:30:00Z",
  "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done ; E8: the eleven button checks, one decision per class (GEN-024, GEN-025) ; 14:44 UTC: pull request #17 merged on the owner's word; GEN-024 done ; 12-08: the PIN row proposed with a rule of the view model (pull request #26); main's two models disagree after host requests (GEN-026); the parity's blind spot (GEN-027)",
  "priority_values": {
   "P1": "the gate must mean what it says before more work is judged by it",
@@ -453,27 +453,31 @@
   },
   {
    "id": "GEN-013",
-   "title": "The legacy executor taps one popup per host request",
+   "title": "Every executor taps one popup per host request, and the spec model's two-phase path leaves the answer unset",
    "kind": "process-improvement",
    "category": "test-quality",
    "priority": "P2",
-   "status": "measured",
-   "hypothesis": "A host request with two popups (addwallet of a wallet whose key is not ours: warning, then wallet prompt) cannot be driven on the firmware simulator: the executor taps the first and waits 60 s for an answer that never comes.",
+   "status": "owner-decision",
+   "hypothesis": "A host request with two popups (addwallet of a wallet whose key is not ours: warning, then wallet prompt) cannot be driven on the firmware simulator: the executor taps the first and waits 60 s for an answer that never comes. The spec target fails the same story the same way: its driver (SpecUSB.query) lets the harness click once and then answers from the command tables, and the model's two-phase path marks the request left after the first popup and never sets the answer on the second.",
    "evidence": [
     "build/specgen/gen009/legacy-firmware.log, gen.029: 'Host Request And Confirm' ends in _queue.Empty after the popup check passed (2026-12-07)",
     "python/specter_harness/legacy_sim.py:195-216: UsbChannel.query calls before_response once, then reads the answer; keywords.py:192-232: Host Request And Confirm has one button",
     "The spec and Rust executors drive both popups (the models loop until the request is answered)",
     "build/specgen/main6661081/legacy-output.xml, gen.035: popup check passes (Warning!), then _queue.Empty; gen.034 (Cancel) passes with the answer 'error: User cancelled'",
-    "build/specgen/landing-2/robot-rust-tier/output.xml, gen.035: 'error: Device is busy' after one Confirm (2026-12-07)"
+    "build/specgen/landing-2/robot-rust-tier/output.xml, gen.035: 'error: Device is busy' after one Confirm (2026-12-07)",
+    "build/specgen/proposals/pinorder/verify-merge-8713806/robot-spec/output.xml and robot-rust_sim/output.xml: gen.029 fails on the answer of the request",
+    "python/specter_harness/spec_driver.py:97-110 (one click, then the command tables); python/specter_harness/spec.py:730-758 (the two popups)"
    ],
    "affected_components": [
-    "python/specter_harness/legacy_sim.py",
     "python/specter_harness/keywords.py",
+    "python/specter_harness/legacy_sim.py",
+    "python/specter_harness/spec.py",
+    "python/specter_harness/spec_driver.py",
     "tools/gen_robot.py"
    ],
-   "experiment": "In an infrastructure worktree: let the keyword tap a popup each time one shows before the answer (a list of buttons, or the same button until the answer), with the expectation checked on the first popup; replay the five addwallet stories of the generated tier on the firmware.",
+   "experiment": "In an infrastructure worktree: let the keyword tap a popup each time one shows before the answer (a list of buttons, or the same button until the answer), with the expectation checked on the first popup; replay the five addwallet stories of the generated tier on the firmware. 12-08 14:46 UTC, by hand in the spec model (main e7e8b5d), gen.029 step 6, addwallet of a wallet whose key is not ours: the one-shot path ends at menu.main with the answer 'success' and the wallet added; the two-phase path opens prompt.wallet_nokey ('Warning!'); after one click the model is in wallet.confirm ('Add wallet \"Foreign\"?'), answer None, in_host_request False, so the driver returns ''; after a second click the wallet is added and the answer is still None. Robot: the spec target 'expected success, got', rust_sim 'expected success, got error: Device is busy', the firmware simulator FAIL without a message (no trace of the story).",
    "baseline_metric": "1 of 45 firmware-replayable generated stories stops on a second popup on each executor: gen.035 on the firmware simulator (_queue.Empty) and on rust_sim ('error: Device is busy'); the same request cancelled on the warning passes (gen.034)",
-   "success_criteria": "gen.029 passes on the firmware simulator, or stops on a later difference with a mismatch message; no committed story changes result",
+   "success_criteria": "gen.029 passes on the spec model and on rust_sim, or stops on a later difference with a mismatch message; on the firmware simulator it passes once the executor taps the second popup; no committed story changes result",
    "estimated_effort": "small to medium",
    "risk": "medium",
    "related": [
@@ -481,8 +485,7 @@
     "GEN-010"
    ],
    "dependencies": [
-    "GEN-009 applied (the story expects the warning popup)",
-    "the owner's word: the harness judges the work"
+    "the owner's word: python/specter_harness/spec.py, spec_driver.py, legacy_sim.py and keywords.py judge the work"
    ],
    "artifacts": [
     "docs/research/experiments/2026-12-07-model-fix-patches.md"
@@ -979,18 +982,21 @@
     "tools/specgen/rust/snapshot_parity.rs",
     "tools/specgen/verify_tier.py"
    ],
-   "artifacts": [],
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-the-frames-during-a-request.md",
+    "commit 9b2ff89"
+   ],
    "baseline_metric": "on 9419828 with both Rust tests run: 52 fields differ after host requests (frames after the steps); the popup's title differs in 10 steps and is seen by the expectations only",
    "category": "test-quality",
-   "dependencies": [
-    "GEN-026 decided or in view: a known difference to see"
-   ],
+   "dependencies": [],
    "estimated_effort": "medium: a frame between request and answer in two models, one ladder run",
    "evidence": [
     "build/specgen/proposals/pinorder/verify-pinorder2/python-snapshots.jsonl: gen.030 after step 6 shows menu.main, popup false, response 'error: User cancelled'",
-    "build/specgen/proposals/pinorder/verify-pinorder3/snapshot-parity.txt: 52 differing fields, popup 37, response 15"
+    "build/specgen/proposals/pinorder/verify-pinorder3/snapshot-parity.txt: 52 differing fields, popup 37, response 15",
+    "build/specgen/proposals/parity-during/verify-during/snapshot-parity.txt (66 frames during requests, 0 differ; one title altered by hand: 1)",
+    "build/specgen/proposals/parity-during/verify-during-full2/report.md"
    ],
-   "experiment": "Not run. Proposed: tools/specgen/explore.py snapshot_traces records a second frame per host step, between the request and the answer; tools/specgen/rust/snapshot_parity.rs compares it; measured on a tier with host requests, where GEN-026 gives a known difference to see. Its neighbours are fixed in a214e5d: a result file of an earlier run could be counted as the current one (a parity row of 0 that was the day before's), and cargo stopped at the first failing test, so the parity test did not run when the expectations test failed.",
+   "experiment": "Measured 12-08 14:39 to 15:16:45 UTC on 9b2ff89 (main e7e8b5d and the change), the tier of 05:18 UTC (202 stories): explore.py keeps the frame the Python model returns for a host step that opens a screen; snapshot_parity.rs compares it with the frame the Rust model returns for that step, with its own line in the report that counts in the verdict. The ladder with the Robot steps skipped: 66 frames, 0 fields differ in 0 stories; the frames after the steps unchanged (2,683 snapshots, 52 fields differ in 11 stories (by field: popup 37, response 15)). Shown to bite: one title altered by hand, 1 field differs in 1 story and the frame is named. The whole ladder once: spec 35 of 36 passed, rust_sim 35 of 36 passed, legacy_sim 17 of 36 passed.",
    "hypothesis": "A frame taken while a host request is open, before the answer, lets the parity compare what the device shows during the request; today only the expectations of the stories look there.",
    "kind": "process-improvement",
    "owner_approval_required": true,
@@ -1000,10 +1006,11 @@
     "GEN-020"
    ],
    "risk": "low: a research tool; the frames grow by one per host step",
-   "status": "proposed",
+   "status": "done",
    "success_criteria": "the parity report counts the frames taken during a host request; a mutant of a popup's title is counted by the parity test",
    "title": "The whole-snapshot parity never sees a popup that a host request opens and closes within a step",
-   "id": "GEN-027"
+   "id": "GEN-027",
+   "measured": "2026-12-08"
   },
   {
    "affected_components": [

@@ -130,9 +130,10 @@ sees it. The commit of pull request #26 adds none of it.
   show that `main` is clean (GEN-026).
 - Two defects of the ladder turned up while the second measurement was read (GEN-027): a result
   file of an earlier run could be counted as the current one, and cargo stopped at the first
-  failing test, so the parity test did not run. Both are fixed in `a214e5d`. A third stays open:
-  the whole-snapshot parity takes its frames after each step, so a popup that a host request
-  opens and closes within the step is compared by the expectations only.
+  failing test, so the parity test did not run. Both are fixed in `a214e5d`. A third was closed the
+  same day (E9, `9b2ff89`): the whole-snapshot parity took its frames after each step, so a
+  popup that a host request opens and closes within the step was compared by the expectations
+  only; a frame shown during the request is compared since then.
 
 ## Steal these five
 
