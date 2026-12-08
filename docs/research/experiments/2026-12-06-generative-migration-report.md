@@ -407,3 +407,21 @@ rule, every whole-list difference between the spec model and the firmware that i
 recorded difference of the device is gone: 4 of 339, all recorded. The model lane's `59ac529`
 restored the sign review's title the same hour (GEN-026, half fixed; the 52 fields after a
 host request are put to the owner's decision).
+
+**15:16:45 UTC: the parity's blind spot closed (E9, GEN-027 done).** The whole-snapshot parity
+compared only the frames after the steps; a host request is answered within its step, so the
+screen it opens was never compared (66 of the 81 host steps of the tier open one). Since
+`9b2ff89` a frame shown while the request is open is compared on both sides, with its own line
+in the report: 66 frames, 0 fields differ in 0 stories. The frames after the steps keep their figures: 2,683 snapshots, 52 fields differ in 11 stories (by field: popup 37, response 15).
+The check bites: one title altered by hand is named. The records of #26 went to `main` as pull
+request #32 (`e7e8b5d`).
+
+**`gen.029` has its cause (GEN-013, measured by hand).** The spec model answers a request for
+a wallet whose key is not the device's two ways. Its one-shot path, by which the explorer
+generates the story, walks through the warning and the confirmation and answers `success`. Its
+two-phase path, by which the spec target answers the harness, opens the warning; after one
+click the model stands on the confirmation with no answer and no longer counts itself inside
+a request, so the driver returns an empty answer where the story expects `success`. After a
+second click the wallet is added, but the answer is never set. The same request is what
+`gen.029` fails on in every executor; the firmware simulator's own behaviour for it is not in
+evidence. The fix is in two files that judge, so it waits for the owner's word.

@@ -34,6 +34,10 @@ branch named with it.
 | 12-08 04:54 to 05:18 | the commit reviewed (which screens the rule reaches) and measured on the merge with `main` `59ac529`: gate PASS, nightly 59 of 59, 0 expectations differ, 52 snapshot fields (`main`'s own) | 24 min |
 | 12-08 05:18 to 14:13 | the session waited; the mission window opened at 11:10 UTC and its coordinator gated #26 at 12:50 UTC without merging it | 8 h 55 min |
 | 12-08 14:13 to 14:20 | the runbook read; the gate on the merge with `main` as it stood; the evidence on the pull request; `main` moved by one document under the merge and the guard stopped the first attempt; merged as `c41e4ac` | 7 min |
+| 12-08 14:20 to 14:26 | the records of #26 written and lesson 2.13 added; the records as pull request #32 | 6 min |
+| 12-08 14:26 to 14:32 | #32 reviewed and merged by the procedure (`e7e8b5d`), on the owner's word | 6 min |
+| 12-08 14:32 to 14:42 | the parity's blind spot closed: a frame while a host request is open, on both sides; measured on the tier (66 frames, 0 differ); shown to bite | 10 min |
+| 12-08 14:42 to 15:20 | the whole ladder with the change: the first run had whole button lists and the simulator steps on, so the firmware stopped every story at the keys of its PIN screen (the README says so); run again on the subset tier; meanwhile gen.029's cause measured by hand in the model | 38 min |
 | 14:43 to 14:44 | the owner's word on pull request #17 ("go. merge and continue"): merged as `780ec59`; `main` had moved by documents only since the measurement | 1 min |
 | 12:26 to 12:40 | the comparison tool read as an instrument too (it compared with a different rule on the two sides); one rule, the counts taken again, everything pushed (`f67306e`) | 14 min |
 
@@ -227,8 +231,8 @@ The same on `main` without the commit (GEN-026).
 
 Changed: the two result files are removed before the Rust step, cargo runs with
 `--no-fail-fast`, and a file that was not written is reported with the step's exit code
-(`a214e5d`). Open: the parity takes its frames after each step, so a popup that a host request
-opens and closes within the step is compared by the expectations only (GEN-027).
+(`a214e5d`). The blind spot named above was closed the same day (E9, `9b2ff89`): the frames
+shown while a host request is open are compared since then; 66 frames, 0 fields differ in 0 stories on the tier.
 
 Rule: a check reads only what its own run wrote, from a place it cleared first. A tool that
 stops at the first failure must not report the others as never run. And before the code is
@@ -249,13 +253,26 @@ Changed: #26 was merged by the runbook's procedure (a detached worktree at `orig
 head merged without fast-forward, `tools/gate.sh all` with a build directory of its own, the
 gate's own result line, the evidence on the pull request, the head pinned at the merge, the
 read-back and the tree comparison). The records of this lane go through a pull request from
-here. A guard on `origin/main` stopped a first attempt: `main` had moved by one document under
+here: #32, merged by the same procedure on the owner's word at 14:26 UTC (`e7e8b5d`). A guard on `origin/main` stopped a first attempt: `main` had moved by one document under
 the gate; the merge was repeated against the new tip and the tree comparison names that
 document.
 
 Rule: at each start, what changed on `main` under `docs/coordination/` and `docs/windows/` is
 read before a standing word is acted on; a standing word is read under the newest rules, and a
 conflict between the two is said to the owner, not resolved silently.
+
+### 2.14 The README said so
+
+To measure E9 the whole ladder was run with `--exact-buttons` and the simulator steps on. The
+firmware stopped all 36 stories at the keys of its PIN screen, and twelve minutes went before
+the cause was read. The README of the tools says it in a sentence ("On the firmware simulator no
+story passes then"), in the paragraph on whole button lists.
+
+Changed: the ladder prints a note at the start of a run when the two are combined, and an option
+used rarely is read in the tool's README before it is used.
+
+Rule: a row that contradicts the run before it is read in the run's own log before it is
+written anywhere.
 
 ## 3. What is repeatable now
 
