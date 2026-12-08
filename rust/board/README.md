@@ -33,23 +33,24 @@ is a board. With `--wallet=real` the loopback has the real wallet behind the mod
 and takes one from the words the `mnemonic` command sends.
 
 The firmware carries the recorded answers by default. The real wallet is the feature
-`wallet` of `specte-board`, and on the board it links only with the small tables of
-`specte-wallet`, as the feature `wallet-low-memory`:
+`wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
+hash functions (`low-memory` of `specte-wallet`): the only build that fits.
 
 ```
-cargo build --release -p specte-board --features wallet-low-memory
+cargo build --release -p specte-board --features wallet
 ```
 
 | firmware, release | text | data | bss |
 |---|---|---|---|
-| the recorded answers (default) | 846,240 | 80 | 3,776 |
-| the real wallet, small tables (`wallet-low-memory`) | 2,044,780 | 84 | 3,776 |
+| the recorded answers (default) | 847,320 | 80 | 3,776 |
+| the real wallet, small tables (`wallet`) | 2,070,928 | 84 | 3,776 |
 
-The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 52,288 of them.
-With the full tables of secp256k1 the wallet does not link (the tables alone are larger
-than the flash), and neither build with the wallet links in debug. The profile of the
+The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 26,140 of them.
+With the full tables of secp256k1 the wallet does not link: that build is 2.46 MB larger
+than the one with the small tables, more than the flash holds. Neither build with the
+wallet links in debug. The profile of the
 board is not changed for it (`opt-level = 3`; with `opt-level = "s"` the build with the
-wallet is 1,558,136 bytes of text). Whether `low-memory` becomes the default of the board
+wallet is about 1.56 MB of text). Whether `low-memory` becomes the default of the board
 is the owner's decision.
 
 The screen tests of `specte-render` also write PNG pictures of what they drew, for a person

@@ -199,9 +199,10 @@ fn handle_usb(stream: TcpStream, app: &Arc<Mutex<App>>) -> std::io::Result<()> {
                 thread::sleep(Duration::from_millis(40));
                 let mut a = app.lock().unwrap();
                 let done = !a.model.in_host_request() || a.model.host_result.is_some();
-                let signed_alert = cmd_id == "sign" && a.model.state == "alert.tx_signed";
+                // USB answers with the PSBT itself; the recorded answers stand in for it. The
+                // real wallet answers what it signed (or its refusal): that answer stands.
+                let signed_alert = cmd_id == "sign" && a.model.state == "alert.tx_signed" && !real_wallet();
                 if signed_alert {
-                    // USB answers with the PSBT itself; the model declares the legacy vector
                     a.model.host_result = Some(PLACEHOLDER_SIGNED.to_string());
                     a.seq += 1;
                     let snap = a.model.close_host_popup();
@@ -224,12 +225,21 @@ fn handle_usb(stream: TcpStream, app: &Arc<Mutex<App>>) -> std::io::Result<()> {
     }
 }
 
+/// Whether the model runs the real wallet: SPECTER_WALLET=real, with the feature `wallet`
+/// compiled in.
+fn real_wallet() -> bool {
+    #[cfg(feature = "wallet")]
+    { std::env::var("SPECTER_WALLET").as_deref() == Ok("real") }
+    #[cfg(not(feature = "wallet"))]
+    { false }
+}
+
 /// The model with the wallet the environment asks for: the recorded answers, or with
 /// SPECTER_WALLET=real (the feature `wallet` compiled in) the real wallet, making its keys
 /// from the entropy of the host.
 fn the_model(spec: Spec, vars: std::collections::BTreeMap<String, Var>) -> Model {
     #[cfg(feature = "wallet")]
-    if std::env::var("SPECTER_WALLET").as_deref() == Ok("real") {
+    if real_wallet() {
         let network = match vars.get("network") { Some(Var::Str(name)) => name.clone(), _ => String::from("regtest") };
         let wallet = specte_crypto::Network::from_name(&network)
             .map(|network| specte_crypto::RealCrypto::with_entropy(network, Box::new(specte_crypto::OsEntropy)))

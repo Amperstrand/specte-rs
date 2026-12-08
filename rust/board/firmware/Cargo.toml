@@ -34,11 +34,9 @@ stm32-metapac = { workspace = true }
 
 [features]
 default = []
-# The real wallet behind the model's `Crypto` seam instead of the recorded answers. The
-# board has no entropy source wired yet, so the wallet makes no key of its own: one is
-# recovered from the words, or imported.
-wallet = ["dep:specte-crypto"]
-# The same, with the small tables of secp256k1: without them the wallet's tables alone are
-# larger than the flash of the board. The default stays with the owner's decision on
-# `low-memory`; this is the build that links.
-wallet-low-memory = ["wallet", "specte-crypto/low-memory"]
+# The real wallet behind the model's `Crypto` seam instead of the recorded answers, with
+# the small tables of secp256k1 and of the hash functions (`low-memory` of
+# `specte-crypto`): the only build that fits. With the full tables the wallet does not
+# link, 2.46 MB over the one with the small tables. The board has no entropy source wired
+# yet, so the wallet makes no key of its own: one is recovered from the words, or imported.
+wallet = ["dep:specte-crypto", "specte-crypto/low-memory"]
