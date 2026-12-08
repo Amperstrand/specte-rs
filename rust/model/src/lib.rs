@@ -2847,6 +2847,24 @@ mod view_model_tests {
         );
     }
 
+    /// The keypad of the derivation screen, the 16 keys of the legacy (`PATH_CHARSET`,
+    /// src/gui/screens/input.py:316-337), draws in 4 columns over the 480x400 box of its
+    /// button map, the LVGL symbols as the standard glyphs of the same meaning.
+    #[test]
+    fn the_derivation_keypad_draws_in_four_columns() {
+        let (model, vm) = vm_of("derivation.input");
+        assert_eq!(vm.template, "derivation_input");
+        assert_eq!(vm.keys.len(), 16);
+        let boxes: Vec<(i64, i64, i64, i64)> = vm.keys.iter().map(|k| (k.x, k.y, k.w, k.h)).collect();
+        assert_eq!(&boxes[..4], &[(0, 400, 120, 100), (120, 400, 120, 100), (240, 400, 120, 100), (360, 400, 120, 100)]);
+        assert_eq!(&boxes[12..], &[(0, 700, 120, 100), (120, 700, 120, 100), (240, 700, 120, 100), (360, 700, 120, 100)]);
+        assert_eq!(
+            vm.keys.iter().map(|k| k.text.as_str()).collect::<Vec<_>>(),
+            ["1", "2", "3", "\u{2190}", "4", "5", "6", "h", "7", "8", "9", "/", "Back", "0", "\u{2715}", "\u{2713}"]
+        );
+        assert_eq!(model.state, "derivation.input");
+    }
+
     #[test]
     fn pin_screen_masked_area_and_shuffled_keypad() {
         let (mut model, vm) = vm_of("pin.setup.choose");
