@@ -56,8 +56,10 @@ BACK_WORDS = ("Back", "Cancel", "Close", "OK")
 HOST_ANCHORS = ("menu.main", "wallet.address", "xpub.show", "bip85.mnemonic", "mnemonic.export")
 # keyboard screens: rows whose button is a key on the device
 KEY_WORDS = ("", "Back", "Done", "Cancel", "OK")
-# requests the model answers but the firmware does not understand (no such wire prefix)
-MODEL_ONLY_REQUESTS = {"backup"}
+# requests the models answer but the firmware refuses from a host: the bare word `backup` (the
+# backup app knows one prefix, `bip39:`: src/apps/backup.py) and `set_mnemonic`, a call between
+# apps with the root as the app (src/specter.py, cross_app_communicate), not a request of the host
+MODEL_ONLY_REQUESTS = ("backup", "set_mnemonic ")
 ROBOT_NETWORK = "regtest"
 # the firmware generates a random key; only the recovery phrase gives the device the test key the
 # model assumes, so this click costs more in the search for stories that replay on the firmware
@@ -96,7 +98,7 @@ def host_templates(spec: dict) -> list:
                     if (st["request"], confirm) not in seen:
                         seen.add((st["request"], confirm))
                         out.append({"action": "host", "request": st["request"], "confirm": confirm})
-    for req in ("slip77", "backup", "set_mnemonic " + MNEMONIC, MNEMONIC):
+    for req in ("slip77", "bip39: " + MNEMONIC, "set_mnemonic " + MNEMONIC, MNEMONIC):
         for confirm in ("Confirm", "Cancel"):
             if (req, confirm) not in seen:
                 seen.add((req, confirm))
@@ -497,7 +499,7 @@ def build_stories(spec: dict, result: dict, max_len: int = 90) -> list[dict]:
             counters[label] += 1
             tags = ["generated"] + ([tag] if tag else [])
             steps = expectations(spec, variables, story)
-            if not tag and any(st.get("request") in MODEL_ONLY_REQUESTS for st in steps):
+            if not tag and any(str(st.get("request", "")).startswith(p) for st in steps for p in MODEL_ONLY_REQUESTS):
                 tags.append("model-only")   # the firmware does not answer this request
             stories.append({"id": f"gen.{len(stories) + 1:03d}",
                             "title": f"Generated from {label}: story {counters[label]}",

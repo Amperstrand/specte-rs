@@ -27,7 +27,7 @@ starts the `specte-sim` binary that `cargo build -p specte-sim` built.
 | `button_diff.py` | Where the firmware's buttons differ from the whole list the model shows, and in what class | `button_diff.py --tier build/specgen/exact-buttons.json --traces build/specgen/verify-first/robot-legacy_sim/traces/legacy_sim` |
 | `rust/generated_divergences.rs` | Does the Rust model meet the expectations of the generated stories, at every step | `verify_tier.py` stages it in `rust/model/tests/` and runs it |
 | `rust/snapshot_parity.rs` | Does the Rust model show what the Python model shows, in every field: after every step, and while a host request that opened a screen is open | the same |
-| `verify_tier.py` | The whole ladder in one command, with a report | `verify_tier.py --out build/specgen/verify-<commit>` (`--exact-buttons` for the tier with whole button lists) |
+| `verify_tier.py` | The whole ladder in one command, with a report | `verify_tier.py --out build/specgen/verify-<commit>` (`--exact-buttons` for the tier with whole button lists; `--stories <tier file>` runs a tier built already, and the ladder reads from the stories whether their buttons are whole lists) |
 
 The explorer writes stories in the vocabulary of `tools/gen_robot.py`, so they
 replay on every executor through the generated suites. Their tags say what they

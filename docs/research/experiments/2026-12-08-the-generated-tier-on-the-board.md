@@ -34,7 +34,7 @@ hardware it had never run.
 | 0 | 0 | fail |
 | 7 | 127 before the step that stops them | skipped at the step that needs an SD card, which the board does not have: gen.008 at its 12th of 55 steps, gen.010, gen.012, gen.016, gen.020, gen.023, gen.025 |
 | 5 | 26 | not judged: the tool has no host request (`unknown step {'do': 'host', …}`): gen.002, gen.026, gen.027, gen.029, gen.030 |
-| 2 | 0 | not judged: `KeyError: 'text'` at a text entry (the crawler reads `k["text"]` of the board's keys, `tools/crawl_legacy.py:144`): gen.003, gen.006 |
+| 2 | 0 | not judged: `KeyError: 'text'` at a text entry. The cause as first written here, the port's report of its keys (`k["text"]`, line 144), was wrong: it is the crawler's step table, line 188 ("Correction" below): gen.003, gen.006 |
 
 375 of the 506 steps were judged by the hardware in 445.8 s, and none differed: through PIN
 entry, recovery phrases, wallets, keys, BIP-85, settings and the master public key, the port on
@@ -44,8 +44,8 @@ simulators said it would.
 ## Limits
 
 - 131 steps were not judged, all for reasons in the board tool and none on the device: the tool
-  cannot send a host request over the console, and it trips on a text entry on the port (GEN-029,
-  the board lanes' files).
+  cannot send a host request over the console, and it trips on a text entry (GEN-029; both are
+  the crawler's and the tool's, not the port's: E11).
 - `gen.029` reached the board and was not judged. What the device does with a request for a
   wallet whose key is not the device's stays open on hardware too (GEN-013).
 - Buttons were judged by presence, not by order: the tool's semantics. The order of the port's
@@ -73,3 +73,13 @@ simulators said it would.
 Changed: a refused acquire is the end of any sequence that means to touch a board; a run on a
 seat is watched from its first second; a line about a board's state is written after that state
 was read.
+
+## Correction, 19:50 UTC
+
+The row of the two stories above, the backlog entry GEN-029 and the retrospective (2.15's
+neighbour in the report) named the cause of `KeyError: 'text'` as the port's report of its
+keys, `k["text"]` at `tools/crawl_legacy.py:144`. That was written from the message alone.
+Reproduced on the loopback of the device crate (E11): the fault is the crawler's step table,
+`tools/crawl_legacy.py:188`, where the condition admits a step named `text` and the map it looks
+the name up in spells it `type`. Nothing was wrong with the port, and no board was needed to find
+it. The request of the host over the console is implemented and measured in E11.
