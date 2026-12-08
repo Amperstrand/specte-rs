@@ -155,6 +155,16 @@ python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --imag
 
 `tools/firmware.py` computes from an image file what the firmware says of it in
 `!identity` (`image_identity`), and writes the manifest of a build (`manifest`).
+`tools/hw_worker.py` is the board window in one command: it takes the place on the bench
+under a signed name, opens the console, reads the flash whole and writes the image if the
+board does not run it (twice at the most: two boots that do not come leave the board alone),
+drives the journeys, runs `--then` command if there is one, and gives the place back on
+every exit path:
+
+```
+python3 rust/board/tools/hw_worker.py --image specte-board.bin --out evidence \
+    --as 'specte-rs#mission~est=1h~wallet-on-board'
+```
 
 Open the port before the board is reset: the boot report and the first screen come once, at
 boot, and a COM port discards what arrived before it was opened.

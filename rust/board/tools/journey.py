@@ -540,35 +540,12 @@ def passed(record: dict) -> bool:
     return all(record.get("checks", {"ok": False}).values())
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Drive the wallet journeys on a device, and judge them from the host.")
-    parser.add_argument("--loopback", action="store_true", help="the device that is all console on the host")
-    parser.add_argument("--real", action="store_true", help="with the real wallet (needs --loopback)")
-    parser.add_argument("--port", help="a board's console, as tools/console.py takes it")
-    parser.add_argument("--booted", action="store_true", help="the boot report of the board is still to come")
-    parser.add_argument("--image", type=Path, help="the image the board is expected to run")
-    parser.add_argument("--out", type=Path, default=Path(tempfile.gettempdir()) / "specte-journey")
-    parser.add_argument("--no-core", action="store_true", help="no signature is judged by Bitcoin Core")
-    parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
-    args = parser.parse_args()
-    if args.loopback == bool(args.port):
-        parser.error("one of --loopback or --port")
-    if args.real and not args.loopback:
-        parser.error("--real is for --loopback")
-    try:
-        self_check()
-    except JourneyError as error:
-        print(f"!! {error}", file=sys.stderr)
-        return 2
-
-    args.out.mkdir(parents=True, exist_ok=True)
-    more = ["--wallet=real"] if args.real else None
-    restart = (lambda: LoopbackPort("regtest", more=more)) if args.loopback else None
-    device = Device(
-        LoopbackPort("regtest", more=more) if args.loopback else SerialPort(args.port, 115200),
-        args.out,
-        restart,
-    )
+def run(args, port) -> dict:
+    """The journeys on a console that is open, each judged, all of it written to `args.out`.
+    A board whose boot report is still to come (`args.booted`) is read as it boots first.
+    The console is closed at the end. Said: the report."""
+    restart = (lambda: LoopbackPort("regtest", more=["--wallet=real"] if args.real else None)) if args.loopback else None
+    device = Device(port, args.out, restart)
     core = None
     report = {
         "began": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -579,7 +556,7 @@ def main() -> int:
     def done(record: dict, note: str = "") -> None:
         record["ok"] = passed(record)
         report["journeys"].append(record)
-        print(f"- {record['name']}: {'PASS' if record['ok'] else 'FAIL'} in {record.get('seconds', 0)} s{note}")
+        print(f"- {record['name']}: {'PASS' if record['ok'] else 'FAIL'} in {record.get('seconds', 0)} s{note}", flush=True)
 
     try:
         if args.port and args.booted:
@@ -623,7 +600,7 @@ def main() -> int:
 
         done(journey_again(device, record["said"]["fingerprint"]))
     except (JourneyError, KeyError, ValueError, OSError, subprocess.SubprocessError) as error:
-        print(f"!! {type(error).__name__}: {error}", file=sys.stderr)
+        print(f"!! {type(error).__name__}: {error}", file=sys.stderr, flush=True)
         report["error"] = f"{type(error).__name__}: {error}"
     finally:
         if core is not None:
@@ -632,8 +609,34 @@ def main() -> int:
         device.log.close()
         report["ok"] = "error" not in report and all(j["ok"] for j in report["journeys"])
         (args.out / "journey.json").write_text(json.dumps(report, indent=2) + "\n")
-        print(f"{'PASS' if report['ok'] else 'FAIL'}: journey.json and console.log are in {args.out}")
-    return 0 if report["ok"] else 1
+        print(f"{'PASS' if report['ok'] else 'FAIL'}: journey.json and console.log are in {args.out}", flush=True)
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Drive the wallet journeys on a device, and judge them from the host.")
+    parser.add_argument("--loopback", action="store_true", help="the device that is all console on the host")
+    parser.add_argument("--real", action="store_true", help="with the real wallet (needs --loopback)")
+    parser.add_argument("--port", help="a board's console, as tools/console.py takes it")
+    parser.add_argument("--booted", action="store_true", help="the boot report of the board is still to come")
+    parser.add_argument("--image", type=Path, help="the image the board is expected to run")
+    parser.add_argument("--out", type=Path, default=Path(tempfile.gettempdir()) / "specte-journey")
+    parser.add_argument("--no-core", action="store_true", help="no signature is judged by Bitcoin Core")
+    parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
+    args = parser.parse_args()
+    if args.loopback == bool(args.port):
+        parser.error("one of --loopback or --port")
+    if args.real and not args.loopback:
+        parser.error("--real is for --loopback")
+    try:
+        self_check()
+    except JourneyError as error:
+        print(f"!! {error}", file=sys.stderr)
+        return 2
+    args.out.mkdir(parents=True, exist_ok=True)
+    more = ["--wallet=real"] if args.real else None
+    port = LoopbackPort("regtest", more=more) if args.loopback else SerialPort(args.port, 115200)
+    return 0 if run(args, port)["ok"] else 1
 
 
 if __name__ == "__main__":
