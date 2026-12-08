@@ -1883,11 +1883,15 @@ fn a_request_over_a_request_and_over_a_screen_without_a_wallet() {
         ),
         ("Default", Some(Var::Int(1)), "Receiving", a0)
     );
+    // the host has the address of the last request
+    assert_eq!(model.host_result.as_deref(), Some(other));
     assert!(!model.in_host_request());
 
     let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
     fake.address_request = Ok(Some(request_address()));
     let (mut model, _) = model_at("menu.main", fake);
+    // the five variables of a wallet's screen (the request also leaves `import words`,
+    // empty, as every request does)
     let before: Vec<(String, Option<Var>)> =
         ["wallet.name", "index", "branch", "address", "policy"]
             .iter()
@@ -1950,7 +1954,7 @@ fn the_popup_of_a_request_to_add_a_wallet_leaves_the_wallet_of_the_device() {
         );
     }
 
-    // refused before any popup: nothing of the request is written over
+    // refused before any popup: nothing is written over the wallet of the device
     let mut fake = wallet(
         &Log::default(),
         Err(DUPLICATE.to_string()),

@@ -45,7 +45,8 @@ cargo build --release -p specte-board --features wallet
 | the recorded answers (default) | 858,208 | 80 | 3,856 |
 | the real wallet, small tables (`wallet`) | 2,094,180 | 84 | 3,856 |
 
-The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 2,888 of them.
+The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 2,888 of them
+(text and data).
 With the full tables of secp256k1 the wallet does not link: that build needs 3,174,112
 bytes of flash, 1,076,960 more than the board has (the figure the linker reports). Neither
 build with the wallet links in debug. The profile of the board is not changed for it

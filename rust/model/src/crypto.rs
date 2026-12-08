@@ -116,8 +116,8 @@ pub fn python_quoted(bytes: &[u8]) -> String {
 /// zeros in front. The number stays text: Python's integers have no end, and the legacy
 /// prints the number it was given however large it is. What does not read so is the
 /// message of its `ValueError`, for all that follows the sign, printed as MicroPython
-/// prints a text ([`python_quoted`]). Underscores between the digits and the `0x`, `0b`
-/// and `0o` of its `int()` are not read here.
+/// prints a text ([`python_quoted`]). Underscores anywhere, and a `0x`, `0b` or `0o`
+/// prefix, that its `int()` reads are not read here.
 fn python_int(text: &str) -> Result<String, String> {
     let text = text.trim_start_matches(is_space);
     let (negative, rest) = match text.as_bytes().first() {
@@ -148,7 +148,7 @@ fn python_int(text: &str) -> Result<String, String> {
 }
 
 /// The whitespace MicroPython steps over in the text it reads a number from: that of
-/// ASCII, as the whitespace of Python is.
+/// ASCII (a no-break space is not one, measured).
 fn is_space(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c')
 }
@@ -583,6 +583,7 @@ mod tests {
             ("- ", "' '"),
             ("+ ", "' '"),
             ("+ 1", "' 1'"),
+            ("-\t", "'\\t'"),
             ("--1", "'-1'"),
             ("1 x", "'1 x'"),
             ("", "''"),
@@ -613,6 +614,7 @@ mod tests {
             ("'", "\"'\""),
             ("a\\", "'a\\\\'"),
             ("line\nnext", "'line\\nnext'"),
+            ("a\rb", "'a\\rb'"),
             ("\u{e9}", "'\\xc3\\xa9'"),
             ("\u{7f}", "'\\x7f'"),
             ("x\u{85}y", "'x\\xc2\\x85y'"),

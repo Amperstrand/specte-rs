@@ -1076,7 +1076,7 @@ impl Model {
     /// Closes what a request left open when a row walked out of it without `$pop`. The
     /// screen the request opened over stays on the stack: a row that walks out does not
     /// take it, only `$pop` does, so the way back from the walk-out closes on it. True
-    /// when the screen a wallet had its own back.
+    /// when a wallet's screen got its own back.
     fn leave_request(&mut self) -> bool {
         if self.in_host_request {
             self.in_host_request = false;
