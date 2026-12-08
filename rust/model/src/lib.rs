@@ -689,16 +689,61 @@ impl Model {
         self.emit()
     }
 
-    /// The spec row that completes the text area of this state's template, when it has one.
-    fn text_area(&self, state: &str) -> J {
-        let tpl = self.spec.states.get(state).and_then(|st| st.screen.as_deref()).unwrap_or("");
-        self.spec.theme["layout"]["text_areas"][tpl].clone()
+    /// The spec row that completes the text area of this state's template, when it has one
+    /// (JSON's null otherwise).
+    fn text_area(&self, state: &str) -> &J {
+        &self.spec.theme["layout"]["text_areas"][self.template_of(state).unwrap_or("")]
     }
 
     /// The model variable a text area of this state shows and that the keypad and the
     /// `digits` command fill (the spec names it; numeric screens use "account_input").
     fn input_buffer(&self, state: &str) -> String {
         self.text_area(state)["buffer"].as_str().unwrap_or("account_input").to_string()
+    }
+
+    /// The template of a state's screen, or nothing for a state without one.
+    fn template_of(&self, state: &str) -> Option<&str> {
+        self.spec.states.get(state).and_then(|st| st.screen.as_deref())
+    }
+
+    /// Takes a key of this screen's keypad ahead of the rows of the flow tables, as the
+    /// screens of the legacy act on theirs (`DerivationScreen.cb`, src/gui/screens/input.py:
+    /// 363-391, its keys `PATH_CHARSET` :316-337; `NumericScreen.cb`, :448-465, its keys
+    /// `NUMERIC_CHARSET` :395-412): a digit goes into the entry; on a derivation screen `h`
+    /// adds `h/` after a digit and `/` after a digit or an `h`, and the close key
+    /// (LVGL SYMBOL.CLOSE) empties the entry; the left arrow (SYMBOL.LEFT) takes the last
+    /// character on both. A key of the screen that changes nothing (`h` or `/` where the
+    /// legacy adds nothing, the left arrow on an empty entry) is taken all the same: the
+    /// screen stays and nothing is refused. Whether the key was this screen's to take;
+    /// otherwise the rows decide.
+    fn key_taken(&mut self, key: &str) -> bool {
+        let template = self.template_of(&self.state);
+        let derivation = template == Some("derivation_input");
+        if !derivation && template != Some("numeric_input") {
+            return false;
+        }
+        let buf = self.input_buffer(&self.state);
+        let mut held = self.str_var(&buf);
+        let last = held.chars().next_back();
+        if key.len() == 1 && key.as_bytes()[0].is_ascii_digit() {
+            held.push_str(key);
+        } else if key == "\u{F053}" {
+            held.pop();
+        } else if derivation && key == "h" {
+            if last.is_some_and(|c| c.is_ascii_digit()) {
+                held.push_str("h/");
+            }
+        } else if derivation && key == "/" {
+            if last.is_some_and(|c| c.is_ascii_digit() || c == 'h') {
+                held.push('/');
+            }
+        } else if derivation && key == "\u{F00D}" {
+            held.clear();
+        } else {
+            return false;
+        }
+        self.set(&buf, Var::Str(held));
+        true
     }
 
     /// What a screen shows the moment it is entered: a masked entry (the PIN) starts empty,
@@ -710,8 +755,7 @@ impl Model {
             self.set(&buf, Var::Str(String::new()));
         }
         self.pad = vec![];
-        let tpl = self.spec.states.get(&self.state).and_then(|st| st.screen.clone()).unwrap_or_default();
-        let kb = &self.spec.theme["layout"]["keypads"][tpl.as_str()];
+        let kb = &self.spec.theme["layout"]["keypads"][self.template_of(&self.state).unwrap_or("")];
         let mut keys: Vec<String> = kb["keys"].as_array().map(|a| a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()).unwrap_or_default();
         if kb["shuffle"].as_bool() == Some(true) && !keys.is_empty() {
             self.pad_seq += 1;
@@ -856,6 +900,17 @@ impl Model {
                 return Ok(self.emit());
             }
         }
+        // the keys no row takes change the entry and the screen stays, as the legacy's
+        // screens act on them (`Model::key_taken`); the Back key of the derivation pad
+        // (`PATH_CHARSET`, src/gui/screens/input.py:332) is the click of the screen's Back row
+        if let Action::Key(k) = action {
+            if k == "Back" && self.template_of(&self.state) == Some("derivation_input") {
+                return self.act(&Action::Click("Back".into()));
+            }
+            if self.key_taken(k) {
+                return Ok(self.emit());
+            }
+        }
         let overlay = if let Action::Pin(p) = action { Some(p.as_str()) } else { None };
         let prev_state = self.state.clone();
         let was_request = self.in_host_request;
@@ -935,7 +990,18 @@ impl Model {
                 }));
             }
         }
-        if self.text_area(&prev_state)["mask"].is_string() {
+        // the entry of the screen that is left starts over where the legacy's does: a masked
+        // entry (the PIN) at every showing, and a derivation screen empties its entry on OK
+        // and on Back (`DerivationScreen.cb`, src/gui/screens/input.py:381-383 and :374-376)
+        // and a numeric one on OK (`NumericScreen.cb`, :461-463); the new screen of the
+        // legacy starts empty for the same reason (their `__init__`, :354 and :440), and
+        // this is what makes the next one start empty here. The row has read the entry by
+        // now, and a row that stays on the screen keeps it. The input screen of the legacy,
+        // which starts from a suggestion, is not in this rule; and the `digits` command on a
+        // screen without an entry still writes the one variable (the console only)
+        if self.text_area(&prev_state)["mask"].is_string()
+            || (target != "$self" && matches!(self.template_of(&prev_state), Some("numeric_input" | "derivation_input")))
+        {
             let buf = self.input_buffer(&prev_state);
             self.set(&buf, Var::Str(String::new()));
         }
@@ -2632,6 +2698,153 @@ mod view_model_tests {
         model.act(&Action::Digits("12".into())).expect("digits row of numeric.account");
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!(vm.areas[0].text, "12");
+    }
+
+    /// The keys of the derivation keypad that no row of the tables takes act as the screen
+    /// of the legacy does (`DerivationScreen.cb`, src/gui/screens/input.py:363-391): a digit
+    /// goes into the entry, `h` adds
+    /// `h/` after a digit and `/` after a digit or an `h`, and neither changes anything
+    /// after anything else (the screen stays, nothing is refused); the left arrow takes the
+    /// last character and the close key empties the entry. OK makes the entry the
+    /// derivation, after `m/`, and the entry is emptied.
+    #[test]
+    fn the_keys_of_the_derivation_keypad_follow_the_legacy_screen() {
+        let (mut model, _) = vm_of("derivation.input");
+        let entry = |model: &Model| model.str_var("account_input");
+        for (key, held) in [
+            ("8", "8"),
+            ("h", "8h/"),
+            ("1", "8h/1"),
+            ("/", "8h/1/"),
+            ("/", "8h/1/"),
+            ("h", "8h/1/"),
+            ("\u{F053}", "8h/1"),
+            ("h", "8h/1h/"),
+            ("\u{F053}", "8h/1h"),
+            ("h", "8h/1h"),
+            ("/", "8h/1h/"),
+            ("\u{F00D}", ""),
+            ("h", ""),
+            ("/", ""),
+            ("\u{F053}", ""),
+            ("4", "4"),
+            ("9", "49"),
+            ("h", "49h/"),
+            ("0", "49h/0"),
+            ("h", "49h/0h/"),
+        ] {
+            model.act(&Action::Key(key.into())).expect("a key of the keypad");
+            assert_eq!(entry(&model), held, "{key:?}");
+            assert_eq!(model.state, "derivation.input");
+        }
+        let shown = model.act(&Action::Key("\u{F00C}".into())).expect("OK");
+        assert_eq!(shown.state, "xpub.show");
+        assert_eq!(model.str_var("derivation"), "m/49h/0h/");
+        assert_eq!(entry(&model), "");
+    }
+
+    /// Only the two screens whose entry is not masked take the keys: a key of the derivation
+    /// pad on a numeric screen is refused with the line of the rows; a key of no pad on the
+    /// derivation screen, a digit, the left arrow, a key of the derivation pad and Back on
+    /// the PIN pad and on a menu too; and nothing changes there.
+    #[test]
+    fn the_keys_of_the_keypads_are_taken_by_their_screens_only() {
+        let line = "no transition for \"key\" in state ";
+        let (mut model, _) = vm_of("numeric.account");
+        for key in ["h", "/", "\u{F00D}", "Back"] {
+            let err = model.act(&Action::Key(key.into())).expect_err("not a key of the numeric pad");
+            assert_eq!(err, format!("{line}\"numeric.account\""), "{key:?}");
+        }
+        assert_eq!(model.str_var("account_input"), "");
+        let (mut model, _) = vm_of("pin.setup.choose");
+        model.act(&Action::Digits("12".into())).expect("digits on the PIN pad");
+        for key in ["5", "\u{F053}", "h", "/", "Back"] {
+            assert!(model.act(&Action::Key(key.into())).is_err(), "{key:?} on the PIN pad");
+        }
+        assert_eq!((model.typed().as_str(), model.state.as_str()), ("12", "pin.setup.choose"));
+        let (mut model, _) = vm_of("derivation.input");
+        for key in ["x", "H"] {
+            let err = model.act(&Action::Key(key.into())).expect_err("a key of no pad");
+            assert_eq!(err, format!("{line}\"derivation.input\""), "{key:?}");
+        }
+        assert_eq!((model.state.as_str(), model.str_var("account_input").as_str()), ("derivation.input", ""));
+        let (mut model, _) = vm_of("menu.main");
+        for key in ["5", "\u{F053}", "\u{F00D}", "h", "/", "Back"] {
+            assert!(model.act(&Action::Key(key.into())).is_err(), "{key:?} on the menu");
+        }
+        assert_eq!(model.state, "menu.main");
+    }
+
+    /// The left arrow of a numeric keypad takes the last digit of the entry, as the screen
+    /// of the legacy does (`NumericScreen.cb`, src/gui/screens/input.py:459-460), and nothing
+    /// on an empty entry; a digit sent
+    /// as a key goes in like the `digits` command; OK reads the entry as its row does and
+    /// the entry is emptied.
+    #[test]
+    fn the_left_arrow_of_a_numeric_keypad_takes_the_last_digit() {
+        let (mut model, _) = vm_of("numeric.account");
+        model.stack.push("xpubs.menu".into());
+        model.act(&Action::Key("\u{F053}".into())).expect("the left arrow on an empty entry");
+        model.act(&Action::Key("1".into())).expect("a digit as a key");
+        model.act(&Action::Digits("2".into())).expect("digits");
+        assert_eq!(model.str_var("account_input"), "12");
+        model.act(&Action::Key("\u{F053}".into())).expect("the left arrow");
+        assert_eq!((model.str_var("account_input").as_str(), model.state.as_str()), ("1", "numeric.account"));
+        model.act(&Action::Key("\u{F00C}".into())).expect("OK");
+        assert_eq!(model.stack.len(), 0);
+        assert_eq!((model.str_var("account").as_str(), model.str_var("account_input").as_str()), ("1", ""));
+    }
+
+    /// The Back key of the derivation keypad is the Back of the screen's row: the main menu
+    /// is shown, the stack is cleared and the entry is emptied.
+    #[test]
+    fn the_back_key_of_the_derivation_keypad_is_the_back_of_its_row() {
+        let (mut model, _) = vm_of("derivation.input");
+        model.stack.push("xpubs.menu".into());
+        model.act(&Action::Key("7".into())).expect("a digit");
+        assert_eq!(model.str_var("account_input"), "7");
+        let left = model.act(&Action::Key("Back".into())).expect("Back");
+        assert_eq!((left.state.as_str(), model.stack.len(), model.str_var("account_input").as_str()), ("menu.main", 0, ""));
+    }
+
+    /// A row that stays on the screen keeps the entry it was given (`type` on a numeric
+    /// screen fills the entry and stays: `spec/flows/keys.json:454`), a numeric screen that
+    /// gives way to another one starts it empty, as the new screen of the legacy does (the OK
+    /// rows of the START screen and of the BIP-85 index screen: `:474`, `:749`), and the OK
+    /// rows of the BIP-85 bytes screen read the entry before it is emptied (`:782`, `:793`).
+    #[test]
+    fn the_entry_is_kept_by_the_row_that_stays_and_emptied_for_the_next_screen() {
+        let (mut model, _) = vm_of("numeric.account");
+        model.act(&Action::Text("12".into())).expect("type on a numeric screen");
+        assert_eq!((model.state.as_str(), model.str_var("account_input").as_str()), ("numeric.account", "12"));
+        let (mut model, _) = vm_of("numeric.account_start");
+        model.act(&Action::Digits("5".into())).expect("digits");
+        model.act(&Action::Key("\u{F00C}".into())).expect("OK");
+        assert_eq!(
+            (model.state.as_str(), model.str_var("from_account").as_str(), model.str_var("account_input").as_str()),
+            ("numeric.account_end", "5", "")
+        );
+        let (mut model, _) = vm_of("numeric.bip85_index");
+        model.set("bip85.item", Var::Int(5));
+        model.act(&Action::Digits("3".into())).expect("digits");
+        model.act(&Action::Key("\u{F00C}".into())).expect("OK");
+        assert_eq!(
+            (model.state.as_str(), model.str_var("index").as_str(), model.str_var("account_input").as_str()),
+            ("numeric.bip85_bytes", "3", "")
+        );
+        let (mut model, _) = vm_of("numeric.bip85_bytes");
+        model.act(&Action::Digits("16".into())).expect("digits");
+        model.act(&Action::Key("\u{F00C}".into())).expect("OK");
+        assert_eq!(
+            (model.state.as_str(), model.str_var("bytes").as_str(), model.str_var("account_input").as_str()),
+            ("bip85.entropy", "16", "")
+        );
+        let (mut model, _) = vm_of("numeric.bip85_bytes");
+        model.act(&Action::Key("\u{F00C}".into())).expect("OK on an empty entry");
+        assert_eq!(
+            (model.state.as_str(), model.str_var("bytes").as_str(), model.str_var("account_input").as_str()),
+            ("bip85.entropy", "32", "")
+        );
     }
 
     #[test]
