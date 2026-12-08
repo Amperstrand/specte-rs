@@ -1,0 +1,110 @@
+stories: 120
+transitions: 118/272 fired (102/177 of the simulator-testable ones = 57.6%, 58 need hardware fixtures)
+states: 74/108 seen (68.5%, 25 hardware-only)
+host commands: 8/18 exercised (18 simulator-testable)
+
+unexercised simulator-testable transitions:
+  boot                               auto   None                                     -> pin.setup.choose
+  boot                               auto   None                                     -> alert.pin_attempts_warning
+  boot                               auto   None                                     -> pin.enter
+  alert.pin_attempts_warning         click  OK                                       -> $pop
+  alert.critical_wipe                click  OK                                       -> boot
+  mnemonic.new                       click   Back                                   -> menu.init
+  mnemonic.new                       click  toggle                                   -> $self
+  mnemonic.recover                   text   $mnemonic                                -> $self
+  mnemonic.recover                   click   Back                                   -> menu.init
+  mnemonic.recover                   click   Back                                   -> modal.mnemonic_exit
+  modal.mnemonic_exit                click  Yes, leave                               -> menu.init
+  modal.mnemonic_exit                click  No, stay here                            -> mnemonic.recover
+  mnemonic.imported                  click  Confirm                                  -> menu.main
+  mnemonic.imported                  click  Cancel                                   -> $pop
+  storage.select_file                select file                                     -> alert.key_deleted
+  storage.select_file                select file                                     -> alert.key_loaded_storage
+  storage.select_file                select file                                     -> alert.key_loaded
+  alert.key_loaded                   click  OK                                       -> $pop
+  input.passphrase                   text   $text                                    -> $self
+  input.passphrase                   click   Done                                   -> $pop
+  input.passphrase                   click   Back                                   -> $pop
+  prompt.mnemonic_warning            click  Cancel                                   -> $pop
+  mnemonic.export                    click  OK                                       -> $pop
+  alert.mnemonic_saved               click   Back                                   -> $pop
+  host.settings.usb                  toggle Enable USB communication                 -> $self
+  pin.change.old                     click   Cancel                                 -> $pop
+  pin.change.old                     pin    wrong                                    -> alert.pin_error
+  prompt.reboot                      click  Confirm                                  -> boot
+  prompt.wipe                        click  Confirm                                  -> boot
+  prompt.setlabel                    click  Cancel                                   -> $pop
+  prompt.setlabel                    click  Confirm                                  -> $pop
+  prompt.slip77                      click  Cancel                                   -> $pop
+  prompt.slip77                      click  Confirm                                  -> $pop
+  prompt.backup                      click  Cancel                                   -> $pop
+  prompt.backup                      click  Confirm                                  -> $pop
+  numeric.account                    text   $digits                                  -> $self
+  derivation.input                   key                                            -> xpub.show
+  derivation.input                   click  Back                                     -> menu.main
+  xpubs.save_format                  click  Cold Card (json)                         -> error
+  xpubs.save_format                  click  Cold Card (json)                         -> alert.xpub_saved
+  xpubs.save_format                  click  Cold Card (json)                         -> error
+  xpubs.save_format                  click  Cold Card (json)                         -> alert.xpubs_saved_all_cc
+  alert.xpub_saved                   click  Close                                    -> menu.main
+  alert.xpubs_saved_all              click  OK                                       -> menu.main
+  alert.xpubs_saved_all_cc           click  OK                                       -> menu.main
+  xpubs.create_wallet                click   Back                                   -> $pop
+  wallet.name_input                  text   $text                                    -> $self
+  wallet.name_input                  key     Done                                   -> wallet.confirm
+  wallet.name_input                  click   Back                                   -> $pop
+  bip85.entropy                      auto   None                                     -> alert.bip85_bytes
+  bip85.wif                          click  Close                                    -> $pop
+  bip85.xprv                         click  Close                                    -> $pop
+  bip85.entropy                      click  Close                                    -> $pop
+  bip85.entropy                      click  Save to SD card                          -> alert.bip85_saved
+  alert.bip85_saved                  click  Close                                    -> $pop
+  prompt.set_mnemonic                click  Confirm                                  -> menu.main
+  prompt.set_mnemonic                click  Cancel                                   -> menu.main
+  storage.flash                      click   Back                                   -> $pop
+  storage.media                      click   Back                                   -> $pop
+  storage.name                       text   $text                                    -> $self
+  storage.name                       click   Back                                   -> $pop
+  storage.name                       click   Done                                   -> alert.key_stored
+  storage.name                       click   Done                                   -> prompt.file_exists
+  prompt.file_exists                 click  Cancel                                   -> $pop
+  prompt.file_exists                 click  Confirm                                  -> alert.key_stored
+  alert.key_stored                   click  OK                                       -> $pop
+  alert.key_loaded_storage           click  OK                                       -> settings
+  alert.key_deleted                  click  OK                                       -> $pop
+  menu.main                          click  Blinding key                             -> blinding.key
+  blinding.key                       click  Close                                    -> $pop
+  wallet.address                     click  title                                    -> wallet.rename
+  wallet.menu                        click   Back                                   -> wallet.address
+  alert.wallet_exported              click   Back                                   -> wallet.export
+  wallet.rename                      click   Back                                   -> $pop
+  prompt.wallet_delete               click  Cancel                                   -> $pop
+  prompt.wallet_nokey                click  Confirm                                  -> wallet.confirm
+  prompt.sighash                     click  Proceed anyway                           -> $next
+  prompt.sighash                     click  Only sign ALL                            -> $next
+  prompt.sighash                     click  Cancel                                   -> $pop
+  prompt.already_signed              click  Cancel                                   -> $pop
+  prompt.already_signed              click  Confirm                                  -> $next
+  prompt.unknown_wallet              click  Cancel                                   -> $pop
+  prompt.unknown_wallet              click  Confirm                                  -> $next
+  alert.tx_signed                    click  Close                                    -> $pop
+
+unexercised states (simulator-testable):
+   alert.key_deleted
+   alert.key_loaded
+   alert.key_loaded_storage
+   alert.key_stored
+   alert.mnemonic_saved
+   alert.pin_attempts_warning
+   alert.wallet_exported
+   alert.xpub_saved
+   blinding.key
+   mnemonic.imported
+   modal.mnemonic_exit
+   prompt.already_signed
+   prompt.backup
+   prompt.file_exists
+   prompt.setlabel
+   prompt.sighash
+   prompt.slip77
+   prompt.unknown_wallet
