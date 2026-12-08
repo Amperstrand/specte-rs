@@ -524,3 +524,21 @@ Open: #45 (the profile of the board), GEN-013, GEN-026, GEN-028, GEN-030 and GEN
 word; the derivation screen's keypad on the panel of the board, the first thing to look at when a
 seat is taken.
 
+**22:20 UTC: the keypad of the derivation screen seen, through the loopback's framebuffer; the label
+`m/` of the legacy's screen missing from both models (GEN-032).** The keypad that #41 put in the
+theme had been drawn by no eye: the gate replays no screen of the serial target. It was seen tonight
+without the board, with the repository's own tool (`rust/board/tools/fb.py --loopback`): the loopback
+device draws with the firmware's renderer on the host, and the tool reads the panel's framebuffer back
+as the console's `!fb` gives it and writes the picture. On `main` (`af28caa`) the screen "Enter
+derivation path" shows sixteen keys in four rows (1 2 3 and the left arrow; 4 5 6 `h`; 7 8 9 `/`; Back,
+0, the clear key, OK), legible, nothing overlapping; the keys of #42 act on the entry, `1`, `h`, `/`,
+`3`, `4` giving `1h/34` and the left arrow `1h/3`, and no other pixel of the panel moving. What the
+picture shows and no instrument had: the label `m/` is not drawn. The table of screens gives it to that
+screen (a label of role `prefix` at the left of the entry), the legacy's `DerivationScreen` shows it,
+and both models give the state an empty list of labels, because the flows name none and the models take
+their labels from the sections of menus only. So both models agree, the ladder is silent, and the panel
+differs from the legacy's. The spec has no way to name a screen's fixed text; giving it one is a
+decision on files that judge, in the defect of the custom derivation that is the wallet stack lane's
+(#31's third decision): GEN-032, with the pictures. Not seen: the board's own panel (its flash was not
+written tonight).
+

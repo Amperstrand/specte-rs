@@ -1,7 +1,7 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
- "updated": "2026-12-08T21:36:00Z",
+ "updated": "2026-12-08T22:20:00Z",
  "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done ; E8: the eleven button checks, one decision per class (GEN-024, GEN-025) ; 14:44 UTC: pull request #17 merged on the owner's word; GEN-024 done ; 12-08: the PIN row proposed with a rule of the view model (pull request #26); main's two models disagree after host requests (GEN-026); the parity's blind spot (GEN-027)",
  "priority_values": {
   "P1": "the gate must mean what it says before more work is judged by it",
@@ -1164,6 +1164,48 @@
    "title": "The Python model has no rule for the keys of the derivation and numeric keypads that the Rust model takes since #42; no story can see the difference",
    "id": "GEN-031",
    "measured": "2026-12-08"
+  },
+  {
+   "id": "GEN-032",
+   "title": "The derivation screen's label \"m/\" is in the table of screens and in no state of the flows: both models draw the screen without it, and no executor can see it",
+   "status": "owner-decision",
+   "priority": "P2",
+   "category": "spec",
+   "kind": "production",
+   "measured": "2026-12-08",
+   "affected_components": [
+    "spec/screens.json (derivation_input: the widget of role `prefix`)",
+    "spec/flows/keys.json (the state derivation.input)",
+    "python/specter_harness/spec.py (_labels_of: the sections of menus only)",
+    "rust/model/src/lib.rs (the view model's labels)"
+   ],
+   "hypothesis": "Given a way for the spec to name a screen's fixed text (the widget of role `prefix`, or a list `labels` on a state of the flows), both models carry \"m/\" for derivation.input, the renderer draws it at [20, 170, 40, 31] as the table of screens says, and the picture of the panel shows `m/` before the entry, as the legacy's DerivationScreen does.",
+   "success_criteria": "the picture of the derivation screen (tools/fb.py --loopback) shows `m/` at the left of the entry's line; the console's screen event lists it; the two models agree on it in the ladder; the gate passes and the compiled spec is what the spec regenerates to",
+   "baseline_metric": "on main af28caa: the picture has no ink between the title (y 27-43) and the entry (y 177-189); the console's event and both models' snapshots give labels [] for derivation.input (10 snapshots in the regenerated tier, gen.010 and gen.047); the legacy's screen has lv.label(\"m/\") 40 wide at PADDING and a one-line textarea after it (specter-diy src/gui/screens/input.py:345-360 at 8eab8c3)",
+   "estimated_effort": "small, after a decision on the spec's shape: the models fill `labels` with the sections of menus only (python/specter_harness/spec.py:372-378), and no screen in the table has a widget of role `label`; the way to name a screen's fixed text would be new (a state's `labels`, or the screen's static widgets read by both models); then the Rust view model and the renderer; then the picture",
+   "dependencies": [
+    "the owner's word: spec/screens.json and spec/flows/keys.json are files that judge",
+    "the defect of the custom derivation is the wallet stack lane's (#31's third decision); this is a part of it"
+   ],
+   "risk": "low: a fixed text on one screen; nothing judged today changes, since no executor lists it",
+   "evidence": [
+    "the pictures of the screen on main, through the loopback's framebuffer (tools/fb.py --loopback, 2026-12-08 22:15 UTC): /root/evidence/specte-rs/generative-migration/proposals/derivation-keypad-panel/ (derivation-empty.png, derivation-typed.png, derivation-left-arrow.png, the two side by side, how.txt)",
+    "spec/screens.json, derivation_input: {\"role\": \"prefix\", \"type\": \"label\", \"style\": \"title\", \"box\": [20, 170, 40, 31], \"text\": \"m/\"}; spec/flows/keys.json, derivation.input: title and source only",
+    "the console's answer for the state: {\"buttons\": [], \"labels\": [], \"screen\": \"DerivationScreen\", \"template\": \"derivation_input\", \"title\": \"Enter derivation path\"}; the spec model's snapshots: labels [] (regen-92f1871/verify-regen/python-snapshots.jsonl)",
+    "python/specter_harness/spec.py:372-378 (_labels_of: the sections of a menu; nothing else)",
+    "specter-diy src/gui/screens/input.py:345-360 (DerivationScreen.__init__: the label `m/`, the textarea at PADDING + 40, one line, its cursor hidden) and :366-392 (cb: OK hands back \"m/\" with the text typed)",
+    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-04-wallet-on-the-board.md, defect 3 (\"Enter custom derivation\" is a stub)"
+   ],
+   "artifacts": [
+    "/root/evidence/specte-rs/generative-migration/proposals/derivation-keypad-panel/"
+   ],
+   "experiment": "Measured 12-08 22:13 to 22:17 UTC, after #31, #42 and #41 were merged: the derivation screen on main, drawn by the firmware's own renderer on the host and read back from the loopback device's framebuffer (`tools/fb.py --loopback`). The keypad of #41 is on the panel as the theme says: sixteen keys in four rows (1 2 3 left arrow; 4 5 6 h; 7 8 9 /; Back 0 close OK), legible, nothing overlapping, the last row at y 741-756 of 800. The keys of #42 act: `1`, `h`, `/`, `3`, `4` give the entry `1h/34` (190 pixels changed, all in the entry's box), the left arrow gives `1h/3` (262, the same box). The label `m/` that the table of screens gives this screen, and the legacy's screen shows, is not drawn: the models carry no label for the state, because the flows name none and the models take their labels from the sections of menus only. No story, no parity check of the ladder and no gate can see it: both models agree. Also seen: the entry is drawn centred in its area (x 236-283 for `1h/34`), where the legacy's textarea begins at the left of its own (read in the source, not seen on a panel); OK opens \"Your master public key\", the key shown not following the path typed (report 4, defect 3: unchanged). Not seen: the board's panel itself (its flash was not written tonight).",
+   "related": [
+    "GEN-026",
+    "GEN-031",
+    "2026-12-07-hardware-hil report 4, defect 3"
+   ],
+   "owner_approval_required": true
   }
  ]
 }
