@@ -355,6 +355,30 @@ fn a_request_told_by_its_payload_is_read_the_same() {
     assert_eq!(log.so_far()[1], format!("add Legacy {DESCRIPTOR}"));
 }
 
+/// The wipe ends the lock, as it ends everything the wallet holds: after it the host is
+/// answered again.
+#[test]
+fn the_wipe_ends_the_lock() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    model
+        .act(&Action::Click("Lock device".into()))
+        .expect("locked");
+    assert!(model.host_begin("setlabel Bar").is_none());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: Device is locked")
+    );
+    model.state = "prompt.wipe".into();
+    model
+        .vars
+        .insert("mnemonic_loaded".to_string(), Var::Bool(true));
+    model.act(&Action::Click("Confirm".into())).expect("wiped");
+    assert_eq!(log.so_far(), ["lock", "unload"]);
+    let screen = model.host_begin("setlabel Bar").expect("the screen");
+    assert_eq!(screen.state, "prompt.setlabel");
+}
+
 /// A wipe reaches the wallet: the key is gone, with every wallet.
 #[test]
 fn a_wipe_unloads_the_wallet() {
@@ -1348,9 +1372,8 @@ fn the_export_shows_the_words_of_the_wallet_however_it_is_reached() {
     model.act(&Action::Click("OK".into())).expect("left");
     assert_eq!(model.state, "settings");
 
-    // no popup of the host over the PIN pad on the way: a request is refused there, with
-    // the line of the lock, and nothing is pushed over the pad. The PIN ends the lock, and
-    // the export after it shows the words
+    // the legacy keeps its host on over that pad and serves what needs no key: the port
+    // refuses every request until the PIN
     let log = Log::default();
     let mut model = start(&log);
     let depth = model.stack.len();
@@ -1377,7 +1400,6 @@ fn the_export_shows_the_words_of_the_wallet_however_it_is_reached() {
         (model.state.as_str(), shown(&model).as_str()),
         ("mnemonic.export", made.as_str())
     );
-    // unlocked, the host opens its screen again
     model.host_begin("setlabel Bar").expect("the screen");
     model.act(&Action::Click("Cancel".into())).expect("closed");
     assert_eq!(model.state, "mnemonic.export");

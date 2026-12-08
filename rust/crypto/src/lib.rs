@@ -4,7 +4,8 @@
 //! One key: the root of a BIP-39 mnemonic, loaded from words that were typed, recovered
 //! or imported, or made from an [`Entropy`] source. While it is loaded the device holds
 //! the words (the export shows them) and the master blinding key of SLIP-77; `unload`
-//! wipes the key, and `lock` refuses everything for it until `unlock`. With the key
+//! wipes the key, and `lock` refuses everything for it until `unlock`, the wipe or another
+//! key. With the key
 //! comes the wallet the legacy makes on its first start,
 //! `Default`: `wpkh` at `m/84h/<coin>/0h`. A wallet the host adds is a name and a
 //! descriptor, and everything lives in memory for the session: nothing is stored.
@@ -778,7 +779,7 @@ impl Crypto for RealCrypto {
     }
 
     fn is_locked(&self) -> bool {
-        self.locked
+        RealCrypto::is_locked(self)
     }
 
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String> {
@@ -949,7 +950,8 @@ mod tests {
     }
 
     /// `lock` is the lock of the legacy's keystore: the key stays, and nothing is answered
-    /// for it, not even the wallets, until `unlock`; then everything is as before.
+    /// for it, not even the wallets, until `unlock`, the wipe or another key; then
+    /// everything is as before. The model asks the same through the seam.
     #[test]
     fn a_locked_device_answers_nothing_until_it_is_unlocked() {
         let mut crypto = loaded(Network::Regtest);
@@ -958,6 +960,7 @@ mod tests {
         let wallets = said(crypto.answer("listwallets", "", ""));
         crypto.lock();
         assert!(crypto.is_locked());
+        assert!(Crypto::is_locked(&crypto), "the same through the seam");
         assert!(crypto.has_key());
         assert_eq!(crypto.wallets(), ["Default"]);
         for (command, args) in [
@@ -1023,6 +1026,7 @@ mod tests {
         crypto.lock();
         crypto.unload();
         assert!(!crypto.is_locked());
+        assert!(!Crypto::is_locked(&crypto));
         crypto.lock();
         crypto.load_words(WORDS).expect("loaded");
         assert!(!crypto.is_locked());
@@ -1173,6 +1177,12 @@ mod tests {
                 "{command}"
             );
         }
+        // the backup is the model's (it loads the words itself): the wallet knows no
+        // command of that name
+        assert_eq!(
+            said(crypto.answer("backup", "", "")),
+            err("error: Can't find matching app for this request:\n\n b'backup'")
+        );
         // no app knows it: the legacy says so, and shows the request as Python prints it
         assert_eq!(
             said(crypto.answer("nonsense", "", "")),

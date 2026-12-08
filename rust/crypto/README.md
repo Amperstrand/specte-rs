@@ -35,8 +35,8 @@ The crate builds without an operating system. The firmware links it behind the f
 | The Robot suites of the legacy, against the Rust simulator with the real wallet | `SPECTER_WALLET=real` and the feature `wallet` of `specte-sim` | 61 of 61 pass (by hand, 2026-12-08; the default build of the simulator answers the recorded values) |
 | The console of the device | `cargo host-run -p specte-device --example loopback -- regtest --wallet=real`: PIN, recovery from the words, then the six commands of the host | by hand: `73c5da0a`, the `tpub` of the example, `["Default"]`, the signed PSBT, the message signature, the WIF |
 
-`cargo test -p specte-crypto` on 2026-12-08: 24 unit tests, 15 in `tests/recorded.rs`, 1 in
-`tests/stories.rs`, 0 failed. `tests/recorded.rs` also covers what the legacy decides
+`cargo test -p specte-crypto` on 2026-12-08: 30 unit tests, 16 in `tests/recorded.rs`, 1 in
+`tests/stories.rs`, 0 failed (run again after the lock of the way to the export). `tests/recorded.rs` also covers what the legacy decides
 without an example in the spec: an input of no wallet, two wallets of one device (alone,
 overlapping, and one asked before the other), a wallet the device cannot sign for, change
 on the second branch, an output that carries data, a fee of nothing, a fingerprint of
@@ -137,7 +137,11 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   request replaces the key of a locked device. `unlock` is the PIN entered again; a
   transaction read for the signature before the lock is not signed after it. The way to
   the export locks the key before it asks for the PIN, as the keystore of the legacy does
-  (`show_mnemonic`). `unload`, and a key that is loaded, end the lock.
+  (`show_mnemonic`); the legacy keeps its host on there and serves what needs no key (a
+  label, the list of the wallets): the port refuses every request until the PIN. The
+  wallet of the recorded answers locks nothing: it has no key, and the tables of the
+  Python model know no lock, so the default firmware answers the host after "Lock device"
+  as before. `unload`, and a key that is loaded, end the lock.
 - **An exception the legacy does not know** (its host answers `error: Unknown error`):
   the wallet answers the same for what cannot happen unless the request is malformed in a
   way the legacy does not check either: a path of `signmessage` that does not parse, a
@@ -154,7 +158,14 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 - A mnemonic reaches the device from the host as words: those of the legacy's backup
   request, or the first line of a text as its import reads it. The other forms its import
   knows (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build,
-  and are refused as a request no app knows.
+  and are refused as a request no app knows. The words are split on any whitespace and the
+  ends are trimmed; the `bip39.mnemonic_is_valid` of the legacy splits on one space, and
+  refuses a leading, trailing or doubled one.
+- The hosts of the legacy are off from the boot until the PIN is set or entered
+  (`Host.enabled` of `src/hosts/core.py`; the main menu calls `enable()`). The port answers
+  the host from its first screen: a request opens its screen over the PIN pad of the boot,
+  and its Confirm loads a key before any PIN is entered, as the import did from the first
+  build. Not changed here.
 - A source of entropy is given to the wallet (`Entropy`), or a new key and `getrandom`
   are refused. The firmware has none yet: on the board a key is recovered from words or
   imported from the host.

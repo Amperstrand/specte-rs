@@ -42,11 +42,11 @@ cargo build --release -p specte-board --features wallet
 
 | firmware, release | text | data | bss |
 |---|---|---|---|
-| the recorded answers (default) | 847,832 | 80 | 3,896 |
-| the real wallet, small tables (`wallet`) | 2,091,380 | 84 | 3,896 |
+| the recorded answers (default) | 847,888 | 80 | 3,896 |
+| the real wallet, small tables (`wallet`) | 2,091,388 | 84 | 3,896 |
 
-The flash of the board is 2 MiB (2,097,152 bytes): the first build leaves 1,249,240 of them
-(text and data), the second 5,688. The second had not linked since `c720e41` of `main`:
+The flash of the board is 2 MiB (2,097,152 bytes): the first build leaves 1,249,184 of them
+(text and data), the second 5,680. The second had not linked since `c720e41` of `main`:
 #26 left 12,228 bytes of it on its own base and #30 2,888 on its, merged they were 6,476
 over (`c82a00d`), and 13,344 over with the framebuffer dump and the console in pieces of
 #25, until three things of the standard library left the firmware (a sort of the boxes of
@@ -57,8 +57,8 @@ With the full tables of secp256k1 the wallet does not link: that build needs 3,1
 bytes of flash, 1,074,188 more than the board has (the figure the linker reports). Neither
 build with the wallet links in debug. The profile of the board is not changed for it
 (`opt-level = 3`; with `opt-level = "s"`, set for one build with
-`CARGO_PROFILE_RELEASE_OPT_LEVEL=s`, the build with the wallet is 1,576,040 bytes of text
-and leaves 521,028 of the flash with its data counted, the one without it is 725,508 bytes
+`CARGO_PROFILE_RELEASE_OPT_LEVEL=s`, the build with the wallet is 1,575,936 bytes of text
+and leaves 521,132 of the flash with its data counted, the one without it is 725,404 bytes
 of text). Whether `low-memory` or
 `opt-level = "s"` becomes the default of the board is the owner's decision.
 
@@ -172,6 +172,6 @@ Ran on the board on 2026-12-08 (STM32F469I-DISCO; the port without the wallet, i
 framebuffer is the renderer's, 0 differing pixels of 384,000 on the screens that have nothing
 shuffled; the harness's two story suites ran on it over the console, 97 stories, 92 pass, 5
 stop at a step that needs an SD card, 0 fail. Not exercised on the board: a tap on the panel,
-and the image with the wallet (it links again, with 5,688 bytes left: the table above; no image of it was made for the board). The record is in
+and the image with the wallet (it links again, with 5,680 bytes left: the table above; no image of it was made for the board). The record is in
 `docs/research/experiments/2026-12-07-hardware-hil/`, files `rust-board-*.md`; the third
 report is the run.

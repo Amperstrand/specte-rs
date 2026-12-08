@@ -1501,15 +1501,6 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         self.host_result = None;
         self.answer_signed = None;
         self.wallet_under = None;
-        // a locked device is asked nothing of the host, not even what the model would show
-        // or answer by itself (the words of an import or of a backup, a label, the list of
-        // the wallets): the legacy disables its hosts for as long as the lock lasts
-        // (`Specter.lock`, src/specter.py), and its apps refuse with their line
-        // (src/apps/xpubs/xpubs.py). Asked here, where every request of the host begins
-        if self.crypto.is_locked() {
-            self.host_result = Some(String::from("error: Device is locked"));
-            return None;
-        }
         self.host_cmd = Some(cmd_id.clone());
         // a request told by its payload (a bare PSBT, a descriptor, the words of a mnemonic)
         // is all args; one with its command word is what follows the word, or what follows
@@ -1524,6 +1515,16 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         self.host_flags.clear();
         self.in_host_request = false;
         self.as_popup = false;
+        // a locked device is asked nothing of the host, not even what the model would show
+        // or answer by itself (the words of an import or of a backup, a label, the list of
+        // the wallets): the legacy disables its hosts for as long as the lock lasts
+        // (`Specter.lock`, src/specter.py), and its apps refuse with their line
+        // (src/apps/xpubs/xpubs.py). Asked before the first screen, where every request of
+        // the host begins
+        if self.crypto.is_locked() {
+            self.host_result = Some(String::from("error: Device is locked"));
+            return None;
+        }
         let first = self.host_first_screen(&cmd_id);
         let first = match first.as_deref() {
             Some("prompt.signmessage") => {
