@@ -42,14 +42,15 @@ cargo build --release -p specte-board --features wallet
 
 | firmware, release | text | data | bss | left in the flash |
 |---|---|---|---|---|
-| the recorded answers (default) | 858,496 | 80 | 4,096 | 1,238,576 |
-| the real wallet, small tables (`wallet`) | 2,090,104 | 84 | 4,440 | 6,964 |
+| the recorded answers (default) | 858,560 | 80 | 7,680 | 1,238,512 |
+| the real wallet, small tables (`wallet`) | 2,090,120 | 84 | 8,024 | 6,948 |
 
-The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 6,964 of them.
+The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 6,948 of them.
 Of that build, the identity of the image, the figures of the wallet's calls and the entropy
 of the chip take 7,992 bytes (`851b3e10…` without them, 2,082,228 bytes): a wallet that
 grows by more than what is left does not link at `opt-level = 3`, and the decision below is
-what makes room.
+what makes room. The line of the console is 4,096 bytes long in the memory of the board
+(`bss`), not in the flash: it costs the flash 16 bytes.
 With the full tables of secp256k1 the wallet does not link: that build needs 3,155,356
 bytes of flash, 1,058,204 more than the board has (the figure the linker reports). Neither
 build with the wallet links in debug. The profile of the board is not changed for it
@@ -92,7 +93,9 @@ thing it carries is the first screen. The rules are in the module docs of
 `specte_device::session`; in short:
 
 - A command is a JSON object on one line, the same commands the simulator takes
-  (`click`, `pin`, `type`, `mnemonic`, `digits`, `key`, `screen`, `cancel`).
+  (`click`, `pin`, `type`, `mnemonic`, `digits`, `key`, `screen`, `cancel`). A line can be
+  4,096 bytes: a request of the host to sign a PSBT is one line, and a PSBT is longer than
+  512 bytes. A line longer than that is dropped whole and counted in `rx_errors`.
 - Any other line is taken as a bare JSON value that the legacy protocol sets on the
   screen, as the legacy trace console takes it. So are the lines that start with `!`: the
   legacy spike's control lines, of which the board answers `!status`, `!identity`,
@@ -138,6 +141,20 @@ answer to the one before it has arrived; it needs pyserial and nothing else:
 python3 tools/console.py --port /dev/ttyACM0 --wait-boot 120 '{"cmd":"screen"}' '!status'
 python3 tools/console.py --loopback '{"cmd":"screen"}'        # the same, no board
 ```
+
+`tools/journey.py` drives the journeys of the wallet on a device, a board or the loopback
+with `--wallet=real`, and judges each of them from the host: the key of the public test
+vector against a derivation of this file, a signature against a private node of Bitcoin
+Core, and a key made on the device against the words the panel shows (read from `!fb` with
+`tesseract`). It writes every line, the pictures and `journey.json` to `--out`:
+
+```
+python3 rust/board/tools/journey.py --loopback --real --out /tmp/journey
+python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --image specte-board.bin --out evidence
+```
+
+`tools/firmware.py` computes from an image file what the firmware says of it in
+`!identity` (`image_identity`), and writes the manifest of a build (`manifest`).
 
 Open the port before the board is reset: the boot report and the first screen come once, at
 boot, and a COM port discards what arrived before it was opened.

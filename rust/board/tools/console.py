@@ -90,19 +90,16 @@ class SerialPort:
 class LoopbackPort:
     """The device that is all console, started for this run."""
 
-    def __init__(self, network: str, quiet_seconds: float = 1.0) -> None:
+    def __init__(self, network: str, quiet_seconds: float = 1.0, more: list[str] | None = None) -> None:
+        # The environment variable SPECTE_LOOPBACK names a binary already built (a release
+        # build, say): it starts faster than `cargo host-run` does. `more` is more arguments
+        # for the device, after the network.
+        built = os.environ.get("SPECTE_LOOPBACK")
+        command = [built, network] if built else [
+            "cargo", "host-run", "-q", "-p", "specte-device", "--example", "loopback", "--", network,
+        ]
         self.child = subprocess.Popen(
-            [
-                "cargo",
-                "host-run",
-                "-q",
-                "-p",
-                "specte-device",
-                "--example",
-                "loopback",
-                "--",
-                network,
-            ],
+            command + (more or []),
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             cwd=BOARD_DIR,

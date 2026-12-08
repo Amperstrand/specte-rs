@@ -198,7 +198,8 @@ fn main() {
     let opening = session.opening();
     say(&mut stdout, &opening);
 
-    let mut reader = LineReader::<512>::new();
+    // as long as the firmware's: a PSBT to sign comes on one line
+    let mut reader = LineReader::<4096>::new();
     for byte in std::io::stdin().lock().bytes() {
         let Ok(byte) = byte else { break };
         let Some(line) = reader.push(byte) else {

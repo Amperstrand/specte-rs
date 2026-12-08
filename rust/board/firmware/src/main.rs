@@ -538,7 +538,9 @@ async fn main(_spawner: Spawner) {
     let opening = session.opening();
     console.text(&opening).await;
 
-    let mut reader = LineReader::<512>::new();
+    // a line of the console holds a request of the host: a PSBT to sign is one, and it is
+    // longer than 512 bytes
+    let mut reader = LineReader::<4096>::new();
     let mut chunk = [0u8; 64];
     // the lines one step of the loop has to send, reused
     let mut out: Vec<String> = Vec::new();
