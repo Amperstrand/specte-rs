@@ -72,3 +72,27 @@
   1152  			LOG_INFO("Single Bank %" PRIu16 " kiB STM32F42x/43x/469/479 found", flash_size_in_kb);
   1153  		}
   1154  	}
+# stlink v1.8.0, the write: st-flash write (src/st-flash/flash.c) calls stlink_fwrite_flash(), which calls stlink_write_flash(); that erases the section it is about to write, page by page from the address to address + length, and nothing behind it. The readback of 06:35 shows it: the Rust image of that time ends in sector 10, and build R's bytes stand untouched from 0x080e0000, where sector 11 starts (leftover.txt). The plain st-flash erase goes to stlink_erase_flash_mass(), one with an address and a size to stlink_erase_flash_section(). Read on 2026-12-08.
+# https://github.com/stlink-org/stlink/blob/v1.8.0/src/st-flash/flash.c
+  136                  err = stlink_fwrite_flash(sl, o.filename, o.addr);
+  205          // erase
+  207            err = stlink_erase_flash_section(sl, o.addr, o.size, false);
+  209            err = stlink_erase_flash_mass(sl);
+  215          printf("Mass erase completed successfully.\n");
+# https://github.com/stlink-org/stlink/blob/v1.8.0/src/stlink-lib/common_flash.c
+ 1199  int32_t stlink_erase_flash_section(stlink_t *sl, stm32_addr_t base_addr, uint32_t size, bool align_size) {
+ 1211    stm32_addr_t addr = base_addr;
+ 1212    do {
+ 1213      uint32_t page_size = stlink_calculate_pagesize(sl, addr);
+ 1221      if (stlink_erase_flash_page(sl, addr)) {
+ 1229      // check the next page is within the range to erase
+ 1230      addr += page_size;
+ 1231    } while (addr < (base_addr + size));
+ 1330  int32_t stlink_fwrite_flash(stlink_t *sl, const char *path, stm32_addr_t addr) {
+ 1375      err = stlink_write_flash(sl, addr, mf.base,
+ 1376                             (num_empty == mf.len) ? (uint32_t)mf.len : (uint32_t)mf.len - num_empty,
+ 1377                             num_empty == mf.len);
+ 1486  int32_t stlink_write_flash(stlink_t *sl, stm32_addr_t addr, uint8_t *base, uint32_t len, uint8_t eraseonly) {
+ 1511    // Erase this section of the flash
+ 1512    if (stlink_erase_flash_section(sl, addr, len, true) < 0) {
+ 1513      ELOG("Failed to erase the flash prior to writing\n");

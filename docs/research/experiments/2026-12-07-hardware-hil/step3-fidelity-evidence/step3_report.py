@@ -383,6 +383,15 @@ def main() -> None:
     assert "Mass erase completed successfully" in erase and "st-flash erase rc=0" in erase
     source = (ev / "erase-source.txt").read_text()
     assert "set_flash_cr_mer(sl, 1, BANK_1)" in source and "set_flash_cr_mer(sl, 1, BANK_2)" in source and "2 MiByte part with 4 x 16, 1 x 64, 7 x 128, 4 x 16, 1 x 64, 7 x 128." in source
+    for line in ("  136                  err = stlink_fwrite_flash(sl, o.filename, o.addr);",
+                 "  209            err = stlink_erase_flash_mass(sl);",
+                 " 1486  int32_t stlink_write_flash(stlink_t *sl, stm32_addr_t addr, uint8_t *base, uint32_t len, uint8_t eraseonly) {",
+                 " 1511    // Erase this section of the flash",
+                 " 1512    if (stlink_erase_flash_section(sl, addr, len, true) < 0) {",
+                 " 1230      addr += page_size;", " 1231    } while (addr < (base_addr + size));"):
+        assert source.count(line) == 1, line
+    starts = [int(m, 16) for m in re.findall(r"^\s*\d+\s+(0x[0-9a-f]+)\s+\d+K\s+\d+\s+\d+$", erase, re.M)]
+    assert len(starts) == int(had.rsplit(" ", 1)[-1]) + 1 == 24 and starts[0] == 0x08000000, starts
     restore = (ev / "restore.txt").read_text()
     restore_first = (ev / "restore-first.txt").read_text()
     shas = re.findall(r"^readback sha256: ([0-9a-f]{64})$", restore, re.M)
@@ -417,6 +426,11 @@ def main() -> None:
     assert re.search(r"^strings with '\.rs': readback (\d+), image 0$", leftover, re.M)[1] != "0"
     assert int(x_range.split("..")[1], 16) <= int(leftover_from, 16) and int(leftover_from, 16) + leftover_bytes == 0x08000000 + int(build_r[1])
     assert int(morning["backup_end"], 16) < int(leftover_from, 16) + leftover_bytes and int(build_r[1]) == s_bytes
+    behind = [s for s in starts if s >= int(x_range.split("..")[1], 16)]
+    assert behind and behind[0] == int(leftover_from, 16), "the leftover does not start at a sector boundary behind the image"
+    file_time = lambda name: re.search(rf"\d{{4}}-\d\d-\d\d \d\d:\d\d {re.escape(name)}$", listing, re.M)[0][:16]
+    r_flashed, morning_read = file_time("specter-hil-3380443c.bin"), file_time("f469-specte-rs-rust-port-2026-12-08.bin")
+    assert r_flashed < morning_read and re.search(rf"\d{{4}}-\d\d-\d\d \d\d:\d\d {re.escape('f469-specte-rs-rust-port-2026-12-08-1835.bin')}$", listing, re.M)
     seat = re.search(r"f469-specter-film\s+2026-12-08 (\d\d:\d\d):\d\d", (ev / "bench.txt").read_text())[1]
 
     added = added_lines((ev / "model-change.diff").read_text(), (ev / "harness-change.diff").read_text())
@@ -482,7 +496,8 @@ def main() -> None:
         "OTHER_FIRST": clock_of(others[0]), "OTHER_LAST": clock_of(others[-1]),
         "IMG_MIN": f"{min(sz for sz, _ in img_sizes):,}", "IMG_MAX": f"{max(sz for sz, _ in img_sizes):,}", "IMG_COUNT": str(len(img_sizes)),
         "MORNING_SHA": morning_sha[:8] + "…", "BUILD_R": build_r[2][:8], "LEFTOVER_FROM": leftover_from, "LEFTOVER_BYTES": f"{leftover_bytes:,}",
-        "X_RANGE": x_range, "N_SECTORS": str(int(had.rsplit(" ", 1)[-1]) + 1),
+        "X_RANGE": x_range, "N_SECTORS": str(int(had.rsplit(" ", 1)[-1]) + 1), "R_FLASHED": r_flashed, "MORNING_READ": morning_read,
+        "SECTOR_BEHIND": str(starts.index(int(leftover_from, 16))),
     }
     values["RESID"] = ", ".join(f"{label} ({len(v)})" for cls, label, _ in KINDS if (v := kinds[label]))
     for cls, label, name in KINDS:
