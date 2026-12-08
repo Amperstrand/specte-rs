@@ -175,25 +175,81 @@ def levenshtein(a: str, b: str) -> int:
     return row[-1]
 
 
+NUMBERS = (0.05, 0.12)  # the column of the row numbers on the screen, as a share of the width
+WORDS = (0.2, 0.85)  # the column of the words, to the right of them
+
+
+def text_lines(picture: Path, columns: tuple[float, float] = NUMBERS) -> list[tuple[int, int]]:
+    """Where the lines of a column are on a picture of the screen: the bands of rows that hold
+    light pixels in it, top to bottom."""
+    from PIL import Image
+
+    image = Image.open(picture).convert("L")
+    width, height = image.size
+    column = image.crop((int(width * columns[0]), 0, int(width * columns[1]), height))
+    lit = [max(column.crop((0, y, column.width, y + 1)).getdata()) > 96 for y in range(height)]
+    bands, start = [], None
+    for y, on in enumerate(lit + [False]):
+        if on and start is None:
+            start = y
+        elif not on and start is not None:
+            if y - start >= 8:
+                bands.append((start, y))
+            start = None
+    return bands
+
+
+def read_line(picture: Path, band: tuple[int, int], columns: tuple[float, float] = WORDS) -> str:
+    """One line of the picture, read alone: a copy of its rows and column goes to `tesseract`,
+    with the letters of the words as the only characters it may say."""
+    from PIL import Image
+
+    image = Image.open(picture)
+    width, height = image.size
+    box = (int(width * columns[0]), max(0, band[0] - 3), int(width * columns[1]), min(height, band[1] + 3))
+    with tempfile.TemporaryDirectory(prefix="specte-line-") as directory:
+        line = Path(directory) / "line.png"
+        image.crop(box).resize(((box[2] - box[0]) * 3, (box[3] - box[1]) * 3)).save(line)
+        said = subprocess.run(
+            ["tesseract", str(line), "-", "--psm", "7", "-c", "tessedit_char_whitelist=abcdefghijklmnopqrstuvwxyz"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    return re.sub(r"[^a-z]", "", said.lower())
+
+
+def phrase_lines(picture: Path) -> list[tuple[int, int]]:
+    """The bands of a phrase's lines among the bands of a column: a run of 12, 15, 18, 21 or 24
+    lines at even distances (the note over the list reaches into the column of the numbers)."""
+    bands = text_lines(picture, NUMBERS)
+    for count in (24, 21, 18, 15, 12):
+        for first in range(len(bands) - count + 1):
+            run = bands[first : first + count]
+            steps = [b[0] - a[0] for a, b in zip(run, run[1:])]
+            if max(steps) - min(steps) <= 2 and min(b[1] - b[0] for b in run) >= 8:
+                return run
+    raise JourneyError(f"{len(bands)} lines in the column of the numbers, none a phrase of BIP-39: {bands}")
+
+
 def words_on(picture: Path) -> dict:
-    """The recovery phrase the panel shows, read from a picture of it: the numbered lines under
-    the title, each a number and a word. A word the reading got wrong by a letter or two is the
-    wordlist's nearest, and the phrase has to carry the checksum of BIP-39: where it does not,
-    the second nearest of each line is tried, one line at a time. What was read is said with
-    the words, for a person to see."""
+    """The recovery phrase the panel shows, read from a picture of it: the rows are found by
+    the numbers beside them (a number to a word), and each line of the words' column is read
+    alone. A word the reading got wrong by a letter or two is the wordlist's
+    nearest, and the phrase has to carry the checksum of BIP-39: where it does not, the second
+    nearest of each line is tried, one line at a time. What was read is said with the words,
+    for a person to see."""
     from mnemonic import Mnemonic
 
     words = Mnemonic("english").wordlist
-    text = subprocess.run(
-        ["tesseract", str(picture), "-", "--psm", "6"], capture_output=True, text=True, check=True
-    ).stdout
-    read = [line.split(None, 1)[1].strip() for line in text.splitlines() if re.match(r"^\s*\d+\s+\S", line)]
-    fixed = [[w for _, w in nearest(token.split()[0], words)] for token in read]
+    bands = phrase_lines(picture)
+    read = [read_line(picture, band) for band in bands]
+    fixed = [[word for _, word in nearest(token, words)] for token in read]
     if not all(fixed):
-        raise JourneyError(f"the picture's lines are not words of the list: {read}")
+        raise JourneyError(f"lines of the picture are not words of the list: {read}")
     for other in range(3):
         phrase = [candidates[min(other, len(candidates) - 1)] for candidates in fixed]
-        if len(phrase) in (12, 15, 18, 21, 24) and Mnemonic("english").check(" ".join(phrase)):
+        if Mnemonic("english").check(" ".join(phrase)):
             return {"words": phrase, "read": read}
     raise JourneyError(f"the words read from the picture carry no checksum of BIP-39: {read}")
 
