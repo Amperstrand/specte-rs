@@ -1,0 +1,51 @@
+{
+  "images": {
+    "wallet": {
+      "commit": "301f02451841019793ca968f5e71aa278791a865",
+      "tree": "9684ae4bf39025718858a7efe669a21cccb9c119",
+      "differs": [
+        "M rust/board/README.md",
+        "?? docs/research/experiments/2026-12-07-hardware-hil/rust-board-04-evidence/",
+        "?? docs/research/experiments/2026-12-07-hardware-hil/rust-board-04-wallet-on-the-board.md"
+      ],
+      "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "lock": "5c9e8b729aa5ffa4fa6921f1e0f4e120b4cdeb71b973bcf6b48703a141b88192",
+      "crate": "specte-board",
+      "features": [
+        "wallet"
+      ],
+      "target": "thumbv7em-none-eabihf",
+      "image": {
+        "bytes": 2090244,
+        "crc32": "0x2707073d",
+        "sha256": "0a0ebce30c47787474dc121c2341321eb3b44bc27b71800e2e16fafa3b4f032a"
+      },
+      "built_at": "db17eaf",
+      "built": "2026-12-08T12:44:36Z",
+      "differs_in_firmware_sources": []
+    },
+    "recorded-answers": {
+      "commit": "301f02451841019793ca968f5e71aa278791a865",
+      "tree": "9684ae4bf39025718858a7efe669a21cccb9c119",
+      "differs": [
+        "M rust/board/README.md",
+        "?? docs/research/experiments/2026-12-07-hardware-hil/rust-board-04-evidence/",
+        "?? docs/research/experiments/2026-12-07-hardware-hil/rust-board-04-wallet-on-the-board.md"
+      ],
+      "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "lock": "5c9e8b729aa5ffa4fa6921f1e0f4e120b4cdeb71b973bcf6b48703a141b88192",
+      "crate": "specte-board",
+      "features": [],
+      "target": "thumbv7em-none-eabihf",
+      "image": {
+        "bytes": 858656,
+        "crc32": "0x100424c5",
+        "sha256": "aaf60fb793565569eb72ef97b25b6d0ec805a34d49922fb2a4515d3bd6cf3ce1"
+      },
+      "built_at": "db17eaf",
+      "built": "2026-12-08T12:44:18Z",
+      "differs_in_firmware_sources": []
+    }
+  },
+  "note": "The images the board ran, built at `built_at`. The manifest was written at the commit it names; `differs` lists what was not committed then: the documents and the tool of this lane, no source of the images (`differs_in_firmware_sources` is empty, and no source of the images differs between the two commits)."
+}

@@ -37,6 +37,7 @@ use serde_json::{json, Value as J};
 use specte_crypto::{Entropy, Network, RealCrypto};
 use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::LineReader;
+use specte_device::timed::{Stats, TimedCrypto};
 use specte_device::{Board, Flow, Session};
 use specte_model::{Clock, Model, Spec, Var};
 use specte_render::{draw as draw_screen, Canvas};
@@ -51,14 +52,17 @@ struct Panel {
     pixels: Vec<u8>,
     started: Instant,
     spec: String,
+    /// the wallet the device has: what it is fed by, and the figures of its calls
+    wallet: Option<(&'static str, &'static Stats)>,
 }
 
 impl Panel {
-    fn new(spec: String) -> Panel {
+    fn new(spec: String, wallet: Option<(&'static str, &'static Stats)>) -> Panel {
         Panel {
             pixels: vec![0; WIDTH * HEIGHT * 4],
             started: Instant::now(),
             spec,
+            wallet,
         }
     }
 
@@ -78,8 +82,13 @@ impl Panel {
 
 impl Board for Panel {
     fn status(&mut self) -> J {
-        // no SD card, as a board without one reports it
-        json!({"sd": false})
+        // no SD card, as a board without one reports it; and the wallet's figures, where there
+        // is a wallet, as the board reports them
+        let mut event = json!({"sd": false});
+        if let (Some((_, stats)), J::Object(event)) = (self.wallet, &mut event) {
+            event.insert("crypto".into(), stats.json());
+        }
+        event
     }
 
     fn identity(&mut self) -> J {
@@ -87,6 +96,10 @@ impl Board for Panel {
             "board": "loopback",
             "version": env!("CARGO_PKG_VERSION"),
             "spec": self.spec,
+            "wallet": self.wallet.is_some(),
+            "crypto": if self.wallet.is_some() { "specte-wallet" } else { "recorded" },
+            "renderer": "embedded-graphics",
+            "entropy": self.wallet.map(|(said, _)| said).unwrap_or("not built in"),
         })
     }
 
@@ -147,17 +160,27 @@ fn main() {
     vars.insert("pin_set".to_string(), Var::Bool(false));
     vars.insert("first_boot".to_string(), Var::Bool(true));
     let spec = Spec::load();
-    let mut panel = Panel::new(spec.legacy_commit.clone());
-    let clock = || Box::new(Wallclock) as Box<dyn Clock>;
-    let mut session = Session::new(if real {
+    // the figures of the wallet's calls outlive this frame, as the model holds the wallet
+    let stats: Option<&'static Stats> = real.then(|| &*Box::leak(Box::default()));
+    let mut panel = Panel::new(
+        spec.legacy_commit.clone(),
+        stats.map(|stats| ("host-urandom", stats)),
+    );
+    let mut session = Session::new(if let Some(stats) = stats {
         let wallet = Network::from_name(&network)
             .map(|network| RealCrypto::with_entropy(network, Box::new(HostEntropy)))
             .unwrap_or_else(|| {
                 panic!("a network the device knows (main, test, signet, regtest), not {network:?}")
             });
-        Model::with_crypto(spec, "boot", vars, clock(), Box::new(wallet))
+        let began = Instant::now();
+        let wallet = Box::new(TimedCrypto::new(
+            Box::new(wallet),
+            Box::new(move || began.elapsed().as_micros() as u64),
+            stats,
+        ));
+        Model::with_crypto(spec, "boot", vars, Box::new(Wallclock), wallet)
     } else {
-        Model::with_clock(spec, "boot", vars, clock())
+        Model::with_clock(spec, "boot", vars, Box::new(Wallclock))
     });
     let mut out = Vec::new();
     panel.show(&session);
@@ -175,7 +198,8 @@ fn main() {
     let opening = session.opening();
     say(&mut stdout, &opening);
 
-    let mut reader = LineReader::<512>::new();
+    // as long as the firmware's: a PSBT to sign comes on one line
+    let mut reader = LineReader::<4096>::new();
     for byte in std::io::stdin().lock().bytes() {
         let Ok(byte) = byte else { break };
         let Some(line) = reader.push(byte) else {

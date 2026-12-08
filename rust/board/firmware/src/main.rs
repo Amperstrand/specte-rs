@@ -21,6 +21,12 @@
 
 extern crate alloc;
 
+// the source of entropy is of use to the wallet alone, and the crate it answers to is the
+// wallet's
+#[cfg(feature = "wallet")]
+mod entropy;
+mod image;
+
 use alloc::boxed::Box;
 use alloc::collections::BTreeMap;
 use alloc::format;
@@ -33,6 +39,7 @@ use core::sync::atomic::{AtomicBool, Ordering};
 use cortex_m::interrupt::free as in_critical_section;
 use embassy_executor::Spawner;
 use embassy_futures::select::{select, Either};
+use embassy_stm32::crc::Crc;
 use embassy_stm32::gpio::{Level, Output, Speed};
 use embassy_stm32::i2c;
 use embassy_stm32::usart::{self, BufferedUart};
@@ -49,6 +56,9 @@ use serde_json::{json, Value as J};
 use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::{LineBuf, LineReader, EOL};
 use specte_device::pointer::{Phase, Pointer, Sample};
+use specte_device::timed::Stats;
+#[cfg(feature = "wallet")]
+use specte_device::timed::TimedCrypto;
 use specte_device::{Board, Flow, Session};
 use specte_model::{Clock, Model, Spec, Var};
 use specte_render::{draw as draw_screen, present, Canvas};
@@ -195,6 +205,8 @@ struct Facts {
     spec: String,
     draws: u32,
     last_draw_ms: u64,
+    /// the last hand-over of a frame to the panel, apart from the drawing of it
+    present_ms: u64,
     worst_draw_ms: u64,
     /// how many times the console lost what came in (more arrived than its buffer holds)
     rx_errors: u32,
@@ -202,6 +214,12 @@ struct Facts {
     tx_errors: u32,
     /// the first address behind the SDRAM
     sdram_end: usize,
+    /// how long the wallet took, call by call; `None` where the answers are recorded
+    wallet: Option<&'static Stats>,
+    /// what feeds the wallet's entropy: `stm32-rng`, or why nothing does
+    entropy: &'static str,
+    /// what the chip's CRC unit said of the image it is part of
+    image: image::Digest,
 }
 
 impl Board for Facts {
@@ -212,7 +230,9 @@ impl Board for Facts {
             "uptime_ms": Instant::now().duration_since(self.started).as_millis(),
             "draws": self.draws,
             "last_draw_ms": self.last_draw_ms,
+            "last_present_ms": self.present_ms,
             "worst_draw_ms": self.worst_draw_ms,
+            "crypto": self.wallet.map(|stats| stats.json()).unwrap_or(J::Null),
             "rx_errors": self.rx_errors,
             "tx_errors": self.tx_errors,
             // no SD card and nothing that could use one, as a board without one reports it
@@ -221,12 +241,22 @@ impl Board for Facts {
     }
 
     fn identity(&mut self) -> J {
-        json!({
+        let mut event = json!({
             "board": "STM32F469I-DISCO",
             "chip": embassy_stm32::uid::uid_hex(),
             "version": env!("CARGO_PKG_VERSION"),
             "spec": self.spec,
-        })
+            "wallet": cfg!(feature = "wallet"),
+            "crypto": if cfg!(feature = "wallet") { "specte-wallet" } else { "recorded" },
+            "renderer": "embedded-graphics",
+            "entropy": self.entropy,
+            "profile": if cfg!(debug_assertions) { "debug" } else { "release" },
+        });
+        // the image says of itself what it can: its length, its CRC, whether the unit agreed
+        if let (J::Object(event), J::Object(image)) = (&mut event, self.image.json()) {
+            event.extend(image);
+        }
+        event
     }
 
     /// What the display controller scans out: its first layer, as its registers say.
@@ -299,6 +329,7 @@ where
     );
     facts.draws += 1;
     facts.last_draw_ms = draw_ms + present_ms;
+    facts.present_ms = present_ms;
     facts.worst_draw_ms = facts.worst_draw_ms.max(facts.last_draw_ms);
     (draw_ms, present_ms)
 }
@@ -424,14 +455,33 @@ async fn main(_spawner: Spawner) {
     vars.insert("first_boot".to_string(), Var::Bool(true));
     let spec = Spec::load();
     let legacy = spec.legacy_commit.clone();
+    // The wallet, where the build has it: the real one behind the model's `Crypto` seam, a
+    // key made from the entropy of the chip or from words, and every call of it timed for
+    // `!status` (the figures live apart from the wallet the model holds). Without the feature
+    // the model keeps the recorded answers.
+    #[cfg(feature = "wallet")]
+    static WALLET_STATS: StaticCell<Stats> = StaticCell::new();
+    #[cfg(feature = "wallet")]
+    let wallet_stats = WALLET_STATS.init(Stats::default());
+    #[cfg(feature = "wallet")]
+    let entropy = entropy::ChipEntropy::new();
+    #[cfg(feature = "wallet")]
+    let entropy_said = entropy.state().err().unwrap_or("stm32-rng");
+    #[cfg(not(feature = "wallet"))]
+    let entropy_said = "not built in";
     #[cfg(feature = "wallet")]
     let mut session = Session::new(Model::with_crypto(
         spec,
         "boot",
         vars,
         Box::new(Upclock),
-        Box::new(specte_crypto::RealCrypto::new(
-            specte_crypto::Network::from_name(NETWORK).expect("a network the device knows"),
+        Box::new(TimedCrypto::new(
+            Box::new(specte_crypto::RealCrypto::with_entropy(
+                specte_crypto::Network::from_name(NETWORK).expect("a network the device knows"),
+                Box::new(entropy),
+            )),
+            Box::new(|| Instant::now().as_micros()),
+            wallet_stats,
         )),
     ));
     #[cfg(not(feature = "wallet"))]
@@ -448,6 +498,13 @@ async fn main(_spawner: Spawner) {
         ))
         .await;
 
+    // What the chip says of the image it runs, for `!identity`: a host that computes the same
+    // CRC over an image file knows that the board runs that file, and need not flash it.
+    let image = image::digest(&mut Crc::new(p.CRC));
+    let mut said = LineBuf::<192>::new();
+    let _ = write!(said, "{}", image.json());
+    console.line(format_args!("image: {}", said.as_str())).await;
+
     // The renderer draws into pixels of its own; the whole frame goes to the panel in one go.
     let mut pixels = vec![Rgb888::BLACK; FB_WIDTH as usize * FB_HEIGHT as usize];
     let mut facts = Facts {
@@ -456,10 +513,17 @@ async fn main(_spawner: Spawner) {
         spec: legacy,
         draws: 0,
         last_draw_ms: 0,
+        present_ms: 0,
         worst_draw_ms: 0,
         rx_errors: 0,
         tx_errors: 0,
         sdram_end: sdram_base as usize + FB_BYTES + heap_bytes.len(),
+        #[cfg(feature = "wallet")]
+        wallet: Some(wallet_stats),
+        #[cfg(not(feature = "wallet"))]
+        wallet: None,
+        entropy: entropy_said,
+        image,
     };
     let (draw_ms, present_ms) = show(&session, &mut pixels, &mut fb, &mut facts);
     // shown once: the loop does not need to draw it again
@@ -474,7 +538,9 @@ async fn main(_spawner: Spawner) {
     let opening = session.opening();
     console.text(&opening).await;
 
-    let mut reader = LineReader::<512>::new();
+    // a line of the console holds a request of the host: a PSBT to sign is one, and it is
+    // longer than 512 bytes
+    let mut reader = LineReader::<4096>::new();
     let mut chunk = [0u8; 64];
     // the lines one step of the loop has to send, reused
     let mut out: Vec<String> = Vec::new();
