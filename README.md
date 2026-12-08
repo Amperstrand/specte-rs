@@ -46,7 +46,12 @@ the legacy simulator). `tools/status.py` prints the current numbers of each exec
 map; the counts in this file are dated and go stale, that tool does not. On 2026-12-07 the three
 simulators pass the 61 generated stories: 17 hand-written (`legacy_v1`), 38 recorded, 6
 divergence stories. The 59 edge stories of `spec/stories/recorded_edges.json` make
-`tests/robot/nightly/recorded_edges.robot`, which is not part of the gate.
+`tests/robot/nightly/recorded_edges.robot`, which is not part of the gate. On 2026-12-08 four
+hand-written stories join the gate (`spec/stories/wallet_types_v1.json`): the wallet-type menu
+with a Taproot, a Nested Segwit, a Legacy and a Multisig key. The type the application recommends
+for the key comes first, and with a Multisig key none does; the model computes it from the
+derivation (`xpubs.recommended`, set where the key is shown), and the stories list the whole menu,
+in its order.
 
 The unit of parity is the **snapshot** (template, title, note, message, labels, buttons). The
 legacy firmware emits it, the spec model produces it, the port renders it. `port/map.json` links

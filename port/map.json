@@ -3,9 +3,9 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-07T08:52:20+01:00",
-  "stories": 120,
-  "proven_stories": 61,
+  "gate_run": "unknown",
+  "stories": 124,
+  "proven_stories": 65,
   "rows_by_status": {
    "done": 91,
    "no test": 56,
@@ -479,6 +479,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -601,6 +605,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -611,10 +619,12 @@
    "rust": "rust/model",
    "ui": "screen:derivation_input",
    "tests": [
-    "crawl.027"
+    "crawl.027",
+    "wallet_type.legacy_custom_derivation"
    ],
    "exercised_by": [
-    "crawl.027"
+    "crawl.027",
+    "wallet_type.legacy_custom_derivation"
    ],
    "source": "src/apps/xpubs/xpubs.py:88 (DerivationScreen)",
    "rendered": true
@@ -753,6 +763,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -874,6 +888,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -931,6 +949,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1024,6 +1046,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1109,6 +1135,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1196,6 +1226,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1422,6 +1456,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1544,6 +1582,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1613,6 +1655,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -1735,6 +1781,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -2399,6 +2449,10 @@
    "tests": [
     "crawl.006",
     "crawl.020",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -2413,6 +2467,10 @@
     "edge.051",
     "edge.052",
     "edge.053",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "xpubs.single_key"
    ],
    "source": "src/apps/xpubs/screens.py:8 (XPubScreen)",
@@ -2422,10 +2480,18 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
-    "crawl.006"
+    "crawl.006",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended"
    ],
    "exercised_by": [
-    "crawl.006"
+    "crawl.006",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended"
    ],
    "source": "src/apps/xpubs/xpubs.py:311 (create_wallet)",
    "rendered": true
@@ -2442,6 +2508,10 @@
     "crawl.020",
     "crawl.026",
     "crawl.027",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -2467,6 +2537,10 @@
     "edge.053",
     "edge.054",
     "edge.055",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "xpubs.single_key"
    ],
    "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu)",
@@ -2477,7 +2551,9 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.016",
-    "crawl.026"
+    "crawl.026",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended"
    ],
    "exercised_by": [
     "crawl.016",
@@ -2487,7 +2563,9 @@
     "edge.051",
     "edge.052",
     "edge.053",
-    "edge.054"
+    "edge.054",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended"
    ],
    "source": "src/apps/xpubs/xpubs.py:46",
    "rendered": true
@@ -2768,6 +2846,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -2889,6 +2971,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -2946,6 +3032,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -3039,6 +3129,10 @@
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
     "xpubs.single_key"
@@ -3381,10 +3475,18 @@
    "rust": "rust/model",
    "ui": "screen:menu",
    "tests": [
-    "crawl.006"
+    "crawl.006",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended"
    ],
    "exercised_by": [
-    "crawl.006"
+    "crawl.006",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended"
    ],
    "source": "src/apps/xpubs/xpubs.py:311 (XpubApp.create_wallet)",
    "rendered": true
@@ -3401,6 +3503,10 @@
     "crawl.020",
     "crawl.026",
     "crawl.027",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -3426,6 +3532,10 @@
     "edge.053",
     "edge.054",
     "edge.055",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended",
     "xpubs.single_key"
    ],
    "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu, show_all=False)",
@@ -3436,7 +3546,9 @@
    "ui": "screen:menu",
    "tests": [
     "crawl.016",
-    "crawl.026"
+    "crawl.026",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended"
    ],
    "exercised_by": [
     "crawl.016",
@@ -3446,7 +3558,9 @@
     "edge.051",
     "edge.052",
     "edge.053",
-    "edge.054"
+    "edge.054",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended"
    ],
    "source": "src/apps/xpubs/xpubs.py:46 (XpubApp.menu, show_all=True)",
    "rendered": true

@@ -298,6 +298,54 @@ pub fn is_symbol(c: char) -> bool {
     ('\u{F000}'..='\u{F0FF}').contains(&c)
 }
 
+/// The wallet type the legacy application recommends for a derivation (create_wallet of
+/// src/apps/xpubs/xpubs.py): Nested Segwit (ypub) for a path that starts with 49h, Native Segwit
+/// (zpub) for one that starts with 84h, else Taproot when the path holds /86h/, Legacy when it
+/// holds /44h/; None for any other path (multisig). The same rule as recommended_type in the
+/// Python spec model.
+pub fn recommended_type(derivation: &str) -> Option<&'static str> {
+    let path = derivation.trim_end_matches('/');
+    let elements: Vec<&str> = if let Some(rest) = path.strip_prefix("m/") { rest.split('/').collect() } else { path.split('/').collect() };
+    let first = elements.first().copied().unwrap_or("");
+    let purpose = if first.ends_with(['h', 'H', '\'']) { &first[..first.len() - 1] } else { "" };
+    if purpose == "49" {
+        return Some("ypub");
+    }
+    if purpose == "84" {
+        return Some("zpub");
+    }
+    if path.contains("/86h/") {
+        return Some("taproot");
+    }
+    if path.contains("/44h/") {
+        return Some("legacy");
+    }
+    None
+}
+
+/// The derivation the custom derivation screen of the legacy application builds from the keys
+/// typed on its keyboard (DerivationScreen.cb): a key is added, except that "h" after a digit
+/// adds "h/", and "/" is added only after a digit or an "h". The same rule as typed_path in the
+/// Python spec model.
+pub fn typed_path(keys: &str) -> String {
+    let mut text = String::new();
+    for c in keys.chars() {
+        let last = text.chars().last().unwrap_or('/');
+        if c == 'h' {
+            if last.is_ascii_digit() {
+                text.push_str("h/");
+            }
+        } else if c == '/' {
+            if last.is_ascii_digit() || last == 'h' {
+                text.push('/');
+            }
+        } else {
+            text.push(c);
+        }
+    }
+    format!("m/{}", text)
+}
+
 /// Comparable form of a button label: symbols and whitespace removed; a label made only of symbols stays.
 pub fn normalize_label(label: &str) -> String {
     let stripped: String = label.chars().filter(|c| !is_symbol(*c) && !c.is_whitespace()).collect();
@@ -816,6 +864,10 @@ impl Model {
                     let v = match from {
                         "pin" | "text" | "label" => fval(&format!("${}", from)),
                         "value" => fval("$value"),
+                        "recommended type" => match recommended_type(&self.str_var("derivation")) {
+                            Some(t) => Val::Str(t.to_string()),
+                            None => Val::Null,
+                        },
                         "index+1" => Val::Int(self.int_var("index") + 1),
                         "index-1" => Val::Int((self.int_var("index") - 1).max(0)),
                         "changed" => Val::Bool(true),
@@ -823,7 +875,7 @@ impl Model {
                         "attempts_max" => Val::Int(self.int_var("attempts_max")),
                         "account_input or 0" => Val::Int(self.str_var("account_input").parse::<i64>().unwrap_or(0)),
                         "account_input or account" => Val::Int(self.str_var("account_input").parse::<i64>().map(|v| if self.str_var("account_input").is_empty() { self.int_var("account") } else { v }).unwrap_or_else(|_| self.int_var("account"))),
-                        "m/$text" => Val::Str(format!("m/{}", self.str_var("account_input"))),
+                        "m/$text" => Val::Str(typed_path(&self.str_var("account_input"))),
                         "12 + 6*item for mnemonics" => Val::Int(12 + 6 * self.int_var("bip85.item")),
                         "derived" => Val::Str("derived mnemonic".into()),
                         "payload" => Val::Str(String::new()),
@@ -857,7 +909,7 @@ impl Model {
                     });
                     self.set(key, Var::Int(v));
                 }
-                "derive_path" => self.set(key, Var::Str(format!("m/{}", self.str_var("account_input")))),
+                "derive_path" => self.set(key, Var::Str(typed_path(&self.str_var("account_input")))),
                 "wallet_remove_current" => {
                     let name = self.str_var(key);
                     if let Some(Var::List(l)) = self.vars.get_mut("wallets") {

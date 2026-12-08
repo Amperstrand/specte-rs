@@ -56,6 +56,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 SUITES = {
     "recorded": ROOT / "spec" / "stories" / "recorded.json",
     "edges": ROOT / "spec" / "stories" / "recorded_edges.json",
+    "wallet_types": ROOT / "spec" / "stories" / "wallet_types_v1.json",
 }
 FIRST_WAIT = 3.0
 LOAD_WAIT = 45.0
