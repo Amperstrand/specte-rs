@@ -483,4 +483,44 @@ theme's keypad for the derivation screen) ask the owner's word: #42 for the flas
 firmware would have 3,728 bytes left, of 5,680) and for the Python model, which keeps refusing those
 keys where no story can see it (GEN-031); #41 for the theme. The order that leaves each lane one merge
 of `main`: #31, then #42, then #41.
+**21:50 UTC: on the owner's word ("plan and execute when ready"), #31 and #42 merged; the profile
+of the board is a proposal (#45); GEN-030's fix sized.** Pull request #31 (the firmware with the real
+wallet on the board, and the journeys that judge it from the host) was gated twice. The first gate
+stood on `main` at `8a8cc5e`; while the board crate was checked by hand, the mission window's
+coordinator wrote its checkpoint to `main` (two documents). The guard refused the merge, the merge
+was made again and gated again (PASS both times: integrity 0, stories 0 of 120, Robot 61 of 61 on
+three executors, 2,506 Rust tests passed), and by hand: the board crate's 98 tests, its format, its
+lint, and the console server of #43 against the loopback of that head (gen.001 9 of 9, gen.003 17 of
+17, gen.002 at its request of the host as on every executor). Merged as `9bd08b0`. What it puts on
+`main`: the wallet firmware links only at `opt-level = "s"` (the image the mission lane ran on the
+board, the six journeys of the brief whole) and not at the board's default of `3` (3,680 bytes over).
+
+#42 (the keys of the derivation and numeric keypads that no row of the flow tables takes, as the
+legacy's screens act on them) was merged as `2b3ed1c` on its lane's final head, `e49e8c7`, which
+the lane re-based on that `main` when asked (gate PASS: 2,511 Rust tests, the five of its rules; by
+hand, the board crate's 99 tests, its format and its lint clean). Its lane's cold ladder gives the
+lines of `main`: 2,471 steps, 15 differ between the models, all `bip39:`; 52 fields in 11 stories;
+Robot 36, 35 and 18 of 37. What it leaves open is the Python model, which still refuses those keys
+where no story can see it: GEN-031, for the owner's word.
+
+The profile of the board is put to the owner as #45, gated and not merged: one line in the
+workspace's manifest (`opt-level = "s"`), measured on four builds of one tree (the recorded answers
+at `"s"`: 729,376 bytes of image, 1,367,776 left; the wallet at `"s"`: 1,584,772, 512,380 left; the
+recorded answers at `3`: 852,368; the wallet at `3`: does not link), with the mission lane's
+measurements of what `"s"` costs on the board (the journeys the same time, review and sign 11 %
+shorter, the loading of a phrase 44 % longer). #41 (the theme's keypad for the derivation screen:
+sixteen keys in four columns for "Enter derivation path", where the board showed no key at all)
+was merged as `dad0090` at 22:06 UTC: its lane put `main` under it when asked (one conflict, in
+the model's file, where it and #42 add a test) and called the head final; the gate says the compiled
+spec is what the theme regenerates to (PASS: 2,512 Rust tests, the board crate's 99 by hand). The
+keypad has not been seen on the panel by anyone: the gate replays no screen of the serial target.
+
+GEN-030's fix is sized in its entry: the spec's table of the host's commands already carries each
+command's prefix as the legacy's source has it (`backup`: `bip39:`); the model would name the
+command by that prefix instead of by the first word of the request, and refuse what matches
+nothing, as the firmware does. Two files that judge: a proposal for the owner's word.
+
+Open: #45 (the profile of the board), GEN-013, GEN-026, GEN-028, GEN-030 and GEN-031 for the owner's
+word; the derivation screen's keypad on the panel of the board, the first thing to look at when a
+seat is taken.
 
