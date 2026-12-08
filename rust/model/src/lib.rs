@@ -41,7 +41,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
 
-pub use crypto::{Crypto, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_quoted, read_verify_address};
+pub use crypto::{Crypto, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_bytes, python_quoted, read_verify_address};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -608,7 +608,7 @@ impl Model {
         if let Some(mid) = &st.menu {
             for it in self.menu_items(&self.spec.menus[mid]) {
                 if let Some(s) = it.section {
-                    out.push(template(&s, &self.vars, &self.spec).to_uppercase());
+                    out.push(template(&s, &self.vars, &self.spec).to_ascii_uppercase());
                 }
             }
         }
@@ -877,6 +877,11 @@ impl Model {
         if t.to.as_deref() == Some("wallet.address") || (prev_state == "wallet.address" && t.to.as_deref() == Some("$self")) {
             self.show_wallet_address();
         }
+        // the screen of a master public key shows the key of the device at the derivation
+        // the user chose
+        if t.to.as_deref() == Some("xpub.show") {
+            self.show_xpub();
+        }
         self.host_result = self.map_host_result(t.host_result.as_deref());
         let target = t.to.clone().unwrap_or_default();
         let depth = self.depth_of(&t);
@@ -924,7 +929,7 @@ impl Model {
                 // key is loaded on a confirm all the same (src/specter.py); the command table of
                 // the spec says success, and that is answered here
                 self.host_result = Some(signed.unwrap_or_else(|| {
-                    let tapped = plain(&t.arg.clone().unwrap_or_default()).to_lowercase();
+                    let tapped = plain(&t.arg.clone().unwrap_or_default()).to_ascii_lowercase();
                     let backed_out = target == "$pop" || tapped.starts_with("cancel") || tapped.starts_with("back");
                     if backed_out { "error: User cancelled" } else { "success" }.to_string()
                 }));
@@ -971,6 +976,23 @@ impl Model {
         }
     }
 
+    /// The screen of a master public key: the key of the device at the derivation the
+    /// user chose, as the wallet answers the `xpub` command of the host for it, and the
+    /// fingerprint of the device for the caption of the code. The layout of the screen
+    /// reads the code from the variable that holds the xpub of the test mnemonic
+    /// (`xpub_m44h1h0h`), so that is where the key of the device goes; where the wallet
+    /// knows none (the recorded answers) it is that xpub again. A wallet that refuses the
+    /// derivation leaves no code: the one it showed before is of another path.
+    pub fn show_xpub(&mut self) {
+        let derivation = template(&self.str_var("derivation"), &self.vars, &self.spec);
+        let network = self.str_var("network");
+        let xpub = self.crypto.answer("xpub", &derivation, &network).unwrap_or_default();
+        self.set("xpub_m44h1h0h", Var::Str(xpub));
+        if let Ok(fingerprint) = self.crypto.answer("fingerprint", "", &network) {
+            self.set("fingerprint", Var::Str(fingerprint));
+        }
+    }
+
     /// What a request that shows an address puts on the screen: the wallet, its place
     /// in it, the address and the policy the wallet gives.
     fn show_address(&mut self, shown: &ShownAddress) {
@@ -1008,6 +1030,33 @@ impl Model {
                     self.make_phrase(op["value"].as_i64().unwrap_or(12).max(0) as usize)?;
                 }
             }
+        }
+        // the backup of the legacy makes the words of the request the key of the device
+        // when the user confirms them. The wallets are the default one again, as after an
+        // import of the legacy (`set_mnemonic` calls `init_apps`); its backup app calls the
+        // keystore alone and leaves the wallets of the key before in place
+        // (src/apps/backup.py): a wallet of another key is not kept here
+        if t.from == "prompt.backup" && t.arg.as_deref() == Some("Confirm") {
+            self.crypto.load_mnemonic(&self.str_var("payload"))?;
+            self.set("mnemonic_loaded", Var::Bool(true));
+            self.set("wallets", Var::List(vec![String::from("Default")]));
+        }
+        // the user locks the device: the wallet keeps the key and refuses everything for
+        // it until the PIN is entered again
+        if t.from == "menu.main" && t.arg.as_deref() == Some("Lock device") {
+            self.crypto.lock();
+        }
+        // the way to the export asks for the PIN with the key locked, as the keystore of
+        // the legacy locks itself before it asks (`show_mnemonic`, src/keystore/ram.py):
+        // nothing is answered for the key until the PIN is right, and the right PIN ends
+        // the lock as below
+        if t.from == "prompt.mnemonic_warning" && t.to.as_deref() == Some("pin.enter") {
+            self.crypto.lock();
+        }
+        // the PIN was right: the key of a device the user locked is back (on a device that
+        // was not locked the call changes nothing)
+        if t.from == "pin.enter" && t.do_.as_deref() == Some("pin") && t.arg.as_deref() == Some("correct") {
+            self.crypto.unlock();
         }
         for op in &t.set {
             if op["op"].as_str() != Some("set") || op["key"].as_str() != Some("mnemonic_loaded") {
@@ -1098,6 +1147,12 @@ impl Model {
             self.vars.remove(var);
         }
         self.forget_words();
+        // the words of a backup are the wallet's once it took them, and nobody's otherwise
+        if self.host_cmd.as_deref() == Some("backup") {
+            for var in ["payload", "mnemonic"] {
+                self.vars.remove(var);
+            }
+        }
         self.answer_signed = None;
         let under = self.wallet_under.take();
         let back = under.is_some();
@@ -1149,10 +1204,12 @@ impl Model {
     /// The phrase a mnemonic table shows on a state: what the user typed on a state that
     /// takes a mnemonic; on the export of the key what the wallet holds for the device,
     /// asked of it each time; on the screen of a new key what the wallet made for it while
-    /// the screen is up; on an import the words the host sent, as they were sent; on any
-    /// other table a phrase a row took from the harness. Where nothing is there to show,
-    /// the test vector, the key of the model device; where the wallet refuses the export
-    /// its words, no words at all, never another key's.
+    /// the screen is up; on an import, and on the backup request of the legacy, the words
+    /// the host sent, as they were sent; on any other table a phrase a row took from the
+    /// harness. Where nothing is there to show, the test vector, the key of the model
+    /// device, for the wallet of the recorded answers; where the wallet holds the words of
+    /// a key, no words at all, never another key's; and none either where it refuses the
+    /// export of its words.
     pub fn phrase_for(&self, state: &str) -> String {
         let recorded = self.recorded_phrase();
         if self.spec.transitions.iter().any(|t| t.from == state && t.do_ == Some("mnemonic".into())) {
@@ -1165,12 +1222,26 @@ impl Model {
                 Err(_) => String::new(),
             };
         }
+        // the words of the backup request of the legacy, as the host sent them: nothing
+        // where it sent none
+        if state == "prompt.backup" {
+            return self.str_var("mnemonic");
+        }
         let (held, as_sent) = match state {
             "mnemonic.new" => (self.str_var("new key words"), false),
             "mnemonic.imported" => (self.str_var("import words"), true),
             _ => (self.str_var("mnemonic"), false),
         };
-        if held.is_empty() || (!as_sent && held.split_whitespace().count() < 12) { recorded } else { held }
+        if !(held.is_empty() || (!as_sent && held.split_whitespace().count() < 12)) {
+            return held;
+        }
+        // nothing to show: the test vector stands in for the device of the recorded
+        // answers; where the wallet holds the words of a key, no words of another key are
+        // shown (a table of words derived from the key, BIP-85, that this build derives none of)
+        match self.crypto.phrase() {
+            Ok(held) if !held.is_empty() => String::new(),
+            _ => recorded,
+        }
     }
 
     /// The words the mnemonic table of a state lists, in its order: the phrase the table
@@ -1342,10 +1413,17 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
 }
 
     // ------------------------------------------------------------ host (USB)
-    /// Which row of the command table handles this request.
+    /// Which row of the command table handles this request: a command is said by its
+    /// name, as the apps of the legacy know them, except the backup: its app knows
+    /// `bip39:` and a phrase (`src/apps/backup.py`), and the word `backup` alone is the
+    /// request of no app. A command the legacy detects by its payload has no prefix, and
+    /// goes by its name here.
     fn cmd_of(&self, request: &str) -> String {
         let prefix = request.split(' ').next().unwrap_or("").to_string();
-        if self.spec.commands.contains_key(&prefix) {
+        if prefix == "bip39:" {
+            return "backup".into();
+        }
+        if prefix != "backup" && self.spec.commands.contains_key(&prefix) {
             prefix
         } else if request.starts_with("cHNi") || request.starts_with("UR:") {
             "sign".into()
@@ -1373,6 +1451,13 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
     fn host_first_screen(&self, cmd_id: &str) -> Option<String> {
         self.command_screens(cmd_id).iter()
             .find(|g| self.spec.states.contains_key(g.as_str()) && !g.starts_with("prompt.wallet_nokey")).cloned()
+    }
+
+    /// The line of the legacy's host for a request no app knows and that makes no key
+    /// (`maybe_import_mnemonic` refused it): the request as MicroPython prints its first
+    /// hundred bytes.
+    fn no_app_knows(request: &str) -> String {
+        format!("error: Can't find matching app for this request:\n\n {}", python_bytes(request))
     }
 
     /// Answer of a command that needs no interaction (fingerprint, listwallets, ...):
@@ -1418,16 +1503,28 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         self.wallet_under = None;
         self.host_cmd = Some(cmd_id.clone());
         // a request told by its payload (a bare PSBT, a descriptor, the words of a mnemonic)
-        // is all args; one with its command word is what follows the word
-        let word = format!("{cmd_id} ");
+        // is all args; one with its command word is what follows the word, or what follows
+        // the prefix the legacy knows it by (`bip39:` of the backup)
+        let said = if cmd_id == "backup" { "bip39:" } else { cmd_id.as_str() };
+        let word = format!("{said} ");
         self.host_args = match request.strip_prefix(&word) {
             Some(args) => args.to_string(),
-            None if request == cmd_id => String::new(),
+            None if request == said => String::new(),
             None => request.to_string(),
         };
         self.host_flags.clear();
         self.in_host_request = false;
         self.as_popup = false;
+        // a locked device is asked nothing of the host, not even what the model would show
+        // or answer by itself (the words of an import or of a backup, a label, the list of
+        // the wallets): the legacy disables its hosts for as long as the lock lasts
+        // (`Specter.lock`, src/specter.py), and its apps refuse with their line
+        // (src/apps/xpubs/xpubs.py). Asked before the first screen, where every request of
+        // the host begins
+        if self.crypto.is_locked() {
+            self.host_result = Some(String::from("error: Device is locked"));
+            return None;
+        }
         let first = self.host_first_screen(&cmd_id);
         let first = match first.as_deref() {
             Some("prompt.signmessage") => {
@@ -1473,8 +1570,28 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                 })
             }
             Some("mnemonic.imported") => {
-                self.set("import words", Var::Str(self.host_args.clone()));
-                Some(self.open_host("mnemonic.imported"))
+                // the legacy reads the first line of the request as the words of a mnemonic
+                // (`maybe_import_mnemonic`, src/specter.py: cut at a carriage return, then
+                // at a line feed). Its other forms of one (digits, raw bytes) are not in
+                // this build, and what makes no key gets no screen: the answer is that of
+                // a request no app knows
+                let first = self
+                    .host_args
+                    .split('\r')
+                    .next()
+                    .unwrap_or("")
+                    .split('\n')
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_string();
+                if self.crypto.mnemonic_is_valid(&first) {
+                    self.set("import words", Var::Str(first));
+                    Some(self.open_host("mnemonic.imported"))
+                } else {
+                    self.host_result = Some(Self::no_app_knows(request));
+                    None
+                }
             }
             Some("prompt.slip77") => {
                 // the legacy refuses before any screen when the device has no key
@@ -1513,7 +1630,20 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                     }
                 }
             }
-            Some("prompt.backup") => Some(self.open_host("prompt.backup")),
+            Some("prompt.backup") => {
+                // the legacy's backup app shows the words of the request and loads them when
+                // the user confirms; words that make no key are refused before any screen
+                let words = self.host_args.trim().to_string();
+                if !self.crypto.mnemonic_is_valid(&words) {
+                    self.host_result = Some(String::from("error: Invalid mnemonic!"));
+                    None
+                } else {
+                    // the table lists `mnemonic`, and the row of Confirm takes it from `payload`
+                    self.set("payload", Var::Str(words.clone()));
+                    self.set("mnemonic", Var::Str(words));
+                    Some(self.open_host("prompt.backup"))
+                }
+            }
             _ if cmd_id == "sign" => {
                 let network = self.str_var("network");
                 let psbt = self.host_args.clone();
@@ -1940,6 +2070,19 @@ pub fn json_string(text: &str) -> String {
     out
 }
 
+/// Where a box of a button stands on the screen: its row, its column, then the box as the
+/// template met it, so that two boxes on one row are told apart by their column and two on
+/// one spot by their creation.
+type Place = (i64, i64, usize);
+
+/// The box that stands k-th on the screen among `places`, met in another order: top to
+/// bottom, then left to right. `None` where fewer than `k` + 1 boxes are there.
+fn kth_place(places: &[Place], k: usize) -> Option<usize> {
+    // the place of a box is counted among the boxes, not sorted: a screen has a handful of
+    // them, and the sort of the standard library cost 8,640 bytes of the firmware
+    places.iter().position(|place| places.iter().filter(|other| other < &place).count() == k).map(|at| places[at].2)
+}
+
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
     let theme = &spec.theme;
     let colors = &theme["colors"];
@@ -1980,7 +2123,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
         let text_button = s(colors, "text_button");
         for it in model.menu_items(menu) {
             if it.section.is_some() {
-                let text = template(it.section.as_deref().unwrap_or(""), &model.vars, spec).to_uppercase();
+                let text = template(it.section.as_deref().unwrap_or(""), &model.vars, spec).to_ascii_uppercase();
                 push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
                 y += jint(layout, "section_title_pitch", 45);
                 continue;
@@ -2254,14 +2397,13 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     // (pin.change.old lists Cancel first where the firmware creates next_button first). The
     // buttons of the state take the boxes in the order the boxes stand; a box left without a
     // text is not drawn.
-    let mut drawn: Vec<usize> = (0..out.buttons.len()).collect();
-    drawn.sort_by_key(|&k| (out.buttons[k].y, out.buttons[k].x, k));
-    for (k, slot) in drawn.into_iter().enumerate() {
-        if !out.buttons[slot].text.is_empty() {
-            continue;
-        }
-        if let Some(text) = snap.buttons.get(k).map(|b| plain(&b.text)).filter(|t| !t.is_empty()) {
-            out.buttons[slot].text = text;
+    let places: Vec<Place> = out.buttons.iter().enumerate().map(|(i, b)| (b.y, b.x, i)).collect();
+    for (k, button) in snap.buttons.iter().enumerate() {
+        if let Some(slot) = kth_place(&places, k) {
+            let text = plain(&button.text);
+            if !text.is_empty() && out.buttons[slot].text.is_empty() {
+                out.buttons[slot].text = text;
+            }
         }
     }
     out.buttons.retain(|b| !b.text.is_empty());
@@ -2320,10 +2462,18 @@ mod view_model_tests {
         fn load_mnemonic(&mut self, _words: &str) -> Result<(), String> {
             Ok(())
         }
+        fn mnemonic_is_valid(&self, _words: &str) -> bool {
+            true
+        }
         fn load_kept(&mut self, _from: &str) -> Result<(), String> {
             Ok(())
         }
         fn unload(&mut self) {}
+        fn lock(&mut self) {}
+        fn unlock(&mut self) {}
+        fn is_locked(&self) -> bool {
+            false
+        }
         fn review(&mut self, _psbt: &str, _network: &str) -> Result<Review, String> {
             Ok(Review {
                 inputs: 1,
@@ -2537,6 +2687,38 @@ mod view_model_tests {
                    [(250, 700, 210, 70, "Next"), (20, 700, 210, 70, "Cancel")]);
     }
 
+    /// The k-th box on the screen is counted among the boxes as they stand, whatever order
+    /// the template met them in: top to bottom, then left to right, and the creation order
+    /// on one spot.
+    #[test]
+    fn the_kth_box_is_counted_as_the_boxes_stand() {
+        // met: bottom right, top left, top right, bottom left
+        let places: [Place; 4] = [(700, 250, 0), (20, 20, 1), (20, 250, 2), (700, 20, 3)];
+        assert_eq!((0..4).map(|k| kth_place(&places, k)).collect::<Vec<_>>(), [Some(1), Some(2), Some(3), Some(0)]);
+        // two boxes on one spot: the one created first stands first
+        assert_eq!((0..2).map(|k| kth_place(&[(20, 20, 7), (20, 20, 2)], k)).collect::<Vec<_>>(), [Some(2), Some(7)]);
+        // nothing beyond the last box
+        assert_eq!(kth_place(&places, 4), None);
+        assert_eq!(kth_place(&[], 0), None);
+    }
+
+    /// A section title is uppercased as the legacy's MicroPython does, for ASCII only
+    /// (`text.upper()` of `src/gui/screens/menu.py`; on its simulator `é` stays as it is):
+    /// the labels of the state and of the view model say the same.
+    #[test]
+    fn a_section_title_is_uppercased_for_ascii_only() {
+        let mut spec = Spec::load();
+        let menu = spec.menus.get_mut("bip85.menu").expect("the menu of BIP-85");
+        let titled = menu.items.iter_mut().find(|it| it.section.is_some()).expect("a section");
+        assert_eq!(titled.section.as_deref(), Some("Mnemonics"));
+        titled.section = Some("clés WIF".to_string());
+        let model = Model::new(spec, "bip85.menu", BTreeMap::new());
+        let state = model.spec.states["bip85.menu"].clone();
+        assert_eq!(model.labels_of(&state)[0], "CLéS WIF");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert!(vm.labels.iter().any(|label| label.text == "CLéS WIF"), "{:?}", vm.labels);
+    }
+
     #[test]
     fn a_submitted_pin_does_not_stay_in_the_entry() {
         let (mut model, _) = vm_of("pin.setup.choose");
@@ -2646,6 +2828,55 @@ mod view_model_tests {
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!(vm.labels[1].text, format!("[73c5da0a/48h/1h/0h/2h]{xpub}"));
         assert_eq!(vm.qrs[0].text, xpub);
+    }
+
+    /// The mnemonic table of the backup prompt lists the words of the request, in their
+    /// order: the words the request set, each one a label of its own.
+    #[test]
+    fn backup_prompt_lists_the_words_of_the_request() {
+        let spec = Spec::load();
+        let words = spec.test_mnemonic["phrase"].clone();
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("mnemonic".to_string(), Var::Str(words.clone())),
+        ]);
+        let model = Model::new(spec, "prompt.backup", vars);
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        let wanted: Vec<&str> = words.split_whitespace().collect();
+        let listed: Vec<&str> = vm
+            .labels
+            .iter()
+            .map(|label| label.text.as_str())
+            .filter(|text| wanted.contains(text))
+            .collect();
+        assert_eq!(listed, wanted);
+    }
+
+    /// The code of the xpub screen and its caption are what the model holds for the
+    /// wallet's answer (`show_xpub`), where the layout reads them: the code is another
+    /// key's xpub, not the recorded one, and a refused derivation leaves no code.
+    #[test]
+    fn xpub_screen_code_follows_the_key_of_the_model() {
+        let spec = Spec::load();
+        // what `show_xpub` holds for a wallet that answered the key at this derivation,
+        // with the fingerprint of the device
+        let other = "tpubDCAEGbq3DZjU3xe5kuwhddqa4jQDUMw1bnWEL6RqH2LJVREpCZE9BZNHvzcoBEAKqApr85YWPSuvq9NCrCaTtr7rNWRzmJ2ri4CTqWnTH8Z";
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("derivation".to_string(), Var::Str("m/84h/1h/0h".into())),
+            ("xpub_m44h1h0h".to_string(), Var::Str(other.into())),
+            ("fingerprint".to_string(), Var::Str("deadbeef".into())),
+        ]);
+        let mut model = Model::new(spec, "xpub.show", vars);
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.qrs.len(), 1);
+        assert_eq!(vm.qrs[0].text, other);
+        assert_eq!(vm.labels[1].text, format!("[deadbeef/84h/1h/0h]{other}"));
+        // a wallet that refused the derivation: no code, and the caption without one
+        model.vars.insert("xpub_m44h1h0h".to_string(), Var::Str(String::new()));
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert!(vm.qrs.is_empty());
+        assert_eq!(vm.labels[1].text, "[deadbeef/84h/1h/0h]");
     }
 
     #[test]
