@@ -77,22 +77,61 @@ pub fn read_verify_address(request: &str) -> Result<(String, Option<String>), St
     Ok((String::from(parts[0]), index))
 }
 
+/// A text as MicroPython prints it (`mp_str_print_quoted`, measured on its simulator):
+/// between single quotes, or between double quotes when it has a single quote and no
+/// double one; a quote of its own kind, a backslash, a line break, a return and a tab as
+/// the escapes of Python write them (`\'`, `\\`, `\n`, `\r`, `\t`), and every other byte
+/// outside the printable ASCII as `\xNN`.
+pub fn python_quoted(bytes: &[u8]) -> String {
+    let quote = if bytes.contains(&b'\'') && !bytes.contains(&b'"') {
+        '"'
+    } else {
+        '\''
+    };
+    let mut out = String::new();
+    out.push(quote);
+    for byte in bytes {
+        match *byte {
+            b'\n' => out.push_str("\\n"),
+            b'\r' => out.push_str("\\r"),
+            b'\t' => out.push_str("\\t"),
+            b'\\' => out.push_str("\\\\"),
+            0x20..=0x7e => {
+                if *byte == quote as u8 {
+                    out.push('\\');
+                }
+                out.push(*byte as char);
+            }
+            _ => out.push_str(&format!("\\x{byte:02x}")),
+        }
+    }
+    out.push(quote);
+    out
+}
+
 /// An integer as MicroPython's `int()` reads the index of a request to verify an
 /// address (`int(arg[6:])` of the legacy's wallets app, measured on its simulator): the
-/// whitespace of ASCII around it, a sign, digits. Answered as `%d` writes the number
-/// back: no sign in front of a positive one, no zeros in front. The number stays text:
-/// Python's integers have no end, and the legacy prints the number it was given however
-/// large it is. What does not read so is the message of its `ValueError`, for what
-/// follows the sign. Underscores between the digits and the `0x`, `0b` and `0o` of its
-/// `int()` are not read here.
+/// whitespace of ASCII before it, a sign, digits, the whitespace of ASCII after them.
+/// Answered as `%d` writes the number back: no sign in front of a positive one, no
+/// zeros in front. The number stays text: Python's integers have no end, and the legacy
+/// prints the number it was given however large it is. What does not read so is the
+/// message of its `ValueError`, for all that follows the sign, printed as MicroPython
+/// prints a text ([`python_quoted`]). Underscores between the digits and the `0x`, `0b`
+/// and `0o` of its `int()` are not read here.
 fn python_int(text: &str) -> Result<String, String> {
-    let text = text.trim_matches(|c: char| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'));
-    let (negative, digits) = match text.as_bytes().first() {
+    let text = text.trim_start_matches(is_space);
+    let (negative, rest) = match text.as_bytes().first() {
         Some(b'-') => (true, &text[1..]),
         Some(b'+') => (false, &text[1..]),
         _ => (false, text),
     };
-    let invalid = || format!("invalid syntax for integer with base 10: '{digits}'");
+    let invalid = || {
+        format!(
+            "invalid syntax for integer with base 10: {}",
+            python_quoted(rest.as_bytes())
+        )
+    };
+    let digits = rest.trim_end_matches(is_space);
     if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
         return Err(invalid());
     }
@@ -100,11 +139,18 @@ fn python_int(text: &str) -> Result<String, String> {
     if digits.is_empty() {
         return Ok(String::from("0"));
     }
-    Ok(if negative {
-        format!("-{digits}")
-    } else {
-        String::from(digits)
-    })
+    let mut number = String::new();
+    if negative {
+        number.push('-');
+    }
+    number.push_str(digits);
+    Ok(number)
+}
+
+/// The whitespace MicroPython steps over in the text it reads a number from: that of
+/// ASCII, as the whitespace of Python is.
+fn is_space(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c')
 }
 
 /// What the device read in the PSBT the host sent: what the screens before the
@@ -498,6 +544,108 @@ mod tests {
         assert_eq!(
             crypto.check_wallet("Foreign", &format!("wpkh([73c5da0a/84h/1h/0h]{xpub}/0/*)")),
             Ok(false)
+        );
+    }
+
+    /// The index of a request as MicroPython's `int()` reads it, measured on the
+    /// interpreter of the legacy's simulator (1.12.0): the whitespace of ASCII before
+    /// and after the digits, a sign, and a number without sign or zeros in front.
+    #[test]
+    fn an_index_is_read_as_micropython_reads_it() {
+        let read = |text: &str| python_int(text);
+        for (text, number) in [
+            (" 1 ", "1"),
+            ("1\t", "1"),
+            ("12  ", "12"),
+            (" -1", "-1"),
+            ("-1 ", "-1"),
+            ("\r1", "1"),
+            ("1\r", "1"),
+            (" \t\r\n\u{b}\u{c}0", "0"),
+            ("+0", "0"),
+            ("-0", "0"),
+            ("00012", "12"),
+            ("+2147483648", "2147483648"),
+        ] {
+            assert_eq!(read(text), Ok(number.to_string()), "{text:?}");
+        }
+    }
+
+    /// What MicroPython's `int()` does not read is refused with the message of its
+    /// `ValueError`, measured the same way: all that follows the sign, in its quotes.
+    #[test]
+    fn what_is_not_an_index_says_so_as_micropython_does() {
+        let read = |text: &str| python_int(text);
+        for (text, quoted) in [
+            ("abc ", "'abc '"),
+            ("  abc", "'abc'"),
+            (" abc ", "'abc '"),
+            ("- ", "' '"),
+            ("+ ", "' '"),
+            ("+ 1", "' 1'"),
+            ("--1", "'-1'"),
+            ("1 x", "'1 x'"),
+            ("", "''"),
+            (" ", "''"),
+            ("+", "''"),
+            ("\u{a0}", "'\\xc2\\xa0'"),
+            ("1\u{a0}", "'1\\xc2\\xa0'"),
+        ] {
+            assert_eq!(
+                read(text),
+                Err(format!("invalid syntax for integer with base 10: {quoted}")),
+                "{text:?}"
+            );
+        }
+    }
+
+    /// A text as MicroPython prints it (`mp_str_print_quoted`), measured on the same
+    /// interpreter.
+    #[test]
+    fn a_text_is_printed_as_micropython_prints_it() {
+        for (text, shown) in [
+            ("plain", "'plain'"),
+            ("a'b", "\"a'b\""),
+            ("it's", "\"it's\""),
+            ("a\"b", "'a\"b'"),
+            ("a'b\"c", "'a\\'b\"c'"),
+            ("\"", "'\"'"),
+            ("'", "\"'\""),
+            ("a\\", "'a\\\\'"),
+            ("line\nnext", "'line\\nnext'"),
+            ("\u{e9}", "'\\xc3\\xa9'"),
+            ("\u{7f}", "'\\x7f'"),
+            ("x\u{85}y", "'x\\xc2\\x85y'"),
+        ] {
+            assert_eq!(python_quoted(text.as_bytes()), shown, "{text:?}");
+        }
+    }
+
+    /// What a request to verify an address names: the address and the index, as text;
+    /// what it names in a way MicroPython does not read, and what it lacks.
+    #[test]
+    fn a_request_to_verify_an_address_is_read_to_its_index() {
+        let address = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+        let read = |request: &str| read_verify_address(request);
+        assert_eq!(
+            read(&format!("bitcoin:{address}?index=12")),
+            Ok((address.to_string(), Some("12".to_string())))
+        );
+        assert_eq!(
+            read(&format!("{address}?a=1&index=+0&b=2")),
+            Ok((address.to_string(), Some("0".to_string())))
+        );
+        assert_eq!(
+            read(&format!("bitcoin:{address}?index=abc ")),
+            Err(String::from(
+                "error: Unknown error invalid syntax for integer with base 10: 'abc '"
+            ))
+        );
+        assert_eq!(
+            read(&format!("bitcoin:{address}")),
+            Err(String::from(
+                "error: Can't verify address with unknown index"
+            ))
         );
     }
 }

@@ -41,7 +41,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
 
-pub use crypto::{Crypto, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, read_verify_address};
+pub use crypto::{Crypto, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_quoted, read_verify_address};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -459,16 +459,16 @@ pub struct Model {
     /// request that shows an address sets it to what the host gets, however its screen
     /// closes
     answer_signed: Option<String>,
-    /// what the variables a wallet's screens share were before the popup of a request to
-    /// show an address wrote its own into them ([`Model::ADDRESS_VARS`]); put back when
+    /// what the variables a wallet's screens share were before the popup of a request
+    /// wrote the wallet of the request into them ([`Model::WALLET_VARS`]); put back when
     /// the request is over
-    address_under: Option<[Option<Var>; 5]>,
+    wallet_under: Option<[Option<Var>; Model::WALLET_VARS.len()]>,
 }
 
 impl Model {
     /// The variables the screens of a wallet share: the wallet, the place in it the
     /// address screen is at, the address, and what the device says of the wallet.
-    const ADDRESS_VARS: [&str; 5] = ["wallet.name", "index", "branch", "address", "policy"];
+    const WALLET_VARS: [&str; 5] = ["wallet.name", "index", "branch", "address", "policy"];
 
     /// The model with the clock of the host. `std` only: the simulator and the tests use it.
     #[cfg(feature = "std")]
@@ -517,7 +517,7 @@ impl Model {
             host_flags: BTreeMap::new(),
             review_open: false,
             answer_signed: None,
-            address_under: None,
+            wallet_under: None,
         };
         m.enter(start, 1, "", None);
         m
@@ -905,12 +905,17 @@ impl Model {
         if was_request && (target == "$pop" || !self.in_request_screens()) {
             // the request is over, and its tables do not always say how it ended: a popup that
             // closed, or a Cancel, is a user who backed out, a way that went through is a success
-            self.leave_request();
+            let back = self.leave_request();
             // the screen the way ended on is a screen: a popup only where it is a modal one
             let modal = self.spec.states.get(&self.state).is_some_and(|st| st.modal);
             snap.popup = modal || self.as_popup;
+            // a wallet's screen got its own back after the way was drawn: what is returned
+            // and kept of the screen says again what the device is on
+            if back {
+                snap = self.snapshot();
+            }
             if let Some(last) = self.trace.last_mut() {
-                last.popup = snap.popup;
+                *last = snap.clone();
             }
             if self.host_result.is_none() {
                 // a request that was signed answers with what was signed, whatever closed it.
@@ -1070,19 +1075,22 @@ impl Model {
 
     /// Closes what a request left open when a row walked out of it without `$pop`. The
     /// screen the request opened over stays on the stack: a row that walks out does not
-    /// take it, only `$pop` does, so the way back from the walk-out closes on it.
-    fn leave_request(&mut self) {
+    /// take it, only `$pop` does, so the way back from the walk-out closes on it. True
+    /// when the screen a wallet had its own back.
+    fn leave_request(&mut self) -> bool {
         if self.in_host_request {
             self.in_host_request = false;
             self.as_popup = false;
-            self.request_over();
+            self.request_over()
+        } else {
+            false
         }
     }
 
     /// The request of the host is over, however it ended: what was read or sent for it is
     /// forgotten here and in the wallet, and what its popup wrote over the screen under
-    /// it is put back.
-    fn request_over(&mut self) {
+    /// it is put back. True when a wallet's screen got its own back.
+    fn request_over(&mut self) -> bool {
         self.review_open = false;
         self.host_flags.clear();
         self.host_args.clear();
@@ -1091,8 +1099,10 @@ impl Model {
         }
         self.forget_words();
         self.answer_signed = None;
-        if let Some(under) = self.address_under.take() {
-            for (name, value) in Self::ADDRESS_VARS.iter().zip(under) {
+        let under = self.wallet_under.take();
+        let back = under.is_some();
+        if let Some(under) = under {
+            for (name, value) in Self::WALLET_VARS.iter().zip(under) {
                 match value {
                     Some(value) => {
                         self.vars.insert((*name).to_string(), value);
@@ -1104,6 +1114,15 @@ impl Model {
             }
         }
         self.crypto.cancel();
+        back
+    }
+
+    /// Keeps what the wallet's screens show for the screen under the popup a request is
+    /// about to open: the popup writes the wallet of the request into the variables
+    /// ([`Model::WALLET_VARS`]), and the screen the device was on has its own back when
+    /// the request is over, whatever closes it.
+    fn keep_wallet_screen(&mut self) {
+        self.wallet_under = Some(core::array::from_fn(|at| self.vars.get(Self::WALLET_VARS[at]).cloned()));
     }
 
     /// The words the host sent for an import are not the model's to keep: they are the
@@ -1330,9 +1349,9 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             prefix
         } else if request.starts_with("cHNi") || request.starts_with("UR:") {
             "sign".into()
-        } else if (request.contains('&') && !request.contains('?')) || prefix.starts_with("addwallet") {
-            // a `?` in it makes it an address to verify, as the wallets app of the legacy
-            // reads it (`parse_stream`)
+        } else if (request.contains('&') || request.contains("tr(") || request.contains("wsh(") || request.contains("sh(")) && !request.contains('?') || prefix.starts_with("addwallet") {
+            // the markers of a descriptor in the wallets app of the legacy (`parse_stream`),
+            // unless a `?` is in it: then it is an address to verify
             "addwallet".into()
         } else if request.starts_with("bitcoin:") || request.starts_with("BITCOIN:") || Self::names_an_index(request) {
             // the wallets app of the legacy claims a request that starts with the scheme of
@@ -1396,7 +1415,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         }
         self.host_result = None;
         self.answer_signed = None;
-        self.address_under = None;
+        self.wallet_under = None;
         self.host_cmd = Some(cmd_id.clone());
         // a request told by its payload (a bare PSBT, a descriptor, the words of a mnemonic)
         // is all args; one with its command word is what follows the word
@@ -1437,16 +1456,21 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             Some("wallet.confirm") => {
                 let (name, descriptor) = self.host_wallet();
                 self.set("new wallet name", Var::Str(name.clone()));
-                self.set("wallet.name", Var::Str(name.clone()));
-                // whether one of the keys is the device's is the wallet's to say
-                match self.crypto.check_wallet(&name, &descriptor) {
+                // whether one of the keys is the device's is the wallet's to say; the wallet
+                // of the device is written over only where a popup opens
+                let screen = match self.crypto.check_wallet(&name, &descriptor) {
                     Err(refused) => {
                         self.host_result = Some(refused);
                         None
                     }
-                    Ok(true) => Some(self.open_host("wallet.confirm")),
-                    Ok(false) => Some(self.open_host("prompt.wallet_nokey")),
-                }
+                    Ok(true) => Some("wallet.confirm"),
+                    Ok(false) => Some("prompt.wallet_nokey"),
+                };
+                screen.map(|screen| {
+                    self.keep_wallet_screen();
+                    self.set("wallet.name", Var::Str(name));
+                    self.open_host(screen)
+                })
             }
             Some("mnemonic.imported") => {
                 self.set("import words", Var::Str(self.host_args.clone()));
@@ -1473,12 +1497,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                     }
                     Ok(shown) => {
                         if let Some(shown) = &shown {
-                            // the popup is another screen, over the one the device is on:
-                            // that one keeps its wallet, place and address for when the
-                            // popup closes on it
-                            self.address_under = Some(core::array::from_fn(|at| {
-                                self.vars.get(Self::ADDRESS_VARS[at]).cloned()
-                            }));
+                            self.keep_wallet_screen();
                             self.show_address(shown);
                         }
                         // the legacy answers the address it was asked for, or success for

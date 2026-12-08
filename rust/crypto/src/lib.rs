@@ -526,38 +526,16 @@ fn shown_network(network: Network) -> String {
     }
 }
 
-/// A request as MicroPython prints the bytes of it (`%r` of the legacy's `HostError`,
-/// `mp_str_print_quoted`): `b'...'` with the characters of ASCII as they are and the rest
-/// as `\xNN`; between double quotes when the request has a single quote and no double
-/// one; the first hundred bytes of it. The legacy prints what is left of the request
-/// after it tried to read it as a mnemonic; the request is printed from its first byte
-/// here.
+/// A request as MicroPython prints the bytes of it (`%r` of the legacy's `HostError`):
+/// `b'...'` around what [`specte_model::python_quoted`] writes of the first hundred bytes
+/// of it. The legacy prints what is left of the request after it tried to read it as a
+/// mnemonic; the request is printed from its first byte here.
 fn python_bytes(text: &str) -> String {
     let bytes = text.as_bytes();
-    let shown = &bytes[..bytes.len().min(100)];
-    let quote = if shown.contains(&b'\'') && !shown.contains(&b'"') {
-        '"'
-    } else {
-        '\''
-    };
-    let mut out = format!("b{quote}");
-    for byte in shown {
-        match *byte {
-            b'\n' => out.push_str("\\n"),
-            b'\r' => out.push_str("\\r"),
-            b'\t' => out.push_str("\\t"),
-            b'\\' => out.push_str("\\\\"),
-            0x20..=0x7e => {
-                if *byte == quote as u8 {
-                    out.push('\\');
-                }
-                out.push(*byte as char);
-            }
-            _ => out.push_str(&format!("\\x{byte:02x}")),
-        }
-    }
-    out.push(quote);
-    out
+    format!(
+        "b{}",
+        specte_model::python_quoted(&bytes[..bytes.len().min(100)])
+    )
 }
 
 /// The wallet the legacy makes with a new key (`create_default_wallet`): `wpkh` at
