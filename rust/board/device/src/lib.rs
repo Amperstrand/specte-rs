@@ -12,9 +12,11 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+pub mod frame;
 pub mod lines;
 pub mod pointer;
 pub mod session;
 pub mod tap;
 
+pub use frame::{Frame, Geometry};
 pub use session::{Board, Flow, Session};
