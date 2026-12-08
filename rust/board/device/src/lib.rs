@@ -13,10 +13,12 @@ extern crate alloc;
 extern crate std;
 
 pub mod frame;
+pub mod identity;
 pub mod lines;
 pub mod pointer;
 pub mod session;
 pub mod tap;
+pub mod timed;
 
 pub use frame::{Frame, Geometry};
 pub use session::{Board, Flow, Session};
