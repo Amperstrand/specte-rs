@@ -86,8 +86,9 @@ def backup_flash(stamp: str) -> dict:
     bench host, next to the other backups (the directory is root's there, as they are)."""
     name = f"{BACKUPS}/specte-before-{stamp}.bin"
     out = on_bench(f"sudo -n st-flash --serial {STLINK} read {name} {FLASH} {FLASH_BYTES} 2>&1 | tail -3")
-    said = on_bench(f"sha256sum {name} 2>/dev/null").stdout.split()
-    size = on_bench(f"stat -c %s {name} 2>/dev/null").stdout.strip()
+    # the file is root's, as the others there are: it is read as root too
+    said = on_bench(f"sudo -n sha256sum {name} 2>/dev/null").stdout.split()
+    size = on_bench(f"sudo -n stat -c %s {name} 2>/dev/null").stdout.strip()
     if not said or size != str(int(FLASH_BYTES, 16)):
         raise RuntimeError(f"the flash could not be read whole: {out.stdout.strip()}")
     return {"file": f"{BENCH}:{name}", "bytes": int(size), "sha256": said[0]}
