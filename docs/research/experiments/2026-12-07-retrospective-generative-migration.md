@@ -306,6 +306,96 @@ was read, never from the intent of a command.
 
 Rule: a seat is not a reservation; it is the other lanes' time.
 
+### 2.17 The console answered only when spoken to again
+
+The first dump of the framebuffer on the board came back as a header and eighteen empty lines,
+and the next one moved only when another command was sent. The driver of the UART
+(`BufferedUartTx`, embassy-stm32 0.6) takes a buffer only as long as its ring buffer, 512
+bytes, refuses a longer one, and returns to a writer that waits for room without registering a
+waker. The firmware wrote whole lines, 851 bytes at the longest, and dropped what `write_all`
+gave back. The loopback writes to a pipe, where the fault cannot appear, so every check on the
+host was green.
+
+Changed: the firmware writes a line in pieces of 256 bytes and waits for each before it gives
+the next; what the driver refuses is counted as `tx_errors` in `!status`, 0 from then on. The
+README has the trap.
+
+Rule: a result a driver returns is never dropped on a board, and what the board refuses is
+counted where `!status` says it. A device that answers only when it is spoken to again is
+waiting for a wake, not for time.
+
+### 2.18 The first screen came before the marker
+
+`SerialBoard.wipe` took its marker, the last sequence number, after the answer to `!wipe` had
+come back. The reader thread keeps counting while that answer is waited for: the port is up in
+2.6 s and had shown its first screen by then, so the marker included it, and the wait for a
+screen after the marker ran into its timeout (`no screen within 60 s after !wipe`) on a board
+that had shown nothing but screens. The legacy firmware boots in about 20 s, which is why no
+run had ever seen it.
+
+Changed: the marker is taken before `!wipe` is sent.
+
+Rule: a marker is taken before the event it measures, never after an answer that can take as
+long as the event. A harness proven on a slow device holds assumptions about speed; a faster
+device is a new test of the harness, not only of the device.
+
+### 2.19 A part of a line taken for a line
+
+`SerialPort.readline` in `rust/board/tools/console.py` handed back what pyserial's own
+`readline` returns when its time is up: the part of a line that has arrived. A line of a
+framebuffer dump is 851 bytes and takes longer than the timeout at 115200 baud, so a line
+failed to parse when it was long, and never when it was short.
+
+Changed: the reader keeps what arrived and returns a line only whole, or nothing.
+
+Rule: a reader of lines says "no line" or "a whole line"; a part of a line is neither.
+
+### 2.20 The bytes left were a fact of one commit
+
+The README said that the build with the wallet leaves 2,888 bytes of the board's flash. It was
+true of the commit it was measured on. On `c82a00d` that build does not link: 6,752 bytes over
+(`rust-lld: section '.rodata' will not fit in region 'FLASH'`). `c720e41`, the derivation of
+the wallets' addresses, took it over; 11,988 bytes were left at `4383c99`. No gate builds the
+firmware for the board, so nothing said so. The lane of pull request #25 found it when it
+built the tree merged with `main`, both ways, before asking for its merge; with that pull
+request merged the build is 13,344 bytes over.
+
+Changed: that lane builds both images at every change of the firmware and writes what the
+linker says in the README; proposal 11 asks the gate to do it.
+
+Rule: a build that must fit is built, for the target it must fit on, by whoever changes it; the
+number is read from the linker, not from a table.
+
+### 2.21 A pull request that waited for a word
+
+Pull request #25 changed `python/specter_harness/serial_board.py` (the marker of 2.18, and a
+reader that ends quietly), and a change to that file is the owner's word. The request for that
+word stood in the body of the pull request, among its changes. The request was opened at
+02:12 UTC and was still open at 17:00 UTC: no window merged it, `main` moved nineteen commits
+under it, two texts that both sides had changed (the README and the loopback example) were
+combined by hand twice, once by the mission lane and once by the lane that owned the branch,
+and #31, built on #25, was held behind it.
+
+Changed: a pull request that needs the owner's word asks for it in its first line, and the lane
+asks for it where the owner reads, when it opens the request.
+
+Rule: a gated pull request is a question asked once, out loud; a branch is merged while its
+base is fresh, or it is merged again.
+
+### 2.22 The flash tool writes what it is given
+
+`st-flash` 1.8 writes the file it is given at the address it is given, as a raw image; it
+does not read the sections of an ELF, so a write made with the ELF would put the headers where
+the vector table belongs. And once OpenOCD has been used on the programmer, the reset of
+`st-flash` leaves the core parked at the reset vector: three times a board that had just been
+written sat still until OpenOCD's `reset run`.
+
+Changed: a raw image from `objcopy`, the listener open before the write, and the board's first
+boot report read before anything is concluded; both traps are in the README of the board.
+
+Rule: "written" is what the tool says and "running" is what the board says; a write to a board
+is finished when the board's own first line has been read.
+
 ## 3. What is repeatable now
 
 ```
@@ -451,6 +541,15 @@ buttons at one position keep the order of their creation); 5 to 7 are not writte
     measurement on the merge with `59ac529` and the gate on the merge with `main` as it stood
     are on the pull request; merged at 14:19 UTC as `c41e4ac` by the research lane, by the
     runbook's procedure (2.13).
+
+11. **The gate builds the firmware for the board, with and without the wallet, and fails when
+    one does not fit.** On `c82a00d` the build with the wallet is 6,752 bytes over the flash
+    of the board (2.20), and no gate sees it. Two `cargo build --release` for
+    `thumbv7em-none-eabihf` in the gate, with the bytes left in the status, took about a
+    minute each on a warm build directory when this was measured. Not put into the gate: the
+    gate is the owner's, and the lane that proposes this changed it for nobody. Until the
+    profile of the board is decided (`opt-level = "s"` or `low-memory`; the README of the
+    board has both figures), no image with the wallet goes on the board.
 
 Found on `main` while measuring, and not proposed, because the model lane is at work there:
 since `9b4e8ad` the two models disagree after host requests, 10 expectations and 52

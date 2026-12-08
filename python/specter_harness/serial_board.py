@@ -16,6 +16,10 @@ Two properties of the board are handled here. Its sequence numbers restart at 1
 with every reboot, so they are renumbered to run on. And it does not listen
 until it has shown its first screen after a reset: a line sent earlier arrives
 truncated, so nothing is sent before that screen.
+
+The Rust port of the firmware (rust/board) answers the same lines over the same
+kind of console, from the first line after a reset, and boots in a few seconds;
+its !identity names the board, the version and the legacy commit of its spec.
 """
 
 from __future__ import annotations
@@ -36,8 +40,8 @@ def _read_console(ser, on_line, stop: threading.Event) -> None:
     while not stop.is_set():
         try:
             chunk = ser.read(4096)
-        except OSError:
-            break
+        except (OSError, AttributeError):
+            break  # the port was closed under the reader (a closed socket keeps no socket)
         buf += chunk
         while b"\n" in buf:
             line, buf = buf.split(b"\n", 1)
@@ -162,9 +166,12 @@ class SerialBoard:
         """A fresh device: !wipe, then the first screen the rebooted board shows."""
         gui = self.gui
         t0 = time.monotonic()
+        # The marker is taken before !wipe goes out, not after its answer: the reader keeps
+        # counting while _ask returns, and a board that boots in a few seconds has shown its
+        # first screen by then, which a marker taken afterwards would already include.
+        marker = gui.last_seq
         if self._ask("!wipe", lambda ev: ev.get("wiping") is True, 20.0) is None:
             raise RuntimeError(f"the board at {self.url} did not answer !wipe")
-        marker = gui.last_seq
         first = gui.wait_screen(None, timeout=self.boot_timeout, after_seq=marker)
         if first is None:
             raise TimeoutError(f"no screen within {self.boot_timeout:.0f} s after !wipe")

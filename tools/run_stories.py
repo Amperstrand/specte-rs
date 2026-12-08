@@ -20,7 +20,9 @@ load can take 14 s, and a step that changes no screen emits nothing to wait
 for. So a step waits long only when the expected screen is not the one shown.
 
 On the serial target the board's identity is read first and compared with the
-image given as --image (the same definition as tools/bundle_identity.py): on a
+image given as --image (the same definition as tools/bundle_identity.py), or,
+for a port of the legacy firmware, with the legacy commit it compiled its spec
+from, given as --spec (the board's !identity says it in "spec"): on a
 mismatch the board does not run that bundle, nothing runs, the exit code is 2.
 That comparison is the first thing that goes over the console, and it only reads.
 A run on a board is refused, with the exit code 2 and before the console is
@@ -166,15 +168,17 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
     return res
 
 
-def board_refusals(target: str, wipe: bool, image: Path | None, console: str | None) -> list[str]:
+def board_refusals(target: str, wipe: bool, image: Path | None, console: str | None,
+                   spec: str = "") -> list[str]:
     """Why a run on the board is refused before its console is opened: nothing."""
     if target != "serial":
         return []
     why = []
     if not console:
         why.append("no console: --console or SPECTER_BOARD_CONSOLE is missing")
-    if image is None:
-        why.append("--image is missing: the board's identity is compared with it before anything else")
+    if image is None and not spec:
+        why.append("--image or --spec is missing: the board's identity is compared with it before anything else "
+                   "(--image: the legacy bundle the board has to run; --spec: the legacy commit a port compiled in)")
     if not wipe:
         why.append("--wipe is missing: every story starts on a fresh device, which on a board means "
                    "erasing the device's data and rebooting it")
@@ -195,7 +199,10 @@ def main() -> int:
                     help="the simulator by default; a board only when it is named (then --image and --wipe are due)")
     ap.add_argument("--suite", default="recorded", choices=sorted(SUITES))
     ap.add_argument("--console", help="pyserial URL of the board's console (default: SPECTER_BOARD_CONSOLE)")
-    ap.add_argument("--image", type=Path, help="the specter-diy.bin the board has to run (due with --target serial)")
+    ap.add_argument("--image", type=Path, help="the specter-diy.bin the board has to run (due with --target serial, "
+                                                  "or --spec for a port of the legacy firmware)")
+    ap.add_argument("--spec", default="", help="with --target serial: the legacy commit whose spec the board's "
+                                               "port compiled in (the prefix is enough)")
     ap.add_argument("--wipe", action="store_true",
                     help="with --target serial: erase the device's data and reboot the board before every story "
                          "(the only thing here that writes to a board)")
@@ -203,7 +210,8 @@ def main() -> int:
                     help="traces directory of a run on another target; every story's trace is compared with its file there")
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "stories")
     args = ap.parse_args()
-    refused = board_refusals(args.target, args.wipe, args.image, args.console or os.environ.get("SPECTER_BOARD_CONSOLE"))
+    refused = board_refusals(args.target, args.wipe, args.image, args.console or os.environ.get("SPECTER_BOARD_CONSOLE"),
+                             args.spec)
     if refused:
         print(f"--target serial is refused, nothing was sent to any board, the exit code is 2:", file=sys.stderr)
         for why in refused:
@@ -231,7 +239,7 @@ def main() -> int:
         absent = ["sd"] if sd is False else None
         if sd is False:
             print("board: no SD card; a story stops as skipped at its first step that needs one", flush=True)
-        summary["identity"] = {k: ident.get(k) for k in ("firmware", "head_end", "tail_end", "device", "git")}
+        summary["identity"] = {k: ident.get(k) for k in ("firmware", "head_end", "tail_end", "device", "git", "spec", "board")}
         if args.image is not None:
             import bundle_identity
 
@@ -243,6 +251,14 @@ def main() -> int:
                 summary["verdict"] = "the board does not run the image given: nothing ran"
                 print(f"identity: board {got[0][:16]} ends at {got[2]}; image {need[0][:16]} ends at {need[2]}: "
                       f"the board does not run this bundle, nothing ran", flush=True)
+                print(json.dumps(summary, ensure_ascii=False), flush=True)
+                return 2
+        elif args.spec:
+            got = ident.get("spec")
+            if not isinstance(got, str) or not got.startswith(args.spec):
+                summary["verdict"] = "the board does not run a port of the spec given: nothing ran"
+                print(f"identity: the board says spec {got!r}; --spec says {args.spec}: "
+                      f"the board does not run a port of this spec, nothing ran", flush=True)
                 print(json.dumps(summary, ensure_ascii=False), flush=True)
                 return 2
     dead = None

@@ -42,11 +42,13 @@ cargo build --release -p specte-board --features wallet
 
 | firmware, release | text | data | bss |
 |---|---|---|---|
-| the recorded answers (default) | 858,208 | 80 | 3,856 |
-| the real wallet, small tables (`wallet`) | 2,094,180 | 84 | 3,856 |
+| the recorded answers (default) | 874,376 | 80 | 3,896 |
+| the real wallet, small tables (`wallet`) | does not link | | |
 
-The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 2,888 of them
-(text and data).
+The flash of the board is 2 MiB (2,097,152 bytes): the first build leaves 1,222,696 of them
+(text and data). The second has not linked since `c720e41` of `main`: 6,752 bytes over on
+`c82a00d` (11,988 were left at `4383c99`), 13,344 over with the framebuffer dump and the
+console in pieces of this branch, which take 6,592 (measured 2026-12-08, 17:01 to 17:08 UTC).
 With the full tables of secp256k1 the wallet does not link: that build needs 3,174,112
 bytes of flash, 1,076,960 more than the board has (the figure the linker reports). Neither
 build with the wallet links in debug. The profile of the board is not changed for it
@@ -86,17 +88,25 @@ thing it carries is the first screen. The rules are in the module docs of
 - Any other line is taken as a bare JSON value that the legacy protocol sets on the
   screen, as the legacy trace console takes it. So are the lines that start with `!`: the
   legacy spike's control lines, of which the board answers `!status`, `!identity`,
-  `!reset` and `!wipe`. `quit` starts the board over.
+  `!reset`, `!wipe` and `!fb`. `quit` starts the board over.
 - A command answers with the screen it led to (`{"event":"screen",..,"seq":N}`) and then
   `{"event":"ack","cmd":..,"ok":true,"seq":N}`. A command the model refuses answers with
   the acknowledgement alone, `ok` false and the reason in `error`, and the sequence does
   not move. A line that is not JSON is refused the same way, never dropped.
+- `!fb` sends what the display controller scans out, in the format of the legacy firmware's
+  trace console: a header with the geometry as the controller's registers have it, the pixels
+  run-length coded in base64 parts, then the acknowledgement (`specte_device::frame`). The
+  harness decodes the dump of either firmware with `decode_frame` and `frame_to_image` of
+  `python/specter_harness/serial_board.py`.
 - A tap on the panel does what the command of the widget it lands on does, and is
   answered with the same lines. Each pointer event is reported too, as before: one
   `{"event":"pointer",..}` line per event.
 
 The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
-the firmware). It stores nothing, so a reset starts it over blank; `!wipe` says so.
+the firmware). It stores nothing, so a reset starts it over blank. `!wipe` is the legacy
+board's factory reset, which the harness asks for to start from a fresh device: with
+nothing to erase it is answered with `wiping` true, as the legacy board answers it, and the
+board starts over, which leaves it as fresh as a wipe would.
 
 `tools/console.py` sends lines to the port and prints what comes back, each line once the
 answer to the one before it has arrived; it needs pyserial and nothing else:
@@ -111,10 +121,22 @@ boot, and a COM port discards what arrived before it was opened.
 `--port` also takes a pyserial URL, for a console the bench exporter serves over the
 network (`rfc2217://host:port`).
 
+`tools/fb.py` asks for the framebuffer and writes it as a PNG, decoded by the harness's own
+`decode_frame` and `frame_to_image`; with `--against` it compares two pictures by the
+harness's `compare_images`, at channel thresholds 32 and 0, and `--side-by-side` puts them
+next to each other. It needs a checkout whose `python/specter_harness/serial_board.py` has
+the decoder (`--harness`, by default this repository's) and its dependencies (Pillow):
+
+```
+python3 tools/fb.py --loopback --out host.png
+python3 tools/fb.py --port 'rfc2217://host:port' --out board.png --against host.png --side-by-side both.png
+```
+
 Memory, as measured on the host with a counting allocator: the parsed spec with the model
 built on it takes about 2.1 MiB of the heap, the canvas the renderer draws into 1.1 MiB,
-of 14.5 MiB. The image is about 828 KiB of the 2 MiB flash, most of it the compiled spec
-and the fonts.
+of 14.5 MiB. On the board 1,488,068 bytes of the heap are in use after the model is built
+(the boot report says so). The image is about 830 KiB of the 2 MiB flash, most of it the
+compiled spec and the fonts.
 
 ## Traps
 
@@ -127,8 +149,24 @@ and the fonts.
   built with `Model::with_clock`, which takes the clock to use.
 - In a crate without `std` nothing from `alloc` is in the prelude: `format!`, `vec`, `Box`,
   `String` and `ToString` are each an import away (`use alloc::string::ToString;` and so on).
+- The console's driver (`BufferedUartTx` of embassy-stm32 0.6) takes a buffer only as long
+  as its ring buffer and refuses a longer one with `BufferTooLong`; and a write that does
+  not fit the room left waits without registering a waker, so it moves on only when
+  something else wakes the task. The firmware writes every line in pieces that fit and
+  waits for each (`Console::text`); a part line of a framebuffer dump is longer than the
+  ring buffer. This showed on the board only: the loopback writes to a pipe.
+- `st-flash` 1.8 writes a raw image, not the sections of an ELF: `arm-none-eabi-objcopy -O
+  binary`, then `st-flash write image.bin 0x08000000`. And once OpenOCD has been used,
+  `st-flash` can leave the core parked at the reset vector: `reset run` from OpenOCD starts
+  it.
 
 ## Status
 
-Built and inspected, not yet run on a board. The record is in
-`docs/research/experiments/2026-12-07-hardware-hil/`, files `rust-board-*.md`.
+Ran on the board on 2026-12-08 (STM32F469I-DISCO; the port without the wallet, image
+`3a15de53…`, from `f92c26a` of this branch): up in under 3 s; the picture read from the
+framebuffer is the renderer's, 0 differing pixels of 384,000 on the screens that have nothing
+shuffled; the harness's two story suites ran on it over the console, 97 stories, 92 pass, 5
+stop at a step that needs an SD card, 0 fail. Not exercised on the board: a tap on the panel,
+and the image with the wallet (it does not link: the table above). The record is in
+`docs/research/experiments/2026-12-07-hardware-hil/`, files `rust-board-*.md`; the third
+report is the run.

@@ -7,7 +7,7 @@
 //!   is a bare JSON value, which the legacy protocol sets on the screen (`set`). NUL bytes and
 //!   blanks around a line are dropped, as the legacy console does after a flash. `quit` ends
 //!   the session: the device starts over. A line that starts with `!` is one of the spike's
-//!   control lines: `!status`, `!identity`, `!reset`, `!wipe`.
+//!   control lines: `!status`, `!identity`, `!reset`, `!wipe` and `!fb`.
 //!   A request of the host, as its USB carrier brings it, is
 //!   `{"cmd":"host","request":"<command and arguments>","confirm":"<label>"}` (see
 //!   `Session::host`, which the line reaches through `command`).
@@ -15,6 +15,12 @@
 //!   `{"event":"ack","cmd":..,"ok":..,"error":..,"seq":N}`. A command the model refuses answers
 //!   with the acknowledgement alone, and the sequence stays where it was. The answer of a
 //!   request of the host is `{"event":"host","seq":N,"result":..}`, before the acknowledgement.
+//! - `!fb` is the legacy console's framebuffer dump: what the panel shows, run-length coded
+//!   in base64 parts between a header and an acknowledgement (`crate::frame`), decoded by the
+//!   harness with the same code for both firmwares.
+//! - `!wipe` is the legacy board's factory reset. This device stores nothing, so there is
+//!   nothing to erase: it answers `wiping` as the legacy board does and starts over, which
+//!   leaves it as fresh as a wipe would.
 //!
 //! A tap on the panel is the command of the widget it lands on, and is answered with the same
 //! lines, so a console log reads the same whether the harness or a finger acted.
@@ -24,6 +30,8 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use serde_json::{json, Value as J};
+
+use crate::frame::{self, Frame};
 use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Snapshot};
 
 use crate::tap::{hit, Tap};
@@ -49,6 +57,15 @@ pub trait Board {
     fn status(&mut self) -> J;
     /// The board's own fields of an `!identity` line: the build that runs and the chip it runs on.
     fn identity(&mut self) -> J;
+    /// The framebuffer as the display controller scans it out, for `!fb`; `Err` says why the
+    /// panel cannot be read.
+    fn framebuffer(&mut self) -> Result<Frame<'_>, String> {
+        Err("this board has no framebuffer to read".into())
+    }
+    /// The time since boot, in milliseconds; 0 on a board without a clock.
+    fn now_ms(&mut self) -> u64 {
+        0
+    }
 }
 
 impl Board for () {
@@ -224,12 +241,48 @@ impl Session {
                 out.push(ack("!reset", self.seq, true, None));
                 return Flow::Reset;
             }
-            b"!wipe" => out.push(ack(
-                "!wipe",
-                self.seq,
-                false,
-                Some("nothing to wipe: this device keeps no data"),
-            )),
+            b"!wipe" => {
+                // nothing is stored, so there is nothing to erase: the device forgets this
+                // session the one way it can, by starting over, and says `wiping` as the
+                // legacy board does, so that a fresh start is the same line for both
+                out.push(
+                    json!({
+                        "event": "ack",
+                        "cmd": "!wipe",
+                        "ok": true,
+                        "error": null,
+                        "seq": self.seq,
+                        "wiping": true,
+                    })
+                    .to_string(),
+                );
+                return Flow::Reset;
+            }
+            b"!fb" => {
+                let began = board.now_ms();
+                match board.framebuffer().and_then(|frame| frame::dump(&frame)) {
+                    Err(why) => out
+                        .push(json!({ "where": "fb", "event": "error", "error": why }).to_string()),
+                    Ok((mut lines, tally)) => {
+                        lines.push(
+                            json!({
+                                "event": "ack",
+                                "cmd": "fb",
+                                "ok": true,
+                                "error": null,
+                                "seq": self.seq,
+                                "parts": tally.parts,
+                                "runs": tally.runs,
+                                "bytes": tally.bytes,
+                                "part_bytes": tally.part_bytes,
+                                "ms": board.now_ms().saturating_sub(began),
+                            })
+                            .to_string(),
+                        );
+                        out.extend(lines);
+                    }
+                }
+            }
             _ => {
                 let named = String::from_utf8_lossy(line);
                 out.push(ack(&named, self.seq, false, Some("unknown spike command")));
@@ -451,6 +504,7 @@ fn merge(event: &mut J, fields: J) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::frame::Geometry;
     use specte_model::{Clock, Spec, Var};
     use std::boxed::Box;
     use std::collections::BTreeMap;
@@ -652,6 +706,8 @@ mod tests {
 
     struct ABoard {
         heap: u64,
+        frame: Option<(Geometry, Vec<u8>)>,
+        clock_ms: u64,
     }
 
     impl Board for ABoard {
@@ -662,13 +718,119 @@ mod tests {
         fn identity(&mut self) -> J {
             json!({"build": "abc123"})
         }
+
+        fn framebuffer(&mut self) -> Result<Frame<'_>, String> {
+            match &self.frame {
+                None => Err("layer 1 is off".into()),
+                Some((geometry, pixels)) => Ok(Frame {
+                    geometry: *geometry,
+                    pixels,
+                }),
+            }
+        }
+
+        /// A clock that moves five milliseconds per look.
+        fn now_ms(&mut self) -> u64 {
+            self.clock_ms += 5;
+            self.clock_ms
+        }
+    }
+
+    #[test]
+    fn fb_dumps_the_framebuffer_between_a_header_and_an_acknowledgement() {
+        use crate::frame::PART_BYTES;
+        let mut s = session("menu.main");
+        // six pixels in three runs, two lines of three
+        let mut pixels = Vec::new();
+        for pixel in [
+            [1u8, 2, 3, 255],
+            [1, 2, 3, 255],
+            [9, 8, 7, 255],
+            [0, 0, 0, 255],
+            [0, 0, 0, 255],
+            [0, 0, 0, 255],
+        ] {
+            pixels.extend_from_slice(&pixel);
+        }
+        let geometry = Geometry {
+            base: 0xc000_0000,
+            width: 3,
+            lines: 2,
+            pitch: 12,
+            pixel_format: 0,
+            background: 0,
+        };
+        let mut board = ABoard {
+            heap: 0,
+            frame: Some((geometry, pixels)),
+            clock_ms: 0,
+        };
+        let mut out = Vec::new();
+        let flow = s.command(b"!fb", &mut out, &mut board);
+        assert_eq!(flow, Flow::Open);
+        let lines = parsed(out);
+        assert_eq!(lines.len(), 3, "a header, one part, the acknowledgement");
+        assert_eq!(lines[0]["event"], "fb");
+        assert!(
+            lines[0].get("part").is_none(),
+            "the header has no part number"
+        );
+        assert_eq!(
+            (
+                lines[0]["w"].as_u64(),
+                lines[0]["lines"].as_u64(),
+                lines[0]["pitch"].as_u64()
+            ),
+            (Some(3), Some(2), Some(12))
+        );
+        assert_eq!(lines[1]["event"], "fb");
+        assert_eq!(lines[1]["part"], 1);
+        assert_eq!(
+            lines[2],
+            json!({
+                "event": "ack", "cmd": "fb", "ok": true, "error": null, "seq": 0,
+                "parts": 1, "runs": 3, "bytes": 15, "part_bytes": PART_BYTES, "ms": 5,
+            })
+        );
+        assert_eq!(s.seq(), 0, "the sequence does not move for a control line");
+    }
+
+    #[test]
+    fn fb_that_cannot_be_read_is_an_error_not_an_acknowledgement() {
+        let mut s = session("menu.main");
+        let mut board = ABoard {
+            heap: 0,
+            frame: None,
+            clock_ms: 0,
+        };
+        let mut out = Vec::new();
+        let flow = s.command(b"!fb", &mut out, &mut board);
+        assert_eq!(flow, Flow::Open);
+        assert_eq!(
+            parsed(out),
+            [json!({"where": "fb", "event": "error", "error": "layer 1 is off"})]
+        );
+
+        let mut s = session("menu.main");
+        let (flow, out) = ask(&mut s, "!fb");
+        assert_eq!(flow, Flow::Open);
+        assert_eq!(
+            out,
+            [
+                json!({"where": "fb", "event": "error", "error": "this board has no framebuffer to read"})
+            ]
+        );
     }
 
     #[test]
     fn the_spike_control_lines_say_what_the_board_knows() {
         let mut s = session("menu.main");
         let mut out = Vec::new();
-        let mut board = ABoard { heap: 1234 };
+        let mut board = ABoard {
+            heap: 1234,
+            frame: None,
+            clock_ms: 0,
+        };
         s.command(b"!status", &mut out, &mut board);
         s.command(b"!identity now", &mut out, &mut board);
         let out = parsed(out);
@@ -696,7 +858,7 @@ mod tests {
     }
 
     #[test]
-    fn reset_is_asked_for_and_wipe_is_refused() {
+    fn reset_is_asked_for_and_wipe_starts_the_device_over() {
         let mut s = session("menu.main");
         let (flow, out) = ask(&mut s, "!reset");
         assert_eq!(flow, Flow::Reset);
@@ -704,15 +866,15 @@ mod tests {
             out,
             [json!({"event": "ack", "cmd": "!reset", "ok": true, "error": null, "seq": 0})]
         );
-        let (_, out) = ask(&mut s, "!wipe");
+        // nothing is stored, so a wipe is a fresh start: the harness waits for `wiping`
+        let (flow, out) = ask(&mut s, "!wipe");
+        assert_eq!(flow, Flow::Reset);
         assert_eq!(
-            (out[0]["cmd"].clone(), out[0]["ok"].clone()),
-            (json!("!wipe"), json!(false))
+            out,
+            [json!({
+                "event": "ack", "cmd": "!wipe", "ok": true, "error": null, "seq": 0, "wiping": true,
+            })]
         );
-        assert!(out[0]["error"]
-            .as_str()
-            .unwrap()
-            .contains("nothing to wipe"));
         let (_, out) = ask(&mut s, "!fly");
         assert_eq!(out[0]["error"], "unknown spike command");
         assert_eq!(out[0]["cmd"], "!fly");
