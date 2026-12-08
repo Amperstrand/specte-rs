@@ -1053,12 +1053,12 @@
    "artifacts": [
     "docs/research/experiments/2026-12-08-the-generated-tier-on-the-board.md"
    ],
-   "baseline_metric": "",
+   "baseline_metric": "on the board (E10, 12-08): 375 of 506 steps judged, 22 stories pass, 0 fail; 131 steps not judged (5 stories at a host request, 2 at a text entry)",
    "category": "test-quality",
    "dependencies": [
     "the owner's word: tools/run_stories.py, tools/crawl_legacy.py and the serial executor judge the work (the board lanes' files)"
    ],
-   "estimated_effort": "",
+   "estimated_effort": "medium: a host request over the console in the serial executor and a reading of the port's keyboard report; with the board lanes",
    "evidence": [
     "build/specgen/proposals/tier-board/stories-board.log: one line per story, the JSON summary last",
     "build/specgen/proposals/tier-board/run/traces/: the screen after every step of every story",
@@ -1067,10 +1067,12 @@
    "experiment": "Measured 12-08 15:45 to 16:19 UTC on the board (E10): the 36 firmware-replayable stories through the mission branch's tools/run_stories.py (4bc67b2) with the tier as a suite: 375 of 506 steps judged, 22 pass, 0 fail; 5 stories not judged at a host request (ValueError: unknown step {'do': 'host', ...}), 2 at a text entry (KeyError: 'text', tools/crawl_legacy.py:144, k[\"text\"] of the board's keys).",
    "hypothesis": "With a host request in the serial executor and a reading of the port's keyboard report that does not assume a 'text' field, the 131 steps of the tier that the board left unjudged can be judged on hardware, gen.029 among them.",
    "kind": "process-improvement",
-   "owner_approval_required": "",
+   "owner_approval_required": true,
    "priority": "P2",
-   "related": "",
-   "risk": "",
+   "related": [
+    "GEN-013"
+   ],
+   "risk": "low: the board tool only; nothing that is judged today would be judged otherwise",
    "status": "owner-decision",
    "success_criteria": "on the board, gen.002, gen.026, gen.027, gen.029, gen.030 and gen.003, gen.006 are judged to their end, pass or fail with a mismatch message; no committed story changes result",
    "title": "The board tool cannot send a host request over the console and trips on a text entry on the port",
