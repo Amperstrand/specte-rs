@@ -202,7 +202,11 @@ the fix.
    a device that had made the key `07740223` the panel was the same picture, byte for byte,
    as on the device holding the test vector, on the board and on the loopback
    ([the panel](rust-board-04-evidence/backup-of-a-made-key.png)); Confirm answers `success`
-   and the key stays. Two places in `rust/model/src/lib.rs`: the row of the command table is
+   and the key stays. The rest of the request is not read either: on the loopback, `backup`
+   followed by another phrase opened the same panel, and Confirm answered `success`, the key
+   staying ([the console](rust-board-04-evidence/console-explore-backup-loopback.log),
+   [the panel](rust-board-04-evidence/backup-with-other-words.png)); that was an exploration
+   by hand, not the table. Two places in `rust/model/src/lib.rs`: the row of the command table is
    found by the entry's name and not by the legacy's prefix (`cmd_of`, line 1250: `bip39:`
    falls to `import_mnemonic`, the bare word to the row `backup`), and the panel of the bare
    word is drawn from the test vector, "where nothing is there to show" (`phrase_for`, line
