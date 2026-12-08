@@ -22,10 +22,11 @@ is judged where the host can know it:
 - the `backup` request of the legacy, `bip39:` and a phrase (`src/apps/backup.py`): the panel
   has to list the words of the request, and Confirm has to be taken; the bare word `backup`,
   which the legacy answers with an error and no panel, is asked for as well;
-- on a second device, fresh, that made its own key: what the bare word makes the panel list
-  against the words of that key, and whether the key stays; its `slip77` against that key's;
-  and whether the `backup` request of the legacy makes the words of the request the key of
-  the device.
+- `showaddr` by the address derived here from the vector's account, and `verify_address` by
+  the `success` of the legacy, each after the panel of the wallet that owns the address;
+- on a second device, fresh, that made its own key: that the bare word is refused there too,
+  with the key as it was; its `slip77` against that key's; and whether the `backup` request
+  of the legacy makes the words of the request the key of the device.
 
 Where the port refuses or has nothing, that is written as the device says it. The two entries
 the legacy answers from a scan and not from a request (`import_mnemonic`, the exports of other
@@ -129,8 +130,8 @@ def requests() -> dict[str, str]:
         "backup-bare": BARE_BACKUP,
         "slip77": "slip77",
         "set_mnemonic": f"set_mnemonic {j.TEST_WORDS}",
-        "showaddr": "showaddr Default 0",
-        "verify_address": f"verify_address {j.TEST_ADDRESS}",
+        "showaddr": f"showaddr wpkh {j.path_text(j.ACCOUNT)}/0/0",
+        "verify_address": f"verify_address bitcoin:{j.TEST_ADDRESS}?index=0",
         "addasset": f"addasset {ASSET} Test asset",
         "dumpassets": "dumpassets",
         "getlabel": "getlabel",
@@ -337,7 +338,7 @@ def the_rows_of_a_made_key(device: j.Device) -> list[dict]:
             "the_words_on_the_panel": shown,
             "the_lines_as_read": lines,
             "checks": {
-                "the_words_on_the_panel_are_the_key_s": of_the_words(shown == words),
+                "the_bare_word_is_refused": bare.get("kind") == "refused" and "panel" not in bare,
                 "the_fingerprint_is_derived_from_the_words": of_the_words(derived),
                 "the_key_stays": after_bare == said["fingerprint"],
             },
@@ -468,9 +469,22 @@ def the_table(device: j.Device, core: j.Core | None, out: Path) -> list[dict]:
     record["checks"] = {"the_key_is_unchanged": device.host("fingerprint") == j.TEST_FINGERPRINT}
     row(record)
 
-    for name in ("showaddr", "verify_address", "addasset", "dumpassets"):
+    # the two that show an address: the panel of the wallet that owns it, and the line the
+    # legacy answers (the address as it is derived here; `success`)
+    for name, wanted in (("showaddr", j.TEST_ADDRESS), ("verify_address", "success")):
         settle(device)
-        row(ask(device, filled[name], name))
+        record = ask(device, filled[name], name)
+        record["checks"] = {
+            "the_panel_of_the_wallet_is_shown": (record.get("panel") or {}).get("screen") == "WalletScreen",
+            "the_legacy_s_answer": record.get("answer") == wanted,
+        }
+        row(record)
+
+    for name in ("addasset", "dumpassets"):
+        settle(device)
+        record = ask(device, filled[name], name)
+        record["checks"] = {"not_in_this_build": record["kind"] == "not in this build"}
+        row(record)
 
     settle(device)
     record = ask(device, filled["getlabel"], "getlabel", picture=False)

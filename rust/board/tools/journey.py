@@ -4,8 +4,8 @@
 A journey is what a user does with the device, line by line over its console. A run goes
 through the journeys of the brief, in its order: the PIN is set, the recovery phrase of the
 public test vector is entered (`recover`), the master public key is shown on the panel and
-read from its code (`export`), a wallet is registered from that code with Core and with the
-device (`register`), the device is reset (`reset`), a key is made on the device (`generate`),
+read from its code (`export`), a wallet of the standard account is registered with Core and
+with the device (`register`), the device is reset (`reset`), a key is made on the device (`generate`),
 and another one after a reset (`again`). A journey that fails goes on record and the run
 goes on, so that one run says of each of them whether it holds. Nothing of a journey takes
 the device's word for itself:
@@ -17,8 +17,8 @@ the device's word for itself:
 - the code on the panel is read from a framebuffer dump with `zbarimg`, and has to be the
   key's master public key for its path, as derived here and as the device answers over the
   console;
-- a wallet registered from the code has to give the first address derived here (Bech32 of
-  BIP-173), and the device has to be asked before it takes the wallet;
+- a wallet registered from the standard account's key has to give the first address derived
+  here (Bech32 of BIP-173), and the device has to be asked before it takes the wallet;
 - the signature is judged by a private node of Bitcoin Core, started for the run in a
   directory of its own and stopped after it: Core builds a transaction from the public key
   the device gave, and has to finalize what the device signed, take it to its mempool and
@@ -87,7 +87,7 @@ PIN = "1234"
 DONE = "\uf00c Done"
 BACK = "\uf053 Back"
 ACCOUNT = (84, 1, 0)  # m/84h/1h/0h
-STANDARD = (44, 1, 0)  # m/44h/1h/0h: the legacy's standard account, what its "Single key" exports
+STANDARD = (44, 1, 0)  # m/44h/1h/0h: the legacy's standard account
 TEST_ADDRESS = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk"  # the first receiving address of the vector
 TEST_XPUB_44 = "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
 BECH32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
@@ -751,14 +751,14 @@ def export_qr(device: Device, entry: str, name: str) -> tuple[str, Path | None]:
 
 
 def journey_export(device: Device, words: str) -> dict:
-    """The master public key of the standard account is exported from the panel, as a code.
-    What the code says is derived here from the words, and the device says the same over
-    its console."""
+    """The master public key of the account is exported from the panel ("Single key"
+    shows m/84h/1h/0h), as a code. What the code says is derived here from the words, and
+    the device says the same over its console."""
     record = {"name": "export"}
     began = time.monotonic()
-    _, xpub = account_of(words, STANDARD)
+    _, xpub = account_of(words, ACCOUNT)
     code, picture = export_qr(device, "Single key", "export")
-    said = device.host(f"xpub {path_text(STANDARD)}")
+    said = device.host(f"xpub {path_text(ACCOUNT)}")
     record["code"] = code
     record["picture"] = picture.name
     record["checks"] = {
@@ -769,31 +769,47 @@ def journey_export(device: Device, words: str) -> dict:
     return record
 
 
-def journey_register(device: Device, core: Core, fingerprint: str, code: str) -> dict:
-    """A wallet is registered with Core from the code the panel showed, as wallet software
-    registers one, and with the device from the host, which asks before it takes it. Core's
-    first address for it is derived here too; a transaction of that wallet is reviewed and
-    signed on the device, and Core mines it."""
+def journey_register(device: Device, core: Core, fingerprint: str, words: str) -> dict:
+    """A wallet is registered with Core from the standard account of the device's key
+    (m/44h/1h/0h: the master public key the device says over its console, derived here from
+    the words too), as wallet software registers one, and with the device from the host,
+    which asks before it takes it (and warns first where the key would not be its own: the
+    taps are written down). Core's first address for it is derived here too; a transaction
+    of that wallet is reviewed and signed on the device, and Core mines it. The account
+    "Single key" shows, m/84h/1h/0h, is the device's own "Default" wallet, which the device
+    refuses to take twice: the standard account is taken from the console for it."""
     record = {"name": "register"}
     began = time.monotonic()
+    code = device.host(f"xpub {path_text(STANDARD)}")
+    record["code"] = code
     descriptor = f"wpkh([{fingerprint}/{path_text(STANDARD)[2:]}]{code}/{{0,1}}/*)"
     record["descriptor"] = descriptor
     address = core.register(fingerprint, code)
     record["address"] = address
-    record["checks"] = {"the_first_address_is_derived_here": address == address_of(code, 0)}
+    record["checks"] = {
+        "the_key_is_derived_here": code == account_of(words, STANDARD)[1],
+        "the_first_address_is_derived_here": address == address_of(code, 0),
+    }
     # the device learns the wallet from the host, and asks before it takes it
     events, _ = device.ask(json.dumps({"cmd": "host", "request": f"addwallet Registered&{descriptor}"}), 60)
     shown = [event for event in events if event.get("event") == "screen"]
     record["asked"] = shown[-1].get("title") if shown else None
-    if not any(event.get("event") == "host" for event in events):
-        if shown:
-            record["picture"] = (device.picture("register") or Path()).name
+    record["asked_all"] = [event.get("title") for event in shown]
+    if shown:
+        record["picture"] = (device.picture("register") or Path()).name
+    taps = 0
+    while not any(event.get("event") == "host" for event in events):
+        if taps >= 3:
+            raise JourneyError("three taps of Confirm, and the wallet is still not taken")
         events, _ = device.ask(json.dumps({"cmd": "click", "text": "Confirm"}), 60)
+        taps += 1
+        record["asked_all"] += [event.get("title") for event in events if event.get("event") == "screen"]
+    record["taps"] = taps + 1
     answers = [event["result"] for event in events if event.get("event") == "host"]
     record["said"] = answers[-1] if answers else None
     record["wallets"] = device.host("listwallets")
     record["checks"]["the_device_took_the_wallet"] = record["said"] == "success" and "Registered" in record["wallets"]
-    record["funded"] = core.fund(fingerprint, code, path=STANDARD, wallet="registered")
+    record["funded"] = core.fund(fingerprint, code, path=ACCOUNT, wallet="registered")
     record["signed"] = sign(device, core, record)
     record["checks"]["core_finalized"] = record["signed"]["complete"]
     record["checks"]["core_mempool"] = record["signed"].get("mempool", False)
@@ -1055,7 +1071,7 @@ def run(args, port) -> dict:
         record = journey_export(device, TEST_WORDS)
         done(record)
         if core is not None:
-            record = journey_register(device, core, TEST_FINGERPRINT, record["code"])
+            record = journey_register(device, core, TEST_FINGERPRINT, TEST_WORDS)
             done(record, f": {record['address'][:14]}…")
         done(journey_reset(device))
         record = journey_generate(device, core, args.out)
