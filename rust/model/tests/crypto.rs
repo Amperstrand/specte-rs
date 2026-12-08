@@ -794,9 +794,9 @@ fn an_answer_without_a_screen_comes_from_the_wallet() {
 
 /// A request whose screens give no answer of their own ends the way the user left it, as
 /// the simulator ends it: confirmed is a success, backed out is the user's cancel. Either
-/// way the request is closed whole, and the wallet hears of it. The firmware closes its
-/// popup the same way; it answers a confirmed import "error: User cancelled" all the same,
-/// the key loaded: the answer here is the one of the command table of the spec.
+/// way the request is closed whole, and the wallet hears of it. The legacy firmware closes
+/// its popup the same way; its USB host answers a confirmed import "error: User cancelled"
+/// all the same, the key loaded: the answer here is the one of the command table of the spec.
 #[test]
 fn a_request_with_no_answer_of_its_own_ends_the_way_the_user_left_it() {
     let log = Log::default();
