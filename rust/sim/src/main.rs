@@ -199,11 +199,14 @@ fn handle_usb(stream: TcpStream, app: &Arc<Mutex<App>>) -> std::io::Result<()> {
                 thread::sleep(Duration::from_millis(40));
                 let mut a = app.lock().unwrap();
                 let done = !a.model.in_host_request() || a.model.host_result.is_some();
-                // USB answers with the PSBT itself; the recorded answers stand in for it. The
-                // real wallet answers what it signed (or its refusal): that answer stands.
-                let signed_alert = cmd_id == "sign" && a.model.state == "alert.tx_signed" && !real_wallet();
+                // USB answers with the PSBT itself: the screen that says so is closed and
+                // the answer is sent. The recorded answers stand in for the PSBT; what the
+                // real wallet signed, or its refusal, is the answer.
+                let signed_alert = cmd_id == "sign" && a.model.state == "alert.tx_signed";
                 if signed_alert {
-                    a.model.host_result = Some(PLACEHOLDER_SIGNED.to_string());
+                    if !real_wallet() {
+                        a.model.host_result = Some(PLACEHOLDER_SIGNED.to_string());
+                    }
                     a.seq += 1;
                     let snap = a.model.close_host_popup();
                     emit(&a, &screen_event(&a, &snap));

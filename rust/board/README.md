@@ -42,16 +42,17 @@ cargo build --release -p specte-board --features wallet
 
 | firmware, release | text | data | bss |
 |---|---|---|---|
-| the recorded answers (default) | 847,320 | 80 | 3,776 |
-| the real wallet, small tables (`wallet`) | 2,070,928 | 84 | 3,776 |
+| the recorded answers (default) | 846,880 | 80 | 3,776 |
+| the real wallet, small tables (`wallet`) | 2,073,004 | 84 | 3,776 |
 
-The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 26,140 of them.
-With the full tables of secp256k1 the wallet does not link: that build is 2.46 MB larger
-than the one with the small tables, more than the flash holds. Neither build with the
-wallet links in debug. The profile of the
-board is not changed for it (`opt-level = 3`; with `opt-level = "s"` the build with the
-wallet is about 1.56 MB of text). Whether `low-memory` becomes the default of the board
-is the owner's decision.
+The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 24,064 of them.
+With the full tables of secp256k1 the wallet does not link: that build needs 3,152,960
+bytes of flash, 1,055,808 more than the board has (the figure the linker reports). Neither
+build with the wallet links in debug. The profile of the board is not changed for it
+(`opt-level = 3`; with `opt-level = "s"`, set for one build with
+`CARGO_PROFILE_RELEASE_OPT_LEVEL=s`, the build with the wallet is 1,567,344 bytes of text
+and leaves 529,724 of the flash, the one without it 728,156). Whether `low-memory` or
+`opt-level = "s"` becomes the default of the board is the owner's decision.
 
 The screen tests of `specte-render` also write PNG pictures of what they drew, for a person
 to look at: every screen of the spec among them. They go to the directory named by
@@ -111,7 +112,7 @@ network (`rfc2217://host:port`).
 
 Memory, as measured on the host with a counting allocator: the parsed spec with the model
 built on it takes about 2.1 MiB of the heap, the canvas the renderer draws into 1.1 MiB,
-of 14.5 MiB. The image is about 790 KiB of the 2 MiB flash, most of it the compiled spec
+of 14.5 MiB. The image is about 827 KiB of the 2 MiB flash, most of it the compiled spec
 and the fonts.
 
 ## Traps
