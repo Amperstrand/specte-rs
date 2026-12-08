@@ -129,3 +129,49 @@ A wake reads `date -u`, this file's ledger, `python3 tools/lanes.py`, and `/root
   - **Running**: the harness's recorded story suite on the wallet image (seat held, est 1 h);
     one private regtest node of my own exploration (pid 465578, datadir
     `/tmp/opencode/mission/regtest`) goes when the evidence is written.
+- 2026-12-08T13:05Z, checkpoint 2 (1 h 55 min in). **The harness drives the wallet image as it
+  drives the board without it, and the open pull requests are gated.**
+  - **Story suites on the board**, image `6d6f44d8…` (the one checkpoint 1 named), every
+    story from a wipe and a reboot: recorded 38 stories, 35 pass, 3 skipped (SD card), 0 fail,
+    256 steps, 3.8 to 12.8 s a story (12:24Z to 12:39Z); edges 59 stories, 57 pass, 2 skipped
+    (SD card), 0 fail, 383 steps, 4.8 to 11.3 s (12:41Z to 13:01Z). The same figures as report 3
+    for the port without the wallet (253 and 380 steps there).
+  - **A correction of figures.** The "bytes left in the flash" of checkpoint 1 (6,948) and of
+    the opening entry (14,956) were counted from the text and data `size` reports; the image is
+    40 bytes longer than that (the firmware says its length in `!identity`). Counted from the
+    image: **6,908 left** for the wallet build (2,090,244 bytes), 1,238,496 for the recorded
+    answers; the image of the opening left 14,924. README and pull request #31 say so now.
+  - **One more change to the firmware, and so one more image.** Clippy (`-D warnings`) refused
+    the constant-size `chunks_exact` in the CRC reader and in the entropy filler: both take
+    `as_chunks::<4>()` now (commit `db17eaf`; nothing changes in what they do). The image the
+    branch builds is `0a0ebce30c47787474dc121c2341321eb3b44bc27b71800e2e16fafa3b4f032a`,
+    2,090,244 bytes, CRC `0x2707073d`. Gate of the lane at that commit: `cargo host-test` 78 + 1,
+    11 + 8 pass; clippy clean for the device crate (host, all targets) and the firmware (with
+    and without the wallet); `cargo fmt --check` clean.
+  - **Running now**: the final board run on that image, seat held as
+    `specte-rs#mission-20261208~est=1h~wallet-final-image` since 13:01Z: the journeys, then the
+    two suites again (about 35 min; `/tmp/opencode/mission/final-run.log`,
+    `bash /tmp/opencode/mission/final-run.sh`). The flash as it was (image `6d6f44d8…`) is read
+    back first: `ai-legion-small:/opt/bench/backups/specte-before-20261208-130201.bin`
+    (sha256 `53ac31df…`).
+  - **Pull request #31** opened on the lane (`mission/wallet-on-board` against `main`): the
+    firmware, the tools, and the evidence; report 4 drafted beside report 3 (to be committed
+    with the final numbers). Not merged.
+  - **Gates** (`tools/gate.sh all`, coordinator worktree, its own build directory, each head
+    merged into `main` `3941426`):
+    - #29 `research/EXP-A-20261208`, head `c35e5f4c`: PASS (spec 0 errors, stories 0/120
+      failed; Robot spec, rust_sim, legacy_sim 61/61 each; Rust 2,471 tests pass; port map
+      91/56/1). Docs and one research script, no file that judges, no spec: **merged** by the
+      procedure at 12:52:34Z as `90755f15`; the tree of `main` equals the gated tree
+      (`d8b26efb…`). Evidence and read-back on the pull request.
+    - #26 `infra/row-order-view-model`, head `94198286a`: PASS, the same figures. It changes
+      `spec/flows/core.json`: **not merged**, the owner's word; evidence on the pull request.
+    - #25 `rust/board-on-hardware`, head `82e9d5dfe`: **does not merge into `main` any more**
+      (conflicts in `rust/board/README.md` and `rust/board/device/examples/loopback.rs`, both
+      changed by #27 and #28 after that head). What was checked in its place is on the pull
+      request; #31 carries the same change, combined.
+- Seen, not read: another lane built `cargo build --release -p specte-board --features wallet`
+  through `heavy` at 12:12:56Z, 12:13:17Z (both `rc=0`) and 12:13:44Z (`rc=101`, build
+  directory `/tmp/opencode/landing-target`). The journal keeps the commands, not the error: a
+  link that overflowed the flash is the likely one. Not this window's build; nobody was
+  asked.
