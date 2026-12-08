@@ -1985,25 +1985,24 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                 }
             }
             ("btn", _) => {
-                // buttons of the state fill the template's button boxes in order
-                let idx = out.buttons.len();
-                let text = snap.buttons.get(idx).map(|b| plain(&b.text)).filter(|t| !t.is_empty())
-                    .or_else(|| w["text"].as_str().map(plain).filter(|t| !t.is_empty()));
-                if let Some(text) = text {
-                    // a state with `with_cancel` shows the optional button beside this one as a pair
-                    // (theme button_pair_x / button_pair_width) and this one takes the right half:
-                    // "when with_cancel, Next shrinks to the right half" (PinScreen)
-                    let mut bx = [x, y, ww, h.max(70)];
-                    // the buttons a message box adds take a row under its text, side by side (lv.mbox.add_btns)
-                    if let Some(row) = &mut mbox_row {
-                        bx = [row[0] + row[4] * (row[2] / 2), row[1], row[2] / 2, row[3]];
-                        row[4] += 1;
-                    } else if st.with_cancel && widgets[wi + 1..].iter().any(|n| n["type"] == "btn" && n["optional"].as_bool() == Some(true)) {
-                        let xs: Vec<i64> = layout["button_pair_x"].as_array().map(|a| a.iter().filter_map(|v| v.as_i64()).collect()).unwrap_or_default();
-                        bx = [xs.get(1).copied().unwrap_or(x), y, jint(layout, "button_pair_width", ww), h.max(70)];
-                    }
-                    out.buttons.push(BtnVm { x: bx[0], y: bx[1], w: bx[2], h: bx[3], text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
+                // the box of this button, met in the template's order, which is the firmware's
+                // order of creation; the buttons of the state take the boxes after the loop, in
+                // the order the boxes stand on the screen
+                // a state with `with_cancel` shows the optional button beside this one as a pair
+                // (theme button_pair_x / button_pair_width) and this one takes the right half:
+                // "when with_cancel, Next shrinks to the right half" (PinScreen)
+                let mut bx = [x, y, ww, h.max(70)];
+                // the buttons a message box adds take a row under its text, side by side (lv.mbox.add_btns)
+                if let Some(row) = &mut mbox_row {
+                    bx = [row[0] + row[4] * (row[2] / 2), row[1], row[2] / 2, row[3]];
+                    row[4] += 1;
+                } else if st.with_cancel && widgets[wi + 1..].iter().any(|n| n["type"] == "btn" && n["optional"].as_bool() == Some(true)) {
+                    let xs: Vec<i64> = layout["button_pair_x"].as_array().map(|a| a.iter().filter_map(|v| v.as_i64()).collect()).unwrap_or_default();
+                    bx = [xs.get(1).copied().unwrap_or(x), y, jint(layout, "button_pair_width", ww), h.max(70)];
                 }
+                // a box with a text of its own is filled already
+                let own = w["text"].as_str().map(plain).filter(|t| !t.is_empty()).unwrap_or_default();
+                out.buttons.push(BtnVm { x: bx[0], y: bx[1], w: bx[2], h: bx[3], text: own, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
             }
             ("ta", _) => {
                 // single line text area: the text typed so far, in the buffer the spec names for this
@@ -2115,6 +2114,22 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
             _ => {}
         }
     }
+    // a row lists its buttons as they stand on the screen, top to bottom then left to right;
+    // the boxes were met in the template's order, which is the firmware's order of creation
+    // (pin.change.old lists Cancel first where the firmware creates next_button first). The
+    // buttons of the state take the boxes in the order the boxes stand; a box left without a
+    // text is not drawn.
+    let mut drawn: Vec<usize> = (0..out.buttons.len()).collect();
+    drawn.sort_by_key(|&k| (out.buttons[k].y, out.buttons[k].x, k));
+    for (k, slot) in drawn.into_iter().enumerate() {
+        if !out.buttons[slot].text.is_empty() {
+            continue;
+        }
+        if let Some(text) = snap.buttons.get(k).map(|b| plain(&b.text)).filter(|t| !t.is_empty()) {
+            out.buttons[slot].text = text;
+        }
+    }
+    out.buttons.retain(|b| !b.text.is_empty());
     // state buttons without a template box: stacked from the bottom
     let placed = out.buttons.len();
     for (i, b) in snap.buttons.iter().skip(placed).enumerate() {
@@ -2374,7 +2389,9 @@ mod view_model_tests {
         model.act(&Action::Click("Change PIN code".into())).expect("Change PIN code row");
         assert_eq!(model.state, "pin.change.old");
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
-        // Cancel takes its box on the left, Next shrinks to the right half of the pair
+        // Cancel takes its box on the left, Next shrinks to the right half of the pair, whatever
+        // the order the firmware creates them in: the row lists them as they stand
+        assert_eq!(model.snapshot().buttons.iter().map(|b| plain(&b.text)).collect::<Vec<_>>(), ["Cancel", "Next"]);
         assert_eq!(vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.h, b.text.as_str())).collect::<Vec<_>>(),
                    [(250, 700, 210, 70, "Next"), (20, 700, 210, 70, "Cancel")]);
     }
