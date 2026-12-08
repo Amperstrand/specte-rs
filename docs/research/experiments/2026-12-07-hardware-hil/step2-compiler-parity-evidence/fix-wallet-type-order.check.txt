@@ -1,0 +1,15 @@
+origin/master            bec1ab108d65
+  applies
+amperstrand/master       8c1d2fd1c1ee
+  applies
+docs/roadmap             8eab8c3db924
+  applies
+hil-spike/trace-console  df3491737182
+  applies
+wrote fix-wallet-type-order.patch (22 lines)
+rebase-upstream-v1.10.5  5d7f5022fe6a
+  applies
+feature/hil              564510f62cc1
+  applies
+wrote fix-wallet-type-order-v1.10.5.patch (20 lines)
+applied to /root/src/worktrees/specter-diy-hil-spike/src/apps/xpubs/xpubs.py

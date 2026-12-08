@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-hil-spike/tools/run_stories.py", line 282, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/root/src/worktrees/specte-rs-hil-spike/tools/run_stories.py", line 227, in main
+    d = new_session(args.target, out, args.legacy_code)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/src/worktrees/specte-rs-hil-spike/tools/run_stories.py", line 169, in new_session
+    return DeviceSession(target=target, fresh=True, artifacts=str(out / "artifacts"), legacy_code=legacy_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/src/worktrees/specte-rs-hil-spike/python/specter_harness/device.py", line 174, in __init__
+    sim.start()
+  File "/root/src/worktrees/specte-rs-hil-spike/python/specter_harness/legacy_sim.py", line 407, in start
+    self._check_frozen(mp)
+  File "/root/src/worktrees/specte-rs-hil-spike/python/specter_harness/legacy_sim.py", line 442, in _check_frozen
+    raise RuntimeError(f"{newer[0]} and {len(newer) - 1} more files of the tree are newer than {mp}: its "
+RuntimeError: src/apps/xpubs/xpubs.py and 0 more files of the tree are newer than /root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix: its frozen application is not what the tree builds. Rebuild the simulator (make unix), or run it on the source tree with code='source'.
+rc=1

@@ -1,0 +1,6 @@
+# 2026-12-08 16:17 CET: the gate's legacy_sim step by hand on the final harness, with SPECTER_LEGACY_ROOT=/root/src/worktrees/specter-diy-hil-spike (the worktree's current binary 5c9701c2)
+6 tests, 6 passed, 0 failed
+17 tests, 17 passed, 0 failed
+38 tests, 38 passed, 0 failed
+61 tests, 61 passed, 0 failed
+exit status of robot: 0

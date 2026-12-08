@@ -1,0 +1,8 @@
+== frozen: simulator: frozen application of commit df34917, tree df3491737182 (src/ modified, the tree's src/ current); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32 crawl.006 PASS 8/8 steps    6.8 s rc=0 
+== source: simulator: source application of commit df34917, tree df3491737182 (src/ modified); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32 crawl.006 PASS 8/8 steps    6.9 s rc=0 
+== --legacy-code source:
+simulator: source application of commit df34917, tree df3491737182 (src/ modified); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32
+crawl.038 PASS 3/3 steps    2.7 s
+== a bad value:
+    raise ValueError(f"unknown code {self.code!r} for the simulator: {', '.join(CODES)}")
+ValueError: unknown code 'bytecode' for the simulator: frozen, source

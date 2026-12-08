@@ -1,0 +1,299 @@
+{
+ "target": "serial",
+ "suite": "recorded",
+ "stories": {
+  "crawl.001": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 45.3,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.002": {
+   "ok": true,
+   "steps_total": 11,
+   "seconds": 51.8,
+   "steps_passed": 11,
+   "trace_diffs": []
+  },
+  "crawl.003": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 50.3,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.004": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 43.3,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.005": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 30.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "crawl.006": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 42.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.007": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 40.3,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.008": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 43.3,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.009": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 135.0,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.011": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 41.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.012": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 25.3,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.013": {
+   "ok": "skip",
+   "steps_total": 9,
+   "seconds": 44.8,
+   "steps_passed": 7,
+   "skipped_at": 8,
+   "reason": "needs an SD card; the board reports none"
+  },
+  "crawl.014": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 42.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.015": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 42.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.016": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 46.3,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.017": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 47.3,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.018": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 46.3,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.019": {
+   "ok": "skip",
+   "steps_total": 9,
+   "seconds": 42.3,
+   "steps_passed": 7,
+   "skipped_at": 8,
+   "reason": "needs an SD card; the board reports none"
+  },
+  "crawl.020": {
+   "ok": "skip",
+   "steps_total": 7,
+   "seconds": 36.3,
+   "steps_passed": 5,
+   "skipped_at": 6,
+   "reason": "needs an SD card; the board reports none"
+  },
+  "crawl.021": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 40.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "crawl.022": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 40.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "crawl.023": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 39.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "crawl.024": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 39.8,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "crawl.025": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 40.8,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "crawl.026": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 38.0,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "crawl.027": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 34.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "crawl.028": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 36.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "crawl.029": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 35.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "crawl.030": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 28.8,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "crawl.031": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 28.8,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "crawl.032": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 33.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "crawl.033": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 25.8,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.034": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 26.3,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.035": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 26.3,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.036": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 24.8,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.037": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 24.8,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.038": {
+   "ok": true,
+   "steps_total": 3,
+   "seconds": 21.8,
+   "steps_passed": 3,
+   "trace_diffs": []
+  },
+  "crawl.039": {
+   "ok": true,
+   "steps_total": 3,
+   "seconds": 22.8,
+   "steps_passed": 3,
+   "trace_diffs": []
+  }
+ },
+ "board": {
+  "sd": false
+ },
+ "identity": {
+  "firmware": "72dd2c0974be2709b18af1f0fef8971c1fed89c9b8eb3c92597e29fe87989e0d",
+  "head_end": "0x8003b0a",
+  "tail_end": "0x817274d",
+  "device": "1e0036000d50315239353020",
+  "git": [
+   "unknown",
+   "unknown",
+   "df34917371821cc422ff568afcc1e69130ef7cfc"
+  ]
+ },
+ "image": {
+  "file": "/tmp/opencode/hil-spike/build-s.bin",
+  "firmware": "72dd2c0974be2709b18af1f0fef8971c1fed89c9b8eb3c92597e29fe87989e0d",
+  "head_end": "0x8003b0a",
+  "tail_end": "0x817274d"
+ },
+ "passed": 35,
+ "failed": 0,
+ "skipped": 3,
+ "not_judged": 0
+}

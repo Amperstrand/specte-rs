@@ -1,0 +1,7 @@
+image 1517396 bytes, firmware 72dd2c0974be2709, head_end 0x8003b0a, tail_end 0x817274d, image_end 0x8172754; read back 1572864 bytes
+  head [0, head_end): identical
+  tail [filesystem end, tail_end): identical
+  filesystem [0x8000, 0x20000): image 98304 bytes not 0xff, flash 81920 (the firmware formats it)
+  behind tail_end up to the end of the image file: 6 bytes not 0xff in the image, 6 in the flash
+  behind the image: 0 bytes not 0xff of 55468
+VERDICT: the board's flash holds the image
