@@ -89,7 +89,7 @@ A wake reads `date -u`, this file's ledger, `python3 tools/lanes.py`, and `/root
   `mission/wallet-on-board` except two texts (README, the loopback example), combined by hand.
   The firmware with the wallet built from it: 2,082,228 bytes, sha256 `851b3e10…`, 14,956
   bytes left in the flash.
-- 2026-12-08T12:35Z, checkpoint 1 (1 h 25 min in). **The firmware with the real wallet runs
+- 2026-12-08T12:27Z, checkpoint 1 (1 h 17 min in). **The firmware with the real wallet runs
   on the board and signs.** Branch `mission/wallet-on-board` (pushed: 7 commits of this
   window over `main` + #25).
   - **On the board** (STM32F469I-DISCO, place `f469-specter-film`), image sha256
@@ -125,7 +125,7 @@ A wake reads `date -u`, this file's ledger, `python3 tools/lanes.py`, and `/root
     `opt-level = "s"` (1,568,276 bytes for the wallet build of main) and `low-memory` is the
     owner's; until then the board runs what fits.
   - **Seat**: taken 12:10Z as `specte-rs#mission-20261208~est=1h~wallet-on-board`, released
-    by the worker on every exit; the wallet-stack lane was notified over Herdr at 12:10Z.
+    by the worker on every exit; the wallet-stack lane was notified over Herdr at 12:10Z. (Written at 12:27Z; the first copy of this entry said 12:35Z.)
   - **Running**: the harness's recorded story suite on the wallet image (seat held, est 1 h);
     one private regtest node of my own exploration (pid 465578, datadir
     `/tmp/opencode/mission/regtest`) goes when the evidence is written.
