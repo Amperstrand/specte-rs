@@ -763,6 +763,22 @@ fn the_confirmation_shows_what_the_wallet_read() {
     );
 }
 
+/// The recorded answers read nothing, so the title of the confirmation is the one of the
+/// spec, its placeholder included: what the stories of the spec and of the generated tier
+/// expect of a device that replays the recorded answers. The firmware shows there what it
+/// read, an amount and the wallet it came from, as the wallet behind the device does.
+#[test]
+fn the_confirmation_of_the_recorded_answers_keeps_the_title_of_the_spec() {
+    let mut vars = BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str("regtest".into()));
+    let mut model = Model::new(Spec::load(), "menu.main", vars);
+    let snap = model
+        .host_begin(&format!("sign {PSBT}"))
+        .expect("the confirmation");
+    assert_eq!(snap.state, "tx.confirm");
+    assert_eq!(snap.title, "Inputs:\n{{inputs summary}}");
+}
+
 /// The answers that need no screen go to the wallet with the request and the network.
 #[test]
 fn an_answer_without_a_screen_comes_from_the_wallet() {
@@ -778,7 +794,9 @@ fn an_answer_without_a_screen_comes_from_the_wallet() {
 
 /// A request whose screens give no answer of their own ends the way the user left it, as
 /// the simulator ends it: confirmed is a success, backed out is the user's cancel. Either
-/// way the request is closed whole, and the wallet hears of it.
+/// way the request is closed whole, and the wallet hears of it. The firmware closes its
+/// popup the same way; it answers a confirmed import "error: User cancelled" all the same,
+/// the key loaded: the answer here is the one of the command table of the spec.
 #[test]
 fn a_request_with_no_answer_of_its_own_ends_the_way_the_user_left_it() {
     let log = Log::default();

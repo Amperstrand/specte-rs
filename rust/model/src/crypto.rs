@@ -246,10 +246,12 @@ impl Crypto for VectorCrypto {
 
     fn review(&mut self, _psbt: &str, _network: &str) -> Result<Review, String> {
         // the plain regtest vector: one unsigned input of the Default wallet, the
-        // default sighash type, nothing to warn about
+        // default sighash type, nothing to warn about; what was read is not recorded,
+        // so the title keeps the placeholder of the spec
         Ok(Review {
             inputs: 1,
             signed: 0,
+            summary: String::from("{{inputs summary}}"),
             ..Review::default()
         })
     }
@@ -298,6 +300,7 @@ mod tests {
             crypto.review("", "regtest"),
             Ok(Review {
                 inputs: 1,
+                summary: String::from("{{inputs summary}}"),
                 ..Review::default()
             })
         );

@@ -898,7 +898,10 @@ impl Model {
                 last.popup = snap.popup;
             }
             if self.host_result.is_none() {
-                // a request that was signed answers with what was signed, whatever closed it
+                // a request that was signed answers with what was signed, whatever closed it.
+                // The legacy answers a mnemonic it was sent with "error: User cancelled" either
+                // way, the key loaded all the same (measured on its simulator); the command
+                // table of the spec says success, and that is answered here
                 self.host_result = Some(signed.unwrap_or_else(|| {
                     let tapped = plain(&t.arg.clone().unwrap_or_default()).to_lowercase();
                     let backed_out = target == "$pop" || tapped.starts_with("cancel") || tapped.starts_with("back");
