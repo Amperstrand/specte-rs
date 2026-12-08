@@ -870,8 +870,11 @@ impl Model {
         }
         if target == "$next" {
             let snap = self.next_stage();
-            self.signed();
+            let signed = self.signed();
             self.words_leave_with_their_screens();
+            if !signed {
+                return Ok(self.request_refused());
+            }
             return Ok(snap);
         }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" && matches!(action, Action::Pin(_)) {
@@ -881,7 +884,9 @@ impl Model {
         // forgets it, and it is the answer whatever closed it
         let signed = self.answer_signed.clone();
         let mut snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), t.error.as_deref());
-        self.signed();
+        if !self.signed() {
+            return Ok(self.request_refused());
+        }
         if was_request && (target == "$pop" || !self.in_request_screens()) {
             // the request is over, and its tables do not always say how it ended: a popup that
             // closed, or a Cancel, is a user who backed out, a way that went through is a success
@@ -1014,6 +1019,36 @@ impl Model {
         }
     }
 
+    /// A text as `json.dumps` of Python writes it between quotes: a quote or a backslash
+    /// is escaped, and so is every character outside the printable ASCII, as `\u`.
+    fn json_string(text: &str) -> String {
+        let mut out = String::from("\"");
+        for c in text.chars() {
+            match c {
+                '"' => out.push_str("\\\""),
+                '\\' => out.push_str("\\\\"),
+                '\u{08}' => out.push_str("\\b"),
+                '\t' => out.push_str("\\t"),
+                '\n' => out.push_str("\\n"),
+                '\u{0c}' => out.push_str("\\f"),
+                '\r' => out.push_str("\\r"),
+                c if (c as u32) < 0x20 || (c as u32) > 0x7e => {
+                    let code = c as u32;
+                    if code > 0xffff {
+                        // outside the plane a character is a pair of surrogates
+                        let code = code - 0x10000;
+                        out.push_str(&format!("\\u{:04x}\\u{:04x}", 0xd800 + (code >> 10), 0xdc00 + (code & 0x3ff)));
+                    } else {
+                        out.push_str(&format!("\\u{code:04x}"));
+                    }
+                }
+                c => out.push(c),
+            }
+        }
+        out.push('"');
+        out
+    }
+
     /// The request of the host is over, however it ended: what was read or sent for it is
     /// forgotten here, and in the wallet.
     fn request_over(&mut self) {
@@ -1091,17 +1126,35 @@ impl Model {
     }
 
     /// The last screen of a request that was signed: USB answers with the PSBT itself,
-    /// so the answer is made the moment that screen is reached.
-    fn signed(&mut self) {
-        if self.review_open && self.state == "alert.tx_signed" && self.host_result.is_none() {
-            self.review_open = false;
-            // what the user chose on the prompt about sighash flags is the spec's variable
-            // `sighash`: `ALL` is "Only sign ALL", anything else the types provided
-            let sighash = if self.str_var("sighash") == "ALL" { Sighash::DefaultOnly } else { Sighash::Provided };
-            let answer = self.crypto.sign(sighash).unwrap_or_else(|refused| refused);
-            self.host_result = Some(answer.clone());
-            self.answer_signed = Some(answer);
+    /// so the answer is made the moment that screen is reached. `false` when the signature
+    /// failed: the host has the line of the refusal, and the screen that says the
+    /// transaction is signed must not stay up.
+    fn signed(&mut self) -> bool {
+        if !(self.review_open && self.state == "alert.tx_signed" && self.host_result.is_none()) {
+            return true;
         }
+        self.review_open = false;
+        // what the user chose on the prompt about sighash flags is the spec's variable
+        // `sighash`: `ALL` is "Only sign ALL", anything else the types provided
+        let sighash = if self.str_var("sighash") == "ALL" { Sighash::DefaultOnly } else { Sighash::Provided };
+        match self.crypto.sign(sighash) {
+            Ok(answer) => {
+                self.host_result = Some(answer.clone());
+                self.answer_signed = Some(answer);
+                true
+            }
+            Err(refused) => {
+                self.host_result = Some(refused);
+                false
+            }
+        }
+    }
+
+    /// The request ends here with a refusal of the wallet: back to the screen the request
+    /// came from, the way a request the user backed out of ends.
+    fn request_refused(&mut self) -> Snapshot {
+        self.leave_request();
+        self.close_host_popup()
     }
 
     /// The name and the descriptor of the wallet the host wants to add.
@@ -1252,7 +1305,8 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         match cmd_id {
             "listwallets" => {
                 let names: Vec<String> = match self.vars.get("wallets") { Some(Var::List(l)) => l.clone(), _ => vec![] };
-                format!("[{}]", names.iter().map(|n| format!("\"{}\"", n)).collect::<Vec<_>>().join(", "))
+                // the names as the legacy writes them: `json.dumps` of Python
+                format!("[{}]", names.iter().map(|n| Self::json_string(n)).collect::<Vec<_>>().join(", "))
             }
             "getlabel" => { let l = self.str_var("label"); if l.is_empty() { "Specter-DIY".into() } else { l } }
             other => {
@@ -1329,7 +1383,16 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                 self.set("import words", Var::Str(self.host_args.clone()));
                 Some(self.open_host("mnemonic.imported"))
             }
-            Some("prompt.slip77") => Some(self.open_host("prompt.slip77")),
+            Some("prompt.slip77") => {
+                    // the legacy refuses before any screen when the device has no key
+                    match self.crypto.slip77() {
+                        Err(refused) => {
+                            self.host_result = Some(refused);
+                            None
+                        }
+                        Ok(_) => Some(self.open_host("prompt.slip77")),
+                    }
+                }
             Some("prompt.backup") => Some(self.open_host("prompt.backup")),
             _ if cmd_id == "sign" => {
                 let network = self.str_var("network");

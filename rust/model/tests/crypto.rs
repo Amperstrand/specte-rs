@@ -32,6 +32,8 @@ struct Fake {
     made: String,
     /// Whether `phrase` is refused.
     refuses_phrase: bool,
+    /// Whether `slip77` is refused: a device without a key.
+    refuses_slip77: bool,
 }
 
 impl Crypto for Fake {
@@ -45,7 +47,11 @@ impl Crypto for Fake {
     }
     fn slip77(&self) -> Result<String, String> {
         self.log.push("slip77".to_string());
-        Ok("a wif".into())
+        if self.refuses_slip77 {
+            Err("error: AppError: Device is locked".into())
+        } else {
+            Ok("a wif".into())
+        }
     }
     fn check_wallet(&self, name: &str, descriptor: &str) -> Result<bool, String> {
         self.log.push(format!("check {name} {descriptor}"));
@@ -127,6 +133,7 @@ fn wallet(
         signature: Ok("signed psbt".into()),
         made: String::new(),
         refuses_phrase: false,
+        refuses_slip77: false,
     }
 }
 
@@ -359,7 +366,88 @@ fn the_warnings_come_in_order_and_nothing_is_signed_before_the_end() {
     assert_eq!(model.host_result.as_deref(), Some("signed psbt"));
     assert_eq!(
         log.so_far(),
-        [format!("review {PSBT} regtest"), "sign Provided".to_string()]
+        [
+            format!("review {PSBT} regtest"),
+            "sign Provided".to_string()
+        ]
+    );
+}
+
+/// The same past the prompts of the flow, and over USB, where the alert is not shown.
+#[test]
+fn a_signature_that_fails_ends_the_request_every_way() {
+    const REFUSED: &str = "error: Wallet error: We didn't add any signatures!";
+    let read = Ok(Review {
+        inputs: 1,
+        unknown_wallet: true,
+        ..Review::default()
+    });
+    let log = Log::default();
+    let (mut model, log) = model_at(
+        "menu.main",
+        Fake {
+            signature: Err(REFUSED.to_string()),
+            ..wallet(&log, Ok(true), read.clone(), true)
+        },
+    );
+    assert_eq!(
+        model
+            .host_begin(&format!("sign {PSBT}"))
+            .expect("a screen")
+            .state,
+        "prompt.unknown_wallet"
+    );
+    model
+        .act(&Action::Click("Confirm".into()))
+        .expect("the prompt");
+    assert_eq!(model.state, "tx.confirm");
+    assert!(model.host_result.is_none());
+    let last = model
+        .act(&Action::Click("Confirm".into()))
+        .expect("the signature");
+    assert_eq!((last.state.as_str(), last.popup), ("menu.main", false));
+    assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    assert!(!model.in_host_request());
+    assert_eq!(log.so_far().last().map(String::as_str), Some("cancel"));
+
+    let log = Log::default();
+    let (mut model, _) = model_at(
+        "menu.main",
+        Fake {
+            signature: Err(REFUSED.to_string()),
+            ..wallet(&log, Ok(true), read, true)
+        },
+    );
+    model
+        .host(&format!("sign {PSBT}"), Some("Confirm"))
+        .expect("the request ends");
+    assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    // the screen returned is the first one the user has to answer; the request is over
+    assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    assert_eq!(model.state, "menu.main");
+    assert!(!model.in_host_request());
+}
+
+/// A quote or a backslash in the name of a wallet is escaped in what `listwallets`
+/// answers, as JSON quotes it.
+#[test]
+fn wallet_names_are_quoted_as_json_quotes_them() {
+    let log = Log::default();
+    let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    model.vars.insert(
+        "wallets".to_string(),
+        Var::List(vec![
+            "Default".into(),
+            "My \"Wallet\"".into(),
+            "Back\\slash".into(),
+            "\u{c9}coin".into(),
+            "Tab\there".into(),
+        ]),
+    );
+    assert!(model.host_begin("listwallets").is_none());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("[\"Default\", \"My \\\"Wallet\\\"\", \"Back\\\\slash\", \"\\u00c9coin\", \"Tab\\there\"]")
     );
 }
 
@@ -388,7 +476,13 @@ fn only_sign_all_is_there_while_an_input_keeps_the_default_type() {
         "2 inputs, none signed: the already-signed warning is skipped"
     );
     model.act(&Action::Click("Confirm".into())).expect("signed");
-    assert_eq!(log.so_far(), [format!("review {PSBT} regtest"), "sign DefaultOnly".to_string()]);
+    assert_eq!(
+        log.so_far(),
+        [
+            format!("review {PSBT} regtest"),
+            "sign DefaultOnly".to_string()
+        ]
+    );
 }
 
 /// The choice of the prompt about sighash flags does not outlive its request: the next
@@ -404,7 +498,9 @@ fn the_sighash_choice_is_forgotten_with_its_request() {
     let log = Log::default();
     let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), Ok(custom), true));
     model.host_begin(&format!("sign {PSBT}")).expect("a screen");
-    model.act(&Action::Click("Only sign ALL".into())).expect("only ALL");
+    model
+        .act(&Action::Click("Only sign ALL".into()))
+        .expect("only ALL");
     assert_eq!(model.str_var("sighash"), "ALL");
     model.act(&Action::Click("Confirm".into())).expect("signed");
     model.act(&Action::Click("Close".into())).expect("closed");
@@ -413,32 +509,67 @@ fn the_sighash_choice_is_forgotten_with_its_request() {
 
     model.host_begin(&format!("sign {PSBT}")).expect("a screen");
     assert_eq!(model.state, "prompt.sighash", "asked again");
-    model.act(&Action::Click("Proceed anyway".into())).expect("anyway");
+    model
+        .act(&Action::Click("Proceed anyway".into()))
+        .expect("anyway");
     model.act(&Action::Click("Confirm".into())).expect("signed");
     assert_eq!(
-        log.so_far().iter().filter(|c| c.starts_with("sign ")).count(),
+        log.so_far()
+            .iter()
+            .filter(|c| c.starts_with("sign "))
+            .count(),
         2
     );
     assert!(log.so_far().contains(&"sign Provided".to_string()));
 }
 
 /// `slip77` opens the prompt the command table names; what the wallet answers is the
-/// answer of the host, a refusal when it gives none.
+/// answer of the host, a refusal when it gives none. A device without a key refuses
+/// before any screen, as the legacy does.
 #[test]
 fn the_blinding_key_is_asked_for_on_its_prompt() {
     let log = Log::default();
     let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
     let first = model.host_begin("slip77").expect("a screen");
     assert_eq!(first.state, "prompt.slip77");
-    assert_eq!(log.so_far(), Vec::<String>::new());
-    model.act(&Action::Click("Confirm".into())).expect("confirmed");
+    // asked whether there is a key: nothing is answered before the user
+    assert_eq!(log.so_far(), ["slip77".to_string()]);
+    assert!(model.host_result.is_none());
+    model
+        .act(&Action::Click("Confirm".into()))
+        .expect("confirmed");
     assert_eq!(model.host_result.as_deref(), Some("a wif"));
-    assert_eq!(log.so_far(), ["slip77".to_string(), "cancel".to_string()]);
+    assert_eq!(
+        log.so_far(),
+        ["slip77", "slip77", "cancel"].map(String::from)
+    );
 
     model.host_begin("slip77").expect("a screen");
-    model.act(&Action::Click("Cancel".into())).expect("cancelled");
+    model
+        .act(&Action::Click("Cancel".into()))
+        .expect("cancelled");
     assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
-    assert_eq!(log.so_far().iter().filter(|c| c.as_str() == "slip77").count(), 1);
+    // a Cancel answers no key: of the three calls, two ask whether there is a key
+    assert_eq!(
+        log.so_far()
+            .iter()
+            .filter(|c| c.as_str() == "slip77")
+            .count(),
+        3
+    );
+
+    let log = Log::default();
+    let mut fake = wallet(&log, Ok(true), one_input(), true);
+    fake.refuses_slip77 = true;
+    let (mut model, log) = model_at("menu.main", fake);
+    assert!(model.host_begin("slip77").is_none());
+    assert_eq!(model.state, "menu.main");
+    assert!(!model.in_host_request());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: AppError: Device is locked")
+    );
+    assert_eq!(log.so_far(), ["slip77".to_string()]);
 }
 
 /// An input list where everything is signed asks whether to go on at all.
@@ -494,7 +625,9 @@ fn a_refused_request_shows_nothing() {
     assert_eq!(log.so_far(), [format!("review {PSBT} regtest")]);
 }
 
-/// What the wallet refuses to sign when asked is not signed: its refusal is the answer.
+/// What the wallet refuses to sign when asked is not signed: its refusal is the answer,
+/// and the screen that says the transaction is signed does not stay up. The request ends
+/// as one the user backed out of: nothing of it is left for a later tap.
 #[test]
 fn what_the_wallet_refuses_to_sign_is_not_signed() {
     const REFUSED: &str =
@@ -507,15 +640,23 @@ fn what_the_wallet_refuses_to_sign_is_not_signed() {
             ..wallet(&log, Ok(true), one_input(), true)
         },
     );
-    model.host_begin(&format!("sign {PSBT}")).expect("a screen");
-    model
+    let first = model.host_begin(&format!("sign {PSBT}")).expect("a screen");
+    assert_eq!(first.state, "tx.confirm");
+    assert!(model.host_result.is_none());
+    let last = model
         .act(&Action::Click("Confirm".into()))
         .expect("the end of the screens");
-    assert_eq!(model.state, "alert.tx_signed");
+    assert_eq!(last.state, "menu.main");
+    assert!(!last.popup);
     assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    assert!(!model.in_host_request());
     assert_eq!(
         log.so_far(),
-        [format!("review {PSBT} regtest"), "sign Provided".to_string()]
+        [
+            format!("review {PSBT} regtest"),
+            "sign Provided".to_string(),
+            "cancel".to_string()
+        ]
     );
 }
 
@@ -1153,7 +1294,10 @@ fn a_sign_on_the_device_after_a_usb_sign_signs_nothing_of_it() {
         "no host is waiting for this one"
     );
     assert_eq!(
-        log.so_far().iter().filter(|c| c.starts_with("sign")).count(),
+        log.so_far()
+            .iter()
+            .filter(|c| c.starts_with("sign"))
+            .count(),
         1,
         "{:?}",
         log.so_far()
