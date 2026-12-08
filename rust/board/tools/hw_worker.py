@@ -83,9 +83,9 @@ def on_bench(command: str) -> subprocess.CompletedProcess:
 
 def backup_flash(stamp: str) -> dict:
     """What the board runs now, read whole before anything is changed; the file stays on the
-    bench host, next to the other backups."""
+    bench host, next to the other backups (the directory is root's there, as they are)."""
     name = f"{BACKUPS}/specte-before-{stamp}.bin"
-    out = on_bench(f"st-flash --serial {STLINK} read {name} {FLASH} {FLASH_BYTES} 2>&1 | tail -3")
+    out = on_bench(f"sudo -n st-flash --serial {STLINK} read {name} {FLASH} {FLASH_BYTES} 2>&1 | tail -3")
     said = on_bench(f"sha256sum {name} 2>/dev/null").stdout.split()
     size = on_bench(f"stat -c %s {name} 2>/dev/null").stdout.strip()
     if not said or size != str(int(FLASH_BYTES, 16)):
@@ -140,6 +140,7 @@ def bring_up(args, expected: dict, port, device: journey.Device, report: dict) -
         if args.no_flash:
             raise RuntimeError("the board does not run the image, and --no-flash is given")
         report["before"] = backup_flash(time.strftime("%Y%m%d-%H%M%S", time.gmtime()))
+        report["before"]["identity"] = running
         say(f"- the flash read whole to {report['before']['file']} ({report['before']['sha256'][:12]})")
         for attempt in (1, 2):
             written = flash(args.image)
