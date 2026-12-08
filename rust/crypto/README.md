@@ -13,7 +13,8 @@ of the legacy `TransactionScreen`, then the signature after the confirmation.
 
 Every command the legacy answers with a line, it answers with the line of the legacy; what
 it refuses it refuses with `error: ` and the message of the legacy's exception, as the
-USB host of the legacy answers it.
+USB host of the legacy answers it (the class of the exception is the title of the alert
+the device shows when its own menu fails; it is not on the wire).
 
 The crate builds without an operating system. The firmware links it behind the feature
 `wallet` of `specte-board`, the simulator behind its feature `wallet` and
@@ -25,9 +26,10 @@ The crate builds without an operating system. The firmware links it behind the f
 | --- | --- | --- |
 | `fingerprint`, `xpub`, `listwallets` | the recorded examples of `rust/model/spec.json` | pass, exact |
 | `sign` | the recorded PSBT of the example of the spec, with the signature of the legacy signer | pass: the same signature on the input. The PSBT answered is the serialization of the `bitcoin` crate, not the one of the legacy (which leaves out what it does not need): the transaction and the signatures are the same |
-| `signmessage` | the message hash against Python `hashlib` (six messages, with the CompactSize of 252, 253 and 512 bytes), the signature recovered to the key the screen names | pass |
+| `signmessage` | the message hash against Python `hashlib` (six messages, with the CompactSize of 252, 253 and 512 bytes), the signature recovered to the key the screen names; the request read as `apps/signmessage` reads it, on its MicroPython interpreter built for a host for the decoding of the message | pass |
 | `slip77` | the two HMACs of SLIP-0077 against the vector of the standard (the one `test_liquid.py` of embit checks) and against Python `hmac` for the seed of the test mnemonic; the WIFs against `base58check` in Python | pass, exact |
 | `xpub`, `getrandom` | the account key of the test mnemonic with the version bytes of mainnet, encoded in Python; the lines of `getrandom.py` and `xpubs.py` of the legacy | pass, exact |
+| The fee in percent | `%.2f` of MicroPython, on the interpreter of the legacy built for a host (`ports/unix`), on 27,698 pairs of a fee and an amount | pass, exact (Python on a host rounds an exact half another way: 3.125 is 3.13 on the device) |
 | The lines of refusal | `hosts/usb.py` and `specter.py` of the legacy (`error: %s` with `str(e)` of the exception), the messages of its apps | pass, exact, in `tests/recorded.rs` and the unit tests (the tests of the model use the same lines) |
 | Every story of the spec, twice | `tests/stories.rs`: the 120 stories replayed with the recorded answers and with the real wallet, step by step | the same state, buttons and texts on every screen, except where the recorded answers have a placeholder of the spec and the real wallet says what it read: the transaction screen, and the prompt of a message signature (the message); the same 19 answers of the host; the one signed PSBT carries the recorded signature; the one message signature stands in for the placeholder of the spec |
 | The Robot suites of the legacy, against the Rust simulator with the real wallet | `SPECTER_WALLET=real` and the feature `wallet` of `specte-sim` | 61 of 61 pass (by hand, 2026-12-08; the default build of the simulator answers the recorded values) |
@@ -40,9 +42,8 @@ overlapping, and one asked before the other), a wallet the device cannot sign fo
 on the second branch, an output that carries data, a fee of nothing, a fingerprint of
 zeroes (Blue Wallet), the order of the title, a PSBT signed already, what is refused, and
 that nothing stale is signed (a request refused after one accepted, a wallet renamed,
-added or removed, the key unloaded). The unit tests check the formats against Python: the
-fee in percent as `%.2f` prints it, an address as `format_addr` groups it, a request as
-MicroPython prints its bytes.
+added or removed, the key unloaded). The unit tests check the formats against Python: an
+address as `format_addr` groups it, a request as MicroPython prints its bytes.
 
 ## Decisions
 
@@ -78,9 +79,11 @@ MicroPython prints its bytes.
   shown with its inputs, named `(watch-only)` on the second page as the legacy names it,
   and signs nothing. A wallet that cannot sign what the review accepted adds nothing: the
   signatures of the others are counted, and without any the request fails with the line
-  of the legacy (`We didn't add any signatures!`). The legacy signs what it can, too. A
+  of the legacy when it signed nothing (`We didn't add any signatures!`). The legacy
+  signs what it can, too; it comes to that line only when none of its keys is in the
+  transaction, since it signs its keys wherever they are, outside its wallets too. Here a
   transaction none of whose inputs the device can sign is shown like any other, and the
-  signature fails with the same line, as it does there.
+  signature fails with that line.
 - **A fingerprint of zeroes** (Blue Wallet) is replaced by the fingerprint of the device
   where the key is the device's at that derivation, in the inputs and in the outputs, as
   the legacy's `fill_zero_fingerprint` does. What the device filled is what the user reads
@@ -99,16 +102,30 @@ MicroPython prints its bytes.
   (`Mainnet`, `Testnet`).
 - **The message is shown before it is signed.** The prompt of a message signature shows
   the path of the key as the legacy writes it (`m/84h/1h/0h/0/0`) and the message: its
-  bytes as ASCII between the rules of the screen, or `Hex message:` with their hex when
-  one of them is not text. The wallet reads the request before the screen opens; a
+  bytes decoded as text between the rules of the screen, or `Hex message:` with their
+  hex when they are not UTF-8 (the MicroPython of the device checks no other encoding,
+  whatever the name it is given). The wallet reads the request before the screen opens; a
   request it cannot read gets no screen. The device needs no key to show a request that
-  names its path with `m`, as the legacy does.
+  names its path with `m`, as the legacy does; a path behind a fingerprint on a device
+  without a key is refused with `Device is locked` (the legacy cannot be asked anything
+  then). The screen is the template of the spec: it shows the message between the rules
+  and, from the template, the note of the recording (`(or 'Hex message:\n\n<hex>' when
+  not ascii)`) after them; the legacy replaces the whole text with `Hex message:` for a
+  message that is not text.
 - **A request no app knows** is refused with the line of the legacy's `HostError`, which
   shows the request as MicroPython prints bytes (`b'...'`; between double quotes when it
   has a single quote and no double one). The legacy prints what is left of the request
-  after it tried to read it as a mnemonic; here the request is shown from its first byte.
-  The navigation of the spec takes a request no app knows for an import of a mnemonic, so
-  the model does not reach this line.
+  after it tried to read it as a mnemonic (nothing, `b''`, for a request shorter than 240
+  bytes); here the request is shown from its first byte. The navigation of the spec takes
+  a request no app knows for an import of a mnemonic, so the model does not reach this
+  line.
+- **`xpub`** asks for the key before it reads the path, as the legacy does; the path is
+  the request stripped of the whitespace of ASCII, as `bytes.strip()` strips it (a
+  vertical tab and a form feed included, a space of UTF-8 not).
+- **`listwallets`** quotes the names as `json.dumps` of Python on a host does
+  (`json_string` of the model, which the harness of the spec agrees with). The
+  `json.dumps` of MicroPython writes characters outside ASCII and control characters as
+  they are: the same JSON value, another line, for a name with such a character.
 - **An exception the legacy does not know** (its host answers `error: Unknown error`):
   the wallet answers the same for what cannot happen unless the request is malformed in a
   way the legacy does not check either: a path of `signmessage` that does not parse, a
@@ -141,6 +158,8 @@ MicroPython prints its bytes.
   decodes it.
 - A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of
   its own; the legacy carries the text of embit's error there, or answers `Unknown error`.
+  A descriptor the wallet crate cannot parse is refused with `Can't parse descriptor`
+  without the text of embit's error, which the legacy adds.
 - On the board, the firmware with the wallet links only with the small tables of
   `specte-wallet` (the feature `wallet` of `specte-board`): see `rust/board/README.md`.
 - A signature that fails after the confirmation (a wallet that cannot sign, a sighash

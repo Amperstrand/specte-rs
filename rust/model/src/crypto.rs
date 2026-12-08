@@ -11,6 +11,7 @@
 //! cannot answer says so.
 
 use alloc::collections::BTreeMap;
+use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
@@ -191,10 +192,16 @@ impl Crypto for VectorCrypto {
     }
 
     fn show_message(&self, request: &str, _network: &str) -> Result<ShownMessage, String> {
-        // the recorded answers have no message: the path as the request names it, and
-        // the placeholder of the spec where the message goes
+        // the recorded answers have no message: the path as the legacy titles it (a path
+        // behind a fingerprint is shown without it), and the placeholder of the spec
+        // where the message goes
+        let token = request.split(' ').next().unwrap_or("");
+        let path = match (token.strip_prefix('m'), token.chars().count() > 8) {
+            (Some(_), _) | (None, false) => String::from(token),
+            (None, true) => format!("m{}", token.chars().skip(8).collect::<String>()),
+        };
         Ok(ShownMessage {
-            path: request.split(' ').next().unwrap_or("").to_string(),
+            path,
             message: String::from("{{message}}"),
         })
     }

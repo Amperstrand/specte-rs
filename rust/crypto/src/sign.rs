@@ -61,7 +61,8 @@ fn policy<'a>(
 /// Reads the PSBT the host sends and makes what the screens before the signature show.
 /// A request the wallet cannot read, or a type of sighash Bitcoin does not define, is an
 /// `Err`. A transaction none of whose inputs the device can sign is shown as the legacy
-/// shows it, and the signature fails when it is asked for, as it fails there.
+/// shows it, and the signature fails when it is asked for, with the line the legacy has
+/// when it signed nothing.
 pub fn review(
     wallets: &[Wallet],
     key: &Loaded,
@@ -162,8 +163,9 @@ pub fn review(
 }
 
 /// Signs the transaction that was read, under what the user chose: the PSBT as it was
-/// read, with a signature on every input of every wallet of the device the wallet crate
-/// can sign for, base64. Without a single signature it is the refusal of the legacy. It
+/// read, with a signature on every input of the wallets of the device the wallet crate
+/// can sign for, base64. Without a single signature it is the line the legacy has when
+/// it signed nothing. It
 /// is the serialization of the `bitcoin` crate, not the one of the legacy (which strips
 /// what it does not need): the signatures are the same.
 pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, String> {
@@ -353,7 +355,8 @@ fn screens(
             let (label, change) = match psbt.outputs.get(index) {
                 None => (String::new(), false),
                 Some(output) => {
-                    // the wallets that placed an input or an output before are asked first
+                    // the wallets that placed an input before are asked first; an output
+                    // does not make a wallet one of them
                     let found = detected.iter().copied().chain(0..wallets.len()).find(|at| {
                         places(
                             secp,
@@ -363,11 +366,6 @@ fn screens(
                         )
                         .is_some()
                     });
-                    if let Some(at) = found {
-                        if !detected.contains(&at) {
-                            detected.push(at);
-                        }
-                    }
                     let placed = found.and_then(|at| {
                         places(
                             secp,
@@ -627,43 +625,135 @@ fn coins(sat: u64) -> String {
     format!("{}.{:08}", sat / 100_000_000, sat % 100_000_000)
 }
 
-/// `part` of `whole` in percent, with two decimals the way the legacy prints the fee:
-/// the quotient is made a float as Python makes it (`fee * 100 / amount` is one rounding
-/// to the nearest float), and the float is rounded to two decimals on its exact value, a
-/// tie to the even digit (what `%.2f` of Python prints). Both roundings are made on
-/// integers here, so the figure is the same where the exact quotient would round another
-/// way (one satoshi in 4000: 0.03 %, not 0.02 %), and no formatter of floats is linked.
+/// `part` of `whole` in percent, with two decimals the way the legacy prints the fee on
+/// its screen: `%.2f` of MicroPython on the float Python's division makes (`fee * 100 /
+/// amount`). MicroPython makes the digits one by one from the float and rounds what is
+/// left after the last one up when it is a half or more, where Python on a host rounds an
+/// exact half to the even digit: 3.125 is `3.13` on the device.
 fn hundredths(part: u64, whole: u64) -> String {
-    let percent = (u128::from(part) * 100) as f64 / whole as f64;
-    // a float is its mantissa times two to its exponent, exactly
-    let bits = percent.to_bits();
-    let biased = ((bits >> 52) & 0x7ff) as i32;
-    let fraction = u128::from(bits & ((1u64 << 52) - 1));
-    let (mantissa, exponent) = if biased == 0 {
-        (fraction, -1074)
+    let percent = if whole == 0 {
+        0.0
     } else {
-        (fraction | (1u128 << 52), biased - 1075)
+        (u128::from(part) * 100) as f64 / whole as f64
     };
-    // in hundredths: the same, times a hundred, rounded to the integer, a tie to even
-    let scaled = mantissa * 100;
-    let rounded = if exponent >= 0 {
-        scaled << exponent
-    } else {
-        let shift = (-exponent) as u32;
-        if shift >= 128 {
-            0
-        } else {
-            let quotient = scaled >> shift;
-            let rest = scaled & ((1u128 << shift) - 1);
-            let half = 1u128 << (shift - 1);
-            if rest > half || (rest == half && quotient & 1 == 1) {
-                quotient + 1
-            } else {
-                quotient
+    format!("{}%", printed(percent))
+}
+
+/// The powers of ten MicroPython scales a float with (`g_pos_pow`, `g_neg_pow` of its
+/// `formatfloat.c`), with the bit of the decimal exponent each one stands for.
+const POWERS: [(f64, f64, i32); 9] = [
+    (1e256, 1e-256, 256),
+    (1e128, 1e-128, 128),
+    (1e64, 1e-64, 64),
+    (1e32, 1e-32, 32),
+    (1e16, 1e-16, 16),
+    (1e8, 1e-8, 8),
+    (1e4, 1e-4, 4),
+    (1e2, 1e-2, 2),
+    (1e1, 1e-1, 1),
+];
+
+/// `%.2f` of MicroPython for a float that is zero or more (`mp_format_float` of its
+/// `formatfloat.c`): the same operations in the same order, so the figure is the one the
+/// device prints. Up to the percent of `u64::MAX` satoshi in one: 22 digits before the
+/// point.
+fn printed(f: f64) -> String {
+    if f == 0.0 {
+        return String::from("0.00");
+    }
+    let mut out = [0u8; 40];
+    let mut at = 0usize;
+    // the decimal exponent, where the point goes, and how many digits follow the first
+    let mut f = f;
+    let (e, dec, digits): (i32, i32, i32) = if f < 1.0 {
+        // the digit before the point is a zero, or a one for what rounds to one
+        let first = if f >= 0.999_999_999_995 { b'1' } else { b'0' };
+        let mut e = 0;
+        for (pos, neg, bit) in POWERS {
+            if neg > f {
+                e += bit;
+                f *= pos;
             }
         }
+        if f < 1.0 {
+            if f >= 0.999_999_999_995 {
+                f = 1.0;
+            } else {
+                e += 1;
+                f *= 10.0;
+            }
+        }
+        out[at] = first;
+        at += 1;
+        out[at] = b'.';
+        at += 1;
+        // the zeros between the point and the first digit take digits away
+        let mut digits = 2;
+        loop {
+            e -= 1;
+            if e == 0 || digits == 0 {
+                break;
+            }
+            out[at] = b'0';
+            at += 1;
+            digits -= 1;
+        }
+        (e, -1, digits)
+    } else {
+        let mut e = 0;
+        for (pos, neg, bit) in POWERS {
+            if pos <= f {
+                e += bit;
+                f *= neg;
+            }
+        }
+        // a float on the edge of a power of ten may still be ten or more
+        if f as i32 >= 10 {
+            e += 1;
+            f *= 0.1;
+        }
+        (e, e, 2 + e + 1)
     };
-    format!("{}.{:02}%", rounded / 100, rounded % 100)
+    let mut dec = dec;
+    // the digits: one out of the float at a time, the point where it falls
+    for _ in 0..digits {
+        let digit = f as i32;
+        out[at] = b'0' + digit as u8;
+        at += 1;
+        if dec == 0 {
+            out[at] = b'.';
+            at += 1;
+        }
+        dec -= 1;
+        f -= digit as f64;
+        f *= 10.0;
+    }
+    // what is left rounds the last digit up when it is a half or more
+    if e <= digits && f >= 5.0 {
+        let mut i = at - 1;
+        loop {
+            if out[i] == b'.' {
+                i -= 1;
+                continue;
+            }
+            if out[i] < b'9' {
+                out[i] += 1;
+                break;
+            }
+            out[i] = b'0';
+            if i == 0 {
+                break;
+            }
+            i -= 1;
+        }
+        if out[i] == b'0' {
+            // carried past the first digit: a one goes before it
+            out.copy_within(i..at, i + 1);
+            out[i] = b'1';
+            at += 1;
+        }
+    }
+    String::from_utf8(out[..at].to_vec()).expect("digits")
 }
 
 /// An address or a script as the legacy shows it (`format_addr` of its GUI): in groups of
@@ -758,8 +848,9 @@ mod tests {
     use super::*;
 
     /// The formats of the legacy screens: amounts in coins, and the fee in percent of
-    /// what is sent, with the two decimals of the legacy (`%.2f` of Python on the float
-    /// of the division; the figures are what Python prints).
+    /// what is sent with two decimals, as MicroPython prints it (`%.2f`, checked against
+    /// its interpreter on 27,698 pairs): 3.125 % and 0.125 % are rounded up on the
+    /// device, where Python on a host rounds them to the even digit.
     #[test]
     fn amounts_are_printed_as_the_legacy_prints_them() {
         assert_eq!(coins(0), "0.00000000");
@@ -769,11 +860,13 @@ mod tests {
         assert_eq!(hundredths(1, 4), "25.00%");
         assert_eq!(hundredths(2, 3), "66.67%");
         assert_eq!(hundredths(1, 8), "12.50%");
-        // 3.125 % and 0.125 %: the ties fall on the even digit
-        assert_eq!(hundredths(1, 32), "3.12%");
-        assert_eq!(hundredths(1, 800), "0.12%");
-        // 2.5 %o and 0.5 %o are not exact in floating point: the legacy prints up where
-        // the exact quotient would be a tie
+        // the exact ties of the device
+        assert_eq!(hundredths(1, 32), "3.13%");
+        assert_eq!(hundredths(1, 800), "0.13%");
+        assert_eq!(hundredths(1_000, 160_000), "0.63%");
+        assert_eq!(hundredths(750, 1_000_000), "0.08%");
+        // not exact in floating point: the float of the division rounds up where the
+        // exact quotient would be a tie
         assert_eq!(hundredths(1, 4_000), "0.03%");
         assert_eq!(hundredths(1, 20_000), "0.01%");
         assert_eq!(hundredths(1, 2_400), "0.04%");
@@ -796,10 +889,13 @@ mod tests {
         ] {
             assert_eq!(hundredths(part, whole), printed, "{part} of {whole}");
         }
+        // nothing to measure the fee against: nothing in percent
+        assert_eq!(hundredths(1, 0), "0.00%");
     }
 
     /// An address as the legacy groups it (`format_addr`): six characters to a group, and
-    /// `words` groups to a line; the figures are what the legacy's function prints.
+    /// `words` groups to a line (the legacy pads the last group with spaces, which a
+    /// screen does not show).
     #[test]
     fn addresses_are_grouped_as_the_legacy_groups_them() {
         let address = "bcrt1qvux25709r4uw6rzc8wyl7wwecjdhrx08uce287";

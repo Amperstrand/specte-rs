@@ -13,8 +13,8 @@
 //! `verify_address`), Liquid (`addasset`, `dumpassets`) and taproot.
 //!
 //! The lines of error are those of the legacy's USB host: `error: ` and the message of
-//! its exception, nothing else (the class of the exception is only the title of the alert
-//! it shows on its screen).
+//! its exception, nothing else (the class of the exception is the title of the alert the
+//! device shows when its own menu fails, never a word on the wire).
 
 #![cfg_attr(not(feature = "std"), no_std)]
 extern crate alloc;
@@ -44,6 +44,13 @@ pub use specte_wallet::network::Network;
 /// (`error: %s` with what the exception says).
 pub fn refused(what: impl AsRef<str>) -> String {
     format!("error: {}", what.as_ref())
+}
+
+/// A request as the legacy's host strips its bytes before it reads them
+/// (`bytes.strip()` of Python): the whitespace of ASCII, a vertical tab and a form feed
+/// included.
+pub(crate) fn stripped(request: &str) -> &str {
+    request.trim_matches(|c: char| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'))
 }
 
 /// Where the entropy of a new key and of `getrandom` comes from.
@@ -206,11 +213,11 @@ impl RealCrypto {
     }
 
     /// The account key at a path, as the legacy `xpub` command answers it: the public
-    /// extended key, with the version of the network. The path is read first: a request
-    /// that is not a path is refused before the device says whether it is locked.
+    /// extended key, with the version of the network. The device says first whether it
+    /// is locked, as the legacy does, then reads the path.
     fn xpub(&self, args: &str, network: Network) -> Result<String, String> {
-        // the legacy strips the bytes of the request: the whitespace of ASCII only
-        let path = args.trim_matches(|c: char| c.is_ascii_whitespace());
+        self.key()?;
+        let path = stripped(args);
         let derivation =
             path::parse(path).map_err(|_| refused(format!("Invalid path: \"{path}\"")))?;
         self.key()?
@@ -740,9 +747,14 @@ mod tests {
             ok(TPUB44)
         );
         assert_eq!(said(crypto.answer("xpub", "m/44h/1h/0h", "")), ok(TPUB44));
-        // the request is stripped, as the legacy strips it
+        // the request is stripped as the legacy strips bytes: the whitespace of ASCII,
+        // a vertical tab included
         assert_eq!(
             said(crypto.answer("xpub", " m/44h/1h/0h \n", "")),
+            ok(TPUB44)
+        );
+        assert_eq!(
+            said(crypto.answer("xpub", "\x0bm/44h/1h/0h\x0c", "")),
             ok(TPUB44)
         );
         // a space that is not of ASCII is not stripped, and makes the path invalid
@@ -760,11 +772,11 @@ mod tests {
             said(crypto.answer("xpub", "m/44x", "regtest")),
             err("error: Invalid path: \"m/44x\"")
         );
-        // the path is read before the device is asked for its key
+        // the device says whether it is locked before it reads the path, as the legacy does
         let locked = RealCrypto::new(Network::Regtest);
         assert_eq!(
             said(locked.answer("xpub", "m/44x", "regtest")),
-            err("error: Invalid path: \"m/44x\"")
+            err("error: Device is locked")
         );
     }
 

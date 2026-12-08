@@ -596,7 +596,13 @@ fn the_prompt_of_a_message_signature_shows_the_message() {
         .expect("a screen");
     assert_eq!(first.state, "prompt.signmessage");
     assert_eq!(first.title, "Sign message with private key at m/0/1?");
-    assert!(first.message.contains("hello"), "{}", first.message);
+    assert!(
+        first.message.contains(
+            "__________________________________\nhello\n__________________________________"
+        ),
+        "{}",
+        first.message
+    );
     assert_eq!(model.str_var("path"), "m/0/1");
     assert_eq!(model.str_var("message"), "hello");
     assert_eq!(

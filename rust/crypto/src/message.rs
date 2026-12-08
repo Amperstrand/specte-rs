@@ -8,6 +8,8 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
+use crate::stripped;
+
 use bitcoin::hashes::{sha256d, Hash, HashEngine};
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::hashes::hmac::{Hmac, HmacEngine};
@@ -73,30 +75,29 @@ pub fn sign_message(key: &Loaded, request: &str) -> Result<String, String> {
 
 /// A request of a message signature as the legacy reads it: the steps of the path and the
 /// bytes of the message. A path that starts with the fingerprint of the device instead of
-/// `m` has to name the key of the device, so a device without a key refuses it; a path
-/// that does not parse is refused the way the legacy's host answers a `ValueError`.
+/// `m` has to name the key of the device, so a device without a key refuses it (the
+/// legacy cannot be asked anything then: this is the line of its other apps); a path that
+/// does not parse is refused the way the legacy's host answers a `ValueError`.
 fn read(key: Option<&Loaded>, request: &str) -> Result<(Vec<u32>, Vec<u8>), String> {
-    // the legacy strips the request (the whitespace of ASCII), and splits it at the first
-    // space
-    let request = request.trim_matches(|c: char| c.is_ascii_whitespace());
+    // the legacy splits the stripped request at the first space
+    let request = stripped(request);
     let (token, message) = request
         .split_once(' ')
         .ok_or_else(|| refused("Invalid data encoding"))?;
     let path = if let Some(rest) = token.strip_prefix('m') {
         String::from(rest)
     } else {
-        // eight characters of hex; the first eight bytes of the token when that is text.
-        // What is not hex, or is not eight bytes, is a `binascii` error in the legacy:
-        // answered as an exception it does not know
-        let fingerprint = token
-            .get(..8)
-            .and_then(|fingerprint| Vec::<u8>::from_hex(fingerprint).ok())
-            .ok_or_else(|| refused("Unknown error"))?;
+        // the first eight characters of the token as hex. What is not hex (the slash
+        // after a fingerprint of fewer than eight characters) is a `binascii` error in
+        // the legacy, answered as an exception it does not know; fewer than four bytes
+        // are not the fingerprint of the device
+        let fingerprint = Vec::<u8>::from_hex(token.get(..8).unwrap_or(token))
+            .map_err(|_| refused("Unknown error"))?;
         let key = key.ok_or_else(|| refused("Device is locked"))?;
         if fingerprint != key.fingerprint() {
             return Err(refused("Not my fingerprint"));
         }
-        String::from(&token[8..])
+        String::from(token.get(8..).unwrap_or(""))
     };
     let steps = path::parse(&format!("m{path}")).map_err(|_| refused("Unknown error"))?;
     let message = match message.strip_prefix("ascii:") {
@@ -114,7 +115,9 @@ fn read(key: Option<&Loaded>, request: &str) -> Result<(Vec<u32>, Vec<u8>), Stri
 
 /// What the prompt of a message signature shows, as the legacy makes it: the path of the
 /// key as the title names it, and the message between the rules of the screen: its bytes
-/// as ASCII, or `Hex message:` with their hex when one of them is not text.
+/// decoded as text, or `Hex message:` with their hex when they are not UTF-8 (the
+/// MicroPython of the device checks no other encoding than UTF-8, whatever the name it
+/// is given).
 pub fn show(key: Option<&Loaded>, request: &str) -> Result<ShownMessage, String> {
     let (steps, message) = read(key, request)?;
     let path = core::iter::once(String::from("m"))
@@ -127,12 +130,11 @@ pub fn show(key: Option<&Loaded>, request: &str) -> Result<ShownMessage, String>
         }))
         .collect::<Vec<_>>()
         .join("/");
-    // `decode("ascii")` of the legacy fails on one byte that is not text, and the
-    // message is shown as hex instead
-    let message = if message.iter().all(|byte| *byte < 0x80) {
-        String::from_utf8_lossy(&message).into_owned()
-    } else {
-        format!("Hex message:\n\n{}", message.to_hex_string(Case::Lower))
+    // the decoding of the legacy fails on bytes that are not UTF-8, and the message is
+    // shown as hex instead
+    let message = match core::str::from_utf8(&message) {
+        Ok(text) => String::from(text),
+        Err(_) => format!("Hex message:\n\n{}", message.to_hex_string(Case::Lower)),
     };
     Ok(ShownMessage { path, message })
 }
@@ -313,12 +315,17 @@ mod tests {
     }
 
     /// The prompt of a message signature shows the path as the legacy writes it and the
-    /// message as text, or as hex when it is not text; the device needs no key to show a
+    /// message as text, or as hex when it is not UTF-8; the device needs no key to show a
     /// request that names its path with `m`, and refuses one that names a fingerprint.
     #[test]
     fn the_screen_of_a_message_signature_shows_the_message() {
         let key = Loaded::load(WORDS).expect("key");
         let shown = |request: &str| show(Some(&key), request);
+        // stripped as the legacy strips bytes: the whitespace of ASCII, a vertical tab
+        // included
+        assert_eq!(shown(" m/0/1 ascii:hi\x0b\n").expect("shown").message, "hi");
+        // text in UTF-8 is text, whatever `decode("ascii")` is asked for
+        assert_eq!(shown("m/0/1 base64:w6k=").expect("shown").message, "\u{e9}");
         assert_eq!(
             shown("m/84h/1h/0h/0/0 ascii:hello specter").expect("shown"),
             ShownMessage {
@@ -350,6 +357,15 @@ mod tests {
         assert_eq!(
             shown("73c5da0b/0/1 ascii:x"),
             Err(String::from("error: Not my fingerprint"))
+        );
+        // a token that is hex but not four bytes is not the fingerprint of the device
+        assert_eq!(
+            shown("abcd ascii:x"),
+            Err(String::from("error: Not my fingerprint"))
+        );
+        assert_eq!(
+            shown("abcd/0/1 ascii:x"),
+            Err(String::from("error: Unknown error"))
         );
     }
 
