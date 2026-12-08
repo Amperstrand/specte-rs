@@ -491,10 +491,14 @@ on the missing file. That the text was still the old one came out only because t
 was read back and the placeholder counted. The REST call did what the command could not.
 
 Changed: a write is read back where it was made; a command's exit code is looked at before
-the next one runs.
+the next one runs; a worktree made for a gate gets the interpreter's link (`.venv`) before its
+first run: the first gate of #47 said FAIL on a change of three documents, every step but the
+Rust tests stopped by `.venv/bin/python: No such file or directory`, and nothing was merged on
+it.
 
 Rule: a write is done when it is read back, not when its command has returned; a script
-that goes on past a failure owes the failure a line of its own.
+that goes on past a failure owes the failure a line of its own; a FAIL is read to its cause
+before the gate is run again.
 
 ### 2.28 An agreement between the models is not the legacy
 
