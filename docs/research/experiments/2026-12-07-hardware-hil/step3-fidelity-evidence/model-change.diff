@@ -1,0 +1,269 @@
+diff --git a/python/specter_harness/spec.py b/python/specter_harness/spec.py
+index 539b8ea..d4caa49 100644
+--- a/python/specter_harness/spec.py
++++ b/python/specter_harness/spec.py
+@@ -164,6 +164,45 @@ def template(text: Any, variables: dict) -> Any:
+     return re.sub(r"\{\{\s*([^}]+?)\s*\}\}", sub, text)
+ 
+ 
++def recommended_type(derivation: Any) -> str | None:
++    """The wallet type the legacy application recommends for a derivation (create_wallet of
++    src/apps/xpubs/xpubs.py): Nested Segwit (ypub) for a path that starts with 49h, Native Segwit
++    (zpub) for one that starts with 84h (what bip32.detect_version tells from its first element),
++    else Taproot when the path holds /86h/, Legacy when it holds /44h/; None for any other path
++    (multisig), for which the application lists no recommended type."""
++    path = str(derivation or "").rstrip("/")
++    elements = path.split("/")[1:] if path.startswith("m/") else path.split("/")
++    first = elements[0] if elements else ""
++    purpose = first[:-1] if first[-1:] in ("h", "H", "'") else ""
++    if purpose == "49":
++        return "ypub"
++    if purpose == "84":
++        return "zpub"
++    if "/86h/" in path:
++        return "taproot"
++    if "/44h/" in path:
++        return "legacy"
++    return None
++
++
++def typed_path(keys: Any) -> str:
++    """The derivation the custom derivation screen of the legacy application builds from the keys
++    typed on its keyboard (DerivationScreen.cb): a key is added, except that "h" after a digit
++    adds "h/", and "/" is added only after a digit or an "h". The path starts with "m/"."""
++    text = ""
++    for c in str(keys or ""):
++        last = text[-1] if text else "/"
++        if c == "h":
++            if last.isdigit():
++                text += "h/"
++        elif c == "/":
++            if last.isdigit() or last == "h":
++                text += "/"
++        else:
++            text += c
++    return "m/" + text
++
++
+ def menu_items(menu: dict, variables: dict) -> list[dict]:
+     """Expand a menu definition into the ordered list of visible entries."""
+     items: list[dict] = []
+@@ -615,6 +654,8 @@ class SpecModel:
+                 return flags.get("$value")
+             if val == "$label":
+                 return action.get("label")
++            if val == "$recommended type":
++                return recommended_type(self.vars.get("derivation"))
+             if val == "$rename_text":
+                 return self.vars.get("rename_text")
+             if val == "$request_label":
+@@ -642,7 +683,7 @@ class SpecModel:
+                 except ValueError:
+                     return self.vars.get("account", 0)
+             if val == "m/$text":
+-                return "m/" + (self.vars.get("account_input") or "")
++                return typed_path(self.vars.get("account_input"))
+             if val == "12 + 6*item for mnemonics":
+                 return 12 + 6 * int(self.vars.get("bip85.item") or 0)
+             if val == "$derived":
+diff --git a/rust/model/src/lib.rs b/rust/model/src/lib.rs
+index c96516b..5d7e47d 100644
+--- a/rust/model/src/lib.rs
++++ b/rust/model/src/lib.rs
+@@ -298,6 +298,54 @@ pub fn is_symbol(c: char) -> bool {
+     ('\u{F000}'..='\u{F0FF}').contains(&c)
+ }
+ 
++/// The wallet type the legacy application recommends for a derivation (create_wallet of
++/// src/apps/xpubs/xpubs.py): Nested Segwit (ypub) for a path that starts with 49h, Native Segwit
++/// (zpub) for one that starts with 84h, else Taproot when the path holds /86h/, Legacy when it
++/// holds /44h/; None for any other path (multisig). The same rule as recommended_type in the
++/// Python spec model.
++pub fn recommended_type(derivation: &str) -> Option<&'static str> {
++    let path = derivation.trim_end_matches('/');
++    let elements: Vec<&str> = if let Some(rest) = path.strip_prefix("m/") { rest.split('/').collect() } else { path.split('/').collect() };
++    let first = elements.first().copied().unwrap_or("");
++    let purpose = if first.ends_with(['h', 'H', '\'']) { &first[..first.len() - 1] } else { "" };
++    if purpose == "49" {
++        return Some("ypub");
++    }
++    if purpose == "84" {
++        return Some("zpub");
++    }
++    if path.contains("/86h/") {
++        return Some("taproot");
++    }
++    if path.contains("/44h/") {
++        return Some("legacy");
++    }
++    None
++}
++
++/// The derivation the custom derivation screen of the legacy application builds from the keys
++/// typed on its keyboard (DerivationScreen.cb): a key is added, except that "h" after a digit
++/// adds "h/", and "/" is added only after a digit or an "h". The same rule as typed_path in the
++/// Python spec model.
++pub fn typed_path(keys: &str) -> String {
++    let mut text = String::new();
++    for c in keys.chars() {
++        let last = text.chars().last().unwrap_or('/');
++        if c == 'h' {
++            if last.is_ascii_digit() {
++                text.push_str("h/");
++            }
++        } else if c == '/' {
++            if last.is_ascii_digit() || last == 'h' {
++                text.push('/');
++            }
++        } else {
++            text.push(c);
++        }
++    }
++    format!("m/{}", text)
++}
++
+ /// Comparable form of a button label: symbols and whitespace removed; a label made only of symbols stays.
+ pub fn normalize_label(label: &str) -> String {
+     let stripped: String = label.chars().filter(|c| !is_symbol(*c) && !c.is_whitespace()).collect();
+@@ -816,6 +864,10 @@ impl Model {
+                     let v = match from {
+                         "pin" | "text" | "label" => fval(&format!("${}", from)),
+                         "value" => fval("$value"),
++                        "recommended type" => match recommended_type(&self.str_var("derivation")) {
++                            Some(t) => Val::Str(t.to_string()),
++                            None => Val::Null,
++                        },
+                         "index+1" => Val::Int(self.int_var("index") + 1),
+                         "index-1" => Val::Int((self.int_var("index") - 1).max(0)),
+                         "changed" => Val::Bool(true),
+@@ -823,7 +875,7 @@ impl Model {
+                         "attempts_max" => Val::Int(self.int_var("attempts_max")),
+                         "account_input or 0" => Val::Int(self.str_var("account_input").parse::<i64>().unwrap_or(0)),
+                         "account_input or account" => Val::Int(self.str_var("account_input").parse::<i64>().map(|v| if self.str_var("account_input").is_empty() { self.int_var("account") } else { v }).unwrap_or_else(|_| self.int_var("account"))),
+-                        "m/$text" => Val::Str(format!("m/{}", self.str_var("account_input"))),
++                        "m/$text" => Val::Str(typed_path(&self.str_var("account_input"))),
+                         "12 + 6*item for mnemonics" => Val::Int(12 + 6 * self.int_var("bip85.item")),
+                         "derived" => Val::Str("derived mnemonic".into()),
+                         "payload" => Val::Str(String::new()),
+@@ -857,7 +909,7 @@ impl Model {
+                     });
+                     self.set(key, Var::Int(v));
+                 }
+-                "derive_path" => self.set(key, Var::Str(format!("m/{}", self.str_var("account_input")))),
++                "derive_path" => self.set(key, Var::Str(typed_path(&self.str_var("account_input")))),
+                 "wallet_remove_current" => {
+                     let name = self.str_var(key);
+                     if let Some(Var::List(l)) = self.vars.get_mut("wallets") {
+diff --git a/spec/flows/keys.json b/spec/flows/keys.json
+index c4712a4..28b3841 100644
+--- a/spec/flows/keys.json
++++ b/spec/flows/keys.json
+@@ -371,7 +371,8 @@
+       "to": "xpub.show",
+       "push": "xpubs.menu",
+       "set": {
+-        "derivation": "m/84h/{{coin}}h/{{account}}h"
++        "derivation": "m/84h/{{coin}}h/{{account}}h",
++        "xpubs.recommended": "$recommended type"
+       },
+       "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True)"
+     },
+@@ -382,7 +383,8 @@
+       "to": "xpub.show",
+       "push": "xpubs.menu",
+       "set": {
+-        "derivation": "m/48h/{{coin}}h/{{account}}h/2h"
++        "derivation": "m/48h/{{coin}}h/{{account}}h/2h",
++        "xpubs.recommended": "$recommended type"
+       },
+       "source": "src/apps/xpubs/xpubs.py:137"
+     },
+@@ -444,7 +446,8 @@
+       "to": "xpub.show",
+       "push": "xpubs.menu",
+       "set": {
+-        "derivation": "$value"
++        "derivation": "$value",
++        "xpubs.recommended": "$recommended type"
+       },
+       "source": "src/apps/xpubs/xpubs.py:137"
+     },
+@@ -496,7 +499,8 @@
+       "to": "xpub.show",
+       "push": "xpubs.menu",
+       "set": {
+-        "derivation": "m/$text"
++        "derivation": "m/$text",
++        "xpubs.recommended": "$recommended type"
+       },
+       "source": "src/apps/xpubs/xpubs.py:89 (return True -> xpubs menu afterwards)"
+     },
+diff --git a/spec/menus.json b/spec/menus.json
+index e980c83..07b1941 100644
+--- a/spec/menus.json
++++ b/spec/menus.json
+@@ -448,37 +448,55 @@
+       "title": "Select wallet type to create",
+       "note": null,
+       "source": "src/apps/xpubs/xpubs.py:311 (XpubApp.create_wallet)",
+-      "items_comment": "The item matching the derivation's version (zpub/ypub/taproot/legacy) is listed first under 'Recommended', the remaining ones follow under 'Other'. Labels: Native Segwit (zpub), Nested Segwit (ypub), Legacy, Taproot.",
++      "items_comment": "The type the application recommends for the derivation comes first under 'Recommended', the remaining ones follow under 'Other' in the order of the source. Nested Segwit (ypub) for a path that starts with 49h, Native Segwit (zpub) for one that starts with 84h, else Taproot when the path holds /86h/, Legacy when it holds /44h/; for any other path (multisig) there is no recommended type and no section, and all four follow. The transitions that show the key set xpubs.recommended to it ($recommended type).",
+       "items": [
+         {
+-          "section": "Recommended"
++          "section": "Recommended",
++          "when": "xpubs.recommended"
++        },
++        {
++          "value": "desc:ypub",
++          "label": "Nested Segwit",
++          "when": "xpubs.recommended == 'ypub'"
+         },
+         {
+-          "value": "desc:recommended",
+-          "label": "{{recommended script}}"
++          "value": "desc:zpub",
++          "label": "Native Segwit",
++          "when": "xpubs.recommended == 'zpub'"
++        },
++        {
++          "value": "desc:taproot",
++          "label": "Taproot",
++          "when": "xpubs.recommended == 'taproot'"
++        },
++        {
++          "value": "desc:legacy",
++          "label": "Legacy",
++          "when": "xpubs.recommended == 'legacy'"
+         },
+         {
+-          "section": "Other"
++          "section": "Other",
++          "when": "xpubs.recommended"
+         },
+         {
+           "value": "desc:zpub",
+           "label": "Native Segwit",
+-          "when": "not recommended"
++          "when": "xpubs.recommended != 'zpub'"
+         },
+         {
+           "value": "desc:ypub",
+           "label": "Nested Segwit",
+-          "when": "not recommended"
++          "when": "xpubs.recommended != 'ypub'"
+         },
+         {
+           "value": "desc:legacy",
+           "label": "Legacy",
+-          "when": "not recommended"
++          "when": "xpubs.recommended != 'legacy'"
+         },
+         {
+           "value": "desc:taproot",
+           "label": "Taproot",
+-          "when": "not recommended"
++          "when": "xpubs.recommended != 'taproot'"
+         }
+       ],
+       "back": {

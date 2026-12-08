@@ -1,0 +1,1844 @@
+[
+ {
+  "shot": "crawl.001.01.start.PinScreen",
+  "same_screen": true,
+  "title": "Choose your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.559,
+  "pct_any": 0.641,
+  "max_delta": 230,
+  "differing_over_32": 2147,
+  "bands": [
+   [
+    173,
+    190,
+    195,
+    284
+   ],
+   [
+    269,
+    290,
+    74,
+    403
+   ],
+   [
+    388,
+    409,
+    74,
+    403
+   ],
+   [
+    507,
+    528,
+    75,
+    403
+   ],
+   [
+    626,
+    647,
+    231,
+    244
+   ]
+  ],
+  "board_ms": 9635,
+  "board_bytes": 42015,
+  "board_runs": 8353
+ },
+ {
+  "shot": "crawl.001.02.step.PinScreen",
+  "same_screen": true,
+  "title": "Confirm your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.549,
+  "pct_any": 0.632,
+  "max_delta": 230,
+  "differing_over_32": 2110,
+  "bands": [
+   [
+    173,
+    190,
+    195,
+    284
+   ],
+   [
+    269,
+    290,
+    74,
+    403
+   ],
+   [
+    388,
+    409,
+    74,
+    403
+   ],
+   [
+    507,
+    528,
+    74,
+    403
+   ],
+   [
+    626,
+    647,
+    232,
+    244
+   ]
+  ],
+  "board_ms": 9678,
+  "board_bytes": 42165,
+  "board_runs": 8385
+ },
+ {
+  "shot": "crawl.001.03.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 11596,
+  "board_bytes": 54874,
+  "board_runs": 10858
+ },
+ {
+  "shot": "crawl.001.04.step.NewMnemonicScreen",
+  "same_screen": true,
+  "title": "Your recovery phrase:",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 1.514,
+  "pct_any": 1.71,
+  "max_delta": 204,
+  "differing_over_32": 5812,
+  "bands": [
+   [
+    113,
+    134,
+    66,
+    134
+   ],
+   [
+    147,
+    164,
+    65,
+    126
+   ],
+   [
+    181,
+    198,
+    96,
+    120
+   ],
+   [
+    215,
+    232,
+    66,
+    131
+   ],
+   [
+    249,
+    266,
+    66,
+    125
+   ],
+   [
+    283,
+    300,
+    66,
+    148
+   ],
+   [
+    317,
+    334,
+    65,
+    141
+   ],
+   [
+    351,
+    372,
+    65,
+    124
+   ],
+   [
+    385,
+    402,
+    67,
+    128
+   ],
+   [
+    419,
+    440,
+    66,
+    127
+   ],
+   [
+    453,
+    474,
+    65,
+    139
+   ],
+   [
+    487,
+    504,
+    79,
+    125
+   ]
+  ],
+  "board_ms": 15756,
+  "board_bytes": 81608,
+  "board_runs": 16282
+ },
+ {
+  "shot": "crawl.001.05.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 14057,
+  "board_bytes": 70652,
+  "board_runs": 13966
+ },
+ {
+  "shot": "crawl.001.06.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 6547,
+  "board_bytes": 22234,
+  "board_runs": 4396
+ },
+ {
+  "shot": "crawl.001.07.step.WalletScreen",
+  "same_screen": true,
+  "title": "    Default  #708092 ",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 7.923,
+  "pct_any": 8.104,
+  "max_delta": 255,
+  "differing_over_32": 30426,
+  "bands": [
+   [
+    143,
+    203,
+    175,
+    305
+   ],
+   [
+    213,
+    433,
+    95,
+    385
+   ],
+   [
+    479,
+    501,
+    150,
+    407
+   ],
+   [
+    506,
+    528,
+    58,
+    356
+   ]
+  ],
+  "board_ms": 16514,
+  "board_bytes": 75160,
+  "board_runs": 14946
+ },
+ {
+  "shot": "crawl.001.08.step.Menu",
+  "same_screen": true,
+  "title": "Default",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 10774,
+  "board_bytes": 49276,
+  "board_runs": 9736
+ },
+ {
+  "shot": "crawl.001.09.step.Menu",
+  "same_screen": true,
+  "title": "Export wallet Default",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 7979,
+  "board_bytes": 31105,
+  "board_runs": 6149
+ },
+ {
+  "shot": "crawl.001.10.step.QRAlert",
+  "same_screen": true,
+  "title": "Export wallet Default",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 9.752,
+  "pct_any": 9.752,
+  "max_delta": 255,
+  "differing_over_32": 37448,
+  "bands": [
+   [
+    124,
+    166,
+    124,
+    334
+   ],
+   [
+    173,
+    467,
+    68,
+    411
+   ]
+  ],
+  "board_ms": 18717,
+  "board_bytes": 82456,
+  "board_runs": 16422
+ },
+ {
+  "shot": "crawl.006.01.start.PinScreen",
+  "same_screen": true,
+  "title": "Choose your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.545,
+  "pct_any": 0.614,
+  "max_delta": 230,
+  "differing_over_32": 2093,
+  "bands": [
+   [
+    173,
+    190,
+    200,
+    278
+   ],
+   [
+    269,
+    290,
+    74,
+    403
+   ],
+   [
+    388,
+    409,
+    75,
+    403
+   ],
+   [
+    507,
+    528,
+    74,
+    403
+   ],
+   [
+    626,
+    647,
+    231,
+    244
+   ]
+  ],
+  "board_ms": 9451,
+  "board_bytes": 40710,
+  "board_runs": 8092
+ },
+ {
+  "shot": "crawl.006.02.step.PinScreen",
+  "same_screen": true,
+  "title": "Confirm your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.521,
+  "pct_any": 0.603,
+  "max_delta": 230,
+  "differing_over_32": 1999,
+  "bands": [
+   [
+    173,
+    190,
+    200,
+    278
+   ],
+   [
+    269,
+    290,
+    74,
+    403
+   ],
+   [
+    388,
+    409,
+    74,
+    403
+   ],
+   [
+    507,
+    528,
+    74,
+    403
+   ],
+   [
+    626,
+    646,
+    231,
+    244
+   ]
+  ],
+  "board_ms": 9482,
+  "board_bytes": 40860,
+  "board_runs": 8124
+ },
+ {
+  "shot": "crawl.006.03.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 11608,
+  "board_bytes": 54874,
+  "board_runs": 10858
+ },
+ {
+  "shot": "crawl.006.04.step.NewMnemonicScreen",
+  "same_screen": true,
+  "title": "Your recovery phrase:",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 1.571,
+  "pct_any": 1.791,
+  "max_delta": 204,
+  "differing_over_32": 6032,
+  "bands": [
+   [
+    113,
+    134,
+    66,
+    142
+   ],
+   [
+    147,
+    164,
+    78,
+    128
+   ],
+   [
+    181,
+    198,
+    66,
+    133
+   ],
+   [
+    215,
+    236,
+    66,
+    116
+   ],
+   [
+    249,
+    270,
+    66,
+    139
+   ],
+   [
+    283,
+    304,
+    66,
+    132
+   ],
+   [
+    317,
+    338,
+    66,
+    113
+   ],
+   [
+    351,
+    368,
+    66,
+    125
+   ],
+   [
+    385,
+    406,
+    65,
+    119
+   ],
+   [
+    419,
+    421,
+    97,
+    99
+   ],
+   [
+    424,
+    440,
+    65,
+    138
+   ],
+   [
+    453,
+    474,
+    65,
+    135
+   ],
+   [
+    487,
+    508,
+    65,
+    144
+   ]
+  ],
+  "board_ms": 16193,
+  "board_bytes": 84583,
+  "board_runs": 16873
+ },
+ {
+  "shot": "crawl.006.05.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 14041,
+  "board_bytes": 70652,
+  "board_runs": 13966
+ },
+ {
+  "shot": "crawl.006.06.step.Menu",
+  "same_screen": true,
+  "title": "Select the key",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 15188,
+  "board_bytes": 76691,
+  "board_runs": 15125
+ },
+ {
+  "shot": "crawl.006.07.step.XPubScreen",
+  "same_screen": true,
+  "title": "Your master public key",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 8.118,
+  "pct_any": 8.535,
+  "max_delta": 255,
+  "differing_over_32": 31173,
+  "bands": [
+   [
+    108,
+    144,
+    165,
+    315
+   ],
+   [
+    150,
+    354,
+    117,
+    363
+   ],
+   [
+    412,
+    428,
+    22,
+    458
+   ],
+   [
+    432,
+    448,
+    21,
+    459
+   ],
+   [
+    452,
+    468,
+    77,
+    402
+   ]
+  ],
+  "board_ms": 22382,
+  "board_bytes": 112711,
+  "board_runs": 22475
+ },
+ {
+  "shot": "crawl.006.08.step.Menu",
+  "same_screen": true,
+  "title": "Select wallet type to create",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 9865,
+  "board_bytes": 42464,
+  "board_runs": 8378
+ },
+ {
+  "shot": "crawl.006.09.step.InputScreen",
+  "same_screen": true,
+  "title": "Name your wallet",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 9643,
+  "board_bytes": 40408,
+  "board_runs": 8048
+ },
+ {
+  "shot": "crawl.009.01.start.PinScreen",
+  "same_screen": true,
+  "title": "Choose your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.507,
+  "pct_any": 0.586,
+  "max_delta": 230,
+  "differing_over_32": 1945,
+  "bands": [
+   [
+    173,
+    190,
+    200,
+    279
+   ],
+   [
+    269,
+    290,
+    74,
+    403
+   ],
+   [
+    388,
+    409,
+    74,
+    403
+   ],
+   [
+    507,
+    528,
+    74,
+    244
+   ],
+   [
+    626,
+    647,
+    231,
+    244
+   ]
+  ],
+  "board_ms": 9621,
+  "board_bytes": 41789,
+  "board_runs": 8309
+ },
+ {
+  "shot": "crawl.009.02.step.PinScreen",
+  "same_screen": true,
+  "title": "Confirm your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.547,
+  "pct_any": 0.634,
+  "max_delta": 230,
+  "differing_over_32": 2102,
+  "bands": [
+   [
+    173,
+    190,
+    200,
+    279
+   ],
+   [
+    269,
+    290,
+    74,
+    403
+   ],
+   [
+    388,
+    409,
+    74,
+    403
+   ],
+   [
+    507,
+    528,
+    74,
+    402
+   ],
+   [
+    626,
+    647,
+    231,
+    244
+   ]
+  ],
+  "board_ms": 9635,
+  "board_bytes": 41949,
+  "board_runs": 8341
+ },
+ {
+  "shot": "crawl.009.03.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 11593,
+  "board_bytes": 54874,
+  "board_runs": 10858
+ },
+ {
+  "shot": "crawl.009.04.step.NewMnemonicScreen",
+  "same_screen": true,
+  "title": "Your recovery phrase:",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 1.583,
+  "pct_any": 1.792,
+  "max_delta": 204,
+  "differing_over_32": 6080,
+  "bands": [
+   [
+    113,
+    130,
+    65,
+    130
+   ],
+   [
+    147,
+    149,
+    66,
+    87
+   ],
+   [
+    152,
+    168,
+    64,
+    149
+   ],
+   [
+    181,
+    198,
+    66,
+    139
+   ],
+   [
+    215,
+    236,
+    65,
+    130
+   ],
+   [
+    249,
+    266,
+    65,
+    125
+   ],
+   [
+    283,
+    304,
+    66,
+    155
+   ],
+   [
+    317,
+    338,
+    66,
+    121
+   ],
+   [
+    351,
+    368,
+    73,
+    127
+   ],
+   [
+    385,
+    402,
+    66,
+    119
+   ],
+   [
+    419,
+    440,
+    66,
+    122
+   ],
+   [
+    453,
+    474,
+    65,
+    126
+   ],
+   [
+    487,
+    508,
+    65,
+    134
+   ]
+  ],
+  "board_ms": 15954,
+  "board_bytes": 83277,
+  "board_runs": 16613
+ },
+ {
+  "shot": "crawl.009.05.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 14041,
+  "board_bytes": 70652,
+  "board_runs": 13966
+ },
+ {
+  "shot": "crawl.009.06.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 6556,
+  "board_bytes": 22234,
+  "board_runs": 4396
+ },
+ {
+  "shot": "crawl.009.07.step.WalletScreen",
+  "same_screen": true,
+  "title": "    Default  #708092 ",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 8.674,
+  "pct_any": 8.895,
+  "max_delta": 255,
+  "differing_over_32": 33307,
+  "bands": [
+   [
+    143,
+    203,
+    175,
+    305
+   ],
+   [
+    213,
+    433,
+    95,
+    385
+   ],
+   [
+    479,
+    501,
+    149,
+    408
+   ],
+   [
+    506,
+    528,
+    58,
+    342
+   ]
+  ],
+  "board_ms": 16797,
+  "board_bytes": 76828,
+  "board_runs": 15278
+ },
+ {
+  "shot": "crawl.009.08.step.WalletScreen",
+  "same_screen": true,
+  "title": "    Default  #708092 ",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 5.032,
+  "pct_any": 5.225,
+  "max_delta": 255,
+  "differing_over_32": 19323,
+  "bands": [
+   [
+    143,
+    162,
+    255,
+    305
+   ],
+   [
+    164,
+    203,
+    185,
+    305
+   ],
+   [
+    213,
+    433,
+    95,
+    325
+   ],
+   [
+    479,
+    501,
+    150,
+    408
+   ],
+   [
+    506,
+    528,
+    59,
+    355
+   ]
+  ],
+  "board_ms": 16407,
+  "board_bytes": 74685,
+  "board_runs": 14851
+ },
+ {
+  "shot": "crawl.009.09.step.WalletScreen",
+  "same_screen": true,
+  "title": "    Default  #708092 ",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 5.392,
+  "pct_any": 5.601,
+  "max_delta": 255,
+  "differing_over_32": 20707,
+  "bands": [
+   [
+    143,
+    203,
+    186,
+    305
+   ],
+   [
+    213,
+    433,
+    95,
+    325
+   ],
+   [
+    479,
+    501,
+    150,
+    408
+   ],
+   [
+    508,
+    528,
+    59,
+    356
+   ]
+  ],
+  "board_ms": 16701,
+  "board_bytes": 76289,
+  "board_runs": 15171
+ },
+ {
+  "shot": "crawl.033.01.start.PinScreen",
+  "same_screen": true,
+  "title": "Choose your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.483,
+  "pct_any": 0.559,
+  "max_delta": 230,
+  "differing_over_32": 1856,
+  "bands": [
+   [
+    173,
+    190,
+    206,
+    273
+   ],
+   [
+    269,
+    290,
+    74,
+    403
+   ],
+   [
+    388,
+    409,
+    74,
+    403
+   ],
+   [
+    507,
+    528,
+    74,
+    403
+   ],
+   [
+    626,
+    647,
+    231,
+    244
+   ]
+  ],
+  "board_ms": 9554,
+  "board_bytes": 41420,
+  "board_runs": 8234
+ },
+ {
+  "shot": "crawl.033.02.step.PinScreen",
+  "same_screen": true,
+  "title": "Confirm your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.462,
+  "pct_any": 0.528,
+  "max_delta": 230,
+  "differing_over_32": 1774,
+  "bands": [
+   [
+    173,
+    190,
+    206,
+    273
+   ],
+   [
+    269,
+    290,
+    74,
+    403
+   ],
+   [
+    388,
+    409,
+    231,
+    403
+   ],
+   [
+    507,
+    528,
+    74,
+    403
+   ],
+   [
+    626,
+    647,
+    231,
+    244
+   ]
+  ],
+  "board_ms": 9577,
+  "board_bytes": 41574,
+  "board_runs": 8266
+ },
+ {
+  "shot": "crawl.033.03.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 11588,
+  "board_bytes": 54874,
+  "board_runs": 10858
+ },
+ {
+  "shot": "crawl.033.04.step.Menu",
+  "same_screen": true,
+  "title": "Device settings",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 11676,
+  "board_bytes": 55422,
+  "board_runs": 10932
+ },
+ {
+  "shot": "crawl.033.05.step.Alert",
+  "same_screen": true,
+  "title": "About this device",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 2.014,
+  "pct_any": 2.211,
+  "max_delta": 204,
+  "differing_over_32": 7733,
+  "bands": [
+   [
+    229,
+    250,
+    109,
+    370
+   ],
+   [
+    281,
+    302,
+    83,
+    395
+   ],
+   [
+    333,
+    354,
+    82,
+    396
+   ]
+  ],
+  "board_ms": 14377,
+  "board_bytes": 73330,
+  "board_runs": 14596
+ },
+ {
+  "shot": "edge.008.01.start.PinScreen",
+  "same_screen": true,
+  "title": "Choose your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.471,
+  "pct_any": 0.547,
+  "max_delta": 230,
+  "differing_over_32": 1808,
+  "bands": [
+   [
+    175,
+    190,
+    211,
+    269
+   ],
+   [
+    269,
+    290,
+    74,
+    403
+   ],
+   [
+    388,
+    409,
+    74,
+    403
+   ],
+   [
+    507,
+    528,
+    74,
+    403
+   ],
+   [
+    626,
+    647,
+    231,
+    244
+   ]
+  ],
+  "board_ms": 9447,
+  "board_bytes": 40687,
+  "board_runs": 8089
+ },
+ {
+  "shot": "edge.008.02.step.PinScreen",
+  "same_screen": true,
+  "title": "Confirm your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.396,
+  "pct_any": 0.455,
+  "max_delta": 230,
+  "differing_over_32": 1521,
+  "bands": [
+   [
+    175,
+    190,
+    211,
+    269
+   ],
+   [
+    269,
+    290,
+    231,
+    403
+   ],
+   [
+    388,
+    409,
+    74,
+    403
+   ],
+   [
+    507,
+    528,
+    390,
+    403
+   ],
+   [
+    626,
+    647,
+    231,
+    244
+   ]
+  ],
+  "board_ms": 9474,
+  "board_bytes": 40845,
+  "board_runs": 8121
+ },
+ {
+  "shot": "edge.008.03.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 11592,
+  "board_bytes": 54874,
+  "board_runs": 10858
+ },
+ {
+  "shot": "edge.008.04.step.NewMnemonicScreen",
+  "same_screen": true,
+  "title": "Your recovery phrase:",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 1.664,
+  "pct_any": 1.865,
+  "max_delta": 204,
+  "differing_over_32": 6389,
+  "bands": [
+   [
+    113,
+    134,
+    66,
+    113
+   ],
+   [
+    147,
+    164,
+    66,
+    149
+   ],
+   [
+    181,
+    202,
+    65,
+    106
+   ],
+   [
+    215,
+    236,
+    66,
+    144
+   ],
+   [
+    249,
+    266,
+    66,
+    139
+   ],
+   [
+    283,
+    304,
+    65,
+    121
+   ],
+   [
+    317,
+    334,
+    79,
+    126
+   ],
+   [
+    351,
+    372,
+    65,
+    143
+   ],
+   [
+    385,
+    406,
+    64,
+    128
+   ],
+   [
+    419,
+    440,
+    65,
+    139
+   ],
+   [
+    453,
+    474,
+    68,
+    139
+   ],
+   [
+    487,
+    508,
+    66,
+    115
+   ]
+  ],
+  "board_ms": 15955,
+  "board_bytes": 83149,
+  "board_runs": 16587
+ },
+ {
+  "shot": "edge.008.05.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 14058,
+  "board_bytes": 70652,
+  "board_runs": 13966
+ },
+ {
+  "shot": "edge.008.06.step.Menu",
+  "same_screen": true,
+  "title": "Select the key",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 15172,
+  "board_bytes": 76691,
+  "board_runs": 15125
+ },
+ {
+  "shot": "edge.008.07.step.XPubScreen",
+  "same_screen": true,
+  "title": "Your master public key",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 8.397,
+  "pct_any": 8.81,
+  "max_delta": 255,
+  "differing_over_32": 32246,
+  "bands": [
+   [
+    108,
+    144,
+    165,
+    315
+   ],
+   [
+    150,
+    354,
+    117,
+    363
+   ],
+   [
+    412,
+    428,
+    22,
+    457
+   ],
+   [
+    432,
+    448,
+    20,
+    458
+   ],
+   [
+    452,
+    468,
+    66,
+    413
+   ]
+  ],
+  "board_ms": 22268,
+  "board_bytes": 112088,
+  "board_runs": 22352
+ },
+ {
+  "shot": "edge.018.01.start.PinScreen",
+  "same_screen": true,
+  "title": "Choose your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.527,
+  "pct_any": 0.601,
+  "max_delta": 230,
+  "differing_over_32": 2022,
+  "bands": [
+   [
+    173,
+    190,
+    205,
+    275
+   ],
+   [
+    269,
+    290,
+    74,
+    403
+   ],
+   [
+    388,
+    409,
+    74,
+    403
+   ],
+   [
+    507,
+    528,
+    74,
+    403
+   ],
+   [
+    626,
+    647,
+    231,
+    244
+   ]
+  ],
+  "board_ms": 9397,
+  "board_bytes": 40290,
+  "board_runs": 8010
+ },
+ {
+  "shot": "edge.018.02.step.PinScreen",
+  "same_screen": true,
+  "title": "Confirm your PIN code",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.477,
+  "pct_any": 0.562,
+  "max_delta": 230,
+  "differing_over_32": 1832,
+  "bands": [
+   [
+    173,
+    190,
+    205,
+    275
+   ],
+   [
+    269,
+    290,
+    74,
+    403
+   ],
+   [
+    388,
+    409,
+    74,
+    402
+   ],
+   [
+    507,
+    528,
+    74,
+    403
+   ],
+   [
+    626,
+    647,
+    231,
+    244
+   ]
+  ],
+  "board_ms": 9430,
+  "board_bytes": 40444,
+  "board_runs": 8042
+ },
+ {
+  "shot": "edge.018.03.step.Menu",
+  "same_screen": true,
+  "title": "What do you want to do?",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 11580,
+  "board_bytes": 54874,
+  "board_runs": 10858
+ },
+ {
+  "shot": "edge.018.04.step.Menu",
+  "same_screen": true,
+  "title": "Device settings",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 11692,
+  "board_bytes": 55422,
+  "board_runs": 10932
+ },
+ {
+  "shot": "edge.018.05.step.Menu",
+  "same_screen": true,
+  "title": "Communication settings",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 10033,
+  "board_bytes": 44891,
+  "board_runs": 8879
+ },
+ {
+  "shot": "edge.018.06.step.Menu",
+  "same_screen": true,
+  "title": "Device settings",
+  "sim_size": [
+   480,
+   800
+  ],
+  "board_size": [
+   480,
+   800
+  ],
+  "pct_over_32": 0.0,
+  "pct_any": 0.0,
+  "max_delta": 0,
+  "differing_over_32": 0,
+  "bands": [],
+  "board_ms": 11729,
+  "board_bytes": 55422,
+  "board_runs": 10932
+ }
+]

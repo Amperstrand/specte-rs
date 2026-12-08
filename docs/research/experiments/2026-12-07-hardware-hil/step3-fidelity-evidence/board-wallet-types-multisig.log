@@ -1,0 +1,3 @@
+# 2026-12-08 18:52 to 18:53 CET: the fourth story again on board S, on its own, with no ST-LINK access during the run (the first run below lost it at its third step: the device showed the PIN screen, while st-info --probe of the same ST-LINK was run from this lane)
+board: no SD card; a story stops as skipped at its first step that needs one
+wallet_type.multisig_no_recommendation PASS 7/7 steps   42.3 s  | trace = legacy_sim

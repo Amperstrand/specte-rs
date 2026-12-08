@@ -1,0 +1,23 @@
+# 2026-12-08: what the erase step of flash.sh does, measured on the bench board after the Rust image of 18:35 was restored and verified (sha256 8187d28b...)
+# 18:56:04 CET: st-flash erase, the exact command of flash.sh (no serial, no connect-under-reset), full output:
+st-flash 1.8.0
+2026-12-08T18:56:05 INFO common.c: STM32F46x_F47x: 256 KiB SRAM, 2048 KiB flash in at least 16 KiB pages.
+Mass erasing.................
+Mass erase completed successfully.
+st-flash erase rc=0
+2026-12-08T18:56:21 INFO common.c: read from address 0x08000000 size 2097152
+# analysis of the readback (0x400-byte blocks with content per sector; F469 sector map: sectors 0-3 = 16 KiB, 4 = 64 KiB, 5-11 = 128 KiB, 12-15 = 16 KiB, 16 = 64 KiB, 17-23 = 128 KiB; the table is in erase-experiment.txt):
+# erased by the command: sectors 0-11 (0x08000000..0x080FFFFF, the first megabyte); content kept: sectors 12-23 (0x08100000..0x081FFFFF), all their blocks (erase-experiment.txt)
+
+# 18:56:54 CET: the Rust image of 18:35 written back with openocd (program, verify), read back before the reset:
+** Verified OK **
+openocd rc=0
+readback sha256: 8187d28b6b7edf2ed1b929bb6c9f4fb3a2cee8ee074d522ecaeb66118fec8ec6
+backup sha256:   8187d28b6b7edf2ed1b929bb6c9f4fb3a2cee8ee074d522ecaeb66118fec8ec6
+17:58:00
+# 18:58:15 CET: what the board answers over its console after the restore (the Rust image's identity; no comparison with build S expected):
+{"url": "rfc2217://<bench>:57123", "identity": {"board": "STM32F469I-DISCO", "chip": "1E0036000D50315239353020", "crypto": "specte-wallet", "entropy": "stm32-rng", "event": "identity", "image": {"bytes": 2090244, "crc32": "0x2707073d"}, "image_ms": 42, "image_unit": "PASS", "profile": "release", "renderer": "embedded-graphics", "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf", "version": "0.1.0", "wallet": true}, "status": {"crypto": {}, "draws": 1, "event": "status", "heap_bytes": 15241216, "heap_free": 12216144, "last_draw_ms": 190, "last_present_ms": 159, "rx_errors": 0, "screen": "PinScr
+# 18:58:32 CET: labgrid-client -p f469-specter-film release
+released place f469-specter-film
+# exit status: 0
+    who                 list acquired places by user

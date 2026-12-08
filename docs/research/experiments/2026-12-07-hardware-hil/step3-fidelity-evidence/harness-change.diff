@@ -1,0 +1,150 @@
+diff --git a/README.md b/README.md
+index a05472d..48d0ab4 100644
+--- a/README.md
++++ b/README.md
+@@ -37,13 +37,21 @@ before 2026-12-08 (the two compilers order a menu differently where the applicat
+ `OrderedDict` from a dict literal, IMP-034). `SPECTER_LEGACY_BOOT=<boot.py of the device>` gives
+ the simulator the version, the bootloader lock and the build type that file injects on the device;
+ without it the simulator reports `unknown`, `unix` and unlocked, as the project's own simulator does.
++`SPECTER_LEGACY_SD=absent` takes the card out of the simulator, as the bench board has none: a
++story then ends as skipped before its first step that needs a card, as it does on the board
++(IMP-035); without it the simulator always has a card, as the project's own simulator does.
+ 
+ `tools/gate.sh` runs the first three and refuses a stale spec, suite or map (`quick` leaves out
+ the legacy simulator). `tools/status.py` prints the current numbers of each executor and each
+ map; the counts in this file are dated and go stale, that tool does not. On 2026-12-07 the three
+ simulators pass the 61 generated stories: 17 hand-written (`legacy_v1`), 38 recorded, 6
+ divergence stories. The 59 edge stories of `spec/stories/recorded_edges.json` make
+-`tests/robot/nightly/recorded_edges.robot`, which is not part of the gate.
++`tests/robot/nightly/recorded_edges.robot`, which is not part of the gate. On 2026-12-08 four
++hand-written stories join the gate (`spec/stories/wallet_types_v1.json`): the wallet-type menu
++with a Taproot, a Nested Segwit, a Legacy and a Multisig key. The type the application recommends
++for the key comes first, and with a Multisig key none does; the model computes it from the
++derivation (`xpubs.recommended`, set where the key is shown), and the stories list the whole menu,
++in its order.
+ 
+ The unit of parity is the **snapshot** (template, title, note, message, labels, buttons). The
+ legacy firmware emits it, the spec model produces it, the port renders it. `port/map.json` links
+diff --git a/python/specter_harness/legacy_sim.py b/python/specter_harness/legacy_sim.py
+index c767f97..a2451a3 100644
+--- a/python/specter_harness/legacy_sim.py
++++ b/python/specter_harness/legacy_sim.py
+@@ -26,6 +26,10 @@ never reaches the simulator.
+ SPECTER_LEGACY_BOOT=<boot.py of the device> (opt-in) gives the platform module what that file
+ injects on the device: the version, whether the bootloader is locked, the build type. The
+ simulator has no boot.py and reports a version of its own.
++
++SPECTER_LEGACY_SD=absent (opt-in) takes the card out of the simulator, as the bench board has
++none: the application sees a card that is not present, identity() says so under "sd", and a run
++ends a story as skipped before its first step that needs a card, as it does on that board.
+ """
+ 
+ from __future__ import annotations
+@@ -461,6 +465,7 @@ class LegacySim:
+         stat = mp.stat()
+         info = {"code": answer["code"], "specter": answer["specter"],
+                 "application": {"commit": answer["commit"]}, "boot": answer.get("boot", {}),
++                "sd": answer.get("sd", "present"),
+                 "tree": tree_state(self.legacy_root, stat.st_mtime if self.code == "frozen" else None),
+                 "binary": {"path": str(mp), "bytes": stat.st_size, "sha256": hashlib.sha256(mp.read_bytes()).hexdigest(),
+                            "built": time.strftime("%Y-%m-%d %H:%M", time.localtime(stat.st_mtime))}}
+diff --git a/tools/legacy_sim/trace_sim.py b/tools/legacy_sim/trace_sim.py
+index 44cf711..7f07899 100644
+--- a/tools/legacy_sim/trace_sim.py
++++ b/tools/legacy_sim/trace_sim.py
+@@ -813,9 +813,33 @@ def _mirror_boot():
+     return mirrored
+ 
+ 
++class _NoCard:
++    """What pyb.SDCard() is on a board with no card inserted: never present."""
++
++    def present(self):
++        return False
++
++    def power(self, on):
++        pass
++
++
++def _mirror_card():
++    """Whether the simulator has a card, when SPECTER_LEGACY_SD names it. It has one by default: the
++    simulator's platform module reports a card as present without asking any, and its files are a
++    folder of the host. With "absent" the card object of a board with no card inserted stands in,
++    and the application sees what that board sees."""
++    want = _env("SPECTER_LEGACY_SD", "present")
++    if want not in ("present", "absent"):
++        raise RuntimeError("SPECTER_LEGACY_SD must be present or absent, not %r" % want)
++    if want == "absent":
++        import platform
++        platform.sdcard._sd = _NoCard()
++    return want
++
++
+ def _code_identity():
+-    """Where the application was loaded from, the commit git_info names (unknown without it), and
+-    what a boot.py gave the platform module."""
++    """Where the application was loaded from, the commit git_info names (unknown without it), what
++    a boot.py gave the platform module, and whether a card is in the simulator."""
+     import specter
+     frozen = not specter.__file__.startswith("/")
+     try:
+@@ -824,10 +848,11 @@ def _code_identity():
+     except ImportError:
+         commit = "unknown"
+     return {"code": "frozen" if frozen else "source", "specter": specter.__file__, "commit": commit,
+-            "boot": BOOT}
++            "boot": BOOT, "sd": CARD}
+ 
+ 
+ BOOT = _mirror_boot()
++CARD = _mirror_card()
+ 
+ 
+ _trace_dispatch = TraceGUI._dispatch
+diff --git a/tools/run_stories.py b/tools/run_stories.py
+index adb4878..562e975 100644
+--- a/tools/run_stories.py
++++ b/tools/run_stories.py
+@@ -25,6 +25,9 @@ for. So a step waits long only when the expected screen is not the one shown.
+ On the serial target the board's identity is read first and compared with the
+ image given as --image (the same definition as tools/bundle_identity.py): on a
+ mismatch the board does not run that bundle, nothing runs, the exit code is 2.
++A target that reports no SD card (a board without one, the simulator with
++SPECTER_LEGACY_SD=absent) ends a story as skipped before its first step that
++needs a card.
+ 
+ A run saves the trace of every story (actions and the screens observed after
+ them, volatile text masked) under --out/traces. A board and the simulator are
+@@ -53,6 +56,7 @@ sys.path.insert(0, str(ROOT / "tools"))
+ SUITES = {
+     "recorded": ROOT / "spec" / "stories" / "recorded.json",
+     "edges": ROOT / "spec" / "stories" / "recorded_edges.json",
++    "wallet_types": ROOT / "spec" / "stories" / "wallet_types_v1.json",
+ }
+ FIRST_WAIT = 3.0
+ LOAD_WAIT = 45.0
+@@ -132,7 +136,7 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
+             expect = step.get("expect") or {}
+             text = " ".join(str(v) for k, v in step.items() if k not in ("action", "expect"))
+             if "sd" in (absent or []) and SD_STEP.search(text):
+-                res.update(ok="skip", skipped_at=i, reason="needs an SD card; the board reports none")
++                res.update(ok="skip", skipped_at=i, reason="needs an SD card; the target reports none")
+                 break
+             pending = bool(check_expectation(cur, expect))
+             C.perform(d, [{"do": step["action"], **{k: v for k, v in step.items() if k not in ("action", "expect")}}])
+@@ -231,9 +235,14 @@ def main() -> int:
+                 tree = sim["tree"]
+                 frozen = (f", the tree's src/ {tree['frozen']}" if "frozen" in tree else "")
+                 boot = f"; what boot.py gives the device: {', '.join(sorted(sim['boot']))}" if sim.get("boot") else ""
++                card = sim.get("sd", "present")
++                no_card = "; no SD card" if card == "absent" else ""
+                 print(f"simulator: {sim['code']} application of commit {sim['application']['commit'][:7]}, "
+                       f"tree {tree['head']} (src/ {tree['src']}{frozen}); binary {sim['binary']['sha256'][:8]} of "
+-                      f"{sim['binary']['bytes']} bytes, built {sim['binary']['built']}{boot}", flush=True)
++                      f"{sim['binary']['bytes']} bytes, built {sim['binary']['built']}{boot}{no_card}", flush=True)
++                if card == "absent":
++                    absent = ["sd"]
++                    print("simulator: no SD card; a story stops as skipped at its first step that needs one", flush=True)
+             r = run_story(d, story, absent)
+             path = out / "traces" / f"{sid}.{args.target}.json"
+             path.parent.mkdir(parents=True, exist_ok=True)

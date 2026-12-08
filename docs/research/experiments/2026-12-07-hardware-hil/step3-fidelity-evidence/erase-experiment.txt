@@ -1,0 +1,41 @@
+# 2026-12-08 18:56 CET: what the erase step of flash.sh does, measured on the bench board after the Rust image of 18:35 was restored and verified (sha256 8187d28b...). The exact command of flash.sh (no serial, no connect-under-reset), full output; then the flash read back again:
+# 18:56:04 CET: st-flash erase, the exact command of flash.sh (no serial, no connect-under-reset), full output:
+st-flash 1.8.0
+2026-12-08T18:56:05 INFO common.c: STM32F46x_F47x: 256 KiB SRAM, 2048 KiB flash in at least 16 KiB pages.
+Mass erasing.................
+Mass erase completed successfully.
+st-flash erase rc=0
+2026-12-08T18:56:21 INFO common.c: read from address 0x08000000 size 2097152
+# 19:19:45 CET: the analysis of the two readbacks (the backup of 18:35 and the readback of 18:56), run again with the 24 sectors of the F469.
+# The first analysis, at 18:56, laid 20 sectors of up to 128 KiB over the 2 MiB and numbered the second megabyte 12 to 19; the addresses it gave are these.
+# flash_sectors.py rust-port-2026-12-08-1835.bin after-erase.bin
+sectors with content before: 0 to 23
+sectors with content after:  12 to 23
+sectors the command emptied: 0 to 11 (0x08000000..0x08100000)
+sectors that kept their content: 12 to 23
+sector  start       size  before: blocks with content   after
+     0  0x08000000    16K                      16       0
+     1  0x08004000    16K                      16       0
+     2  0x08008000    16K                      16       0
+     3  0x0800c000    16K                      16       0
+     4  0x08010000    64K                      64       0
+     5  0x08020000   128K                     128       0
+     6  0x08040000   128K                     128       0
+     7  0x08060000   128K                     128       0
+     8  0x08080000   128K                     128       0
+     9  0x080a0000   128K                     128       0
+    10  0x080c0000   128K                     128       0
+    11  0x080e0000   128K                     128       0
+    12  0x08100000    16K                      16      16
+    13  0x08104000    16K                      16      16
+    14  0x08108000    16K                      16      16
+    15  0x0810c000    16K                      16      16
+    16  0x08110000    64K                      64      64
+    17  0x08120000   128K                     128     128
+    18  0x08140000   128K                     128     128
+    19  0x08160000   128K                     128     128
+    20  0x08180000   128K                     128     128
+    21  0x081a0000   128K                     128     128
+    22  0x081c0000   128K                     128     128
+    23  0x081e0000   128K                     122     122
+# what the command does in the source of stlink 1.8.0, and the sizes of the sectors in the driver of openocd: erase-source.txt

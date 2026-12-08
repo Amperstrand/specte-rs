@@ -1,0 +1,10 @@
+# .venv/bin/python tools/gen_port_map.py --check
+# 2026-12-08 19:00:20 CET
+port/map.json is not what the evidence gives: run tools/gen_port_map.py
+proof: last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started
+stories: 124, proven on every executor: 65
+states: 108 rows, done 66 (0 of them on a screen the Slint window does not fully draw), exercised 71, never exercised 37
+commands: 18 rows, done 8 (0 of them on a screen the Slint window does not fully draw), exercised 8, never exercised 10
+menus: 22 rows, done 17 (0 of them on a screen the Slint window does not fully draw), exercised 18, never exercised 4
+rows by status: {'done': 91, 'no test': 56, 'no ui element': 1}
+# exit status: 1

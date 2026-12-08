@@ -1,0 +1,7 @@
+18:33:12 sim-card-absent start (SPECTER_LEGACY_SD=absent)
+18:35:37 sim-card-absent pairs rc=0 6 of 6 stories PASS
+18:35:41 sim-card-absent compared
+18:35:41 sim-boot-only start (SPECTER_LEGACY_BOOT=/root/src/worktrees/specter-diy-hil-spike/boot/main/boot.py)
+18:38:05 sim-boot-only pairs rc=0 6 of 6 stories PASS
+18:38:09 sim-boot-only compared
+18:38:09 done

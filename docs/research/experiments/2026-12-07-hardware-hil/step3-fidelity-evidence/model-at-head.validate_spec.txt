@@ -1,0 +1,6 @@
+# the model at HEAD 1446797 (git archive HEAD), with spec/stories/wallet_types_v1.json of this change added and nothing else; tools/validate_spec.py run there
+story wallet_type.taproot_recommended: FAIL
+story wallet_type.nested_segwit_recommended: FAIL
+story wallet_type.legacy_custom_derivation: FAIL
+story wallet_type.multisig_no_recommendation: FAIL
+integrity errors: 0, stories failed: 4/124
