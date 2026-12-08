@@ -864,6 +864,26 @@ impl Descriptor {
         self.threshold
     }
 
+    /// What the legacy says of the wallet in a line (`Wallet.policy`): the class of
+    /// its script, then `single key`, or `k of n multisig`, with ` (sorted)` where the
+    /// keys are sorted in the script. Measured on the legacy simulator for the three
+    /// single-key classes; the multisig line is the text of embit's `brief_policy`.
+    pub fn policy(&self) -> String {
+        let class = match self.kind {
+            Kind::Pkh | Kind::ShMulti => "Legacy",
+            Kind::Wpkh | Kind::WshMulti => "Native Segwit",
+            Kind::ShWpkh | Kind::ShWshMulti => "Nested Segwit",
+        };
+        match self.threshold {
+            Some(k) => format!(
+                "{class}, {k} of {} multisig{}",
+                self.keys.len(),
+                if self.sorted { " (sorted)" } else { "" }
+            ),
+            None => format!("{class}, single key"),
+        }
+    }
+
     /// The number of address branches the descriptor derives (`{0,1}` gives two).
     pub fn num_branches(&self) -> usize {
         self.num_branches

@@ -1,11 +1,10 @@
 //! The framebuffer of the panel as the legacy trace console's `!fb` sends it.
 //!
-//! The harness decodes the dump of either firmware with one code (`decode_frame` and
-//! `frame_to_image` in `python/specter_harness/serial_board.py`), so this is that wire format
-//! and nothing else: a header with the geometry as the display controller has it, the pixels
-//! run-length coded and in base64 parts numbered from 1, then the acknowledgement with the
-//! count of parts. A record is never cut: a part holds whole records and takes one more when
-//! it is full.
+//! The dump of either firmware is meant to be decoded by one code, so this is that wire
+//! format and nothing else: a header with the geometry as the display controller has it, the
+//! pixels run-length coded and in base64 parts numbered from 1, then the acknowledgement with
+//! the count of parts. A record is never cut: a part holds whole records and takes one more
+//! when it is full. `tools/fb.py` decodes it with a decoder of its own.
 //!
 //! Nothing here knows hardware. The board is asked for the pixels and the geometry
 //! (`session::Board::framebuffer`); this module checks the one against the other and writes.

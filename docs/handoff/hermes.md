@@ -1,9 +1,14 @@
 # Handover: overseeing the two loops of specte-rs
 
-Updated 2026-12-07 12:47 by the second improvement session (OpenCode): IMP-021 landed on `origin/main`
-(`ffd796d`, `a9efa43`); this checkout's `main` is behind it on another lane's commit; the
-hardware spike has done its inventory (`IMP-027`); you decided that the bench board is
-flashed only as needed (`IMP-028`).
+Updated 2026-12-08 17:05 by the second improvement session (OpenCode), which closed its lane on the owner's word
+of 15:33 UTC. Its audit of the night is in `docs/research/experiments/2026-12-08-unattended-audit/report.md`
+(`IMP-038` to `IMP-046`), merged as `c82a00d` (#36), by the procedure of `docs/coordination/README.md`, on the
+owner's word. In short: `main` at `9b4e8ad` passed the gate; the story tool's traces are clean and
+its raw console log is not; the bytecode frozen in the default simulator is of another lineage of the sources; the
+simulator gave identical traces in three passes and no failure in 181 runs. The Rust lane ran the port on the board
+on 2026-12-08 (97 stories, 92 pass, 5 skipped for the missing card, 0 fail); PR #25 is open and, since #27, conflicts
+with `main` in `rust/board/README.md` and `rust/board/device/examples/loopback.rs`. What the board runs is in the newest
+note of `docs/windows/`.
 Before that 2026-12-07 07:20 UTC and 2026-12-06 22:15 UTC by the same session. First version 2026-12-06
 Before that 2026-12-06 22:15 UTC by the same session, and 16:15 UTC. First version 2026-12-06
 10:36 CET by the first improvement session (OpenCode, Herdr pane `w16:p2J`). For
@@ -160,6 +165,24 @@ Replaced 2026-12-06 15:55 UTC by the second session; item 1 and items 12 to 14 r
 added 2026-12-06 22:15 UTC by the same session. "Needs a word" means the owner's word for that
 action. Nothing below is started: every item needs a word.
 
+**First, since 2026-12-08 02:52 UTC, after the unattended night** (details in
+`docs/research/experiments/2026-12-08-unattended-audit/report.md`):
+
+1. **A person at the bench, two minutes, with the port on the board:** one tap on the panel while
+   `rust/board/tools/console.py` is open (one `pointer` line closes milestone 2 of the port), and a photo of the
+   panel next to the picture read from its framebuffer. At 02:52 UTC the board ran the port without the wallet
+   (image `3a15de53…`); later windows put their own images on it (the newest note of `docs/windows/` says
+   which); OpenOCD `reset run` restarts it.
+2. **PR #25** (`rust/board-on-hardware`: the port on the board; 97 stories, 92 pass, 5 skipped for the missing
+   card, 0 fail). Since #27 it conflicts with `main` in `rust/board/README.md` and
+   `rust/board/device/examples/loopback.rs`: `main` has to be merged into it first, and its changes under
+   `python/specter_harness/` want your word. Nothing found in the audit blocks it otherwise.
+3. **The legacy image goes back when a legacy run is wanted:** flash
+   `ai-legion-small:/opt/bench/backups/specter-hil-3380443c.bin` (untouched), then OpenOCD `reset run`.
+4. **Words:** `IMP-035` (one microSD card makes the five skipped story lines judgeable on either firmware),
+   `IMP-044` (a public test seed and test mnemonic for HIL builds), and the ccid campaign, still stopped by its stop
+   file (restart steps in section 2).
+
 Where the loops stand (2026-12-07, 08:15 UTC): the production loop is stopped. Its code on
 `origin/main` is right (IMP-021 screens the trap path), but this checkout's `main` is behind on
 another lane's unpushed commit, so the supervisor here still runs the old code: it must not be
@@ -289,12 +312,25 @@ start and one when you stop.
   (pane `w16:p38`), three relays to `specte-hil-spike` | on the owner's answers: created
   `ai-legion-small:/tmp/opencode/overnight-stop` and stopped two user units of the ccid lane there
   (`f469-campaign.service`, `f469-console.service`; left enabled). No device action, nothing committed |
+| 2026-12-08 01:02 to 02:52 UTC | opencode, second improvement session, the same run | unattended audit on the owner's
+  word: gate and status on `9b4e8ad` (PASS), fixture gap by the project's own rule, scan for wallet words in the
+  tooling's files, frozen-bytecode variant of the simulator, soak of both suites on the executors (181 runs, no
+  failure) and of the story tool (three passes, identical traces), a review of three code paths of PR #25
+  (worktree `specte-rs-audit-soak` and scratch `/tmp/opencode/audit-soak`: both removed; 3,548 dead simulator
+  directories and one orphaned simulator of the closed spike removed from the host; `IMP-038` to `IMP-046`) |
+  released the seat the closed spike still held and gave the board to `specte-rs-rust-board`; no device action by
+  this session; nothing committed |
+| 2026-12-08 16:38 to 16:55 UTC | opencode, second improvement session, the same run | closing the lane on the owner's
+  word of 15:33 UTC: the audit merged as #36 (`c82a00d`) by the runbook's merge procedure; the merged local
+  branch `rust/board-f469` deleted | no device action; one pull request of its own, #36, merged on the owner's word |
 | 2026-12-07 09:07 UTC (row written at close, 12:20 UTC) | opencode, Herdr agent `specte-hil-spike` (parallel session) | hardware spike, step 1: trace console on the board (IMP-027) | started under the owner's word of 09:55 CET ("you can flash the stm32f469 as much as you need to"): own worktree `/root/src/worktrees/specter-diy-hil-spike` of the legacy fork, branch `hil-spike/trace-console`; seat `f469-specter-film` acquired 09:07 UTC; the board's former image backed up before the first flash (`ai-legion-small:/opt/bench/backups/f469-hil-unknown-2026-12-07.bin`); this start row was not written at the start |
 | 2026-12-07 09:07 to 12:13 UTC | opencode, Herdr agent `specte-hil-spike` (parallel session) | hardware spike, step 1: done: `crawl.033` passes on the board (IMP-027 measured; IMP-029, IMP-030, IMP-031 written) | at least five flashes (10:18, 12:07, 12:15, 12:35, 13:03 CET), the last at 12:03 UTC, every flashed image kept under `/opt/bench/backups/`; two GCC 13.2.1 fixes and a trace console in the HIL worktree, uncommitted; 4 of 4 steps on two boots, compared with the story's expect values, not with the simulator's trace; found: another lane's boot-enabled campaign resets the board every 7 min 38 s and its daemon holds the console (IMP-029; not stopped, the owner decides); the firmware's wipe does not fit this board, so only a reflash gave a fresh device (IMP-030); the place was released at 12:09:02 UTC while held, taken again 12:11:53 to 12:13:06 UTC and released; no exporter restarted; report in the worktree `/root/src/worktrees/specte-rs-hil-spike`, `docs/research/experiments/2026-12-07-hardware-hil/step1-report.md`, uncommitted; the board is left on the trace firmware with PIN 1234 set, per the owner's default relayed after 12:06 UTC |
 | 2026-12-07 12:30 UTC | opencode, Herdr agent `specte-hil-spike` (parallel session) | the owner's decision on flashing relayed to this lane; recorded in its notes and in the backlog (IMP-028 evidence, IMP-030 extended, IMP-032 written) | no hardware action; waiting in its pane for the owner's answers on the other lane's campaign on the board and on a fresh device per run; step 2 not started |
 | 2026-12-07 12:46 to 14:05 UTC (row written at 14:05 UTC) | opencode, Herdr agent `specte-hil-spike` (parallel session) | correction of its own 12:13 UTC row, and unit 1 committed: the two GCC 13 fixes and the trace console (IMP-027, IMP-031) | the claim "the firmware's wipe does not fit this board" was wrong: `pyb.Flash()` numbers the whole flash (partition 1 starts at block 256, `ports/stm32/storage.c`), so the wipe's own block map is this layout; run on the board at 13:23 UTC: `!wipe` answers `wiping` after 7 s, the board reboots by itself and shows "Choose your PIN code" 20 s after the command (IMP-030 corrected); build D (micropython at the pinned 4716923, the libc fix in `ports/stm32/Makefile`; 1,510,932 bytes, sha256 `da55fb8a0922a4c1`) flashed 13:22 UTC after a mass erase, image kept under `/opt/bench/backups/`; `crawl.033` from `!wipe`: 4 of 4 steps in 41 to 42 s, four passes (three failures in between were this lane's console parser's, not the board's); seat `f469-specter-film` taken again 12:50 UTC and held; direct console path through the exporter's ser2net (port 49877); pushed, none merged: Amperstrand/micropython#2, Amperstrand/f469-disco#3, Amperstrand/specter-diy#60 (CI green); the report is corrected in place with an addendum and is still uncommitted at 14:05 UTC; the board runs build D with PIN 1234 set |
 | 2026-12-07 14:05 to 14:55 UTC (row written at 14:55 UTC) | opencode, Herdr agent `specte-hil-spike` (parallel session) | unit 2, the board's identity (IMP-032), done and committed; unit 1's specte-rs side committed | Amperstrand/specte-rs#16 opened with the generator and steps 0 and 1 (evidence hint-masked), then unit 2: `!identity` in the generated console, a SHA-256 over both loadable parts of the image with the filesystem area left out, plus the end addresses, the chip ID, the build commit and optional file trees (a missing tree is reported and changes the value); `tools/bundle_identity.py` predicts the answer from the image file; on the board builds F and G each answered the value predicted from their own image, unchanged over a wipe and a story (six reads equal), stale data behind the image seen by value and by `tail_end`; found: `st-flash erase` without arguments left the last 128 KiB sector of this board unerased (one observation), and a line sent before the first snapshot arrives truncated; five writes between 14:17 and 14:41 UTC (builds E, F, G, 2 KiB of junk behind the image, F again after a mass erase), every image kept under `/opt/bench/backups/`; Amperstrand/specter-diy#60 carries the new module (c05f9ef); the specte-rs gate is not run yet for this branch (promised in the pull request); the board runs build G with PIN 1234 set; seat `f469-specter-film` held since 12:50 UTC |
 | 2026-12-07 14:55 to 19:30 UTC (row written at 19:30 UTC) | opencode, Herdr agent `specte-hil-spike` (parallel session) | step 2, the stories on the board, done and committed; lane at a step boundary | serial executor behind the `device.py` contract (`python/specter_harness/serial_board.py`, `tools/run_stories.py`): both suites on the board with build L (97431901): recorded 38 stories, 35 pass, 3 skipped; edge 59 stories, 57 pass, 2 skipped; none fails; the board's identity equalled the image's in every run; the five skipped lines save to an SD card and the board reports none (IMP-035); 91 of the 92 passing traces equal the simulator's, `crawl.006` lists the wallet types in another order on the board (the application's OrderedDict over a literal, IMP-034); found: no run of 3 KiB in the heap after a wallet is created (IMP-033; the console writes piece by piece), NUL bytes before the first command after a flash, lines in flight lost within the first seconds after a reset, two screens on the way back from the QR scanner, one reboot nobody requested (not again in 150 wipes and 25 idle minutes); three mistakes of the lane's own tool corrected and dated in the report (the screen before a step never advanced, a step judged too early, a skip rule too broad); report `step2-board-stories.md` with evidence; commits on Amperstrand/specte-rs#16: c139e4e, 55e42bc, fef38a0, 448f5c5, 2a79436, 8a03192, c18432a, gate PASS three times by hand, last on c18432a; Amperstrand/specter-diy#60 at df34917 (CI green); board on build L, idle; seat `f469-specter-film` held since 12:50 UTC; at release the board goes back to what the bench expects (ccid-firmware-rs per the fork's note 9.7, or the image found at the start: the owner's word); brief's step 2 (screenshots) not started; read for it: panel 480x800, layer buffer at 0xC0000000, 32 bits a pixel |
+| 2026-12-08 05:42 UTC | Hermes cron `specte-rs-research-wake`, third fire | EXP-A, step 4: candidate contracts for traced functions with a counterpart in rust/model, replayed with the vector dispatcher | in progress: own worktree `specte-rs-research-20261208`, branch `research/EXP-A-20261208`, from `origin/main` `59ac529` (PRs #8 and #9 are merged; the night window ended 2026-12-07 05:10 UTC, so nobody holds EXP-A). |
+| 2026-12-08 05:42 to 05:57 UTC | Hermes cron `specte-rs-research-wake`, third fire | EXP-A, step 4: candidate contracts for the traced functions with a Rust counterpart, replayed with the vector dispatcher: stopped | done: PR https://github.com/Amperstrand/specte-rs/pull/29, branch `research/EXP-A-20261208`, commit `c35e5f4`: `tools/research/contracts_from_trace.py` (new), `docs/research/exp/a/counterparts.json` (new), `docs/research/exp/a/2026-12-08-contracts.json` (new, masked), README step 4, registry (EXP-A `running` to `done`, evidence, four follow-ups). One counterpart is driven (`embit.bip39.mnemonic_is_valid` to `specte_wallet::mnemonic::is_valid`): 493 comparable vectors, 379 agree, 114 differ (double, leading and trailing spaces: the port accepts, the firmware rejects); 572 polymod and 7 is_liquid vectors have no port. Nobody holds EXP-A now. Worktree removed. |
 
 The times of the first line are CET, of the second UTC.
 
@@ -421,6 +457,21 @@ questions and follow-ups is `docs/research/registry.json`
 
 ## 10. History of this file
 
+- 2026-12-08 16:38 to 17:10 UTC: the lane closed on the owner's word of 15:33 UTC. The audit of the night merged
+  as `c82a00d` (#36) by the runbook's merge procedure: the gate passed on the merged tree, the evidence is on the
+  pull request, and the tree of `main` after the merge is the tree that was gated. The merged local branch
+  `rust/board-f469` deleted; nothing of this session runs. PR #25 found conflicting with `main` since #27, in two
+  files of `rust/board`.
+- 2026-12-08 01:02 to 02:52 UTC: the owner asked for research or audits to run unattended for five hours. The closed
+  spike's hold on the seat was released and the Rust lane given the board; it ran the port there (97 stories, 92 pass,
+  5 skipped, 0 fail; PR #25 open). `main` at `9b4e8ad` passes the gate; the figure for transitions that need hardware
+  counts by name (58: QR 22, SD 22, smartcard 21) while 84 simulator-testable transitions and 10 host commands wait
+  for stories; the story tool's traces carry no hint words, its raw console log and the untracked framebuffer evidence
+  do; the bytecode frozen in the default simulator is stale; 181 runs on three executors without one failure; three
+  passes of the story tool give identical traces, and layout traces keep addresses in clear. Report:
+  `docs/research/experiments/2026-12-08-unattended-audit/report.md`. While clearing up: 3,548 scratch directories
+  of failed simulator starts removed from /tmp and an orphaned simulator of the closed spike stopped
+  (`IMP-046`). `IMP-038` to `IMP-046` written.
 - 12:47 UTC: the owner authorized changes to any Amperstrand repository for today's goal, the two
   repositories tested on the F469. `specte-rs-rust-board` started (brief `rust-board-brief.md`).
   On the owner's answers the ccid lane's campaign and console daemon on the board were stopped

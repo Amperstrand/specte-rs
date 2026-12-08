@@ -34,37 +34,41 @@ and takes one from the words the `mnemonic` command sends.
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
-hash functions (`low-memory` of `specte-wallet`): the only build that fits.
+hash functions (`low-memory` of `specte-wallet`). At this head that build no longer links
+at `opt-level = 3` (3,680 bytes over the flash); it links with `opt-level = "s"`, set for
+one build:
 
 ```
-cargo build --release -p specte-board --features wallet
+cargo build --release -p specte-board   # the recorded answers
+CARGO_PROFILE_RELEASE_OPT_LEVEL=s cargo build --release -p specte-board --features wallet
 ```
 
 | firmware, release | text | data | bss | left in the flash |
 |---|---|---|---|---|
-| the recorded answers (default) | 858,552 | 80 | 7,680 | 1,238,496 |
-| the real wallet, small tables (`wallet`) | 2,090,128 | 84 | 8,024 | 6,908 |
+| the recorded answers (default), `opt-level = 3` | 852,240 | 80 | 7,760 | 1,244,784 |
+| the real wallet, small tables (`wallet`), `opt-level = "s"` | 1,584,760 | 84 | 8,232 | 512,300 |
+| the same, `opt-level = 3` | does not link | | | 3,680 over |
 
-The flash of the board is 2 MiB (2,097,152 bytes): the second build is 2,090,244 bytes and
-leaves 6,908 of them. The length is the image's, as the firmware says it in `!identity`
-(`image.bytes`): 40 bytes more than the text and data that `size` counts.
-Of that build, the identity of the image, the figures of the wallet's calls and the entropy
-of the chip take 7,992 bytes (`851b3e10…` without them, 2,082,228 bytes): a wallet that
-grows by more than what is left does not link at `opt-level = 3`, and the decision below is
-what makes room. The line of the console is 4,096 bytes long in the memory of the board
-(`bss`), not in the flash: it costs the flash 16 bytes.
-With the full tables of secp256k1 the wallet does not link: that build needs 3,155,356
-bytes of flash, 1,058,204 more than the board has (the figure the linker reports). Neither
-build with the wallet links in debug. The profile of the board is not changed for it
-(`opt-level = 3`). With `opt-level = "s"`, set for one build with
-`CARGO_PROFILE_RELEASE_OPT_LEVEL=s`, the build with the wallet is 1,581,124 bytes and leaves
-516,028 of the flash (1,568,276 bytes of text at `main` of 2026-12-07, where the one without
-the wallet left 728,788). On the board it costs nothing that shows: the journeys take the
-same time (35 to 37 s to recover a key, against 36 to 38), the wallet's calls to review a
-transaction and to sign are 11 % shorter (5.59 s and 5.67 s, against 6.30 s and 6.38 s),
-and the loading of a mnemonic is 44 % longer (860 ms, against 598 ms); three runs on that
-image and four on the other, the figures the same from run to run. Whether `low-memory` or
-`opt-level = "s"` becomes the default of the board is the owner's decision.
+The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
+image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
+the text and data that `size` counts. The wallet build at `opt-level = 3` linked until
+`main` took the addresses of the wallets and the lock (#30, #40): the image report 4
+proves on the board was built at `db17eaf`, before both, and was 2,090,244 bytes with
+6,908 left. At `main` of 2026-12-08 20:33Z it links with 5,680 left, and what this branch
+adds to it (the identity of the image, the figures of the wallet's calls, the entropy of
+the chip: 7,992 bytes at `db17eaf`) is more than that. With `opt-level = "s"` the build is
+1,584,852 bytes. The profile of the board is not changed for it (`opt-level = 3`):
+whether `"s"` becomes the board's is the owner's decision, and on the board it costs
+nothing that shows: the journeys take the same time (35 to 37 s to recover a key, against
+36 to 38), the wallet's calls to review a transaction and to sign are 11 % shorter (5.59 s
+and 5.67 s, against 6.30 s and 6.38 s), and the loading of a mnemonic is 44 % longer
+(860 ms, against 598 ms); three runs on an image with `"s"` and four on one without, both
+built at `db17eaf`.
+The line of the console is 4,096 bytes long in the memory of the board (`bss`), not in
+the flash: it costs the flash 16 bytes.
+With the full tables of secp256k1 the wallet does not link: at `main` of 2026-12-08
+18:18Z that build needed 3,174,112 bytes of flash, 1,076,960 more than the board has (the
+figure the linker reports). Neither build with the wallet links in debug.
 
 The screen tests of `specte-render` also write PNG pictures of what they drew, for a person
 to look at: every screen of the spec among them. They go to the directory named by

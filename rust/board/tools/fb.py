@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""The panel's picture from a console: one `!fb` dump, decoded with the harness's decoder, a PNG.
+"""The panel's picture from a console: one `!fb` dump, decoded, a PNG.
 
 The board is whatever answers `!fb` in the format of the legacy firmware's trace console: the
 Rust port on the STM32F469I-DISCO over the console of the bench, or the loopback device of
 this crate on the host. The dump is collected the way the harness's `SerialBoard.framebuffer`
-collects it, and decoded here. A checkout whose `python/specter_harness/serial_board.py` has
-the harness's own decoder and image writer (`--harness`, by default this repository's) is used
-too: the harness's decoder has to give the same framebuffer, and its picture is compared with
-this tool's.
+collects it, and decoded by a decoder of this tool's own. A checkout whose
+`python/specter_harness/serial_board.py` has the harness's own decoder and image writer
+(`--harness`, by default this repository's) is read too, and the tool fails unless that
+decoder gives the same framebuffer and the same picture.
 
     tools/fb.py --loopback --out host.png
     tools/fb.py --loopback --out host-menu.png '{"cmd":"digits","value":"1234"}' '{"cmd":"pin","value":"1234"}'
@@ -58,14 +58,17 @@ def decode(header: dict, parts: dict[int, str]) -> bytes:
     out = bytearray()
     i = 0
     while i < len(records):
-        n = records[i]
-        i += 1
-        if n == 255:
-            n = 1 + records[i] + (records[i + 1] << 8)
-            i += 2
-        if n == 0:
-            raise SystemExit(f"a record says a run of 0 pixels at byte {i - 1}")
-        out += records[i : i + bpp] * n
+        try:
+            n = records[i]
+            i += 1
+            if n == 255:
+                n = 1 + records[i] + (records[i + 1] << 8)
+                i += 2
+            if n == 0:
+                raise SystemExit(f"a record says a run of 0 pixels at byte {i - 1}")
+            out += records[i : i + bpp] * n
+        except IndexError:
+            raise SystemExit(f"the records end in the middle of a run at byte {i - 1}") from None
         i += bpp
     if len(out) != header["pitch"] * header["lines"]:
         raise SystemExit(f"{len(out)} bytes decoded; the header says {header['pitch'] * header['lines']}")
@@ -81,7 +84,8 @@ def to_image(header: dict, frame: bytes) -> "object":
         frame[y * pitch : y * pitch + width * 4] for y in range(lines))
     b, g, r, a = Image.frombytes("RGBA", (width, lines), rows).split()  # PIL reads the bytes as R first
     rgba = Image.merge("RGBA", (r, g, b, a))
-    bg = int(str(header.get("bg", "0x0")), 16)
+    bg = header.get("bg", 0)
+    bg = bg if isinstance(bg, int) else int(str(bg), 16)
     base = Image.new("RGBA", rgba.size, ((bg >> 16) & 255, (bg >> 8) & 255, bg & 255, 255))
     return Image.alpha_composite(base, rgba).convert("RGB")
 
@@ -133,6 +137,8 @@ def send_first(port, lines: list[str], timeout: float) -> None:
             ev = event_of(raw)
             if ev is None:
                 print(f"<= {raw.decode('utf-8', errors='replace')}", file=sys.stderr, flush=True)
+            elif ev.get("event") == "error":
+                raise SystemExit(f"refused, {line!r}: {ev.get('error')}")
             elif ev.get("event") == want:
                 if want == "ack" and ev.get("ok") is not True:
                     raise SystemExit(f"refused, {line!r}: {ev.get('error')}")
@@ -207,15 +213,23 @@ def main() -> int:
     image.save(args.out)
     said = dict(ack, header=header, host_ms=round(host_ms), sha256=hashlib.sha256(frame).hexdigest(),
                 png=str(args.out), size=list(image.size), mode=image.mode)
+    same = None
     if theirs is not None:
         decode_frame, frame_to_image = theirs
-        same = decode_frame(header, parts) == frame and frame_to_image(header, frame).convert("RGB").tobytes() == image.tobytes()
+        same_frame = decode_frame(header, parts) == frame
+        same_picture = (
+            frame_to_image(header, frame).convert("RGB").tobytes() == image.tobytes()
+        )
+        same = same_frame and same_picture
         said["harness_decoder_agrees"] = bool(same)
     print(json.dumps(said, sort_keys=True))
+    if same is False:
+        raise SystemExit("the harness's decoder gives another framebuffer or another picture than this tool's")
     if args.against:
         for threshold in (32, 0):
             overlay = args.out.with_name(f"{args.out.stem}.diff{threshold}.png")
-            diff = compare_images(args.against, args.out, channel_threshold=threshold, diff_path=overlay)
+            diff = compare_images(args.against, args.out, channel_threshold=threshold,
+                                  diff_path=overlay)
             print(json.dumps({"threshold": threshold, "differing": diff.differing,
                               "percent": round(diff.percent, 4), "max_channel_delta": diff.max_channel_delta,
                               "bbox": diff.bbox, "overlay": str(overlay)}))

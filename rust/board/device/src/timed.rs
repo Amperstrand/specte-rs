@@ -21,7 +21,7 @@ use alloc::string::String;
 
 use serde_json::{json, Value as J};
 
-use specte_model::{Crypto, Review, ShownMessage, Sighash};
+use specte_model::{Crypto, Review, ShownAddress, ShownMessage, Sighash};
 
 /// The clock the wrapper asks: microseconds since the board came up.
 pub type Micros = Box<dyn Fn() -> u64 + Send>;
@@ -95,6 +95,8 @@ pub enum Method {
     Answer,
     SignMessage,
     ShowMessage,
+    WalletAddress,
+    ShowAddress,
     Slip77,
     CheckWallet,
     AddWallet,
@@ -103,8 +105,12 @@ pub enum Method {
     Generate,
     Phrase,
     LoadMnemonic,
+    MnemonicIsValid,
     LoadKept,
     Unload,
+    Lock,
+    Unlock,
+    IsLocked,
     Review,
     Sign,
     Cancel,
@@ -117,6 +123,8 @@ impl Method {
             Method::Answer => "answer",
             Method::SignMessage => "sign_message",
             Method::ShowMessage => "show_message",
+            Method::WalletAddress => "wallet_address",
+            Method::ShowAddress => "show_address",
             Method::Slip77 => "slip77",
             Method::CheckWallet => "check_wallet",
             Method::AddWallet => "add_wallet",
@@ -125,18 +133,24 @@ impl Method {
             Method::Generate => "generate",
             Method::Phrase => "phrase",
             Method::LoadMnemonic => "load_mnemonic",
+            Method::MnemonicIsValid => "mnemonic_is_valid",
             Method::LoadKept => "load_kept",
             Method::Unload => "unload",
+            Method::Lock => "lock",
+            Method::Unlock => "unlock",
+            Method::IsLocked => "is_locked",
             Method::Review => "review",
             Method::Sign => "sign",
             Method::Cancel => "cancel",
         }
     }
 
-    const ALL: [Method; 16] = [
+    const ALL: [Method; 22] = [
         Method::Answer,
         Method::SignMessage,
         Method::ShowMessage,
+        Method::WalletAddress,
+        Method::ShowAddress,
         Method::Slip77,
         Method::CheckWallet,
         Method::AddWallet,
@@ -145,8 +159,12 @@ impl Method {
         Method::Generate,
         Method::Phrase,
         Method::LoadMnemonic,
+        Method::MnemonicIsValid,
         Method::LoadKept,
         Method::Unload,
+        Method::Lock,
+        Method::Unlock,
+        Method::IsLocked,
         Method::Review,
         Method::Sign,
         Method::Cancel,
@@ -159,6 +177,8 @@ pub struct Stats {
     answer: Stat,
     sign_message: Stat,
     show_message: Stat,
+    wallet_address: Stat,
+    show_address: Stat,
     slip77: Stat,
     check_wallet: Stat,
     add_wallet: Stat,
@@ -167,8 +187,12 @@ pub struct Stats {
     generate: Stat,
     phrase: Stat,
     load_mnemonic: Stat,
+    mnemonic_is_valid: Stat,
     load_kept: Stat,
     unload: Stat,
+    lock: Stat,
+    unlock: Stat,
+    is_locked: Stat,
     review: Stat,
     sign: Stat,
     cancel: Stat,
@@ -198,6 +222,8 @@ impl Stats {
             Method::Answer => &self.answer,
             Method::SignMessage => &self.sign_message,
             Method::ShowMessage => &self.show_message,
+            Method::WalletAddress => &self.wallet_address,
+            Method::ShowAddress => &self.show_address,
             Method::Slip77 => &self.slip77,
             Method::CheckWallet => &self.check_wallet,
             Method::AddWallet => &self.add_wallet,
@@ -206,8 +232,12 @@ impl Stats {
             Method::Generate => &self.generate,
             Method::Phrase => &self.phrase,
             Method::LoadMnemonic => &self.load_mnemonic,
+            Method::MnemonicIsValid => &self.mnemonic_is_valid,
             Method::LoadKept => &self.load_kept,
             Method::Unload => &self.unload,
+            Method::Lock => &self.lock,
+            Method::Unlock => &self.unlock,
+            Method::IsLocked => &self.is_locked,
             Method::Review => &self.review,
             Method::Sign => &self.sign,
             Method::Cancel => &self.cancel,
@@ -267,6 +297,29 @@ impl Crypto for TimedCrypto {
         })
     }
 
+    fn wallet_address(
+        &self,
+        wallet: &str,
+        index: u32,
+        branch: u32,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
+        self.timed(Method::WalletAddress, |inner| {
+            inner.wallet_address(wallet, index, branch, network)
+        })
+    }
+
+    fn show_address(
+        &self,
+        command: &str,
+        args: &str,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
+        self.timed(Method::ShowAddress, |wallet| {
+            wallet.show_address(command, args, network)
+        })
+    }
+
     fn slip77(&self) -> Result<String, String> {
         self.timed(Method::Slip77, |wallet| wallet.slip77())
     }
@@ -305,12 +358,30 @@ impl Crypto for TimedCrypto {
         self.timed_mut(Method::LoadMnemonic, |wallet| wallet.load_mnemonic(words))
     }
 
+    fn mnemonic_is_valid(&self, words: &str) -> bool {
+        self.timed(Method::MnemonicIsValid, |wallet| {
+            wallet.mnemonic_is_valid(words)
+        })
+    }
+
     fn load_kept(&mut self, from: &str) -> Result<(), String> {
         self.timed_mut(Method::LoadKept, |wallet| wallet.load_kept(from))
     }
 
     fn unload(&mut self) {
         self.timed_mut(Method::Unload, |wallet| wallet.unload())
+    }
+
+    fn lock(&mut self) {
+        self.timed_mut(Method::Lock, |wallet| wallet.lock())
+    }
+
+    fn unlock(&mut self) {
+        self.timed_mut(Method::Unlock, |wallet| wallet.unlock())
+    }
+
+    fn is_locked(&self) -> bool {
+        self.timed(Method::IsLocked, |wallet| wallet.is_locked())
     }
 
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String> {
@@ -360,6 +431,25 @@ mod tests {
             self.says("show_message");
             Err("refused".into())
         }
+        fn wallet_address(
+            &self,
+            _w: &str,
+            _i: u32,
+            _b: u32,
+            _n: &str,
+        ) -> Result<Option<ShownAddress>, String> {
+            self.says("wallet_address");
+            Ok(None)
+        }
+        fn show_address(
+            &self,
+            _c: &str,
+            _a: &str,
+            _n: &str,
+        ) -> Result<Option<ShownAddress>, String> {
+            self.says("show_address");
+            Ok(None)
+        }
         fn slip77(&self) -> Result<String, String> {
             Ok(self.says("slip77"))
         }
@@ -388,12 +478,26 @@ mod tests {
             self.says("load_mnemonic");
             Ok(())
         }
+        fn mnemonic_is_valid(&self, _w: &str) -> bool {
+            self.says("mnemonic_is_valid");
+            true
+        }
         fn load_kept(&mut self, _f: &str) -> Result<(), String> {
             self.says("load_kept");
             Ok(())
         }
         fn unload(&mut self) {
             self.says("unload");
+        }
+        fn lock(&mut self) {
+            self.says("lock");
+        }
+        fn unlock(&mut self) {
+            self.says("unlock");
+        }
+        fn is_locked(&self) -> bool {
+            self.says("is_locked");
+            false
         }
         fn review(&mut self, _p: &str, _n: &str) -> Result<Review, String> {
             self.says("review");
@@ -442,6 +546,8 @@ mod tests {
             7, 5, // answer: began 7, ended 12: 5
             1, 30, // load_mnemonic: 30
             2, 3, // show_message: 3
+            6, 11, // show_address: 11
+            8, 9, // wallet_address: 9
             4, 100, // sign: 100
         ]);
         assert_eq!(
@@ -453,7 +559,17 @@ mod tests {
             wallet.show_message("m/0 sign me", "regtest"),
             Err("refused".to_string())
         );
+        assert_eq!(
+            wallet.show_address("showaddr", "wpkh m/84h/1h/0h/0/0", "regtest"),
+            Ok(None)
+        );
+        assert_eq!(
+            wallet.wallet_address("Registered", 0, 0, "regtest"),
+            Ok(None)
+        );
         assert_eq!(wallet.sign(Sighash::Provided), Ok("sign".into()));
+        assert_eq!(stats.get(Method::ShowAddress).last_us, 11);
+        assert_eq!(stats.get(Method::WalletAddress).calls, 1);
         assert_eq!(
             stats.get(Method::Answer),
             Figures {
@@ -483,7 +599,17 @@ mod tests {
             .map(String::as_str)
             .collect();
         names.sort_unstable();
-        assert_eq!(names, ["answer", "load_mnemonic", "show_message", "sign"]);
+        assert_eq!(
+            names,
+            [
+                "answer",
+                "load_mnemonic",
+                "show_address",
+                "show_message",
+                "sign",
+                "wallet_address"
+            ]
+        );
         assert_eq!(said["sign"]["worst_us"], json!(100));
         assert_eq!(said["answer"]["calls"], json!(1));
     }

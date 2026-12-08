@@ -1,0 +1,42 @@
+{
+ "robot": {
+  "generated legacy_sim": "32/32 full passes, 78\u201382 s",
+  "generated legacy_sim_frozen": "0/32 full passes, 6\u20139 s",
+  "generated rust_sim": "33/33 full passes, 5\u20137 s",
+  "generated spec": "33/33 full passes, 1\u20132 s",
+  "nightly legacy_sim": "27/27 full passes, 77\u201379 s",
+  "nightly legacy_sim_frozen": "0/27 full passes, 6\u20137 s",
+  "nightly rust_sim": "28/28 full passes, 4\u20135 s",
+  "nightly spec": "28/28 full passes, 1\u20132 s",
+  "recorded legacy_sim": "0/4 full passes, 0\u20131 s",
+  "recorded legacy_sim_frozen": "0/4 full passes, 0\u20131 s",
+  "recorded rust_sim": "0/4 full passes, 0\u20130 s",
+  "recorded spec": "0/4 full passes, 0\u20133 s"
+ },
+ "stories": {
+  "recorded": {
+   "stories": 38,
+   "passes": 3,
+   "verdicts": [
+    null,
+    null,
+    null
+   ],
+   "trace_same": 38,
+   "layout_diff": 10,
+   "geo_diff": 0
+  },
+  "edges": {
+   "stories": 59,
+   "passes": 3,
+   "verdicts": [
+    null,
+    null,
+    null
+   ],
+   "trace_same": 59,
+   "layout_diff": 13,
+   "geo_diff": 0
+  }
+ }
+}
