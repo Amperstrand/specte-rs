@@ -42,10 +42,12 @@ cargo build --release -p specte-board --features wallet
 
 | firmware, release | text | data | bss | left in the flash |
 |---|---|---|---|---|
-| the recorded answers (default) | 858,560 | 80 | 7,680 | 1,238,512 |
-| the real wallet, small tables (`wallet`) | 2,090,120 | 84 | 8,024 | 6,948 |
+| the recorded answers (default) | 858,552 | 80 | 7,680 | 1,238,496 |
+| the real wallet, small tables (`wallet`) | 2,090,128 | 84 | 8,024 | 6,908 |
 
-The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 6,948 of them.
+The flash of the board is 2 MiB (2,097,152 bytes): the second build is 2,090,244 bytes and
+leaves 6,908 of them. The length is the image's, as the firmware says it in `!identity`
+(`image.bytes`): 40 bytes more than the text and data that `size` counts.
 Of that build, the identity of the image, the figures of the wallet's calls and the entropy
 of the chip take 7,992 bytes (`851b3e10…` without them, 2,082,228 bytes): a wallet that
 grows by more than what is left does not link at `opt-level = 3`, and the decision below is

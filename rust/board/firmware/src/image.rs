@@ -72,10 +72,9 @@ fn image_bytes() -> Result<usize, &'static str> {
 /// the unit reads it from its first byte. A last group short of four is made up with zero
 /// bytes, as the software model makes it up.
 fn feed(crc: &mut Crc<'_>, bytes: &[u8]) {
-    let whole = bytes.chunks_exact(4);
-    let tail = whole.remainder();
+    let (whole, tail) = bytes.as_chunks::<4>();
     for group in whole {
-        crc.feed_word(u32::from_le_bytes([group[0], group[1], group[2], group[3]]).swap_bytes());
+        crc.feed_word(u32::from_le_bytes(*group).swap_bytes());
     }
     if !tail.is_empty() {
         let mut made_up = [0u8; 4];

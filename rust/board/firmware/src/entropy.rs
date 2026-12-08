@@ -74,19 +74,26 @@ impl specte_crypto::Entropy for ChipEntropy {
         if up.is_err() {
             return false;
         }
-        for chunk in bytes.chunks_mut(4) {
+        // a group of four bytes takes a word, a group short of four the first bytes of one
+        let mut fill = |group: &mut [u8]| -> bool {
             let word = match Self::word() {
-                Ok(word) => word,
+                Ok(word) => word.to_ne_bytes(),
                 Err(_) => {
                     // the generator is started over, for the next time it is asked
                     *up = Self::start();
                     return false;
                 }
             };
-            for (slot, byte) in chunk.iter_mut().zip(word.to_ne_bytes()) {
-                *slot = byte;
+            let take = group.len();
+            group.copy_from_slice(&word[..take]);
+            true
+        };
+        let (groups, rest) = bytes.as_chunks_mut::<4>();
+        for group in groups {
+            if !fill(group) {
+                return false;
             }
         }
-        true
+        rest.is_empty() || fill(rest)
     }
 }
