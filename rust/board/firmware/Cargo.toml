@@ -36,8 +36,8 @@ stm32-metapac = { workspace = true }
 default = []
 # The real wallet behind the model's `Crypto` seam instead of the recorded answers, with
 # the small tables of secp256k1 and of the hash functions (`low-memory` of
-# `specte-crypto`). With the full tables the wallet does not link: 3,171,340 bytes of
-# flash, 1,074,188 over what the board has. With the small tables it links at
-# `opt-level = "s"` and not at `opt-level = 3` (3,680 bytes over; the README has the
+# `specte-crypto`). With the full tables the wallet does not link: 3,182,604 bytes of
+# flash, 1,085,452 over what the board has. With the small tables it links at
+# `opt-level = "s"` and not at `opt-level = 3` (5,580 bytes over; the README has the
 # figures). The key comes from the entropy of the chip (`stm32-rng`), or from words.
 wallet = ["dep:specte-crypto", "specte-crypto/low-memory"]
