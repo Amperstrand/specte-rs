@@ -41,7 +41,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
 
-pub use crypto::{Crypto, Review, ShownMessage, Sighash, VectorCrypto};
+pub use crypto::{Crypto, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, read_verify_address};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -862,6 +862,10 @@ impl Model {
         }
         self.wallet_before(&t)?;
         self.apply_set(&t.set, &flags);
+        // the screen of a wallet's address shows what the wallet derives for the index it is at
+        if t.to.as_deref() == Some("wallet.address") || (prev_state == "wallet.address" && t.to.as_deref() == Some("$self")) {
+            self.show_wallet_address();
+        }
         self.host_result = self.map_host_result(t.host_result.as_deref());
         let target = t.to.clone().unwrap_or_default();
         let depth = self.depth_of(&t);
@@ -923,6 +927,39 @@ impl Model {
         }
         self.words_leave_with_their_screens();
         Ok(snap)
+    }
+
+    /// The screen of a wallet's address, reached from the wallet list of the device: the
+    /// address and the policy the wallet gives for the wallet, index and branch the
+    /// screen is at. Where the wallet knows none (the recorded answers), nothing is set
+    /// and the screen keeps the placeholders of its tables.
+    pub fn show_wallet_address(&mut self) {
+        let wallet = self.str_var("wallet.name");
+        let index = self.int_var("index").max(0) as u32;
+        let branch = match self.str_var("branch").as_str() {
+            "Change" => 1,
+            branch => branch.trim_start_matches("Branch ").trim().parse().unwrap_or(0),
+        };
+        let network = self.str_var("network");
+        if let Ok(Some(shown)) = self.crypto.wallet_address(&wallet, index, branch, &network) {
+            self.set("address", Var::Str(shown.address.clone()));
+            self.set("policy", Var::Str(shown.policy.clone()));
+        }
+    }
+
+    /// What a request that shows an address puts on the screen: the wallet, its place
+    /// in it, the address and the policy the wallet gives.
+    fn show_address(&mut self, shown: &ShownAddress) {
+        let branch = match shown.branch {
+            0 => String::from("Receiving"),
+            1 => String::from("Change"),
+            branch => format!("Branch {branch}"),
+        };
+        self.set("wallet.name", Var::Str(shown.wallet.clone()));
+        self.set("index", Var::Int(i64::from(shown.index)));
+        self.set("branch", Var::Str(branch));
+        self.set("address", Var::Str(shown.address.clone()));
+        self.set("policy", Var::Str(shown.policy.clone()));
     }
 
     /// What the wallet must do before a row is applied, or the row is refused: the model
@@ -1235,6 +1272,14 @@ impl Model {
     }
 
 
+/// Whether the first 40 bytes of a request say `index=`, as the legacy reads them
+/// (`parse_stream` of its wallets app, `stream.read(40)`).
+fn names_an_index(request: &str) -> bool {
+    let head = request.as_bytes();
+    let head = &head[..head.len().min(40)];
+    head.windows(6).any(|window| window == b"index=")
+}
+
 /// The popup a host request showed first (later screens of the same request are not reported).
 fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot {
     for s in &model.trace {
@@ -1255,6 +1300,10 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             "sign".into()
         } else if request.contains('&') || prefix.starts_with("addwallet") {
             "addwallet".into()
+        } else if request.starts_with("bitcoin:") || request.starts_with("BITCOIN:") || Self::names_an_index(request) {
+            // the wallets app of the legacy claims a request that starts with the scheme of
+            // an address, or says `index=` in its first 40 bytes, before the import does
+            "verify_address".into()
         } else {
             "import_mnemonic".into()
         }
@@ -1376,6 +1425,32 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                         None
                     }
                     Ok(_) => Some(self.open_host("prompt.slip77")),
+                }
+            }
+            Some("wallet.address") => {
+                let network = self.str_var("network");
+                // the legacy finds the wallet that owns the address before any screen
+                // opens, and answers without one when it finds none
+                match self.crypto.show_address(&cmd_id, &self.host_args, &network) {
+                    Err(refused) => {
+                        self.host_result = Some(refused);
+                        None
+                    }
+                    Ok(shown) => {
+                        if let Some(shown) = &shown {
+                            self.show_address(shown);
+                        }
+                        // the legacy answers the address it was asked for, or success for
+                        // one it verified, however the screen closes: Close is how it ends.
+                        // Where no address is known the command table's rule answers
+                        let answer = match shown.as_ref() {
+                            _ if cmd_id == "verify_address" => String::from("success"),
+                            Some(shown) => shown.address.clone(),
+                            None => String::from("success"),
+                        };
+                        self.answer_signed = Some(answer);
+                        Some(self.open_host("wallet.address"))
+                    }
                 }
             }
             Some("prompt.backup") => Some(self.open_host("prompt.backup")),
@@ -2143,6 +2218,12 @@ mod view_model_tests {
         }
         fn show_message(&self, _request: &str, _network: &str) -> Result<ShownMessage, String> {
             Ok(ShownMessage { path: String::new(), message: String::new() })
+        }
+        fn wallet_address(&self, _wallet: &str, _index: u32, _branch: u32, _network: &str) -> Result<Option<ShownAddress>, String> {
+            Ok(None)
+        }
+        fn show_address(&self, _command: &str, _args: &str, _network: &str) -> Result<Option<ShownAddress>, String> {
+            Ok(None)
         }
         fn slip77(&self) -> Result<String, String> {
             Ok(String::new())

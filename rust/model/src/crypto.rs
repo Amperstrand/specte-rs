@@ -28,6 +28,78 @@ pub struct ShownMessage {
     pub message: String,
 }
 
+/// What the screen of a wallet's address shows: the wallet the address is of, its
+/// place in it, the address, and what the device says of the wallet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShownAddress {
+    /// The wallet that owns the address, as the device lists it.
+    pub wallet: String,
+    /// The index of the address in its branch.
+    pub index: u32,
+    /// The branch of the wallet the address is in: 0 is receiving, 1 is change.
+    pub branch: u32,
+    /// The address.
+    pub address: String,
+    /// One line on the wallet's policy, as the legacy `Wallet.policy` writes it.
+    pub policy: String,
+}
+
+/// A request to verify an address, as the legacy reads it before it looks for a wallet
+/// (`VERIFY_ADDRESS` of the wallets app): the address, and the index in the wallet the
+/// request names, `None` when it names none. `Err` is the line the legacy answers, and
+/// no screen opens: the lines are the ones of its simulator, which repeats the message
+/// of an exception it does not know after `Unknown error`.
+pub fn read_verify_address(request: &str) -> Result<(String, Option<i64>), String> {
+    // the legacy steps over a leading `bitcoin:` or `BITCOIN:`, then drops every `bitcoin:` left
+    let data = match request.get(..8) {
+        Some("bitcoin:") | Some("BITCOIN:") => &request[8..],
+        _ => request,
+    };
+    let data = data.replace("bitcoin:", "");
+    let unknown = |message: &str| format!("error: Unknown error {message}");
+    if !data.contains("index=") || !data.contains('?') {
+        return Err(String::from(
+            "error: Can't verify address with unknown index",
+        ));
+    }
+    let parts: Vec<&str> = data.split('?').collect();
+    if parts.len() != 2 {
+        return Err(unknown("too many values to unpack (expected 2)"));
+    }
+    // the first argument called `index` says the index
+    let mut index = None;
+    for arg in parts[1].split('&') {
+        if let Some(digits) = arg.strip_prefix("index=") {
+            index = Some(python_int(digits).map_err(|text| unknown(&text))?);
+            break;
+        }
+    }
+    Ok((String::from(parts[0]), index))
+}
+
+/// An integer as Python's `int()` reads it: blanks around it, a sign, digits. What does
+/// not read so is the message of its `ValueError`.
+fn python_int(text: &str) -> Result<i64, String> {
+    let text = text.trim();
+    let (negative, digits) = match text.as_bytes().first() {
+        Some(b'-') => (true, &text[1..]),
+        Some(b'+') => (false, &text[1..]),
+        _ => (false, text),
+    };
+    let invalid = || format!("invalid syntax for integer with base 10: '{text}'");
+    if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(invalid());
+    }
+    let mut value: i64 = 0;
+    for byte in digits.bytes() {
+        value = value
+            .checked_mul(10)
+            .and_then(|value| value.checked_add(i64::from(byte - b'0')))
+            .ok_or_else(invalid)?;
+    }
+    Ok(if negative { -value } else { value })
+}
+
 /// What the device read in the PSBT the host sent: what the screens before the
 /// signature show.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -104,6 +176,28 @@ pub trait Crypto: Send {
     /// screen opens: the user signs what the screen shows. `request` is what follows the
     /// command word. A request the wallet cannot read is an `Err`, and no screen opens.
     fn show_message(&self, request: &str, network: &str) -> Result<ShownMessage, String>;
+    /// The screen of one of the wallets' addresses: the wallet `wallet` at `index` of
+    /// `branch`, on the network. `Ok(None)` where the wallet knows no addresses (the
+    /// recorded answers): the screen keeps what its tables write.
+    fn wallet_address(
+        &self,
+        wallet: &str,
+        index: u32,
+        branch: u32,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String>;
+    /// A request of the host that shows an address: `showaddr <script type> <path>[,<path>...]`
+    /// (`command` is `showaddr`, `args` what follows the word) or a request to verify an
+    /// address (`verify_address`, `args` the whole request). The legacy finds the wallet
+    /// that owns the address before any screen opens, and refuses without one: an `Err`
+    /// is the line it answers, and no screen opens. `Ok(None)` where nothing is known of
+    /// addresses, but the legacy would not refuse either.
+    fn show_address(
+        &self,
+        command: &str,
+        args: &str,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String>;
     /// The master blinding key as a WIF, after the `prompt.slip77` screen.
     fn slip77(&self) -> Result<String, String>;
     /// Reads the wallet descriptor the host wants to add, before anything is shown:
@@ -204,6 +298,31 @@ impl Crypto for VectorCrypto {
             path,
             message: String::from("{{message}}"),
         })
+    }
+
+    fn wallet_address(
+        &self,
+        _wallet: &str,
+        _index: u32,
+        _branch: u32,
+        _network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
+        // no key, no wallet: the screen keeps the placeholders of its tables
+        Ok(None)
+    }
+
+    fn show_address(
+        &self,
+        command: &str,
+        args: &str,
+        _network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
+        // a request to verify an address that names no index is refused before any wallet
+        // is looked for, with or without one; the rest is the rule of the command table
+        if command == "verify_address" {
+            read_verify_address(args)?;
+        }
+        Ok(None)
     }
 
     fn slip77(&self) -> Result<String, String> {
