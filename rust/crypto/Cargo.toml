@@ -12,7 +12,8 @@ specte-model = { path = "../model", default-features = false }
 specte-wallet = { path = "../wallet", default-features = false }
 # With the recovery API: a message signature carries the id its public key is recovered by.
 bitcoin = { version = "=0.32.102", default-features = false, features = ["secp-recovery"] }
-bip39 = { version = "=3.0.0", default-features = false, features = ["alloc"] }
+# With `zeroize`: the words of a mnemonic in progress are wiped when they are dropped.
+bip39 = { version = "=3.0.0", default-features = false, features = ["alloc", "zeroize"] }
 zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
 
 [features]

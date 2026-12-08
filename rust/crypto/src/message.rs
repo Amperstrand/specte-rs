@@ -14,6 +14,7 @@ use bitcoin::secp256k1::{Message, Secp256k1, SecretKey};
 use specte_wallet::key::Wif;
 use specte_wallet::network::Network;
 use specte_wallet::path;
+use zeroize::Zeroizing;
 
 use crate::{base64, refused, Loaded};
 
@@ -51,32 +52,36 @@ fn compact_size(length: usize, out: &mut Vec<u8>) {
 /// command word: the derivation path (or a fingerprint followed by one), a space, and
 /// the message, `ascii:` or `base64:` encoded. The key is the one the device loaded.
 pub fn sign_message(key: &Loaded, request: &str) -> Result<String, String> {
-    let (derivation, message) = request
+    // the legacy strips the request, and splits it at the first space
+    let request = request.trim();
+    let (token, message) = request
         .split_once(' ')
         .ok_or_else(|| refused("AppError", "Invalid data encoding"))?;
     // a path that starts with the fingerprint of the device instead of `m`
-    let derivation = if let Some(rest) = derivation.strip_prefix('m') {
+    let derivation = if let Some(rest) = token.strip_prefix('m') {
         String::from(rest)
     } else {
-        if derivation.len() < 8 {
+        // eight characters of hex; the first eight bytes of the token when that is text
+        let Some(fingerprint) = token.get(..8) else {
             return Err(refused("AppError", "Invalid data encoding"));
-        }
-        let fingerprint = Vec::<u8>::from_hex(&derivation[..8])
+        };
+        let fingerprint = Vec::<u8>::from_hex(fingerprint)
             .map_err(|_| refused("AppError", "Invalid data encoding"))?;
         if fingerprint != key.fingerprint() {
             return Err(refused("AppError", "Not my fingerprint"));
         }
-        String::from(&derivation[8..])
+        String::from(&token[8..])
     };
     let derivation = path::parse(&format!("m{derivation}"))
-        .map_err(|e| refused(e.class(), "Invalid data encoding"))?;
+        .map_err(|_| refused("AppError", format!("Invalid path: \"{token}\"")))?;
     let message = match message.strip_prefix("ascii:") {
         Some(text) => text.as_bytes().to_vec(),
-        None => base64::decode(
+        // the base64 of a host may carry line breaks: they are not of the text
+        None => base64::decode(&base64::without_whitespace(
             message
                 .strip_prefix("base64:")
                 .ok_or_else(|| refused("AppError", "Invalid message encoding!"))?,
-        )
+        ))
         .ok_or_else(|| refused("AppError", "Invalid message encoding!"))?,
     };
     let secret = key
@@ -93,21 +98,24 @@ pub fn sign_message(key: &Loaded, request: &str) -> Result<String, String> {
     Ok(base64::encode(&ser))
 }
 
-/// The master blinding key of SLIP-77: the left half of HMAC-SHA-512 of the seed under
-/// the key `SLIP-0077`.
-pub fn master_blinding_key(seed: &[u8]) -> [u8; 32] {
-    let mut engine = HmacEngine::<sha512::Hash>::new(b"SLIP-0077");
+/// The master blinding key of SLIP-77, the way embit derives it for the legacy: the
+/// right half of the HMAC-SHA-512 of `0x00` and the label `SLIP-0077`, under the left
+/// half of the HMAC-SHA-512 of the seed under `Symmetric key seed`.
+pub fn master_blinding_key(seed: &[u8]) -> Zeroizing<[u8; 32]> {
+    let mut engine = HmacEngine::<sha512::Hash>::new(b"Symmetric key seed");
     HashEngine::input(&mut engine, seed);
-    let mac = Hmac::from_engine(engine);
-    let mut key = [0u8; 32];
-    key.copy_from_slice(&mac.as_byte_array()[..32]);
-    key
+    let root = Zeroizing::new(*Hmac::from_engine(engine).as_byte_array());
+    let mut engine = HmacEngine::<sha512::Hash>::new(&root[..32]);
+    HashEngine::input(&mut engine, b"\x00SLIP-0077");
+    let node = Zeroizing::new(*Hmac::from_engine(engine).as_byte_array());
+    Zeroizing::new(core::array::from_fn(|at| node[32 + at]))
 }
 
 /// The blinding key as the legacy answers `slip77`: the WIF of the master key on the
 /// network the device is on.
 pub fn blinding_wif(key: &Loaded, network: Network) -> Result<String, String> {
-    let secret = SecretKey::from_slice(&key.blinding())
+    let blinding = key.blinding();
+    let secret = SecretKey::from_slice(&blinding[..])
         .map_err(|_| refused("KeyStoreError", "Invalid blinding key"))?;
     Ok(Wif {
         secret,
@@ -167,17 +175,22 @@ mod tests {
         );
     }
 
-    /// SLIP-77's test vector: HMAC-SHA-512 of the seed `000102…0f` under `SLIP-0077`.
+    /// The master blinding key is the one embit derives for the legacy
+    /// (`master_blinding_from_seed`, with the first vector of SLIP-0077: a seed of
+    /// thirty-two characters `5`), and the one of the test mnemonic: the BIP-39 seed of
+    /// the words, then the two HMACs of SLIP-0077, computed in Python.
     #[test]
     fn the_blinding_key_is_the_slip_77_one() {
-        let seed: Vec<u8> = (0u8..=15).collect();
         assert_eq!(
-            master_blinding_key(&seed).to_hex_string(Case::Lower),
-            "ad094fafe44eec7fcd0bc086b600af11642d7c12df3fa848c51becfb775a4f3b"
+            master_blinding_key(&[b'5'; 32])
+                .as_slice()
+                .to_hex_string(Case::Lower),
+            "4457fe1c2138f6f05b057a71600d8b0813ab73ab138e715fe62b7ba70a282a23"
         );
+        let key = Loaded::load(WORDS).expect("key");
         assert_eq!(
-            master_blinding_key(&[0u8; 64]).to_hex_string(Case::Lower),
-            "e0149784bea12010eac1804fb044bc85e8a137407ad5cda50a9821936fff0c4b"
+            key.blinding().as_slice().to_hex_string(Case::Lower),
+            "9c8e4f05c7711a98c838be228bcb84924d4570ca53f35fa1c793e58841d47023"
         );
     }
 
@@ -210,7 +223,8 @@ mod tests {
     }
 
     /// The path may start with the fingerprint of the device, and only with that; the
-    /// message is `ascii:` or `base64:`, and nothing else.
+    /// message is `ascii:` or `base64:`, and nothing else. The request is stripped, and a
+    /// text that is not eight characters of hex is no fingerprint, whatever its bytes.
     #[test]
     fn the_request_is_read_as_the_legacy_reads_it() {
         let key = Loaded::load(WORDS).expect("key");
@@ -219,26 +233,50 @@ mod tests {
         assert_eq!(hex, plain);
         let b64 = sign_message(&key, "m/0/1 base64:SGVsbG8gV29ybGQh").expect("signed");
         assert_eq!(b64, plain);
+        // whitespace around the request, and line breaks in the base64, change nothing
+        assert_eq!(
+            sign_message(&key, "  m/0/1 ascii:Hello World! \n").expect("signed"),
+            plain
+        );
+        assert_eq!(
+            sign_message(&key, "m/0/1 base64:SGVsbG8g\nV29ybGQh").expect("signed"),
+            plain
+        );
         assert_eq!(
             sign_message(&key, "73c5da0b/0/1 ascii:x"),
             Err("error: AppError: Not my fingerprint".into())
         );
-        assert_eq!(
-            sign_message(&key, "73c5da0/0/1 ascii:x"),
-            Err("error: AppError: Invalid data encoding".into())
-        );
-        assert_eq!(
-            sign_message(&key, "m/0/1"),
-            Err("error: AppError: Invalid data encoding".into())
-        );
-        assert_eq!(
-            sign_message(&key, "m/0/1 rot13:x"),
-            Err("error: AppError: Invalid message encoding!".into())
-        );
-        assert_eq!(
-            sign_message(&key, "m/0/1 base64:*"),
-            Err("error: AppError: Invalid message encoding!".into())
-        );
+        for (request, line) in [
+            (
+                "73c5da0/0/1 ascii:x",
+                "error: AppError: Invalid data encoding",
+            ),
+            // not text at the place of the fingerprint
+            (
+                "\u{e9}\u{e9}\u{e9}/0/1 ascii:x",
+                "error: AppError: Invalid data encoding",
+            ),
+            (
+                "\u{e9}\u{e9}\u{e9}\u{e9}/0/1 ascii:x",
+                "error: AppError: Invalid data encoding",
+            ),
+            ("m/0/1", "error: AppError: Invalid data encoding"),
+            ("m/x ascii:x", "error: AppError: Invalid path: \"m/x\""),
+            (
+                "m/0/1 rot13:x",
+                "error: AppError: Invalid message encoding!",
+            ),
+            (
+                "m/0/1 base64:*",
+                "error: AppError: Invalid message encoding!",
+            ),
+        ] {
+            assert_eq!(
+                sign_message(&key, request),
+                Err(line.to_string()),
+                "{request}"
+            );
+        }
         // a message with spaces in it is one message
         assert_ne!(
             sign_message(&key, "m/0/1 ascii:Hello World!").expect("signed"),
@@ -246,18 +284,17 @@ mod tests {
         );
     }
 
-    /// The blinding key is answered as a WIF, compressed, with the prefix of the network.
+    /// The blinding key is answered as a WIF, compressed, with the prefix of the network:
+    /// `base58check` of the key of the test mnemonic, in Python.
     #[test]
     fn the_blinding_key_is_a_wif() {
         let key = Loaded::load(WORDS).expect("key");
         let wif = blinding_wif(&key, Network::Main).expect("wif");
-        assert_eq!(wif.len(), 52);
-        assert!(wif.starts_with('L') || wif.starts_with('K'), "{wif}");
+        assert_eq!(wif, "L2U2zGBgimb2vNee3bTw2y936PDJZXq3p7nMXEWuPP5MmpE1nCfv");
         let test = blinding_wif(&key, Network::Regtest).expect("wif");
-        assert!(test.starts_with('c'), "{test}");
-        assert_ne!(wif, test);
-        let parsed = Wif::parse(&wif).expect("parsed");
-        assert_eq!(parsed.secret.secret_bytes(), key.blinding());
+        assert_eq!(test, "cSq2TBBY9qHJ5p7uS1H4QHe6icWiDyvjt9vpdeyQtVjN2ZKiyGYP");
+        let parsed = Wif::parse(&test).expect("parsed");
+        assert_eq!(parsed.secret.secret_bytes()[..], key.blinding()[..]);
         assert!(parsed.compressed);
     }
 }

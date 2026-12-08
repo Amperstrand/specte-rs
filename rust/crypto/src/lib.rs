@@ -92,7 +92,7 @@ impl Loaded {
             root,
             fingerprint,
             words: Zeroizing::new(words.to_string()),
-            blinding: Zeroizing::new(message::master_blinding_key(&seed[..])),
+            blinding: message::master_blinding_key(&seed[..]),
         })
     }
 
@@ -106,30 +106,43 @@ impl Loaded {
         self.fingerprint
     }
 
-    /// The key at a derivation path.
+    /// The key at a derivation path. Open for what reads the key of the device on a host
+    /// (the loopback, the recorded answers); the device's own flow does not derive outside
+    /// a wallet's descriptor.
     pub fn derive(&self, derivation: &[u32]) -> Result<HdKey, specte_wallet::Error> {
         self.root.derive(derivation)
     }
 
-    /// The master blinding key of SLIP-77.
-    pub fn blinding(&self) -> [u8; 32] {
-        *self.blinding
+    /// The master blinding key of SLIP-77, a copy of its own: wiping it is the caller's
+    /// work ([`Zeroizing`]).
+    pub fn blinding(&self) -> Zeroizing<[u8; 32]> {
+        Zeroizing::new(*self.blinding)
     }
 }
 
 /// A wallet of the device: a name and the descriptor its addresses derive from.
 struct Wallet {
+    /// What the device lists and the screens show.
     name: String,
+    /// The form of the wallet, as it was read.
     descriptor: Descriptor,
+    /// Whether one of its keys is the device's, so that the device can sign for it
+    /// (what the legacy calls a wallet that is not watch-only).
+    signable: bool,
 }
 
 /// The wallet of the device: one key, the wallets made from it or added by the host, on
 /// the network the device is on.
 pub struct RealCrypto {
+    /// The network the device is on: the version of its keys and of its addresses.
     network: Network,
+    /// The key, while one is loaded.
     key: Option<Loaded>,
+    /// The wallets of the session, in the order the device lists them.
     wallets: Vec<Wallet>,
+    /// The transaction read for the signature and not signed or closed yet.
     pending: Option<sign::Pending>,
+    /// Where a new key and `getrandom` come from, when the device has a source.
     entropy: Option<Box<dyn Entropy + Send>>,
 }
 
@@ -195,31 +208,41 @@ impl RealCrypto {
     }
 
     /// The account key at a path, as the legacy `xpub` command answers it: the public
-    /// extended key, with the version of the network.
+    /// extended key, with the version of the network. The path is read first: a request
+    /// that is not a path is refused before the device says whether it is locked.
     fn xpub(&self, args: &str, network: Network) -> Result<String, String> {
-        let version = network
-            .version("xpub")
-            .ok_or_else(|| refused("WalletError", "Unknown network"))?;
-        Ok(self
-            .key()?
+        let path = args.trim();
+        let derivation = path::parse(path)
+            .map_err(|_| refused("AppError", format!("Invalid path: \"{path}\"")))?;
+        self.key()?
             .root
-            .derive(
-                &path::parse(args)
-                    .map_err(|_| refused("ValueError", format!("Invalid path: \"{args}\"")))?,
-            )
+            .derive(&derivation)
             .and_then(|key| key.to_public())
-            .and_then(|key| key.with_version(version).to_base58(None))
-            .map_err(|e| refused(e.class(), "Derivation failed"))?)
+            .and_then(|key| key.with_version(version(network)).to_base58(None))
+            .map_err(|e| refused(e.class(), "Derivation failed"))
     }
 
     /// The bytes of entropy the legacy `getrandom` command answers: the count asked for,
-    /// 32 by default and at most 1000, in lowercase hex.
+    /// 32 where there is none to read, at most 1000, in lowercase hex.
     fn random(&self, args: &str) -> Result<String, String> {
-        let count = match args.trim() {
-            "" => 32,
-            text => text
-                .parse::<i64>()
-                .map_err(|_| refused("ValueError", "not a number"))?,
+        let text = args.trim();
+        let count = match text.parse::<i128>() {
+            Ok(count) => count,
+            // what does not read as a count asks for the default, except for a number too
+            // long to be one, which is past a limit either way
+            Err(_) => {
+                let digits = text.strip_prefix('-').unwrap_or(text);
+                if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+                    32
+                } else if text.starts_with('-') {
+                    return Err(refused(
+                        "AppError",
+                        format!("Seriously? {text} bytes? No..."),
+                    ));
+                } else {
+                    return Err(refused("AppError", "Sorry, 1k bytes max."));
+                }
+            }
         };
         if count < 0 {
             return Err(refused(
@@ -241,27 +264,12 @@ impl RealCrypto {
         Ok(bytes.to_hex_string(Case::Lower))
     }
 
-    /// The descriptor of a wallet the host sends, read as the legacy `parse_wallet` reads
-    /// it: not twice the same.
-    fn read_wallet(&self, descriptor: &str) -> Result<Descriptor, String> {
+    /// The descriptor of a wallet the host sends, as the legacy `parse_wallet` and
+    /// `check_network` read it: it parses, it is not one the device already has, and its
+    /// keys are on the network of the device.
+    fn checked(&self, descriptor: &str) -> Result<Descriptor, String> {
         let descriptor = Descriptor::parse_wallet(descriptor)
             .map_err(|_| refused("WalletError", "Can't parse descriptor"))?;
-        if self
-            .wallets
-            .iter()
-            .any(|wallet| wallet.descriptor.to_string() == descriptor.to_string())
-        {
-            return Err(refused(
-                "WalletError",
-                "Wallet with this descriptor already exists",
-            ));
-        }
-        Ok(descriptor)
-    }
-
-    /// Whether the wallet may be added: the descriptor parses, is new, and has its keys
-    /// on the network of the device.
-    fn admit(&self, descriptor: &Descriptor) -> Result<(), String> {
         if self
             .wallets
             .iter()
@@ -277,11 +285,11 @@ impl RealCrypto {
                 "WalletError",
                 format!(
                     "Some keys don't belong to the {} network!",
-                    self.network.name()
+                    shown_network(self.network)
                 ),
             ));
         }
-        Ok(())
+        Ok(descriptor)
     }
 
     /// Whether one of the keys of the descriptor is the device's (`Keystore.owns` of the
@@ -328,6 +336,38 @@ impl RealCrypto {
     }
 }
 
+/// The version bytes of an extended key of a kind on a network. Every network has the
+/// kinds the device reads; `main` stands in where one would not.
+fn version(network: Network) -> [u8; 4] {
+    network.version("xpub").unwrap_or([0x04, 0x88, 0xb2, 0x1e])
+}
+
+/// The name of a network as the legacy shows it in a sentence: `Main`, `Test`, `Signet`,
+/// `Regtest`.
+fn shown_network(network: Network) -> String {
+    let name = network.name();
+    format!("{}{}", name[..1].to_uppercase(), &name[1..])
+}
+
+/// A request as Python prints the bytes of it (`%r` of the legacy's `HostError`):
+/// `b'...'`, the characters of ASCII as they are, the rest as `\xNN`, the first hundred
+/// bytes of it. The quotes are the single ones of Python's choice for plain text.
+fn python_bytes(text: &str) -> String {
+    let mut shown = String::from("b'");
+    for byte in text.as_bytes().iter().take(100) {
+        match byte {
+            b'\n' => shown.push_str("\\n"),
+            b'\r' => shown.push_str("\\r"),
+            b'\t' => shown.push_str("\\t"),
+            b'\\' => shown.push_str("\\\\"),
+            0x20..=0x7e => shown.push(*byte as char),
+            _ => shown.push_str(&format!("\\x{byte:02x}")),
+        }
+    }
+    shown.push('\'');
+    shown
+}
+
 /// The wallet the legacy makes with a new key (`create_default_wallet`): `wpkh` at
 /// `m/84h/<coin>/0h`, with the account key in the version of the network.
 fn default_wallet(key: &Loaded, network: Network) -> Result<Wallet, String> {
@@ -359,6 +399,7 @@ fn default_wallet(key: &Loaded, network: Network) -> Result<Wallet, String> {
     Ok(Wallet {
         name: String::from("Default"),
         descriptor,
+        signable: true,
     })
 }
 
@@ -383,9 +424,17 @@ impl Crypto for RealCrypto {
             )),
             "showaddr" | "verify_address" | "set_mnemonic" | "backup" | "addasset"
             | "dumpassets" => Err(refused("AppError", "not in this build")),
+            // no app knows the request: the legacy says so, and shows the request
             _ => Err(refused(
                 "HostError",
-                "Can't find matching app for this request",
+                format!(
+                    "Can't find matching app for this request:\n\n{}",
+                    python_bytes(&if args.is_empty() {
+                        String::from(command)
+                    } else {
+                        format!("{command} {args}")
+                    })
+                ),
             )),
         }
     }
@@ -399,8 +448,7 @@ impl Crypto for RealCrypto {
     }
 
     fn check_wallet(&self, _name: &str, descriptor: &str) -> Result<bool, String> {
-        let parsed = self.read_wallet(descriptor)?;
-        self.admit(&parsed)?;
+        let parsed = self.checked(descriptor)?;
         self.owns(&parsed)
     }
 
@@ -411,29 +459,42 @@ impl Crypto for RealCrypto {
                 "A wallet made on the device is not in this build: add it from the host",
             ));
         }
-        let parsed = self.read_wallet(descriptor)?;
-        self.admit(&parsed)?;
+        let parsed = self.checked(descriptor)?;
+        let signable = self.owns(&parsed)?;
+        let name = name.trim();
         let name = if name.is_empty() { "Imported" } else { name };
         self.wallets.push(Wallet {
             name: String::from(name),
             descriptor: parsed,
+            signable,
         });
+        // what was read for the signature was read against the wallets as they were
+        self.pending = None;
         Ok(())
     }
 
     fn rename_wallet(&mut self, from: &str, to: &str) {
+        let to = to.trim();
+        if to.is_empty() {
+            return;
+        }
         if let Some(wallet) = self.wallets.iter_mut().find(|wallet| wallet.name == from) {
             wallet.name = String::from(to);
+            self.pending = None;
         }
     }
 
     fn remove_wallet(&mut self, name: &str) {
+        let before = self.wallets.len();
         self.wallets.retain(|wallet| wallet.name != name);
+        if self.wallets.len() != before {
+            self.pending = None;
+        }
     }
 
     fn generate(&mut self, words: usize) -> Result<String, String> {
         // 32 bits of entropy for every three words, and only the counts of BIP-39
-        if words % 3 != 0 || !(12..=24).contains(&words) {
+        if !words.is_multiple_of(3) || !(12..=24).contains(&words) {
             return Err(refused("KeyStoreError", "Invalid mnemonic length"));
         }
         let mut entropy = Zeroizing::new(vec![0u8; words * 4 / 3]);
@@ -471,8 +532,10 @@ impl Crypto for RealCrypto {
     }
 
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String> {
-        self.key()?;
-        let (review, pending) = sign::review(&self.wallets, self.network_of(network), psbt)?;
+        // a transaction read before is not the one read now
+        self.pending = None;
+        let key = self.key()?;
+        let (review, pending) = sign::review(&self.wallets, key, self.network_of(network), psbt)?;
         self.pending = Some(pending);
         Ok(review)
     }
@@ -481,7 +544,7 @@ impl Crypto for RealCrypto {
         let Some(pending) = self.pending.take() else {
             return Err(refused("AppError", "Nothing to sign"));
         };
-        sign::sign(self.key()?, &self.wallets, pending, sighash)
+        sign::sign(self.key()?, pending, sighash)
     }
 
     fn cancel(&mut self) {
@@ -674,11 +737,26 @@ mod tests {
             ok(TPUB44)
         );
         assert_eq!(said(crypto.answer("xpub", "m/44h/1h/0h", "")), ok(TPUB44));
-        let main = crypto.answer("xpub", "m/44h/1h/0h", "main").expect("xpub");
-        assert!(main.starts_with("xpub6") && main.len() == 111, "{main}");
+        // the request is stripped, as the legacy strips it
+        assert_eq!(
+            said(crypto.answer("xpub", " m/44h/1h/0h \n", "")),
+            ok(TPUB44)
+        );
+        // the same key with the version of mainnet: the account key with the four
+        // version bytes of `xpub`, encoded with `base58check` in Python
+        assert_eq!(
+            said(crypto.answer("xpub", "m/44h/1h/0h", "main")),
+            ok("xpub6BhcvYN2qwQKRviMKKBTfRcK1RmCTmM7JHsg67r3rwvymhUEt8gPHhnkugQaQ7UN8M5FfhEUfyVuSaK5fQzfUpvAcCxN4bAT9jyySbPGsTs")
+        );
         assert_eq!(
             said(crypto.answer("xpub", "m/44x", "regtest")),
-            err("error: ValueError: Invalid path: \"m/44x\"")
+            err("error: AppError: Invalid path: \"m/44x\"")
+        );
+        // the path is read before the device is asked for its key
+        let locked = RealCrypto::new(Network::Regtest);
+        assert_eq!(
+            said(locked.answer("xpub", "m/44x", "regtest")),
+            err("error: AppError: Invalid path: \"m/44x\"")
         );
     }
 
@@ -701,9 +779,24 @@ mod tests {
             said(crypto.answer("getrandom", "1001", "")),
             err("error: AppError: Sorry, 1k bytes max.")
         );
+        // what is not a count asks for the default, as the legacy reads it
+        let default = said(crypto.answer("getrandom", "", "")).1;
+        assert_eq!(said(crypto.answer("getrandom", "lots", "")), ok(&default));
+        assert_eq!(said(crypto.answer("getrandom", "5.5", "")), ok(&default));
+        // a number too long for any count is past a limit, and over the negative one
+        // keeps its digits in the line
+        let long = "9".repeat(40);
         assert_eq!(
-            said(crypto.answer("getrandom", "lots", "")),
-            err("error: ValueError: not a number")
+            said(crypto.answer("getrandom", &long, "")),
+            err("error: AppError: Sorry, 1k bytes max.")
+        );
+        assert_eq!(
+            said(crypto.answer("getrandom", &format!("-{long}"), "")),
+            err(&format!("error: AppError: Seriously? -{long} bytes? No..."))
+        );
+        assert_eq!(
+            said(crypto.answer("getrandom", " 12 ", "")),
+            ok(&default[..24])
         );
         assert_eq!(
             said(RealCrypto::new(Network::Regtest).answer("getrandom", "", "")),
@@ -737,10 +830,29 @@ mod tests {
                 "{command}"
             );
         }
+        // no app knows it: the legacy says so, and shows the request as Python prints it
         assert_eq!(
             said(crypto.answer("nonsense", "", "")),
-            err("error: HostError: Can't find matching app for this request")
+            err("error: HostError: Can't find matching app for this request:\n\nb'nonsense'")
         );
+        assert_eq!(
+            said(crypto.answer("sign", "cHNidP8B", "")),
+            err("error: HostError: Can't find matching app for this request:\n\nb'sign cHNidP8B'")
+        );
+    }
+
+    /// A request as Python prints the bytes of it: the characters of ASCII, the escapes
+    /// of Python for the rest, and no more than the hundred bytes the legacy reads.
+    #[test]
+    fn a_request_is_shown_as_python_shows_bytes() {
+        assert_eq!(python_bytes("nonsense"), "b'nonsense'");
+        assert_eq!(python_bytes("a'b"), "b'a'b'");
+        assert_eq!(python_bytes("line\nnext"), "b'line\\nnext'");
+        assert_eq!(python_bytes("back\\slash"), "b'back\\\\slash'");
+        assert_eq!(python_bytes("\u{e9}"), "b'\\xc3\\xa9'");
+        // two bytes for the character, so the cut is at the hundredth byte
+        let long = "\u{e9}".repeat(60);
+        assert_eq!(python_bytes(&long).matches("xa9").count(), 50);
     }
 
     /// The wallets the host adds: the descriptor has to parse, to be new, to be of the
@@ -835,16 +947,23 @@ mod tests {
                     .check_wallet("Main", &format!("wpkh({wif})"))
                     .map(|mine| mine.to_string())
             ),
-            err("error: WalletError: Some keys don't belong to the regtest network!")
+            err("error: WalletError: Some keys don't belong to the Regtest network!")
         );
         // a wallet made on the device is not of this build
         assert_eq!(crypto.add_wallet("Made", "").unwrap_err(), "error: WalletError: A wallet made on the device is not in this build: add it from the host");
-        // rename and remove follow the names
+        // rename and remove follow the names; a name is stripped, and an empty one is no name
         crypto.rename_wallet("Legacy", "Savings");
         assert_eq!(crypto.wallets(), ["Default", "Savings"]);
         crypto.rename_wallet("Nope", "Whatever");
-        crypto.remove_wallet("Savings");
-        assert_eq!(crypto.wallets(), ["Default"]);
+        crypto.rename_wallet("Savings", "  ");
+        assert_eq!(crypto.wallets(), ["Default", "Savings"]);
+        crypto.rename_wallet("Savings", "  My Wallet ");
+        assert_eq!(crypto.wallets(), ["Default", "My Wallet"]);
+        crypto.add_wallet(" Padded ", "wpkh([73c5da0a/49h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)").expect("added");
+        assert_eq!(crypto.wallets(), ["Default", "My Wallet", "Padded"]);
+        crypto.remove_wallet("My Wallet");
+        crypto.remove_wallet("Nope");
+        assert_eq!(crypto.wallets(), ["Default", "Padded"]);
     }
 
     /// The names go over the line as JSON quotes them: a quote or a backslash in a name

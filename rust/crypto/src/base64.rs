@@ -1,7 +1,8 @@
 //! Base64 of the wire. The `bitcoin` crate offers it under `std` only, and the PSBT the
 //! host sends and gets is base64 on the line of a device without an operating system, so
 //! the codec is here: the standard alphabet, with padding, and a decoder that refuses
-//! everything else.
+//! everything else. A request may carry line breaks and spaces: they are dropped before
+//! the text is decoded ([`without_whitespace`]), as the legacy's decoder skips them.
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -9,11 +10,17 @@ use alloc::vec::Vec;
 /// The standard alphabet of RFC 4648.
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-/// The bytes a base64 text stands for. `None` for a character outside the alphabet, a
-/// length that is not a multiple of four, or padding followed by more text.
+/// The text without the whitespace of the line (line breaks, tabs and spaces).
+pub fn without_whitespace(text: &str) -> String {
+    text.chars().filter(|c| !c.is_ascii_whitespace()).collect()
+}
+
+/// The bytes a base64 text stands for. `None` for a character outside the alphabet (the
+/// legacy skips one: a decision, the device refuses what it did not read whole), a length
+/// that is not a multiple of four, or padding followed by more text.
 pub fn decode(text: &str) -> Option<Vec<u8>> {
     let bytes = text.as_bytes();
-    if bytes.len() % 4 != 0 {
+    if !bytes.len().is_multiple_of(4) {
         return None;
     }
     let mut out = Vec::with_capacity(bytes.len() / 4 * 3);
