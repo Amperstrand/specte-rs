@@ -373,6 +373,27 @@ E8 (`2026-12-07-the-eleven-button-checks.md`) took the eleven checks one by one.
 decision of the spec: the four text-input rows list no button where the firmware's keyboard
 has Back and Done (commit `0b15e0b`, pull request #17, merged at 14:44 UTC as
 `780ec59` on the owner's word: gate PASS, nightly 59 of 59, the ladder clean with the figures of
-main, 333 of 339 button checks equal without the keys). Two wait on the Rust view model,
-which fills a screen's button boxes in the order of the row (GEN-025). Four sit at differences
+main, 333 of 339 button checks equal without the keys). Two waited on the Rust view model,
+which filled a screen's button boxes in the order of the row (GEN-025): a rule that fills them
+as they stand is measured as commit `9419828`, pull request #26. Four sit at differences
 the landing document records.
+
+## Addendum, 2026-12-08: the PIN row proposed, and `main`'s two models found disagreeing
+
+The PIN row's order is proposed with a rule of the view model that needs no new data: the
+boxes take a row's buttons in the order the boxes stand on the screen (pull request #26, not
+merged). Measured twice, because `main` moved by eight commits of other lanes overnight: gate
+PASS and nightly 59 of 59 both times; on the firmware 335 of 339 button checks equal without
+the keys both times, which leaves the four recorded differences. The ladder was clean on the
+first tree; on the second its Rust step is red, and a baseline on `main` `9b4e8ad` alone shows
+the same two result files: since the model commits of 00:28 UTC the Rust model and the Python
+model disagree after host requests (10 expectations on the sign review's title, 52
+whole-snapshot fields: `popup` 37, `response` 15; `rust_sim` fails gen.030 in the generated
+tier). The committed suites are green. This is the model lane's to decide (GEN-026).
+
+Reading that measurement found two defects of the ladder, both now fixed (`a214e5d`): a result
+file of an earlier run could be counted as the current one, and cargo stopped at the first
+failing test, so the parity test did not run. A third is open (GEN-027): the whole-snapshot
+parity takes its frames after each step and so never sees a popup that a host request opens
+and closes within the step. Until it is fixed, a parity of 0 covers the frames after steps,
+not what a device shows during a request.

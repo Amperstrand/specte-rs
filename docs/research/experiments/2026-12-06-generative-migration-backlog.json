@@ -1,8 +1,8 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
- "updated": "2026-12-07T14:52:00Z",
- "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done ; E8: the eleven button checks, one decision per class (GEN-024, GEN-025) ; 14:44 UTC: pull request #17 merged on the owner's word; GEN-024 done",
+ "updated": "2026-12-08T03:30:00Z",
+ "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done ; E8: the eleven button checks, one decision per class (GEN-024, GEN-025) ; 14:44 UTC: pull request #17 merged on the owner's word; GEN-024 done ; 12-08: the PIN row proposed with a rule of the view model (pull request #26); main's two models disagree after host requests (GEN-026); the parity's blind spot (GEN-027)",
  "priority_values": {
   "P1": "the gate must mean what it says before more work is judged by it",
   "P2": "throughput and discovery",
@@ -784,13 +784,14 @@
    "category": "spec",
    "priority": "P2",
    "status": "measured",
-   "hypothesis": "A story's buttons expectation is a subset test. Compared as a whole list, without the keys of a keyboard, on the traces of the fixed tracer (339 screen checks of the 36 firmware-replayable stories), 328 checks equal and 11 differ: the text-input screens show Back and Done, keys of the firmware's keyboard, where the spec's input rows list no button although a story clicks Done (the recovery row lists the same keys as buttons, 5 checks); the model lists a file of Select a file that the simulator's card does not hold (1); the spec row pin.change.old lists Next, Cancel where the firmware draws Cancel on the left (2); and three sit at differences the landing already records. The 32 other differences counted at first were the tracer's (GEN-023). After E8: the 5 checks of the text-input screens are one decision of the spec (GEN-024); the 2 of pin.change.old wait on the Rust view model (GEN-025); 1 and 3 sit at differences the landing document records.",
+   "hypothesis": "A story's buttons expectation is a subset test. Compared as a whole list, without the keys of a keyboard, on the traces of the fixed tracer (339 screen checks of the 36 firmware-replayable stories), 328 checks equal and 11 differ: the text-input screens show Back and Done, keys of the firmware's keyboard, where the spec's input rows list no button although a story clicks Done (the recovery row lists the same keys as buttons, 5 checks); the model lists a file of Select a file that the simulator's card does not hold (1); the spec row pin.change.old lists Next, Cancel where the firmware draws Cancel on the left (2); and three sit at differences the landing already records. The 32 other differences counted at first were the tracer's (GEN-023). After E8: the 5 checks of the text-input screens are one decision of the spec (GEN-024); the 2 of pin.change.old are proposed with a rule of the view model (GEN-025, pull request #26); 1 and 3 sit at differences the landing document records.",
    "evidence": [
     "tools/specgen/button_diff.py on the traces of build/specgen/verify-tracer (main 7f74eff with pull request #14, 2026-12-07 12:23 UTC): 339 screen checks; whole list equal 203; equal without the keys 328; the 11 left: InputScreen 5, PinScreen 2 (pin.change.old), Menu 1, recorded differences 3",
     "firmware source /root/src/specter-diy at 8eab8c3: src/gui/screens/input.py CHARSET carries Back and Done as keys of the text keyboard; src/gui/screens/input.py PinScreen creates next_button before cancel_button and align_button_pair puts the first on the left",
     "0 of the 120 committed stories use buttons_exact; the gate passes 61 of 61 on the three executors",
     "the generated tier with whole lists: 43 of 45 on the spec model and on rust_sim before the merge of #13, 0 of 45 on the firmware simulator",
-    "E8, docs/research/experiments/2026-12-07-the-eleven-button-checks.md: one decision per class"
+    "E8, docs/research/experiments/2026-12-07-the-eleven-button-checks.md: one decision per class",
+    "with pull request #26: 335 of 339 equal without the keys; 4 left, all recorded (build/specgen/proposals/pinorder)"
    ],
    "affected_components": [
     "python/specter_harness/expectations.py",
@@ -902,31 +903,105 @@
    "priority": "P3",
    "status": "measured",
    "hypothesis": "spec/flows/core.json pin.change.old lists Next, Cancel (the firmware's order of creation) where the firmware draws Cancel on the left and the spec lists every other screen as it stands. Reordered, the gate refuses it: the view model (rust/model/src/lib.rs, snapshot_widgets, arm (\"btn\", _)) fills the template's boxes in the order of the row, and the compiled spec carries no text for a box. Two screen checks (gen.033, gen.034) differ by the order alone.",
-   "experiment": "Decide the rule: keep each box's text in the compiled spec and pair by it, falling back to the order; or a rule by role (next_button, cancel_button). Then reorder the row and measure the gate, the nightly tier, the ladder and button_diff.py.",
+   "experiment": "Three refusals by the gate when the row was reordered alone. Then a rule that needs no new data: the boxes take the row's buttons in the order the boxes stand (a stable sort; a box left without a button is not drawn). One commit with the row, the compiled spec and the test: 3a4c578 on main 780ec59 (gate PASS, nightly 59 of 59, the ladder clean, 335 of 339 button checks equal without the keys), rebased as 9419828 on 9b4e8ad (gate PASS, nightly 59 of 59, 335 of 339; the ladder's Rust step red with exactly what main does alone, GEN-026). Pull request #26.",
    "baseline_metric": "2 of 339 screen checks differ by the order of pin.change.old; the reordered row fails view_model_tests::pin_screen_with_cancel_shows_the_button_pair (2026-12-07, three gate runs)",
    "success_criteria": "the row lists Cancel, Next; the view model's test passes unchanged; 0 of those 2 checks differ",
    "evidence": [
-    "docs/research/experiments/2026-12-07-the-eleven-button-checks.md (the three refusals)",
-    "build/specgen/proposals/specbuttons/pin-order-*.patch (not proposed)"
+    "tools/specgen/button_diff.py on the firmware traces of both runs: 339 screen checks, 335 equal without the keys; the order class is gone",
+    "baseline on main 9b4e8ad alone: build/specgen/proposals/pinorder/baseline-main-9b4e8ad (the same two Rust result files as with the commit)"
    ],
    "dependencies": [
-    "the owner's word on the proposal (in measurement, 2026-12-07 14:49 UTC): the view model fills the boxes as they stand, and the row lists Cancel first"
+    "the owner's word on pull request #26"
    ],
-   "risk": "medium: it changes model code that the stories of three executors check",
-   "estimated_effort": "medium: the rule, the row, the test and a full measurement",
+   "risk": "medium: it changes model code that the stories of three executors check; a row that does not list its buttons as they stand would be paired differently (none among the screens the 36 stories reach)",
+   "estimated_effort": "small: the patch is measured twice; the merge",
    "owner_approval_required": true,
    "affected_components": [
     "spec/flows",
     "rust/model/spec.json"
    ],
    "artifacts": [
-    "docs/research/experiments/2026-12-07-the-eleven-button-checks.md"
+    "pull request #26, commit 9419828",
+    "docs/research/experiments/2026-12-07-the-eleven-button-checks.md (follow-up)",
+    "build/specgen/proposals/pinorder/verify-pinorder",
+    "build/specgen/proposals/pinorder/verify-pinorder2"
    ],
    "related": [
     "GEN-022",
     "GEN-023"
    ],
    "measured": "2026-12-07T14:45:00Z"
+  },
+  {
+   "affected_components": [
+    "rust/model/src/lib.rs",
+    "python/specter_harness/spec.py",
+    "spec/flows/wallets.json",
+    "tools/specgen/verify_tier.py"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-retrospective-generative-migration.md (2.12, section 4)",
+    "docs/research/experiments/2026-12-06-generative-migration-report.md (addendum of 12-08)"
+   ],
+   "baseline_metric": "on 780ec59 (12-07): 0 of 2,481 expectations and 0 of 2,683 whole snapshots differ; rust_sim 35 of 36. On 9b4e8ad (12-08): 10 and 52; rust_sim 34 of 36",
+   "category": "functional",
+   "dependencies": [
+    "which model is right after a host request: the model lane's word (rust/model, python/specter_harness/spec.py); the wallet lane is active on rust/model"
+   ],
+   "estimated_effort": "unknown: with the model lane; a decision first",
+   "evidence": [
+    "build/specgen/proposals/pinorder/verify-pinorder3/snapshot-parity.txt and rust-divergences.txt (9419828)",
+    "build/specgen/proposals/pinorder/baseline-main-9b4e8ad/snapshot-parity.txt and rust-divergences.txt (main alone)",
+    "build/specgen/proposals/pinorder/verify-pinorder2/robot-rust_sim/output.xml (gen.030: popup mismatch: title expected 'Inputs:\\n{{inputs summary}}', device shows 'Inputs:\\n')",
+    "rust/model/src/lib.rs on 9b4e8ad: self.set(\"inputs summary\", ...) and the list of variables of a sign review; spec/flows/wallets.json: title \"Inputs:\\n{{inputs summary}}\""
+   ],
+   "experiment": "The generated tier of 202 stories on main 9b4e8ad, and on 9b4e8ad with the PIN-row commit 9419828, both Rust tests run (cargo test --no-fail-fast), 12-08 02:46 to 03:23 UTC. Both trees: the expectations test exits 101 on 10 steps of 5 stories (gen.030, 067, 112, 147, 202), all the sign review popup's title: expected 'Inputs:\\n{{inputs summary}}', the Rust model shows 'Inputs:\\n'. The parity test: 52 differing fields in 11 stories, popup 37 and response 15 (Python: the popup up, no answer; Rust: the popup gone, 'success' or 'error: User cancelled'). rust_sim fails gen.029 and gen.030 on that tier. The day before, on 780ec59: 0 and 0. The committed suites (gate 61 of 61, nightly 59 of 59) are green.",
+   "hypothesis": "The Rust model now answers host requests itself and fills the sign review's summary, where the Python model leaves the popup to the user and keeps the placeholder of the title. One of the two is what the firmware does, and the other model should follow; until then a parity of the two models says nothing about host requests.",
+   "kind": "production",
+   "owner_approval_required": true,
+   "priority": "P1",
+   "related": [
+    "GEN-025",
+    "GEN-027",
+    "GEN-013"
+   ],
+   "risk": "high if left: the stories of the generated tier carry the Python model's titles, so rust_sim fails a story that was green, and a device compared with the model inherits the difference",
+   "status": "measured",
+   "success_criteria": "on the generated tier: 0 of the expectations and 0 whole-snapshot fields differ between the two models after host requests, and rust_sim is 35 of 36 again (only gen.029)",
+   "title": "The two models disagree after host requests on main (9b4e8ad)",
+   "id": "GEN-026"
+  },
+  {
+   "affected_components": [
+    "tools/specgen/explore.py",
+    "tools/specgen/rust/snapshot_parity.rs",
+    "tools/specgen/verify_tier.py"
+   ],
+   "artifacts": [],
+   "baseline_metric": "on 9419828 with both Rust tests run: 52 fields differ after host requests (frames after the steps); the popup's title differs in 10 steps and is seen by the expectations only",
+   "category": "test-quality",
+   "dependencies": [
+    "GEN-026 decided or in view: a known difference to see"
+   ],
+   "estimated_effort": "medium: a frame between request and answer in two models, one ladder run",
+   "evidence": [
+    "build/specgen/proposals/pinorder/verify-pinorder2/python-snapshots.jsonl: gen.030 after step 6 shows menu.main, popup false, response 'error: User cancelled'",
+    "build/specgen/proposals/pinorder/verify-pinorder3/snapshot-parity.txt: 52 differing fields, popup 37, response 15"
+   ],
+   "experiment": "Not run. Proposed: tools/specgen/explore.py snapshot_traces records a second frame per host step, between the request and the answer; tools/specgen/rust/snapshot_parity.rs compares it; measured on a tier with host requests, where GEN-026 gives a known difference to see. Its neighbours are fixed in a214e5d: a result file of an earlier run could be counted as the current one (a parity row of 0 that was the day before's), and cargo stopped at the first failing test, so the parity test did not run when the expectations test failed.",
+   "hypothesis": "A frame taken while a host request is open, before the answer, lets the parity compare what the device shows during the request; today only the expectations of the stories look there.",
+   "kind": "process-improvement",
+   "owner_approval_required": true,
+   "priority": "P2",
+   "related": [
+    "GEN-026",
+    "GEN-020"
+   ],
+   "risk": "low: a research tool; the frames grow by one per host step",
+   "status": "proposed",
+   "success_criteria": "the parity report counts the frames taken during a host request; a mutant of a popup's title is counted by the parity test",
+   "title": "The whole-snapshot parity never sees a popup that a host request opens and closes within a step",
+   "id": "GEN-027"
   }
  ]
 }

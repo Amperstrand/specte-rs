@@ -25,6 +25,11 @@ branch named with it.
 | 13:32 to 13:57 | the owner's word on pull request #14 (review and merge): a third commit from the review; gate, nightly tier and ladder in a worktree of its own, with a build directory of its own; merged as `0b71305` | 1 min |
 | 14:04 to 14:18 | E8, the eleven button checks: one decision is clean (the four text-input rows); the gate refuses the second three times, because the Rust view model fills the boxes in the order of the row | 14 min |
 | 14:18 to 14:50 | the clean commit measured (gate, nightly tier, ladder, the firmware's lists); E8 written; pull request #17 | 32 min |
+| 12-07 14:47 to 14:49 | the PIN row again: a rule of the view model that needs no new data, the boxes filled as they stand; the row, the compiled spec and the test in one commit `3a4c578` | 2 min |
+| 12-07 14:49 to 15:12 | that commit measured on `780ec59`: gate PASS, nightly 59 of 59, the ladder clean, 335 of 339 button checks equal without the keys | 23 min |
+| 12-07 15:12 to 12-08 02:43 | the session waited; eight commits of other lanes landed on `main` (the board port, the wallet crates, the model built without std and with the wallet as a trait), 659 of their lines in the file the commit edits | 11 h 31 min |
+| 12-08 02:43 to 02:46 | progress and the other lanes checked; the commit rebased onto `9b4e8ad` without conflict; one comment put back with its code: `9419828` | 3 min |
+| 12-08 02:46 to 03:26 | measured again in a worktree with a build directory of its own; the Rust step red; the baseline on `main` alone, the same; two defects of the ladder found and one fixed; pull request #26 | 40 min |
 | 14:43 to 14:44 | the owner's word on pull request #17 ("go. merge and continue"): merged as `780ec59`; `main` had moved by documents only since the measurement | 1 min |
 | 12:26 to 12:40 | the comparison tool read as an instrument too (it compared with a different rule on the two sides); one rule, the counts taken again, everything pushed (`f67306e`) | 14 min |
 
@@ -76,7 +81,10 @@ none touching a measured file). The step that keeps it cheap: `git diff --name-o
 measured commit to the new `origin/main`, and a new measurement only when a measured path is
 in the list. A fourth time, an hour later, #13 was merged while a measurement on the previous
 `main` was a minute old: it was stopped (its processes, found by the worktree's path) and
-repeated on the rebased tip.
+repeated on the rebased tip. A fifth time, overnight: eleven and a half hours after the PIN-row
+commit was measured, `main` was eight commits further, 659 of the changed lines in
+`rust/model/src/lib.rs`. The rebase was clean and proved nothing: the second measurement found
+the Rust step red, and only a baseline on `main` alone showed that `main` was (2.12).
 
 ### 2.4 A command timeout turned into a list of failures
 
@@ -194,12 +202,35 @@ template's button boxes in the order of the row (`snapshot_widgets`, arm `("btn"
 Cancel stood on the left only because the row listed it second. The compiled spec carries no
 text for a box, so nothing there can pair a button with its box except the order.
 
-Changed: the commit is dropped from the proposal and kept as patches; the backlog has
-GEN-025 with the two candidate designs; E8 records the three refusals.
+Changed: the commit was dropped and kept as patches, and the backlog has GEN-025. Four minutes
+later a third rule that needs no new data, the boxes filled as they stand, put the row back
+into a proposal (proposal 10).
 
 Rule: when the gate refuses, its failure's own lines are read before anything is changed. An
 order that a consumer fills "in order" is an interface, and it is changed at the consumer
 first, never at the table alone.
+
+### 2.12 A result file outlives its run
+
+The second measurement of the PIN-row commit, on a `main` eight commits further, ended the
+Rust step with exit 101. The ladder said "a step did not run" and printed, in the same report,
+a parity row of 0 differing fields in 2,683 snapshots: the file of the day before, still in
+`build/specgen/`, copied into the run's folder and counted. The verdict was right, because the
+ladder refuses a file that is not fresh; the row was not. And cargo had stopped at the first
+failing test, so the parity test had not run at all. With both tests run, the parity of that
+day's `main` is 52 differing fields, not 0: `popup` 37 and `response` 15, after host requests.
+The same on `main` without the commit (GEN-026).
+
+Changed: the two result files are removed before the Rust step, cargo runs with
+`--no-fail-fast`, and a file that was not written is reported with the step's exit code
+(`a214e5d`). Open: the parity takes its frames after each step, so a popup that a host request
+opens and closes within the step is compared by the expectations only (GEN-027).
+
+Rule: a check reads only what its own run wrote, from a place it cleared first. A tool that
+stops at the first failure must not report the others as never run. And before the code is
+blamed, the data is read as the tool reads it: this took ten minutes longer because a printout
+counted steps from zero where the tool counts from one, and filtered on a name that is not the
+stored one.
 
 ## 3. What is repeatable now
 
@@ -262,6 +293,8 @@ An empty cell means: unchanged, or not taken again.
 | the generated tier on rust_sim | none | 43 of 45 (GEN-017, GEN-013) | 35 of 36 (GEN-013) | Robot `rust_sim` |
 | the generated tier on the spec model | none | 43 of 45 (the same two) | 35 of 36 | Robot spec |
 | the firmware's buttons against the model's whole list | not compared | 387 screen checks: 191 equal as the harness compares, 345 without the keyboard keys; 42 left, of which 32 the tracer's (2.10) | 339 screen checks, with the tracer of #14: 203 and 328; 11 left; with the rows of pull request #17 (`0b15e0b`), not merged: 333; 6 left | `tools/specgen/button_diff.py` (E7, E8) |
+
+On `9b4e8ad` (12-08 03:21 UTC, both Rust tests run): 2,481 steps, 10 expectations differ; 2,683 whole snapshots, 52 fields differ, `popup` 37 and `response` 15, all after host requests; `rust_sim` 34 of 36. The same without the PIN-row commit (GEN-026).
 
 One run of the ladder holds every row it measures (11 min 09 s):
 `build/specgen/verify-main-final/report.md`. It ran before the rebase onto `abdb46d`; for every
@@ -333,6 +366,19 @@ buttons at one position keep the order of their creation); 5 to 7 are not writte
    text-input screen list none, although every story that types a name clicks Done. Measured on
    `8faf317`: gate PASS 61 of 61 on three executors, nightly 59 of 59, the ladder clean with the figures of `main`; on the firmware 333 of 339 button checks equal without the keys (328 before). Not proposed, because the gate refuses it: the order of `pin.change.old`
    (GEN-025).
+
+10. **The view model fills a screen's button boxes as they stand, and `pin.change.old` lists
+    Cancel first** (E8, GEN-025), commit `9419828` on pull request #26: a row lists its buttons
+    as they stand; the boxes take them in that order. Measured on `780ec59` (as `3a4c578`):
+    gate PASS 61 of 61 on three executors, nightly 59 of 59, the ladder clean; on the firmware
+    335 of 339 button checks equal without the keys. Measured again on `9b4e8ad`: gate PASS,
+    nightly 59 of 59, 335 of 339; the ladder's Rust step red with exactly what `main` does
+    alone (GEN-026). Not merged; the owner's word.
+
+Found on `main` while measuring, and not proposed, because the model lane is at work there:
+since `9b4e8ad` the two models disagree after host requests, 10 expectations and 52
+whole-snapshot fields on the generated tier (GEN-026). Which of the two is what the firmware
+does is the first question; the committed suites do not see it.
 
 ### 5.7 The four changes together
 
