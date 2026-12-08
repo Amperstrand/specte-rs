@@ -46,10 +46,10 @@ pub struct ShownAddress {
 
 /// A request to verify an address, as the legacy reads it before it looks for a wallet
 /// (`VERIFY_ADDRESS` of the wallets app): the address, and the index in the wallet the
-/// request names, `None` when it names none. `Err` is the line the legacy answers, and
-/// no screen opens: the lines are the ones of its simulator, which repeats the message
-/// of an exception it does not know after `Unknown error`.
-pub fn read_verify_address(request: &str) -> Result<(String, Option<i64>), String> {
+/// request names, as `%d` would write it; `None` when it names none. `Err` is the line
+/// the legacy answers, and no screen opens: the lines are the ones of its simulator,
+/// which repeats the message of an exception it does not know after `Unknown error`.
+pub fn read_verify_address(request: &str) -> Result<(String, Option<String>), String> {
     // the legacy steps over a leading `bitcoin:` or `BITCOIN:`, then drops every `bitcoin:` left
     let data = match request.get(..8) {
         Some("bitcoin:") | Some("BITCOIN:") => &request[8..],
@@ -77,27 +77,34 @@ pub fn read_verify_address(request: &str) -> Result<(String, Option<i64>), Strin
     Ok((String::from(parts[0]), index))
 }
 
-/// An integer as Python's `int()` reads it: blanks around it, a sign, digits. What does
-/// not read so is the message of its `ValueError`.
-fn python_int(text: &str) -> Result<i64, String> {
-    let text = text.trim();
+/// An integer as MicroPython's `int()` reads the index of a request to verify an
+/// address (`int(arg[6:])` of the legacy's wallets app, measured on its simulator): the
+/// whitespace of ASCII around it, a sign, digits. Answered as `%d` writes the number
+/// back: no sign in front of a positive one, no zeros in front. The number stays text:
+/// Python's integers have no end, and the legacy prints the number it was given however
+/// large it is. What does not read so is the message of its `ValueError`, for what
+/// follows the sign. Underscores between the digits and the `0x`, `0b` and `0o` of its
+/// `int()` are not read here.
+fn python_int(text: &str) -> Result<String, String> {
+    let text = text.trim_matches(|c: char| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'));
     let (negative, digits) = match text.as_bytes().first() {
         Some(b'-') => (true, &text[1..]),
         Some(b'+') => (false, &text[1..]),
         _ => (false, text),
     };
-    let invalid = || format!("invalid syntax for integer with base 10: '{text}'");
+    let invalid = || format!("invalid syntax for integer with base 10: '{digits}'");
     if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
         return Err(invalid());
     }
-    let mut value: i64 = 0;
-    for byte in digits.bytes() {
-        value = value
-            .checked_mul(10)
-            .and_then(|value| value.checked_add(i64::from(byte - b'0')))
-            .ok_or_else(invalid)?;
+    let digits = digits.trim_start_matches('0');
+    if digits.is_empty() {
+        return Ok(String::from("0"));
     }
-    Ok(if negative { -value } else { value })
+    Ok(if negative {
+        format!("-{digits}")
+    } else {
+        String::from(digits)
+    })
 }
 
 /// What the device read in the PSBT the host sent: what the screens before the

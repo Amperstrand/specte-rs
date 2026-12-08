@@ -60,7 +60,7 @@ pub(crate) fn stripped(request: &str) -> &str {
 /// lines are what its simulator answers for text that is not hex, where the device
 /// answers `Unknown error` alone.
 fn unhex(text: &str) -> Result<Vec<u8>, String> {
-    if text.len() % 2 != 0 {
+    if !text.len().is_multiple_of(2) {
         return Err(refused("Unknown error odd-length string"));
     }
     if !text.bytes().all(|byte| byte.is_ascii_hexdigit()) {
@@ -247,7 +247,9 @@ impl RealCrypto {
     }
 
     /// The address screen of one of the wallets, as the legacy `WalletScreen` shows it:
-    /// the address at `index` of `branch`, and the line it says of the wallet.
+    /// the address at `index` of `branch`, and the line it says of the wallet. Refused
+    /// as `Wallet.get_descriptor` refuses (src/apps/wallets/wallet.py): a branch the
+    /// wallet has not, by the count of its branches, then an index of the hardened range.
     fn address_screen(
         &self,
         wallet: &Wallet,
@@ -255,20 +257,24 @@ impl RealCrypto {
         branch: u32,
         network: Network,
     ) -> Result<ShownAddress, String> {
+        let branches = wallet.descriptor.num_branches();
+        if branch as usize >= branches {
+            return Err(refused(format!(
+                "Invalid branch index {branch} - can be between 0 and {branches}"
+            )));
+        }
+        if index >= HARDENED {
+            return Err(refused(format!("Invalid index {index}")));
+        }
         let address = wallet
             .descriptor
             // with the context of the signature, the one the firmware already instantiates
             // the derivation for: a context of verification alone is a second copy of it
             .address_with(&Secp256k1::new(), index, branch)
             .and_then(|derived| derived.address(network))
-            .map_err(|e| match e {
-                specte_wallet::Error::WalletError => refused(format!(
-                    "Invalid branch index {} - can be between 0 and {}",
-                    branch,
-                    wallet.descriptor.num_branches() - 1
-                )),
-                other => refused(other.to_string()),
-            })?;
+            // in range, as `address_with` checks the same two: a derivation that fails
+            // past them answers with the class the wallet crate gives it
+            .map_err(|other| refused(other.to_string()))?;
         Ok(ShownAddress {
             wallet: wallet.name.clone(),
             index,
@@ -321,7 +327,8 @@ impl RealCrypto {
 
     /// The legacy `showaddr`: `<script type> <path>[,<path>...] [<redeem script>]`. The
     /// address comes from the key of the device at the path, or from the script the host
-    /// sends; then the wallet that owns it is looked for, and nothing is shown without one.
+    /// sends; then the wallet that owns it is looked for from the first of the paths
+    /// (`find_wallet_from_address`), and nothing is shown without one.
     fn derived_address(&self, args: &str, network: Network) -> Result<ShownAddress, String> {
         let parts: Vec<&str> = args.split(' ').collect();
         let (script_type, path, redeem) = match parts.as_slice() {
@@ -369,21 +376,27 @@ impl RealCrypto {
             .address(&script)
             .map_err(|_| refused("Unknown error"))?
             .to_string();
-        self.owner_of(&address, path, network)
+        self.owner_of(&address, path.split(',').next().unwrap_or(path), network)
     }
 
     /// The legacy `VERIFY_ADDRESS`: the wallet that owns the address at the index the
-    /// request names, on its receiving branch.
+    /// request names, on its receiving branch. The index reaches the first wallet as it
+    /// is (`find_wallet_from_address` asks it for the address before any is compared):
+    /// one that is negative or of the hardened range or more is refused with its
+    /// number, however large, and with no wallet on the device no owner is found.
     fn verified_address(&self, request: &str, network: Network) -> Result<ShownAddress, String> {
         let (address, index) = specte_model::read_verify_address(request)?;
         let index =
             index.ok_or_else(|| refused(format!("Can't find wallet owning address {address}")))?;
-        if index < 0 {
-            return Err(refused(format!("Invalid index {index}")));
-        }
-        let index = u32::try_from(index).map_err(|_| refused("Unknown error"))?;
         for wallet in &self.wallets {
-            let shown = self.address_screen(wallet, index, 0, network)?;
+            let number = index
+                .parse::<i64>()
+                .ok()
+                .filter(|number| (0..i64::from(HARDENED)).contains(number));
+            let Some(number) = number else {
+                return Err(refused(format!("Invalid index {index}")));
+            };
+            let shown = self.address_screen(wallet, number as u32, 0, network)?;
             if shown.address == address {
                 return Ok(shown);
             }
@@ -1340,7 +1353,25 @@ mod tests {
         );
         assert_eq!(
             wallet_address("Default", 0, 2),
-            line("error: Invalid branch index 2 - can be between 0 and 1")
+            line("error: Invalid branch index 2 - can be between 0 and 2")
+        );
+        // the count of the branches is what the line says, not the last of them
+        assert_eq!(
+            wallet_address("Legacy", 0, 1),
+            line("error: Invalid branch index 1 - can be between 0 and 1")
+        );
+        assert_eq!(
+            wallet_address("Default", 0x8000_0000, 0),
+            line("error: Invalid index 2147483648")
+        );
+        assert_eq!(
+            wallet_address("Default", u32::MAX, 0),
+            line("error: Invalid index 4294967295")
+        );
+        // the branch is refused first
+        assert_eq!(
+            wallet_address("Default", u32::MAX, 9),
+            line("error: Invalid branch index 9 - can be between 0 and 2")
         );
     }
 
@@ -1511,6 +1542,127 @@ mod tests {
             verify(&format!("bitcoin:{A0}?index=-1")),
             line("error: Invalid index -1")
         );
+        // an index of the hardened range or more is refused with its number, however
+        // large, by the first wallet asked; the last index in range is looked for
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=2147483648")),
+            line("error: Invalid index 2147483648")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=4294967296")),
+            line("error: Invalid index 4294967296")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=99999999999999999999")),
+            line("error: Invalid index 99999999999999999999")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=-2147483648")),
+            line("error: Invalid index -2147483648")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=2147483647")),
+            line(&format!("error: Can't find wallet owning address {A0}"))
+        );
+        // the number as the legacy prints it: no sign in front, no zeros in front
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=+2147483648")),
+            line("error: Invalid index 2147483648")
+        );
+        assert_eq!(
+            verify(&format!(
+                "bitcoin:{A0}?index=000000000000000000000000000000002147483648"
+            )),
+            line("error: Invalid index 2147483648")
+        );
+        // with no wallet on the device no owner is found, whatever the index
+        let empty = RealCrypto::new(Network::Regtest);
+        assert_eq!(
+            showing(&empty, "verify_address", &format!("bitcoin:{A0}?index=-1")),
+            line(&format!("error: Can't find wallet owning address {A0}"))
+        );
         assert_eq!(verify("bitcoin:bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw?index=0"), line("error: Can't find wallet owning address bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw"));
+    }
+
+    /// The wallet `Shared` of the same probe: two account keys of the device in a
+    /// `wsh(sortedmulti(…))`, as its simulator was asked to add it.
+    const SHARED: &str =
+        "wsh(sortedmulti(1,[73c5da0a/48h/1h/0h]tpubDCAEGbq3DZjU3xe5kuwhddqa4jQDUMw1bnWEL6RqH2LJVREpCZE9BZNHvzcoBEAKqApr85YWPSuvq9NCrCaTtr7rNWRzmJ2ri4CTqWnTH8Z/0/*,[73c5da0a/48h/1h/1h]tpubDCAEGbq3DZjU6kNtAZKFyA6JMSfdtntZisoY8Mjyv6aqtD8oHYRaezThEz8eSFTMn2RUFT8moAsAj41rt97Hoch3We5DjDqAnEcDz6qKXkm/0/*))";
+
+    /// The witness script of its first receiving output: the redeem script a host sends
+    /// with `showaddr wsh`.
+    const WITNESS: &str =
+        "512103abd29bbe2031c3810e973178f5b4bb7dba7ccdb6cbcbe5345b07336630609acd2103bb1642713d9846723badcc8030aadb4073d24872973cd82a19437ef919f3d79a52ae";
+
+    /// The first receiving address of `Shared` on regtest.
+    const SHARED_A0: &str = "bcrt1q2ek00n3gkeytxg2val90zf3qfgl7lmw2d6evhr8mxjuspkcka65s8afzau";
+
+    /// `showaddr` with several paths and a redeem script, the way a host asks for the
+    /// address of a multisig wallet: the owner is looked for from the first of the
+    /// paths (`find_wallet_from_address`, `paths[0]`), so one whose first path is
+    /// another wallet's finds none. The lines are the ones of the legacy's simulator.
+    #[test]
+    fn showaddr_with_several_paths_looks_for_the_owner_from_the_first() {
+        let mut crypto = three_wallets();
+        // the two account keys, as the legacy's simulator answers them
+        assert_eq!(
+            crypto.answer("xpub", "m/48h/1h/0h", "").as_deref(),
+            Ok("tpubDCAEGbq3DZjU3xe5kuwhddqa4jQDUMw1bnWEL6RqH2LJVREpCZE9BZNHvzcoBEAKqApr85YWPSuvq9NCrCaTtr7rNWRzmJ2ri4CTqWnTH8Z")
+        );
+        crypto.add_wallet("Shared", SHARED).expect("added");
+        // the script the host sends is the one of the wallet's first output
+        let shared = crypto
+            .wallets
+            .iter()
+            .find(|wallet| wallet.name == "Shared")
+            .expect("the wallet");
+        assert_eq!(
+            shared
+                .descriptor
+                .address_with(&Secp256k1::new(), 0, 0)
+                .expect("derived")
+                .witness_script
+                .map(|script| script.as_bytes().to_lower_hex_string()),
+            Some(WITNESS.to_string())
+        );
+        let multi = "Native Segwit, 1 of 2 multisig (sorted)";
+        let wsh = |paths: &str| showing(&crypto, "showaddr", &format!("wsh {paths} {WITNESS}"));
+        let mine = Ok(screen("Shared", 0, 0, SHARED_A0, multi));
+        assert_eq!(wsh("73c5da0a/48h/1h/0h/0/0,73c5da0a/48h/1h/1h/0/0"), mine);
+        assert_eq!(wsh("73c5da0a/48h/1h/0h/0/0"), mine);
+        // the path of the second key places the wallet the same
+        assert_eq!(wsh("73c5da0a/48h/1h/1h/0/0,73c5da0a/48h/1h/0h/0/0"), mine);
+        // the first path is another wallet's: no owner, though the second is the wallet's
+        let nobody = || {
+            line(&format!(
+                "error: Can't find wallet owning address {SHARED_A0}"
+            ))
+        };
+        assert_eq!(
+            wsh("73c5da0a/84h/1h/0h/0/0,73c5da0a/48h/1h/0h/0/0"),
+            nobody()
+        );
+        assert_eq!(
+            wsh("73c5da0a/49h/1h/0h/0/0,73c5da0a/49h/1h/0h/1/0"),
+            nobody()
+        );
+        // nested, the script is no output of the wallet
+        assert_eq!(
+            showing(
+                &crypto,
+                "showaddr",
+                &format!("sh-wsh 73c5da0a/48h/1h/0h/0/0,73c5da0a/48h/1h/1h/0/0 {WITNESS}")
+            ),
+            line("error: Can't find wallet owning address 2N91VK9pssYQcGucQUCoxwDdabtgD5taeZ4")
+        );
+        // the address verifies at its index
+        assert_eq!(
+            showing(
+                &crypto,
+                "verify_address",
+                &format!("bitcoin:{SHARED_A0}?index=0")
+            ),
+            mine
+        );
     }
 }
