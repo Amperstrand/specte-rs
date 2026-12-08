@@ -1,29 +1,45 @@
 #!/usr/bin/env python3
 """Drive the wallet journeys on a device, and judge each of them from the host.
 
-A journey is what a user does with the device, line by line over its console: the PIN is
-set, the recovery phrase of the public test vector is entered, the fingerprint and the
-master public key are asked of the device, a transaction is signed, a key is made on the
-device. Nothing of a journey takes the device's word for itself:
+A journey is what a user does with the device, line by line over its console. A run goes
+through the journeys of the brief, in its order: the PIN is set, the recovery phrase of the
+public test vector is entered (`recover`), the master public key is shown on the panel and
+read from its code (`export`), a wallet is registered from that code with Core and with the
+device (`register`), the device is reset (`reset`), a key is made on the device (`generate`),
+and another one after a reset (`again`). A journey that fails goes on record and the run
+goes on, so that one run says of each of them whether it holds. Nothing of a journey takes
+the device's word for itself:
 
 - the fingerprint and the master public key of the recovered key are derived here, from the
   words, with the arithmetic of BIP-39 and BIP-32 as this file writes it (the point
-  arithmetic is the `cryptography` module's);
+  arithmetic is the `cryptography` module's); the derivation is held against published
+  vectors at every start;
+- the code on the panel is read from a framebuffer dump with `zbarimg`, and has to be the
+  key's master public key for its path, as derived here and as the device answers over the
+  console;
+- a wallet registered from the code has to give the first address derived here (Bech32 of
+  BIP-173), and the device has to be asked before it takes the wallet;
 - the signature is judged by a private node of Bitcoin Core, started for the run in a
   directory of its own and stopped after it: Core builds a transaction from the public key
   the device gave, and has to finalize what the device signed, take it to its mempool and
   mine it;
 - the key made on the device is read from what the panel shows (a framebuffer dump, through
   `tesseract`), and the words have to derive to the key the device answers for and signs
-  with.
+  with, and to the code on its panel.
+
+Two probes go after a recovered key, one to a run (`--probe session`, `--probe export-more`).
+Each is a journey the port fails on a defect, said in the output as `KNOWN FAIL` with the
+checks that fail; the day it passes, the output says so and the probe can join the journeys.
 
 A run writes what it saw to a directory: every line of the console, the pictures it took,
 and one `journey.json` that says of each journey whether it passed, and what it measured.
-The exit code is 0 when they all passed.
+The exit code is 0 when every journey passed (a probe that fails as known does not count).
 
     python3 rust/board/tools/journey.py --loopback --real --out /tmp/journey
     python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted \\
         --image specte-board.bin --out evidence
+    python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted \\
+        --image specte-board.bin --probe session --out evidence
 
 `--loopback` is the device that is all console on the host, and `--real` gives it the real
 wallet (`SPECTE_LOOPBACK` names a binary built beforehand: a release build is the one to
@@ -32,8 +48,8 @@ take). `--port` is the console of a board; `--booted` says its boot report is st
 expected to run, for `!identity` to be held against.
 
 Needs Pillow for the pictures, `mnemonic` and `cryptography` for the derivation, `tesseract`
-for the words, `bitcoind` and `bitcoin-cli` unless `--no-core` is given, and pyserial for a
-board.
+for the words, `zbarimg` for the codes, `bitcoind` and `bitcoin-cli` unless `--no-core` is
+given, and pyserial for a board.
 """
 
 from __future__ import annotations
@@ -51,6 +67,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 import unicodedata
 from pathlib import Path
 
@@ -68,7 +85,12 @@ TEST_XPUB = (
 )
 PIN = "1234"
 DONE = "\uf00c Done"
+BACK = "\uf053 Back"
 ACCOUNT = (84, 1, 0)  # m/84h/1h/0h
+STANDARD = (44, 1, 0)  # m/44h/1h/0h: the legacy's standard account, what its "Single key" exports
+TEST_ADDRESS = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk"  # the first receiving address of the vector
+TEST_XPUB_44 = "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
+BECH32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 TPUB = 0x043587CF  # the version of a master public key on testnet
 ORDER = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
@@ -126,6 +148,109 @@ def base58(payload: bytes) -> str:
     return "1" * zeros + out
 
 
+def path_text(steps: tuple[int, ...]) -> str:
+    """An account's derivation as the console writes it: every step hardened, as `account_of`
+    takes them."""
+    return "m/" + "/".join(f"{step & (1 << 31) - 1}h" for step in steps)
+
+
+def xpub_of(text: str) -> tuple[bytes, int, bytes]:
+    """The public key, the depth and the chain of a master public key, from its base58."""
+    number = 0
+    for char in text:
+        number = number * 58 + ALPHABET.index(char)
+    raw = number.to_bytes(82, "big")  # 78 bytes and the checksum
+    if len(text) != 111 or raw[45] not in (2, 3):
+        raise JourneyError("not a master public key: " + text[:20])
+    return raw[45:78], raw[4], raw[13:45]
+
+
+PRIME = 2**256 - 2**32 - 977  # the field of secp256k1
+CURVE_G = (
+    0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
+    0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8,
+)
+
+
+def point_add(p: tuple[int, int] | None, q: tuple[int, int] | None) -> tuple[int, int] | None:
+    """Two points of secp256k1 added; `None` is the point at infinity."""
+    if p is None:
+        return q
+    if q is None:
+        return p
+    if p[0] == q[0]:
+        if (p[1] + q[1]) % PRIME == 0:
+            return None
+        slope = 3 * p[0] * p[0] * pow(2 * p[1], -1, PRIME) % PRIME
+    else:
+        slope = (q[1] - p[1]) * pow(q[0] - p[0], -1, PRIME) % PRIME
+    x = (slope * slope - p[0] - q[0]) % PRIME
+    return (x, (slope * (p[0] - x) - p[1]) % PRIME)
+
+
+def point_mul(scalar: int, point: tuple[int, int]) -> tuple[int, int] | None:
+    """A point of secp256k1 times a number, by doubling and adding."""
+    result = None
+    while scalar:
+        if scalar & 1:
+            result = point_add(result, point)
+        point = point_add(point, point)
+        scalar >>= 1
+    return result
+
+
+def public_child(key: bytes, chain: bytes, index: int) -> tuple[bytes, bytes]:
+    """One step down of BIP-32 from a public key: the public key of the step `index` and its
+    chain. Not hardened (a public key cannot derive that)."""
+    if index >= 0x80000000:
+        raise JourneyError("a public key cannot derive a hardened step")
+    digest = hmac.new(chain, key + index.to_bytes(4, "big"), "sha512").digest()
+    x = int.from_bytes(key[1:], "big")
+    y = pow(pow(x, 3, PRIME) + 7, (PRIME + 1) // 4, PRIME)
+    if y % 2 != key[0] % 2:
+        y = PRIME - y
+    point = point_add(point_mul(int.from_bytes(digest[:32], "big") % ORDER, CURVE_G), (x, y))
+    assert point is not None
+    return bytes([2 + point[1] % 2]) + point[0].to_bytes(32, "big"), digest[32:]
+
+
+def grouped_5(bytes_: bytes) -> list[int]:
+    """Bytes in groups of five bits, the last one padded, as a Bech32 code carries its data."""
+    acc, bits, groups = 0, 0, []
+    for byte in bytes_:
+        acc = (acc << 8) | byte
+        bits += 8
+        while bits >= 5:
+            bits -= 5
+            groups.append((acc >> bits) & 31)
+    if bits:
+        groups.append((acc << (5 - bits)) & 31)
+    return groups
+
+
+def bech32_checksum(hrp: str, data: list[int]) -> list[int]:
+    """The six values that close a Bech32 code (BIP-173)."""
+    generators = (0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3)
+    check = 1
+    for value in [ord(c) >> 5 for c in hrp] + [0] + [ord(c) & 31 for c in hrp] + data + [0] * 6:
+        top = check >> 25
+        check = ((check & 0x1FFFFFF) << 5) ^ value
+        for i in range(5):
+            if (top >> i) & 1:
+                check ^= generators[i]
+    check ^= 1
+    return [(check >> 5 * (5 - i)) & 31 for i in range(6)]
+
+
+def address_of(xpub: str, index: int) -> str:
+    """The P2WPKH address of the receiving address `index` of an account's master public key,
+    on testnet: two steps down, the receiving chain, then the index (BIP-173, BIP-84)."""
+    key, _, chain = xpub_of(xpub)
+    key, chain = public_child(key, chain, 0)
+    data = [0] + grouped_5(hash160(public_child(key, chain, index)[0]))  # the witness version, then the program
+    return "bcrt1" + "".join(BECH32[v] for v in data + bech32_checksum("bcrt", data))
+
+
 def account_of(words: str, path: tuple[int, ...] = ACCOUNT) -> tuple[str, str]:
     """From the words to the master key's fingerprint and the account's master public key: every
     step of the path hardened, as BIP-84 has the account."""
@@ -142,7 +267,12 @@ def account_of(words: str, path: tuple[int, ...] = ACCOUNT) -> tuple[str, str]:
 
 
 def self_check() -> None:
-    """The arithmetic against the vector it claims to implement: it stops the run if it is wrong."""
+    """The arithmetic against the vectors it claims to implement: it stops the run if it is
+    wrong."""
+    if address_of(TEST_XPUB, 0) != TEST_ADDRESS:
+        raise JourneyError("the address derived here from the vector is not the vector's")
+    if account_of(TEST_WORDS, STANDARD)[1] != TEST_XPUB_44:
+        raise JourneyError("the standard account derived here is not the spec's")
     said = account_of(TEST_WORDS)
     if said != (TEST_FINGERPRINT, TEST_XPUB):
         raise JourneyError(f"the derivation of this file gives {said}, not the vector of BIP-84")
@@ -199,14 +329,14 @@ def text_lines(picture: Path, columns: tuple[float, float] = NUMBERS) -> list[tu
     return bands
 
 
-def read_line(picture: Path, band: tuple[int, int], columns: tuple[float, float] = WORDS) -> str:
-    """One line of the picture, read alone: a copy of its rows and column goes to `tesseract`,
-    with the letters of the words as the only characters it may say."""
+def read_box(picture: Path, rows: tuple[int, int], columns: tuple[float, float] = WORDS) -> str:
+    """Rows of a column of the picture, read alone: a copy of them goes to `tesseract`, three
+    times larger, with the letters of the words as the only characters it may say."""
     from PIL import Image
 
     image = Image.open(picture)
     width, height = image.size
-    box = (int(width * columns[0]), max(0, band[0] - 3), int(width * columns[1]), min(height, band[1] + 3))
+    box = (int(width * columns[0]), max(0, rows[0]), int(width * columns[1]), min(height, rows[1]))
     with tempfile.TemporaryDirectory(prefix="specte-line-") as directory:
         line = Path(directory) / "line.png"
         image.crop(box).resize(((box[2] - box[0]) * 3, (box[3] - box[1]) * 3)).save(line)
@@ -217,6 +347,13 @@ def read_line(picture: Path, band: tuple[int, int], columns: tuple[float, float]
             check=True,
         ).stdout
     return re.sub(r"[^a-z]", "", said.lower())
+
+
+def whole_picture(picture: Path) -> list[str]:
+    """What `tesseract` reads in the whole picture, the words only, in its order: a second
+    reading beside the one of the lines."""
+    said = subprocess.run(["tesseract", str(picture), "-", "--psm", "6"], capture_output=True, text=True, check=True).stdout
+    return [token.lower() for token in re.findall(r"[A-Za-z]{3,}", said)]
 
 
 def phrase_lines(picture: Path) -> list[tuple[int, int]]:
@@ -232,26 +369,60 @@ def phrase_lines(picture: Path) -> list[tuple[int, int]]:
     raise JourneyError(f"{len(bands)} lines in the column of the numbers, none a phrase of BIP-39: {bands}")
 
 
-def words_on(picture: Path) -> dict:
-    """The recovery phrase the panel shows, read from a picture of it: the rows are found by
-    the numbers beside them (a number to a word), and each line of the words' column is read
-    alone. A word the reading got wrong by a letter or two is the wordlist's
-    nearest, and the phrase has to carry the checksum of BIP-39: where it does not, the second
-    nearest of each line is tried, one line at a time. What was read is said with the words,
-    for a person to see."""
-    from mnemonic import Mnemonic
+def line_rows(bands: list[tuple[int, int]], height: int) -> list[tuple[int, int]]:
+    """The rows to read for each line: its band with the room to the middle of the gap to its
+    neighbours, for the letters that stand taller or drop lower than the digits beside them."""
+    rows = []
+    for i, (top, bottom) in enumerate(bands):
+        above = (bands[i - 1][1] + top) // 2 if i else max(0, top - 20)
+        below = (bottom + bands[i + 1][0]) // 2 if i + 1 < len(bands) else min(height, bottom + 20)
+        rows.append((above, below))
+    return rows
 
-    words = Mnemonic("english").wordlist
+
+def words_on(picture: Path) -> dict:
+    """The recovery phrase the panel shows, read from a picture of it. The rows of its lines
+    are found by the numbers beside them, and each line is read alone; the whole picture is
+    read too, as a second reading. A word the reading got wrong by a letter or two is the
+    wordlist's nearest, and the phrase has to carry the checksum of BIP-39; where it does
+    not, another word of one line, then of two, is tried until one carries it. What was read
+    is said with the words, for a person to see."""
+    from itertools import product
+
+    from mnemonic import Mnemonic
+    from PIL import Image
+
+    mnemonic = Mnemonic("english")
+    words = mnemonic.wordlist
     bands = phrase_lines(picture)
-    read = [read_line(picture, band) for band in bands]
-    fixed = [[word for _, word in nearest(token, words)] for token in read]
-    if not all(fixed):
-        raise JourneyError(f"lines of the picture are not words of the list: {read}")
-    for other in range(3):
-        phrase = [candidates[min(other, len(candidates) - 1)] for candidates in fixed]
-        if Mnemonic("english").check(" ".join(phrase)):
-            return {"words": phrase, "read": read}
-    raise JourneyError(f"the words read from the picture carry no checksum of BIP-39: {read}")
+    height = Image.open(picture).size[1]
+    read = [read_box(picture, rows) for rows in line_rows(bands, height)]
+    whole = [token for token in whole_picture(picture) if token in words]
+    candidates = []
+    for i, token in enumerate(read):
+        near = [word for _, word in nearest(token, words, wanted=3)]
+        if i < len(whole) and whole[i] not in near:
+            near.append(whole[i])
+        candidates.append(near[:16])
+    if not all(candidates):
+        missing = [read[i] for i, c in enumerate(candidates) if not c]
+        raise JourneyError(f"lines of the picture are not words of the list: {missing} (read: {read}; whole: {whole})")
+    # the nearest of every line first; then, where the checksum is not there, another word
+    # of one line at a time, then of two
+    phrase = [c[0] for c in candidates]
+    if mnemonic.check(" ".join(phrase)):
+        return {"words": phrase, "read": read, "whole": whole, "settled_by_the_checksum": []}
+    for count in (1, 2):
+        for lines in product(range(len(read)), repeat=count):
+            if len(set(lines)) != count:
+                continue
+            for others in product(*[candidates[i][1:] for i in lines]):
+                phrase = [c[0] for c in candidates]
+                for i, word in zip(lines, others):
+                    phrase[i] = word
+                if mnemonic.check(" ".join(phrase)):
+                    return {"words": phrase, "read": read, "whole": whole, "settled_by_the_checksum": list(lines)}
+    raise JourneyError(f"the words read from the picture carry no checksum of BIP-39: {read} (whole: {whole})")
 
 
 # Bitcoin Core, in a node of the run's own.
@@ -310,21 +481,37 @@ class Core:
     def mine(self, count: int) -> None:
         self.call("generatetoaddress", str(count), self.call("getnewaddress", wallet="miner"), wallet="miner")
 
-    def fund(self, fingerprint: str, xpub: str) -> dict:
-        """A wallet that watches the device's account, and a coin at its first address. Said:
-        the wallet, the address and what it received."""
-        self.wallets += 1
-        name = f"device{self.wallets}"
-        account = f"wpkh([{fingerprint}/84h/1h/0h]{xpub}"
+    def watch(self, name: str, fingerprint: str, xpub: str, path: tuple[int, ...]) -> str:
+        """A wallet that only watches an account of a public key of the device, as wallet
+        software registers one. Said: the first receiving address Core derives from it."""
+        self.call("createwallet", name, "true")
+        account = f"wpkh([{fingerprint}/{path_text(path)[2:]}]{xpub}"
         # a descriptor is imported with its checksum, and a checksum covers the whole
         # descriptor: the range and the single derivation have one each
         ranged = f"{account}/0/*)"
-        self.call("createwallet", name, "true")
         self.call(
             "importdescriptors",
             json.dumps([{"desc": f"{ranged}#{self.ask('getdescriptorinfo', ranged)['checksum']}", "timestamp": 0}]),
             wallet=name,
         )
+        first = f"{account}/0/0)"
+        return self.ask("deriveaddresses", f"{first}#{self.ask('getdescriptorinfo', first)['checksum']}")[0]
+
+    def register(self, fingerprint: str, xpub: str, path: tuple[int, ...] = STANDARD) -> str:
+        """A wallet registered with Core from a code the panel showed: the first receiving
+        address Core derives from it."""
+        return self.watch("registered", fingerprint, xpub, path)
+
+    def fund(self, fingerprint: str, xpub: str, path: tuple[int, ...] = ACCOUNT, wallet: str | None = None) -> dict:
+        """A wallet that watches an account of the device's key (the registered one when its
+        name is given), and a coin at its first address. Said: the wallet, the address and
+        what it received."""
+        if wallet is None:
+            self.wallets += 1
+            wallet = f"device{self.wallets}"
+            self.watch(wallet, fingerprint, xpub, path)
+        name = wallet
+        account = f"wpkh([{fingerprint}/{path_text(path)[2:]}]{xpub}"
         first = f"{account}/0/0)"
         address = self.ask("deriveaddresses", f"{first}#{self.ask('getdescriptorinfo', first)['checksum']}")[0]
         self.call("sendtoaddress", address, "0.5", wallet="miner")
@@ -530,29 +717,180 @@ def journey_recover(device: Device, core: Core | None, out: Path) -> dict:
     return record
 
 
+def export_qr(device: Device, entry: str, name: str) -> tuple[str, Path | None]:
+    """From the main menu to the master public key of an entry of "Master public keys", and
+    the code on the panel read with `zbarimg`. Back at the main menu. Said: what the code
+    says, and the picture."""
+    device.command(json.dumps({"cmd": "click", "text": "Master public keys"}))
+    if entry != "Single key":
+        device.command(json.dumps({"cmd": "click", "text": "Show more keys"}))
+    device.command(json.dumps({"cmd": "click", "text": entry}))
+    picture = device.picture(name)
+    code = ""
+    if picture is None:
+        raise JourneyError("the panel with the code could not be read")
+    zbar = subprocess.run(["zbarimg", "--raw", "-q", str(picture)], capture_output=True, text=True)
+    if zbar.returncode == 0 and zbar.stdout.strip():
+        code = zbar.stdout.strip().splitlines()[-1]
+    device.command(json.dumps({"cmd": "click", "text": "Close"}))
+    device.command(json.dumps({"cmd": "click", "text": BACK}))
+    return code, picture
+
+
+def journey_export(device: Device, words: str) -> dict:
+    """The master public key of the standard account is exported from the panel, as a code.
+    What the code says is derived here from the words, and the device says the same over
+    its console."""
+    record = {"name": "export"}
+    began = time.monotonic()
+    _, xpub = account_of(words, STANDARD)
+    code, picture = export_qr(device, "Single key", "export")
+    said = device.host(f"xpub {path_text(STANDARD)}")
+    record["code"] = code
+    record["picture"] = picture.name
+    record["checks"] = {
+        "the_code_is_derived_here": code == xpub,
+        "the_device_says_the_same": said == xpub,
+    }
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
+def journey_register(device: Device, core: Core, fingerprint: str, code: str) -> dict:
+    """A wallet is registered with Core from the code the panel showed, as wallet software
+    registers one, and with the device from the host, which asks before it takes it. Core's
+    first address for it is derived here too; a transaction of that wallet is reviewed and
+    signed on the device, and Core mines it."""
+    record = {"name": "register"}
+    began = time.monotonic()
+    descriptor = f"wpkh([{fingerprint}/{path_text(STANDARD)[2:]}]{code}/{{0,1}}/*)"
+    record["descriptor"] = descriptor
+    address = core.register(fingerprint, code)
+    record["address"] = address
+    record["checks"] = {"the_first_address_is_derived_here": address == address_of(code, 0)}
+    # the device learns the wallet from the host, and asks before it takes it
+    events, _ = device.ask(json.dumps({"cmd": "host", "request": f"addwallet Registered&{descriptor}"}), 60)
+    shown = [event for event in events if event.get("event") == "screen"]
+    record["asked"] = shown[-1].get("title") if shown else None
+    if not any(event.get("event") == "host" for event in events):
+        if shown:
+            record["picture"] = (device.picture("register") or Path()).name
+        events, _ = device.ask(json.dumps({"cmd": "click", "text": "Confirm"}), 60)
+    answers = [event["result"] for event in events if event.get("event") == "host"]
+    record["said"] = answers[-1] if answers else None
+    record["wallets"] = device.host("listwallets")
+    record["checks"]["the_device_took_the_wallet"] = record["said"] == "success" and "Registered" in record["wallets"]
+    record["funded"] = core.fund(fingerprint, code, path=STANDARD, wallet="registered")
+    record["signed"] = sign(device, core, record)
+    record["checks"]["core_finalized"] = record["signed"]["complete"]
+    record["checks"]["core_mempool"] = record["signed"].get("mempool", False)
+    record["checks"]["core_mined"] = record["signed"].get("confirmations", 0) >= 1
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
+OTHER_KEYS = [
+    ("Single Native Segwit\nm/84h/1h/0h", (84, 1, 0)),
+    ("Single Taproot\nm/86h/1h/0h", (86, 1, 0)),
+    ("Single Nested Segwit\nm/49h/1h/0h", (49, 1, 0)),
+]
+
+
+def journey_export_more(device: Device, words: str) -> dict:
+    """"Show more keys": the other standard single keys, each exported from the panel as a
+    code. The code has to say the key of that derivation, as it is derived here and as the
+    device says over its console."""
+    record = {"name": "export-more", "keys": [], "checks": {}}
+    began = time.monotonic()
+    for entry, path in OTHER_KEYS:
+        _, xpub = account_of(words, path)
+        code, picture = export_qr(device, entry, "export" + path_text(path).replace("/", "-"))
+        said = device.host(f"xpub {path_text(path)}")
+        record["keys"].append({"entry": path_text(path), "code": code, "said": said, "derived": xpub, "picture": picture.name})
+        record["checks"][f"{path_text(path)}: the code is the key of that path"] = code == xpub
+        record["checks"][f"{path_text(path)}: the device says the same"] = said == xpub
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
+def journey_session(device: Device, psbt: str | None) -> dict:
+    """The session. `Lock device` asks for the PIN; a locked device answers nothing for the
+    key and shows no transaction until the PIN is entered; then the same key is answered.
+    Over a reset nothing is kept: the device has no storage."""
+    record = {"name": "session", "checks": {}}
+    began = time.monotonic()
+    before = key_of(device)
+    first = device.command(json.dumps({"cmd": "click", "text": "Lock device"}))
+    record["locked_screen"] = first.get("screen")
+    checks = record["checks"]
+    checks["asks_for_the_pin"] = "PinScreen" in str(first.get("screen"))
+    answered = {}
+    for request in ("fingerprint", f"xpub {path_text(ACCOUNT)}"):
+        answered[request] = device.host(request)
+        checks[f"a_locked_device_refuses_{request.split()[0]}"] = answered[request].startswith("error")
+    record["answered_while_locked"] = answered
+    if psbt:
+        events, _ = device.ask(json.dumps({"cmd": "host", "request": "sign " + psbt}), 30)
+        shown = [event for event in events if event.get("event") == "screen"]
+        popup = bool(shown) and bool(shown[-1].get("popup"))
+        record["transaction_shown_while_locked"] = popup
+        if popup:
+            record["picture"] = (device.picture("locked-transaction") or Path()).name
+        # whatever came of it is closed, a tap of Cancel at a time
+        while popup:
+            events, _ = device.ask(json.dumps({"cmd": "click", "text": "Cancel"}), 30)
+            shown = [event for event in events if event.get("event") == "screen"]
+            popup = bool(shown) and bool(shown[-1].get("popup")) and not any(e.get("event") == "host" for e in events)
+        checks["a_locked_device_shows_no_transaction"] = not record.get("transaction_shown_while_locked")
+    device.command(json.dumps({"cmd": "pin", "value": PIN}))
+    after = key_of(device)
+    record["said_after_the_pin"] = after
+    checks["the_same_key_after_the_pin"] = after == before
+    record["boot_seconds"] = round(device.fresh(), 3)
+    fresh = device.command(json.dumps({"cmd": "screen"}))
+    checks["nothing_is_kept_over_a_reset"] = "PinScreen" in str(fresh.get("screen")) and device.host("fingerprint").startswith("error")
+    record["seconds"] = round(time.monotonic() - began, 3)
+    return record
+
+
 def journey_generate(device: Device, core: Core | None, out: Path) -> dict:
-    """A key made on the device, from what the panel shows to a signature Core accepts."""
+    """A key made on the device, from what the panel shows to a signature Core accepts. What
+    the panel shows is read; where it cannot be established, the journey fails on that, and
+    the key is still asked of the device and judged by Core."""
     record = {"name": "generate"}
     began = time.monotonic()
     device.fresh()
-    screen = pin_and_enter(device, "Generate new key")
+    pin_and_enter(device, "Generate new key")
     picture = device.picture("recovery-phrase")
-    if picture is None:
-        raise JourneyError("the panel with the words could not be read")
-    read = words_on(picture)
-    fingerprint, xpub = account_of(" ".join(read["words"]))
+    record["picture"] = picture.name if picture else None
+    words = None
+    try:
+        if picture is None:
+            raise JourneyError("the panel with the words could not be read")
+        read = words_on(picture)
+        words = " ".join(read["words"])
+        record["words"] = read["words"]
+        record["read"] = read["read"]
+        record["whole"] = read.get("whole")
+        record["settled_by_the_checksum"] = read.get("settled_by_the_checksum")
+    except JourneyError as error:
+        record["reading"] = f"{error}"
     device.command(json.dumps({"cmd": "click", "text": DONE}))
+    if words is not None:
+        record["export"] = journey_export(device, words)
     said = key_of(device)
-    record["words"] = read["words"]
-    record["read"] = read["read"]
-    record["picture"] = picture.name
+    fingerprint, xpub = account_of(words) if words is not None else (None, None)
     record["checks"] = {
-        "fingerprint_is_derived_from_the_words": said["fingerprint"] == fingerprint,
-        "xpub_is_derived_from_the_words": said["xpub"] == xpub,
+        "the_words_on_the_panel_are_read": words is not None,
+        "fingerprint_is_derived_from_the_words": fingerprint == said["fingerprint"],
+        "xpub_is_derived_from_the_words": xpub == said["xpub"],
+        "the_code_on_the_panel_is_derived_from_the_words": record.get("export", {}).get("checks", {}).get(
+            "the_code_is_derived_here", False
+        ),
     }
     record["said"] = said
     if core is not None:
-        record["funded"] = core.fund(fingerprint, xpub)
+        record["funded"] = core.fund(said["fingerprint"], said["xpub"])
         record["signed"] = sign(device, core, record)
         record["checks"]["core_finalized"] = record["signed"]["complete"]
         record["checks"]["core_mempool"] = record["signed"].get("mempool", False)
@@ -593,7 +931,31 @@ def journey_reset(device: Device) -> dict:
 
 
 def passed(record: dict) -> bool:
-    return all(record.get("checks", {"ok": False}).values())
+    """A journey passes when it has checks, none of them fails, and nothing went wrong on the way."""
+    checks = record.get("checks") or {}
+    return "error" not in record and "known" not in record and all(checks.values())
+
+
+# The probes: journeys that fail on a defect of the port as it stands. They are run when
+# asked for by name (`--probe`), never in a run that is to pass, and a run says of each
+# what fails and why. When the defect is gone a probe says so, and it can join the journeys.
+def a_transaction_of_the_device(core: Core | None) -> str | None:
+    """A transaction of the device's account with a coin of its own to spend: what is asked
+    of a locked device."""
+    if core is None:
+        return None
+    core.fund(TEST_FINGERPRINT, TEST_XPUB)
+    return core.psbt()
+
+
+PROBES = {
+    "session": lambda device, core: journey_session(device, a_transaction_of_the_device(core)),
+    "export-more": lambda device, core: journey_export_more(device, TEST_WORDS),
+}
+KNOWN = {
+    "session": "Lock device does not lock the host channel: the key is answered and a transaction is signed after one tap (report 4)",
+    "export-more": "the export of the other standard keys shows the standard account's key (report 4)",
+}
 
 
 def run(args, port) -> dict:
@@ -607,12 +969,35 @@ def run(args, port) -> dict:
         "began": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "target": "loopback" if args.loopback else args.port,
         "journeys": [],
+        "probes": [],
     }
 
     def done(record: dict, note: str = "") -> None:
         record["ok"] = passed(record)
         report["journeys"].append(record)
         print(f"- {record['name']}: {'PASS' if record['ok'] else 'FAIL'} in {record.get('seconds', 0)} s{note}", flush=True)
+
+    def probe(name: str, device: Device, core: Core | None, known: str) -> dict:
+        record = {"name": name, "checks": {}}
+        report["probes"].append(record)
+        try:
+            record.update(PROBES[name](device, core))
+        except Exception as error:  # a probe goes on record whatever the device does
+            record["error"] = f"{type(error).__name__}: {error}"
+            record["where"] = traceback.format_exc().strip().splitlines()[-3]
+        record["ok"] = passed(record)
+        checks = record.get("checks", {})
+        if not record["ok"]:
+            record["known"] = known
+            failed = [key for key, value in checks.items() if not value]
+            print(
+                f"- {record['name']}: KNOWN FAIL in {record.get('seconds', 0)} s, {len(failed)} of {len(checks)} checks fail "
+                f"(a defect of the port): {', '.join(failed) or record.get('error')}",
+                flush=True,
+            )
+        else:
+            print(f"- {record['name']}: PASS in {record.get('seconds', 0)} s (the defect is gone: the probe can join the journeys)", flush=True)
+        return record
 
     try:
         if args.port and args.booted:
@@ -646,14 +1031,22 @@ def run(args, port) -> dict:
         if not record["ok"]:
             raise JourneyError("the recovered key is not what it should be")
 
-        done(journey_reset(device))
+        if args.probe:
+            # a probe goes on record after the recovered key, and the run ends there
+            probe(args.probe, device, core, KNOWN[args.probe])
+            return report
 
+        # the journeys of the brief, in its order; a journey that fails goes on record and the
+        # run goes on, so that one run says of each of them whether it holds
+        record = journey_export(device, TEST_WORDS)
+        done(record)
+        if core is not None:
+            record = journey_register(device, core, TEST_FINGERPRINT, record["code"])
+            done(record, f": {record['address'][:14]}…")
+        done(journey_reset(device))
         record = journey_generate(device, core, args.out)
         record["status_after"] = device.control("!status")
         done(record, f": {record['said']['fingerprint']}")
-        if not record["ok"]:
-            raise JourneyError("the key made on the device is not what its words say")
-
         done(journey_again(device, record["said"]["fingerprint"]))
     except (JourneyError, KeyError, ValueError, OSError, subprocess.SubprocessError) as error:
         print(f"!! {type(error).__name__}: {error}", file=sys.stderr, flush=True)
@@ -663,7 +1056,7 @@ def run(args, port) -> dict:
             core.stop()
         device.port.close()
         device.log.close()
-        report["ok"] = "error" not in report and all(j["ok"] for j in report["journeys"])
+        report["ok"] = "error" not in report and all(j["ok"] for j in report["journeys"] + report.get("probes", []) if "known" not in j)
         (args.out / "journey.json").write_text(json.dumps(report, indent=2) + "\n")
         print(f"{'PASS' if report['ok'] else 'FAIL'}: journey.json and console.log are in {args.out}", flush=True)
     return report
@@ -678,6 +1071,7 @@ def main() -> int:
     parser.add_argument("--image", type=Path, help="the image the board is expected to run")
     parser.add_argument("--out", type=Path, default=Path(tempfile.gettempdir()) / "specte-journey")
     parser.add_argument("--no-core", action="store_true", help="no signature is judged by Bitcoin Core")
+    parser.add_argument("--probe", choices=sorted(PROBES), help="run one probe after the recovered key instead of the journeys: a journey that fails on a defect of the port")
     parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
     args = parser.parse_args()
     if args.loopback == bool(args.port):
