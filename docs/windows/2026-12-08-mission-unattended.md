@@ -89,3 +89,43 @@ A wake reads `date -u`, this file's ledger, `python3 tools/lanes.py`, and `/root
   `mission/wallet-on-board` except two texts (README, the loopback example), combined by hand.
   The firmware with the wallet built from it: 2,082,228 bytes, sha256 `851b3e10…`, 14,956
   bytes left in the flash.
+- 2026-12-08T12:35Z, checkpoint 1 (1 h 25 min in). **The firmware with the real wallet runs
+  on the board and signs.** Branch `mission/wallet-on-board` (pushed: 7 commits of this
+  window over `main` + #25).
+  - **On the board** (STM32F469I-DISCO, place `f469-specter-film`), image sha256
+    `6d6f44d806bc2f5cc6f18f3bb0cd8459e952f7c2bdd3ee4c8e4607da374f9811`, 2,090,244 bytes:
+    `!identity` says `wallet: true`, `crypto: specte-wallet`, `entropy: stm32-rng`, and
+    `image: {bytes: 2090244, crc32: 0xcca77078}`: the chip's own CRC unit reads of its flash
+    what the host computes from the file, and the unit agrees with the software model
+    (`image_unit: PASS`). The journeys (`rust/board/tools/journey.py`, run on the board by
+    `hw_worker.py`), all passed, none taking the board's word for itself:
+    recover 37.9 s (fingerprint `73c5da0a` and the xpub of BIP-84's vector, equal to a
+    derivation written in the tool; a PSBT built by a private Bitcoin Core node from the
+    xpub, signed on the board by tapping Confirm, Core finalizes, accepts and mines it:
+    `f3e993c9…`), reset 12.9 s (fresh device), generate 50.1 s (a key made from the entropy
+    of the chip: the 12 words read from the panel (`!fb`, tesseract) carry the checksum of
+    BIP-39 and derive to the fingerprint the board answers, `a26c7964`; Core mines what it
+    signed too: `c2c8d2b0…`), again 20.5 s (another key, `388932f3`).
+  - **Figures of the wallet on the board** (`!status`, microseconds): `load_mnemonic`
+    602 ms, `review` 6.37 s, `sign` 6.46 s, `answer` (fingerprint, xpub) 59 ms. Screen:
+    draw and present 224 to 231 ms, present alone 156 to 158 ms; `rx_errors` and
+    `tx_errors` 0; 12.21 MB of heap free, stable.
+  - **Defects found on the way, fixed in the branch**: (1) a line of the console was 512
+    bytes, and every request to sign a real PSBT (588 bytes for the smallest) was dropped
+    whole, with no answer: 4,096 now; (2) the first version of the self-test of the CRC unit
+    held the unit against the wrong model (the unpadded example); the unit was right, the
+    reference was not; (3) the OCR of the words needed the lines found by their row numbers.
+  - **The board was not where the seats board said**: it ran the legacy firmware
+    (`!identity` of the legacy, git `df349173…`), not the port `3a15de53…`. Read whole before
+    anything was written: `ai-legion-small:/opt/bench/backups/specte-before-20261208-121227.bin`
+    (sha256 `0b6037dc…`, 2 MiB, the legacy image; `specter-hil-3380443c.bin` untouched). The
+    wallet image v4 that ran between the two fixes is `specte-before-20261208-121549.bin`.
+  - **Flash**: 6,948 bytes left of 2 MiB at `opt-level = 3` with the small tables. The wallet
+    stack lane's `showaddr`/`verify_address` will not fit there: the decision between
+    `opt-level = "s"` (1,568,276 bytes for the wallet build of main) and `low-memory` is the
+    owner's; until then the board runs what fits.
+  - **Seat**: taken 12:10Z as `specte-rs#mission-20261208~est=1h~wallet-on-board`, released
+    by the worker on every exit; the wallet-stack lane was notified over Herdr at 12:10Z.
+  - **Running**: the harness's recorded story suite on the wallet image (seat held, est 1 h);
+    one private regtest node of my own exploration (pid 465578, datadir
+    `/tmp/opencode/mission/regtest`) goes when the evidence is written.
