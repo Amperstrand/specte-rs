@@ -25,8 +25,19 @@ embassy-futures = { workspace = true }
 embedded-io-async = { workspace = true }
 linked_list_allocator = { workspace = true }
 serde_json = { workspace = true }
+specte-crypto = { path = "../../crypto", default-features = false, optional = true }
 specte-device = { path = "../device" }
 specte-model = { workspace = true }
 specte-render = { path = "../render" }
 static_cell = { workspace = true }
 stm32-metapac = { workspace = true }
+
+[features]
+default = []
+# The real wallet behind the model's `Crypto` seam instead of the recorded answers, with
+# the small tables of secp256k1 and of the hash functions (`low-memory` of
+# `specte-crypto`): the only build that fits. With the full tables the wallet does not
+# link: 3,155,456 bytes of flash, 1,058,304 over what the board has. The board has no
+# entropy source wired yet, so the wallet makes no key of its own: one is recovered from
+# the words, or imported from the host.
+wallet = ["dep:specte-crypto", "specte-crypto/low-memory"]

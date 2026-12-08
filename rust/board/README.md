@@ -28,7 +28,31 @@ and its answer come back), and draws every screen on the way.
 `cargo host-run -p specte-device --example loopback` is a device that is all console, on the
 host: it reads the lines the harness sends the way the firmware's loop reads them and writes
 what the firmware writes. It is what a host-side driver can be written against before there
-is a board.
+is a board. With `--wallet=real` the loopback has the real wallet behind the model's
+`Crypto` seam (`rust/crypto`) instead of the recorded answers: it comes up without a key
+and takes one from the words the `mnemonic` command sends.
+
+The firmware carries the recorded answers by default. The real wallet is the feature
+`wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
+hash functions (`low-memory` of `specte-wallet`): the only build that fits.
+
+```
+cargo build --release -p specte-board --features wallet
+```
+
+| firmware, release | text | data | bss |
+|---|---|---|---|
+| the recorded answers (default) | 847,648 | 80 | 3,776 |
+| the real wallet, small tables (`wallet`) | 2,075,480 | 84 | 3,776 |
+
+The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 21,588 of them.
+With the full tables of secp256k1 the wallet does not link: that build needs 3,155,456
+bytes of flash, 1,058,304 more than the board has (the figure the linker reports). Neither
+build with the wallet links in debug. The profile of the board is not changed for it
+(`opt-level = 3`; with `opt-level = "s"`, set for one build with
+`CARGO_PROFILE_RELEASE_OPT_LEVEL=s`, the build with the wallet is 1,568,276 bytes of text
+and leaves 528,792 of the flash, the one without it 728,724). Whether `low-memory` or
+`opt-level = "s"` becomes the default of the board is the owner's decision.
 
 The screen tests of `specte-render` also write PNG pictures of what they drew, for a person
 to look at: every screen of the spec among them. They go to the directory named by
@@ -88,7 +112,7 @@ network (`rfc2217://host:port`).
 
 Memory, as measured on the host with a counting allocator: the parsed spec with the model
 built on it takes about 2.1 MiB of the heap, the canvas the renderer draws into 1.1 MiB,
-of 14.5 MiB. The image is about 790 KiB of the 2 MiB flash, most of it the compiled spec
+of 14.5 MiB. The image is about 828 KiB of the 2 MiB flash, most of it the compiled spec
 and the fonts.
 
 ## Traps

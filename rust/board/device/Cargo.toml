@@ -16,3 +16,6 @@ specte-model = { workspace = true }
 # The stories are replayed with every screen on the way drawn.
 embedded-graphics = { workspace = true }
 specte-render = { path = "../render" }
+# The loopback example runs with the real wallet behind the model's `Crypto` seam as
+# well: without default features, as the firmware links it.
+specte-crypto = { path = "../../crypto", default-features = false }

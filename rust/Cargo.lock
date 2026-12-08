@@ -4049,6 +4049,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "specte-crypto"
+version = "0.1.0"
+dependencies = [
+ "bip39",
+ "bitcoin",
+ "serde_json",
+ "specte-model",
+ "specte-wallet",
+ "zeroize",
+]
+
+[[package]]
 name = "specte-model"
 version = "0.1.0"
 dependencies = [
@@ -4063,6 +4075,7 @@ dependencies = [
  "serde_json",
  "slint",
  "slint-build",
+ "specte-crypto",
  "specte-model",
 ]
 

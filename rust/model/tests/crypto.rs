@@ -32,6 +32,10 @@ struct Fake {
     made: String,
     /// Whether `phrase` is refused.
     refuses_phrase: bool,
+    /// Whether `slip77` is refused: a device without a key.
+    refuses_slip77: bool,
+    /// Whether the request of a message signature can be read at all.
+    refuses_message: bool,
 }
 
 impl Crypto for Fake {
@@ -43,9 +47,23 @@ impl Crypto for Fake {
         self.log.push(format!("sign_message {request} {network}"));
         Ok("a signature".into())
     }
+    fn show_message(&self, request: &str, network: &str) -> Result<ShownMessage, String> {
+        self.log.push(format!("show {request} {network}"));
+        if self.refuses_message {
+            return Err("error: Not my fingerprint".into());
+        }
+        Ok(ShownMessage {
+            path: "m/0/1".into(),
+            message: "hello".into(),
+        })
+    }
     fn slip77(&self) -> Result<String, String> {
         self.log.push("slip77".to_string());
-        Ok("a wif".into())
+        if self.refuses_slip77 {
+            Err("error: Device is locked".into())
+        } else {
+            Ok("a wif".into())
+        }
     }
     fn check_wallet(&self, name: &str, descriptor: &str) -> Result<bool, String> {
         self.log.push(format!("check {name} {descriptor}"));
@@ -68,7 +86,7 @@ impl Crypto for Fake {
     fn phrase(&self) -> Result<String, String> {
         self.log.push("phrase".to_string());
         if self.refuses_phrase {
-            Err("error: Wallet error: KeyStoreError".into())
+            Err("error: Invalid mnemonic".into())
         } else {
             Ok(self.made.clone())
         }
@@ -78,7 +96,7 @@ impl Crypto for Fake {
         if self.words_load {
             Ok(())
         } else {
-            Err("error: Wallet error: KeyStoreError".into())
+            Err("error: Invalid mnemonic".into())
         }
     }
     fn load_kept(&mut self, from: &str) -> Result<(), String> {
@@ -92,8 +110,8 @@ impl Crypto for Fake {
         self.log.push(format!("review {psbt} {network}"));
         self.review.clone()
     }
-    fn sign(&mut self) -> Result<String, String> {
-        self.log.push("sign".to_string());
+    fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
+        self.log.push(format!("sign {sighash:?}"));
         self.signature.clone()
     }
     fn cancel(&mut self) {
@@ -109,7 +127,7 @@ const RECORDED: &str = WORDS;
 const PSBT: &str = "cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V";
 const DESCRIPTOR: &str = "wpkh([73c5da0a/44h/1h/0h]tpubDC5/0/*)";
 const REQUEST: &str = "addwallet Legacy&wpkh([73c5da0a/44h/1h/0h]tpubDC5/0/*)";
-const DUPLICATE: &str = "error: Wallet error: Wallet with this descriptor already exists";
+const DUPLICATE: &str = "error: Wallet with this descriptor already exists";
 
 /// A wallet for a test: it answers `ours`, `review` and `words_load` as told, and
 /// signs without complaint.
@@ -127,6 +145,8 @@ fn wallet(
         signature: Ok("signed psbt".into()),
         made: String::new(),
         refuses_phrase: false,
+        refuses_slip77: false,
+        refuses_message: false,
     }
 }
 
@@ -180,7 +200,7 @@ fn a_key_the_wallet_cannot_load_is_not_loaded() {
     assert_eq!(model.state, "mnemonic.recover");
     assert_eq!(
         model.act(&Action::Click("\u{F00C} Done".into())),
-        Err("error: Wallet error: KeyStoreError".to_string())
+        Err("error: Invalid mnemonic".to_string())
     );
     assert_eq!(model.state, "mnemonic.recover", "the screen stays");
     assert_ne!(model.vars.get("mnemonic_loaded"), Some(&Var::Bool(true)));
@@ -349,7 +369,7 @@ fn the_warnings_come_in_order_and_nothing_is_signed_before_the_end() {
         .expect("goes on");
     assert_eq!(model.state, "tx.confirm");
     assert!(
-        !log.so_far().iter().any(|c| c == "sign"),
+        !log.so_far().iter().any(|c| c.starts_with("sign")),
         "nothing signed before the user: {:?}",
         log.so_far()
     );
@@ -359,12 +379,94 @@ fn the_warnings_come_in_order_and_nothing_is_signed_before_the_end() {
     assert_eq!(model.host_result.as_deref(), Some("signed psbt"));
     assert_eq!(
         log.so_far(),
-        [format!("review {PSBT} regtest"), "sign".to_string()]
+        [
+            format!("review {PSBT} regtest"),
+            "sign Provided".to_string()
+        ]
+    );
+}
+
+/// The same past the prompts of the flow, and over USB, where the alert is not shown.
+#[test]
+fn a_signature_that_fails_ends_the_request_every_way() {
+    const REFUSED: &str = "error: We didn't add any signatures!";
+    let read = Ok(Review {
+        inputs: 1,
+        unknown_wallet: true,
+        ..Review::default()
+    });
+    let log = Log::default();
+    let (mut model, log) = model_at(
+        "menu.main",
+        Fake {
+            signature: Err(REFUSED.to_string()),
+            ..wallet(&log, Ok(true), read.clone(), true)
+        },
+    );
+    assert_eq!(
+        model
+            .host_begin(&format!("sign {PSBT}"))
+            .expect("a screen")
+            .state,
+        "prompt.unknown_wallet"
+    );
+    model
+        .act(&Action::Click("Confirm".into()))
+        .expect("the prompt");
+    assert_eq!(model.state, "tx.confirm");
+    assert!(model.host_result.is_none());
+    let last = model
+        .act(&Action::Click("Confirm".into()))
+        .expect("the signature");
+    assert_eq!((last.state.as_str(), last.popup), ("menu.main", false));
+    assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    assert!(!model.in_host_request());
+    assert_eq!(log.so_far().last().map(String::as_str), Some("cancel"));
+
+    let log = Log::default();
+    let (mut model, _) = model_at(
+        "menu.main",
+        Fake {
+            signature: Err(REFUSED.to_string()),
+            ..wallet(&log, Ok(true), read, true)
+        },
+    );
+    model
+        .host(&format!("sign {PSBT}"), Some("Confirm"))
+        .expect("the request ends");
+    assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    // the screen returned is the first one the user has to answer; the request is over
+    assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    assert_eq!(model.state, "menu.main");
+    assert!(!model.in_host_request());
+}
+
+/// A quote or a backslash in the name of a wallet is escaped in what `listwallets`
+/// answers, as JSON quotes it.
+#[test]
+fn wallet_names_are_quoted_as_json_quotes_them() {
+    let log = Log::default();
+    let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    model.vars.insert(
+        "wallets".to_string(),
+        Var::List(vec![
+            "Default".into(),
+            "My \"Wallet\"".into(),
+            "Back\\slash".into(),
+            "\u{c9}coin".into(),
+            "Tab\there".into(),
+        ]),
+    );
+    assert!(model.host_begin("listwallets").is_none());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("[\"Default\", \"My \\\"Wallet\\\"\", \"Back\\\\slash\", \"\\u00c9coin\", \"Tab\\there\"]")
     );
 }
 
 /// "Only sign ALL" goes past the warning while an input still has the default type:
-/// the flag of the review is what the row asks for.
+/// the flag of the review is what the row asks for. The choice is the wallet's at the
+/// signature.
 #[test]
 fn only_sign_all_is_there_while_an_input_keeps_the_default_type() {
     let read = Review {
@@ -374,7 +476,7 @@ fn only_sign_all_is_there_while_an_input_keeps_the_default_type() {
         ..Review::default()
     };
     let log = Log::default();
-    let (mut model, _log) = model_at("menu.main", wallet(&log, Ok(true), Ok(read), true));
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), Ok(read), true));
     model.host_begin(&format!("sign {PSBT}")).expect("a screen");
     assert_eq!(model.state, "prompt.sighash");
     assert_eq!(model.vars.get("num_inputs"), Some(&Var::Int(2)));
@@ -385,6 +487,145 @@ fn only_sign_all_is_there_while_an_input_keeps_the_default_type() {
     assert_eq!(
         model.state, "tx.confirm",
         "2 inputs, none signed: the already-signed warning is skipped"
+    );
+    model.act(&Action::Click("Confirm".into())).expect("signed");
+    assert_eq!(
+        log.so_far(),
+        [
+            format!("review {PSBT} regtest"),
+            "sign DefaultOnly".to_string()
+        ]
+    );
+}
+
+/// The choice of the prompt about sighash flags does not outlive its request: the next
+/// one is asked for again, and signed with what its user chose.
+#[test]
+fn the_sighash_choice_is_forgotten_with_its_request() {
+    let custom = Review {
+        inputs: 2,
+        custom_sighash: true,
+        only_custom_sighash: false,
+        ..Review::default()
+    };
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), Ok(custom), true));
+    model.host_begin(&format!("sign {PSBT}")).expect("a screen");
+    model
+        .act(&Action::Click("Only sign ALL".into()))
+        .expect("only ALL");
+    assert_eq!(model.str_var("sighash"), "ALL");
+    model.act(&Action::Click("Confirm".into())).expect("signed");
+    model.act(&Action::Click("Close".into())).expect("closed");
+    assert_eq!(model.str_var("sighash"), "");
+    assert!(log.so_far().contains(&"sign DefaultOnly".to_string()));
+
+    model.host_begin(&format!("sign {PSBT}")).expect("a screen");
+    assert_eq!(model.state, "prompt.sighash", "asked again");
+    model
+        .act(&Action::Click("Proceed anyway".into()))
+        .expect("anyway");
+    model.act(&Action::Click("Confirm".into())).expect("signed");
+    assert_eq!(
+        log.so_far()
+            .iter()
+            .filter(|c| c.starts_with("sign "))
+            .count(),
+        2
+    );
+    assert!(log.so_far().contains(&"sign Provided".to_string()));
+}
+
+/// `slip77` opens the prompt the command table names; what the wallet answers is the
+/// answer of the host, a refusal when it gives none. A device without a key refuses
+/// before any screen, as the legacy does.
+#[test]
+fn the_blinding_key_is_asked_for_on_its_prompt() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let first = model.host_begin("slip77").expect("a screen");
+    assert_eq!(first.state, "prompt.slip77");
+    // asked whether there is a key: nothing is answered before the user
+    assert_eq!(log.so_far(), ["slip77".to_string()]);
+    assert!(model.host_result.is_none());
+    model
+        .act(&Action::Click("Confirm".into()))
+        .expect("confirmed");
+    assert_eq!(model.host_result.as_deref(), Some("a wif"));
+    assert_eq!(
+        log.so_far(),
+        ["slip77", "slip77", "cancel"].map(String::from)
+    );
+
+    model.host_begin("slip77").expect("a screen");
+    model
+        .act(&Action::Click("Cancel".into()))
+        .expect("cancelled");
+    assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
+    // a Cancel answers no key: of the three calls, two ask whether there is a key
+    assert_eq!(
+        log.so_far()
+            .iter()
+            .filter(|c| c.as_str() == "slip77")
+            .count(),
+        3
+    );
+
+    let log = Log::default();
+    let mut fake = wallet(&log, Ok(true), one_input(), true);
+    fake.refuses_slip77 = true;
+    let (mut model, log) = model_at("menu.main", fake);
+    assert!(model.host_begin("slip77").is_none());
+    assert_eq!(model.state, "menu.main");
+    assert!(!model.in_host_request());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: Device is locked")
+    );
+    assert_eq!(log.so_far(), ["slip77".to_string()]);
+}
+
+/// The prompt of a message signature shows what the wallet read of the request, the path
+/// of the title and the message; a request the wallet cannot read opens no screen.
+#[test]
+fn the_prompt_of_a_message_signature_shows_the_message() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let first = model
+        .host_begin("signmessage 73c5da0a/0/1 ascii:hello")
+        .expect("a screen");
+    assert_eq!(first.state, "prompt.signmessage");
+    assert_eq!(first.title, "Sign message with private key at m/0/1?");
+    assert!(
+        first.message.contains(
+            "__________________________________\nhello\n__________________________________"
+        ),
+        "{}",
+        first.message
+    );
+    assert_eq!(model.str_var("path"), "m/0/1");
+    assert_eq!(model.str_var("message"), "hello");
+    assert_eq!(
+        log.so_far().last().map(String::as_str),
+        Some("show 73c5da0a/0/1 ascii:hello regtest")
+    );
+
+    let log = Log::default();
+    let mut fake = wallet(&log, Ok(true), one_input(), true);
+    fake.refuses_message = true;
+    let (mut model, log) = model_at("menu.main", fake);
+    assert!(model
+        .host_begin("signmessage 73c5da0a/0/1 ascii:hello")
+        .is_none());
+    assert_eq!(model.state, "menu.main");
+    assert!(!model.in_host_request());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: Not my fingerprint")
+    );
+    assert_eq!(
+        log.so_far(),
+        ["show 73c5da0a/0/1 ascii:hello regtest".to_string()]
     );
 }
 
@@ -428,7 +669,7 @@ fn a_cancelled_request_signs_nothing() {
 /// A request the wallet refuses to sign gets no screen: the refusal is the answer.
 #[test]
 fn a_refused_request_shows_nothing() {
-    const REFUSED: &str = "error: Wallet error: taproot-denied: taproot is not this wallet's";
+    const REFUSED: &str = "error: taproot-denied: taproot is not this wallet's";
     let log = Log::default();
     let (mut model, log) = model_at(
         "menu.main",
@@ -441,11 +682,12 @@ fn a_refused_request_shows_nothing() {
     assert_eq!(log.so_far(), [format!("review {PSBT} regtest")]);
 }
 
-/// What the wallet refuses to sign when asked is not signed: its refusal is the answer.
+/// What the wallet refuses to sign when asked is not signed: its refusal is the answer,
+/// and the screen that says the transaction is signed does not stay up. The request ends
+/// as one the user backed out of: nothing of it is left for a later tap.
 #[test]
 fn what_the_wallet_refuses_to_sign_is_not_signed() {
-    const REFUSED: &str =
-        "error: Wallet error: key-mismatch: the key is not the one the input names";
+    const REFUSED: &str = "error: key-mismatch: the key is not the one the input names";
     let log = Log::default();
     let (mut model, log) = model_at(
         "menu.main",
@@ -454,15 +696,23 @@ fn what_the_wallet_refuses_to_sign_is_not_signed() {
             ..wallet(&log, Ok(true), one_input(), true)
         },
     );
-    model.host_begin(&format!("sign {PSBT}")).expect("a screen");
-    model
+    let first = model.host_begin(&format!("sign {PSBT}")).expect("a screen");
+    assert_eq!(first.state, "tx.confirm");
+    assert!(model.host_result.is_none());
+    let last = model
         .act(&Action::Click("Confirm".into()))
         .expect("the end of the screens");
-    assert_eq!(model.state, "alert.tx_signed");
+    assert_eq!(last.state, "menu.main");
+    assert!(!last.popup);
     assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    assert!(!model.in_host_request());
     assert_eq!(
         log.so_far(),
-        [format!("review {PSBT} regtest"), "sign".to_string()]
+        [
+            format!("review {PSBT} regtest"),
+            "sign Provided".to_string(),
+            "cancel".to_string()
+        ]
     );
 }
 
@@ -1007,7 +1257,7 @@ fn a_wallet_without_the_phrase_refuses_the_way_to_the_export() {
     let depth = model.stack.len();
     assert_eq!(
         model.act(&Action::Click("Confirm".into())),
-        Err("error: Wallet error: KeyStoreError".to_string())
+        Err("error: Invalid mnemonic".to_string())
     );
     assert_eq!(model.state, "prompt.mnemonic_warning", "the screen stays");
     assert_eq!(model.stack.len(), depth, "nothing pushed for the way");
@@ -1100,7 +1350,10 @@ fn a_sign_on_the_device_after_a_usb_sign_signs_nothing_of_it() {
         "no host is waiting for this one"
     );
     assert_eq!(
-        log.so_far().iter().filter(|c| *c == "sign").count(),
+        log.so_far()
+            .iter()
+            .filter(|c| c.starts_with("sign"))
+            .count(),
         1,
         "{:?}",
         log.so_far()

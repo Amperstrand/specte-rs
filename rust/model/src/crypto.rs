@@ -11,10 +11,22 @@
 //! cannot answer says so.
 
 use alloc::collections::BTreeMap;
+use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use crate::{Spec, Val};
+
+/// What `prompt.signmessage` shows of a request: the path of the key as the title names
+/// it, and the message between the rules of the screen, as text or as hex when it is not
+/// text (what the legacy shows before it signs).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShownMessage {
+    /// The path of the key: `m/84h/1h/0h/0/0`.
+    pub path: String,
+    /// The message as the screen shows it.
+    pub message: String,
+}
 
 /// What the device read in the PSBT the host sent: what the screens before the
 /// signature show.
@@ -63,6 +75,18 @@ impl Review {
     }
 }
 
+/// What the user decided on the prompt about sighash flags, for the signature that
+/// follows it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sighash {
+    /// Every input of the wallet is signed with the sighash type it carries: the user
+    /// went on anyway, or there was nothing to ask.
+    Provided,
+    /// Only the inputs of the default type are signed ("Only sign ALL"); the others are
+    /// left as they are.
+    DefaultOnly,
+}
+
 /// The wallet behind the device.
 ///
 /// A `Send` wallet: the simulator shares one model between its threads. The methods
@@ -76,6 +100,10 @@ pub trait Crypto: Send {
     /// A signature over a message, base64, after the `prompt.signmessage` screen:
     /// `request` is what follows the command word (the derivation path, the message).
     fn sign_message(&self, request: &str, network: &str) -> Result<String, String>;
+    /// What the prompt of a message signature shows, read from the request before the
+    /// screen opens: the user signs what the screen shows. `request` is what follows the
+    /// command word. A request the wallet cannot read is an `Err`, and no screen opens.
+    fn show_message(&self, request: &str, network: &str) -> Result<ShownMessage, String>;
     /// The master blinding key as a WIF, after the `prompt.slip77` screen.
     fn slip77(&self) -> Result<String, String>;
     /// Reads the wallet descriptor the host wants to add, before anything is shown:
@@ -114,8 +142,8 @@ pub trait Crypto: Send {
     /// A request the device refuses to sign is an `Err` here, and nothing is shown.
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String>;
     /// Signs what was read, after the user confirmed: the PSBT with the signatures,
-    /// base64.
-    fn sign(&mut self) -> Result<String, String>;
+    /// base64. `sighash` is what the user chose on the prompt about sighash flags.
+    fn sign(&mut self, sighash: Sighash) -> Result<String, String>;
     /// The request is over, however it ended (answered, signed, backed out): what was
     /// read for it is forgotten, and nothing is left that a later tap could sign.
     fn cancel(&mut self);
@@ -161,6 +189,21 @@ impl Crypto for VectorCrypto {
     fn sign_message(&self, _request: &str, _network: &str) -> Result<String, String> {
         // a base64 line of the length the legacy answer has
         Ok("A".repeat(87) + "=")
+    }
+
+    fn show_message(&self, request: &str, _network: &str) -> Result<ShownMessage, String> {
+        // the recorded answers have no message: the path as the legacy titles it (a path
+        // behind a fingerprint is shown without it), and the placeholder of the spec
+        // where the message goes
+        let token = request.split(' ').next().unwrap_or("");
+        let path = match (token.strip_prefix('m'), token.chars().count() > 8) {
+            (Some(_), _) | (None, false) => String::from(token),
+            (None, true) => format!("m{}", token.chars().skip(8).collect::<String>()),
+        };
+        Ok(ShownMessage {
+            path,
+            message: String::from("{{message}}"),
+        })
     }
 
     fn slip77(&self) -> Result<String, String> {
@@ -211,7 +254,7 @@ impl Crypto for VectorCrypto {
         })
     }
 
-    fn sign(&mut self) -> Result<String, String> {
+    fn sign(&mut self, _sighash: Sighash) -> Result<String, String> {
         // USB answers with the PSBT itself: the model declares the legacy vector
         self.examples
             .get("sign")
@@ -258,12 +301,17 @@ mod tests {
                 ..Review::default()
             })
         );
+        // the recorded PSBT either way: what the user chose is not the vector's
         assert_eq!(
-            crypto.sign(),
+            crypto.sign(Sighash::Provided),
             Ok(spec.commands["sign"]["example"]["response"]
                 .as_str()
                 .unwrap()
                 .to_string())
+        );
+        assert_eq!(
+            crypto.sign(Sighash::DefaultOnly),
+            crypto.sign(Sighash::Provided)
         );
     }
 
