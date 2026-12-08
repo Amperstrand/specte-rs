@@ -34,20 +34,27 @@ and takes one from the words the `mnemonic` command sends.
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
-hash functions (`low-memory` of `specte-wallet`). At this head that build no longer links
-at `opt-level = 3` (3,680 bytes over the flash); it links with `opt-level = "s"`, set for
-one build:
+hash functions (`low-memory` of `specte-wallet`). The board's profile is
+`opt-level = "s"` (`rust/board/Cargo.toml`): the wallet firmware does not link at
+`opt-level = 3` (3,680 bytes over the flash) since `main` took the addresses of the wallets
+and the lock (#30, #40) and the identity of the image, the figures of the wallet's calls
+and the entropy of the chip (#31). Both images are built the same way:
 
 ```
 cargo build --release -p specte-board   # the recorded answers
-CARGO_PROFILE_RELEASE_OPT_LEVEL=s cargo build --release -p specte-board --features wallet
+cargo build --release -p specte-board --features wallet
 ```
 
 | firmware, release | text | data | bss | left in the flash |
 |---|---|---|---|---|
-| the recorded answers (default), `opt-level = 3` | 852,240 | 80 | 7,760 | 1,244,784 |
-| the real wallet, small tables (`wallet`), `opt-level = "s"` | 1,584,760 | 84 | 8,232 | 512,300 |
-| the same, `opt-level = 3` | does not link | | | 3,680 over |
+| the recorded answers (default), `opt-level = "s"` | 729,292 | 80 | 7,768 | 1,367,776 |
+| the real wallet, small tables (`wallet`), `opt-level = "s"` | 1,584,680 | 84 | 8,232 | 512,380 |
+| the recorded answers, `opt-level = 3` | 852,240 | 80 | 7,760 | 1,244,784 |
+| the real wallet, small tables, `opt-level = 3` | does not link | | | 3,680 over |
+
+The rows are of four builds of one tree with one toolchain (2026-12-08 21:14 UTC, cargo
+1.100.1). The mission lane's wallet image of the same code, built with the variable, was
+1,584,852 bytes: 80 more; the cause of the difference was not looked for.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
@@ -57,13 +64,12 @@ proves on the board was built at `db17eaf`, before both, and was 2,090,244 bytes
 6,908 left. At `main` of 2026-12-08 20:33Z it links with 5,680 left, and what this branch
 adds to it (the identity of the image, the figures of the wallet's calls, the entropy of
 the chip: 7,992 bytes at `db17eaf`) is more than that. With `opt-level = "s"` the build is
-1,584,852 bytes. The profile of the board is not changed for it (`opt-level = 3`):
-whether `"s"` becomes the board's is the owner's decision, and on the board it costs
-nothing that shows: the journeys take the same time (35 to 37 s to recover a key, against
-36 to 38), the wallet's calls to review a transaction and to sign are 11 % shorter (5.59 s
-and 5.67 s, against 6.30 s and 6.38 s), and the loading of a mnemonic is 44 % longer
-(860 ms, against 598 ms); three runs on an image with `"s"` and four on one without, both
-built at `db17eaf`.
+1,584,852 bytes, and `"s"` is the board's profile. On the board it costs nothing that
+shows: the journeys take the same time (35 to 37 s to recover a key, against 36 to 38),
+the wallet's calls to review a transaction and to sign are 11 % shorter (5.59 s and
+5.67 s, against 6.30 s and 6.38 s), and the loading of a mnemonic is 44 % longer (860 ms,
+against 598 ms); three runs on an image with `"s"` and four on one without, both built at
+`db17eaf`.
 The line of the console is 4,096 bytes long in the memory of the board (`bss`), not in
 the flash: it costs the flash 16 bytes.
 With the full tables of secp256k1 the wallet does not link: at `main` of 2026-12-08
@@ -282,4 +288,4 @@ wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, f
 Not done on the board: a tap on the panel by a hand, a photograph of it, the SD card, a
 phrase of 24 words, a passphrase, mainnet. The device keeps nothing over a power cycle: every
 boot is a fresh device. With `main` merged in, the wallet firmware of this branch links only
-with `opt-level = "s"` (Build and test): which profile the board runs is the owner's decision.
+with `opt-level = "s"`, which is the board's profile (Build and test).
