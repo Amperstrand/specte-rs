@@ -41,7 +41,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
 
-pub use crypto::{Crypto, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_quoted, read_verify_address};
+pub use crypto::{Crypto, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_bytes, python_quoted, read_verify_address};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -1031,6 +1031,13 @@ impl Model {
                 }
             }
         }
+        // the backup of the legacy makes the words of the request the key of the device
+        // when the user confirms them
+        if t.from == "prompt.backup" && t.arg.as_deref() == Some("Confirm") {
+            self.crypto.load_mnemonic(&self.str_var("payload"))?;
+            self.set("mnemonic_loaded", Var::Bool(true));
+            self.set("wallets", Var::List(vec![String::from("Default")]));
+        }
         // the user locks the device: the wallet keeps the key and refuses everything for
         // it until the PIN is entered again
         if t.from == "menu.main" && t.arg.as_deref() == Some("Lock device") {
@@ -1130,6 +1137,12 @@ impl Model {
             self.vars.remove(var);
         }
         self.forget_words();
+        // the words of a backup are the wallet's once it took them, and nobody's otherwise
+        if self.host_cmd.as_deref() == Some("backup") {
+            for var in ["payload", "mnemonic"] {
+                self.vars.remove(var);
+            }
+        }
         self.answer_signed = None;
         let under = self.wallet_under.take();
         let back = under.is_some();
@@ -1181,10 +1194,12 @@ impl Model {
     /// The phrase a mnemonic table shows on a state: what the user typed on a state that
     /// takes a mnemonic; on the export of the key what the wallet holds for the device,
     /// asked of it each time; on the screen of a new key what the wallet made for it while
-    /// the screen is up; on an import the words the host sent, as they were sent; on any
-    /// other table a phrase a row took from the harness. Where nothing is there to show,
-    /// the test vector, the key of the model device; where the wallet refuses the export
-    /// its words, no words at all, never another key's.
+    /// the screen is up; on an import, and on the backup request of the legacy, the words
+    /// the host sent, as they were sent; on any other table a phrase a row took from the
+    /// harness. Where nothing is there to show, the test vector, the key of the model
+    /// device, for the wallet of the recorded answers; where the wallet holds the words of
+    /// a key, no words at all, never another key's; and none either where it refuses the
+    /// export of its words.
     pub fn phrase_for(&self, state: &str) -> String {
         let recorded = self.recorded_phrase();
         if self.spec.transitions.iter().any(|t| t.from == state && t.do_ == Some("mnemonic".into())) {
@@ -1197,12 +1212,26 @@ impl Model {
                 Err(_) => String::new(),
             };
         }
+        // the words of the backup request of the legacy, as the host sent them: nothing
+        // where it sent none
+        if state == "prompt.backup" {
+            return self.str_var("mnemonic");
+        }
         let (held, as_sent) = match state {
             "mnemonic.new" => (self.str_var("new key words"), false),
             "mnemonic.imported" => (self.str_var("import words"), true),
             _ => (self.str_var("mnemonic"), false),
         };
-        if held.is_empty() || (!as_sent && held.split_whitespace().count() < 12) { recorded } else { held }
+        if !(held.is_empty() || (!as_sent && held.split_whitespace().count() < 12)) {
+            return held;
+        }
+        // nothing to show: the test vector stands in for the device of the recorded
+        // answers; where the wallet holds the words of a key, no words of another key are
+        // shown (a table of words derived from the key, BIP-85, that this build derives none of)
+        match self.crypto.phrase() {
+            Ok(held) if !held.is_empty() => String::new(),
+            _ => recorded,
+        }
     }
 
     /// The words the mnemonic table of a state lists, in its order: the phrase the table
@@ -1374,10 +1403,17 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
 }
 
     // ------------------------------------------------------------ host (USB)
-    /// Which row of the command table handles this request.
+    /// Which row of the command table handles this request: a command is said by its
+    /// name, as the apps of the legacy know them, except the backup: its app knows
+    /// `bip39:` and a phrase (`src/apps/backup.py`), and the word `backup` alone is the
+    /// request of no app. A command the legacy detects by its payload has no prefix, and
+    /// goes by its name here.
     fn cmd_of(&self, request: &str) -> String {
         let prefix = request.split(' ').next().unwrap_or("").to_string();
-        if self.spec.commands.contains_key(&prefix) {
+        if prefix == "bip39:" {
+            return "backup".into();
+        }
+        if prefix != "backup" && self.spec.commands.contains_key(&prefix) {
             prefix
         } else if request.starts_with("cHNi") || request.starts_with("UR:") {
             "sign".into()
@@ -1405,6 +1441,13 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
     fn host_first_screen(&self, cmd_id: &str) -> Option<String> {
         self.command_screens(cmd_id).iter()
             .find(|g| self.spec.states.contains_key(g.as_str()) && !g.starts_with("prompt.wallet_nokey")).cloned()
+    }
+
+    /// The line of the legacy's host for a request no app knows and that makes no key
+    /// (`maybe_import_mnemonic` refused it): the request as MicroPython prints its first
+    /// hundred bytes.
+    fn no_app_knows(request: &str) -> String {
+        format!("error: Can't find matching app for this request:\n\n {}", python_bytes(request))
     }
 
     /// Answer of a command that needs no interaction (fingerprint, listwallets, ...):
@@ -1450,11 +1493,13 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         self.wallet_under = None;
         self.host_cmd = Some(cmd_id.clone());
         // a request told by its payload (a bare PSBT, a descriptor, the words of a mnemonic)
-        // is all args; one with its command word is what follows the word
-        let word = format!("{cmd_id} ");
+        // is all args; one with its command word is what follows the word, or what follows
+        // the prefix the legacy knows it by (`bip39:` of the backup)
+        let said = if cmd_id == "backup" { "bip39:" } else { cmd_id.as_str() };
+        let word = format!("{said} ");
         self.host_args = match request.strip_prefix(&word) {
             Some(args) => args.to_string(),
-            None if request == cmd_id => String::new(),
+            None if request == said => String::new(),
             None => request.to_string(),
         };
         self.host_flags.clear();
@@ -1505,8 +1550,15 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                 })
             }
             Some("mnemonic.imported") => {
-                self.set("import words", Var::Str(self.host_args.clone()));
-                Some(self.open_host("mnemonic.imported"))
+                // the legacy shows nothing for what makes no key: it answers as for a
+                // request no app knows
+                if self.crypto.mnemonic_is_valid(self.host_args.trim()) {
+                    self.set("import words", Var::Str(self.host_args.clone()));
+                    Some(self.open_host("mnemonic.imported"))
+                } else {
+                    self.host_result = Some(Self::no_app_knows(request));
+                    None
+                }
             }
             Some("prompt.slip77") => {
                 // the legacy refuses before any screen when the device has no key
@@ -1545,7 +1597,20 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                     }
                 }
             }
-            Some("prompt.backup") => Some(self.open_host("prompt.backup")),
+            Some("prompt.backup") => {
+                // the legacy's backup app shows the words of the request and loads them when
+                // the user confirms; words that make no key are refused before any screen
+                let words = self.host_args.trim().to_string();
+                if !self.crypto.mnemonic_is_valid(&words) {
+                    self.host_result = Some(String::from("error: Invalid mnemonic!"));
+                    None
+                } else {
+                    // the table lists `mnemonic`, and the row of Confirm takes it from `payload`
+                    self.set("payload", Var::Str(words.clone()));
+                    self.set("mnemonic", Var::Str(words));
+                    Some(self.open_host("prompt.backup"))
+                }
+            }
             _ if cmd_id == "sign" => {
                 let network = self.str_var("network");
                 let psbt = self.host_args.clone();
@@ -2365,6 +2430,9 @@ mod view_model_tests {
         fn load_mnemonic(&mut self, _words: &str) -> Result<(), String> {
             Ok(())
         }
+        fn mnemonic_is_valid(&self, _words: &str) -> bool {
+            true
+        }
         fn load_kept(&mut self, _from: &str) -> Result<(), String> {
             Ok(())
         }
@@ -2725,6 +2793,26 @@ mod view_model_tests {
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!(vm.labels[1].text, format!("[73c5da0a/48h/1h/0h/2h]{xpub}"));
         assert_eq!(vm.qrs[0].text, xpub);
+    }
+
+    #[test]
+    fn backup_prompt_lists_the_words_of_the_request() {
+        let spec = Spec::load();
+        let words = spec.test_mnemonic["phrase"].clone();
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("mnemonic".to_string(), Var::Str(words.clone())),
+        ]);
+        let model = Model::new(spec, "prompt.backup", vars);
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        let wanted: Vec<&str> = words.split_whitespace().collect();
+        let listed: Vec<&str> = vm
+            .labels
+            .iter()
+            .map(|label| label.text.as_str())
+            .filter(|text| wanted.contains(text))
+            .collect();
+        assert_eq!(listed, wanted);
     }
 
     #[test]

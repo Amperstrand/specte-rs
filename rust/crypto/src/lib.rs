@@ -283,7 +283,7 @@ impl RealCrypto {
                 "Can't find matching app for this request:\n\n {}",
                 // the legacy prints what is left of the request after it tried to read it
                 // as a mnemonic; the request is printed from its first byte here
-                python_bytes(&if args.is_empty() {
+                specte_model::python_bytes(&if args.is_empty() {
                     String::from(command)
                 } else {
                     format!("{command} {args}")
@@ -590,18 +590,6 @@ fn shown_network(network: Network) -> String {
     }
 }
 
-/// A request as MicroPython prints the bytes of it (`%r` of the legacy's `HostError`):
-/// `b'...'` around what [`specte_model::python_quoted`] writes of the first hundred bytes
-/// of it. The legacy prints what is left of the request after it tried to read it as a
-/// mnemonic; the request is printed from its first byte here.
-fn python_bytes(text: &str) -> String {
-    let bytes = text.as_bytes();
-    format!(
-        "b{}",
-        specte_model::python_quoted(&bytes[..bytes.len().min(100)])
-    )
-}
-
 /// The wallet the legacy makes with a new key (`create_default_wallet`): `wpkh` at
 /// `m/84h/<coin>/0h`, with the account key in the version of the network.
 fn default_wallet(key: &Loaded, network: Network) -> Result<Wallet, String> {
@@ -763,6 +751,10 @@ impl Crypto for RealCrypto {
         self.load_words(words)
     }
 
+    fn mnemonic_is_valid(&self, words: &str) -> bool {
+        specte_wallet::mnemonic::is_valid(words)
+    }
+
     fn load_kept(&mut self, _from: &str) -> Result<(), String> {
         Err(refused(
             "No storage on this device: load the key from words",
@@ -907,6 +899,19 @@ mod tests {
         );
         assert_eq!(said(crypto.phrase()), err("error: Device is locked"));
         assert_eq!(said(crypto.answer("listwallets", "", "")), ok("[]"));
+    }
+
+    /// Words make a key or not, as the legacy's `bip39.mnemonic_is_valid` says: the test
+    /// mnemonic yes, words of the word list with a wrong checksum or count no, and the
+    /// word `backup` no.
+    #[test]
+    fn words_are_a_key_or_not_before_any_prompt() {
+        let crypto = RealCrypto::new(Network::Regtest);
+        assert!(crypto.mnemonic_is_valid(WORDS));
+        assert!(crypto.mnemonic_is_valid(&format!("  {WORDS}  ")));
+        for words in ["abandon abandon", "backup", "bip39: word", "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon"] {
+            assert!(!crypto.mnemonic_is_valid(words), "{words}");
+        }
     }
 
     /// A mnemonic the device cannot make a key of is refused, and changes nothing.
@@ -1166,23 +1171,6 @@ mod tests {
             said(crypto.answer("sign", "cHNidP8B", "")),
             err("error: Can't find matching app for this request:\n\n b'sign cHNidP8B'")
         );
-    }
-
-    /// A request as Python prints the bytes of it: the characters of ASCII, the escapes
-    /// of Python for the rest, the quotes Python picks, and no more than the hundred
-    /// bytes the legacy reads.
-    #[test]
-    fn a_request_is_shown_as_python_shows_bytes() {
-        assert_eq!(python_bytes("nonsense"), "b'nonsense'");
-        assert_eq!(python_bytes("a'b"), "b\"a'b\"");
-        assert_eq!(python_bytes("a'b\"c"), "b'a\\'b\"c'");
-        assert_eq!(python_bytes("line\nnext"), "b'line\\nnext'");
-        assert_eq!(python_bytes("back\\slash"), "b'back\\\\slash'");
-        assert_eq!(python_bytes("\u{7f}\u{0}\t"), "b'\\x7f\\x00\\t'");
-        assert_eq!(python_bytes("\u{e9}"), "b'\\xc3\\xa9'");
-        // two bytes for the character, so the cut is at the hundredth byte
-        let long = "\u{e9}".repeat(60);
-        assert_eq!(python_bytes(&long).matches("xa9").count(), 50);
     }
 
     /// The wallets the host adds: the descriptor has to parse, to be new, to be of the

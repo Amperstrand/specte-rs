@@ -161,6 +161,13 @@ impl Crypto for Fake {
         self.log.push(format!("kept {from}"));
         Ok(())
     }
+
+    fn mnemonic_is_valid(&self, words: &str) -> bool {
+        // no word list here: BIP-39's counts say whether there is anything to read
+        self.log.push(format!("valid {words}"));
+        let count = words.split_whitespace().count();
+        count.is_multiple_of(3) && (12..=24).contains(&count)
+    }
     fn unload(&mut self) {
         self.log.push("unload".to_string());
         self.locked.set(false);
@@ -303,12 +310,17 @@ fn a_request_told_by_its_payload_is_read_the_same() {
     let first = model.host_begin(WORDS).expect("the screen");
     assert_eq!(first.state, "mnemonic.imported");
     assert_eq!(model.host_cmd(), "import_mnemonic");
-    assert!(log.so_far().is_empty(), "nothing before the user confirmed");
+    // the wallet said the words make a key before the screen; nothing is loaded before the user confirmed
+    assert_eq!(log.so_far(), [format!("valid {WORDS}")]);
     let back = model.act(&Action::Click("Confirm".into())).expect("loaded");
     assert_eq!(back.state, "menu.main");
     assert_eq!(
         log.so_far(),
-        [format!("load {WORDS}"), "cancel".to_string()],
+        [
+            format!("valid {WORDS}"),
+            format!("load {WORDS}"),
+            "cancel".to_string()
+        ],
         "the request is closed with it"
     );
 
@@ -886,7 +898,11 @@ fn a_request_with_no_answer_of_its_own_ends_the_way_the_user_left_it() {
     );
     assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
     assert!(!model.in_host_request());
-    assert_eq!(log.so_far(), ["cancel".to_string()], "nothing was loaded");
+    assert_eq!(
+        log.so_far(),
+        [format!("valid {WORDS}"), "cancel".to_string()],
+        "nothing was loaded"
+    );
     assert_eq!(
         model.str_var("import words"),
         "",
@@ -915,7 +931,11 @@ fn a_request_with_no_answer_of_its_own_ends_the_way_the_user_left_it() {
     );
     assert_eq!(
         log.so_far(),
-        [format!("load {WORDS}"), "cancel".to_string()]
+        [
+            format!("valid {WORDS}"),
+            format!("load {WORDS}"),
+            "cancel".to_string()
+        ]
     );
 }
 
@@ -1139,7 +1159,11 @@ fn an_import_loads_what_its_screen_showed() {
     model.act(&Action::Click("Confirm".into())).expect("loaded");
     assert_eq!(
         log.so_far(),
-        [format!("load {WORDS}"), "cancel".to_string()],
+        [
+            format!("valid {WORDS}"),
+            format!("load {WORDS}"),
+            "cancel".to_string()
+        ],
         "what the import screen showed"
     );
 
@@ -1152,7 +1176,10 @@ fn an_import_loads_what_its_screen_showed() {
         .expect("the screen");
     assert_eq!(model.words_shown("mnemonic.imported").len(), 24);
     model.act(&Action::Click("Confirm".into())).expect("loaded");
-    assert_eq!(log.so_far()[0], format!("load {made}"));
+    assert_eq!(
+        log.so_far()[..2],
+        [format!("valid {made}"), format!("load {made}")]
+    );
 
     // a load the wallet refuses: the screen stays, and the words with it
     let log = Log::default();
@@ -1174,7 +1201,11 @@ fn an_import_loads_what_its_screen_showed() {
     assert_eq!(model.str_var("import words"), "");
     assert_eq!(
         log.so_far(),
-        [format!("load {WORDS}"), "cancel".to_string()]
+        [
+            format!("valid {WORDS}"),
+            format!("load {WORDS}"),
+            "cancel".to_string()
+        ]
     );
 }
 
@@ -2085,10 +2116,7 @@ fn a_request_to_verify_an_address_is_known_by_its_payload() {
     model.act(&Action::Click("Close".into())).expect("closed");
     // a mnemonic is the import's
     assert_eq!(
-        model
-            .host_begin("abandon abandon abandon abandon abandon abandon about")
-            .expect("a screen")
-            .state,
+        model.host_begin(WORDS).expect("a screen").state,
         "mnemonic.imported"
     );
 }
@@ -2211,4 +2239,89 @@ fn a_refused_derivation_leaves_no_code_on_the_screen() {
         .expect("the key");
     assert_eq!(model.str_var("xpub_m44h1h0h"), "");
     assert_eq!(model.str_var("fingerprint"), "73c5da0a");
+}
+
+/// The backup request of the legacy, `bip39:` and a phrase: the panel lists the words of
+/// the request, and Confirm makes them the key of the device; the words are nobody's once
+/// the request is over.
+#[test]
+fn the_backup_of_the_legacy_loads_the_words_of_its_request() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let screen = model
+        .host_begin(&format!("bip39: {WORDS}"))
+        .expect("the prompt");
+    assert_eq!(screen.state, "prompt.backup");
+    assert_eq!(model.host_cmd(), "backup");
+    assert_eq!(
+        model.words_shown("prompt.backup"),
+        WORDS.split_whitespace().collect::<Vec<_>>()
+    );
+    let back = model.act(&Action::Click("Confirm".into())).expect("loaded");
+    assert_eq!(back.state, "menu.main");
+    assert_eq!(model.host_result.as_deref(), Some("success"));
+    assert_eq!(
+        log.so_far()[..2],
+        [format!("valid {WORDS}"), format!("load {WORDS}")]
+    );
+    assert_eq!(model.vars.get("mnemonic_loaded"), Some(&Var::Bool(true)));
+    assert_eq!(
+        model.vars.get("wallets"),
+        Some(&Var::List(vec!["Default".to_string()]))
+    );
+    assert_eq!(model.str_var("mnemonic"), "", "the words are the wallet's");
+    assert_eq!(model.str_var("payload"), "");
+}
+
+/// The word `backup` alone, with or without anything after it, is the request of no app
+/// of the legacy, as any request that is not a mnemonic is: no panel, and the line of its
+/// host with the request as MicroPython prints it.
+#[test]
+fn the_bare_word_backup_is_the_request_of_no_app() {
+    let log = Log::default();
+    let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    assert!(model.host_begin("backup").is_none());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: Can't find matching app for this request:\n\n b'backup'")
+    );
+    assert!(model.host_begin(&format!("backup {WORDS}")).is_none());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some(
+            "error: Can't find matching app for this request:\n\n b'backup abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'"
+        )
+    );
+    assert_eq!(model.state, "menu.main");
+    assert!(!model.in_host_request());
+}
+
+/// Words that make no key get no prompt, from the backup request as from an import: the
+/// backup app of the legacy refuses them with its line before any screen.
+#[test]
+fn words_that_make_no_key_get_no_prompt() {
+    let log = Log::default();
+    let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    assert!(model.host_begin("bip39: abandon abandon abandon").is_none());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: Invalid mnemonic!")
+    );
+    assert_eq!(model.state, "menu.main");
+}
+
+/// Where the wallet holds the words of the device's key, a table that nothing fills shows
+/// no words: the test vector stands in for the device of the recorded answers only.
+#[test]
+fn with_a_key_of_the_device_no_table_shows_the_test_vector() {
+    let log = Log::default();
+    let mut fake = wallet(&log, Ok(true), one_input(), true);
+    fake.made = WORDS.into();
+    let (model, _) = model_at("bip85.mnemonic", fake);
+    assert_eq!(model.phrase_for("bip85.mnemonic"), "");
+    let (model, _) = model_at(
+        "bip85.mnemonic",
+        wallet(&Log::default(), Ok(true), one_input(), true),
+    );
+    assert_eq!(model.phrase_for("bip85.mnemonic"), RECORDED);
 }

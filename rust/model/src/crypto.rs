@@ -109,6 +109,13 @@ pub fn python_quoted(bytes: &[u8]) -> String {
     out
 }
 
+/// A text as MicroPython prints the bytes of it (`%r` of the legacy's `HostError`):
+/// `b'...'` around what [`python_quoted`] writes of its first hundred bytes.
+pub fn python_bytes(text: &str) -> String {
+    let bytes = text.as_bytes();
+    format!("b{}", python_quoted(&bytes[..bytes.len().min(100)]))
+}
+
 /// An integer as MicroPython's `int()` reads the index of a request to verify an
 /// address (`int(arg[6:])` of the legacy's wallets app, measured on its simulator): the
 /// whitespace of ASCII before it, a sign, digits, the whitespace of ASCII after them.
@@ -283,6 +290,9 @@ pub trait Crypto: Send {
     /// host: the key of the device from now on, and its wallets are the default one.
     /// Words the device cannot make a key of are an `Err`, and nothing changes.
     fn load_mnemonic(&mut self, words: &str) -> Result<(), String>;
+    /// Whether words make a key, as the legacy's `bip39.mnemonic_is_valid` says before it
+    /// shows a prompt for them, or answers a request no app knows. Nothing is loaded.
+    fn mnemonic_is_valid(&self, words: &str) -> bool;
     /// The key the wallet kept for the device is loaded instead: `storage` (a file of
     /// the SD card) or `card`. A key that is not there, or cannot be read, is an `Err`.
     fn load_kept(&mut self, from: &str) -> Result<(), String>;
@@ -418,6 +428,12 @@ impl Crypto for VectorCrypto {
     fn load_mnemonic(&mut self, _words: &str) -> Result<(), String> {
         Ok(())
     }
+    fn mnemonic_is_valid(&self, words: &str) -> bool {
+        // the recorded stories import phrases that are keys, and the wallet holds no
+        // word list: BIP-39's counts say whether there is anything to read
+        let count = words.split_whitespace().count();
+        count.is_multiple_of(3) && (12..=24).contains(&count)
+    }
 
     fn load_kept(&mut self, _from: &str) -> Result<(), String> {
         Ok(())
@@ -457,6 +473,37 @@ impl Crypto for VectorCrypto {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A request as Python prints the bytes of it: the characters of ASCII, the escapes
+    /// of Python for the rest, the quotes Python picks, and no more than the hundred
+    /// bytes the legacy reads.
+    #[test]
+    fn a_request_is_shown_as_python_shows_bytes() {
+        assert_eq!(python_bytes("nonsense"), "b'nonsense'");
+        assert_eq!(python_bytes("a'b"), "b\"a'b\"");
+        assert_eq!(python_bytes("a'b\"c"), "b'a\\'b\"c'");
+        assert_eq!(python_bytes("line\nnext"), "b'line\\nnext'");
+        assert_eq!(python_bytes("back\\slash"), "b'back\\\\slash'");
+        assert_eq!(python_bytes("\u{7f}\u{0}\t"), "b'\\x7f\\x00\\t'");
+        assert_eq!(python_bytes("\u{e9}"), "b'\\xc3\\xa9'");
+        // two bytes for the character, so the cut is at the hundredth byte
+        let long = "\u{e9}".repeat(60);
+        assert_eq!(python_bytes(&long).matches("xa9").count(), 50);
+    }
+
+    /// The wallet of the recorded answers has no word list: it counts the words as BIP-39
+    /// counts its mnemonics, so a request that is not a phrase is told before any screen.
+    #[test]
+    fn the_recorded_wallet_counts_the_words() {
+        let spec = Spec::load();
+        let crypto = VectorCrypto::new(&spec);
+        let phrase = spec.test_mnemonic["phrase"].clone();
+        assert!(crypto.mnemonic_is_valid(&phrase));
+        assert!(crypto.mnemonic_is_valid(&format!("{}vote", "zoo ".repeat(23))));
+        for words in ["backup", "bip39: word", "zoo zoo zoo", "zoo zoo zoo zoo"] {
+            assert!(!crypto.mnemonic_is_valid(words), "{words}");
+        }
+    }
 
     /// The recorded answers, under the names of the commands; nothing else.
     #[test]
