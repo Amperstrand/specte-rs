@@ -1,7 +1,7 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
- "updated": "2026-12-08T20:40:00Z",
+ "updated": "2026-12-08T20:50:00Z",
  "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done ; E8: the eleven button checks, one decision per class (GEN-024, GEN-025) ; 14:44 UTC: pull request #17 merged on the owner's word; GEN-024 done ; 12-08: the PIN row proposed with a rule of the view model (pull request #26); main's two models disagree after host requests (GEN-026); the parity's blind spot (GEN-027)",
  "priority_values": {
   "P1": "the gate must mean what it says before more work is judged by it",
@@ -1126,6 +1126,42 @@
    "success_criteria": "the spec model answers `backup` with the legacy's refusal and `bip39: <words>` with prompt.backup and its three answers; the port refuses `set_mnemonic` from a host; on the next tier, 0 steps differ between the models on these requests",
    "title": "The spec model names a command by the word before the space being its id, and the port takes a call between apps for a request of the host (backup, bip39:, set_mnemonic)",
    "id": "GEN-030",
+   "measured": "2026-12-08"
+  },
+  {
+   "affected_components": [
+    "python/specter_harness/spec.py",
+    "tools/specgen/explore.py"
+   ],
+   "artifacts": [
+    "pull request #42 (model/keypad-rules): its second decision asked"
+   ],
+   "baseline_metric": "after #42 on main: 0 of 2,481 steps of the tier differ on these keys, because no story sends one; the generator cannot make one against the Python model",
+   "category": "spec",
+   "dependencies": [
+    "the owner's word: python/specter_harness/spec.py is a file that judges",
+    "#42 on main (the Rust model's rules)"
+   ],
+   "estimated_effort": "small: two rules in the model's act (a digit goes in, h and / where the legacy's screen adds them, the left arrow takes the last character, the close key empties the entry) and the entry emptied when its screen is left; then stories with these keys come out of the generator on their own",
+   "evidence": [
+    "pull request #42, \"Decisions asked\", 2: python/specter_harness/spec.py:530-545 appends the digits of a `digits` step and raises SpecError for any other key on these states; it keeps account_input for the whole story",
+    "specter-diy src/gui/screens/input.py:316-391 (DerivationScreen, PATH_CHARSET and cb) and :395-465 (NumericScreen): the screens act on their own keys and empty the entry when they are left",
+    "the gate of #42's head merged into main (4d8a423): 2,511 Rust tests passed, 0 failed; the ladder of its lane: the lines of main, refused 0"
+   ],
+   "experiment": "Read 12-08 20:45 UTC on pull request #42: the Rust model takes the keys of the derivation and numeric keypads that no row of the flow tables takes, and empties the entry when the screen is left, as the legacy's screens do. The Python model refuses every such key and keeps one entry for six screens. No story of the tier sends one of these keys or reads the entry after its screen, so the ladder's parity check shows nothing of it.",
+   "hypothesis": "With the rules of the two screens in the Python model, the generator produces stories that send these keys and read the entry on its next showing; those stories pass in the Rust model with #42 and would have failed before it, and the two models agree where they disagreed unseen.",
+   "kind": "production",
+   "owner_approval_required": true,
+   "priority": "P2",
+   "related": [
+    "GEN-026",
+    "GEN-030"
+   ],
+   "risk": "low: the Python model changes towards the legacy's source and the Rust model; nothing judged today changes, since no story sends these keys",
+   "status": "owner-decision",
+   "success_criteria": "stories of the generated tier send a digit, h, /, the left arrow, the close key and Back as a `key` on a derivation screen and the left arrow on a numeric screen, and read an emptied entry on the next showing; 0 steps differ between the models on them",
+   "title": "The Python model has no rule for the keys of the derivation and numeric keypads that the Rust model takes since #42; no story can see the difference",
+   "id": "GEN-031",
    "measured": "2026-12-08"
   }
  ]

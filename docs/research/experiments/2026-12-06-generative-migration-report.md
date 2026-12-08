@@ -475,3 +475,12 @@ legacy has no app for: for the lane of the port.
 Open: pull request #31, which needs `main` under it; GEN-013, GEN-026, GEN-028 and GEN-030 for the
 owner's word.
 
+**20:50 UTC: #43 merged (`295e436`); three pull requests gated and waiting for a word.** The board
+lane's mission (#31, head `2a89127`, merges clean onto `main`, changes no file that judges) is gated by
+its own lane and at work on a last verification; the keypad lane's #42 (the keys of the derivation and
+numeric keypads; gate PASS on `4d8a423`, 2,511 Rust tests, 93 tests of the board crate) and #41 (the
+theme's keypad for the derivation screen) ask the owner's word: #42 for the flash it takes (the wallet
+firmware would have 3,728 bytes left, of 5,680) and for the Python model, which keeps refusing those
+keys where no story can see it (GEN-031); #41 for the theme. The order that leaves each lane one merge
+of `main`: #31, then #42, then #41.
+
