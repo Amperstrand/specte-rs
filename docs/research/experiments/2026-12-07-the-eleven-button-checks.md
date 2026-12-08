@@ -92,7 +92,12 @@ before). The template's order stays the firmware's order of creation; only the p
 changes. One commit: the rule in `snapshot_widgets`, the row `pin.change.old` listing Cancel
 first, the compiled spec regenerated, and the test, which keeps its assertion and adds the
 order of the row. It was `3a4c578` on `main` `780ec59`, and is `9419828` rebased without
-conflict onto `9b4e8ad`: pull request #26, not merged.
+conflict onto `9b4e8ad`. Pull request #26: the owner's word at 12-08 04:54 UTC ("review and
+merge"); measured a third time on the merge with `main` `59ac529` (`8713806`, 04:57 to 05:18
+UTC: gate PASS, nightly 59 of 59 three times, 0 of 2,481 expectations differ, 52 whole-snapshot
+fields differ, `main`'s own, rust_sim 35 of 36, 335 of 339 button checks equal without the keys)
+and on the merge with `main` as it stood at 14:16 UTC (`95aeff0`: gate PASS); merged at 14:19
+UTC as `c41e4ac`, by the research lane, by the procedure of `docs/coordination/README.md`.
 
 | measured on | gate | nightly tier | ladder | the firmware's button lists |
 |---|---|---|---|---|
@@ -118,7 +123,8 @@ sees it. The commit of pull request #26 adds none of it.
   the stories compared are those of that run.
 - 36 stories reach the firmware; the four other classes are not changed by this experiment.
 - The PIN row's order was attempted under a deadline and dropped, then proposed with a rule
-  of the view model (pull request #26); the dropped patches are a record, not a proposal.
+  of the view model (pull request #26, merged as `c41e4ac`); the dropped patches are a record,
+  not a proposal.
 - The second measurement was taken eleven and a half hours after the first, on a `main` eight
   commits further. It shows that the commit adds no difference to what `main` does; it does not
   show that `main` is clean (GEN-026).

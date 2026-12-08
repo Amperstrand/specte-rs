@@ -397,3 +397,13 @@ failing test, so the parity test did not run. A third is open (GEN-027): the who
 parity takes its frames after each step and so never sees a popup that a host request opens
 and closes within the step. Until it is fixed, a parity of 0 covers the frames after steps,
 not what a device shows during a request.
+
+**14:20 UTC: pull request #26 merged as `c41e4ac`**, on the owner's word, by the runbook's
+merge procedure (retrospective 2.13). Measured a third time on the merge with `main` `59ac529`:
+gate PASS, nightly 59 of 59, 0 of 2,481 expectations differ, 52 whole-snapshot fields differ
+(`main`'s own), rust_sim 35 of 36, 335 of 339 button checks equal without the keys; the gate
+on the merge with `main` as it stood: PASS. With the spec's two proposals and the view model's
+rule, every whole-list difference between the spec model and the firmware that is not a
+recorded difference of the device is gone: 4 of 339, all recorded. The model lane's `59ac529`
+restored the sign review's title the same hour (GEN-026, half fixed; the 52 fields after a
+host request are put to the owner's decision).
