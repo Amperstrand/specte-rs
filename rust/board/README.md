@@ -34,8 +34,9 @@ and takes one from the words the `mnemonic` command sends.
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
-hash functions (`low-memory` of `specte-wallet`). At this head that build no longer links
-at `opt-level = 3` (3,680 bytes over the flash); it links with `opt-level = "s"`, set for
+hash functions (`low-memory` of `specte-crypto`). At this head that build does not link at
+`opt-level = 3` (5,580 bytes over the flash, the linker's figure for `.data`; 3,532 on
+`main` at `9bd08b0`: this change costs it 2,048); it links with `opt-level = "s"`, set for
 one build:
 
 ```
@@ -45,9 +46,9 @@ CARGO_PROFILE_RELEASE_OPT_LEVEL=s cargo build --release -p specte-board --featur
 
 | firmware, release | text | data | bss | left in the flash |
 |---|---|---|---|---|
-| the recorded answers (default), `opt-level = 3` | 852,240 | 80 | 7,760 | 1,244,784 |
-| the real wallet, small tables (`wallet`), `opt-level = "s"` | 1,584,760 | 84 | 8,232 | 512,300 |
-| the same, `opt-level = 3` | does not link | | | 3,680 over |
+| the recorded answers (default), `opt-level = 3` | 854,104 | 80 | 7,760 | 1,242,928 |
+| the real wallet, small tables (`wallet`), `opt-level = "s"` | 1,585,480 | 84 | 8,232 | 511,580 |
+| the same, `opt-level = 3` | does not link | | | 5,580 over |
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
@@ -57,7 +58,7 @@ proves on the board was built at `db17eaf`, before both, and was 2,090,244 bytes
 6,908 left. At `main` of 2026-12-08 20:33Z it links with 5,680 left, and what this branch
 adds to it (the identity of the image, the figures of the wallet's calls, the entropy of
 the chip: 7,992 bytes at `db17eaf`) is more than that. With `opt-level = "s"` the build is
-1,584,852 bytes. The profile of the board is not changed for it (`opt-level = 3`):
+1,585,572 bytes. The profile of the board is not changed for it (`opt-level = 3`):
 whether `"s"` becomes the board's is the owner's decision, and on the board it costs
 nothing that shows: the journeys take the same time (35 to 37 s to recover a key, against
 36 to 38), the wallet's calls to review a transaction and to sign are 11 % shorter (5.59 s
