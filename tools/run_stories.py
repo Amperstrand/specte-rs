@@ -31,6 +31,16 @@ is what erases the device's data and reboots the board before every story (the
 stories start on a fresh device), and it is the only thing here that writes to a
 board. Whoever runs it holds the seat, and says so by naming the three.
 
+A step that is a request of the host goes the way its target carries it: over
+USB for the simulators, and over the console line for a port of the legacy
+firmware ({"cmd":"host","request":..,"confirm":..}: the device taps the confirm
+label on every screen of the request, as the stories do, and sends the screens
+on the way). The answer of the request is what the step's `response` is judged
+against. --stories FILE runs the stories of a file in the format of a suite
+(the tier that tools/specgen builds) instead of --suite. Without a board, the
+port's own loopback stands in for it: rust/board/tools/loopback_console.py
+prints a console URL for it.
+
 A run saves the trace of every story (actions and the screens observed after
 them, volatile text masked) under --out/traces. A board and the simulator are
 not reachable from one process, the simulator needs a network namespace and the
@@ -92,8 +102,9 @@ def hush_hint(step: dict) -> dict:
     return step
 
 
-def load_stories(suite: str, ids: list[str]) -> list[dict]:
-    data = json.loads(SUITES[suite].read_text())
+def load_stories(suite: str, ids: list[str], path: Path | None = None) -> list[dict]:
+    """The stories of a suite by name, or of the file given instead (the tier the ladder builds)."""
+    data = json.loads((path or SUITES[suite]).read_text())
     stories = data["stories"] if isinstance(data, dict) else data
     if ids:
         by_id = {s["id"]: s for s in stories}
@@ -140,9 +151,17 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
                 res.update(ok="skip", skipped_at=i, reason="needs an SD card; the board reports none")
                 break
             pending = bool(check_expectation(cur, expect))
-            C.perform(d, [{"do": step["action"], **{k: v for k, v in step.items() if k not in ("action", "expect")}}])
+            resp = None
+            if step["action"] == "host":
+                # the request goes the way each target carries it (USB for the simulators, the
+                # console line of the port for a board); its answer is judged as `response`
+                if getattr(d.usb, "label", None) is not None:
+                    d.usb.label = step.get("confirm", "Confirm")
+                resp = d.host_query(step["request"])
+            else:
+                C.perform(d, [{"do": step["action"], **{k: v for k, v in step.items() if k not in ("action", "expect")}}])
             last = observe(d, LOAD_WAIT if pending else FIRST_WAIT)
-            errs = check_expectation(last, expect)
+            errs = check_expectation(last, expect, response=resp)
             late = 0
             while errs and last.get("seq", 0) > cur.get("seq", 0):
                 ev = d.gui.wait_screen(None, timeout=LOAD_WAIT, after_seq=last["seq"])
@@ -151,7 +170,7 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
                 d.trace.add_screen(ev)
                 last = ev
                 late += 1
-                errs = check_expectation(last, expect)
+                errs = check_expectation(last, expect, response=resp)
             if late:
                 res["late_screens"] = res.get("late_screens", 0) + late
             res["steps_passed"] = i + 1
@@ -198,6 +217,8 @@ def main() -> int:
     ap.add_argument("--target", default="legacy_sim", choices=["serial", "legacy_sim"],
                     help="the simulator by default; a board only when it is named (then --image and --wipe are due)")
     ap.add_argument("--suite", default="recorded", choices=sorted(SUITES))
+    ap.add_argument("--stories", type=Path,
+                    help="a file of stories in the format of a suite (the tier tools/specgen builds), run instead of --suite")
     ap.add_argument("--console", help="pyserial URL of the board's console (default: SPECTER_BOARD_CONSOLE)")
     ap.add_argument("--image", type=Path, help="the specter-diy.bin the board has to run (due with --target serial, "
                                                   "or --spec for a port of the legacy firmware)")
@@ -219,12 +240,16 @@ def main() -> int:
         return 2
     if args.console:
         os.environ["SPECTER_BOARD_CONSOLE"] = args.console
-    stories = load_stories(args.suite, args.ids)
+    if args.stories is not None and not args.stories.is_file():
+        print(f"--stories: no such file: {args.stories}", file=sys.stderr)
+        return 2
+    stories = load_stories(args.suite, args.ids, args.stories)
+    suite_name = str(args.stories) if args.stories is not None else args.suite
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
     from specter_harness.device import diff_traces, normalize_trace
 
-    summary: dict = {"target": args.target, "suite": args.suite, "stories": {}}
+    summary: dict = {"target": args.target, "suite": suite_name, "stories": {}}
     absent = None
     if args.target == "serial":
         from specter_harness.device import DeviceSession

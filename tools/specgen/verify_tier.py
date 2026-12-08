@@ -162,8 +162,6 @@ def main() -> int:
     ap.add_argument("--skip", default="", help="steps to skip, comma separated: generate,robot-spec,robot-rust_sim,robot-legacy_sim")
     args = ap.parse_args()
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
-    if args.exact_buttons and "robot-legacy_sim" not in skip:
-        print("note: the firmware step is on with whole button lists: the firmware lists the keys of its keyboards among the buttons, so no story passes there (tools/specgen/README.md)")
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=str(ROOT)).stdout.strip()
     out = Path(args.out).resolve() if args.out else ROOT / "build" / "specgen" / f"verify-{commit}"
     out.mkdir(parents=True, exist_ok=True)
@@ -210,8 +208,13 @@ def main() -> int:
         else:
             raise RuntimeError("--skip generate needs --stories")
         stories = json.loads(TIER.read_text())["stories"]
+        # what the stories compare is read from them, not from the flag: a file given by --stories may carry either
+        exact = any("buttons_exact" in (st.get("expect") or {}) for s in stories for st in s["steps"])
+        if exact and "robot-legacy_sim" not in skip:
+            print("note: the firmware step is on with whole button lists: the firmware lists the keys of its keyboards "
+                  "among the buttons, so no story passes there, and its row is no result (tools/specgen/README.md)", flush=True)
         report["tier"] = {"stories": len(stories), "steps": sum(len(s["steps"]) for s in stories),
-                      "buttons": "whole list" if args.exact_buttons else "subset",
+                      "buttons": "whole list" if exact else "subset",
                           "firmware-replayable": sum(1 for s in stories if s["tags"] == ["generated"]),
                           "model-only": sum(1 for s in stories if "model-only" in s["tags"]),
                           "spec-only": sum(1 for s in stories if "spec-only" in s["tags"])}

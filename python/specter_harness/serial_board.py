@@ -20,6 +20,8 @@ truncated, so nothing is sent before that screen.
 The Rust port of the firmware (rust/board) answers the same lines over the same
 kind of console, from the first line after a reset, and boots in a few seconds;
 its !identity names the board, the version and the legacy commit of its spec.
+It also carries a request of the host, as the legacy's USB carrier brings it
+(BoardUSB below).
 """
 
 from __future__ import annotations
@@ -113,6 +115,47 @@ class BoardConsole(GuiChannel):
             pass
 
 
+class BoardUSB:
+    """A request of the host, on the console of the Rust port of the firmware.
+
+    The device's line is {"cmd":"host","request":..,"confirm":..}. With a label the request is
+    driven to its end by tapping that label on every screen of it, as the stories do, and every
+    screen on the way is sent. Without one the request waits for the user on the panel, and
+    `before_response` is what taps; the answer is sent before the acknowledgement of the tap
+    that finished the request. The answer is the `result` of the host event; a request the
+    device acknowledges without one (refused, or another request waiting) is answered with
+    empty bytes, and that acknowledgement is kept in `last_ack`.
+    """
+
+    def __init__(self, board: "SerialBoard", label: str = "Confirm", timeout: float = 60.0):
+        self.board = board
+        self.label = label
+        self.timeout = timeout
+        self.last_ack: dict | None = None
+
+    def query(self, data: str | bytes, before_response=None) -> bytes:
+        gui = self.board.gui
+        request = data.decode("utf-8", "replace") if isinstance(data, bytes) else data
+        cmd = {"cmd": "host", "request": request}
+        if before_response is None:
+            cmd["confirm"] = self.label
+        gui.send_line(json.dumps(cmd))
+        if before_response is not None:
+            before_response()
+        self.last_ack = None
+
+        def done(ev: dict) -> bool:
+            if ev.get("event") == "ack" and ev.get("cmd") == "host":
+                self.last_ack = ev
+                return True
+            return ev.get("event") == "host"
+
+        ev = self.board._wait(done, self.timeout)
+        if ev is None or ev.get("event") != "host":
+            return b""
+        return str(ev.get("result", "")).encode()
+
+
 class SerialBoard:
     """The board behind its console; fresh means !wipe and the first screen of the rebooted board."""
 
@@ -123,7 +166,7 @@ class SerialBoard:
         self.boot_timeout = boot_timeout
         self.log_path = log_path
         self.gui: BoardConsole | None = None
-        self.usb = None
+        self.usb = BoardUSB(self)
         self.identity: dict | None = None
         self.boot_screen: dict | None = None
         self.boot_seconds: float | None = None
@@ -142,8 +185,12 @@ class SerialBoard:
             raise
 
     def _ask(self, line: str, done: Callable[[dict], bool], timeout: float) -> dict | None:
+        self.gui.send_line(line)
+        return self._wait(done, timeout)
+
+    def _wait(self, done: Callable[[dict], bool], timeout: float) -> dict | None:
+        """The first event `done` accepts; the events before it go back into the queue."""
         gui = self.gui
-        gui.send_line(line)
         deadline = time.monotonic() + timeout
         pending: list[dict] = []
         try:

@@ -443,3 +443,35 @@ and clean up our old lane"). The evidence the documents of this lane cite under
 `/root/evidence/specte-rs/generative-migration/proposals/` (the same directories), with the eleven
 snapshots beside it under `snapshots/`; the last, `final-generative-migration-r11.tar`, has sha256
 `61c1ab162750d670bbac126f4e5aa13a159777d471a3b4de6b2cc250a13925cf`. Everything else under `build/` was reproducible and went with the worktrees.
+
+**20:35 UTC: pull request #40 reviewed and merged; the board tool judges a request of the host
+(GEN-029, done); what the tier's `backup` request turned out to be (GEN-030, for the owner's
+word).** Pull request #40 (`model/lock-and-xpub`) was gated on its merge commit (`caf31a4`: integrity 0,
+stories 0 of 120, Robot 61 of 61 on three executors, 2,506 Rust tests passed) and measured with the
+whole ladder; it was merged as `fc23409` when its tree on `main` was the tree that was gated. The
+ladder showed 30 steps of the tier on which the two models differed where none had, and every one is
+the bare `backup` request: no request the legacy knows (`src/apps/backup.py` claims `bip39:`), put
+into the tier by a literal in its generator and answered by the spec model, which names a command by
+the first word of the request being its id. #40 is the first model to refuse it, as the firmware does.
+E11 (`2026-12-08-board-tool-host-requests.md`).
+
+GEN-029 is done. The fault of the text entry was in the crawler's step table, not in the port: E10's
+line about the port was wrong and is corrected there. The request of the host goes over the console
+command the device has had since #25; the story tool sends it and judges its answer. The device
+crate's loopback is served as a console, so the board target runs without a board. Measured on the
+board (seat held 21 min, after the mission lane's series had ended): **36 stories, 398 of 506 steps
+judged by the device, 24 pass, 5 fail, 7 skipped for the SD card, none unjudged** (E10: 375 judged, 22
+pass, 14 unjudged). gen.003 and gen.006 pass whole; the five stories of a request of the host are
+judged and fail on the screen after it: the spec model keeps the prompt open, the port has answered
+and closed it, as the legacy's source does (GEN-026). The answers match where a story expects one;
+gen.029's wallet request for a key that is not the device's is answered `success`.
+
+With the generator's requests corrected and the tier regenerated: 15 steps differ between the
+models, all `bip39:`; the legacy firmware, on its simulator, shows the backup prompt for it, as the
+Rust model does and the spec model does not. The spec model's rule is in a file that judges: it stays
+as it is until the owner's word (GEN-030). The port answers `set_mnemonic` from a host, a call the
+legacy has no app for: for the lane of the port.
+
+Open: pull request #31, which needs `main` under it; GEN-013, GEN-026, GEN-028 and GEN-030 for the
+owner's word.
+

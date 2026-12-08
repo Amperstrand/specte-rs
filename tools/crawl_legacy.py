@@ -184,8 +184,10 @@ def perform(d: DeviceSession, steps: list[dict]) -> None:
             d.press_key(st["value"])
         elif st["do"] == "pin":
             d.enter_pin(st["value"])
-        elif st["do"] in ("text", "digits", "mnemonic"):
-            getattr(d, {"type": "type_text", "digits": "enter_digits", "mnemonic": "enter_mnemonic"}[st["do"]])(st["value"])
+        elif st["do"] in ("text", "type", "digits", "mnemonic"):
+            # the stories say "text" (the spec's action); the crawler's own scripts say "type"
+            getattr(d, {"text": "type_text", "type": "type_text", "digits": "enter_digits",
+                        "mnemonic": "enter_mnemonic"}[st["do"]])(st["value"])
         else:
             raise ValueError(f"unknown step {st}")
 

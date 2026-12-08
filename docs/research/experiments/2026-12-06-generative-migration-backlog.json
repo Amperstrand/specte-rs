@@ -1,7 +1,7 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
- "updated": "2026-12-08T16:40:00Z",
+ "updated": "2026-12-08T20:40:00Z",
  "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done ; E8: the eleven button checks, one decision per class (GEN-024, GEN-025) ; 14:44 UTC: pull request #17 merged on the owner's word; GEN-024 done ; 12-08: the PIN row proposed with a rule of the view model (pull request #26); main's two models disagree after host requests (GEN-026); the parity's blind spot (GEN-027)",
  "priority_values": {
   "P1": "the gate must mean what it says before more work is judged by it",
@@ -453,7 +453,7 @@
   },
   {
    "id": "GEN-013",
-   "title": "Every executor taps one popup per host request; the spec model's two-phase path leaves the answer unset; the board tool has no host request",
+   "title": "Every executor taps one popup per host request; the spec model's two-phase path leaves the answer unset",
    "kind": "process-improvement",
    "category": "test-quality",
    "priority": "P2",
@@ -467,7 +467,8 @@
     "build/specgen/landing-2/robot-rust-tier/output.xml, gen.035: 'error: Device is busy' after one Confirm (2026-12-07)",
     "build/specgen/proposals/pinorder/verify-merge-8713806/robot-spec/output.xml and robot-rust_sim/output.xml: gen.029 fails on the answer of the request",
     "python/specter_harness/spec_driver.py:97-110 (one click, then the command tables); python/specter_harness/spec.py:730-758 (the two popups)",
-    "build/specgen/proposals/tier-board/stories-board.log: gen.029 NONE at step 6 of 14 (the tool has no host request)"
+    "build/specgen/proposals/tier-board/stories-board.log: gen.029 NONE at step 6 of 14 (the tool has no host request)",
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md: on the device crate, with the label tapped on both screens, gen.029's request is answered `success` and the five stories of a request of the host are judged (the board tool has the request since E11); the spec target still fails gen.029 on the answer"
    ],
    "affected_components": [
     "python/specter_harness/keywords.py",
@@ -959,7 +960,8 @@
     "build/specgen/proposals/pinorder/verify-pinorder2/robot-rust_sim/output.xml (gen.030: popup mismatch: title expected 'Inputs:\\n{{inputs summary}}', device shows 'Inputs:\\n')",
     "rust/model/src/lib.rs on 9b4e8ad: self.set(\"inputs summary\", ...) and the list of variables of a sign review; spec/flows/wallets.json: title \"Inputs:\\n{{inputs summary}}\"",
     "build/specgen/proposals/pinorder/verify-merge-8713806/report.md (with 59ac529: expectations 0, snapshots 52, rust_sim 35 of 36)",
-    "the message of 59ac529: the half that is the model's, fixed; the other half, measured and put to a decision"
+    "the message of 59ac529: the half that is the model's, fixed; the other half, measured and put to a decision",
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md: from the device's side, the five stories of a request of the host fail on the screen after it (the port closes the prompt it has answered, as the legacy's source does; the spec model keeps it)"
    ],
    "experiment": "The generated tier of 202 stories on main 9b4e8ad, and on 9b4e8ad with the PIN-row commit 9419828, both Rust tests run (cargo test --no-fail-fast), 12-08 02:46 to 03:23 UTC. Both trees: the expectations test exits 101 on 10 steps of 5 stories (gen.030, 067, 112, 147, 202), all the sign review popup's title: expected 'Inputs:\\n{{inputs summary}}', the Rust model shows 'Inputs:\\n'. The parity test: 52 differing fields in 11 stories, popup 37 and response 15 (Python: the popup up, no answer; Rust: the popup gone, 'success' or 'error: User cancelled'). rust_sim fails gen.029 and gen.030 on that tier. The day before, on 780ec59: 0 and 0. The committed suites (gate 61 of 61, nightly 59 of 59) are green. 12-08 04:48 UTC: 59ac529 (the model lane) restores the sign review's title: with it the expectations differ 0 and rust_sim is 35 of 36 (measured here on the merge with that commit, 8713806, and by the model lane); the 52 fields after a host request remain, and 59ac529 puts them to the owner's decision.",
    "hypothesis": "The Rust model now answers host requests itself and fills the sign review's summary, where the Python model leaves the popup to the user and keeps the placeholder of the title. One of the two is what the firmware does, and the other model should follow; until then a parity of the two models says nothing about host requests.",
@@ -1051,20 +1053,26 @@
     "python/specter_harness/serial_board.py"
    ],
    "artifacts": [
-    "docs/research/experiments/2026-12-08-the-generated-tier-on-the-board.md"
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md",
+    "python/specter_harness/serial_board.py (BoardUSB)",
+    "tools/run_stories.py (the step of the host)",
+    "rust/board/tools/loopback_console.py"
    ],
    "baseline_metric": "on the board (E10, 12-08): 375 of 506 steps judged, 22 stories pass, 0 fail; 131 steps not judged (5 stories at a host request, 2 at a text entry)",
    "category": "test-quality",
    "dependencies": [
-    "the owner's word: tools/run_stories.py, tools/crawl_legacy.py and the serial executor judge the work (the board lanes' files)"
+    "done on the owner's word to plan and execute (2026-12-08, 17:00 UTC); the files were the board lanes': the change is additive to python/specter_harness/serial_board.py, and the mission lane was told on pull request #31"
    ],
    "estimated_effort": "medium: a host request over the console in the serial executor and a reading of the port's keyboard report; with the board lanes",
    "evidence": [
     "build/specgen/proposals/tier-board/stories-board.log: one line per story, the JSON summary last",
     "build/specgen/proposals/tier-board/run/traces/: the screen after every step of every story",
-    "docs/research/experiments/2026-12-08-the-generated-tier-on-the-board.md"
+    "docs/research/experiments/2026-12-08-the-generated-tier-on-the-board.md",
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md",
+    "/root/evidence/specte-rs/generative-migration/proposals/board-host-requests/board-36/stories-board-36.log and traces/ (the board, 20:14 to 20:35 UTC)",
+    "/root/evidence/specte-rs/generative-migration/proposals/board-host-requests/loopback-36/stories-loopback-36.log and traces/"
    ],
-   "experiment": "Measured 12-08 15:45 to 16:19 UTC on the board (E10): the 36 firmware-replayable stories through the mission branch's tools/run_stories.py (4bc67b2) with the tier as a suite: 375 of 506 steps judged, 22 pass, 0 fail; 5 stories not judged at a host request (ValueError: unknown step {'do': 'host', ...}), 2 at a text entry (KeyError: 'text', tools/crawl_legacy.py:144, k[\"text\"] of the board's keys).",
+   "experiment": "Measured 12-08 15:45 to 16:19 UTC on the board (E10): the 36 firmware-replayable stories through the mission branch's tools/run_stories.py (4bc67b2) with the tier as a suite: 375 of 506 steps judged, 22 pass, 0 fail; 5 stories not judged at a host request (ValueError: unknown step {'do': 'host', ...}), 2 at a text entry (KeyError: 'text', tools/crawl_legacy.py:144, k[\"text\"] of the board's keys). 12-08 19:03 to 20:35 UTC (E11): the fault of the text entry was the crawler's step table, not the port; the request of the host goes over the console command the device has had since #25. Measured on the loopback and on the board: 398 of 506 steps judged, 24 pass, 5 fail (the five stories of a request of the host, on the screen after it: GEN-026), 7 skipped, none unjudged.",
    "hypothesis": "With a host request in the serial executor and a reading of the port's keyboard report that does not assume a 'text' field, the 131 steps of the tier that the board left unjudged can be judged on hardware, gen.029 among them.",
    "kind": "process-improvement",
    "owner_approval_required": true,
@@ -1073,10 +1081,51 @@
     "GEN-013"
    ],
    "risk": "low: the board tool only; nothing that is judged today would be judged otherwise",
-   "status": "owner-decision",
+   "status": "done",
    "success_criteria": "on the board, gen.002, gen.026, gen.027, gen.029, gen.030 and gen.003, gen.006 are judged to their end, pass or fail with a mismatch message; no committed story changes result",
-   "title": "The board tool cannot send a host request over the console and trips on a text entry on the port",
+   "title": "The board tool could not send a host request over the console and tripped on a text entry: done in E11",
    "id": "GEN-029",
+   "measured": "2026-12-08"
+  },
+  {
+   "affected_components": [
+    "python/specter_harness/spec.py",
+    "rust/model/src/lib.rs",
+    "tools/specgen/explore.py"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md"
+   ],
+   "baseline_metric": "on main fc23409 (#40 in) with the tier of before: 30 steps of the tier differ between the models, all the bare `backup` in 5 stories; with the generator corrected: 15, all `bip39:` in 11 stories (45 of 56 fields while a request is open)",
+   "category": "spec",
+   "dependencies": [
+    "the owner's word: python/specter_harness/spec.py is a file that judges",
+    "the port's lane for rust/model (set_mnemonic)"
+   ],
+   "estimated_effort": "small for the generator (done in the same change); small for the spec model once the rule is agreed: a request is named by the app's prefix, and the backup prompt is `bip39:`",
+   "evidence": [
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md: the same requests asked by hand to the spec model, to the device crate, and read in the legacy at 8eab8c3",
+    "specter-diy src/apps/backup.py:15 (prefixes = [b\"bip39:\"]), src/specter.py:689-707 (dispatch by prefix, then maybe_import_mnemonic, then HostError), src/specter.py:224-227 (set_mnemonic is a call with the root as the app)",
+    "spec/flows/host.json: the entries `backup` (prefix bip39:) and `set_mnemonic` (\"root, cross-app only\")",
+    "python/specter_harness/spec.py:659-662: the command is named by the first word of the request being its id",
+    "tools/specgen/explore.py, host_templates: the literal \"backup\" (the legacy's form since the same change)",
+    "/root/evidence/specte-rs/generative-migration/proposals/board-host-requests/regen-92f1871/ (the regenerated tier, its ladder: report.md, rust-divergences.txt, robot-legacy_sim.log)"
+   ],
+   "experiment": "Measured 12-08 19:43 to 19:45 UTC. Spec model, one-shot path: `backup` gives prompt.backup and success; `bip39: <12 words>` gives mnemonic.imported with no answer, for Confirm and Cancel alike and for words that make no key. Device crate of main fc23409 over its console: `backup` is refused with the legacy's error; `bip39:` gives success, error: User cancelled, error: Invalid mnemonic!; `set_mnemonic <words>` gives success for Confirm and for Cancel alike. The legacy: `backup` is no request (no app claims it), `bip39:` is the backup app's, `set_mnemonic` is a call between apps. 12-08 20:08 to 20:19 UTC, the tier regenerated with the generator's requests corrected and the whole ladder on it: 15 steps on which the models differ, all `bip39:` (30 before, all the bare `backup`); the legacy firmware on its simulator shows the backup prompt for `bip39: <words>` (gen.002), as the Rust model does and the spec model does not; the port answers `set_mnemonic` from a host with success for Cancel as for Confirm.",
+   "hypothesis": "The spec model names a command by the first word of the request being its id and takes every other request for a mnemonic import; the legacy names it by the app's prefix and checks the words. With the rule of the legacy in the spec model, and `set_mnemonic` refused from a host in the port, the 30 steps of the tier that differ with #40 become 0, and the request of the backup app can be judged on every executor.",
+   "kind": "production",
+   "owner_approval_required": true,
+   "priority": "P1",
+   "related": [
+    "GEN-013",
+    "GEN-026",
+    "GEN-029"
+   ],
+   "risk": "low: the spec model and the port change towards the legacy's source; the generator's change is in a file that discovers, not one that judges",
+   "status": "owner-decision",
+   "success_criteria": "the spec model answers `backup` with the legacy's refusal and `bip39: <words>` with prompt.backup and its three answers; the port refuses `set_mnemonic` from a host; on the next tier, 0 steps differ between the models on these requests",
+   "title": "The spec model names a command by the word before the space being its id, and the port takes a call between apps for a request of the host (backup, bip39:, set_mnemonic)",
+   "id": "GEN-030",
    "measured": "2026-12-08"
   }
  ]

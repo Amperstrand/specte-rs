@@ -44,6 +44,11 @@ branch named with it.
 | 12-08 16:19 to 16:25 | a false line on the seats board and three lines sent to a seat that was no longer this lane's (lesson 2.15); both told where the next lane reads | 6 min |
 | 14:43 to 14:44 | the owner's word on pull request #17 ("go. merge and continue"): merged as `780ec59`; `main` had moved by documents only since the measurement | 1 min |
 | 12:26 to 12:40 | the comparison tool read as an instrument too (it compared with a different rule on the two sides); one rule, the counts taken again, everything pushed (`f67306e`) | 14 min |
+| 12-08 16:44 to 16:48 | pull request #30 reviewed and merged on the owner's word (`c720e41`); its ladder on the merged tree: 0 of 2,481 steps differ | 4 min |
+| 12-08 19:07 to 19:34 | pull request #40 gated and measured with the whole ladder; its 30 differing steps traced to the generator and the spec model, not to the request (lesson 2.25); merged (`fc23409`) | 27 min |
+| 12-08 19:10 to 19:54 | the board tool given the request of the host and its text step fixed, both reproduced on the loopback of the device crate (E11; lesson 2.23); the 36 stories judged on it: 24 pass, 5 fail, none unjudged | 44 min |
+| 12-08 19:54 to 20:14 | the generator's requests corrected and the tier regenerated with the whole ladder on it (lesson 2.25); the seat asked for once and refused while the mission lane's series held it (nothing sent); asked for again when their loops had ended | 20 min |
+| 12-08 20:14 to 20:35 | the board run (E11): 36 stories, 398 steps judged by the device, 24 pass, 5 fail, none unjudged; watched from its first second; the seat given back after 21 min | 21 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
 
@@ -395,6 +400,68 @@ boot report read before anything is concluded; both traps are in the README of t
 
 Rule: "written" is what the tool says and "running" is what the board says; a write to a board
 is finished when the board's own first line has been read.
+
+### 2.23 A cause written from a message
+
+E10 recorded the cause of `KeyError: 'text'` as the report of its keys by the port, with a line
+number of the crawler. The board's log held the message and nothing else; the line was guessed,
+and no line was read, nothing reproduced. The guess stood in E10, in GEN-029 and in the report
+for three hours, and it named a file of another lane as at fault. The loopback of the device
+crate, driven through a pseudo-terminal from the harness's board target, reproduced the fault
+in its first story and in ten seconds: the crawler's step table, where a step named `text` was
+looked up in a map that spelled it `type`. The port was not involved.
+
+Changed: E10's row, a correction section in E10, the crawler admits both names, and the loopback
+is served as a console (`rust/board/tools/loopback_console.py`), so the board target runs
+without a board before anything is asked of the seat.
+
+Rule: a cause enters a record when it has been reproduced, or it is written as not yet
+reproduced. A message is a question.
+
+### 2.24 A tier with whole button lists, given by path
+
+The ladder had a guard for its own flag: with `--exact-buttons` it says that no story passes on
+the firmware simulator, because the firmware lists the keys of its keyboards among the buttons.
+A tier file handed to it by `--stories` got no such guard, and the report called every such
+file "buttons as subset", whatever it compared. The ladder of pull request #40 was given the
+file with whole lists; its firmware step printed 0 of 36, against 17 of 36 four hours earlier.
+That zero was a question for some minutes: the request under review, or something on the host?
+The firmware's checkout and its binary carry the dates of 11-26, no file of it had changed that
+day; then the first failing line named the PIN screen with ten digits among its buttons, and
+the ladder's own README had the answer. The request under review changes nothing the firmware
+simulator runs: its five differing stories are model-only.
+
+Changed: the ladder reads what the stories compare from the stories themselves, prints the note
+for a file as for the flag, and its report says what was compared.
+
+The same trap stood in another column of the same run an hour later: the mutants the new tier
+kills were read as 13 before and 11 after, a loss, until the two files were read tier by tier:
+13 is what whole lists kill, 11 what presence kills, and the new tier kills 13 with whole lists
+as the old one did.
+
+Rule: a tool says what it measured from the thing it measured, never from the way it was asked.
+A zero is a result when the instrument agrees it could have been a pass; two numbers are
+compared when they come from one instrument.
+
+### 2.25 The generator's requests were never asked of the firmware
+
+The tier carried a bare `backup` request from its first generation on: ten steps in five
+stories, each answered by the spec model with the mnemonic prompt. Pull request #40 was the
+first model to refuse it, as the legacy does, and the ladder flagged the 30 steps. The first
+reading of that was half a truth: the spec model and the legacy source disagree. They do; but
+the spec's table agrees with the legacy (`prefix: "bip39:"`), and the bare word came from a
+literal in the generator of the tier, kept alive by a rule of the spec model that names a
+command by the first word of the request being its id. A second literal, `set_mnemonic`, is a
+call between apps inside the legacy, which no app answers from a host; the port takes it for a
+request and answers `success` for Cancel as for Confirm.
+
+Changed: every request the generator adds by hand is checked against the prefixes the legacy's
+apps claim (the list is in E11); the generator offers `bip39: <phrase>`; stories with
+`set_mnemonic` are model-only; the spec model's rule and the port's answer are GEN-030, for the
+owner's word.
+
+Rule: a request written into a generator is a claim about the firmware; it is read in the
+firmware's own list of what it answers before a hundred stories send it.
 
 ## 3. What is repeatable now
 
