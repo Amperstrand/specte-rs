@@ -56,14 +56,28 @@ class SerialPort:
         import serial  # pyserial; the only dependency outside the standard library
 
         self.port = serial.serial_for_url(path, baud, timeout=1.0, do_not_open=True)
+        self.pending = b""
         self.port.open()
         # Opening flushes what came before. For a fresh device that is right: the script reads
         # the boot report itself (`--wait-boot`). A device that has been running and is not
         # reset loses its boot report here, as it would on a COM port.
 
     def readline(self) -> bytes | None:
-        raw = self.port.readline()
-        return raw.rstrip(b"\r\n\x00") if raw else None
+        """The next whole line without its end, or None when none is complete.
+
+        What arrived in part waits for the rest: pyserial's own `readline` hands a part back
+        when its time is up, and a line of a framebuffer dump takes longer than that.
+        """
+        began = time.monotonic()
+        while True:
+            chunk = self.port.read(512)
+            self.pending += chunk
+            end = self.pending.find(b"\n")
+            if end >= 0:
+                line, self.pending = self.pending[:end], self.pending[end + 1 :]
+                return line.rstrip(b"\r\n\x00")
+            if not chunk and time.monotonic() - began >= self.port.timeout:
+                return None
 
     def send(self, line: str) -> None:
         self.port.write(line.encode("utf-8") + b"\n")
