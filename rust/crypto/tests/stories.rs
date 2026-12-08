@@ -107,7 +107,8 @@ fn same_signed(recorded: &str, real: &str) -> bool {
 
 /// Whether the screen of the real wallet is the screen of the recorded answers with the
 /// message it was asked to sign where the recorded answers have the placeholder of the
-/// spec. Only the prompt of a message signature has it.
+/// spec. Only the prompt of a message signature has it; the transaction confirmation,
+/// which has the placeholder of the spec in its title, is not compared (`placeholder`).
 fn message_shown(recorded: &str, real: &str) -> bool {
     match recorded.split_once("{{message}}") {
         Some((before, after)) => real
