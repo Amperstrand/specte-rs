@@ -435,3 +435,11 @@ judged for reasons in the board tool (it has no host request over the console; i
 entry on the port: GEN-029). The run cost the seat thirty-four minutes, seventeen of them lost
 before it was watched, and it ended in a fault of this lane: three lines went to the console after
 the seat had passed to the mission lane (retrospective 2.15, 2.16).
+
+**16:35 UTC: the lane closed; where its evidence is.** This lane's worktrees
+(`specte-rs-genmigrate`, `specte-rs-tier-board`) are removed on the owner's word ("we can merge
+and clean up our old lane"). The evidence the documents of this lane cite under
+`build/specgen/proposals/` then lives outside every worktree, on `ai-legion`, as
+`/root/evidence/specte-rs/generative-migration/proposals/` (the same directories), with the eleven
+snapshots beside it under `snapshots/`; the last, `final-generative-migration-r11.tar`, has sha256
+`61c1ab162750d670bbac126f4e5aa13a159777d471a3b4de6b2cc250a13925cf`. Everything else under `build/` was reproducible and went with the worktrees.
