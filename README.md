@@ -25,9 +25,18 @@ Everything is data in `spec/`. The same generated Robot suites run against every
 | executor | what it is | judged by |
 |---|---|---|
 | `spec` | pure-Python interpreter of the spec (`python/specter_harness/spec.py`) | the generated suites replay in the model |
-| `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation: the oracle | the same suites, on a private network namespace |
+| `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation, run from the bytecode frozen into its unix build: the oracle | the same suites, on a private network namespace |
 | `rust_sim` | `rust/sim`: Rust navigation core (`rust/model`) + Slint renderer, same snapshot protocol | the same suites |
 | `serial` | the STM32F469I-DISCO board over a test console (playbook parts 06, 07 and 11) | planned |
+
+The legacy simulator runs the application from the bytecode that `mpy-cross` froze into its unix
+build, the compiler of the device's image, so that nothing depends on which compiler the two targets
+got. A binary whose frozen bytecode is not what its source tree builds is refused (rebuild it with
+`make unix`); `SPECTER_LEGACY_CODE=source` compiles the tree at run time instead, as every run did
+before 2026-12-08 (the two compilers order a menu differently where the application builds an
+`OrderedDict` from a dict literal, IMP-034). `SPECTER_LEGACY_BOOT=<boot.py of the device>` gives
+the simulator the version, the bootloader lock and the build type that file injects on the device;
+without it the simulator reports `unknown`, `unix` and unlocked, as the project's own simulator does.
 
 `tools/gate.sh` runs the first three and refuses a stale spec, suite or map (`quick` leaves out
 the legacy simulator). `tools/status.py` prints the current numbers of each executor and each

@@ -10,10 +10,27 @@ entry point and connects its three TCP channels:
 
 Port 8787 is also used by unrelated services on shared hosts. When it is taken,
 run the whole test process inside a network namespace (tools/netns-exec).
+
+The code the simulator runs. By default (code="frozen", or SPECTER_LEGACY_CODE=frozen)
+the application is loaded from the bytecode that bin/mpy-cross froze into the unix binary
+at build time: the compiler that makes the board's image. A simulator that compiles the
+source tree at run time is the board's equal only where no behaviour depends on the compiler,
+and at least one does: the order of an OrderedDict built from a dict literal. code="source"
+compiles the tree of the legacy root at run time instead, as the simulator did before.
+
+With code="frozen" a simulator is refused whose binary carries no frozen application, and one
+that is older than a file its build freezes (identity() records what it runs, and the commit the
+binary names): it would stand in for another build. A variable MICROPYPATH in the environment
+never reaches the simulator.
+
+SPECTER_LEGACY_BOOT=<boot.py of the device> (opt-in) gives the platform module what that file
+injects on the device: the version, whether the bootloader is locked, the build type. The
+simulator has no boot.py and reports a version of its own.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import queue
@@ -32,6 +49,8 @@ TRACE_SIM = REPO / "tools" / "legacy_sim" / "trace_sim.py"
 GUI_PORT = 8787
 USB_PORT = 8789
 QR_PORT = 22849
+CODES = ("frozen", "source")
+FROZEN_SOURCES = ("src", "f469-disco/libs", "manifests")
 
 
 def default_legacy_root() -> Path:
@@ -39,6 +58,41 @@ def default_legacy_root() -> Path:
     if env:
         return Path(env)
     return Path("/root/src/specter-diy")
+
+
+def default_code() -> str:
+    return os.environ.get("SPECTER_LEGACY_CODE", "frozen")
+
+
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+
+
+def newer_sources(root: Path, built: float) -> list[str]:
+    """Files of the tree that the unix build freezes and that are newer than `built`, newest first."""
+    out = []
+    for name in FROZEN_SOURCES:
+        base = root / name
+        if base.is_dir():
+            out += [p for p in base.rglob("*.py") if p.stat().st_mtime > built]
+    return sorted((str(p.relative_to(root)) for p in out), key=lambda n: (root / n).stat().st_mtime, reverse=True)
+
+
+def tree_state(root: Path, built: float | None = None) -> dict:
+    """The source tree of the legacy root: its head, whether src/ has uncommitted changes, and,
+    given the time its simulator binary was built, whether that binary is older than a file the
+    unix build freezes ("frozen": current or stale).
+
+    Every make re-freezes the application, so a binary older than a source file does not run
+    that file, and one that is newer was built from what the tree holds, committed or not. A
+    tree without git gives unknown for head and src."""
+    head = _git(root, "rev-parse", "--short=12", "HEAD")
+    out = {"head": head.stdout.strip() if head.returncode == 0 else None,
+           "src": "unknown" if head.returncode != 0 else
+           ("modified" if _git(root, "status", "--porcelain", "--", "src").stdout.strip() else "clean")}
+    if built is not None:
+        out["frozen"] = "stale" if newer_sources(root, built) else "current"
+    return out
 
 
 def port_free(port: int) -> bool:
@@ -285,7 +339,8 @@ class LegacySim:
     """Context manager: launch the legacy simulator with the trace GUI, connect channels."""
 
     def __init__(self, legacy_root: Path | str | None = None, network: str = "regtest", fresh: bool = True,
-                 screenshots: bool = False, log_path: Path | None = None, gui_port: int = GUI_PORT):
+                 screenshots: bool = False, log_path: Path | None = None, gui_port: int = GUI_PORT,
+                 code: str | None = None):
         self.legacy_root = Path(legacy_root) if legacy_root else default_legacy_root()
         self.network = network
         self.fresh = fresh
@@ -294,6 +349,10 @@ class LegacySim:
         self.usb_port = gui_port + 2
         self.qr_port = 22849
         self.log_path = log_path
+        self.code = code or default_code()
+        if self.code not in CODES:
+            raise ValueError(f"unknown code {self.code!r} for the simulator: {', '.join(CODES)}")
+        self.identity_info: dict | None = None
         self._workdir: Path | None = None
         self.proc: subprocess.Popen | None = None
         self.xvfb: XvfbDisplay | None = None
@@ -336,24 +395,32 @@ class LegacySim:
         shared_fs = self.shared_cwd / "fs"
         if not self.fresh and shared_fs.is_dir():
             shutil.copytree(shared_fs, self._workdir / "fs")  # keep the persisted device state
-        env = dict(os.environ, SPECTER_LEGACY_ROOT=str(self.legacy_root), SPECTER_NETWORK=self.network)
+        env = dict(os.environ, SPECTER_LEGACY_ROOT=str(self.legacy_root), SPECTER_NETWORK=self.network,
+                   SPECTER_LEGACY_CODE=self.code)
+        env.pop("MICROPYPATH", None)
         if self.screenshots:
             self.xvfb = XvfbDisplay()
             self.xvfb.__enter__()
             env.update(SDL_VIDEODRIVER="x11", SDL_AUDIODRIVER="dummy", DISPLAY=self.xvfb.display)
         else:
             env.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
+        if self.code == "frozen":
+            try:
+                self._check_frozen(mp)
+            except Exception:
+                self.stop()
+                raise
         self._log = open(self.log_path, "wb") if self.log_path else subprocess.DEVNULL
         cmd = [str(mp), str(TRACE_SIM)]
         try:
             self.proc = subprocess.Popen(cmd, cwd=str(self.cwd), env=env, stdout=self._log,
                                          stderr=subprocess.STDOUT, start_new_session=True)
+            self._wait_port(self.gui_port)
+            self.gui = GuiChannel(self.gui_port)
+            self.identity_info = self.identity()
         except Exception:
-            if self.xvfb is not None:
-                self.xvfb.__exit__()
+            self.stop()
             raise
-        self._wait_port(self.gui_port)
-        self.gui = GuiChannel(self.gui_port)
         # The USB port (8789) is only opened by the legacy firmware once the
         # USB host is enabled, which happens when the MAIN MENU is reached
         # (USBHost has no button, so Specter.mainmenu enables it). Before
@@ -365,6 +432,47 @@ class LegacySim:
             self.qr = LineChannel(self.qr_port)
         except TimeoutError:
             self.qr = None
+
+    def _check_frozen(self, mp: Path) -> None:
+        """Before anything runs: no file the unix build freezes is newer than the binary.
+
+        A binary whose frozen application is older than its source tree, or of another lineage,
+        would mix its frozen modules with modules of the tree (seen: NameError at start), so it is
+        refused here rather than started."""
+        newer = newer_sources(self.legacy_root, mp.stat().st_mtime)
+        if newer:
+            names = ", ".join(newer[:3]) + (f" and {len(newer) - 3} more" if len(newer) > 3 else "")
+            raise RuntimeError(f"newer than {mp}, so its frozen application is not what the tree builds: {names}. "
+                               f"Rebuild the simulator (make unix), or run it on the source tree with code='source'.")
+
+    def identity(self) -> dict:
+        """What this simulator runs, checked against what was asked for.
+
+        The application says itself where specter was loaded from (the frozen name or a file of
+        the source tree) and which commit git_info names; the binary (digest, size, time) and the
+        state of the source tree are read on the host. With code="frozen" a simulator that loaded
+        specter from the tree raises RuntimeError."""
+        mp = self.legacy_root / "bin" / "micropython_unix"
+        self.gui.command({"cmd": "identity"})
+        with self.gui.lock:
+            answer = next((e for e in reversed(self.gui.trace) if e.get("event") == "identity"), None)
+        if answer is None:
+            raise RuntimeError("the simulator did not say where it loaded the application from")
+        stat = mp.stat()
+        info = {"code": answer["code"], "specter": answer["specter"],
+                "application": {"commit": answer["commit"]}, "boot": answer.get("boot", {}),
+                "tree": tree_state(self.legacy_root, stat.st_mtime if self.code == "frozen" else None),
+                "binary": {"path": str(mp), "bytes": stat.st_size, "sha256": hashlib.sha256(mp.read_bytes()).hexdigest(),
+                           "built": time.strftime("%Y-%m-%d %H:%M", time.localtime(stat.st_mtime))}}
+        if self.code == "frozen" and info["code"] != "frozen":
+            raise RuntimeError(f"{mp} carries no frozen application: the simulator loaded specter from "
+                               f"{answer['specter']}. Build it with FROZEN_MANIFEST=manifests/unix.py, "
+                               f"or run it on the source tree with code='source'.")
+        if self.code == "frozen" and info["tree"]["frozen"] == "stale":
+            raise RuntimeError(f"the frozen application of {mp} is of commit {answer['commit'][:7]}, and files "
+                               f"of {self.legacy_root} are newer than the binary: rebuild the simulator, or run "
+                               f"it on the source tree with code='source'.")
+        return info
 
     def _wait_port(self, port: int, timeout: float = 20.0) -> None:
         deadline = time.monotonic() + timeout

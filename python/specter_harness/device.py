@@ -161,7 +161,7 @@ class DeviceSession:
 
     def __init__(self, target: str = "legacy_sim", legacy_root=None, network: str = "regtest",
                  fresh: bool = True, screenshots: bool = False, log_path: Path | None = None,
-                 artifacts: Path | str = "artifacts"):
+                 artifacts: Path | str = "artifacts", legacy_code: str | None = None):
         self.target = target
         self.artifacts = Path(artifacts)
         self.artifacts.mkdir(parents=True, exist_ok=True)
@@ -170,7 +170,7 @@ class DeviceSession:
         self._backend = None
         if target == "legacy_sim":
             sim = LegacySim(legacy_root=legacy_root, network=network, fresh=fresh, screenshots=screenshots,
-                            log_path=log_path or (self.artifacts / "legacy-sim.log"))
+                            log_path=log_path or (self.artifacts / "legacy-sim.log"), code=legacy_code)
             sim.start()
             self._backend = sim
             self.gui = sim.gui
