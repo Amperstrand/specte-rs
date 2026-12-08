@@ -255,8 +255,13 @@ impl Board for Facts {
             ));
         }
         let bytes = geometry.pitch as usize * geometry.lines as usize;
-        let last = geometry.base as usize + bytes;
-        if (geometry.base as usize) < SDRAM_BASE || last > self.sdram_end {
+        // where the framebuffer ends, if that is a place at all: an address from the register
+        // must not wrap around and pass as inside
+        let outside = match (geometry.base as usize).checked_add(bytes) {
+            Some(last) => (geometry.base as usize) < SDRAM_BASE || last > self.sdram_end,
+            None => true,
+        };
+        if outside {
             return Err(format!(
                 "a framebuffer of {bytes} bytes at {:#010x} is not inside the SDRAM",
                 geometry.base
