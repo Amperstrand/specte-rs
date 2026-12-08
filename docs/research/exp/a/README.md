@@ -225,3 +225,78 @@ launcher and a fresh trace file, never by the presence of an output file.
 
 Not done in this step: no contract was emitted for a new function; the 16 modules above are
 not yet marked in the port map; the sweep thread is not fixed.
+
+## Step 4 (2026-12-08): candidate contracts and their replay in Rust
+
+Tool: `tools/research/contracts_from_trace.py` (`emit`, `extra`, `replay`); the counterparts,
+with the file and line read for each: `counterparts.json`; the masked result:
+`2026-12-08-contracts.json`. The trace is run 10's (58,315 call records, 55 simulator
+processes), read from scratch; the contract file holds the mnemonics and stays in scratch.
+
+Commands (scratch paths abbreviated):
+
+    python3 tools/research/contracts_from_trace.py emit --trace <scratch>/trace-prev.jsonl --robot <scratch>/out/output.xml --counterparts docs/research/exp/a/counterparts.json --out <scratch>/contracts.json --summary docs/research/exp/a/2026-12-08-contracts.json
+    python3 tools/research/contracts_from_trace.py extra --out <scratch>/contracts.json --summary docs/research/exp/a/2026-12-08-contracts.json --function embit.bip39.mnemonic_is_valid --legacy-src /root/src/specter-diy/f469-disco/libs/common/embit/src --work <scratch>/shim
+    python3 tools/research/contracts_from_trace.py replay --out <scratch>/contracts.json --summary docs/research/exp/a/2026-12-08-contracts.json --counterparts docs/research/exp/a/counterparts.json --work <scratch>/replay --timeout 300
+
+`emit` turns the traced calls of the functions in `counterparts.json` into vectors in the
+format of the rewrite harness (`tools/rewrite-harness/rewrite/vectors.py`): one vector per
+distinct argument tuple, the recorded result, and the story. A call is attributed to a story
+by order: the n-th boot line of the trace is the n-th test of `output.xml` (55 and 55; 0
+calls unattributed). Run 10's `output.xml` was overwritten by a later run of the same suite
+(2026-12-07 02:41 UTC, 55 of 55); only the test names and their order are used. `extra`
+records generated inputs of the same shape from the legacy module in CPython, through the
+harness's own shim and twice, as the harness records. `replay` builds the harness's
+dispatcher (`dispatcher_source`, `_arm`, `_judge`) around one adapter per counterpart and
+judges every comparable vector.
+
+### Which functions got a contract (from the trace of run 10)
+
+| function (as the tracer labels it) | calls | with keywords | distinct vectors | stories | Rust |
+|---|---|---|---|---|---|
+| `embit.bip39.mnemonic_is_valid` | 55 | 0 | 38 (all `true`) | 43 | `specte_wallet::mnemonic::is_valid` (rust/wallet/src/mnemonic.rs:16), driven |
+| `embit.descriptor.checksum.polymod` | 588 | 0 | 572 | 3 | no port (descriptor.rs reads a checksum comment and computes none) |
+| `apps.wallets.app.is_liquid` | 116 | 0 | 7 (3 `true`, 4 `false`) | 43 | no port |
+| `embit.descriptor.checksum.checksum` | 3 | 0 | 3 | 3 | no port |
+| `gui.screens.mnemonic.format_addr` (defined in `gui/common.py:205`) | 29 | 28 | 1 | 1 | private, two parameters instead of five (rust/crypto/src/sign.rs:762): not driven |
+| `gui.screens.mnemonic.separate` (`gui/common.py:195`) | 58 | 58 | 0 | 0 | a helper of a test file only (rust/crypto/tests/recorded.rs:195): not driven |
+
+The other 12 of the 18 serialisable functions of step 2 are platform, device and file
+queries (`platform.*`, `specter.get_*`, `hosts.qr.file_exists`,
+`apps.wallets.liquid.wallet.*`, `helpers.gen_mnemonic`); no counterpart was looked for.
+
+### The one contract that replays
+
+- From the trace: 38 vectors, all `true`. **The stories never pass an invalid mnemonic**, so
+  a contract from the trace alone cannot tell a port that always answers `true` from the
+  firmware.
+- Generated (`extra`): 455 inputs (12 mutations of each of the 38 mnemonics, those equal
+  to a traced vector left out, plus the empty string and `abandon` twelve times), answered by
+  the legacy module in 2.4 s, two runs that agree: 448 `false`, 7 `true`
+  (15 words: 2 of 38; the words sorted: 2; the last word swapped: 3. A 15-word mnemonic is a
+  legal length, and each of the three keeps a valid checksum in about 1 of 16 cases).
+- Replay: 493 comparable vectors, 379 agree (38 of 38 from the trace, 341 of 455 generated),
+  **114 differ**, 0 unsupported. Build 0.4 s warm (the first build compiled the wallet
+  crate's dependencies, about 14 s), run 0.4 s.
+- The 114: `double_spaces` 38, `leading_space` 38, `trailing_space` 38. The legacy answers
+  `false`, the port `true`: `specte_wallet::mnemonic::is_valid` goes through
+  `bip39::Mnemonic::parse_in`, which splits on any whitespace; the firmware's
+  `mnemonic_to_bytes` splits on single spaces and rejects the text. Both reject the upper
+  case, the unknown word, the wrong word counts, the empty string and `abandon` twelve times.
+
+**Established (we ran it):** a contract cut from the trace is one-sided for this function;
+the boundary half costs one shim run of about 2 s. **Found:** the port accepts whitespace
+variants the firmware rejects. Whether that is a divergence to fix (a host that sends a
+doubled space over USB gets a key on the port and an error on the firmware) or a leniency to
+record as intentional is the owner's decision; `rust/wallet` is another lane's crate and
+nothing was changed there.
+
+**Suite runtime with and without the tracer:** the sum of the per-test `elapsed` times is 153.2 s
+with the tracer (the run of 2026-12-07 02:41 UTC, `output.xml` in scratch) and 68.9 s in
+the last gate run of the shared checkout without it (`build/robot-legacy/output.xml`).
+
+**Not done:** keyword arguments are counted, not carried (86 calls of `separate` and
+`format_addr`); the dispatcher drives free functions with positional parameters only. 572
+`polymod` and 7 `is_liquid` vectors wait for a port: the first port of the descriptor
+checksum or of `is_liquid` gets its contract from this trace by one line in
+`counterparts.json`. No paper or tool entry of the registry was read in this step.
