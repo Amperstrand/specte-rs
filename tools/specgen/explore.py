@@ -422,16 +422,22 @@ def _shown(snap: dict, response) -> dict:
 def snapshot_traces(spec: dict, stories: list[dict]) -> list[dict]:
     """What the model shows before the first step and after every step of every story. A second
     model replays the same steps and compares whole snapshots (tools/specgen/rust/snapshot_parity.rs):
-    a story's expectations check some fields of some steps, a snapshot compares everything."""
+    a story's expectations check some fields of some steps, a snapshot compares everything.
+    A host request that opens a screen is answered within its step, so the frame after the step
+    never shows that screen: for each of them a second frame is kept, the one the model shows
+    while the request is open ("during", with the step it belongs to), and no answer yet."""
     out = []
     for s in stories:
         variables = dict(s["setup"]["vars"], test_mnemonic=True)
         m = MODEL(spec, start="boot", variables=variables)
         snaps = [_shown(m.snapshot(), m.host_result)]
-        for st in s["steps"]:
-            _apply(spec, m, st)
+        during = []
+        for i, st in enumerate(s["steps"], 1):
+            shown = _apply(spec, m, st)
+            if st["action"] == "host" and isinstance(shown, dict) and shown.get("state") and shown.get("popup"):
+                during.append({"step": i, **_shown(shown, None)})
             snaps.append(_shown(m.snapshot(), m.host_result))
-        out.append({"id": s["id"], "tags": s["tags"], "state": "boot", "variables": variables, "snaps": snaps})
+        out.append({"id": s["id"], "tags": s["tags"], "state": "boot", "variables": variables, "snaps": snaps, "during": during})
     return out
 
 

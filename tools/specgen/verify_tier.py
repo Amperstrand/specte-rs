@@ -248,6 +248,9 @@ def main() -> int:
             "snapshots": dict(zip(["stories", "snapshots", "refused", "differing", "stories_differing"],
                                    count(ROOT / "build/specgen/snapshot-parity.txt", r"(\d+) stories, (\d+) snapshots, (\d+) refused actions, (\d+) differing fields in (\d+) stories"))),
             "by_field": (ROOT / "build/specgen/snapshot-parity.txt").read_text().splitlines()[1].strip() if (ROOT / "build/specgen/snapshot-parity.txt").is_file() else "",
+            # the frames shown while a host request is open (a line the parity writes since 12-08)
+            "during": dict(zip(["frames", "differing", "stories_differing"],
+                               count(ROOT / "build/specgen/snapshot-parity.txt", r"during host requests: (\d+) frames, (\d+) differing fields in (\d+) stories"))),
         }
         for name in ("rust-divergences.txt", "snapshot-parity.txt", "python-snapshots.jsonl"):
             if (ROOT / "build/specgen" / name).is_file():
@@ -291,7 +294,8 @@ def main() -> int:
     v, r = report.get("validate"), report.get("rust", {})
     e, sn = r.get("expectations", {}), r.get("snapshots", {})
     replay = v is not None and v["integrity_errors"] == "0" and v["stories_failed"] == "0"
-    parity = e.get("refused") == 0 and e.get("differing") == 0 and sn.get("refused") == 0 and sn.get("differing") == 0
+    parity = e.get("refused") == 0 and e.get("differing") == 0 and sn.get("refused") == 0 and sn.get("differing") == 0 \
+        and sn.get("during", {}).get("differing", 0) == 0
     if not ran:
         report["verdict"] = "a step did not run"
     elif not replay:
@@ -318,7 +322,8 @@ def markdown(report: dict) -> str:
              "| check | result |", "|---|---|",
              f"| Python model, every story replays | {replay} |",
              f"| Rust model, the stories' expectations | {r.get('expectations') or 'not run'} |",
-             f"| Rust model, whole snapshots against the Python model | {r.get('snapshots') or 'not run'}; {r.get('by_field', '')} |"]
+             f"| Rust model, whole snapshots against the Python model | {r.get('snapshots') or 'not run'}; {r.get('by_field', '')}"
+             + (f"; during host requests: {r['during']}" if r.get("during") else "") + " |"]
     c = report.get("coverage")
     if c:
         lines.append(f"| What the stories fire (`tools/coverage.py`) | committed stories: {coverage_line(c.get('committed'))}; "

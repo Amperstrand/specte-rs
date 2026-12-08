@@ -26,7 +26,7 @@ starts the `specte-sim` binary that `cargo build -p specte-sim` built.
 | `robot_failures.py` | For every failed test of a Robot `output.xml`: the failing keyword, its arguments, the message | `robot_failures.py build/robot-legacy/output.xml spec/stories/generated.json` |
 | `button_diff.py` | Where the firmware's buttons differ from the whole list the model shows, and in what class | `button_diff.py --tier build/specgen/exact-buttons.json --traces build/specgen/verify-first/robot-legacy_sim/traces/legacy_sim` |
 | `rust/generated_divergences.rs` | Does the Rust model meet the expectations of the generated stories, at every step | `verify_tier.py` stages it in `rust/model/tests/` and runs it |
-| `rust/snapshot_parity.rs` | Does the Rust model show what the Python model shows, in every field, at every step | the same |
+| `rust/snapshot_parity.rs` | Does the Rust model show what the Python model shows, in every field: after every step, and while a host request that opened a screen is open | the same |
 | `verify_tier.py` | The whole ladder in one command, with a report | `verify_tier.py --out build/specgen/verify-<commit>` (`--exact-buttons` for the tier with whole button lists) |
 
 The explorer writes stories in the vocabulary of `tools/gen_robot.py`, so they
@@ -55,7 +55,9 @@ step on the work tree of the moment:
    button list in order); `rust/snapshot_parity.rs` compares whole snapshots
    with what the Python model showed after the same step (state, screen, popup
    flag, title, note, message, labels, every button's text and value, the
-   host's answer)
+   host's answer); and for a host request that opened a screen, the frame
+   shown while the request is open, which the frame after the step never
+   shows (the report's own line for those frames)
 6. `tools/gen_robot.py`: `tests/robot/generated/generated.robot`; then
    `tools/coverage.py --json` again, with the tier
 7. with `--defects FILE`: `mutate.py`, which seeded defects the committed
