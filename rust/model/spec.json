@@ -2289,8 +2289,8 @@
   },
   "pin.change.old": {
    "buttons": [
-    "Next ",
-    " Cancel"
+    " Cancel",
+    "Next "
    ],
    "menu": null,
    "message": null,

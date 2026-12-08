@@ -55,10 +55,20 @@ pub struct Policy<'a> {
     /// Whether inputs of other wallets are accepted, for a request that needs this
     /// wallet's signatures next to theirs.
     pub allow_foreign_inputs: bool,
+    /// The other wallets of the device, all from the seed of this wallet. An input that
+    /// names the seed at a place one of them puts its keys is theirs: a warning, counted
+    /// for the fee, and not signed here. Without the list such an input is denied, since
+    /// the signer would sign with a key the descriptor does not place.
+    pub other_wallets: &'a [&'a Descriptor],
     /// Whether an input of the wallet may name `SIGHASH_NONE`, `SIGHASH_SINGLE`, or one
     /// of the three with `ANYONECANPAY` added. Any other type is denied: the crate
     /// cannot sign it.
     pub allow_unusual_sighash: bool,
+    /// Whether, where the unusual types are refused, an input of the wallet that carries
+    /// one is left unsigned instead of stopping the request: the user chose to sign only
+    /// with the default type. It warns and does nothing where [`Self::allow_unusual_sighash`]
+    /// is set, and a type the crate cannot sign still stops the request.
+    pub skip_unusual_sighash: bool,
     /// How many addresses of the change branch (the last branch of the descriptor) are
     /// looked at to recognise a change output that carries no derivation (the gap limit
     /// of BIP-44).
@@ -75,7 +85,9 @@ impl fmt::Debug for Policy<'_> {
             .field("max_fee", &self.max_fee)
             .field("max_fee_rate", &self.max_fee_rate)
             .field("allow_foreign_inputs", &self.allow_foreign_inputs)
+            .field("other_wallets", &self.other_wallets.len())
             .field("allow_unusual_sighash", &self.allow_unusual_sighash)
+            .field("skip_unusual_sighash", &self.skip_unusual_sighash)
             .field("gap_limit", &self.gap_limit)
             .finish()
     }
@@ -90,7 +102,9 @@ impl<'a> Policy<'a> {
             max_fee: None,
             max_fee_rate: None,
             allow_foreign_inputs: false,
+            other_wallets: &[],
             allow_unusual_sighash: false,
+            skip_unusual_sighash: false,
             gap_limit: 100,
         }
     }
@@ -314,12 +328,19 @@ impl Request {
             }
             let redeem = input.redeem_script.as_deref();
             let witness_script = input.witness_script.as_deref();
+            let scripts = Scripts {
+                spent: spent_script,
+                redeem,
+                witness: witness_script,
+            };
             let (bytes, weight) = input_bytes(spent_script, redeem, witness_script);
             non_witness += bytes;
             witness += weight;
 
             // The derivations of the input, until one of them stops the request.
             let mut claimed = false;
+            // The seed at a place another wallet of the device puts its keys.
+            let mut elsewhere = false;
             let mut keys = Vec::new();
             for (pubkey, (fingerprint, derivation)) in &input.bip32_derivation {
                 let Some((at, branch)) =
@@ -328,6 +349,12 @@ impl Request {
                     // A key of the wallet's seed at a place the descriptor does not
                     // place: the signer would sign with it.
                     if roots.contains(fingerprint.as_bytes()) {
+                        if policy.other_wallets.iter().any(|other| {
+                            places_with(secp, other, fingerprint, derivation, pubkey, scripts)
+                        }) {
+                            elsewhere = true;
+                            continue;
+                        }
                         push(
                             &mut summary,
                             Severity::Deny,
@@ -352,9 +379,7 @@ impl Request {
                 };
                 // The scripts the wallet derives must be the ones the input carries:
                 // the signer refuses an input that lacks one of them.
-                let same = derived.script_pubkey.as_script() == spent_script
-                    && derived.redeem_script.as_deref() == redeem
-                    && derived.witness_script.as_deref() == witness_script;
+                let same = scripts.same_as(&derived);
                 if !same {
                     push(
                         &mut summary,
@@ -379,7 +404,43 @@ impl Request {
             }
             let matches = !keys.is_empty();
 
+            // The sighash type is this wallet's business on this wallet's inputs only.
+            // One the user chose not to sign with leaves the input unsigned: it is
+            // neither signed nor another wallet's, and costs the wallet nothing.
+            let mut skipped = false;
             if matches {
+                if let Some(found) = input.sighash_type {
+                    let found = found.to_u32();
+                    if found != 0 && found != psbt::SIGHASH_ALL.to_u32() {
+                        let standard = matches!(found, 2 | 3 | 0x81 | 0x82 | 0x83);
+                        skipped = standard
+                            && !policy.allow_unusual_sighash
+                            && policy.skip_unusual_sighash;
+                        let severity = if (standard && policy.allow_unusual_sighash) || skipped {
+                            Severity::Warn
+                        } else {
+                            Severity::Deny
+                        };
+                        let signable = if !standard {
+                            String::from(", which this wallet cannot sign")
+                        } else if skipped {
+                            String::from(", left unsigned under this policy")
+                        } else {
+                            String::new()
+                        };
+                        push(
+                            &mut summary,
+                            severity,
+                            "sighash",
+                            format!("input {index}: sighash type {found}{signable}"),
+                        );
+                    }
+                }
+            }
+
+            if matches && skipped {
+                // left to the policy: nothing of it is signed
+            } else if matches {
                 if input.final_script_sig.is_some() || input.final_script_witness.is_some() {
                     push(
                         &mut summary,
@@ -390,6 +451,14 @@ impl Request {
                 }
                 ours.push(Reviewed { index, keys });
                 overflow |= !more(&mut summary.spending, spent.value);
+            } else if elsewhere {
+                push(
+                    &mut summary,
+                    Severity::Warn,
+                    "other-wallet",
+                    format!("input {index}: another wallet of the device's"),
+                );
+                overflow |= !more(&mut summary.theirs, spent.value);
             } else if !claimed {
                 let severity = if policy.allow_foreign_inputs {
                     Severity::Warn
@@ -403,31 +472,6 @@ impl Request {
                     format!("input {index}: not this wallet's"),
                 );
                 overflow |= !more(&mut summary.theirs, spent.value);
-            }
-            // The sighash type is this wallet's business on this wallet's inputs only.
-            if matches {
-                if let Some(found) = input.sighash_type {
-                    let found = found.to_u32();
-                    if found != 0 && found != psbt::SIGHASH_ALL.to_u32() {
-                        let standard = matches!(found, 2 | 3 | 0x81 | 0x82 | 0x83);
-                        let severity = if policy.allow_unusual_sighash && standard {
-                            Severity::Warn
-                        } else {
-                            Severity::Deny
-                        };
-                        let signable = if standard {
-                            String::new()
-                        } else {
-                            String::from(", which this wallet cannot sign")
-                        };
-                        push(
-                            &mut summary,
-                            severity,
-                            "sighash",
-                            format!("input {index}: sighash type {found}{signable}"),
-                        );
-                    }
-                }
             }
             if psbt.unsigned_tx.input[index].sequence.is_rbf() {
                 push(
@@ -665,6 +709,12 @@ impl Request {
         &self.psbt
     }
 
+    /// The inputs the wallet signs, by index, in the order of the transaction. A request
+    /// the policy denies lists the ones accepted before the finding that denied it.
+    pub fn ours(&self) -> impl Iterator<Item = usize> + '_ {
+        self.ours.iter().map(|reviewed| reviewed.index)
+    }
+
     /// Whether the request passed the policy.
     pub fn allowed(&self) -> bool {
         self.summary.denied().is_none()
@@ -836,6 +886,40 @@ fn signed_script(derived: &Derived) -> &Script {
         .as_deref()
         .or(derived.redeem_script.as_deref())
         .unwrap_or_else(|| derived.script_pubkey.as_script())
+}
+
+/// The scripts an input carries: the one it spends, and the redeem and witness scripts
+/// it names. What the wallet derives has to be exactly these.
+#[derive(Clone, Copy)]
+struct Scripts<'a> {
+    spent: &'a Script,
+    redeem: Option<&'a Script>,
+    witness: Option<&'a Script>,
+}
+
+impl Scripts<'_> {
+    /// Whether an address the descriptor derives is the one the input carries.
+    fn same_as(&self, derived: &Derived) -> bool {
+        derived.script_pubkey.as_script() == self.spent
+            && derived.redeem_script.as_deref() == self.redeem
+            && derived.witness_script.as_deref() == self.witness
+    }
+}
+
+/// Whether a descriptor places the key an input names where its derivation says it is:
+/// the derivation follows the descriptor, the scripts the input carries are the ones
+/// derived there, and the key is the one the descriptor derives.
+fn places_with<C: Signing + Verification>(
+    secp: &Secp256k1<C>,
+    descriptor: &Descriptor,
+    fingerprint: &Fingerprint,
+    derivation: &DerivationPath,
+    pubkey: &secp256k1::PublicKey,
+    scripts: Scripts<'_>,
+) -> bool {
+    wallet_derivation_with(secp, descriptor, fingerprint, derivation)
+        .and_then(|(at, branch)| descriptor.derive_with(at, branch, secp).ok())
+        .is_some_and(|derived| scripts.same_as(&derived) && names(signed_script(&derived), pubkey))
 }
 
 /// Whether a script names a public key: as a compressed key, or by its hash.

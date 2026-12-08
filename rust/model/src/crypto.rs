@@ -11,10 +11,147 @@
 //! cannot answer says so.
 
 use alloc::collections::BTreeMap;
+use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use crate::{Spec, Val};
+
+/// What `prompt.signmessage` shows of a request: the path of the key as the title names
+/// it, and the message between the rules of the screen, as text or as hex when it is not
+/// text (what the legacy shows before it signs).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShownMessage {
+    /// The path of the key: `m/84h/1h/0h/0/0`.
+    pub path: String,
+    /// The message as the screen shows it.
+    pub message: String,
+}
+
+/// What the screen of a wallet's address shows: the wallet the address is of, its
+/// place in it, the address, and what the device says of the wallet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShownAddress {
+    /// The wallet that owns the address, as the device lists it.
+    pub wallet: String,
+    /// The index of the address in its branch.
+    pub index: u32,
+    /// The branch of the wallet the address is in: 0 is receiving, 1 is change.
+    pub branch: u32,
+    /// The address.
+    pub address: String,
+    /// One line on the wallet's policy, as the legacy `Wallet.policy` writes it.
+    pub policy: String,
+}
+
+/// A request to verify an address, as the legacy reads it before it looks for a wallet
+/// (`VERIFY_ADDRESS` of the wallets app): the address, and the index in the wallet the
+/// request names, as `%d` would write it; `None` when it names none. `Err` is the line
+/// the legacy answers, and no screen opens: the lines are the ones of its simulator,
+/// which repeats the message of an exception it does not know after `Unknown error`.
+pub fn read_verify_address(request: &str) -> Result<(String, Option<String>), String> {
+    // the legacy steps over a leading `bitcoin:` or `BITCOIN:`, then drops every `bitcoin:` left
+    let data = match request.get(..8) {
+        Some("bitcoin:") | Some("BITCOIN:") => &request[8..],
+        _ => request,
+    };
+    let data = data.replace("bitcoin:", "");
+    let unknown = |message: &str| format!("error: Unknown error {message}");
+    if !data.contains("index=") || !data.contains('?') {
+        return Err(String::from(
+            "error: Can't verify address with unknown index",
+        ));
+    }
+    let parts: Vec<&str> = data.split('?').collect();
+    if parts.len() != 2 {
+        return Err(unknown("too many values to unpack (expected 2)"));
+    }
+    // the first argument called `index` says the index
+    let mut index = None;
+    for arg in parts[1].split('&') {
+        if let Some(digits) = arg.strip_prefix("index=") {
+            index = Some(python_int(digits).map_err(|text| unknown(&text))?);
+            break;
+        }
+    }
+    Ok((String::from(parts[0]), index))
+}
+
+/// A text as MicroPython prints it (`mp_str_print_quoted`, measured on its simulator):
+/// between single quotes, or between double quotes when it has a single quote and no
+/// double one; a quote of its own kind, a backslash, a line break, a return and a tab as
+/// the escapes of Python write them (`\'`, `\\`, `\n`, `\r`, `\t`), and every other byte
+/// outside the printable ASCII as `\xNN`.
+pub fn python_quoted(bytes: &[u8]) -> String {
+    let quote = if bytes.contains(&b'\'') && !bytes.contains(&b'"') {
+        '"'
+    } else {
+        '\''
+    };
+    let mut out = String::new();
+    out.push(quote);
+    for byte in bytes {
+        match *byte {
+            b'\n' => out.push_str("\\n"),
+            b'\r' => out.push_str("\\r"),
+            b'\t' => out.push_str("\\t"),
+            b'\\' => out.push_str("\\\\"),
+            0x20..=0x7e => {
+                if *byte == quote as u8 {
+                    out.push('\\');
+                }
+                out.push(*byte as char);
+            }
+            _ => out.push_str(&format!("\\x{byte:02x}")),
+        }
+    }
+    out.push(quote);
+    out
+}
+
+/// An integer as MicroPython's `int()` reads the index of a request to verify an
+/// address (`int(arg[6:])` of the legacy's wallets app, measured on its simulator): the
+/// whitespace of ASCII before it, a sign, digits, the whitespace of ASCII after them.
+/// Answered as `%d` writes the number back: no sign in front of a positive one, no
+/// zeros in front. The number stays text: Python's integers have no end, and the legacy
+/// prints the number it was given however large it is. What does not read so is the
+/// message of its `ValueError`, for all that follows the sign, printed as MicroPython
+/// prints a text ([`python_quoted`]). Underscores anywhere, and a `0x`, `0b` or `0o`
+/// prefix, that its `int()` reads are not read here.
+fn python_int(text: &str) -> Result<String, String> {
+    let text = text.trim_start_matches(is_space);
+    let (negative, rest) = match text.as_bytes().first() {
+        Some(b'-') => (true, &text[1..]),
+        Some(b'+') => (false, &text[1..]),
+        _ => (false, text),
+    };
+    let invalid = || {
+        format!(
+            "invalid syntax for integer with base 10: {}",
+            python_quoted(rest.as_bytes())
+        )
+    };
+    let digits = rest.trim_end_matches(is_space);
+    if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(invalid());
+    }
+    let digits = digits.trim_start_matches('0');
+    if digits.is_empty() {
+        return Ok(String::from("0"));
+    }
+    let mut number = String::new();
+    if negative {
+        number.push('-');
+    }
+    number.push_str(digits);
+    Ok(number)
+}
+
+/// The whitespace MicroPython steps over in the text it reads a number from: that of
+/// ASCII (a no-break space is not one, measured).
+fn is_space(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c')
+}
 
 /// What the device read in the PSBT the host sent: what the screens before the
 /// signature show.
@@ -63,6 +200,18 @@ impl Review {
     }
 }
 
+/// What the user decided on the prompt about sighash flags, for the signature that
+/// follows it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sighash {
+    /// Every input of the wallet is signed with the sighash type it carries: the user
+    /// went on anyway, or there was nothing to ask.
+    Provided,
+    /// Only the inputs of the default type are signed ("Only sign ALL"); the others are
+    /// left as they are.
+    DefaultOnly,
+}
+
 /// The wallet behind the device.
 ///
 /// A `Send` wallet: the simulator shares one model between its threads. The methods
@@ -76,6 +225,35 @@ pub trait Crypto: Send {
     /// A signature over a message, base64, after the `prompt.signmessage` screen:
     /// `request` is what follows the command word (the derivation path, the message).
     fn sign_message(&self, request: &str, network: &str) -> Result<String, String>;
+    /// What the prompt of a message signature shows, read from the request before the
+    /// screen opens: the user signs what the screen shows. `request` is what follows the
+    /// command word. A request the wallet cannot read is an `Err`, and no screen opens.
+    fn show_message(&self, request: &str, network: &str) -> Result<ShownMessage, String>;
+    /// The screen of one of the wallets' addresses: the wallet `wallet` at `index` of
+    /// `branch`, on the network. `Ok(None)` where the wallet knows no addresses (the
+    /// recorded answers): the screen keeps what its tables write. `Err` where the wallet
+    /// refuses the place (a wallet the device does not have, a branch or an index it
+    /// cannot derive): the line is what the legacy answers, and the screen shows no
+    /// address.
+    fn wallet_address(
+        &self,
+        wallet: &str,
+        index: u32,
+        branch: u32,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String>;
+    /// A request of the host that shows an address: `showaddr <script type> <path>[,<path>...]`
+    /// (`command` is `showaddr`, `args` what follows the word) or a request to verify an
+    /// address (`verify_address`, `args` the whole request). The legacy finds the wallet
+    /// that owns the address before any screen opens, and refuses without one: an `Err`
+    /// is the line it answers, and no screen opens. `Ok(None)` where nothing is known of
+    /// addresses, but the legacy would not refuse either.
+    fn show_address(
+        &self,
+        command: &str,
+        args: &str,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String>;
     /// The master blinding key as a WIF, after the `prompt.slip77` screen.
     fn slip77(&self) -> Result<String, String>;
     /// Reads the wallet descriptor the host wants to add, before anything is shown:
@@ -114,8 +292,8 @@ pub trait Crypto: Send {
     /// A request the device refuses to sign is an `Err` here, and nothing is shown.
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String>;
     /// Signs what was read, after the user confirmed: the PSBT with the signatures,
-    /// base64.
-    fn sign(&mut self) -> Result<String, String>;
+    /// base64. `sighash` is what the user chose on the prompt about sighash flags.
+    fn sign(&mut self, sighash: Sighash) -> Result<String, String>;
     /// The request is over, however it ended (answered, signed, backed out): what was
     /// read for it is forgotten, and nothing is left that a later tap could sign.
     fn cancel(&mut self);
@@ -163,6 +341,46 @@ impl Crypto for VectorCrypto {
         Ok("A".repeat(87) + "=")
     }
 
+    fn show_message(&self, request: &str, _network: &str) -> Result<ShownMessage, String> {
+        // the recorded answers have no message: the path as the legacy titles it (a path
+        // behind a fingerprint is shown without it), and the placeholder of the spec
+        // where the message goes
+        let token = request.split(' ').next().unwrap_or("");
+        let path = match (token.strip_prefix('m'), token.chars().count() > 8) {
+            (Some(_), _) | (None, false) => String::from(token),
+            (None, true) => format!("m{}", token.chars().skip(8).collect::<String>()),
+        };
+        Ok(ShownMessage {
+            path,
+            message: String::from("{{message}}"),
+        })
+    }
+
+    fn wallet_address(
+        &self,
+        _wallet: &str,
+        _index: u32,
+        _branch: u32,
+        _network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
+        // no key, no wallet: the screen keeps the placeholders of its tables
+        Ok(None)
+    }
+
+    fn show_address(
+        &self,
+        command: &str,
+        args: &str,
+        _network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
+        // a request to verify an address that names no index is refused before any wallet
+        // is looked for, with or without one; the rest is the rule of the command table
+        if command == "verify_address" {
+            read_verify_address(args)?;
+        }
+        Ok(None)
+    }
+
     fn slip77(&self) -> Result<String, String> {
         // a WIF of the length a compressed one has
         Ok("L".repeat(52))
@@ -203,15 +421,17 @@ impl Crypto for VectorCrypto {
 
     fn review(&mut self, _psbt: &str, _network: &str) -> Result<Review, String> {
         // the plain regtest vector: one unsigned input of the Default wallet, the
-        // default sighash type, nothing to warn about
+        // default sighash type, nothing to warn about; what was read is not recorded,
+        // so the title keeps the placeholder of the spec
         Ok(Review {
             inputs: 1,
             signed: 0,
+            summary: String::from("{{inputs summary}}"),
             ..Review::default()
         })
     }
 
-    fn sign(&mut self) -> Result<String, String> {
+    fn sign(&mut self, _sighash: Sighash) -> Result<String, String> {
         // USB answers with the PSBT itself: the model declares the legacy vector
         self.examples
             .get("sign")
@@ -255,15 +475,21 @@ mod tests {
             crypto.review("", "regtest"),
             Ok(Review {
                 inputs: 1,
+                summary: String::from("{{inputs summary}}"),
                 ..Review::default()
             })
         );
+        // the recorded PSBT either way: what the user chose is not the vector's
         assert_eq!(
-            crypto.sign(),
+            crypto.sign(Sighash::Provided),
             Ok(spec.commands["sign"]["example"]["response"]
                 .as_str()
                 .unwrap()
                 .to_string())
+        );
+        assert_eq!(
+            crypto.sign(Sighash::DefaultOnly),
+            crypto.sign(Sighash::Provided)
         );
     }
 
@@ -318,6 +544,110 @@ mod tests {
         assert_eq!(
             crypto.check_wallet("Foreign", &format!("wpkh([73c5da0a/84h/1h/0h]{xpub}/0/*)")),
             Ok(false)
+        );
+    }
+
+    /// The index of a request as MicroPython's `int()` reads it, measured on the
+    /// interpreter of the legacy's simulator (1.12.0): the whitespace of ASCII before
+    /// and after the digits, a sign, and a number without sign or zeros in front.
+    #[test]
+    fn an_index_is_read_as_micropython_reads_it() {
+        let read = |text: &str| python_int(text);
+        for (text, number) in [
+            (" 1 ", "1"),
+            ("1\t", "1"),
+            ("12  ", "12"),
+            (" -1", "-1"),
+            ("-1 ", "-1"),
+            ("\r1", "1"),
+            ("1\r", "1"),
+            (" \t\r\n\u{b}\u{c}0", "0"),
+            ("+0", "0"),
+            ("-0", "0"),
+            ("00012", "12"),
+            ("+2147483648", "2147483648"),
+        ] {
+            assert_eq!(read(text), Ok(number.to_string()), "{text:?}");
+        }
+    }
+
+    /// What MicroPython's `int()` does not read is refused with the message of its
+    /// `ValueError`, measured the same way: all that follows the sign, in its quotes.
+    #[test]
+    fn what_is_not_an_index_says_so_as_micropython_does() {
+        let read = |text: &str| python_int(text);
+        for (text, quoted) in [
+            ("abc ", "'abc '"),
+            ("  abc", "'abc'"),
+            (" abc ", "'abc '"),
+            ("- ", "' '"),
+            ("+ ", "' '"),
+            ("+ 1", "' 1'"),
+            ("-\t", "'\\t'"),
+            ("--1", "'-1'"),
+            ("1 x", "'1 x'"),
+            ("", "''"),
+            (" ", "''"),
+            ("+", "''"),
+            ("\u{a0}", "'\\xc2\\xa0'"),
+            ("1\u{a0}", "'1\\xc2\\xa0'"),
+        ] {
+            assert_eq!(
+                read(text),
+                Err(format!("invalid syntax for integer with base 10: {quoted}")),
+                "{text:?}"
+            );
+        }
+    }
+
+    /// A text as MicroPython prints it (`mp_str_print_quoted`), measured on the same
+    /// interpreter.
+    #[test]
+    fn a_text_is_printed_as_micropython_prints_it() {
+        for (text, shown) in [
+            ("plain", "'plain'"),
+            ("a'b", "\"a'b\""),
+            ("it's", "\"it's\""),
+            ("a\"b", "'a\"b'"),
+            ("a'b\"c", "'a\\'b\"c'"),
+            ("\"", "'\"'"),
+            ("'", "\"'\""),
+            ("a\\", "'a\\\\'"),
+            ("line\nnext", "'line\\nnext'"),
+            ("a\rb", "'a\\rb'"),
+            ("\u{e9}", "'\\xc3\\xa9'"),
+            ("\u{7f}", "'\\x7f'"),
+            ("x\u{85}y", "'x\\xc2\\x85y'"),
+        ] {
+            assert_eq!(python_quoted(text.as_bytes()), shown, "{text:?}");
+        }
+    }
+
+    /// What a request to verify an address names: the address and the index, as text;
+    /// what it names in a way MicroPython does not read, and what it lacks.
+    #[test]
+    fn a_request_to_verify_an_address_is_read_to_its_index() {
+        let address = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+        let read = |request: &str| read_verify_address(request);
+        assert_eq!(
+            read(&format!("bitcoin:{address}?index=12")),
+            Ok((address.to_string(), Some("12".to_string())))
+        );
+        assert_eq!(
+            read(&format!("{address}?a=1&index=+0&b=2")),
+            Ok((address.to_string(), Some("0".to_string())))
+        );
+        assert_eq!(
+            read(&format!("bitcoin:{address}?index=abc ")),
+            Err(String::from(
+                "error: Unknown error invalid syntax for integer with base 10: 'abc '"
+            ))
+        );
+        assert_eq!(
+            read(&format!("bitcoin:{address}")),
+            Err(String::from(
+                "error: Can't verify address with unknown index"
+            ))
         );
     }
 }

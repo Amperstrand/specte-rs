@@ -373,6 +373,73 @@ E8 (`2026-12-07-the-eleven-button-checks.md`) took the eleven checks one by one.
 decision of the spec: the four text-input rows list no button where the firmware's keyboard
 has Back and Done (commit `0b15e0b`, pull request #17, merged at 14:44 UTC as
 `780ec59` on the owner's word: gate PASS, nightly 59 of 59, the ladder clean with the figures of
-main, 333 of 339 button checks equal without the keys). Two wait on the Rust view model,
-which fills a screen's button boxes in the order of the row (GEN-025). Four sit at differences
+main, 333 of 339 button checks equal without the keys). Two waited on the Rust view model,
+which filled a screen's button boxes in the order of the row (GEN-025): a rule that fills them
+as they stand is measured as commit `9419828`, pull request #26. Four sit at differences
 the landing document records.
+
+## Addendum, 2026-12-08: the PIN row proposed, and `main`'s two models found disagreeing
+
+The PIN row's order is proposed with a rule of the view model that needs no new data: the
+boxes take a row's buttons in the order the boxes stand on the screen (pull request #26, not
+merged). Measured twice, because `main` moved by eight commits of other lanes overnight: gate
+PASS and nightly 59 of 59 both times; on the firmware 335 of 339 button checks equal without
+the keys both times, which leaves the four recorded differences. The ladder was clean on the
+first tree; on the second its Rust step is red, and a baseline on `main` `9b4e8ad` alone shows
+the same two result files: since the model commits of 00:28 UTC the Rust model and the Python
+model disagree after host requests (10 expectations on the sign review's title, 52
+whole-snapshot fields: `popup` 37, `response` 15; `rust_sim` fails gen.030 in the generated
+tier). The committed suites are green. This is the model lane's to decide (GEN-026).
+
+Reading that measurement found two defects of the ladder, both now fixed (`a214e5d`): a result
+file of an earlier run could be counted as the current one, and cargo stopped at the first
+failing test, so the parity test did not run. A third is open (GEN-027): the whole-snapshot
+parity takes its frames after each step and so never sees a popup that a host request opens
+and closes within the step. Until it is fixed, a parity of 0 covers the frames after steps,
+not what a device shows during a request.
+
+**14:20 UTC: pull request #26 merged as `c41e4ac`**, on the owner's word, by the runbook's
+merge procedure (retrospective 2.13). Measured a third time on the merge with `main` `59ac529`:
+gate PASS, nightly 59 of 59, 0 of 2,481 expectations differ, 52 whole-snapshot fields differ
+(`main`'s own), rust_sim 35 of 36, 335 of 339 button checks equal without the keys; the gate
+on the merge with `main` as it stood: PASS. With the spec's two proposals and the view model's
+rule, every whole-list difference between the spec model and the firmware that is not a
+recorded difference of the device is gone: 4 of 339, all recorded. The model lane's `59ac529`
+restored the sign review's title the same hour (GEN-026, half fixed; the 52 fields after a
+host request are put to the owner's decision).
+
+**15:16:45 UTC: the parity's blind spot closed (E9, GEN-027 done).** The whole-snapshot parity
+compared only the frames after the steps; a host request is answered within its step, so the
+screen it opens was never compared (66 of the 81 host steps of the tier open one). Since
+`9b2ff89` a frame shown while the request is open is compared on both sides, with its own line
+in the report: 66 frames, 0 fields differ in 0 stories. The frames after the steps keep their figures: 2,683 snapshots, 52 fields differ in 11 stories (by field: popup 37, response 15).
+The check bites: one title altered by hand is named. The records of #26 went to `main` as pull
+request #32 (`e7e8b5d`).
+
+**`gen.029` has its cause (GEN-013, measured by hand).** The spec model answers a request for
+a wallet whose key is not the device's two ways. Its one-shot path, by which the explorer
+generates the story, walks through the warning and the confirmation and answers `success`. Its
+two-phase path, by which the spec target answers the harness, opens the warning; after one
+click the model stands on the confirmation with no answer and no longer counts itself inside
+a request, so the driver returns an empty answer where the story expects `success`. After a
+second click the wallet is added, but the answer is never set. The same request is what
+`gen.029` fails on in every executor; the firmware simulator's own behaviour for it is not in
+evidence. The fix is in two files that judge, so it waits for the owner's word.
+
+**16:25 UTC: the generated tier on the board (E10).** On the owner's word, the 36 stories the
+firmware simulator replays were driven on the STM32F469I-DISCO that runs the Rust port with the
+real wallet (the mission window's image), over the console, each from a wipe and a reboot, with
+the seat held through labgrid. **375 of 506 steps were judged by the device and none differed:
+22 stories pass, 0 fail.** Seven stories stop at a step that needs an SD card; seven are not
+judged for reasons in the board tool (it has no host request over the console; it trips on a text
+entry on the port: GEN-029). The run cost the seat thirty-four minutes, seventeen of them lost
+before it was watched, and it ended in a fault of this lane: three lines went to the console after
+the seat had passed to the mission lane (retrospective 2.15, 2.16).
+
+**16:35 UTC: the lane closed; where its evidence is.** This lane's worktrees
+(`specte-rs-genmigrate`, `specte-rs-tier-board`) are removed on the owner's word ("we can merge
+and clean up our old lane"). The evidence the documents of this lane cite under
+`build/specgen/proposals/` then lives outside every worktree, on `ai-legion`, as
+`/root/evidence/specte-rs/generative-migration/proposals/` (the same directories), with the eleven
+snapshots beside it under `snapshots/`; the last, `final-generative-migration-r11.tar`, has sha256
+`61c1ab162750d670bbac126f4e5aa13a159777d471a3b4de6b2cc250a13925cf`. Everything else under `build/` was reproducible and went with the worktrees.

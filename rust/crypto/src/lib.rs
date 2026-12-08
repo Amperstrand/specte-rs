@@ -1,0 +1,1646 @@
+//! The wallet of the device behind the model's [`Crypto`] seam, on `specte-wallet`: what
+//! the recorded answers of the spec stand in for, done for real.
+//!
+//! One key: the root of a BIP-39 mnemonic, loaded from words that were typed, recovered
+//! or imported, or made from an [`Entropy`] source. While it is loaded the device holds
+//! the words (the export shows them) and the master blinding key of SLIP-77; `unload`
+//! wipes the key. With the key comes the wallet the legacy makes on its first start,
+//! `Default`: `wpkh` at `m/84h/<coin>/0h`. A wallet the host adds is a name and a
+//! descriptor, and everything lives in memory for the session: nothing is stored.
+//!
+//! What this build refuses rather than fakes: a key from storage (`load_kept`), a wallet
+//! made on the device, `set_mnemonic`, `backup`, Liquid (`addasset`, `dumpassets`) and
+//! taproot.
+//!
+//! The lines of error are those of the legacy's USB host: `error: ` and the message of
+//! its exception, nothing else (the class of the exception is the title of the alert the
+//! device shows when its own menu fails, never a word on the wire).
+
+#![cfg_attr(not(feature = "std"), no_std)]
+extern crate alloc;
+
+mod base64;
+mod message;
+mod sign;
+
+use alloc::boxed::Box;
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec;
+use alloc::vec::Vec;
+
+use bip39::{Language, Mnemonic};
+use bitcoin::hex::{Case, DisplayHex, FromHex};
+use bitcoin::secp256k1::Secp256k1;
+use bitcoin::ScriptBuf;
+use specte_model::{Crypto, Review, ShownAddress, ShownMessage, Sighash};
+use specte_wallet::descriptor::Descriptor;
+use specte_wallet::network::{p2pkh, p2sh, p2wpkh};
+use specte_wallet::path::{self, HARDENED};
+use specte_wallet::{mnemonic, HdKey};
+use zeroize::Zeroizing;
+
+/// The network a wallet is on, as the wallet crate names them.
+pub use specte_wallet::network::Network;
+
+/// The line of a refusal, as the legacy's USB host answers an exception of the device
+/// (`error: %s` with what the exception says).
+pub fn refused(what: impl AsRef<str>) -> String {
+    format!("error: {}", what.as_ref())
+}
+
+/// A request as the legacy's host strips its bytes before it reads them
+/// (`bytes.strip()` of Python): the whitespace of ASCII, a vertical tab and a form feed
+/// included.
+pub(crate) fn stripped(request: &str) -> &str {
+    request.trim_matches(|c: char| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'))
+}
+
+/// Hex digits as the legacy reads them (`binascii.unhexlify` of MicroPython): the two
+/// lines are what its simulator answers for text that is not hex, where the device
+/// answers `Unknown error` alone.
+fn unhex(text: &str) -> Result<Vec<u8>, String> {
+    if !text.len().is_multiple_of(2) {
+        return Err(refused("Unknown error odd-length string"));
+    }
+    if !text.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err(refused("Unknown error non-hex digit found"));
+    }
+    Vec::<u8>::from_hex(text).map_err(|_| refused("Unknown error non-hex digit found"))
+}
+
+/// Where the entropy of a new key and of `getrandom` comes from.
+pub trait Entropy {
+    /// Fills `bytes` with entropy, and says whether it did: a source that cannot makes
+    /// the caller refuse instead of showing a key that is not random.
+    fn fill(&self, bytes: &mut [u8]) -> bool;
+}
+
+/// The source of entropy of a host: the random device of the kernel.
+#[cfg(feature = "std")]
+pub struct OsEntropy;
+
+#[cfg(feature = "std")]
+impl Entropy for OsEntropy {
+    fn fill(&self, bytes: &mut [u8]) -> bool {
+        use std::io::Read;
+        std::fs::File::open("/dev/urandom")
+            .and_then(|mut file| file.read_exact(bytes))
+            .is_ok()
+    }
+}
+
+/// The key of the device while it is loaded.
+pub struct Loaded {
+    /// The root key: BIP-32 master key of the seed.
+    root: HdKey,
+    /// First four bytes of HASH160 of the root public key.
+    fingerprint: [u8; 4],
+    /// The words, for the export of the key.
+    words: Zeroizing<String>,
+    /// The master blinding key of SLIP-77, for Liquid wallets.
+    blinding: Zeroizing<[u8; 32]>,
+}
+
+impl Loaded {
+    /// The key of a mnemonic, with an empty passphrase as the legacy loads it.
+    pub fn load(words: &str) -> Result<Self, String> {
+        let seed =
+            Zeroizing::new(mnemonic::to_seed(words, "").map_err(|_| refused("Invalid mnemonic"))?);
+        let root = HdKey::from_seed(&seed[..]).map_err(|_| refused("Invalid mnemonic"))?;
+        let fingerprint = root
+            .my_fingerprint()
+            .map_err(|_| refused("Invalid mnemonic"))?;
+        Ok(Loaded {
+            root,
+            fingerprint,
+            words: Zeroizing::new(words.to_string()),
+            blinding: message::master_blinding_key(&seed[..]),
+        })
+    }
+
+    /// The fingerprint of the key, as the host reads it: eight lowercase hex characters.
+    pub fn fingerprint_text(&self) -> String {
+        self.fingerprint.to_hex_string(Case::Lower)
+    }
+
+    /// The fingerprint of the key.
+    pub fn fingerprint(&self) -> [u8; 4] {
+        self.fingerprint
+    }
+
+    /// The key at a derivation path. Open for what reads the key of the device on a host
+    /// (the loopback, the recorded answers); the device's own flow does not derive outside
+    /// a wallet's descriptor.
+    pub fn derive(&self, derivation: &[u32]) -> Result<HdKey, specte_wallet::Error> {
+        self.root.derive(derivation)
+    }
+
+    /// The master blinding key of SLIP-77, a copy of its own: wiping it is the caller's
+    /// work ([`Zeroizing`]).
+    pub fn blinding(&self) -> Zeroizing<[u8; 32]> {
+        Zeroizing::new(*self.blinding)
+    }
+}
+
+/// A wallet of the device: a name and the descriptor its addresses derive from.
+struct Wallet {
+    /// What the device lists and the screens show.
+    name: String,
+    /// The form of the wallet, as it was read.
+    descriptor: Descriptor,
+    /// Whether one of its keys is the device's, so that the device can sign for it
+    /// (what the legacy calls a wallet that is not watch-only).
+    signable: bool,
+}
+
+/// The wallet of the device: one key, the wallets made from it or added by the host, on
+/// the network the device is on.
+pub struct RealCrypto {
+    /// The network the device is on: the version of its keys and of its addresses.
+    network: Network,
+    /// The key, while one is loaded.
+    key: Option<Loaded>,
+    /// The wallets of the session, in the order the device lists them.
+    wallets: Vec<Wallet>,
+    /// The transaction read for the signature and not signed or closed yet.
+    pending: Option<sign::Pending>,
+    /// Where a new key and `getrandom` come from, when the device has a source.
+    entropy: Option<Box<dyn Entropy + Send>>,
+}
+
+impl RealCrypto {
+    /// The wallet on a network, without a source of entropy: a new key is refused until
+    /// one is given with [`Self::with_entropy`].
+    pub fn new(network: Network) -> Self {
+        RealCrypto {
+            network,
+            key: None,
+            wallets: Vec::new(),
+            pending: None,
+            entropy: None,
+        }
+    }
+
+    /// The same, with the source a new key and `getrandom` are made from.
+    pub fn with_entropy(network: Network, entropy: Box<dyn Entropy + Send>) -> Self {
+        RealCrypto {
+            entropy: Some(entropy),
+            ..Self::new(network)
+        }
+    }
+
+    /// The network the device is on.
+    pub fn network(&self) -> Network {
+        self.network
+    }
+
+    /// Whether a key is loaded.
+    pub fn has_key(&self) -> bool {
+        self.key.is_some()
+    }
+
+    /// The names of the wallets, in the order the device lists them.
+    pub fn wallets(&self) -> Vec<String> {
+        self.wallets
+            .iter()
+            .map(|wallet| wallet.name.clone())
+            .collect()
+    }
+
+    /// The key loaded, as [`Crypto::load_mnemonic`] loads it.
+    pub fn load_words(&mut self, words: &str) -> Result<(), String> {
+        let key = Loaded::load(words)?;
+        let wallet = default_wallet(&key, self.network)?;
+        self.wallets = vec![wallet];
+        self.key = Some(key);
+        self.pending = None;
+        Ok(())
+    }
+
+    /// The loaded key, or the refusal of the legacy for a device without one.
+    pub fn key(&self) -> Result<&Loaded, String> {
+        self.key.as_ref().ok_or_else(|| refused("Device is locked"))
+    }
+
+    /// The network a request names, and the device's own when it names none.
+    fn network_of(&self, name: &str) -> Network {
+        Network::from_name(name).unwrap_or(self.network)
+    }
+
+    /// The account key at a path, as the legacy `xpub` command answers it: the public
+    /// extended key, with the version of the network. The device says first whether it
+    /// is locked, as the legacy does, then reads the path.
+    fn xpub(&self, args: &str, network: Network) -> Result<String, String> {
+        self.key()?;
+        let path = stripped(args);
+        let derivation =
+            path::parse(path).map_err(|_| refused(format!("Invalid path: \"{path}\"")))?;
+        self.key()?
+            .root
+            .derive(&derivation)
+            .and_then(|key| key.to_public())
+            .and_then(|key| key.with_version(version(network)).to_base58(None))
+            // the derivation of a path that parses does not fail; if it does the legacy
+            // answers with the line it has for an exception it does not know
+            .map_err(|_| refused("Unknown error"))
+    }
+
+    /// The address screen of one of the wallets, as the legacy `WalletScreen` shows it:
+    /// the address at `index` of `branch`, and the line it says of the wallet. Refused
+    /// as `Wallet.get_descriptor` refuses (src/apps/wallets/wallet.py): a branch the
+    /// wallet has not, by the count of its branches, then an index of the hardened range.
+    fn address_screen(
+        &self,
+        wallet: &Wallet,
+        index: u32,
+        branch: u32,
+        network: Network,
+    ) -> Result<ShownAddress, String> {
+        let branches = wallet.descriptor.num_branches();
+        if branch as usize >= branches {
+            return Err(refused(format!(
+                "Invalid branch index {branch} - can be between 0 and {branches}"
+            )));
+        }
+        if index >= HARDENED {
+            return Err(refused(format!("Invalid index {index}")));
+        }
+        let address = wallet
+            .descriptor
+            // with the context of the signature, the one the firmware already instantiates
+            // the derivation for: a context of verification alone is a second copy of it
+            .address_with(&Secp256k1::new(), index, branch)
+            .and_then(|derived| derived.address(network))
+            // in range, as `address_with` checks the same two: a derivation that fails
+            // past them answers with the class the wallet crate gives it
+            .map_err(|other| refused(other.to_string()))?;
+        Ok(ShownAddress {
+            wallet: wallet.name.clone(),
+            index,
+            branch,
+            address: address.to_string(),
+            policy: wallet.descriptor.policy(),
+        })
+    }
+
+    /// The wallet that owns `address`, as the legacy `find_wallet_from_address` finds it
+    /// from the path the address was derived by: the first eight hex characters of the
+    /// path are the fingerprint of the key it was derived from when the path does not
+    /// start with `m`; the device's own fingerprint otherwise.
+    fn owner_of(
+        &self,
+        address: &str,
+        path: &str,
+        network: Network,
+    ) -> Result<ShownAddress, String> {
+        // a fingerprint that is not four bytes names no key of any wallet
+        let (fingerprint, derivation) = if path.starts_with('m') {
+            (
+                Some(self.key()?.fingerprint()),
+                path::parse(path).map_err(|_| refused("Unknown error"))?,
+            )
+        } else {
+            let fingerprint = unhex(path.get(..8).unwrap_or(path))?.try_into().ok();
+            let derivation = path::parse(&format!("m{}", path.get(8..).unwrap_or("")))
+                .map_err(|_| refused("Unknown error"))?;
+            (fingerprint, derivation)
+        };
+        let secp = Secp256k1::signing_only();
+        for wallet in &self.wallets {
+            let placed = fingerprint.and_then(|fingerprint| {
+                wallet
+                    .descriptor
+                    .check_derivation_with(&secp, fingerprint, &derivation)
+            });
+            if let Some((index, branch)) = placed {
+                let shown = self.address_screen(wallet, index, branch, network)?;
+                if shown.address == address {
+                    return Ok(shown);
+                }
+            }
+        }
+        Err(refused(format!(
+            "Can't find wallet owning address {address}"
+        )))
+    }
+
+    /// The legacy `showaddr`: `<script type> <path>[,<path>...] [<redeem script>]`. The
+    /// address comes from the key of the device at the path, or from the script the host
+    /// sends; then the wallet that owns it is looked for from the first of the paths
+    /// (`find_wallet_from_address`), and nothing is shown without one.
+    fn derived_address(&self, args: &str, network: Network) -> Result<ShownAddress, String> {
+        let parts: Vec<&str> = args.split(' ').collect();
+        let (script_type, path, redeem) = match parts.as_slice() {
+            [script_type, path] => (*script_type, *path, None),
+            [script_type, path, redeem] => (*script_type, *path, Some(*redeem)),
+            _ => return Err(refused("Too many arguments")),
+        };
+        let unsupported = || refused(format!("Unsupported script type: b'{script_type}'"));
+        let script = match redeem {
+            Some(hex) => {
+                let redeem = ScriptBuf::from_bytes(unhex(hex)?);
+                match script_type {
+                    "wsh" => ScriptBuf::new_p2wsh(&redeem.wscript_hash()),
+                    "sh-wsh" => p2sh(&ScriptBuf::new_p2wsh(&redeem.wscript_hash())),
+                    "sh" => p2sh(&redeem),
+                    _ => return Err(unsupported()),
+                }
+            }
+            None => {
+                if path.split(',').count() != 1 {
+                    return Err(refused("Invalid number of paths, expected 1"));
+                }
+                // a path behind a fingerprint loses the eight characters of it
+                let derivation = if path.starts_with("m/") {
+                    path::parse(path)
+                } else {
+                    path::parse(&format!("m{}", path.get(8..).unwrap_or("")))
+                }
+                .map_err(|_| refused("Unknown error"))?;
+                let public = self
+                    .key()?
+                    .root
+                    .derive(&derivation)
+                    .and_then(|key| key.public_key())
+                    .map_err(|_| refused("Unknown error"))?;
+                match script_type {
+                    "wpkh" => p2wpkh(&public),
+                    "sh-wpkh" => p2sh(&p2wpkh(&public)),
+                    "pkh" => p2pkh(&public),
+                    _ => return Err(unsupported()),
+                }
+            }
+        };
+        let address = network
+            .address(&script)
+            .map_err(|_| refused("Unknown error"))?
+            .to_string();
+        self.owner_of(&address, path.split(',').next().unwrap_or(path), network)
+    }
+
+    /// The legacy `VERIFY_ADDRESS`: the wallet that owns the address at the index the
+    /// request names, on its receiving branch. The index reaches the first wallet as it
+    /// is (`find_wallet_from_address` asks it for the address before any is compared):
+    /// one that is negative or of the hardened range or more is refused with its
+    /// number, however large, and with no wallet on the device no owner is found.
+    fn verified_address(&self, request: &str, network: Network) -> Result<ShownAddress, String> {
+        let (address, index) = specte_model::read_verify_address(request)?;
+        let index =
+            index.ok_or_else(|| refused(format!("Can't find wallet owning address {address}")))?;
+        for wallet in &self.wallets {
+            let number = index
+                .parse::<i64>()
+                .ok()
+                .filter(|number| (0..i64::from(HARDENED)).contains(number));
+            let Some(number) = number else {
+                return Err(refused(format!("Invalid index {index}")));
+            };
+            let shown = self.address_screen(wallet, number as u32, 0, network)?;
+            if shown.address == address {
+                return Ok(shown);
+            }
+        }
+        Err(refused(format!(
+            "Can't find wallet owning address {address}"
+        )))
+    }
+
+    /// The bytes of entropy the legacy `getrandom` command answers: the count asked for,
+    /// 32 where there is none to read, at most 1000, in lowercase hex.
+    fn random(&self, args: &str) -> Result<String, String> {
+        let text = args.trim();
+        let count = match text.parse::<i128>() {
+            Ok(count) => count,
+            // what does not read as a count asks for the default, except for a number too
+            // long to be one, which is past a limit either way
+            Err(_) => {
+                let digits = text.strip_prefix('-').unwrap_or(text);
+                if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+                    32
+                } else if text.starts_with('-') {
+                    return Err(refused(format!("Seriously? {text} bytes? No...")));
+                } else {
+                    return Err(refused("Sorry, 1k bytes max."));
+                }
+            }
+        };
+        if count < 0 {
+            return Err(refused(format!("Seriously? {count} bytes? No...")));
+        }
+        if count > 1000 {
+            return Err(refused("Sorry, 1k bytes max."));
+        }
+        let mut bytes = Zeroizing::new(vec![0u8; count as usize]);
+        if !self
+            .entropy
+            .as_ref()
+            .is_some_and(|source| source.fill(&mut bytes))
+        {
+            return Err(refused("Device has no source of entropy"));
+        }
+        Ok(bytes.to_hex_string(Case::Lower))
+    }
+
+    /// The descriptor of a wallet the host sends, as the legacy `parse_wallet` and
+    /// `check_network` read it: it parses, it is not one the device already has, and its
+    /// keys are on the network of the device.
+    fn checked(&self, descriptor: &str) -> Result<Descriptor, String> {
+        let descriptor = Descriptor::parse_wallet(descriptor)
+            // the legacy adds the text of embit's error; the wallet crate has only the class
+            .map_err(|_| refused("Can't parse descriptor"))?;
+        if self
+            .wallets
+            .iter()
+            .any(|wallet| wallet.descriptor.to_string() == descriptor.to_string())
+        {
+            return Err(refused("Wallet with this descriptor already exists"));
+        }
+        if !descriptor.check_network(self.network) {
+            return Err(refused(format!(
+                "Some keys don't belong to the {} network!",
+                shown_network(self.network)
+            )));
+        }
+        Ok(descriptor)
+    }
+
+    /// Whether one of the keys of the descriptor is the device's (`Keystore.owns` of the
+    /// legacy): a key without an origin has to be the root key itself, one with the
+    /// fingerprint of the device has to be what the device derives at the origin's path.
+    fn owns(&self, descriptor: &Descriptor) -> Result<bool, String> {
+        let key = self.key()?;
+        for text in descriptor.keys() {
+            // the optional `[fingerprint/path]`, then the key, then its derivation
+            let (origin, rest) = match text.strip_prefix('[') {
+                Some(rest) => match rest.find(']') {
+                    Some(end) => (Some(path::parse_origin(&rest[..end])), &rest[end + 1..]),
+                    None => continue,
+                },
+                None => (None, text.as_str()),
+            };
+            let extended = rest.split('/').next().unwrap_or(rest);
+            let Ok(theirs) = HdKey::parse(extended) else {
+                // a bare public key or a WIF key: never a key of the device
+                continue;
+            };
+            let mine = match origin {
+                Some(Ok(origin)) if origin.fingerprint == key.fingerprint => {
+                    &key.root.derive(&origin.derivation)
+                }
+                Some(_) => continue,
+                None => &Ok(key.root.clone()),
+            };
+            let Ok(mine) = mine.as_ref().map(HdKey::to_public) else {
+                continue;
+            };
+            let Ok(mine) = mine
+                .as_ref()
+                .map(|mine| mine.with_version(theirs.version()))
+                .map(|k| k.to_base58(None))
+            else {
+                continue;
+            };
+            if mine.as_deref() == Ok(extended) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+}
+
+/// The version bytes of an extended key of a kind on a network. Every network has the
+/// kinds the device reads; `main` stands in where one would not.
+fn version(network: Network) -> [u8; 4] {
+    network.version("xpub").unwrap_or([0x04, 0x88, 0xb2, 0x1e])
+}
+
+/// The name of a network as the legacy writes it in a sentence: the names embit gives
+/// its networks.
+fn shown_network(network: Network) -> String {
+    match network {
+        Network::Main => String::from("Mainnet"),
+        Network::Test => String::from("Testnet"),
+        Network::Signet => String::from("Signet"),
+        Network::Regtest => String::from("Regtest"),
+    }
+}
+
+/// A request as MicroPython prints the bytes of it (`%r` of the legacy's `HostError`):
+/// `b'...'` around what [`specte_model::python_quoted`] writes of the first hundred bytes
+/// of it. The legacy prints what is left of the request after it tried to read it as a
+/// mnemonic; the request is printed from its first byte here.
+fn python_bytes(text: &str) -> String {
+    let bytes = text.as_bytes();
+    format!(
+        "b{}",
+        specte_model::python_quoted(&bytes[..bytes.len().min(100)])
+    )
+}
+
+/// The wallet the legacy makes with a new key (`create_default_wallet`): `wpkh` at
+/// `m/84h/<coin>/0h`, with the account key in the version of the network.
+fn default_wallet(key: &Loaded, network: Network) -> Result<Wallet, String> {
+    let derivation = [
+        84 + HARDENED,
+        network.bip32_coin_type() + HARDENED,
+        HARDENED,
+    ];
+    let xpub = key
+        .root
+        .derive(&derivation)
+        .and_then(|key| key.to_public())
+        .and_then(|key| {
+            key.with_version(
+                network
+                    .version("xpub")
+                    .ok_or(specte_wallet::Error::WalletError)?,
+            )
+            .to_base58(None)
+        })
+        .map_err(|_| refused("Unknown error"))?;
+    let text = format!(
+        "wpkh([{}]{}/{{0,1}}/*)",
+        path::with_fingerprint(key.fingerprint, &derivation),
+        xpub
+    );
+    // the descriptor of the default wallet parses: its text is made here
+    let descriptor = Descriptor::parse_wallet(&text).map_err(|_| refused("Unknown error"))?;
+    Ok(Wallet {
+        name: String::from("Default"),
+        descriptor,
+        signable: true,
+    })
+}
+
+impl Crypto for RealCrypto {
+    fn answer(&self, command: &str, args: &str, network: &str) -> Result<String, String> {
+        match command {
+            "fingerprint" => Ok(self.key()?.fingerprint_text()),
+            "xpub" => self.xpub(args, self.network_of(network)),
+            "getrandom" => self.random(args),
+            // the names as the legacy writes them: `json.dumps` of Python
+            "listwallets" => Ok(format!(
+                "[{}]",
+                self.wallets()
+                    .iter()
+                    .map(|name| specte_model::json_string(name))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )),
+            // the requests with a screen the model opens itself, and those of another build
+            "signmessage" | "slip77" | "showaddr" | "verify_address" => {
+                Err(refused("the device asks before it answers this"))
+            }
+            "set_mnemonic" | "backup" | "addasset" | "dumpassets" => {
+                Err(refused("not in this build"))
+            }
+            // no app knows the request: the legacy says so, and shows the request
+            _ => Err(refused(format!(
+                "Can't find matching app for this request:\n\n {}",
+                python_bytes(&if args.is_empty() {
+                    String::from(command)
+                } else {
+                    format!("{command} {args}")
+                })
+            ))),
+        }
+    }
+
+    fn sign_message(&self, request: &str, _network: &str) -> Result<String, String> {
+        message::sign_message(self.key()?, request)
+    }
+
+    fn show_message(&self, request: &str, _network: &str) -> Result<ShownMessage, String> {
+        message::show(self.key.as_ref(), request)
+    }
+
+    fn wallet_address(
+        &self,
+        wallet: &str,
+        index: u32,
+        branch: u32,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
+        let wallet = self
+            .wallets
+            .iter()
+            .find(|known| known.name == wallet)
+            .ok_or_else(|| refused("Wallet not found"))?;
+        self.address_screen(wallet, index, branch, self.network_of(network))
+            .map(Some)
+    }
+
+    fn show_address(
+        &self,
+        command: &str,
+        args: &str,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
+        let network = self.network_of(network);
+        match command {
+            "showaddr" => self.derived_address(args, network),
+            "verify_address" => self.verified_address(args, network),
+            _ => Err(refused("not in this build")),
+        }
+        .map(Some)
+    }
+
+    fn slip77(&self) -> Result<String, String> {
+        message::blinding_wif(self.key()?, self.network)
+    }
+
+    fn check_wallet(&self, _name: &str, descriptor: &str) -> Result<bool, String> {
+        let parsed = self.checked(descriptor)?;
+        self.owns(&parsed)
+    }
+
+    fn add_wallet(&mut self, name: &str, descriptor: &str) -> Result<(), String> {
+        if descriptor.is_empty() {
+            return Err(refused(
+                "A wallet made on the device is not in this build: add it from the host",
+            ));
+        }
+        let parsed = self.checked(descriptor)?;
+        let signable = self.owns(&parsed)?;
+        let name = name.trim();
+        let name = if name.is_empty() { "Imported" } else { name };
+        self.wallets.push(Wallet {
+            name: String::from(name),
+            descriptor: parsed,
+            signable,
+        });
+        // what was read for the signature was read against the wallets as they were
+        self.pending = None;
+        Ok(())
+    }
+
+    fn rename_wallet(&mut self, from: &str, to: &str) {
+        let to = to.trim();
+        if to.is_empty() {
+            return;
+        }
+        if let Some(wallet) = self.wallets.iter_mut().find(|wallet| wallet.name == from) {
+            wallet.name = String::from(to);
+            self.pending = None;
+        }
+    }
+
+    fn remove_wallet(&mut self, name: &str) {
+        let before = self.wallets.len();
+        self.wallets.retain(|wallet| wallet.name != name);
+        if self.wallets.len() != before {
+            self.pending = None;
+        }
+    }
+
+    fn generate(&mut self, words: usize) -> Result<String, String> {
+        // 32 bits of entropy for every three words, and only the counts of BIP-39
+        if !words.is_multiple_of(3) || !(12..=24).contains(&words) {
+            return Err(refused("Invalid mnemonic length"));
+        }
+        let mut entropy = Zeroizing::new(vec![0u8; words * 4 / 3]);
+        if !self
+            .entropy
+            .as_ref()
+            .is_some_and(|source| source.fill(&mut entropy))
+        {
+            return Err(refused("Device has no source of entropy"));
+        }
+        let mnemonic = Mnemonic::from_entropy_in(Language::English, &entropy)
+            .map_err(|e| refused(e.to_string()))?;
+        Ok(mnemonic.to_string())
+    }
+
+    fn phrase(&self) -> Result<String, String> {
+        Ok(self.key()?.words.to_string())
+    }
+
+    fn load_mnemonic(&mut self, words: &str) -> Result<(), String> {
+        self.load_words(words)
+    }
+
+    fn load_kept(&mut self, _from: &str) -> Result<(), String> {
+        Err(refused(
+            "No storage on this device: load the key from words",
+        ))
+    }
+
+    fn unload(&mut self) {
+        self.key = None;
+        self.wallets.clear();
+        self.pending = None;
+    }
+
+    fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String> {
+        // a transaction read before is not the one read now
+        self.pending = None;
+        let key = self.key()?;
+        let (review, pending) = sign::review(&self.wallets, key, self.network_of(network), psbt)?;
+        self.pending = Some(pending);
+        Ok(review)
+    }
+
+    fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
+        let Some(pending) = self.pending.take() else {
+            return Err(refused("Nothing to sign"));
+        };
+        sign::sign(self.key()?, pending, sighash)
+    }
+
+    fn cancel(&mut self) {
+        self.pending = None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bitcoin::secp256k1::SecretKey;
+    use specte_wallet::key::Wif;
+
+    /// The test mnemonic of the spec.
+    pub const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+
+    /// The account key of the test mnemonic at `m/44h/1h/0h`: the recorded answer of the
+    /// `xpub` example of the spec.
+    pub const TPUB44: &str =
+        "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba";
+
+    /// What the wallet said: whether it answered, and the line.
+    fn said<T: ToString>(result: Result<T, String>) -> (bool, String) {
+        match result {
+            Ok(answer) => (true, answer.to_string()),
+            Err(refused) => (false, refused),
+        }
+    }
+
+    /// It answered this.
+    fn ok(text: &str) -> (bool, String) {
+        (true, text.to_string())
+    }
+
+    /// It refused with this line.
+    fn err(text: &str) -> (bool, String) {
+        (false, text.to_string())
+    }
+
+    /// An entropy source that gives the same bytes again and again.
+    struct Fixed(Vec<u8>);
+
+    impl Entropy for Fixed {
+        fn fill(&self, bytes: &mut [u8]) -> bool {
+            for (at, byte) in bytes.iter_mut().enumerate() {
+                *byte = self.0[at % self.0.len()];
+            }
+            true
+        }
+    }
+
+    /// An entropy source that has nothing to give.
+    struct Dry;
+
+    impl Entropy for Dry {
+        fn fill(&self, _bytes: &mut [u8]) -> bool {
+            false
+        }
+    }
+
+    /// The wallet of the test mnemonic on a network.
+    fn loaded(network: Network) -> RealCrypto {
+        let mut crypto = RealCrypto::new(network);
+        crypto.load_words(WORDS).expect("loaded");
+        crypto
+    }
+
+    /// With the key comes the wallet the legacy makes with it: `wpkh`, `84h`, the coin
+    /// of the network, the fingerprint of the key.
+    #[test]
+    fn the_default_wallet_is_the_legacy_one() {
+        let mut crypto = RealCrypto::new(Network::Regtest);
+        assert!(crypto.wallets().is_empty());
+        crypto.load_words(WORDS).expect("loaded");
+        assert!(crypto.has_key());
+        assert_eq!(crypto.wallets(), ["Default"]);
+        assert_eq!(said(crypto.answer("fingerprint", "", "")), ok("73c5da0a"));
+        let wallet = crypto.wallets[0].descriptor.to_string();
+        assert!(
+            wallet.starts_with("wpkh([73c5da0a/84h/1h/0h]tpub"),
+            "{wallet}"
+        );
+        // the set of branches as the legacy prints it
+        assert!(wallet.ends_with("/<0;1>/*)"), "{wallet}");
+        let crypto = loaded(Network::Main);
+        let wallet = crypto.wallets[0].descriptor.to_string();
+        assert!(
+            wallet.starts_with("wpkh([73c5da0a/84h/0h/0h]xpub"),
+            "{wallet}"
+        );
+    }
+
+    /// Without a key everything that needs one is the refusal of the legacy for a device
+    /// that is locked.
+    #[test]
+    fn without_a_key_nothing_of_the_key_is_answered() {
+        let crypto = RealCrypto::new(Network::Regtest);
+        assert_eq!(
+            said(crypto.answer("fingerprint", "", "")),
+            err("error: Device is locked")
+        );
+        assert_eq!(
+            said(crypto.answer("xpub", "m", "")),
+            err("error: Device is locked")
+        );
+        assert_eq!(said(crypto.phrase()), err("error: Device is locked"));
+        assert_eq!(said(crypto.answer("listwallets", "", "")), ok("[]"));
+    }
+
+    /// A mnemonic the device cannot make a key of is refused, and changes nothing.
+    #[test]
+    fn an_invalid_mnemonic_is_refused() {
+        let mut crypto = RealCrypto::new(Network::Regtest);
+        assert_eq!(
+            said(crypto.load_words("abandon abandon").map(|_| "")),
+            err("error: Invalid mnemonic")
+        );
+        assert!(!crypto.has_key());
+        assert!(crypto.wallets().is_empty());
+        crypto.load_words(WORDS).expect("loaded");
+        let before = crypto.wallets();
+        assert_eq!(
+            said(crypto.load_words("abandon abandon about about").map(|_| "")),
+            err("error: Invalid mnemonic")
+        );
+        assert!(crypto.has_key());
+        assert_eq!(crypto.wallets(), before);
+    }
+
+    /// `unload` is the wipe of the key: nothing of it stays, not the wallets, not the words.
+    #[test]
+    fn unload_forgets_everything() {
+        let mut crypto = loaded(Network::Regtest);
+        assert_eq!(said(crypto.phrase()), ok(WORDS));
+        crypto.unload();
+        assert!(!crypto.has_key());
+        assert!(crypto.wallets().is_empty());
+        assert!(crypto.phrase().is_err());
+    }
+
+    /// A new key has the count BIP-39 knows, and needs a source that gives; entropy of
+    /// zeroes is the test mnemonic of the spec.
+    #[test]
+    fn a_new_key_needs_a_source_and_a_count_of_bip39() {
+        let mut crypto = RealCrypto::new(Network::Regtest);
+        assert_eq!(
+            said(crypto.generate(12)),
+            err("error: Device has no source of entropy")
+        );
+        let mut crypto = RealCrypto::with_entropy(Network::Regtest, Box::new(Dry));
+        assert_eq!(
+            said(crypto.generate(12)),
+            err("error: Device has no source of entropy")
+        );
+        let mut crypto = RealCrypto::with_entropy(Network::Regtest, Box::new(Fixed(vec![0])));
+        assert_eq!(said(crypto.generate(12)), ok(WORDS));
+        let words = crypto.generate(24).expect("24 words");
+        assert_eq!(words.split_whitespace().count(), 24);
+        assert!(
+            words.starts_with("abandon abandon") && words.ends_with(" art"),
+            "{words}"
+        );
+        for count in [0, 13, 27] {
+            assert_eq!(
+                said(crypto.generate(count)),
+                err("error: Invalid mnemonic length"),
+                "{count}"
+            );
+        }
+    }
+
+    /// The extended key is read at the path the host sends, in the version of the network
+    /// of the request; the notation with `'` is the one with `h`.
+    #[test]
+    fn the_xpub_is_read_at_the_path_with_the_version_of_the_network() {
+        let crypto = loaded(Network::Regtest);
+        assert_eq!(
+            said(crypto.answer("xpub", "m/44h/1h/0h", "regtest")),
+            ok(TPUB44)
+        );
+        assert_eq!(
+            said(crypto.answer("xpub", "m/44'/1'/0'", "regtest")),
+            ok(TPUB44)
+        );
+        assert_eq!(
+            said(crypto.answer("xpub", "44h/1h/0h", "regtest")),
+            ok(TPUB44)
+        );
+        assert_eq!(said(crypto.answer("xpub", "m/44h/1h/0h", "")), ok(TPUB44));
+        // the request is stripped as the legacy strips bytes: the whitespace of ASCII,
+        // a vertical tab included
+        assert_eq!(
+            said(crypto.answer("xpub", " m/44h/1h/0h \n", "")),
+            ok(TPUB44)
+        );
+        assert_eq!(
+            said(crypto.answer("xpub", "\x0bm/44h/1h/0h\x0c", "")),
+            ok(TPUB44)
+        );
+        // a space that is not of ASCII is not stripped, and makes the path invalid
+        assert_eq!(
+            said(crypto.answer("xpub", "\u{a0}m/44h/1h/0h", "")),
+            err("error: Invalid path: \"\u{a0}m/44h/1h/0h\"")
+        );
+        // the same key with the version of mainnet: the account key with the four
+        // version bytes of `xpub`, encoded with `base58check` in Python
+        assert_eq!(
+            said(crypto.answer("xpub", "m/44h/1h/0h", "main")),
+            ok("xpub6BhcvYN2qwQKRviMKKBTfRcK1RmCTmM7JHsg67r3rwvymhUEt8gPHhnkugQaQ7UN8M5FfhEUfyVuSaK5fQzfUpvAcCxN4bAT9jyySbPGsTs")
+        );
+        assert_eq!(
+            said(crypto.answer("xpub", "m/44x", "regtest")),
+            err("error: Invalid path: \"m/44x\"")
+        );
+        // the device says whether it is locked before it reads the path, as the legacy does
+        let locked = RealCrypto::new(Network::Regtest);
+        assert_eq!(
+            said(locked.answer("xpub", "m/44x", "regtest")),
+            err("error: Device is locked")
+        );
+    }
+
+    /// `getrandom` answers what the source gives, in hex: 32 bytes by default, a thousand at most.
+    #[test]
+    fn getrandom_answers_hex_within_the_limits() {
+        let crypto =
+            RealCrypto::with_entropy(Network::Regtest, Box::new(Fixed((0u8..=32).collect())));
+        assert_eq!(
+            said(crypto.answer("getrandom", "", "")),
+            ok("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
+        );
+        assert_eq!(said(crypto.answer("getrandom", "4", "")), ok("00010203"));
+        assert_eq!(said(crypto.answer("getrandom", "0", "")), ok(""));
+        assert_eq!(
+            said(crypto.answer("getrandom", "-1", "")),
+            err("error: Seriously? -1 bytes? No...")
+        );
+        assert_eq!(
+            said(crypto.answer("getrandom", "1001", "")),
+            err("error: Sorry, 1k bytes max.")
+        );
+        // what is not a count asks for the default, as the legacy reads it
+        let default = said(crypto.answer("getrandom", "", "")).1;
+        assert_eq!(said(crypto.answer("getrandom", "lots", "")), ok(&default));
+        assert_eq!(said(crypto.answer("getrandom", "5.5", "")), ok(&default));
+        // a number too long for any count is past a limit, and over the negative one
+        // keeps its digits in the line
+        let long = "9".repeat(40);
+        assert_eq!(
+            said(crypto.answer("getrandom", &long, "")),
+            err("error: Sorry, 1k bytes max.")
+        );
+        assert_eq!(
+            said(crypto.answer("getrandom", &format!("-{long}"), "")),
+            err(&format!("error: Seriously? -{long} bytes? No..."))
+        );
+        assert_eq!(
+            said(crypto.answer("getrandom", " 12 ", "")),
+            ok(&default[..24])
+        );
+        assert_eq!(
+            said(RealCrypto::new(Network::Regtest).answer("getrandom", "", "")),
+            err("error: Device has no source of entropy")
+        );
+    }
+
+    /// What has a screen the model opens is not answered from the table; what is of
+    /// another build is refused by name; what no app knows is the legacy's own refusal.
+    #[test]
+    fn the_requests_outside_the_table_are_refused() {
+        let crypto = loaded(Network::Regtest);
+        for command in ["signmessage", "slip77", "showaddr", "verify_address"] {
+            assert_eq!(
+                said(crypto.answer(command, "", "")),
+                err("error: the device asks before it answers this"),
+                "{command}"
+            );
+        }
+        for command in ["set_mnemonic", "backup", "addasset", "dumpassets"] {
+            assert_eq!(
+                said(crypto.answer(command, "", "")),
+                err("error: not in this build"),
+                "{command}"
+            );
+        }
+        // no app knows it: the legacy says so, and shows the request as Python prints it
+        assert_eq!(
+            said(crypto.answer("nonsense", "", "")),
+            err("error: Can't find matching app for this request:\n\n b'nonsense'")
+        );
+        assert_eq!(
+            said(crypto.answer("sign", "cHNidP8B", "")),
+            err("error: Can't find matching app for this request:\n\n b'sign cHNidP8B'")
+        );
+    }
+
+    /// A request as Python prints the bytes of it: the characters of ASCII, the escapes
+    /// of Python for the rest, the quotes Python picks, and no more than the hundred
+    /// bytes the legacy reads.
+    #[test]
+    fn a_request_is_shown_as_python_shows_bytes() {
+        assert_eq!(python_bytes("nonsense"), "b'nonsense'");
+        assert_eq!(python_bytes("a'b"), "b\"a'b\"");
+        assert_eq!(python_bytes("a'b\"c"), "b'a\\'b\"c'");
+        assert_eq!(python_bytes("line\nnext"), "b'line\\nnext'");
+        assert_eq!(python_bytes("back\\slash"), "b'back\\\\slash'");
+        assert_eq!(python_bytes("\u{7f}\u{0}\t"), "b'\\x7f\\x00\\t'");
+        assert_eq!(python_bytes("\u{e9}"), "b'\\xc3\\xa9'");
+        // two bytes for the character, so the cut is at the hundredth byte
+        let long = "\u{e9}".repeat(60);
+        assert_eq!(python_bytes(&long).matches("xa9").count(), 50);
+    }
+
+    /// The wallets the host adds: the descriptor has to parse, to be new, to be of the
+    /// network, and one of its keys to be the device's.
+    #[test]
+    fn a_wallet_the_host_adds_is_checked() {
+        let mut crypto = loaded(Network::Regtest);
+        let legacy = format!("wpkh([73c5da0a/44h/1h/0h]{TPUB44}/0/*)");
+        assert_eq!(
+            said(
+                crypto
+                    .check_wallet("Legacy", &legacy)
+                    .map(|mine| mine.to_string())
+            ),
+            ok("true")
+        );
+        crypto.add_wallet("Legacy", &legacy).expect("added");
+        assert_eq!(crypto.wallets(), ["Default", "Legacy"]);
+        assert_eq!(
+            said(crypto.answer("listwallets", "", "")),
+            ok("[\"Default\", \"Legacy\"]")
+        );
+        let default = crypto.wallets[0].descriptor.to_string();
+        for (name, again) in [
+            ("Again", legacy.as_str()),
+            ("Default again", default.as_str()),
+        ] {
+            assert_eq!(
+                said(
+                    crypto
+                        .check_wallet(name, again)
+                        .map(|mine| mine.to_string())
+                ),
+                err("error: Wallet with this descriptor already exists"),
+                "{name}"
+            );
+            assert_eq!(
+                crypto.add_wallet(name, again).unwrap_err(),
+                "error: Wallet with this descriptor already exists",
+                "{name}"
+            );
+        }
+        // the fingerprint of the device, but at a path the key was not derived for
+        let foreign = format!("wpkh([73c5da0a/84h/1h/0h]{TPUB44}/0/*)");
+        assert_eq!(
+            said(
+                crypto
+                    .check_wallet("Foreign", &foreign)
+                    .map(|mine| mine.to_string())
+            ),
+            ok("false")
+        );
+        // another fingerprint
+        let other = format!("wpkh([00000000/44h/1h/0h]{TPUB44}/0/*)");
+        assert_eq!(
+            said(
+                crypto
+                    .check_wallet("Other", &other)
+                    .map(|mine| mine.to_string())
+            ),
+            ok("false")
+        );
+        // the root key itself, without an origin
+        let root = crypto.answer("xpub", "m", "regtest").expect("root");
+        assert_eq!(
+            said(
+                crypto
+                    .check_wallet("Root", &format!("pkh({root}/0/*)"))
+                    .map(|mine| mine.to_string())
+            ),
+            ok("true")
+        );
+        // not a descriptor
+        assert_eq!(
+            said(
+                crypto
+                    .check_wallet("Bad", "wpkh(")
+                    .map(|mine| mine.to_string())
+            ),
+            err("error: Can't parse descriptor")
+        );
+        // a key of another network
+        let wif = Wif {
+            secret: SecretKey::from_slice(&[7; 32]).expect("secret"),
+            compressed: true,
+            prefix: 0x80,
+        }
+        .to_string();
+        assert_eq!(
+            said(
+                crypto
+                    .check_wallet("Main", &format!("wpkh({wif})"))
+                    .map(|mine| mine.to_string())
+            ),
+            err("error: Some keys don't belong to the Regtest network!")
+        );
+        // the name of the network in the sentence is the one embit gives it
+        assert_eq!(
+            said(
+                loaded(Network::Main)
+                    .check_wallet("Legacy", &legacy)
+                    .map(|mine| mine.to_string())
+            ),
+            err("error: Some keys don't belong to the Mainnet network!")
+        );
+        // a wallet made on the device is not of this build
+        assert_eq!(
+            crypto.add_wallet("Made", "").unwrap_err(),
+            "error: A wallet made on the device is not in this build: add it from the host"
+        );
+        // rename and remove follow the names; a name is stripped, and an empty one is no name
+        crypto.rename_wallet("Legacy", "Savings");
+        assert_eq!(crypto.wallets(), ["Default", "Savings"]);
+        crypto.rename_wallet("Nope", "Whatever");
+        crypto.rename_wallet("Savings", "  ");
+        assert_eq!(crypto.wallets(), ["Default", "Savings"]);
+        crypto.rename_wallet("Savings", "  My Wallet ");
+        assert_eq!(crypto.wallets(), ["Default", "My Wallet"]);
+        crypto.add_wallet(" Padded ", "wpkh([73c5da0a/49h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)").expect("added");
+        assert_eq!(crypto.wallets(), ["Default", "My Wallet", "Padded"]);
+        crypto.remove_wallet("My Wallet");
+        crypto.remove_wallet("Nope");
+        assert_eq!(crypto.wallets(), ["Default", "Padded"]);
+    }
+
+    /// The names go over the line as JSON quotes them: a quote or a backslash in a name
+    /// the host gave is escaped.
+    #[test]
+    fn wallet_names_are_quoted_as_json_quotes_them() {
+        let mut crypto = loaded(Network::Regtest);
+        crypto.add_wallet("My \"Wallet\"\\", "wpkh([73c5da0a/49h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)").expect("added");
+        assert_eq!(
+            said(crypto.answer("listwallets", "", "")),
+            ok(r#"["Default", "My \"Wallet\"\\"]"#)
+        );
+    }
+
+    /// `load_kept` has no storage behind it in this build, and says so.
+    #[test]
+    fn nothing_is_kept() {
+        let mut crypto = RealCrypto::new(Network::Regtest);
+        assert_eq!(
+            said(crypto.load_kept("storage").map(|_| "")),
+            err("error: No storage on this device: load the key from words")
+        );
+        assert!(!crypto.has_key());
+    }
+
+    /// The descriptor of the wallet `Nested` of the legacy simulator's probe of
+    /// 2026-12-08: `sh(wpkh(key/49h/1h/0h/{0,1}/*))`.
+    const NESTED: &str =
+        "sh(wpkh([73c5da0a/49h/1h/0h]tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2/{0,1}/*))";
+
+    /// The descriptor of the wallet `Legacy` of the same probe: `pkh(key/44h/1h/0h/0/*)`.
+    const LEGACY: &str =
+        "pkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)";
+
+    /// The first receiving address of the `Default` wallet of the test mnemonic on regtest.
+    const A0: &str = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+
+    /// What an address screen says: wallet, index, branch, address, policy.
+    type Screen = Option<(String, u32, u32, String, String)>;
+
+    /// The same screen, in the shape the tests compare.
+    fn screen(wallet: &str, index: u32, branch: u32, address: &str, policy: &str) -> Screen {
+        Some((
+            wallet.to_string(),
+            index,
+            branch,
+            address.to_string(),
+            policy.to_string(),
+        ))
+    }
+
+    /// A refusal line.
+    fn line(text: &str) -> Result<Screen, String> {
+        Err(text.to_string())
+    }
+
+    /// The three wallets of the legacy simulator's probe of 2026-12-08, on regtest.
+    fn three_wallets() -> RealCrypto {
+        let mut crypto = loaded(Network::Regtest);
+        for (name, descriptor) in [("Nested", NESTED), ("Legacy", LEGACY)] {
+            crypto.add_wallet(name, descriptor).expect("added");
+        }
+        crypto
+    }
+
+    /// What `show_address` shows, in the shape the tests compare.
+    fn showing(crypto: &RealCrypto, command: &str, args: &str) -> Result<Screen, String> {
+        crypto.show_address(command, args, "regtest").map(|shown| {
+            shown.map(|shown| {
+                (
+                    shown.wallet,
+                    shown.index,
+                    shown.branch,
+                    shown.address,
+                    shown.policy,
+                )
+            })
+        })
+    }
+
+    /// The address screens of the legacy simulator (probe of 2026-12-08, regtest): the
+    /// address of each index and branch, and the line the screen says of the wallet.
+    #[test]
+    fn the_address_screen_shows_what_the_legacy_shows() {
+        let crypto = three_wallets();
+        let wallet_address = |wallet: &str, index: u32, branch: u32| {
+            crypto
+                .wallet_address(wallet, index, branch, "regtest")
+                .map(|shown| {
+                    shown.map(|shown| {
+                        (
+                            shown.wallet,
+                            shown.index,
+                            shown.branch,
+                            shown.address,
+                            shown.policy,
+                        )
+                    })
+                })
+        };
+        let single = "Native Segwit, single key";
+        assert_eq!(
+            wallet_address("Default", 0, 0),
+            Ok(screen("Default", 0, 0, A0, single))
+        );
+        assert_eq!(
+            wallet_address("Default", 1, 0),
+            Ok(screen(
+                "Default",
+                1,
+                0,
+                "bcrt1qd7spv5q28348xl4myc8zmh983w5jx32cs707jh",
+                single
+            ))
+        );
+        assert_eq!(
+            wallet_address("Default", 0, 1),
+            Ok(screen(
+                "Default",
+                0,
+                1,
+                "bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw",
+                single
+            ))
+        );
+        assert_eq!(
+            wallet_address("Nested", 0, 0),
+            Ok(screen(
+                "Nested",
+                0,
+                0,
+                "2Mww8dCYPUpKHofjgcXcBCEGmniw9CoaiD2",
+                "Nested Segwit, single key"
+            ))
+        );
+        assert_eq!(
+            wallet_address("Legacy", 0, 0),
+            Ok(screen(
+                "Legacy",
+                0,
+                0,
+                "mkpZhYtJu2r87Js3pDiWJDmPte2NRZ8bJV",
+                "Legacy, single key"
+            ))
+        );
+        assert_eq!(
+            wallet_address("Nope", 0, 0),
+            line("error: Wallet not found")
+        );
+        assert_eq!(
+            wallet_address("Default", 0, 2),
+            line("error: Invalid branch index 2 - can be between 0 and 2")
+        );
+        // the count of the branches is what the line says, not the last of them
+        assert_eq!(
+            wallet_address("Legacy", 0, 1),
+            line("error: Invalid branch index 1 - can be between 0 and 1")
+        );
+        assert_eq!(
+            wallet_address("Default", 0x8000_0000, 0),
+            line("error: Invalid index 2147483648")
+        );
+        assert_eq!(
+            wallet_address("Default", u32::MAX, 0),
+            line("error: Invalid index 4294967295")
+        );
+        // the branch is refused first
+        assert_eq!(
+            wallet_address("Default", u32::MAX, 9),
+            line("error: Invalid branch index 9 - can be between 0 and 2")
+        );
+    }
+
+    /// `showaddr` as the legacy simulator answers it: the address of the key of the device
+    /// at the path, and the wallet that owns it with the index and branch of the path.
+    #[test]
+    fn showaddr_answers_the_address_of_the_key_at_the_path() {
+        let crypto = three_wallets();
+        let single = "Native Segwit, single key";
+        assert_eq!(
+            showing(&crypto, "showaddr", "wpkh m/84h/1h/0h/0/0"),
+            Ok(screen("Default", 0, 0, A0, single))
+        );
+        assert_eq!(
+            showing(&crypto, "showaddr", "wpkh 73c5da0a/84h/1h/0h/0/0"),
+            Ok(screen("Default", 0, 0, A0, single))
+        );
+        assert_eq!(
+            showing(&crypto, "showaddr", "wpkh 73c5da0a/84h/1h/0h/1/0"),
+            Ok(screen(
+                "Default",
+                0,
+                1,
+                "bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw",
+                single
+            ))
+        );
+        assert_eq!(
+            showing(&crypto, "showaddr", "wpkh 73c5da0a/84h/1h/0h/0/1"),
+            Ok(screen(
+                "Default",
+                1,
+                0,
+                "bcrt1qd7spv5q28348xl4myc8zmh983w5jx32cs707jh",
+                single
+            ))
+        );
+        assert_eq!(
+            showing(&crypto, "showaddr", "sh-wpkh m/49h/1h/0h/0/0"),
+            Ok(screen(
+                "Nested",
+                0,
+                0,
+                "2Mww8dCYPUpKHofjgcXcBCEGmniw9CoaiD2",
+                "Nested Segwit, single key"
+            ))
+        );
+        assert_eq!(
+            showing(&crypto, "showaddr", "sh-wpkh 73c5da0a/49h/1h/0h/1/0"),
+            Ok(screen(
+                "Nested",
+                0,
+                1,
+                "2MvdUi5o3f2tnEFh9yGvta6FzptTZtkPJC8",
+                "Nested Segwit, single key"
+            ))
+        );
+        assert_eq!(
+            showing(&crypto, "showaddr", "pkh m/44h/1h/0h/0/0"),
+            Ok(screen(
+                "Legacy",
+                0,
+                0,
+                "mkpZhYtJu2r87Js3pDiWJDmPte2NRZ8bJV",
+                "Legacy, single key"
+            ))
+        );
+    }
+
+    /// `showaddr` for an address no wallet owns, or with what the legacy cannot read: the
+    /// line of its simulator, and no screen.
+    #[test]
+    fn showaddr_refuses_what_the_legacy_refuses() {
+        let crypto = three_wallets();
+        let refused = |args: &str| showing(&crypto, "showaddr", args);
+        assert_eq!(refused("wpkh"), line("error: Too many arguments"));
+        assert_eq!(refused("wpkh a b c d"), line("error: Too many arguments"));
+        assert_eq!(
+            refused("wpkh 73c5da0a/84h/1h/0h/0/0,m/84h/1h/0h/1/0"),
+            line("error: Invalid number of paths, expected 1")
+        );
+        assert_eq!(
+            refused("foo m/84h/1h/0h/0/0"),
+            line("error: Unsupported script type: b'foo'")
+        );
+        assert_eq!(
+            refused("wpkh m/84h/1h/0h/0/0 deadbeef"),
+            line("error: Unsupported script type: b'wpkh'")
+        );
+        assert_eq!(
+            refused("wpkh m/84h/1h/0h/0/0 zz"),
+            line("error: Unknown error non-hex digit found")
+        );
+        assert_eq!(
+            refused("wpkh m/84h/1h/0h/0/0, m/44h/1h/0h/0/0"),
+            line("error: Unknown error odd-length string")
+        );
+        assert_eq!(
+            refused("wpkh foo"),
+            line("error: Unknown error odd-length string")
+        );
+        assert_eq!(
+            refused("pkh m/84h/1h/0h/0/0"),
+            line("error: Can't find wallet owning address mzYpQmSAGYWWyTLiLGbGaG8T3rHdjNcV11")
+        );
+        assert_eq!(
+            refused("sh-wpkh m/84h/1h/0h/0/0"),
+            line("error: Can't find wallet owning address 2NB84vJ7RpPfRKaQbByMUK4d49nge4GFyfM")
+        );
+        assert_eq!(refused("wpkh m/44h/1h/0h/0/0"), line("error: Can't find wallet owning address bcrt1q8gk5z3dy7zv9ywe7synlrk58elz4hrnegvpv6m"));
+        assert_eq!(refused("wpkh 73c5da0a"), line("error: Can't find wallet owning address bcrt1qw0za5zsr6tggqwmnruzzg2a5pnkjlzaucg7lgj"));
+        assert_eq!(refused("wpkh 73c5da0a/84h/1h/0h/1000001/0"), line("error: Can't find wallet owning address bcrt1qlcxpqkt3rydaq3kgelvhj3gm0a2v9xgyw2vfgm"));
+        assert_eq!(
+            refused("wsh m/84h/1h/0h/0/0 51201111111111111111111111111111111111111111111111111111111111111111"),
+            line("error: Can't find wallet owning address bcrt1qaryc02tr48pttcumrdjpwdemnx0jm76vz2y94nex37slaa3tf2vsfp3e03")
+        );
+    }
+
+    /// A request to verify an address as the legacy simulator answers it: the wallet that
+    /// owns the address at the index of the request; its refusals.
+    #[test]
+    fn verify_address_finds_the_wallet_at_the_index() {
+        let crypto = three_wallets();
+        let verify = |request: &str| showing(&crypto, "verify_address", request);
+        let single = "Native Segwit, single key";
+        let verified = || Ok(screen("Default", 0, 0, A0, single));
+        assert_eq!(verify(&format!("bitcoin:{A0}?index=0")), verified());
+        assert_eq!(verify(&format!("BITCOIN:{A0}?index=0")), verified());
+        assert_eq!(verify(&format!("bitcoin:{A0}?foo=1&index=0")), verified());
+        assert_eq!(verify(&format!("bitcoin:{A0}?index=0&index=1")), verified());
+        assert_eq!(verify(&format!("bitcoin:{A0}?index=+0")), verified());
+        assert_eq!(verify(&format!("bitcoin:bitcoin:{A0}?index=0")), verified());
+        assert_eq!(
+            verify("bitcoin:bcrt1qd7spv5q28348xl4myc8zmh983w5jx32cs707jh?index=1"),
+            Ok(screen(
+                "Default",
+                1,
+                0,
+                "bcrt1qd7spv5q28348xl4myc8zmh983w5jx32cs707jh",
+                single
+            ))
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=abc")),
+            line("error: Unknown error invalid syntax for integer with base 10: 'abc'")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=")),
+            line("error: Unknown error invalid syntax for integer with base 10: ''")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?a=1?index=0")),
+            line("error: Unknown error too many values to unpack (expected 2)")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}index=0")),
+            line("error: Can't verify address with unknown index")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}")),
+            line("error: Can't verify address with unknown index")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=5")),
+            line(&format!("error: Can't find wallet owning address {A0}"))
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=-1")),
+            line("error: Invalid index -1")
+        );
+        // an index of the hardened range or more is refused with its number, however
+        // large, by the first wallet asked; the last index in range is looked for
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=2147483648")),
+            line("error: Invalid index 2147483648")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=4294967296")),
+            line("error: Invalid index 4294967296")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=99999999999999999999")),
+            line("error: Invalid index 99999999999999999999")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=-2147483648")),
+            line("error: Invalid index -2147483648")
+        );
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=2147483647")),
+            line(&format!("error: Can't find wallet owning address {A0}"))
+        );
+        // the number as the legacy prints it: no sign in front, no zeros in front
+        assert_eq!(
+            verify(&format!("bitcoin:{A0}?index=+2147483648")),
+            line("error: Invalid index 2147483648")
+        );
+        assert_eq!(
+            verify(&format!(
+                "bitcoin:{A0}?index=000000000000000000000000000000002147483648"
+            )),
+            line("error: Invalid index 2147483648")
+        );
+        // with no wallet on the device no owner is found, whatever the index
+        let empty = RealCrypto::new(Network::Regtest);
+        assert_eq!(
+            showing(&empty, "verify_address", &format!("bitcoin:{A0}?index=-1")),
+            line(&format!("error: Can't find wallet owning address {A0}"))
+        );
+        assert_eq!(verify("bitcoin:bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw?index=0"), line("error: Can't find wallet owning address bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw"));
+    }
+
+    /// The wallet `Shared` of the same probe: two account keys of the device in a
+    /// `wsh(sortedmulti(…))`, as its simulator was asked to add it.
+    const SHARED: &str =
+        "wsh(sortedmulti(1,[73c5da0a/48h/1h/0h]tpubDCAEGbq3DZjU3xe5kuwhddqa4jQDUMw1bnWEL6RqH2LJVREpCZE9BZNHvzcoBEAKqApr85YWPSuvq9NCrCaTtr7rNWRzmJ2ri4CTqWnTH8Z/0/*,[73c5da0a/48h/1h/1h]tpubDCAEGbq3DZjU6kNtAZKFyA6JMSfdtntZisoY8Mjyv6aqtD8oHYRaezThEz8eSFTMn2RUFT8moAsAj41rt97Hoch3We5DjDqAnEcDz6qKXkm/0/*))";
+
+    /// The witness script of its first receiving output: the redeem script a host sends
+    /// with `showaddr wsh`.
+    const WITNESS: &str =
+        "512103abd29bbe2031c3810e973178f5b4bb7dba7ccdb6cbcbe5345b07336630609acd2103bb1642713d9846723badcc8030aadb4073d24872973cd82a19437ef919f3d79a52ae";
+
+    /// The first receiving address of `Shared` on regtest.
+    const SHARED_A0: &str = "bcrt1q2ek00n3gkeytxg2val90zf3qfgl7lmw2d6evhr8mxjuspkcka65s8afzau";
+
+    /// `showaddr` with several paths and a redeem script, the way a host asks for the
+    /// address of a multisig wallet: the owner is looked for from the first of the
+    /// paths (`find_wallet_from_address`, `paths[0]`), so one whose first path is
+    /// another wallet's finds none. The lines are the ones of the legacy's simulator.
+    #[test]
+    fn showaddr_with_several_paths_looks_for_the_owner_from_the_first() {
+        let mut crypto = three_wallets();
+        // the two account keys, as the legacy's simulator answers them
+        assert_eq!(
+            crypto.answer("xpub", "m/48h/1h/0h", "").as_deref(),
+            Ok("tpubDCAEGbq3DZjU3xe5kuwhddqa4jQDUMw1bnWEL6RqH2LJVREpCZE9BZNHvzcoBEAKqApr85YWPSuvq9NCrCaTtr7rNWRzmJ2ri4CTqWnTH8Z")
+        );
+        crypto.add_wallet("Shared", SHARED).expect("added");
+        // the script the host sends is the one of the wallet's first output
+        let shared = crypto
+            .wallets
+            .iter()
+            .find(|wallet| wallet.name == "Shared")
+            .expect("the wallet");
+        assert_eq!(
+            shared
+                .descriptor
+                .address_with(&Secp256k1::new(), 0, 0)
+                .expect("derived")
+                .witness_script
+                .map(|script| script.as_bytes().to_lower_hex_string()),
+            Some(WITNESS.to_string())
+        );
+        let multi = "Native Segwit, 1 of 2 multisig (sorted)";
+        let wsh = |paths: &str| showing(&crypto, "showaddr", &format!("wsh {paths} {WITNESS}"));
+        let mine = Ok(screen("Shared", 0, 0, SHARED_A0, multi));
+        assert_eq!(wsh("73c5da0a/48h/1h/0h/0/0,73c5da0a/48h/1h/1h/0/0"), mine);
+        assert_eq!(wsh("73c5da0a/48h/1h/0h/0/0"), mine);
+        // the path of the second key places the wallet the same
+        assert_eq!(wsh("73c5da0a/48h/1h/1h/0/0,73c5da0a/48h/1h/0h/0/0"), mine);
+        // the first path is another wallet's: no owner, though the second is the wallet's
+        let nobody = || {
+            line(&format!(
+                "error: Can't find wallet owning address {SHARED_A0}"
+            ))
+        };
+        assert_eq!(
+            wsh("73c5da0a/84h/1h/0h/0/0,73c5da0a/48h/1h/0h/0/0"),
+            nobody()
+        );
+        assert_eq!(
+            wsh("73c5da0a/49h/1h/0h/0/0,73c5da0a/49h/1h/0h/1/0"),
+            nobody()
+        );
+        // nested, the script is no output of the wallet
+        assert_eq!(
+            showing(
+                &crypto,
+                "showaddr",
+                &format!("sh-wsh 73c5da0a/48h/1h/0h/0/0,73c5da0a/48h/1h/1h/0/0 {WITNESS}")
+            ),
+            line("error: Can't find wallet owning address 2N91VK9pssYQcGucQUCoxwDdabtgD5taeZ4")
+        );
+        // the address verifies at its index
+        assert_eq!(
+            showing(
+                &crypto,
+                "verify_address",
+                &format!("bitcoin:{SHARED_A0}?index=0")
+            ),
+            mine
+        );
+    }
+}

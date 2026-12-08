@@ -41,7 +41,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
 
-pub use crypto::{Crypto, Review, VectorCrypto};
+pub use crypto::{Crypto, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_quoted, read_verify_address};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -455,11 +455,21 @@ pub struct Model {
     host_flags: BTreeMap<String, Val>,
     /// a sign request of the host was read and is not signed yet
     review_open: bool,
-    /// what a sign request of the host was signed to, until its request is closed
+    /// what a sign request of the host was signed to, until its request is closed; a
+    /// request that shows an address sets it to what the host gets, however its screen
+    /// closes
     answer_signed: Option<String>,
+    /// what the variables a wallet's screens share were before the popup of a request
+    /// wrote the wallet of the request into them ([`Model::WALLET_VARS`]); put back when
+    /// the request is over
+    wallet_under: Option<[Option<Var>; Model::WALLET_VARS.len()]>,
 }
 
 impl Model {
+    /// The variables the screens of a wallet share: the wallet, the place in it the
+    /// address screen is at, the address, and what the device says of the wallet.
+    const WALLET_VARS: [&str; 5] = ["wallet.name", "index", "branch", "address", "policy"];
+
     /// The model with the clock of the host. `std` only: the simulator and the tests use it.
     #[cfg(feature = "std")]
     pub fn new(spec: Spec, start: &str, variables: BTreeMap<String, Var>) -> Model {
@@ -507,6 +517,7 @@ impl Model {
             host_flags: BTreeMap::new(),
             review_open: false,
             answer_signed: None,
+            wallet_under: None,
         };
         m.enter(start, 1, "", None);
         m
@@ -862,6 +873,10 @@ impl Model {
         }
         self.wallet_before(&t)?;
         self.apply_set(&t.set, &flags);
+        // the screen of a wallet's address shows what the wallet derives for the index it is at
+        if t.to.as_deref() == Some("wallet.address") || (prev_state == "wallet.address" && t.to.as_deref() == Some("$self")) {
+            self.show_wallet_address();
+        }
         self.host_result = self.map_host_result(t.host_result.as_deref());
         let target = t.to.clone().unwrap_or_default();
         let depth = self.depth_of(&t);
@@ -870,8 +885,11 @@ impl Model {
         }
         if target == "$next" {
             let snap = self.next_stage();
-            self.signed();
+            let signed = self.signed();
             self.words_leave_with_their_screens();
+            if !signed {
+                return Ok(self.request_refused());
+            }
             return Ok(snap);
         }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" && matches!(action, Action::Pin(_)) {
@@ -881,19 +899,30 @@ impl Model {
         // forgets it, and it is the answer whatever closed it
         let signed = self.answer_signed.clone();
         let mut snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), t.error.as_deref());
-        self.signed();
+        if !self.signed() {
+            return Ok(self.request_refused());
+        }
         if was_request && (target == "$pop" || !self.in_request_screens()) {
             // the request is over, and its tables do not always say how it ended: a popup that
             // closed, or a Cancel, is a user who backed out, a way that went through is a success
-            self.leave_request();
+            let back = self.leave_request();
             // the screen the way ended on is a screen: a popup only where it is a modal one
             let modal = self.spec.states.get(&self.state).is_some_and(|st| st.modal);
             snap.popup = modal || self.as_popup;
+            // a wallet's screen got its own back after the way was drawn: what is returned
+            // and kept of the screen says again what the device is on
+            if back {
+                snap = self.snapshot();
+            }
             if let Some(last) = self.trace.last_mut() {
-                last.popup = snap.popup;
+                *last = snap.clone();
             }
             if self.host_result.is_none() {
-                // a request that was signed answers with what was signed, whatever closed it
+                // a request that was signed answers with what was signed, whatever closed it.
+                // The USB host of the legacy answers a mnemonic it was sent with "error: User
+                // cancelled" either way (src/hosts/usb.py, measured on its simulator), and the
+                // key is loaded on a confirm all the same (src/specter.py); the command table of
+                // the spec says success, and that is answered here
                 self.host_result = Some(signed.unwrap_or_else(|| {
                     let tapped = plain(&t.arg.clone().unwrap_or_default()).to_lowercase();
                     let backed_out = target == "$pop" || tapped.starts_with("cancel") || tapped.starts_with("back");
@@ -914,6 +943,47 @@ impl Model {
         }
         self.words_leave_with_their_screens();
         Ok(snap)
+    }
+
+    /// The screen of a wallet's address, reached from the wallet list of the device: the
+    /// address and the policy the wallet gives for the wallet, index and branch the
+    /// screen is at. Where the wallet knows none (the recorded answers), nothing is set
+    /// and the screen keeps the placeholders of its tables. Where the wallet refuses the
+    /// place, the screen shows no address: the one it showed before is of another place.
+    pub fn show_wallet_address(&mut self) {
+        let wallet = self.str_var("wallet.name");
+        let index = self.int_var("index").max(0) as u32;
+        let branch = match self.str_var("branch").as_str() {
+            "Change" => 1,
+            branch => branch.trim_start_matches("Branch ").trim().parse().unwrap_or(0),
+        };
+        let network = self.str_var("network");
+        match self.crypto.wallet_address(&wallet, index, branch, &network) {
+            Ok(Some(shown)) => {
+                self.set("address", Var::Str(shown.address.clone()));
+                self.set("policy", Var::Str(shown.policy.clone()));
+            }
+            Ok(None) => {}
+            Err(_) => {
+                self.set("address", Var::Str(String::new()));
+                self.set("policy", Var::Str(String::new()));
+            }
+        }
+    }
+
+    /// What a request that shows an address puts on the screen: the wallet, its place
+    /// in it, the address and the policy the wallet gives.
+    fn show_address(&mut self, shown: &ShownAddress) {
+        let branch = match shown.branch {
+            0 => String::from("Receiving"),
+            1 => String::from("Change"),
+            branch => format!("Branch {branch}"),
+        };
+        self.set("wallet.name", Var::Str(shown.wallet.clone()));
+        self.set("index", Var::Int(i64::from(shown.index)));
+        self.set("branch", Var::Str(branch));
+        self.set("address", Var::Str(shown.address.clone()));
+        self.set("policy", Var::Str(shown.policy.clone()));
     }
 
     /// What the wallet must do before a row is applied, or the row is refused: the model
@@ -1005,27 +1075,54 @@ impl Model {
 
     /// Closes what a request left open when a row walked out of it without `$pop`. The
     /// screen the request opened over stays on the stack: a row that walks out does not
-    /// take it, only `$pop` does, so the way back from the walk-out closes on it.
-    fn leave_request(&mut self) {
+    /// take it, only `$pop` does, so the way back from the walk-out closes on it. True
+    /// when a wallet's screen got its own back.
+    fn leave_request(&mut self) -> bool {
         if self.in_host_request {
             self.in_host_request = false;
             self.as_popup = false;
-            self.request_over();
+            self.request_over()
+        } else {
+            false
         }
     }
 
     /// The request of the host is over, however it ended: what was read or sent for it is
-    /// forgotten here, and in the wallet.
-    fn request_over(&mut self) {
+    /// forgotten here and in the wallet, and what its popup wrote over the screen under
+    /// it is put back. True when a wallet's screen got its own back.
+    fn request_over(&mut self) -> bool {
         self.review_open = false;
         self.host_flags.clear();
         self.host_args.clear();
-        for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs"] {
+        for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs", "sighash"] {
             self.vars.remove(var);
         }
         self.forget_words();
         self.answer_signed = None;
+        let under = self.wallet_under.take();
+        let back = under.is_some();
+        if let Some(under) = under {
+            for (name, value) in Self::WALLET_VARS.iter().zip(under) {
+                match value {
+                    Some(value) => {
+                        self.vars.insert((*name).to_string(), value);
+                    }
+                    None => {
+                        self.vars.remove(*name);
+                    }
+                }
+            }
+        }
         self.crypto.cancel();
+        back
+    }
+
+    /// Keeps what the wallet's screens show for the screen under the popup a request is
+    /// about to open: the popup writes the wallet of the request into the variables
+    /// ([`Model::WALLET_VARS`]), and the screen the device was on has its own back when
+    /// the request is over, whatever closes it.
+    fn keep_wallet_screen(&mut self) {
+        self.wallet_under = Some(core::array::from_fn(|at| self.vars.get(Self::WALLET_VARS[at]).cloned()));
     }
 
     /// The words the host sent for an import are not the model's to keep: they are the
@@ -1091,14 +1188,35 @@ impl Model {
     }
 
     /// The last screen of a request that was signed: USB answers with the PSBT itself,
-    /// so the answer is made the moment that screen is reached.
-    fn signed(&mut self) {
-        if self.review_open && self.state == "alert.tx_signed" && self.host_result.is_none() {
-            self.review_open = false;
-            let answer = self.crypto.sign().unwrap_or_else(|refused| refused);
-            self.host_result = Some(answer.clone());
-            self.answer_signed = Some(answer);
+    /// so the answer is made the moment that screen is reached. `false` when the signature
+    /// failed: the host has the line of the refusal, and the screen that says the
+    /// transaction is signed must not stay up.
+    fn signed(&mut self) -> bool {
+        if !(self.review_open && self.state == "alert.tx_signed" && self.host_result.is_none()) {
+            return true;
         }
+        self.review_open = false;
+        // what the user chose on the prompt about sighash flags is the spec's variable
+        // `sighash`: `ALL` is "Only sign ALL", anything else the types provided
+        let sighash = if self.str_var("sighash") == "ALL" { Sighash::DefaultOnly } else { Sighash::Provided };
+        match self.crypto.sign(sighash) {
+            Ok(answer) => {
+                self.host_result = Some(answer.clone());
+                self.answer_signed = Some(answer);
+                true
+            }
+            Err(refused) => {
+                self.host_result = Some(refused);
+                false
+            }
+        }
+    }
+
+    /// The request ends here with a refusal of the wallet: back to the screen the request
+    /// came from, the way a request the user backed out of ends.
+    fn request_refused(&mut self) -> Snapshot {
+        self.leave_request();
+        self.close_host_popup()
     }
 
     /// The name and the descriptor of the wallet the host wants to add.
@@ -1205,6 +1323,14 @@ impl Model {
     }
 
 
+/// Whether the first 40 bytes of a request say `index=`, as the legacy reads them
+/// (`parse_stream` of its wallets app, `stream.read(40)`).
+fn names_an_index(request: &str) -> bool {
+    let head = request.as_bytes();
+    let head = &head[..head.len().min(40)];
+    head.windows(6).any(|window| window == b"index=")
+}
+
 /// The popup a host request showed first (later screens of the same request are not reported).
 fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot {
     for s in &model.trace {
@@ -1223,8 +1349,14 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             prefix
         } else if request.starts_with("cHNi") || request.starts_with("UR:") {
             "sign".into()
-        } else if request.contains('&') || prefix.starts_with("addwallet") {
+        } else if (request.contains('&') || request.contains("tr(") || request.contains("wsh(") || request.contains("sh(")) && !request.contains('?') || prefix.starts_with("addwallet") {
+            // the markers of a descriptor in the wallets app of the legacy (`parse_stream`),
+            // unless a `?` is in it: then it is an address to verify
             "addwallet".into()
+        } else if request.starts_with("bitcoin:") || request.starts_with("BITCOIN:") || Self::names_an_index(request) {
+            // the wallets app of the legacy claims a request that starts with the scheme of
+            // an address, or says `index=` in its first 40 bytes, before the import does
+            "verify_address".into()
         } else {
             "import_mnemonic".into()
         }
@@ -1249,7 +1381,8 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         match cmd_id {
             "listwallets" => {
                 let names: Vec<String> = match self.vars.get("wallets") { Some(Var::List(l)) => l.clone(), _ => vec![] };
-                format!("[{}]", names.iter().map(|n| format!("\"{}\"", n)).collect::<Vec<_>>().join(", "))
+                // the names as the legacy writes them: `json.dumps` of Python
+                format!("[{}]", names.iter().map(|n| json_string(n)).collect::<Vec<_>>().join(", "))
             }
             "getlabel" => { let l = self.str_var("label"); if l.is_empty() { "Specter-DIY".into() } else { l } }
             other => {
@@ -1282,6 +1415,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         }
         self.host_result = None;
         self.answer_signed = None;
+        self.wallet_under = None;
         self.host_cmd = Some(cmd_id.clone());
         // a request told by its payload (a bare PSBT, a descriptor, the words of a mnemonic)
         // is all args; one with its command word is what follows the word
@@ -1297,8 +1431,19 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         let first = self.host_first_screen(&cmd_id);
         let first = match first.as_deref() {
             Some("prompt.signmessage") => {
-                self.set("path", Var::Str(request.splitn(3, ' ').nth(1).unwrap_or("").into()));
-                Some(self.open_host("prompt.signmessage"))
+                // the user signs what the screen shows: the wallet reads the request
+                // before the screen opens
+                match self.crypto.show_message(&self.host_args, &self.str_var("network")) {
+                    Err(refused) => {
+                        self.host_result = Some(refused);
+                        None
+                    }
+                    Ok(shown) => {
+                        self.set("path", Var::Str(shown.path));
+                        self.set("message", Var::Str(shown.message));
+                        Some(self.open_host("prompt.signmessage"))
+                    }
+                }
             }
             Some("prompt.setlabel") => {
                 let new_label = request.splitn(2, ' ').nth(1).unwrap_or("").to_string();
@@ -1311,20 +1456,62 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             Some("wallet.confirm") => {
                 let (name, descriptor) = self.host_wallet();
                 self.set("new wallet name", Var::Str(name.clone()));
-                self.set("wallet.name", Var::Str(name.clone()));
-                // whether one of the keys is the device's is the wallet's to say
-                match self.crypto.check_wallet(&name, &descriptor) {
+                // whether one of the keys is the device's is the wallet's to say; the wallet
+                // of the device is written over only where a popup opens
+                let screen = match self.crypto.check_wallet(&name, &descriptor) {
                     Err(refused) => {
                         self.host_result = Some(refused);
                         None
                     }
-                    Ok(true) => Some(self.open_host("wallet.confirm")),
-                    Ok(false) => Some(self.open_host("prompt.wallet_nokey")),
-                }
+                    Ok(true) => Some("wallet.confirm"),
+                    Ok(false) => Some("prompt.wallet_nokey"),
+                };
+                screen.map(|screen| {
+                    self.keep_wallet_screen();
+                    self.set("wallet.name", Var::Str(name));
+                    self.open_host(screen)
+                })
             }
             Some("mnemonic.imported") => {
                 self.set("import words", Var::Str(self.host_args.clone()));
                 Some(self.open_host("mnemonic.imported"))
+            }
+            Some("prompt.slip77") => {
+                // the legacy refuses before any screen when the device has no key
+                match self.crypto.slip77() {
+                    Err(refused) => {
+                        self.host_result = Some(refused);
+                        None
+                    }
+                    Ok(_) => Some(self.open_host("prompt.slip77")),
+                }
+            }
+            Some("wallet.address") => {
+                let network = self.str_var("network");
+                // the legacy finds the wallet that owns the address before any screen
+                // opens, and answers without one when it finds none
+                match self.crypto.show_address(&cmd_id, &self.host_args, &network) {
+                    Err(refused) => {
+                        self.host_result = Some(refused);
+                        None
+                    }
+                    Ok(shown) => {
+                        if let Some(shown) = &shown {
+                            self.keep_wallet_screen();
+                            self.show_address(shown);
+                        }
+                        // the legacy answers the address it was asked for, or success for
+                        // one it verified, however the screen closes: Close is how it ends.
+                        // Where no address is known the command table's rule answers
+                        let answer = match shown.as_ref() {
+                            _ if cmd_id == "verify_address" => String::from("success"),
+                            Some(shown) => shown.address.clone(),
+                            None => String::from("success"),
+                        };
+                        self.answer_signed = Some(answer);
+                        Some(self.open_host("wallet.address"))
+                    }
+                }
             }
             Some("prompt.backup") => Some(self.open_host("prompt.backup")),
             _ if cmd_id == "sign" => {
@@ -1722,6 +1909,37 @@ pub fn plain(text: &str) -> String {
     out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// A text as `json.dumps` of Python writes it between quotes: a quote or a backslash
+/// is escaped, and so is every character outside the printable ASCII, as `\u` (so that
+/// the answer of a host command is the line the legacy answers).
+pub fn json_string(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{08}' => out.push_str("\\b"),
+            '\t' => out.push_str("\\t"),
+            '\n' => out.push_str("\\n"),
+            '\u{0c}' => out.push_str("\\f"),
+            '\r' => out.push_str("\\r"),
+            c if (c as u32) < 0x20 || (c as u32) > 0x7e => {
+                let code = c as u32;
+                if code > 0xffff {
+                    // outside the plane a character is a pair of surrogates
+                    let code = code - 0x10000;
+                    out.push_str(&format!("\\u{:04x}\\u{:04x}", 0xd800 + (code >> 10), 0xdc00 + (code & 0x3ff)));
+                } else {
+                    out.push_str(&format!("\\u{code:04x}"));
+                }
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
     let theme = &spec.theme;
     let colors = &theme["colors"];
@@ -1902,25 +2120,24 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                 }
             }
             ("btn", _) => {
-                // buttons of the state fill the template's button boxes in order
-                let idx = out.buttons.len();
-                let text = snap.buttons.get(idx).map(|b| plain(&b.text)).filter(|t| !t.is_empty())
-                    .or_else(|| w["text"].as_str().map(plain).filter(|t| !t.is_empty()));
-                if let Some(text) = text {
-                    // a state with `with_cancel` shows the optional button beside this one as a pair
-                    // (theme button_pair_x / button_pair_width) and this one takes the right half:
-                    // "when with_cancel, Next shrinks to the right half" (PinScreen)
-                    let mut bx = [x, y, ww, h.max(70)];
-                    // the buttons a message box adds take a row under its text, side by side (lv.mbox.add_btns)
-                    if let Some(row) = &mut mbox_row {
-                        bx = [row[0] + row[4] * (row[2] / 2), row[1], row[2] / 2, row[3]];
-                        row[4] += 1;
-                    } else if st.with_cancel && widgets[wi + 1..].iter().any(|n| n["type"] == "btn" && n["optional"].as_bool() == Some(true)) {
-                        let xs: Vec<i64> = layout["button_pair_x"].as_array().map(|a| a.iter().filter_map(|v| v.as_i64()).collect()).unwrap_or_default();
-                        bx = [xs.get(1).copied().unwrap_or(x), y, jint(layout, "button_pair_width", ww), h.max(70)];
-                    }
-                    out.buttons.push(BtnVm { x: bx[0], y: bx[1], w: bx[2], h: bx[3], text, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
+                // the box of this button, met in the template's order, which is the firmware's
+                // order of creation; the buttons of the state take the boxes after the loop, in
+                // the order the boxes stand on the screen
+                // a state with `with_cancel` shows the optional button beside this one as a pair
+                // (theme button_pair_x / button_pair_width) and this one takes the right half:
+                // "when with_cancel, Next shrinks to the right half" (PinScreen)
+                let mut bx = [x, y, ww, h.max(70)];
+                // the buttons a message box adds take a row under its text, side by side (lv.mbox.add_btns)
+                if let Some(row) = &mut mbox_row {
+                    bx = [row[0] + row[4] * (row[2] / 2), row[1], row[2] / 2, row[3]];
+                    row[4] += 1;
+                } else if st.with_cancel && widgets[wi + 1..].iter().any(|n| n["type"] == "btn" && n["optional"].as_bool() == Some(true)) {
+                    let xs: Vec<i64> = layout["button_pair_x"].as_array().map(|a| a.iter().filter_map(|v| v.as_i64()).collect()).unwrap_or_default();
+                    bx = [xs.get(1).copied().unwrap_or(x), y, jint(layout, "button_pair_width", ww), h.max(70)];
                 }
+                // a box with a text of its own is filled already
+                let own = w["text"].as_str().map(plain).filter(|t| !t.is_empty()).unwrap_or_default();
+                out.buttons.push(BtnVm { x: bx[0], y: bx[1], w: bx[2], h: bx[3], text: own, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
             }
             ("ta", _) => {
                 // single line text area: the text typed so far, in the buffer the spec names for this
@@ -2032,6 +2249,22 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
             _ => {}
         }
     }
+    // a row lists its buttons as they stand on the screen, top to bottom then left to right;
+    // the boxes were met in the template's order, which is the firmware's order of creation
+    // (pin.change.old lists Cancel first where the firmware creates next_button first). The
+    // buttons of the state take the boxes in the order the boxes stand; a box left without a
+    // text is not drawn.
+    let mut drawn: Vec<usize> = (0..out.buttons.len()).collect();
+    drawn.sort_by_key(|&k| (out.buttons[k].y, out.buttons[k].x, k));
+    for (k, slot) in drawn.into_iter().enumerate() {
+        if !out.buttons[slot].text.is_empty() {
+            continue;
+        }
+        if let Some(text) = snap.buttons.get(k).map(|b| plain(&b.text)).filter(|t| !t.is_empty()) {
+            out.buttons[slot].text = text;
+        }
+    }
+    out.buttons.retain(|b| !b.text.is_empty());
     // state buttons without a template box: stacked from the bottom
     let placed = out.buttons.len();
     for (i, b) in snap.buttons.iter().skip(placed).enumerate() {
@@ -2057,6 +2290,15 @@ mod view_model_tests {
         }
         fn sign_message(&self, _request: &str, _network: &str) -> Result<String, String> {
             Ok(String::new())
+        }
+        fn show_message(&self, _request: &str, _network: &str) -> Result<ShownMessage, String> {
+            Ok(ShownMessage { path: String::new(), message: String::new() })
+        }
+        fn wallet_address(&self, _wallet: &str, _index: u32, _branch: u32, _network: &str) -> Result<Option<ShownAddress>, String> {
+            Ok(None)
+        }
+        fn show_address(&self, _command: &str, _args: &str, _network: &str) -> Result<Option<ShownAddress>, String> {
+            Ok(None)
         }
         fn slip77(&self) -> Result<String, String> {
             Ok(String::new())
@@ -2089,7 +2331,7 @@ mod view_model_tests {
                 ..Review::default()
             })
         }
-        fn sign(&mut self) -> Result<String, String> {
+        fn sign(&mut self, _sighash: Sighash) -> Result<String, String> {
             Ok("signed".into())
         }
         fn cancel(&mut self) {}
@@ -2288,7 +2530,9 @@ mod view_model_tests {
         model.act(&Action::Click("Change PIN code".into())).expect("Change PIN code row");
         assert_eq!(model.state, "pin.change.old");
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
-        // Cancel takes its box on the left, Next shrinks to the right half of the pair
+        // Cancel takes its box on the left, Next shrinks to the right half of the pair, whatever
+        // the order the firmware creates them in: the row lists them as they stand
+        assert_eq!(model.snapshot().buttons.iter().map(|b| plain(&b.text)).collect::<Vec<_>>(), ["Cancel", "Next"]);
         assert_eq!(vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.h, b.text.as_str())).collect::<Vec<_>>(),
                    [(250, 700, 210, 70, "Next"), (20, 700, 210, 70, "Cancel")]);
     }

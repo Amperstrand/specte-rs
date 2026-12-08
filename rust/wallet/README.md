@@ -299,7 +299,9 @@ let signed = authorization.sign(&signer, &secp)?;         // the wallet's inputs
 A request is denied (a `Deny` finding in its summary) when an input is not the wallet's (unless
 `allow_foreign_inputs`), when a derivation of the wallet names a script that is not the one
 spent or a key that is not the one derived there, or when a derivation names a key of the
-wallet's seed at a place the descriptor does not place; when an input is already finalized, has
+wallet's seed at a place neither the descriptor nor one of the policy's `other_wallets` places
+(an input of another wallet of the device is the warning `other-wallet`: counted for the fee,
+and left to that wallet); when an input is already finalized, has
 no utxo, or names a transaction that is not the one its output is spent from; when an output
 claims to be change and pays another script; when an input of the wallet names a sighash type
 other than `SIGHASH_ALL` (unless `allow_unusual_sighash`, and never one the crate cannot sign);

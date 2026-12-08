@@ -32,6 +32,16 @@ struct Fake {
     made: String,
     /// Whether `phrase` is refused.
     refuses_phrase: bool,
+    /// Whether `slip77` is refused: a device without a key.
+    refuses_slip77: bool,
+    /// Whether the request of a message signature can be read at all.
+    refuses_message: bool,
+    /// The address screen of the wallet, for the wallet list of the device.
+    address: Option<ShownAddress>,
+    /// The index the wallet refuses the address of.
+    address_refused_at: Option<u32>,
+    /// What a request that shows an address answers: the screen it opens, or its refusal.
+    address_request: Result<Option<ShownAddress>, String>,
 }
 
 impl Crypto for Fake {
@@ -43,9 +53,48 @@ impl Crypto for Fake {
         self.log.push(format!("sign_message {request} {network}"));
         Ok("a signature".into())
     }
+    fn wallet_address(
+        &self,
+        wallet: &str,
+        index: u32,
+        branch: u32,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
+        self.log.push(format!(
+            "wallet address {wallet} {index} {branch} {network}"
+        ));
+        if self.address_refused_at == Some(index) {
+            return Err("error: Invalid index 2147483648".into());
+        }
+        Ok(self.address.clone())
+    }
+    fn show_address(
+        &self,
+        command: &str,
+        args: &str,
+        network: &str,
+    ) -> Result<Option<ShownAddress>, String> {
+        self.log
+            .push(format!("show address {command} {args} {network}"));
+        self.address_request.clone()
+    }
+    fn show_message(&self, request: &str, network: &str) -> Result<ShownMessage, String> {
+        self.log.push(format!("show {request} {network}"));
+        if self.refuses_message {
+            return Err("error: Not my fingerprint".into());
+        }
+        Ok(ShownMessage {
+            path: "m/0/1".into(),
+            message: "hello".into(),
+        })
+    }
     fn slip77(&self) -> Result<String, String> {
         self.log.push("slip77".to_string());
-        Ok("a wif".into())
+        if self.refuses_slip77 {
+            Err("error: Device is locked".into())
+        } else {
+            Ok("a wif".into())
+        }
     }
     fn check_wallet(&self, name: &str, descriptor: &str) -> Result<bool, String> {
         self.log.push(format!("check {name} {descriptor}"));
@@ -68,7 +117,7 @@ impl Crypto for Fake {
     fn phrase(&self) -> Result<String, String> {
         self.log.push("phrase".to_string());
         if self.refuses_phrase {
-            Err("error: Wallet error: KeyStoreError".into())
+            Err("error: Invalid mnemonic".into())
         } else {
             Ok(self.made.clone())
         }
@@ -78,7 +127,7 @@ impl Crypto for Fake {
         if self.words_load {
             Ok(())
         } else {
-            Err("error: Wallet error: KeyStoreError".into())
+            Err("error: Invalid mnemonic".into())
         }
     }
     fn load_kept(&mut self, from: &str) -> Result<(), String> {
@@ -92,8 +141,8 @@ impl Crypto for Fake {
         self.log.push(format!("review {psbt} {network}"));
         self.review.clone()
     }
-    fn sign(&mut self) -> Result<String, String> {
-        self.log.push("sign".to_string());
+    fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
+        self.log.push(format!("sign {sighash:?}"));
         self.signature.clone()
     }
     fn cancel(&mut self) {
@@ -109,7 +158,7 @@ const RECORDED: &str = WORDS;
 const PSBT: &str = "cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V";
 const DESCRIPTOR: &str = "wpkh([73c5da0a/44h/1h/0h]tpubDC5/0/*)";
 const REQUEST: &str = "addwallet Legacy&wpkh([73c5da0a/44h/1h/0h]tpubDC5/0/*)";
-const DUPLICATE: &str = "error: Wallet error: Wallet with this descriptor already exists";
+const DUPLICATE: &str = "error: Wallet with this descriptor already exists";
 
 /// A wallet for a test: it answers `ours`, `review` and `words_load` as told, and
 /// signs without complaint.
@@ -127,6 +176,11 @@ fn wallet(
         signature: Ok("signed psbt".into()),
         made: String::new(),
         refuses_phrase: false,
+        refuses_slip77: false,
+        refuses_message: false,
+        address: None,
+        address_refused_at: None,
+        address_request: Ok(None),
     }
 }
 
@@ -180,7 +234,7 @@ fn a_key_the_wallet_cannot_load_is_not_loaded() {
     assert_eq!(model.state, "mnemonic.recover");
     assert_eq!(
         model.act(&Action::Click("\u{F00C} Done".into())),
-        Err("error: Wallet error: KeyStoreError".to_string())
+        Err("error: Invalid mnemonic".to_string())
     );
     assert_eq!(model.state, "mnemonic.recover", "the screen stays");
     assert_ne!(model.vars.get("mnemonic_loaded"), Some(&Var::Bool(true)));
@@ -349,7 +403,7 @@ fn the_warnings_come_in_order_and_nothing_is_signed_before_the_end() {
         .expect("goes on");
     assert_eq!(model.state, "tx.confirm");
     assert!(
-        !log.so_far().iter().any(|c| c == "sign"),
+        !log.so_far().iter().any(|c| c.starts_with("sign")),
         "nothing signed before the user: {:?}",
         log.so_far()
     );
@@ -359,12 +413,94 @@ fn the_warnings_come_in_order_and_nothing_is_signed_before_the_end() {
     assert_eq!(model.host_result.as_deref(), Some("signed psbt"));
     assert_eq!(
         log.so_far(),
-        [format!("review {PSBT} regtest"), "sign".to_string()]
+        [
+            format!("review {PSBT} regtest"),
+            "sign Provided".to_string()
+        ]
+    );
+}
+
+/// The same past the prompts of the flow, and over USB, where the alert is not shown.
+#[test]
+fn a_signature_that_fails_ends_the_request_every_way() {
+    const REFUSED: &str = "error: We didn't add any signatures!";
+    let read = Ok(Review {
+        inputs: 1,
+        unknown_wallet: true,
+        ..Review::default()
+    });
+    let log = Log::default();
+    let (mut model, log) = model_at(
+        "menu.main",
+        Fake {
+            signature: Err(REFUSED.to_string()),
+            ..wallet(&log, Ok(true), read.clone(), true)
+        },
+    );
+    assert_eq!(
+        model
+            .host_begin(&format!("sign {PSBT}"))
+            .expect("a screen")
+            .state,
+        "prompt.unknown_wallet"
+    );
+    model
+        .act(&Action::Click("Confirm".into()))
+        .expect("the prompt");
+    assert_eq!(model.state, "tx.confirm");
+    assert!(model.host_result.is_none());
+    let last = model
+        .act(&Action::Click("Confirm".into()))
+        .expect("the signature");
+    assert_eq!((last.state.as_str(), last.popup), ("menu.main", false));
+    assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    assert!(!model.in_host_request());
+    assert_eq!(log.so_far().last().map(String::as_str), Some("cancel"));
+
+    let log = Log::default();
+    let (mut model, _) = model_at(
+        "menu.main",
+        Fake {
+            signature: Err(REFUSED.to_string()),
+            ..wallet(&log, Ok(true), read, true)
+        },
+    );
+    model
+        .host(&format!("sign {PSBT}"), Some("Confirm"))
+        .expect("the request ends");
+    assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    // the screen returned is the first one the user has to answer; the request is over
+    assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    assert_eq!(model.state, "menu.main");
+    assert!(!model.in_host_request());
+}
+
+/// A quote or a backslash in the name of a wallet is escaped in what `listwallets`
+/// answers, as JSON quotes it.
+#[test]
+fn wallet_names_are_quoted_as_json_quotes_them() {
+    let log = Log::default();
+    let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    model.vars.insert(
+        "wallets".to_string(),
+        Var::List(vec![
+            "Default".into(),
+            "My \"Wallet\"".into(),
+            "Back\\slash".into(),
+            "\u{c9}coin".into(),
+            "Tab\there".into(),
+        ]),
+    );
+    assert!(model.host_begin("listwallets").is_none());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("[\"Default\", \"My \\\"Wallet\\\"\", \"Back\\\\slash\", \"\\u00c9coin\", \"Tab\\there\"]")
     );
 }
 
 /// "Only sign ALL" goes past the warning while an input still has the default type:
-/// the flag of the review is what the row asks for.
+/// the flag of the review is what the row asks for. The choice is the wallet's at the
+/// signature.
 #[test]
 fn only_sign_all_is_there_while_an_input_keeps_the_default_type() {
     let read = Review {
@@ -374,7 +510,7 @@ fn only_sign_all_is_there_while_an_input_keeps_the_default_type() {
         ..Review::default()
     };
     let log = Log::default();
-    let (mut model, _log) = model_at("menu.main", wallet(&log, Ok(true), Ok(read), true));
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), Ok(read), true));
     model.host_begin(&format!("sign {PSBT}")).expect("a screen");
     assert_eq!(model.state, "prompt.sighash");
     assert_eq!(model.vars.get("num_inputs"), Some(&Var::Int(2)));
@@ -385,6 +521,145 @@ fn only_sign_all_is_there_while_an_input_keeps_the_default_type() {
     assert_eq!(
         model.state, "tx.confirm",
         "2 inputs, none signed: the already-signed warning is skipped"
+    );
+    model.act(&Action::Click("Confirm".into())).expect("signed");
+    assert_eq!(
+        log.so_far(),
+        [
+            format!("review {PSBT} regtest"),
+            "sign DefaultOnly".to_string()
+        ]
+    );
+}
+
+/// The choice of the prompt about sighash flags does not outlive its request: the next
+/// one is asked for again, and signed with what its user chose.
+#[test]
+fn the_sighash_choice_is_forgotten_with_its_request() {
+    let custom = Review {
+        inputs: 2,
+        custom_sighash: true,
+        only_custom_sighash: false,
+        ..Review::default()
+    };
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), Ok(custom), true));
+    model.host_begin(&format!("sign {PSBT}")).expect("a screen");
+    model
+        .act(&Action::Click("Only sign ALL".into()))
+        .expect("only ALL");
+    assert_eq!(model.str_var("sighash"), "ALL");
+    model.act(&Action::Click("Confirm".into())).expect("signed");
+    model.act(&Action::Click("Close".into())).expect("closed");
+    assert_eq!(model.str_var("sighash"), "");
+    assert!(log.so_far().contains(&"sign DefaultOnly".to_string()));
+
+    model.host_begin(&format!("sign {PSBT}")).expect("a screen");
+    assert_eq!(model.state, "prompt.sighash", "asked again");
+    model
+        .act(&Action::Click("Proceed anyway".into()))
+        .expect("anyway");
+    model.act(&Action::Click("Confirm".into())).expect("signed");
+    assert_eq!(
+        log.so_far()
+            .iter()
+            .filter(|c| c.starts_with("sign "))
+            .count(),
+        2
+    );
+    assert!(log.so_far().contains(&"sign Provided".to_string()));
+}
+
+/// `slip77` opens the prompt the command table names; what the wallet answers is the
+/// answer of the host, a refusal when it gives none. A device without a key refuses
+/// before any screen, as the legacy does.
+#[test]
+fn the_blinding_key_is_asked_for_on_its_prompt() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let first = model.host_begin("slip77").expect("a screen");
+    assert_eq!(first.state, "prompt.slip77");
+    // asked whether there is a key: nothing is answered before the user
+    assert_eq!(log.so_far(), ["slip77".to_string()]);
+    assert!(model.host_result.is_none());
+    model
+        .act(&Action::Click("Confirm".into()))
+        .expect("confirmed");
+    assert_eq!(model.host_result.as_deref(), Some("a wif"));
+    assert_eq!(
+        log.so_far(),
+        ["slip77", "slip77", "cancel"].map(String::from)
+    );
+
+    model.host_begin("slip77").expect("a screen");
+    model
+        .act(&Action::Click("Cancel".into()))
+        .expect("cancelled");
+    assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
+    // a Cancel answers no key: of the three calls, two ask whether there is a key
+    assert_eq!(
+        log.so_far()
+            .iter()
+            .filter(|c| c.as_str() == "slip77")
+            .count(),
+        3
+    );
+
+    let log = Log::default();
+    let mut fake = wallet(&log, Ok(true), one_input(), true);
+    fake.refuses_slip77 = true;
+    let (mut model, log) = model_at("menu.main", fake);
+    assert!(model.host_begin("slip77").is_none());
+    assert_eq!(model.state, "menu.main");
+    assert!(!model.in_host_request());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: Device is locked")
+    );
+    assert_eq!(log.so_far(), ["slip77".to_string()]);
+}
+
+/// The prompt of a message signature shows what the wallet read of the request, the path
+/// of the title and the message; a request the wallet cannot read opens no screen.
+#[test]
+fn the_prompt_of_a_message_signature_shows_the_message() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let first = model
+        .host_begin("signmessage 73c5da0a/0/1 ascii:hello")
+        .expect("a screen");
+    assert_eq!(first.state, "prompt.signmessage");
+    assert_eq!(first.title, "Sign message with private key at m/0/1?");
+    assert!(
+        first.message.contains(
+            "__________________________________\nhello\n__________________________________"
+        ),
+        "{}",
+        first.message
+    );
+    assert_eq!(model.str_var("path"), "m/0/1");
+    assert_eq!(model.str_var("message"), "hello");
+    assert_eq!(
+        log.so_far().last().map(String::as_str),
+        Some("show 73c5da0a/0/1 ascii:hello regtest")
+    );
+
+    let log = Log::default();
+    let mut fake = wallet(&log, Ok(true), one_input(), true);
+    fake.refuses_message = true;
+    let (mut model, log) = model_at("menu.main", fake);
+    assert!(model
+        .host_begin("signmessage 73c5da0a/0/1 ascii:hello")
+        .is_none());
+    assert_eq!(model.state, "menu.main");
+    assert!(!model.in_host_request());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: Not my fingerprint")
+    );
+    assert_eq!(
+        log.so_far(),
+        ["show 73c5da0a/0/1 ascii:hello regtest".to_string()]
     );
 }
 
@@ -428,7 +703,7 @@ fn a_cancelled_request_signs_nothing() {
 /// A request the wallet refuses to sign gets no screen: the refusal is the answer.
 #[test]
 fn a_refused_request_shows_nothing() {
-    const REFUSED: &str = "error: Wallet error: taproot-denied: taproot is not this wallet's";
+    const REFUSED: &str = "error: taproot-denied: taproot is not this wallet's";
     let log = Log::default();
     let (mut model, log) = model_at(
         "menu.main",
@@ -441,11 +716,12 @@ fn a_refused_request_shows_nothing() {
     assert_eq!(log.so_far(), [format!("review {PSBT} regtest")]);
 }
 
-/// What the wallet refuses to sign when asked is not signed: its refusal is the answer.
+/// What the wallet refuses to sign when asked is not signed: its refusal is the answer,
+/// and the screen that says the transaction is signed does not stay up. The request ends
+/// as one the user backed out of: nothing of it is left for a later tap.
 #[test]
 fn what_the_wallet_refuses_to_sign_is_not_signed() {
-    const REFUSED: &str =
-        "error: Wallet error: key-mismatch: the key is not the one the input names";
+    const REFUSED: &str = "error: key-mismatch: the key is not the one the input names";
     let log = Log::default();
     let (mut model, log) = model_at(
         "menu.main",
@@ -454,15 +730,23 @@ fn what_the_wallet_refuses_to_sign_is_not_signed() {
             ..wallet(&log, Ok(true), one_input(), true)
         },
     );
-    model.host_begin(&format!("sign {PSBT}")).expect("a screen");
-    model
+    let first = model.host_begin(&format!("sign {PSBT}")).expect("a screen");
+    assert_eq!(first.state, "tx.confirm");
+    assert!(model.host_result.is_none());
+    let last = model
         .act(&Action::Click("Confirm".into()))
         .expect("the end of the screens");
-    assert_eq!(model.state, "alert.tx_signed");
+    assert_eq!(last.state, "menu.main");
+    assert!(!last.popup);
     assert_eq!(model.host_result.as_deref(), Some(REFUSED));
+    assert!(!model.in_host_request());
     assert_eq!(
         log.so_far(),
-        [format!("review {PSBT} regtest"), "sign".to_string()]
+        [
+            format!("review {PSBT} regtest"),
+            "sign Provided".to_string(),
+            "cancel".to_string()
+        ]
     );
 }
 
@@ -513,6 +797,22 @@ fn the_confirmation_shows_what_the_wallet_read() {
     );
 }
 
+/// The recorded answers read nothing, so the title of the confirmation is the one of the
+/// spec, its placeholder included: what the stories of the spec and of the generated tier
+/// expect of a device that replays the recorded answers. The firmware shows there what it
+/// read, an amount and the wallet it came from, as the wallet behind the device does.
+#[test]
+fn the_confirmation_of_the_recorded_answers_keeps_the_title_of_the_spec() {
+    let mut vars = BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str("regtest".into()));
+    let mut model = Model::new(Spec::load(), "menu.main", vars);
+    let snap = model
+        .host_begin(&format!("sign {PSBT}"))
+        .expect("the confirmation");
+    assert_eq!(snap.state, "tx.confirm");
+    assert_eq!(snap.title, "Inputs:\n{{inputs summary}}");
+}
+
 /// The answers that need no screen go to the wallet with the request and the network.
 #[test]
 fn an_answer_without_a_screen_comes_from_the_wallet() {
@@ -528,7 +828,9 @@ fn an_answer_without_a_screen_comes_from_the_wallet() {
 
 /// A request whose screens give no answer of their own ends the way the user left it, as
 /// the simulator ends it: confirmed is a success, backed out is the user's cancel. Either
-/// way the request is closed whole, and the wallet hears of it.
+/// way the request is closed whole, and the wallet hears of it. The legacy firmware closes
+/// its popup the same way; its USB host answers a confirmed import "error: User cancelled"
+/// all the same, the key loaded: the answer here is the one of the command table of the spec.
 #[test]
 fn a_request_with_no_answer_of_its_own_ends_the_way_the_user_left_it() {
     let log = Log::default();
@@ -1007,7 +1309,7 @@ fn a_wallet_without_the_phrase_refuses_the_way_to_the_export() {
     let depth = model.stack.len();
     assert_eq!(
         model.act(&Action::Click("Confirm".into())),
-        Err("error: Wallet error: KeyStoreError".to_string())
+        Err("error: Invalid mnemonic".to_string())
     );
     assert_eq!(model.state, "prompt.mnemonic_warning", "the screen stays");
     assert_eq!(model.stack.len(), depth, "nothing pushed for the way");
@@ -1100,7 +1402,10 @@ fn a_sign_on_the_device_after_a_usb_sign_signs_nothing_of_it() {
         "no host is waiting for this one"
     );
     assert_eq!(
-        log.so_far().iter().filter(|c| *c == "sign").count(),
+        log.so_far()
+            .iter()
+            .filter(|c| c.starts_with("sign"))
+            .count(),
         1,
         "{:?}",
         log.so_far()
@@ -1217,4 +1522,554 @@ fn the_recorded_wallet_answers_where_no_wallet_is_given() {
     );
     model.host_begin("getrandom");
     assert_eq!(model.host_result.as_deref(), Some("success"));
+}
+
+/// What the legacy simulator showed on the address screens of its probe of 2026-12-08.
+fn default_address(index: u32, branch: u32, address: &str) -> ShownAddress {
+    ShownAddress {
+        wallet: "Default".into(),
+        index,
+        branch,
+        address: address.into(),
+        policy: "Native Segwit, single key".into(),
+    }
+}
+
+/// The address screen of the device shows what the wallet derives for the index it is
+/// at, and asks again for the next one; where the wallet knows no address nothing is set.
+#[test]
+fn the_address_screen_shows_what_the_wallet_derives() {
+    let a0 = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address = Some(default_address(0, 0, a0));
+    let (mut model, log) = model_at("wallet.address", fake);
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    // nothing is known before the screen is entered or moved on
+    assert_eq!(model.str_var("address"), "");
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    assert_eq!(model.str_var("address"), a0);
+    assert_eq!(model.str_var("policy"), "Native Segwit, single key");
+    model
+        .act(&Action::Click("\u{F053}".into()))
+        .expect("the index before");
+    // the wallet was asked for the index the screen had moved to, both times
+    assert_eq!(
+        log.so_far(),
+        [
+            "wallet address Default 1 0 regtest",
+            "wallet address Default 0 0 regtest"
+        ]
+    );
+    // where the wallet knows no address (the recorded answers) nothing is set: the
+    // screen keeps what its tables wrote
+    let (mut model, _) = model_at(
+        "wallet.address",
+        wallet(&Log::default(), Ok(true), one_input(), true),
+    );
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .vars
+        .insert("address".into(), Var::Str("of the tables".into()));
+    model
+        .vars
+        .insert("policy".into(), Var::Str("of the tables".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    assert_eq!(
+        (
+            model.str_var("address").as_str(),
+            model.str_var("policy").as_str()
+        ),
+        ("of the tables", "of the tables")
+    );
+
+    // a place the wallet refuses leaves the screen no address: the one it showed before
+    // is not shown under this place, and the place before shows it again
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address = Some(default_address(0, 0, a0));
+    fake.address_refused_at = Some(2);
+    let (mut model, _) = model_at("wallet.address", fake);
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the refused index");
+    assert_eq!(
+        (
+            model.str_var("address").as_str(),
+            model.str_var("policy").as_str()
+        ),
+        ("", "")
+    );
+    model
+        .act(&Action::Click("\u{F053}".into()))
+        .expect("the index before");
+    assert_eq!(
+        (
+            model.str_var("address").as_str(),
+            model.str_var("policy").as_str()
+        ),
+        (a0, "Native Segwit, single key")
+    );
+}
+
+/// A request to show an address opens the screen of the wallet that owns it, with what
+/// the wallet says, and answers the address however the screen closes; a verified one
+/// answers success; one the wallet refuses opens nothing and answers its line.
+#[test]
+fn a_request_to_show_an_address_opens_the_screen_of_the_wallet() {
+    let address = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address_request = Ok(Some(default_address(2, 1, address)));
+    let (mut model, log) = model_at("menu.main", fake);
+    let first = model
+        .host_begin("showaddr wpkh m/84h/1h/0h/0/0")
+        .expect("a screen");
+    assert!(first.popup);
+    assert_eq!(first.state, "wallet.address");
+    assert_eq!(
+        (
+            model.str_var("wallet.name").as_str(),
+            model.vars.get("index").cloned(),
+            model.str_var("branch").as_str()
+        ),
+        ("Default", Some(Var::Int(2)), "Change")
+    );
+    assert_eq!(model.str_var("address"), address);
+    model.act(&Action::Click("Close".into())).expect("closed");
+    assert_eq!(model.host_result.as_deref(), Some(address));
+    assert_eq!(
+        log.so_far(),
+        [
+            "show address showaddr wpkh m/84h/1h/0h/0/0 regtest",
+            "cancel"
+        ]
+    );
+
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address_request = Ok(Some(default_address(1, 0, address)));
+    let (mut model, _) = model_at("menu.main", fake);
+    assert!(
+        model
+            .host_begin(&format!("bitcoin:{address}?index=1"))
+            .expect("a screen")
+            .popup
+    );
+    model.act(&Action::Click("Close".into())).expect("closed");
+    assert_eq!(model.host_result.as_deref(), Some("success"));
+
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address_request = Err("error: Can't find wallet owning address bcrt1qabc".into());
+    let (mut model, log) = model_at("menu.main", fake);
+    assert!(model.host_begin("showaddr pkh m/84h/1h/0h/0/0").is_none());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: Can't find wallet owning address bcrt1qabc")
+    );
+    assert_eq!(
+        log.so_far(),
+        ["show address showaddr pkh m/84h/1h/0h/0/0 regtest"]
+    );
+}
+
+/// A request to show an address over the address screen of the device writes its own
+/// wallet, place and address into the variables the screen shows; the screen under the
+/// popup has its own back when the popup closes, in what it shows and in the wallet a
+/// row of the device acts on.
+#[test]
+fn a_request_over_the_address_screen_leaves_it_as_it_was() {
+    let a0 = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+    let other = "bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw";
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address = Some(default_address(0, 0, a0));
+    fake.address_request = Ok(Some(ShownAddress {
+        wallet: "Nested".into(),
+        index: 2,
+        branch: 1,
+        address: other.into(),
+        policy: "Nested Segwit, single key".into(),
+    }));
+    let (mut model, log) = model_at("wallet.address", fake);
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    let before = model.trace.last().unwrap().clone();
+    let shown = |model: &Model| {
+        (
+            model.str_var("wallet.name"),
+            model.vars.get("index").cloned(),
+            model.str_var("branch"),
+            model.str_var("address"),
+            model.str_var("policy"),
+        )
+    };
+    let mine = (
+        "Default".to_string(),
+        Some(Var::Int(1)),
+        "Receiving".to_string(),
+        a0.to_string(),
+        "Native Segwit, single key".to_string(),
+    );
+    assert_eq!(shown(&model), mine);
+    let first = model
+        .host_begin("showaddr wpkh m/84h/1h/0h/1/2")
+        .expect("a screen");
+    assert!(first.popup);
+    assert_eq!(
+        shown(&model),
+        (
+            "Nested".to_string(),
+            Some(Var::Int(2)),
+            "Change".to_string(),
+            other.to_string(),
+            "Nested Segwit, single key".to_string(),
+        )
+    );
+    let closed = model.act(&Action::Click("Close".into())).expect("closed");
+    // the screen the popup covered is back, with what it showed
+    assert_eq!(
+        (closed.popup, closed.state.as_str()),
+        (false, "wallet.address")
+    );
+    assert_eq!(
+        (
+            closed.title.as_str(),
+            closed.note.as_str(),
+            closed.message.as_str()
+        ),
+        (
+            before.title.as_str(),
+            before.note.as_str(),
+            before.message.as_str()
+        )
+    );
+    assert_eq!(shown(&model), mine);
+    // the host has the address of the request
+    assert_eq!(model.host_result.as_deref(), Some(other));
+    // the way on is the device's own, and so is the wallet a row of the device acts on
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    assert_eq!(
+        (
+            model.str_var("wallet.name").as_str(),
+            model.vars.get("index").cloned(),
+            model.str_var("address").as_str()
+        ),
+        ("Default", Some(Var::Int(2)), a0)
+    );
+    model
+        .act(&Action::Click("\u{F013} Settings".into()))
+        .expect("the menu of the wallet");
+    model
+        .act(&Action::Click("\u{F014} Delete wallet".into()))
+        .expect("the prompt");
+    assert!(model.trace.last().unwrap().message.contains("\"Default\""));
+    model
+        .act(&Action::Click("Confirm".into()))
+        .expect("deleted");
+    assert_eq!(
+        log.so_far(),
+        [
+            "wallet address Default 1 0 regtest",
+            "show address showaddr wpkh m/84h/1h/0h/1/2 regtest",
+            "cancel",
+            "wallet address Default 2 0 regtest",
+            "remove Default"
+        ]
+    );
+}
+
+/// The wallet the device is on, with its address shown at its first index.
+fn on_the_address_screen(fake: Fake) -> Model {
+    let mut model = model_at("wallet.address", fake).0;
+    model
+        .vars
+        .insert("wallet.name".into(), Var::Str("Default".into()));
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    model
+}
+
+/// What a request to show an address gives: an address of another wallet of the device,
+/// on its change branch.
+fn request_address() -> ShownAddress {
+    ShownAddress {
+        wallet: "Nested".into(),
+        index: 2,
+        branch: 1,
+        address: "bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw".into(),
+        policy: "Nested Segwit, single key".into(),
+    }
+}
+
+/// A popup of a request to show an address over the address screen of the device: the
+/// wallet and the place the request names are on it.
+fn address_popup(model: &mut Model, request: &str) -> Snapshot {
+    let first = model.host_begin(request).expect("a screen");
+    assert!(first.popup && first.state == "wallet.address");
+    assert_eq!(
+        (
+            model.str_var("wallet.name").as_str(),
+            model.vars.get("index").cloned(),
+            model.str_var("branch").as_str()
+        ),
+        ("Nested", Some(Var::Int(2)), "Change")
+    );
+    first
+}
+
+/// A way out of the popup that is not Close (Settings) ends on a screen of the wallet
+/// the device is on: the wallet of the request is gone from it at once, in what is
+/// returned and in what is kept of the screen.
+#[test]
+fn a_way_out_of_the_popup_is_the_device_s_own() {
+    let a0 = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+    let other = "bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw";
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address = Some(default_address(0, 0, a0));
+    fake.address_request = Ok(Some(request_address()));
+    let mut model = on_the_address_screen(fake);
+    address_popup(&mut model, "showaddr wpkh m/84h/1h/0h/1/2");
+    let out = model
+        .act(&Action::Click("\u{F013} Settings".into()))
+        .expect("the menu of the wallet");
+    assert_eq!((out.popup, out.state.as_str()), (false, "wallet.menu"));
+    assert_eq!(model.str_var("wallet.name"), "Default");
+    assert!(out.title.contains("Default"), "{}", out.title);
+    assert!(!out.title.contains("Nested"), "{}", out.title);
+    assert_eq!(model.trace.last().unwrap().title, out.title);
+    assert_eq!(model.snapshot().title, out.title);
+    // the host has the address of the request, whatever closed its screen
+    assert_eq!(model.host_result.as_deref(), Some(other));
+    assert!(!model.in_host_request());
+}
+
+/// A request over one still open, and one over a screen that has no wallet, end as the
+/// first one does: the screen the device was on has its own back when the last request
+/// is over.
+#[test]
+fn a_request_over_a_request_and_over_a_screen_without_a_wallet() {
+    let a0 = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+    let other = "bcrt1q9u62588spffmq4dzjxsr5l297znf3z6jkgnhsw";
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address = Some(default_address(0, 0, a0));
+    fake.address_request = Ok(Some(request_address()));
+    let mut model = on_the_address_screen(fake);
+    address_popup(&mut model, "showaddr wpkh m/84h/1h/0h/1/2");
+    address_popup(&mut model, "showaddr wpkh m/84h/1h/0h/1/3");
+    model.act(&Action::Click("Close".into())).expect("closed");
+    assert_eq!(
+        (
+            model.str_var("wallet.name").as_str(),
+            model.vars.get("index").cloned(),
+            model.str_var("branch").as_str(),
+            model.str_var("address").as_str()
+        ),
+        ("Default", Some(Var::Int(1)), "Receiving", a0)
+    );
+    // the host has the address of the last request
+    assert_eq!(model.host_result.as_deref(), Some(other));
+    assert!(!model.in_host_request());
+
+    let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
+    fake.address_request = Ok(Some(request_address()));
+    let (mut model, _) = model_at("menu.main", fake);
+    // the five variables of a wallet's screen (the request also leaves `import words`,
+    // empty, as every request does)
+    let before: Vec<(String, Option<Var>)> =
+        ["wallet.name", "index", "branch", "address", "policy"]
+            .iter()
+            .map(|name| (name.to_string(), model.vars.get(*name).cloned()))
+            .collect();
+    let first = model
+        .host_begin("showaddr wpkh m/84h/1h/0h/1/2")
+        .expect("a screen");
+    assert_eq!(first.state, "wallet.address");
+    let closed = model.act(&Action::Click("Close".into())).expect("closed");
+    assert_eq!((closed.popup, closed.state.as_str()), (false, "menu.main"));
+    let after: Vec<(String, Option<Var>)> = ["wallet.name", "index", "branch", "address", "policy"]
+        .iter()
+        .map(|name| (name.to_string(), model.vars.get(*name).cloned()))
+        .collect();
+    assert_eq!(after, before);
+}
+
+/// The popup of a request to add a wallet names the wallet of the request; the screen
+/// of the wallet the device is on has its own wallet back when the request is over,
+/// whether the user confirmed, cancelled, or the wallet refused before any popup.
+#[test]
+fn the_popup_of_a_request_to_add_a_wallet_leaves_the_wallet_of_the_device() {
+    let a0 = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+    for (ours, tap) in [
+        (Ok(true), "Confirm"),
+        (Ok(true), "Cancel"),
+        (Ok(false), "Confirm"),
+    ] {
+        let mut fake = wallet(&Log::default(), ours, one_input(), true);
+        fake.address = Some(default_address(0, 0, a0));
+        let mut model = on_the_address_screen(fake);
+        let title = model.snapshot().title;
+        let first = model.host_begin(REQUEST).expect("a screen");
+        if first.state == "prompt.wallet_nokey" {
+            model
+                .act(&Action::Click("Confirm".into()))
+                .expect("goes on");
+        }
+        assert_eq!(model.state, "wallet.confirm");
+        assert_eq!(model.str_var("wallet.name"), "Legacy");
+        let back = model.act(&Action::Click(tap.into())).expect("closed");
+        assert_eq!(
+            (back.popup, back.state.as_str(), back.title.as_str()),
+            (false, "wallet.address", title.as_str())
+        );
+        assert_eq!(model.str_var("wallet.name"), "Default");
+        assert!(!model.in_host_request());
+        // the way on is the device's own: the next index is of its wallet
+        model
+            .act(&Action::Click("\u{F054}".into()))
+            .expect("the next index");
+        assert_eq!(
+            (
+                model.str_var("wallet.name").as_str(),
+                model.vars.get("index").cloned(),
+                model.str_var("address").as_str()
+            ),
+            ("Default", Some(Var::Int(2)), a0)
+        );
+    }
+
+    // refused before any popup: nothing is written over the wallet of the device
+    let mut fake = wallet(
+        &Log::default(),
+        Err(DUPLICATE.to_string()),
+        one_input(),
+        true,
+    );
+    fake.address = Some(default_address(0, 0, a0));
+    let mut model = on_the_address_screen(fake);
+    assert!(model.host_begin(REQUEST).is_none());
+    assert_eq!(model.str_var("wallet.name"), "Default");
+    assert_eq!(model.str_var("address"), a0);
+}
+
+/// A payload with a marker of a descriptor is a wallet to add, as the wallets app of
+/// the legacy reads it; with a `?` in it the index is named, and it is an address to
+/// verify.
+#[test]
+fn a_descriptor_is_known_by_its_markers() {
+    let (mut model, _) = model_at(
+        "menu.main",
+        wallet(&Log::default(), Ok(true), one_input(), true),
+    );
+    for descriptor in [
+        "wsh(sortedmulti(1,[73c5da0a/48h/1h/0h]tpubDC5/0/*,[73c5da0a/48h/1h/1h]tpubDC6/0/*))",
+        "sh(wpkh([73c5da0a/49h/1h/0h]tpubDC5/0/*))",
+        "tr([73c5da0a/86h/1h/0h]tpubDC5/0/*)",
+        "wpkh([73c5da0a/84h/1h/0h]tpubDC5/0/*)&Named",
+    ] {
+        let first = model.host_begin(descriptor).expect("a screen");
+        assert_eq!(first.state, "wallet.confirm", "{descriptor}");
+        model.act(&Action::Click("Cancel".into())).expect("closed");
+    }
+    assert_eq!(
+        model
+            .host_begin("wsh(sortedmulti(1,x))?index=1")
+            .expect("a screen")
+            .state,
+        "wallet.address"
+    );
+    model.act(&Action::Click("Close".into())).expect("closed");
+}
+
+/// The model on a state with the recorded answers of the spec behind it, as a fresh
+/// regtest device.
+fn recorded_at(state: &str) -> Model {
+    let mut vars = BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str("regtest".into()));
+    vars.insert("pin_set".to_string(), Var::Bool(false));
+    vars.insert("first_boot".to_string(), Var::Bool(true));
+    Model::with_crypto(
+        Spec::load(),
+        state,
+        vars,
+        Box::new(SystemClock),
+        Box::new(VectorCrypto::new(&Spec::load())),
+    )
+}
+
+/// A request to verify an address is known by its payload, as the wallets app of the
+/// legacy claims it before the import does; one that names no index is refused first.
+#[test]
+fn a_request_to_verify_an_address_is_known_by_its_payload() {
+    let (mut model, _) = recovered(wallet(&Log::default(), Ok(true), one_input(), true));
+    let a0 = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+    let first = model
+        .host_begin(&format!("bitcoin:{a0}?index=0"))
+        .expect("a screen");
+    assert_eq!(first.state, "wallet.address");
+    model.act(&Action::Click("Close".into())).expect("closed");
+    assert_eq!(model.host_result.as_deref(), Some("success"));
+    // a payload that says `index=` in its first 40 bytes is claimed the same way
+    assert_eq!(
+        model
+            .host_begin("bcrt1qabc?index=1")
+            .expect("a screen")
+            .state,
+        "wallet.address"
+    );
+    model.act(&Action::Click("Close".into())).expect("closed");
+    // an `&` does not make a descriptor of it when a `?` is in it: the index is named
+    assert_eq!(
+        model
+            .host_begin(&format!("bitcoin:{a0}?index=1&foo=bar"))
+            .expect("a screen")
+            .state,
+        "wallet.address"
+    );
+    model.act(&Action::Click("Close".into())).expect("closed");
+    // a mnemonic is the import's
+    assert_eq!(
+        model
+            .host_begin("abandon abandon abandon abandon abandon abandon about")
+            .expect("a screen")
+            .state,
+        "mnemonic.imported"
+    );
+}
+
+/// With the recorded answers the screen of an address is the one of the tables: its
+/// placeholders, and the answer the command table gives; a request to verify an address
+/// that names no index is refused before any screen, with the line of the legacy.
+#[test]
+fn the_recorded_answers_keep_the_screen_of_the_tables() {
+    let a0 = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
+    let mut model = recorded_at("menu.main");
+    let first = model
+        .host_begin("showaddr wpkh m/84h/1h/0h/0/0")
+        .expect("a screen");
+    assert_eq!(first.state, "wallet.address");
+    assert_eq!(model.str_var("address"), "");
+    model.act(&Action::Click("Close".into())).expect("closed");
+    assert_eq!(model.host_result.as_deref(), Some("success"));
+    assert!(model.host_begin(&format!("bitcoin:{a0}")).is_none());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: Can't verify address with unknown index")
+    );
 }

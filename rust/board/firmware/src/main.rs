@@ -424,6 +424,17 @@ async fn main(_spawner: Spawner) {
     vars.insert("first_boot".to_string(), Var::Bool(true));
     let spec = Spec::load();
     let legacy = spec.legacy_commit.clone();
+    #[cfg(feature = "wallet")]
+    let mut session = Session::new(Model::with_crypto(
+        spec,
+        "boot",
+        vars,
+        Box::new(Upclock),
+        Box::new(specte_crypto::RealCrypto::new(
+            specte_crypto::Network::from_name(NETWORK).expect("a network the device knows"),
+        )),
+    ));
+    #[cfg(not(feature = "wallet"))]
     let mut session = Session::new(Model::with_clock(spec, "boot", vars, Box::new(Upclock)));
     let model_ms = began.elapsed().as_millis();
     let used = ALLOCATOR.lock().used();
