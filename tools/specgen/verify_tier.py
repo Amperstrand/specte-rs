@@ -224,13 +224,16 @@ def main() -> int:
         step("compile", [PY, "tools/compile_spec.py"])
         for name in STAGED:
             (ROOT / "rust" / "model" / "tests" / name).write_bytes((ROOT / "tools" / "specgen" / "rust" / name).read_bytes())
-        t0 = time.time()
-        step("rust", ["cargo", "test", "-q", "--offline", "--test", "generated_divergences", "--test", "snapshot_parity"],
-             cwd=ROOT / "rust" / "model", needed=False)
+        # the two tests write their results to shared places: what an earlier run left there must
+        # not be read as this run's, so it goes before the step, and both tests run whatever the
+        # first one does (--no-fail-fast)
         for name in ("rust-divergences.txt", "snapshot-parity.txt"):
-            f = ROOT / "build/specgen" / name
-            if not f.is_file() or f.stat().st_mtime < t0:
-                print(f"{name} was not written: the Rust tests did not run")
+            (ROOT / "build/specgen" / name).unlink(missing_ok=True)
+        rc = step("rust", ["cargo", "test", "-q", "--offline", "--no-fail-fast", "--test", "generated_divergences", "--test", "snapshot_parity"],
+                  cwd=ROOT / "rust" / "model", needed=False)
+        for name in ("rust-divergences.txt", "snapshot-parity.txt"):
+            if not (ROOT / "build/specgen" / name).is_file():
+                print(f"{name} was not written: the Rust step exited {rc}")
                 ran = False
         log = (out / "validate.log").read_text() if (out / "validate.log").is_file() else ""
         m = re.search(r"integrity errors: (\d+), stories failed: (\d+)/(\d+)", log)
