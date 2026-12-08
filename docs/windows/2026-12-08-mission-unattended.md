@@ -238,3 +238,53 @@ A wake reads `date -u`, this file's ledger, `python3 tools/lanes.py`, and `/root
   - **For the owner** (the blockers of report 4): the flash profile (6,908 bytes left at
     `opt-level = 3`; `opt-level = "s"` gives about 529,000); the three defects above and the
     lane that fixes them; what the device keeps, since nothing survives a reset today.
+- 2026-12-08T15:50Z, checkpoint 4 (4 h 40 min in). **Every request of the host's table is sent
+  and judged; a fourth defect of the port is found and handed over; #31 is gated on `main` as it
+  stands.**
+  - **The host command table** (`rust/board/tools/commands.py`, commits `4bc67b2`, `e96ddec3`):
+    the 18 entries of `commands` in the spec, each sent as the legacy host sends it, the panel
+    it opens answered, each answer judged where the host can know it. On the board (15:26Z to
+    15:31Z, image `0a0ebce3…`, no write) and on the loopback: ten commands answered and right
+    (fingerprint, xpub on two paths, getrandom, listwallets, getlabel, addwallet, sign,
+    signmessage, slip77, setlabel), five `error: not in this build` (set_mnemonic, showaddr,
+    verify_address, addasset, dumpassets), two a scan and not a request (import_mnemonic, the
+    exports of other wallet software), and `backup` wrong. `signmessage` recovers to the key of
+    `m/84h/1h/0h/0/0`; `slip77` is SLIP-77's key of the words, for the test vector and for a
+    key made on the device; Core mines what the board signs (`f6cbb2a7…`). A request without a
+    panel 2.0 s, with one 10 to 12 s, `sign` 24.8 s. The panels that show nothing of the key
+    are the same pictures from the board and from the loopback, byte for byte.
+  - **The fourth defect of the port.** The legacy's `backup` app takes `bip39: <phrase>` and
+    nothing else (`src/apps/backup.py`); the bare word matches no app and is refused with an
+    error (`src/specter.py:707`). In the port `bip39: <phrase>` is taken for an import: its
+    panel lists `bip39:` as word 1 and the last word as number 13, Confirm is refused
+    (`Invalid mnemonic`), and the host waits until the user cancels. The bare word `backup`
+    opens "Load this mnemonic to memory?" and lists the public test mnemonic whatever the key
+    holds and whatever follows the word (the same picture, byte for byte, for a key made on
+    the board, `07740223`, and for the test vector); Confirm answers `success` and the key
+    stays. Places: `cmd_of` (`rust/model/src/lib.rs:1250`, keyed by the entry's name and not by
+    the legacy's prefix), `phrase_for` (`lib.rs:1068`, the test vector "where nothing is there
+    to show"), the row of `prompt.backup` (`lib.rs:1381`); the python simulator's `_host` does
+    the same, and the port follows it. The hazard is the panel: words the whole world knows,
+    shown as the words to keep. Four rows of the table fail on it (six checks). The wallet
+    stack lane was told at 15:37Z over Herdr (`w16:p3B`), after 13:20Z and 14:22Z.
+  - **The reading of a made key's words is held to the key.** On the loopback a line `add` read
+    `rele`, and the checksum alone settled on another phrase (a word of the note over the
+    list); the check against the fingerprint said so. The device is asked its fingerprint
+    first now, and a phrase is taken only if it derives to it; the second reading of the whole
+    picture is offered to every line. With it the journeys were taken again on the board
+    (15:17Z to 15:21Z): recover 36.3 s, export 19.5 s, register 32.9 s (`e007bc30…`), reset
+    12.6 s, again 20.2 s (key `7f4271ac`) pass; `generate` fails on the code alone (key
+    `2f9aaf09`, Core `52349ec7…`): the verdicts of 13:56Z, again.
+  - **Pull request #31**, head `e96ddec3`: body rewritten (four defects, the table). Gates of
+    `4bc67b2` (15:38Z) and of `e96ddec3` (15:41Z), each merged into `main` `0745db1` without a
+    conflict: **PASS**, the figures of checkpoint 3 (spec 0 errors, stories 0/120 failed; 61/61
+    on the three executors; Rust 2,471 tests; port map 91 of 148). `cargo host-test` in
+    `rust/board` at the same head: 78 + 1, 11 + 8 pass. Evidence on the pull request.
+    **Not merged**: it carries #25's change to a judging file. `main` moved under it by #26,
+    #32 and #33: when #31 merges, the firmware is to be built and the journeys run once more
+    on the tree that results.
+  - **Board**: twelve keys made in the window, all different; runs `0a0ebce3…`, at the PIN
+    screen after the reset that ends the table (15:30Z); the seat is free.
+  - **Running**: nothing of this window, on the board, on `ai-legion-small` or here.
+  - **For the owner**: the flash profile (6,908 bytes left; `opt-level = "s"` gives about
+    529,000); the four defects and the lane that fixes them; what the device keeps.
