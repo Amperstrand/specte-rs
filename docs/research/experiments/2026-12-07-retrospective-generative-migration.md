@@ -54,6 +54,7 @@ branch named with it.
 | 12-08 21:11 to 21:18 | #42's lane asked to put `main` under its branch and to say when its head is final; the profile of the board brought as a proposal measured on four builds (#45) and gated; a tool's failure inside a script, caught by a read-back (lesson 2.27) | 7 min |
 | 12-08 21:18 to 21:48 | #42: its lane asked to put `main` under its head and to say when it is final; gated on that head (`e49e8c7`, re-based; its cold ladder, the lines of `main`) and merged (`2b3ed1c`) | 30 min |
 | 12-08 21:48 to 22:06 | #41: one conflict in the model's file, resolved by its lane; gated (`da90a02`) and merged (`dad0090`): the order of the owner's word complete | 18 min |
+| 12-08 22:10 to 22:20 | the keypad of the derivation screen seen through the loopback's framebuffer (`tools/fb.py --loopback`): drawn as the theme says, the keys act; the label `m/` of the legacy's screen missing from both models (GEN-032; lesson 2.28) | 10 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
 
@@ -494,6 +495,22 @@ the next one runs.
 
 Rule: a write is done when it is read back, not when its command has returned; a script
 that goes on past a failure owes the failure a line of its own.
+
+### 2.28 An agreement between the models is not the legacy
+
+The keypad of the derivation screen (#41) had been drawn by no eye when it was merged: the gate
+replays no screen of the serial target, and its lane said so. It was looked at through the loopback
+device's framebuffer, with the repository's own tool, in ten minutes and without a seat. The keypad
+was there and its keys acted. The same picture showed what no instrument could: the legacy's label
+`m/` before the entry was not drawn, because neither model carries a label for that state, and every
+check that evening compared one model with the other. A missing thing that both models miss is
+invisible to a ladder.
+
+Changed: a screen changed in the theme or in the flows gets its picture taken and looked at before
+it is called seen (`rust/board/tools/fb.py --loopback`); the picture goes to the evidence.
+
+Rule: parity between the models says they agree, not that either is the legacy; the panel is an
+executor too, and it is read with a picture.
 
 ## 3. What is repeatable now
 
