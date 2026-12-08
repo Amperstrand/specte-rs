@@ -1018,6 +1018,38 @@ mod tests {
         assert_eq!(s.model().typed(), "");
     }
 
+    /// A tap on the left arrow of a numeric keypad takes the last digit of the entry: the
+    /// console says the screen, then `key`, and the screen stays, as the legacy's
+    /// `NumericScreen` does.
+    #[test]
+    fn a_tap_on_the_left_arrow_takes_the_last_digit() {
+        let mut s = session("numeric.account");
+        ask(&mut s, r#"{"cmd":"digits","value":"12"}"#);
+        assert_eq!(s.model().str_var("account_input"), "12");
+        let out = tap_key(&mut s, "\u{F053}");
+        assert_eq!(
+            out.len(),
+            2,
+            "a screen and one acknowledgement, for the key"
+        );
+        assert_eq!(
+            (
+                out[0]["event"].clone(),
+                out[1]["cmd"].clone(),
+                out[1]["ok"].clone()
+            ),
+            (json!("screen"), json!("key"), json!(true))
+        );
+        assert_eq!(
+            (
+                s.screen().areas[0].text.as_str(),
+                s.model().str_var("account_input").as_str(),
+                s.model().state.as_str()
+            ),
+            ("1", "1", "numeric.account")
+        );
+    }
+
     fn tap_switch(s: &mut Session, rank: usize) -> Vec<J> {
         let switch = s.screen().switches[rank].clone();
         let (x, y) = centre(switch.x, switch.y, switch.w, switch.h);
