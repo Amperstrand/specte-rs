@@ -257,7 +257,9 @@ impl RealCrypto {
     ) -> Result<ShownAddress, String> {
         let address = wallet
             .descriptor
-            .address(index, branch)
+            // with the context of the signature, the one the firmware already instantiates
+            // the derivation for: a context of verification alone is a second copy of it
+            .address_with(&Secp256k1::new(), index, branch)
             .and_then(|derived| derived.address(network))
             .map_err(|e| match e {
                 specte_wallet::Error::WalletError => refused(format!(
