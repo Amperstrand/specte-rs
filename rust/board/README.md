@@ -42,11 +42,13 @@ cargo build --release -p specte-board --features wallet
 
 | firmware, release | text | data | bss |
 |---|---|---|---|
-| the recorded answers (default) | 858,208 | 80 | 3,856 |
-| the real wallet, small tables (`wallet`) | 2,094,180 | 84 | 3,856 |
+| the recorded answers (default) | 874,376 | 80 | 3,896 |
+| the real wallet, small tables (`wallet`) | does not link | | |
 
-The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 2,888 of them
-(text and data).
+The flash of the board is 2 MiB (2,097,152 bytes): the first build leaves 1,222,696 of them
+(text and data). The second has not linked since `c720e41` of `main`: 6,752 bytes over on
+`c82a00d` (11,988 were left at `4383c99`), 13,344 over with the framebuffer dump and the
+console in pieces of this branch, which take 6,592 (measured 2026-12-08, 17:01 to 17:08 UTC).
 With the full tables of secp256k1 the wallet does not link: that build needs 3,174,112
 bytes of flash, 1,076,960 more than the board has (the figure the linker reports). Neither
 build with the wallet links in debug. The profile of the board is not changed for it
@@ -160,5 +162,11 @@ compiled spec and the fonts.
 
 ## Status
 
-Built and inspected, not yet run on a board. The record is in
-`docs/research/experiments/2026-12-07-hardware-hil/`, files `rust-board-*.md`.
+Ran on the board on 2026-12-08 (STM32F469I-DISCO; the port without the wallet, image
+`3a15de53…`, from `f92c26a` of this branch): up in under 3 s; the picture read from the
+framebuffer is the renderer's, 0 differing pixels of 384,000 on the screens that have nothing
+shuffled; the harness's two story suites ran on it over the console, 97 stories, 92 pass, 5
+stop at a step that needs an SD card, 0 fail. Not exercised on the board: a tap on the panel,
+and the image with the wallet (it does not link: the table above). The record is in
+`docs/research/experiments/2026-12-07-hardware-hil/`, files `rust-board-*.md`; the third
+report is the run.
