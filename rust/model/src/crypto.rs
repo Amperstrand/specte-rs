@@ -320,15 +320,15 @@ pub struct VectorCrypto {
 impl VectorCrypto {
     /// The recorded answers of a spec.
     pub fn new(spec: &Spec) -> VectorCrypto {
-        let examples = spec
-            .commands
-            .iter()
-            .filter_map(|(id, command)| {
-                command["example"]["response"]
-                    .as_str()
-                    .map(|response| (id.clone(), response.to_string()))
-            })
-            .collect();
+        // the commands are a map already, so the examples take its order one by one: a
+        // `collect` into a map sorts them, and that sort of the standard library is more
+        // flash than every answer
+        let mut examples = BTreeMap::new();
+        for (id, command) in &spec.commands {
+            if let Some(response) = command["example"]["response"].as_str() {
+                examples.insert(id.clone(), response.to_string());
+            }
+        }
         VectorCrypto { examples }
     }
 }

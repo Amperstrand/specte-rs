@@ -608,7 +608,7 @@ impl Model {
         if let Some(mid) = &st.menu {
             for it in self.menu_items(&self.spec.menus[mid]) {
                 if let Some(s) = it.section {
-                    out.push(template(&s, &self.vars, &self.spec).to_uppercase());
+                    out.push(template(&s, &self.vars, &self.spec).to_ascii_uppercase());
                 }
             }
         }
@@ -929,7 +929,7 @@ impl Model {
                 // key is loaded on a confirm all the same (src/specter.py); the command table of
                 // the spec says success, and that is answered here
                 self.host_result = Some(signed.unwrap_or_else(|| {
-                    let tapped = plain(&t.arg.clone().unwrap_or_default()).to_lowercase();
+                    let tapped = plain(&t.arg.clone().unwrap_or_default()).to_ascii_lowercase();
                     let backed_out = target == "$pop" || tapped.starts_with("cancel") || tapped.starts_with("back");
                     if backed_out { "error: User cancelled" } else { "success" }.to_string()
                 }));
@@ -1972,6 +1972,19 @@ pub fn json_string(text: &str) -> String {
     out
 }
 
+/// Where a box of a button stands on the screen: its row, its column, then the box as the
+/// template met it, so that two boxes on one row are told apart by their column and two on
+/// one spot by their creation.
+type Place = (i64, i64, usize);
+
+/// The box that stands k-th on the screen among `places`, met in another order: top to
+/// bottom, then left to right. `None` where fewer than `k` + 1 boxes are there.
+fn kth_place(places: &[Place], k: usize) -> Option<usize> {
+    // the place of a box is counted among the boxes, not sorted: a screen has a handful of
+    // them, and the sort of the standard library cost 8,640 bytes of the firmware
+    places.iter().position(|place| places.iter().filter(|other| other < &place).count() == k).map(|at| places[at].2)
+}
+
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
     let theme = &spec.theme;
     let colors = &theme["colors"];
@@ -2012,7 +2025,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
         let text_button = s(colors, "text_button");
         for it in model.menu_items(menu) {
             if it.section.is_some() {
-                let text = template(it.section.as_deref().unwrap_or(""), &model.vars, spec).to_uppercase();
+                let text = template(it.section.as_deref().unwrap_or(""), &model.vars, spec).to_ascii_uppercase();
                 push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
                 y += jint(layout, "section_title_pitch", 45);
                 continue;
@@ -2286,14 +2299,14 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     // (pin.change.old lists Cancel first where the firmware creates next_button first). The
     // buttons of the state take the boxes in the order the boxes stand; a box left without a
     // text is not drawn.
-    let mut drawn: Vec<usize> = (0..out.buttons.len()).collect();
-    drawn.sort_by_key(|&k| (out.buttons[k].y, out.buttons[k].x, k));
-    for (k, slot) in drawn.into_iter().enumerate() {
-        if !out.buttons[slot].text.is_empty() {
-            continue;
-        }
-        if let Some(text) = snap.buttons.get(k).map(|b| plain(&b.text)).filter(|t| !t.is_empty()) {
-            out.buttons[slot].text = text;
+    let places: Vec<Place> = out.buttons.iter().enumerate().map(|(i, b)| (b.y, b.x, i)).collect();
+    for (k, button) in snap.buttons.iter().enumerate() {
+        // the box with k boxes before it on the screen
+        if let Some(slot) = kth_place(&places, k) {
+            let text = plain(&button.text);
+            if !text.is_empty() && out.buttons[slot].text.is_empty() {
+                out.buttons[slot].text = text;
+            }
         }
     }
     out.buttons.retain(|b| !b.text.is_empty());
@@ -2569,6 +2582,38 @@ mod view_model_tests {
         assert_eq!(model.snapshot().buttons.iter().map(|b| plain(&b.text)).collect::<Vec<_>>(), ["Cancel", "Next"]);
         assert_eq!(vm.buttons.iter().map(|b| (b.x, b.y, b.w, b.h, b.text.as_str())).collect::<Vec<_>>(),
                    [(250, 700, 210, 70, "Next"), (20, 700, 210, 70, "Cancel")]);
+    }
+
+    /// The k-th box on the screen is counted among the boxes as they stand, whatever order
+    /// the template met them in: top to bottom, then left to right, and the creation order
+    /// on one spot.
+    #[test]
+    fn the_kth_box_is_counted_as_the_boxes_stand() {
+        // met: bottom right, top left, top right, bottom left
+        let places: [Place; 4] = [(700, 250, 0), (20, 20, 1), (20, 250, 2), (700, 20, 3)];
+        assert_eq!((0..4).map(|k| kth_place(&places, k)).collect::<Vec<_>>(), [Some(1), Some(2), Some(3), Some(0)]);
+        // two boxes on one spot: the one created first stands first
+        assert_eq!((0..2).map(|k| kth_place(&[(20, 20, 7), (20, 20, 2)], k)).collect::<Vec<_>>(), [Some(2), Some(7)]);
+        // nothing beyond the last box
+        assert_eq!(kth_place(&places, 4), None);
+        assert_eq!(kth_place(&[], 0), None);
+    }
+
+    /// A section title is uppercased as the legacy's MicroPython does, for ASCII only
+    /// (`text.upper()` of `src/gui/screens/menu.py`; on its simulator `é` stays as it is):
+    /// the labels of the state and of the view model say the same.
+    #[test]
+    fn a_section_title_is_uppercased_for_ascii_only() {
+        let mut spec = Spec::load();
+        let menu = spec.menus.get_mut("bip85.menu").expect("the menu of BIP-85");
+        let titled = menu.items.iter_mut().find(|it| it.section.is_some()).expect("a section");
+        assert_eq!(titled.section.as_deref(), Some("Mnemonics"));
+        titled.section = Some("clés WIF".to_string());
+        let model = Model::new(spec, "bip85.menu", BTreeMap::new());
+        let state = model.spec.states["bip85.menu"].clone();
+        assert_eq!(model.labels_of(&state)[0], "CLéS WIF");
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert!(vm.labels.iter().any(|label| label.text == "CLéS WIF"), "{:?}", vm.labels);
     }
 
     #[test]
