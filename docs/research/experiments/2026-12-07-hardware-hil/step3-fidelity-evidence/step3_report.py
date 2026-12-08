@@ -9,6 +9,7 @@ directory, the compiled spec and the stories from the checkout the directory sit
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -362,7 +363,8 @@ def main() -> None:
     # --- the bench
     dirty = load_json_line(ev / "board-identity-after-flash-sh.txt")["identity"]
     assert dirty["firmware"] != first["image"]["firmware"] and int(dirty["tail_end"], 16) > int(first["image"]["tail_end"], 16)
-    blocks = [readback_block(b) for b in re.split(r"^# flash_readback\.py .*$", (ev / "flash-readback.txt").read_text(), flags=re.M)[1:]]
+    readback_txt = (ev / "flash-readback.txt").read_text()
+    blocks = [readback_block(b) for b in re.split(r"^# flash_readback\.py .*$", readback_txt, flags=re.M)[1:]]
     assert len(blocks) == 2
     after_flash, morning = blocks
     assert after_flash["differ"] and after_flash["above"] > 0 and after_flash["above_same"] == after_flash["above"] - 1
@@ -432,6 +434,11 @@ def main() -> None:
     r_flashed, morning_read = file_time("specter-hil-3380443c.bin"), file_time("f469-specte-rs-rust-port-2026-12-08.bin")
     assert r_flashed < morning_read and re.search(rf"\d{{4}}-\d\d-\d\d \d\d:\d\d {re.escape('f469-specte-rs-rust-port-2026-12-08-1835.bin')}$", listing, re.M)
     seat = re.search(r"f469-specter-film\s+2026-12-08 (\d\d:\d\d):\d\d", (ev / "bench.txt").read_text())[1]
+    for name, text in (("flash-now-1841.bin", readback_txt), ("flash-after-erase.bin", erase)):
+        digest = re.search(rf"sha256 ([0-9a-f]{{64}}) \(kept in the scratch of the lane as {re.escape(name)}\)", text)[1]
+        scratch = Path("/tmp/opencode/hil-spike") / name
+        if scratch.is_file():
+            assert hashlib.sha256(scratch.read_bytes()).hexdigest() == digest and scratch.stat().st_size == 2097152, name
 
     added = added_lines((ev / "model-change.diff").read_text(), (ev / "harness-change.diff").read_text())
     legacy = Path(os.environ.get("SPECTER_LEGACY_ROOT", "/root/src/worktrees/specter-diy-hil-spike"))

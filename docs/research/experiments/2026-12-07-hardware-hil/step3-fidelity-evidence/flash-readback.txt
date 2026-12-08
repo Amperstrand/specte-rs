@@ -9,6 +9,8 @@ blocks of 1024 bytes above the image that are not erased: 506
   0x0817ff54..0x081fe754
 of these, blocks equal to the backup's: 505
 blocks above the image's size in the backup: 560, from 0x08172754
+# the readback of 18:41 itself: 2097152 bytes, sha256 3b04bab0cb668fd0263ad8371f725c2a5cd0c45a81d93b2b740ad72353fe8e52 (kept in the scratch of the lane as flash-now-1841.bin)
+# the readback of the morning is the backup f469-specte-rs-rust-port-2026-12-08.bin, sha256 dd1a812a3215f6c93e7e415f9c9838b28afccfe674a4bfb5daf0bb57ee251965 (/opt/bench/backups)
 
 # the whole flash as it was read back on the morning of 2026-12-08 before build S was flashed the first time (/opt/bench/backups/f469-specte-rs-rust-port-2026-12-08.bin), against build S:
 # flash_readback.py rust-port-morning.bin build-s.bin rust-port-morning.bin

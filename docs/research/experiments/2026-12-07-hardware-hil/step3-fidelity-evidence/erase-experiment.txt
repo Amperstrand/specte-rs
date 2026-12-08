@@ -9,6 +9,8 @@ st-flash erase rc=0
 # 19:19:45 CET: the analysis of the two readbacks (the backup of 18:35 and the readback of 18:56), run again with the 24 sectors of the F469.
 # The first analysis, at 18:56, laid 20 sectors of up to 128 KiB over the 2 MiB and numbered the second megabyte 12 to 19; the addresses it gave are these.
 # flash_sectors.py rust-port-2026-12-08-1835.bin after-erase.bin
+# the readback after the erase (18:56): 2097152 bytes, sha256 7d8ff9d77f65ecb1e197130b19167c163aa9c7481cf47c8662449dd75c1c22b5 (kept in the scratch of the lane as flash-after-erase.bin)
+# the readback before it is the backup f469-specte-rs-rust-port-2026-12-08-1835.bin, sha256 8187d28b6b7edf2ed1b929bb6c9f4fb3a2cee8ee074d522ecaeb66118fec8ec6 (/opt/bench/backups)
 sectors with content before: 0 to 23
 sectors with content after:  12 to 23
 sectors the command emptied: 0 to 11 (0x08000000..0x08100000)
