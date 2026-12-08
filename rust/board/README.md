@@ -61,17 +61,25 @@ thing it carries is the first screen. The rules are in the module docs of
 - Any other line is taken as a bare JSON value that the legacy protocol sets on the
   screen, as the legacy trace console takes it. So are the lines that start with `!`: the
   legacy spike's control lines, of which the board answers `!status`, `!identity`,
-  `!reset` and `!wipe`. `quit` starts the board over.
+  `!reset`, `!wipe` and `!fb`. `quit` starts the board over.
 - A command answers with the screen it led to (`{"event":"screen",..,"seq":N}`) and then
   `{"event":"ack","cmd":..,"ok":true,"seq":N}`. A command the model refuses answers with
   the acknowledgement alone, `ok` false and the reason in `error`, and the sequence does
   not move. A line that is not JSON is refused the same way, never dropped.
+- `!fb` sends what the display controller scans out, in the format of the legacy firmware's
+  trace console: a header with the geometry as the controller's registers have it, the pixels
+  run-length coded in base64 parts, then the acknowledgement (`specte_device::frame`). The
+  harness decodes the dump of either firmware with `decode_frame` and `frame_to_image` of
+  `python/specter_harness/serial_board.py`.
 - A tap on the panel does what the command of the widget it lands on does, and is
   answered with the same lines. Each pointer event is reported too, as before: one
   `{"event":"pointer",..}` line per event.
 
 The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
-the firmware). It stores nothing, so a reset starts it over blank; `!wipe` says so.
+the firmware). It stores nothing, so a reset starts it over blank. `!wipe` is the legacy
+board's factory reset, which the harness asks for to start from a fresh device: with
+nothing to erase it is answered with `wiping` true, as the legacy board answers it, and the
+board starts over, which leaves it as fresh as a wipe would.
 
 `tools/console.py` sends lines to the port and prints what comes back, each line once the
 answer to the one before it has arrived; it needs pyserial and nothing else:
@@ -86,10 +94,22 @@ boot, and a COM port discards what arrived before it was opened.
 `--port` also takes a pyserial URL, for a console the bench exporter serves over the
 network (`rfc2217://host:port`).
 
+`tools/fb.py` asks for the framebuffer and writes it as a PNG, decoded by the harness's own
+`decode_frame` and `frame_to_image`; with `--against` it compares two pictures by the
+harness's `compare_images`, at channel thresholds 32 and 0, and `--side-by-side` puts them
+next to each other. It needs a checkout whose `python/specter_harness/serial_board.py` has
+the decoder (`--harness`, by default this repository's) and its dependencies (Pillow):
+
+```
+python3 tools/fb.py --loopback --out host.png
+python3 tools/fb.py --port 'rfc2217://host:port' --out board.png --against host.png --side-by-side both.png
+```
+
 Memory, as measured on the host with a counting allocator: the parsed spec with the model
 built on it takes about 2.1 MiB of the heap, the canvas the renderer draws into 1.1 MiB,
-of 14.5 MiB. The image is about 790 KiB of the 2 MiB flash, most of it the compiled spec
-and the fonts.
+of 14.5 MiB. On the board 1,488,068 bytes of the heap are in use after the model is built
+(the boot report says so). The image is about 830 KiB of the 2 MiB flash, most of it the
+compiled spec and the fonts.
 
 ## Traps
 
@@ -102,6 +122,16 @@ and the fonts.
   built with `Model::with_clock`, which takes the clock to use.
 - In a crate without `std` nothing from `alloc` is in the prelude: `format!`, `vec`, `Box`,
   `String` and `ToString` are each an import away (`use alloc::string::ToString;` and so on).
+- The console's driver (`BufferedUartTx` of embassy-stm32 0.6) takes a buffer only as long
+  as its ring buffer and refuses a longer one with `BufferTooLong`; and a write that does
+  not fit the room left waits without registering a waker, so it moves on only when
+  something else wakes the task. The firmware writes every line in pieces that fit and
+  waits for each (`Console::text`); a part line of a framebuffer dump is longer than the
+  ring buffer. This showed on the board only: the loopback writes to a pipe.
+- `st-flash` 1.8 writes a raw image, not the sections of an ELF: `arm-none-eabi-objcopy -O
+  binary`, then `st-flash write image.bin 0x08000000`. And once OpenOCD has been used,
+  `st-flash` can leave the core parked at the reset vector: `reset run` from OpenOCD starts
+  it.
 
 ## Status
 
