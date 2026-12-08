@@ -1529,15 +1529,6 @@ fn default_address(index: u32, branch: u32, address: &str) -> ShownAddress {
     }
 }
 
-/// Puts the model on the address screen of the wallet `name`, at `index` of `branch`,
-/// with the address the wallet gives for it.
-fn at_address(model: &mut Model, index: i64, branch: &str, address: &str) {
-    model.vars.insert("index".into(), Var::Int(index));
-    model.vars.insert("branch".into(), Var::Str(branch.into()));
-    model.show_wallet_address();
-    assert_eq!(model.str_var("address"), address);
-}
-
 /// The address screen of the device shows what the wallet derives for the index it is
 /// at, and asks again for the next one; where the wallet knows no address nothing is set.
 #[test]
@@ -1549,16 +1540,22 @@ fn the_address_screen_shows_what_the_wallet_derives() {
     model
         .vars
         .insert("wallet.name".into(), Var::Str("Default".into()));
-    at_address(&mut model, 0, "Receiving", a0);
+    // nothing is known before the screen is entered or moved on
+    assert_eq!(model.str_var("address"), "");
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
+    assert_eq!(model.str_var("address"), a0);
     assert_eq!(model.str_var("policy"), "Native Segwit, single key");
-    at_address(&mut model, 1, "Receiving", a0);
-    at_address(&mut model, 0, "Change", a0);
+    model
+        .act(&Action::Click("\u{F053}".into()))
+        .expect("the index before");
+    // the wallet was asked for the index the screen had moved to, both times
     assert_eq!(
         log.so_far(),
         [
-            "wallet address Default 0 0 regtest",
             "wallet address Default 1 0 regtest",
-            "wallet address Default 0 1 regtest"
+            "wallet address Default 0 0 regtest"
         ]
     );
     let (mut model, _) = model_at(
@@ -1568,7 +1565,9 @@ fn the_address_screen_shows_what_the_wallet_derives() {
     model
         .vars
         .insert("wallet.name".into(), Var::Str("Default".into()));
-    model.show_wallet_address();
+    model
+        .act(&Action::Click("\u{F054}".into()))
+        .expect("the next index");
     assert_eq!(model.str_var("address"), "");
 }
 
@@ -1579,7 +1578,7 @@ fn the_address_screen_shows_what_the_wallet_derives() {
 fn a_request_to_show_an_address_opens_the_screen_of_the_wallet() {
     let address = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
     let mut fake = wallet(&Log::default(), Ok(true), one_input(), true);
-    fake.address_request = Ok(Some(default_address(0, 0, address)));
+    fake.address_request = Ok(Some(default_address(2, 1, address)));
     let (mut model, log) = model_at("menu.main", fake);
     let first = model
         .host_begin("showaddr wpkh m/84h/1h/0h/0/0")
@@ -1592,7 +1591,7 @@ fn a_request_to_show_an_address_opens_the_screen_of_the_wallet() {
             model.vars.get("index").cloned(),
             model.str_var("branch").as_str()
         ),
-        ("Default", Some(Var::Int(0)), "Receiving")
+        ("Default", Some(Var::Int(2)), "Change")
     );
     assert_eq!(model.str_var("address"), address);
     model.act(&Action::Click("Close".into())).expect("closed");

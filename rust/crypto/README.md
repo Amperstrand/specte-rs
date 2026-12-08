@@ -138,7 +138,7 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 ## Known limits
 
 - Nothing is stored: `load_kept` refuses. The wallets made on the device are not in this
-  build, nor `showaddr`, `verify_address`, `set_mnemonic`, `backup`, Liquid
+  build, nor `set_mnemonic`, `backup`, Liquid
   (`addasset`, `dumpassets`) and taproot.
 - A source of entropy is given to the wallet (`Entropy`), or a new key and `getrandom`
   are refused. The firmware has none yet: on the board a key is recovered from words or
