@@ -288,3 +288,70 @@ A wake reads `date -u`, this file's ledger, `python3 tools/lanes.py`, and `/root
   - **Running**: nothing of this window, on the board, on `ai-legion-small` or here.
   - **For the owner**: the flash profile (6,908 bytes left; `opt-level = "s"` gives about
     529,000); the four defects and the lane that fixes them; what the device keeps.
+- 2026-12-08T20:58Z, checkpoint 5 (9 h 48 min in). **The six journeys of the brief pass whole
+  on the board on the image of the branch with `main` merged in; `main` was merged into #31
+  after it became conflicting; the wallet firmware of the branch links only with
+  `opt-level = "s"`.**
+  - **`main` under #31.** While the window worked, #30 (16:47Z), #25 (17:18Z) and #40 (19:33Z)
+    landed on `main` (#40: the lock of the device, the screen of a master public key, the
+    backup request: defects 1, 2 and 4 of report 4, taken by the wallet stack lane with this
+    window's evidence), and #31 became conflicting. `main` at `fc23409` is merged into the
+    branch (`bdf3894`): six files in conflict, all under `rust/board/`, this lane's;
+    `fb.py` and `frame.rs` take `main`'s, `main.rs`, `lib.rs` and `loopback.rs` keep the
+    lane's, and `timed.rs` forwards the six methods `Crypto` gained. The tools were taught
+    what came in (`2a89127`): "Single key" is `m/84h/1h/0h`, the registered wallet is the
+    standard account's, `showaddr` and `verify_address` are judged, the bare word `backup`
+    has to be refused. Head `1bb7cf3`; #31 merges cleanly again.
+  - **What the merge costs.** The wallet build at `opt-level = 3` does not link at the merged
+    head: 3,680 bytes over the flash (`main` alone leaves 5,680; the identity of the image,
+    the figures of the wallet's calls and the entropy of the chip take 7,992 bytes). With
+    `opt-level = "s"`: 1,584,852 bytes, 512,300 left. The image report 4 proved before, at
+    `db17eaf`, had 6,908 left.
+  - **On the board, the merged head** (image `12be3b67…`, `opt-level = "s"`, written once at
+    20:35Z and brought up by the debugger's reset; 20:35Z to 20:52Z): the six journeys of
+    the brief pass whole, `generate` included (key `4630a144`: the code on the panel is the
+    key's): recover 37.1 s, export 21.1 s, register 33.8 s, reset 12.9 s, generate 73.2 s,
+    again 20.9 s; the probes `session` (31.1 s) and `export-more` (67.9 s) PASS; every check
+    of the host command table passes (23 rows: `showaddr` the vector's address in 31.4 s,
+    `verify_address` `success`, `backup` taken, the bare word refused; `set_mnemonic`,
+    `addasset` and `dumpassets` not in this build). On the loopback with the real wallet at
+    the same tree: the same. Defect 3, the custom derivation, stands.
+  - **The cost of `opt-level = "s"`, measured** (17:52Z to 18:04Z; three runs on
+    `c8bd463d…` and four on `0a0ebce3…`, both built at `db17eaf`): the journeys the same (35
+    to 37 s to recover a key, against 36 to 38); `review` 5.59 s and `sign` 5.67 s against
+    6.30 s and 6.38 s (11 % shorter); `load_mnemonic` 860 ms against 598 ms (44 % longer).
+    The profile was not changed.
+  - **What a write leaves behind.** Eight writes in a row (13:00Z to 18:04Z) that followed a
+    reading of the flash left the board silent until a second write came. Found from 16:19Z
+    to 18:11Z (E1 to E3, and the debugger's reads of runs 21 and 22): `st-flash` 1.8.0
+    resumes the old firmware at its old address in the new image (the fault handler's loop
+    there) and leaves `DEMCR`'s vector catches set (`0x01000501`); `st-flash reset` keeps the
+    catch, and the next `!reset` halts the core (16:41Z to 17:13Z). `hw_worker.py` resets by
+    the debugger after a write (`reset_by_debugger`): one write brings the board up (runs
+    23, 24, and the merged image). Found set again at 20:35Z, after another lane's run: every
+    lane that writes with `st-flash` is to bring the board up through the debugger or OpenOCD
+    `reset run` (the seats board says so).
+  - **The soak** (19:10Z to 20:14Z): fifteen runs of the journeys on the image of the time,
+    `0a0ebce3…`, no write between: the same verdicts fifteen times (`generate` fails on the
+    code alone there, defect 2), heap free at boot 12,216,144 every time, `rx_errors` and
+    `tx_errors` 0, 30 keys made and all different, and the board up on its own reset at the
+    end of every run. One console did not open (the serial path, not the board; nothing had
+    been sent): the run was taken again.
+  - **Pull request #31**, head `1bb7cf3`. Gates of `1bb7cf3`, merged into `main` `8a8cc5e`
+    without a conflict: **PASS** (spec integrity 0 errors, stories 0/120 failed; 61/61 on
+    the three executors; Rust model 2,334 tests; port map 91 of 148). `cargo host-test` in
+    `rust/board` at the same head: 78 + 1, 11 + 8 pass; clippy `-D warnings` and
+    `cargo fmt --check` clean. Body and evidence comment rewritten (the merge, the figures
+    of the flash, the measured cost of `"s"`, the soak, what a write leaves behind).
+    **Not merged**: it carries #25's change to a judging file, and the decisions below are
+    the owner's.
+  - **Board**: the merged image `12be3b67…` (CRC `0x577de0e7`), at the PIN screen after a
+    reset, healthy; nineteen writes in the window; thirteen backups on the bench. The seat is
+    free; the seats board says what the board runs.
+  - **Running**: nothing of this window, on the board, on `ai-legion-small` or here. The
+    target directory of the `"s"` builds and the scratch worktree of the merge's rehearsal
+    are removed; the images are under `/tmp/opencode/mission/` (`specte-board-wallet-m1.bin`
+    is the one on the board).
+  - **For the owner**: the profile of the board (the wallet firmware of #31 links only with
+    `opt-level = "s"`, which costs nothing that shows; or less of what this branch adds to
+    the image); the word on #31; defect 3 and its lane; what the device keeps.
