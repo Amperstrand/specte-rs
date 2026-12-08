@@ -1020,7 +1020,7 @@ mod tests {
 
     /// A tap on the left arrow of a numeric keypad takes the last digit of the entry: the
     /// console says the screen, then `key`, and the screen stays, as the legacy's
-    /// `NumericScreen` does.
+    /// `NumericScreen` does (src/gui/screens/input.py:459-460).
     #[test]
     fn a_tap_on_the_left_arrow_takes_the_last_digit() {
         let mut s = session("numeric.account");

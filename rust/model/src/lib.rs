@@ -692,8 +692,7 @@ impl Model {
     /// The spec row that completes the text area of this state's template, when it has one
     /// (JSON's null otherwise).
     fn text_area(&self, state: &str) -> &J {
-        static NONE: J = J::Null;
-        self.spec.theme["layout"]["text_areas"].get(self.template_of(state).unwrap_or("")).unwrap_or(&NONE)
+        &self.spec.theme["layout"]["text_areas"][self.template_of(state).unwrap_or("")]
     }
 
     /// The model variable a text area of this state shows and that the keypad and the
@@ -707,7 +706,7 @@ impl Model {
         self.spec.states.get(state).and_then(|st| st.screen.as_deref())
     }
 
-    /// Takes a key of this screen's keypad that no row of the flow tables takes, as the
+    /// Takes a key of this screen's keypad ahead of the rows of the flow tables, as the
     /// screens of the legacy act on theirs (`DerivationScreen.cb`, src/gui/screens/input.py:
     /// 363-391, its keys `PATH_CHARSET` :316-337; `NumericScreen.cb`, :448-465, its keys
     /// `NUMERIC_CHARSET` :395-412): a digit goes into the entry; on a derivation screen `h`
@@ -994,10 +993,12 @@ impl Model {
         // the entry of the screen that is left starts over where the legacy's does: a masked
         // entry (the PIN) at every showing, and a derivation screen empties its entry on OK
         // and on Back (`DerivationScreen.cb`, src/gui/screens/input.py:381-383 and :374-376)
-        // and a numeric one on OK (`NumericScreen.cb`, :461-463), and shows an empty one at
-        // its next showing (their `__init__`, :354 and :440); the row has read the entry by
+        // and a numeric one on OK (`NumericScreen.cb`, :461-463); the new screen of the
+        // legacy starts empty for the same reason (their `__init__`, :354 and :440), and
+        // this is what makes the next one start empty here. The row has read the entry by
         // now, and a row that stays on the screen keeps it. The input screen of the legacy,
-        // which starts from a suggestion, is not in this rule
+        // which starts from a suggestion, is not in this rule; and the `digits` command on a
+        // screen without an entry still writes the one variable (the console only)
         if self.text_area(&prev_state)["mask"].is_string()
             || (target != "$self" && matches!(self.template_of(&prev_state), Some("numeric_input" | "derivation_input")))
         {
@@ -2700,7 +2701,8 @@ mod view_model_tests {
     }
 
     /// The keys of the derivation keypad that no row of the tables takes act as the screen
-    /// of the legacy does (`DerivationScreen.cb`): a digit goes into the entry, `h` adds
+    /// of the legacy does (`DerivationScreen.cb`, src/gui/screens/input.py:363-391): a digit
+    /// goes into the entry, `h` adds
     /// `h/` after a digit and `/` after a digit or an `h`, and neither changes anything
     /// after anything else (the screen stays, nothing is refused); the left arrow takes the
     /// last character and the close key empties the entry. OK makes the entry the
@@ -2741,10 +2743,10 @@ mod view_model_tests {
         assert_eq!(entry(&model), "");
     }
 
-    /// Only the two screens that have an entry in the legacy take the keys: a key of the
-    /// derivation pad on a numeric screen is refused with the line of the rows, a digit, the
-    /// left arrow, a key of the derivation pad and Back on the PIN pad and on a menu too,
-    /// and nothing changes there.
+    /// Only the two screens whose entry is not masked take the keys: a key of the derivation
+    /// pad on a numeric screen is refused with the line of the rows; a key of no pad on the
+    /// derivation screen, a digit, the left arrow, a key of the derivation pad and Back on
+    /// the PIN pad and on a menu too; and nothing changes there.
     #[test]
     fn the_keys_of_the_keypads_are_taken_by_their_screens_only() {
         let line = "no transition for \"key\" in state ";
@@ -2760,6 +2762,12 @@ mod view_model_tests {
             assert!(model.act(&Action::Key(key.into())).is_err(), "{key:?} on the PIN pad");
         }
         assert_eq!((model.typed().as_str(), model.state.as_str()), ("12", "pin.setup.choose"));
+        let (mut model, _) = vm_of("derivation.input");
+        for key in ["x", "H"] {
+            let err = model.act(&Action::Key(key.into())).expect_err("a key of no pad");
+            assert_eq!(err, format!("{line}\"derivation.input\""), "{key:?}");
+        }
+        assert_eq!((model.state.as_str(), model.str_var("account_input").as_str()), ("derivation.input", ""));
         let (mut model, _) = vm_of("menu.main");
         for key in ["5", "\u{F053}", "\u{F00D}", "h", "/", "Back"] {
             assert!(model.act(&Action::Key(key.into())).is_err(), "{key:?} on the menu");
@@ -2768,7 +2776,8 @@ mod view_model_tests {
     }
 
     /// The left arrow of a numeric keypad takes the last digit of the entry, as the screen
-    /// of the legacy does (`NumericScreen.cb`), and nothing on an empty entry; a digit sent
+    /// of the legacy does (`NumericScreen.cb`, src/gui/screens/input.py:459-460), and nothing
+    /// on an empty entry; a digit sent
     /// as a key goes in like the `digits` command; OK reads the entry as its row does and
     /// the entry is emptied.
     #[test]
@@ -2799,8 +2808,10 @@ mod view_model_tests {
     }
 
     /// A row that stays on the screen keeps the entry it was given (`type` on a numeric
-    /// screen fills the entry and shows it, row 139), and a numeric screen that gives way to
-    /// another one starts it empty, as the new screen of the legacy does (rows 141 and 170).
+    /// screen fills the entry and stays: `spec/flows/keys.json:454`), a numeric screen that
+    /// gives way to another one starts it empty, as the new screen of the legacy does (the OK
+    /// rows of the START screen and of the BIP-85 index screen: `:474`, `:749`), and the OK
+    /// rows of the BIP-85 bytes screen read the entry before it is emptied (`:782`, `:793`).
     #[test]
     fn the_entry_is_kept_by_the_row_that_stays_and_emptied_for_the_next_screen() {
         let (mut model, _) = vm_of("numeric.account");
@@ -2820,6 +2831,19 @@ mod view_model_tests {
         assert_eq!(
             (model.state.as_str(), model.str_var("index").as_str(), model.str_var("account_input").as_str()),
             ("numeric.bip85_bytes", "3", "")
+        );
+        let (mut model, _) = vm_of("numeric.bip85_bytes");
+        model.act(&Action::Digits("16".into())).expect("digits");
+        model.act(&Action::Key("\u{F00C}".into())).expect("OK");
+        assert_eq!(
+            (model.state.as_str(), model.str_var("bytes").as_str(), model.str_var("account_input").as_str()),
+            ("bip85.entropy", "16", "")
+        );
+        let (mut model, _) = vm_of("numeric.bip85_bytes");
+        model.act(&Action::Key("\u{F00C}".into())).expect("OK on an empty entry");
+        assert_eq!(
+            (model.state.as_str(), model.str_var("bytes").as_str(), model.str_var("account_input").as_str()),
+            ("bip85.entropy", "32", "")
         );
     }
 
