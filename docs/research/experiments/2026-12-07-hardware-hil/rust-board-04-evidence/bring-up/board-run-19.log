@@ -1,0 +1,24 @@
+- seat f469-specter-film taken as specte-rs#mission-20261208~est=1h~first-boot-reset-test
+- console rfc2217://ai-legion-small:60799
+- the board runs something else: {'board': 'STM32F469I-DISCO', 'chip': '1E0036000D50315239353020', 'crypto': 'specte-wallet', 'entropy': 'stm32-rng', 'event': 'identity', 'image': {'bytes': 2090244, 'crc32': '0x2707073d'}, 'image_ms': 42, 'image_unit': 'PASS', 'profile': 'release', 'renderer': 'embedded-graphics', 'spec': '8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf', 'version': '0.1.0', 'wallet': True}
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261208-164315.bin (8187d28b6b7e)
+- the 1. boot did not come
+- after the first boot did not come: nothing answers on the console
+- reset over the ST-LINK: rc 0
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 276 ms, 1487512 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1581124,"crc32":"0xa4ee673e"},"image_ms":42,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 51 ms to draw, 140 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- booted after the reset over the ST-LINK: the image was written once
+- identity: PASS in 0 s
+- recover: PASS in 35.05 s
+- export: PASS in 21.448 s
+- register: PASS in 32.093 s: bcrt1q8gk5z3dy…
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":16}
+!! JourneyError: the device did not come up in 120.0 s
+FAIL: journey.json and console.log are in /tmp/opencode/mission/board-19
+- seat f469-specter-film released

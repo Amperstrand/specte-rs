@@ -1,0 +1,16 @@
+{
+  "image": {
+    "bytes": 2090244,
+    "crc32": "0x2707073d",
+    "sha256": "0a0ebce30c47787474dc121c2341321eb3b44bc27b71800e2e16fafa3b4f032a"
+  },
+  "began": "2026-12-08T16:50:48Z",
+  "console": "rfc2217://ai-legion-small:60705",
+  "before": {
+    "file": "ai-legion-small:/opt/bench/backups/specte-before-20261208-165201.bin",
+    "bytes": 2097152,
+    "sha256": "61aa8bdf5567a94d69718b16a7c4878e0212acd6762e579aa73128cd4f044c80",
+    "identity": null
+  },
+  "boots": 1
+}

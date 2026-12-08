@@ -104,6 +104,36 @@ firmware as it is at commit `db17eaf`), unless another image is named.
   present alone 156 to 157 ms. `rx_errors` and `tx_errors` 0 over every run; 12.21 MB of
   heap free before and after the journeys (12,216,144 at boot, 12,207,580 after the last).
 
+- **The cost of `opt-level = "s"` on the board, measured.** The source of the final image,
+  built with `CARGO_PROFILE_RELEASE_OPT_LEVEL=s`: 1,581,124 bytes, sha256 `c8bd463d…`,
+  516,028 bytes left of the flash; three runs on it against four on the final image
+  ([the table](rust-board-04-evidence/profile-s/profile-s.md)). The journeys take the
+  same time (`recover` 35.1 to 37.1 s against 36.3 to 37.6 s, `again` 20.9 to 22.0 s
+  against 20.2 to 21.4 s), with the same verdicts. The wallet's calls, from `!status`:
+
+  | call | `opt-level = 3` | `opt-level = "s"` | |
+  |---|---|---|---|
+  | `load_mnemonic` | 597 to 598 ms | 860 to 861 ms | 44 % longer |
+  | `review` | 6.30 s | 5.59 s | 11 % shorter |
+  | `sign` | 6.38 to 6.39 s | 5.67 s | 11 % shorter |
+  | `answer` | 58.3 ms | 53.4 ms | 8 % shorter |
+
+  A user who confirms a transaction waits 5.6 s for the review and as many for the signature
+  instead of 6.3 s and 6.4 s, and 0.26 s longer for a key to be loaded. The first screen
+  presents in 140 ms instead of 159; heap, errors and verdicts are the same. Why the smaller
+  code is faster is not measured here. The profile of the board was not changed (the
+  Blockers).
+- **The board driven for an hour without a fault of its own.** 15 runs in a row on the final
+  image, each one a reset over the console, the six journeys of the brief, and a reset at
+  the end that has to bring the board up again (19:10Z to 20:14Z, 50 minutes in the
+  journeys): the verdicts are the same 15 times, heap free at boot 12,216,144 every time and
+  12,207,572 at the lowest, no error on the console, 30 keys made and all different, and
+  the wallet's calls where they were at the first run (`load_mnemonic` 597 to 599 ms,
+  `review` 6.30 s, `sign` 6.38 to 6.39 s). The board came up on its own reset at the end of
+  every run. One console did not open (run 13, the first attempt: the serial path did not
+  answer its negotiation, and nothing had been sent to the board); the run was taken again.
+  [The table](rust-board-04-evidence/soak/soak.md) has every run;
+  [the log](rust-board-04-evidence/soak/soak.log) has every line the worker said.
 - **Every request of the host's table is sent, and each answer is judged from the host**
   (`tools/commands.py`, the board, 15:26Z,
   [the table](rust-board-04-evidence/commands-board.md),
@@ -266,31 +296,54 @@ question: `locked-transaction.png`, `register.png`).
   `ai-legion-small:/opt/bench/backups/specte-before-20261208-121227.bin` (sha256
   `0b6037dc…`, 2 MiB). The backup the window names, `specter-hil-3380443c.bin`, is another
   build of the legacy firmware and was not touched.
-- **Four writes, one boot report that did not come.** The flash was written four times in
-  the window: `4aec8f3a…` (the board booted at once), `6d6f44d8…` (at once), and `0a0ebce3…`
-  twice. After the third write no boot report came within 180 s, although `st-flash` had
-  verified the write; the worker wrote the same image once more and read the board as it
-  booted. Why the third boot report did not come is not established. The bound of the grant
-  is two: had that one not come either, the worker would have written back what the board ran
-  before and left it alone. No write since: the four runs behind it began with a reset over
-  the console.
+- **Eighteen writes; what a write leaves behind was found, and the worker handles it.** The
+  flash was written eighteen times in the window: `4aec8f3a…`, `6d6f44d8…`, `0a0ebce3…` nine
+  times and the image with `opt-level = "s"` (`c8bd463d…`) seven times, each one after the
+  flash was read whole. After every write by the worker that followed such a reading the
+  board did not come up (eight times, 13:00Z to 18:04Z); the same image written once more
+  brought it up (five times). The cause was looked for from 16:19Z to 18:11Z:
+  [by hand, with the console watched](rust-board-04-evidence/bring-up/e1.log), [a reset
+  after a reset by `st-flash`](rust-board-04-evidence/bring-up/e2.log), [the debug
+  registers](rust-board-04-evidence/bring-up/e3.log), and the worker's
+  [runs](rust-board-04-evidence/bring-up/board-run-23.log). Two things are left behind by
+  `st-flash` 1.8.0 after `read` and `--connect-under-reset write`. The vector catches of
+  `DEMCR` are set (`0x01000501`, each time it was read). And the firmware that ran is
+  resumed where the write halted it, an address of the new image now: the core was read at
+  `0x080d6ecc`, in `Spec::load` of the image that was there and in the fault handler of the
+  new one, where it stays, silent. The second write booted because the same image lay under
+  the resumed firmware. The worker now resets the board through the gdb server of the
+  ST-LINK's tools after every write (`st-util` and `gdb-multiarch`, on the bench host: the
+  catches cleared, a system reset): one write, and the board up with its report
+  ([run 23](rust-board-04-evidence/bring-up/board-run-23.log),
+  [run 24](rust-board-04-evidence/bring-up/board-run-24.log)). A reset with
+  `st-flash reset` was tried first and is the wrong remedy: it leaves the catch set, and
+  the board then halts at its own next reset (`!reset` is acknowledged and nothing comes),
+  as it did from 16:41Z to 17:13Z; the catch was cleared at 17:13Z, and the board has come
+  up on its own reset at the end of every run since (the worker checks it and says so). A
+  boot report of the image that was on the board before the write no longer counts: the
+  board is asked its image. The bound of the grant is two writes: two that do not bring the
+  board up leave it alone, with what it ran before written back.
 - **The flash is nearly full.** 6,908 bytes are left of 2 MiB (the image is 2,090,244 bytes
   long, as the firmware says it in `!identity`; `size`'s text and data are 40 bytes fewer,
   which an earlier figure of this window counted from). The port without the wallet leaves
   1,238,496. The wallet stack lane's `showaddr` and `verify_address` will not fit.
-  `opt-level = "s"` gives about 529,000 bytes of room (1,568,276 bytes for the wallet build);
-  which profile the board runs is the owner's decision, and it was not changed.
+  `opt-level = "s"` gives 516,028 bytes of room (1,581,124 bytes for the wallet build at
+  this head) and costs nothing that shows on the board (the Outcome); which profile the
+  board runs is the owner's decision, and it was not changed.
 
 ## State
 
 - **Board.** Runs the port with the real wallet: image sha256 `0a0ebce3…`, 2,090,244 bytes,
   `image.crc32 0x2707073d`, the firmware as it is at commit `db17eaf` of
   `mission/wallet-on-board` (the manifest is [`images.json`](rust-board-04-evidence/images.json)).
-  It is at the PIN screen, after a reset. To restart it: `!reset` over the console, or OpenOCD
-  `reset run`. To put the legacy firmware back: `st-flash` with the backup below, then, if
-  it does not come up by itself, OpenOCD `reset run`.
+  It is at the PIN screen, after a reset, and comes up on its own reset (the worker checks
+  it at the end of every run since 17:18Z). To restart it: `!reset` over the console, or
+  OpenOCD `reset run`. To put another firmware on: `st-flash` with the backup, then a reset
+  by the worker's `reset_by_debugger` or OpenOCD `reset run`, not `st-flash reset`: that
+  one leaves the board halting at its own next reset.
 - **Seat.** `f469-specter-film`: taken and released by `tools/hw_worker.py` on each run, as
-  `specte-rs#mission-20261208~est=1h~…`; nobody holds it now. The seats board has the entries.
+  `specte-rs#mission-20261208~est=1h~…` (`~est=15m~…` in the soak); nobody holds it now.
+  The seats board has the entries.
 - **Branch and PR.** `mission/wallet-on-board`, pull request #31 against `main`, not merged;
   it carries #25's branch, which the window merged into the lane for a firmware with the
   console fixes.
@@ -306,7 +359,9 @@ question: `locked-transaction.png`, `register.png`).
   `python3 rust/board/tools/hw_worker.py --image <image> --out <evidence> --as
   'specte-rs#<session>~est=1h~<purpose>'`; `--then "<command with {console}>"` runs the
   journeys or the story suites behind it with the seat still held, and `--no-flash` leaves
-  the board alone unless it already runs the image. `journey.py --probe session` and
+  the board alone unless it already runs the image. After a write it resets the board by
+  the debugger (`reset_by_debugger`), and before the seat is given back it resets the board
+  over the console and reads it come up. `journey.py --probe session` and
   `--probe export-more` run the two probes after a recovered key: each prints `KNOWN FAIL`
   with the checks that fail while the defect stands, and `PASS` when it is gone; they are
   not part of a run that is to pass.
@@ -344,16 +399,22 @@ question: `locked-transaction.png`, `register.png`).
 | The `backup` request of the legacy (`bip39:` and a phrase), to a key made on the device | the panel lists `bip39:` as word 1; Confirm is refused (`Invalid mnemonic`); the key stays (`the_words_of_the_request_are_loaded` FAILS) |
 | The same table, loopback with the real wallet | the same verdicts; a request takes 0.02 to 0.3 s |
 | The journeys with the tools as they stand, board, final run ([report](rust-board-04-evidence/final-journeys/journey.json), [console](rust-board-04-evidence/final-journeys/console.log)) | the same verdicts: six PASS, `generate` FAIL on the code alone; `recover` / `export` / `register` / `generate` / `again` 36.3 / 19.5 / 32.9 / 69.9 / 20.2 s; keys `2f9aaf09`, `7f4271ac` |
+| The image with `opt-level = "s"` on the board, three runs ([table](rust-board-04-evidence/profile-s/profile-s.md), [a report](rust-board-04-evidence/profile-s/journey-s-1759Z.json), [its console](rust-board-04-evidence/profile-s/console-s-1759Z.log)) | the same verdicts; `recover` 35.1 / 35.9 / 37.1 s; `load_mnemonic` 860 to 861 ms, `review` 5.59 s, `sign` 5.67 s, `answer` 53.4 ms; `rx_errors`, `tx_errors` 0 |
+| A write, and the board after it, twice each way ([run 23](rust-board-04-evidence/bring-up/board-run-23.log), [run 24](rust-board-04-evidence/bring-up/board-run-24.log)) | one write each; `DEMCR 0x1000501` read, the core at `0x80d6ecc` and at `0x814fb24`; the catches cleared, the core reset; the boot report, and `!identity` with the image's CRC |
+| The board on its own reset | `!reset` acknowledged and the boot report within a second, at the end of every run since 17:18Z (19 runs: the four before the soak and the 15 of it) |
+| The soak: the final image driven 15 times in a row (19:10Z to 20:14Z, [the table](rust-board-04-evidence/soak/soak.md)) | the same verdicts 15 times (`generate` fails on the code alone); `recover` 36.3 to 40.8 s, `register` 33.1 to 42.3 s, `again` 20.2 to 21.7 s (the slowest is run 13); heap free at boot 12,216,144 every time, 12,207,572 at the lowest; `rx_errors`, `tx_errors` 0; 30 keys made, 30 different |
+| the same verdicts 15 times (`generate` fails on the code alone); `recover` 36.3 to 40.8 s, `register` 33.1 to 42.3 s, `again` 20.2 to 21.7 s; heap free at boot 12,216,144 every time, 12,207,572 at the lowest; `rx_errors`, `tx_errors` 0; 30 keys made, 30 different |
 
 Not validated, said plainly: a tap on the panel by a hand (the journeys drive the buttons
 over the console, as the harness does); a photograph of the panel (the place's camera exposes
 no ADB, as the owner said: the pictures are read from the framebuffer); the statistical
-quality of the generator (shown: twelve keys made on the board differ, the words carry their
-checksum, nothing more); a phrase of 24 words, a passphrase, mainnet, and the SD card; what
-the device keeps over a power cycle (nothing: every boot is a fresh device, the PIN
-included); the behavior over hours (the board was driven from 12:15Z to 15:31Z, about three
-hours and a quarter, with a reset before every story). The signature of the made key and of the
-registered wallet is judged by Core on regtest only.
+quality of the generator (shown: forty-two keys made on the board differ, the twelve before
+the soak and the thirty of it, and the words carry their checksum; nothing more); a phrase
+of 24 words, a passphrase, mainnet, and the SD card; what the device keeps over a power
+cycle (nothing: every boot is a fresh device, the PIN included); the behavior over longer
+than a day of work on the bench (the board was driven from 12:15Z to 15:31Z, with a reset
+before every story, and for an hour in a row on the final image). The signature of the made
+key and of the registered wallet is judged by Core on regtest only.
 
 ## Blockers
 
@@ -365,9 +426,10 @@ registered wallet is judged by Core on regtest only.
   rows of the table say the moment they do.
 - **The profile of the board is the owner's decision.** At `opt-level = 3` the wallet build
   has 6,908 bytes left: the next growth of the wallet (`showaddr`, `verify_address`) will not
-  link for the board, or will link over the flash. `opt-level = "s"` makes room (about
-  529,000 bytes) and costs speed that has not been measured on this board: the six seconds
-  above are at `opt-level = 3`.
+  link for the board, or will link over the flash. `opt-level = "s"` makes room (516,028
+  bytes at this head) and costs nothing that shows on the board: measured, the review and
+  the signature are 11 % shorter and the loading of a key 0.26 s longer (the Outcome). The
+  decision is the owner's; the profile was not changed.
 - **The device keeps nothing.** The session and persistence of the brief has no second half
   in the port: no key, PIN, wallet or setting survives a reset, and where a store would live
   (the flash behind the image, the SD card) is not decided.
@@ -383,6 +445,10 @@ registered wallet is judged by Core on regtest only.
    confirmation next to `confirmation.png`.
 4. The word of the owner on #25 and #31 (and #26, which the window gated and left): nothing
    of this is merged.
+5. Every lane that writes this board's flash with `st-flash`: bring the board up after the
+   write with the worker's `reset_by_debugger` or OpenOCD `reset run`, and not with
+   `st-flash reset`, which leaves the board halting at its own next reset (the seats board
+   says so).
 
 ## Cleanup
 
@@ -392,8 +458,11 @@ registered wallet is judged by Core on regtest only.
   (a rebuild of the firmware takes 18 s warm; a cold one about 10 minutes).
 - Seat `f469-specter-film`: **released**; the entry on the seats board says what the board
   runs.
-- `ai-legion-small`: four backups under `/opt/bench/backups/` (`specte-before-20261208-*.bin`,
-  2 MiB each: two of the legacy firmware, one of each earlier wallet image), **kept** for the
-  owner to dispose of; the images the worker copied to `/tmp` there are removed by it.
+- `ai-legion-small`: twelve backups under `/opt/bench/backups/`
+  (`specte-before-20261208-*.bin`, 2 MiB each: two of the legacy firmware, one of the image
+  that was on the board before each later write), **kept** for the owner to dispose of; the
+  images the worker copied to `/tmp` there are removed by it.
+- Target directory `/root/.cargo-target-specte-mission-board-s` (the one build with
+  `opt-level = "s"`): **removed** at the close of the window.
 - Scratch under `/tmp/opencode/mission`: **kept** until the window closes (the evidence is
   copied into the branch); no node of Core runs there now.

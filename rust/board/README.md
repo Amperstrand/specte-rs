@@ -56,9 +56,14 @@ what makes room. The line of the console is 4,096 bytes long in the memory of th
 With the full tables of secp256k1 the wallet does not link: that build needs 3,155,356
 bytes of flash, 1,058,204 more than the board has (the figure the linker reports). Neither
 build with the wallet links in debug. The profile of the board is not changed for it
-(`opt-level = 3`; with `opt-level = "s"`, set for one build with
-`CARGO_PROFILE_RELEASE_OPT_LEVEL=s`, the build with the wallet is 1,568,276 bytes of text
-and leaves 528,792 of the flash, the one without it 728,788). Whether `low-memory` or
+(`opt-level = 3`). With `opt-level = "s"`, set for one build with
+`CARGO_PROFILE_RELEASE_OPT_LEVEL=s`, the build with the wallet is 1,581,124 bytes and leaves
+516,028 of the flash (1,568,276 bytes of text at `main` of 2026-12-07, where the one without
+the wallet left 728,788). On the board it costs nothing that shows: the journeys take the
+same time (35 to 37 s to recover a key, against 36 to 38), the wallet's calls to review a
+transaction and to sign are 11 % shorter (5.59 s and 5.67 s, against 6.30 s and 6.38 s),
+and the loading of a mnemonic is 44 % longer (860 ms, against 598 ms); three runs on that
+image and four on the other, the figures the same from run to run. Whether `low-memory` or
 `opt-level = "s"` becomes the default of the board is the owner's decision.
 
 The screen tests of `specte-render` also write PNG pictures of what they drew, for a person
@@ -177,9 +182,14 @@ python3 rust/board/tools/commands.py --port 'rfc2217://host:port' --image specte
 `!identity` (`image_identity`), and writes the manifest of a build (`manifest`).
 `tools/hw_worker.py` is the board window in one command: it takes the place on the bench
 under a signed name, opens the console, reads the flash whole and writes the image if the
-board does not run it (twice at the most: two boots that do not come leave the board alone),
-drives the journeys, runs `--then` command if there is one, and gives the place back on
-every exit path:
+board does not run it (twice at the most: two writes that do not bring the board up leave
+it alone), resets the board by the debugger after a write, drives the journeys, runs the
+`--then` command if there is one, and gives the place back on every exit path, after it has
+seen the board come up on a reset of its own. The reset by the debugger is there because
+`st-flash` (1.8.0) leaves two things behind: the vector catches of `DEMCR` set, so that the
+board halts at its next reset, and the firmware that ran resumed at the address where it was
+halted, an address of the new image now: that board is silent. The bench host's `st-util`
+and `gdb-multiarch` clear the catches and reset the core; nothing else is touched.
 
 ```
 python3 rust/board/tools/hw_worker.py --image specte-board.bin --out evidence \

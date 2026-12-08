@@ -7,11 +7,18 @@ given back on every exit path:
 1. The place is acquired under a signed name (`--as`), and the console is found in the
    place's resources: the ST-LINK's virtual COM port as the exporter serves it.
 2. The console is opened first (the boot report comes once), then the board is asked what it
-   runs (`!identity`). A board that runs the image is reset over the console and read as it
-   boots. Any other board is read whole first (the 2 MiB of the flash to a dated file under
-   `/opt/bench/backups/` on the bench host), then flashed: once more if the first boot does
-   not come, and no more. Two boots that do not come in a row leave the board alone, with
-   what it ran before written back if that can be done, and the run says so.
+   runs (`!identity`). A board that does not answer is reset by the debugger first
+   (`reset_by_debugger` below) and asked again. A board that runs the image is reset over the
+   console and read as it boots. Any other board is read whole first (the 2 MiB of the flash
+   to a dated file under `/opt/bench/backups/` on the bench host), then flashed. After a
+   write that was verified the board is reset by the debugger too: `st-flash` leaves the
+   vector catches of DEMCR set and what ran before running at an address of the new image,
+   and that board is silent. The image is written a second time only when the board does not
+   come up then, and twice is the most; two writes that do not bring it up leave the board
+   alone, with what it ran before written back if that can be done, and the run says so.
+   Every boot report is held against the image: a report of the image that was on the board
+   before the write does not count. Last, the board is reset over the console once more and
+   must come up on its own: so it is left.
 3. The journeys of `journey.py` are driven on the console that is open, and what they saw
    is written to `--out`.
 4. `--then` runs a command once the console is closed, with `{console}` standing for the
@@ -50,6 +57,13 @@ STLINK = "066FFF505567494867224125"
 FLASH = "0x08000000"
 FLASH_BYTES = "0x200000"
 BACKUPS = "/opt/bench/backups"
+BOOT_AFTER_WRITE = 20.0  # a board that boots says so within seconds of the write
+BOOT_ON_OWN_RESET = 60.0
+DEMCR = "0xE000EDFC"  # the debug exception and monitor control register
+VECTOR_CATCHES = "0xf31"  # its bits 0, 4, 5 and 8 to 11: while they are set, a reset or a fault halts the core
+AIRCR = "0xE000ED0C"  # the application interrupt and reset control register
+SYSRESETREQ = "0x05fa0004"  # its key and the request of a system reset
+GDB_PORT = 42424
 
 
 def say(text: str) -> None:
@@ -127,34 +141,90 @@ def asks_identity(device: journey.Device, seconds: float = 3.0) -> dict | None:
         return None
 
 
+def reset_by_debugger() -> bool:
+    """The board reset through the ST-LINK's gdb server (`st-util` and `gdb-multiarch`, on the
+    bench host), the vector catches of DEMCR cleared first: `st-flash` leaves them set, and
+    the board then halts on its own next reset. What the debugger read is said. False when the
+    debugger could not."""
+    gdb = (
+        "gdb-multiarch -batch"
+        f" -ex 'target extended-remote localhost:{GDB_PORT}'"
+        f" -ex 'p/x *(unsigned int*){DEMCR}' -ex 'p/x $pc'"
+        f" -ex 'set *(unsigned int*){DEMCR} = *(unsigned int*){DEMCR} & ~{VECTOR_CATCHES}'"
+        f" -ex 'p/x *(unsigned int*){DEMCR}'"
+        f" -ex 'set *(unsigned int*){AIRCR} = {SYSRESETREQ}' -ex 'detach' 2>&1"
+    )
+    try:
+        on_bench(f"nohup st-util --serial {STLINK} -n -p {GDB_PORT} >/dev/null 2>&1 </dev/null & sleep 2")
+        out = on_bench(f"{gdb}; pkill -f 'st-util --serial {STLINK}' || true")
+    finally:
+        on_bench(f"pkill -f 'st-util --serial {STLINK}' || true")
+    found = re.findall(r"\$\d = (0x[0-9a-f]+)", out.stdout)
+    if len(found) == 3:
+        say(f"- the debugger read DEMCR {found[0]} with the core at {found[1]}")
+        say(f"- the vector catches cleared: DEMCR {found[2]}; the core reset")
+        return int(found[2], 16) & int(VECTOR_CATCHES, 16) == 0
+    say(f"- the debugger could not: {out.stdout.strip()[-160:]}")
+    return False
+
+
+def boot_on(port, device: journey.Device, expected: dict, seconds: float) -> bool:
+    """The boot report within the seconds, and the board saying it runs the image: a report
+    buffered from before a write, of the image that was there, does not count."""
+    if not wait_for_boot(port, seconds):
+        return False
+    return (asks_identity(device) or {}).get("image", {}).get("crc32") == expected["crc32"]
+
+
+def come_up_on_its_own(port, device: journey.Device, expected: dict) -> bool:
+    """The board reset over the console, and up on the image again: so a board is left. When
+    the reset does not bring it (the vector catches that `st-flash` leaves set), the board is
+    reset by the debugger with them cleared."""
+    port.send("!reset")
+    if boot_on(port, device, expected, BOOT_ON_OWN_RESET):
+        say("- and it comes up on its own reset")
+        return True
+    say(f"- the reset over the console did not bring it in {BOOT_ON_OWN_RESET:.0f} s")
+    if reset_by_debugger() and boot_on(port, device, expected, BOOT_ON_OWN_RESET):
+        say("- reset by the debugger, and the board comes up on the image")
+        return True
+    return False
+
+
 def bring_up(args, expected: dict, port, device: journey.Device, report: dict) -> None:
-    """The board on the image, its boot report read: reset over the console when it runs the
-    image already, flashed otherwise."""
+    """The board on the image, its boot report read, and seen to come up on its own reset:
+    reset over the console when it runs the image already, flashed otherwise."""
     running = asks_identity(device)
+    if running is None and reset_by_debugger() and wait_for_boot(port, BOOT_AFTER_WRITE):
+        running = asks_identity(device)
     crc = (running or {}).get("image", {}).get("crc32")
-    if crc == expected["crc32"]:
-        say(f"- the board runs the image ({crc}), and is reset over the console")
-        report["before"] = {"identity": running}
-        port.send("!reset")
-    else:
+    if crc != expected["crc32"]:
         say(f"- the board runs something else: {running or 'nothing answered'}")
         if args.no_flash:
             raise RuntimeError("the board does not run the image, and --no-flash is given")
         report["before"] = backup_flash(time.strftime("%Y%m%d-%H%M%S", time.gmtime()))
         report["before"]["identity"] = running
         say(f"- the flash read whole to {report['before']['file']} ({report['before']['sha256'][:12]})")
+        up = False
         for attempt in (1, 2):
             written = flash(args.image)
-            if written and wait_for_boot(port, 180.0):
+            if written and reset_by_debugger() and boot_on(port, device, expected, BOOT_ON_OWN_RESET):
                 report["boots"] = attempt
-                say(f"- booted on the {attempt}. boot")
-                return
-            say(f"- the {attempt}. boot did not come")
-        back = report["before"]["file"].split(":", 1)[1]
-        said = "written back" if write_flash(back) else "NOT written back"
-        raise RuntimeError(f"two boots did not come: the board is left alone, what it ran before is {said} ({back})")
-    if not wait_for_boot(port, 180.0):
-        raise RuntimeError("the board did not come up in 180 s after the reset")
+                say(f"- booted after the {attempt}. write")
+                up = True
+                break
+            say(f"- the board did not come up after the {attempt}. write")
+        if not up:
+            back = report["before"]["file"].split(":", 1)[1]
+            said = "written back" if write_flash(back) else "NOT written back"
+            raise RuntimeError(
+                f"two writes did not bring the board up: it is left alone, what it ran before is {said} ({back})"
+            )
+    else:
+        say(f"- the board runs the image ({crc}), and is reset over the console")
+        report["before"] = {"identity": running}
+    if not come_up_on_its_own(port, device, expected):
+        raise RuntimeError("the board does not come up on its own reset, with the image on it")
 
 
 def main() -> int:
