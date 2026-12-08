@@ -425,3 +425,13 @@ a request, so the driver returns an empty answer where the story expects `succes
 second click the wallet is added, but the answer is never set. The same request is what
 `gen.029` fails on in every executor; the firmware simulator's own behaviour for it is not in
 evidence. The fix is in two files that judge, so it waits for the owner's word.
+
+**16:25 UTC: the generated tier on the board (E10).** On the owner's word, the 36 stories the
+firmware simulator replays were driven on the STM32F469I-DISCO that runs the Rust port with the
+real wallet (the mission window's image), over the console, each from a wipe and a reboot, with
+the seat held through labgrid. **375 of 506 steps were judged by the device and none differed:
+22 stories pass, 0 fail.** Seven stories stop at a step that needs an SD card; seven are not
+judged for reasons in the board tool (it has no host request over the console; it trips on a text
+entry on the port: GEN-029). The run cost the seat thirty-four minutes, seventeen of them lost
+before it was watched, and it ended in a fault of this lane: three lines went to the console after
+the seat had passed to the mission lane (retrospective 2.15, 2.16).
