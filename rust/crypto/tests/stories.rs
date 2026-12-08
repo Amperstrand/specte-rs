@@ -105,6 +105,19 @@ fn same_signed(recorded: &str, real: &str) -> bool {
     }
 }
 
+/// Whether the screen of the real wallet is the screen of the recorded answers with the
+/// message it was asked to sign where the recorded answers have the placeholder of the
+/// spec. Only the prompt of a message signature has it.
+fn message_shown(recorded: &str, real: &str) -> bool {
+    match recorded.split_once("{{message}}") {
+        Some((before, after)) => real
+            .strip_prefix(before)
+            .and_then(|shown| shown.strip_suffix(after))
+            .is_some_and(|shown| !shown.is_empty() && !shown.contains("{{")),
+        None => false,
+    }
+}
+
 /// What differs between two screens.
 fn screen_differs(recorded: &Snapshot, real: &Snapshot) -> Option<String> {
     if recorded.state != real.state {
@@ -147,7 +160,11 @@ fn screen_differs(recorded: &Snapshot, real: &Snapshot) -> Option<String> {
     if recorded.note != real.note {
         return Some(format!("note {:?} against {:?}", recorded.note, real.note));
     }
-    if recorded.message != real.message {
+    if recorded.message != real.message
+        // the recorded answers show the placeholder of the spec where the real wallet
+        // shows the message it is asked to sign
+        && !(recorded.state == "prompt.signmessage" && message_shown(&recorded.message, &real.message))
+    {
         return Some(format!(
             "message {:?} against {:?}",
             recorded.message, real.message
@@ -162,6 +179,9 @@ fn screen_differs(recorded: &Snapshot, real: &Snapshot) -> Option<String> {
     None
 }
 
+/// Every story of the spec plays the same with the real wallet as with the recorded
+/// answers: the same screens, and the host answered the same, except where the spec
+/// records a placeholder and the real wallet signs for real.
 #[test]
 fn the_stories_play_the_same_with_the_real_wallet() {
     let spec = Spec::load();

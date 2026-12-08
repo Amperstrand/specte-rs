@@ -63,10 +63,15 @@ fn example_psbt() -> String {
 /// An input of a request: what it spends, and the derivation it names.
 #[derive(Clone)]
 struct Spend {
+    /// The script the spent output pays to.
     script: ScriptBuf,
+    /// The key of the device the script is paid to.
     key: PublicKey,
+    /// The fingerprint the input names for the key.
     fingerprint: [u8; 4],
+    /// The derivation from the fingerprint to the key.
     path: Vec<u32>,
+    /// The value of the spent output, in satoshi.
     sat: u64,
 }
 
@@ -182,6 +187,35 @@ fn der(signature: &bitcoin::ecdsa::Signature) -> Vec<u8> {
     bytes
 }
 
+/// What the legacy answers when no input could be signed.
+const NOTHING_SIGNED: &str = "error: We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it.";
+
+/// The legacy's `separate` (`gui/common.py`), as it is: `letters` characters to a group,
+/// the groups joined by `separator`, the last one padded with spaces.
+fn separate(text: &str, letters: usize, separator: &str) -> String {
+    let groups = text
+        .as_bytes()
+        .chunks(letters)
+        .map(|group| String::from_utf8_lossy(group).into_owned())
+        .collect::<Vec<_>>()
+        .join(separator);
+    let extra = if !text.len().is_multiple_of(letters) {
+        " ".repeat(letters - text.len() % letters)
+    } else {
+        String::new()
+    };
+    format!("{groups}{extra}")
+}
+
+/// An address as the pages of the wallet show it: `format_addr(addr, words)` of the
+/// legacy, a line per line of it, the padding of the legacy trimmed.
+fn shown(text: &str, words: usize) -> Vec<String> {
+    separate(&separate(text, 6, " "), words * 7, "\n")
+        .split('\n')
+        .map(|line| line.trim_end().to_string())
+        .collect()
+}
+
 /// The address an output pays to.
 fn address(output: &TxOut) -> String {
     Network::Regtest
@@ -227,34 +261,40 @@ fn the_example_is_reviewed_and_signed_as_recorded() {
     let psbt = psbt::decode_base64(&example_psbt()).expect("psbt");
     let outside = address(&psbt.unsigned_tx.output[1]);
     let change = address(&psbt.unsigned_tx.output[0]);
+    // the address as the legacy groups it: six characters to a group, three to a line
+    // under no label
     assert_eq!(
         review.page,
         [
             "0.10000000 tBTC to".to_string(),
-            outside.clone(),
+            "bcrt1q 9sf2z3 x74jfv".to_string(),
+            "dcm7ez jld4sh crs9k8".to_string(),
+            "4yew26 2e".to_string(),
             "Fee: 11139 satoshi (0.11%)".to_string(),
         ]
     );
-    assert_eq!(
-        review.page2,
+    let mut page2 = vec![
+        "1 INPUT".to_string(),
+        "0: 0.98998026 tBTC from Default".to_string(),
+        // the example is replaceable
+        "Seq: 0xFFFFFFFD (RBF enabled)".to_string(),
+        "2 OUTPUTS".to_string(),
+        // the change of the single wallet of the transaction, at index 2 of its
+        // second branch; the payment is of no wallet of the device
+        "0: 0.88986887 tBTC to Default change #2".to_string(),
+    ];
+    page2.extend(shown(&change, 4));
+    page2.push("1: 0.10000000 tBTC to ".to_string());
+    page2.extend(shown(&outside, 4));
+    page2.extend(
         [
-            "1 INPUT",
-            "0: 0.98998026 tBTC from Default",
-            // the example is replaceable
-            "Seq: 0xFFFFFFFD (RBF enabled)",
-            "2 OUTPUTS",
-            // the change of the single wallet of the transaction, at index 2 of its
-            // second branch; the payment is of no wallet of the device
-            "0: 0.88986887 tBTC to Default change #2",
-            &change,
-            "1: 0.10000000 tBTC to ",
-            &outside,
             "Fee:  11139 satoshi (0.11%)",
             "Transaction Version: 2",
             "Locktime: 0 (Block Height)",
         ]
-        .map(String::from)
+        .map(String::from),
     );
+    assert_eq!(review.page2, page2);
 
     let (_, recorded) = example("sign");
     let signed = crypto.sign(Sighash::Provided).expect("signed");
@@ -262,7 +302,7 @@ fn the_example_is_reviewed_and_signed_as_recorded() {
     // the request is over: nothing is signed twice
     assert_eq!(
         crypto.sign(Sighash::Provided),
-        Err("error: AppError: Nothing to sign".to_string())
+        Err("error: Nothing to sign".to_string())
     );
 }
 
@@ -311,7 +351,7 @@ fn the_sighash_choice_decides_what_is_signed() {
     assert_eq!(review.page2[3], "SINGLE");
     assert_eq!(
         crypto.sign(Sighash::DefaultOnly).unwrap_err(),
-        "error: WalletError: We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it."
+        "error: We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it."
     );
     let mut crypto = wallet();
     crypto.review(&only_custom, "regtest").expect("reviewed");
@@ -359,7 +399,8 @@ fn the_sighash_choice_decides_what_is_signed() {
 }
 
 /// An input of no wallet of the device is shown as such and left alone; a request where
-/// no input is the device's is refused.
+/// no input is the device's is shown the same, and the signature fails as it fails in the
+/// legacy.
 #[test]
 fn an_input_of_no_wallet_is_shown_and_left_alone() {
     let crypto = wallet();
@@ -392,9 +433,11 @@ fn an_input_of_no_wallet_is_shown_and_left_alone() {
     assert_eq!((signed[0].len(), signed[1].len()), (1, 0));
 
     let none = request(&[foreign], &[pay(4_000)]);
+    let review = crypto.review(&none, "regtest").expect("shown");
+    assert_eq!(review.summary, "0.00005000 tBTC\nfrom \"Unknown wallet\"");
     assert_eq!(
-        crypto.review(&none, "regtest").unwrap_err(),
-        "error: WalletError: nothing-to-sign: no input is the device's"
+        crypto.sign(Sighash::Provided),
+        Err(NOTHING_SIGNED.to_string())
     );
 }
 
@@ -429,15 +472,18 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
     assert_eq!(review.page2[3], "1: 0.00005000 tBTC from Legacy");
     // the output to `Legacy` carries no derivation: the legacy names no wallet for it,
     // and it is a payment on the first page
-    assert_eq!(review.page.len(), 5, "{:?}", review.page);
-    assert_eq!(
-        review.page[1],
-        address(&TxOut {
+    let mut page = vec!["0.00004000 tBTC to".to_string()];
+    page.extend(shown(
+        &address(&TxOut {
             value: Amount::from_sat(4_000),
-            script_pubkey: to_legacy.clone()
-        })
-    );
-    assert_eq!(review.page[4], "Fee: 200 satoshi (1.35%)");
+            script_pubkey: to_legacy.clone(),
+        }),
+        3,
+    ));
+    page.push("0.00010800 tBTC to".to_string());
+    page.extend(shown(&address(&pay(10_800)), 3));
+    page.push("Fee: 200 satoshi (1.35%)".to_string());
+    assert_eq!(review.page, page);
 
     let psbt = psbt::decode_base64(&crypto.sign(Sighash::Provided).expect("signed")).expect("psbt");
     for (index, spend) in [&from_default, &from_legacy].iter().enumerate() {
@@ -489,14 +535,10 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
     let review = crypto
         .review(&psbt::encode_base64(&psbt), "regtest")
         .expect("reviewed");
-    assert_eq!(
-        review.page,
-        [
-            "0.00005000 tBTC to".to_string(),
-            address(&pay(5_000)),
-            "Fee: 1000 satoshi (20.00%)".to_string(),
-        ]
-    );
+    let mut page = vec!["0.00005000 tBTC to".to_string()];
+    page.extend(shown(&address(&pay(5_000)), 3));
+    page.push("Fee: 1000 satoshi (20.00%)".to_string());
+    assert_eq!(review.page, page);
     assert_eq!(review.page2[4], "0: 0.00004000 tBTC to Legacy change #7");
 }
 
@@ -560,11 +602,17 @@ fn a_watch_only_wallet_is_shown_and_not_signed() {
     );
     let signed = signatures(&crypto.sign(Sighash::Provided).expect("signed"));
     assert_eq!((signed[0].len(), signed[1].len()), (1, 0));
-    // a wallet whose inputs are the only ones is nothing the device can sign
+    // a wallet whose inputs are the only ones: it is shown, and nothing can be signed
     let none = request(&[theirs], &[pay(4_000)]);
+    let review = crypto.review(&none, "regtest").expect("shown");
+    assert_eq!(review.summary, "0.00005000 tBTC\nfrom \"Watch\"");
     assert_eq!(
-        crypto.review(&none, "regtest").unwrap_err(),
-        "error: WalletError: nothing-to-sign: no input is the device's"
+        review.page2[1],
+        "0: 0.00005000 tBTC from Watch (watch-only)"
+    );
+    assert_eq!(
+        crypto.sign(Sighash::Provided),
+        Err(NOTHING_SIGNED.to_string())
     );
 }
 
@@ -612,23 +660,20 @@ fn data_is_shown_and_no_fee_is_not() {
     );
     let mut crypto = wallet();
     let review = crypto.review(&text, "regtest").expect("reviewed");
-    assert_eq!(
-        review.page,
-        [
-            "0.00009000 tBTC to".to_string(),
-            address(&pay(9_000)),
-            "0.00000000 tBTC to".to_string(),
-            "6a0568656c6c6f".to_string(),
-            "Fee: 1000 satoshi (11.11%)".to_string(),
-        ]
-    );
-    assert_eq!(review.page2[7], "6a0568656c6c6f");
+    let mut page = vec!["0.00009000 tBTC to".to_string()];
+    page.extend(shown(&address(&pay(9_000)), 3));
+    page.push("0.00000000 tBTC to".to_string());
+    // the bytes of the script, in groups of six like an address
+    page.push("6a0568 656c6c 6f".to_string());
+    page.push("Fee: 1000 satoshi (11.11%)".to_string());
+    assert_eq!(review.page, page);
+    // two lines for the address on the second page, then the label of the data output
+    assert_eq!(review.page2[8], "6a0568 656c6c 6f");
     let free = request(&[spend(&crypto, &DEFAULT, 1, 0, 10_000)], &[pay(10_000)]);
     let review = crypto.review(&free, "regtest").expect("reviewed");
-    assert_eq!(
-        review.page,
-        ["0.00010000 tBTC to".to_string(), address(&pay(10_000))]
-    );
+    let mut page = vec!["0.00010000 tBTC to".to_string()];
+    page.extend(shown(&address(&pay(10_000)), 3));
+    assert_eq!(review.page, page);
     assert!(!review.page2.iter().any(|line| line.starts_with("Fee")));
 }
 
@@ -675,10 +720,41 @@ fn a_zero_fingerprint_is_filled_where_the_key_is_the_devices() {
         &[pay(4_000)],
     );
     let mut crypto = wallet();
+    let review = crypto.review(&text, "regtest").expect("shown");
+    assert!(review.unknown_wallet);
     assert_eq!(
-        crypto.review(&text, "regtest").unwrap_err(),
-        "error: WalletError: nothing-to-sign: no input is the device's"
+        crypto.sign(Sighash::Provided),
+        Err(NOTHING_SIGNED.to_string())
     );
+}
+
+/// The wallets that placed an input before are asked first, as the legacy does: an input
+/// that two of them place is the one detected before, not the first of the list.
+#[test]
+fn a_wallet_detected_before_places_what_two_could() {
+    let mut crypto = wallet();
+    crypto.remove_wallet("Default");
+    crypto
+        .add_wallet("Legacy", &format!("wpkh([73c5da0a/44h/1h/0h]{TPUB44}/0/*)"))
+        .expect("added");
+    crypto
+        .add_wallet(
+            "Wider",
+            &format!("wpkh([73c5da0a/44h/1h/0h]{TPUB44}/{{0,1}}/*)"),
+        )
+        .expect("added");
+    // the first input is on the second branch: only `Wider` places it
+    let text = request(
+        &[
+            spend(&crypto, &LEGACY, 1, 0, 10_000),
+            spend(&crypto, &LEGACY, 0, 3, 7_000),
+        ],
+        &[pay(16_000)],
+    );
+    let review = crypto.review(&text, "regtest").expect("reviewed");
+    assert_eq!(review.summary, "0.00017000 tBTC\nfrom \"Wider\"");
+    assert_eq!(review.page2[1], "0: 0.00010000 tBTC from Wider");
+    assert_eq!(review.page2[3], "1: 0.00007000 tBTC from Wider");
 }
 
 /// What was read for the signature does not outlive the wallets it was read against:
@@ -691,7 +767,7 @@ fn nothing_stale_is_signed() {
     assert!(crypto.review("AAAA", "regtest").is_err());
     assert_eq!(
         crypto.sign(Sighash::Provided).unwrap_err(),
-        "error: AppError: Nothing to sign"
+        "error: Nothing to sign"
     );
     for change in ["rename", "add", "remove", "unload"] {
         let mut crypto = wallet();
@@ -706,7 +782,7 @@ fn nothing_stale_is_signed() {
         }
         assert_eq!(
             crypto.sign(Sighash::Provided).unwrap_err(),
-            "error: AppError: Nothing to sign",
+            "error: Nothing to sign",
             "{change}"
         );
     }
@@ -748,23 +824,23 @@ fn what_is_refused() {
     for text in ["not base64", "AAAA"] {
         assert_eq!(
             crypto.review(text, "regtest").unwrap_err(),
-            "error: WalletError: Invalid PSBT magic!",
+            "error: Invalid PSBT magic!",
             "{text}"
         );
     }
     assert_eq!(
         crypto.review("cHNidP8B", "regtest").unwrap_err(),
-        "error: WalletError: Invalid PSBT:\n\nthe bytes are not a PSBT"
+        "error: Invalid PSBT:\n\nthe bytes are not a PSBT"
     );
     assert_eq!(
         crypto.sign(Sighash::Provided).unwrap_err(),
-        "error: AppError: Nothing to sign"
+        "error: Nothing to sign"
     );
     crypto.review(&example_psbt(), "regtest").expect("reviewed");
     crypto.cancel();
     assert_eq!(
         crypto.sign(Sighash::Provided).unwrap_err(),
-        "error: AppError: Nothing to sign"
+        "error: Nothing to sign"
     );
 
     // a type Bitcoin does not define
@@ -775,7 +851,7 @@ fn what_is_refused() {
             crypto
                 .review(&psbt::encode_base64(&psbt), "regtest")
                 .unwrap_err(),
-            format!("error: WalletError: Unknown sighash type: {weird}!")
+            format!("error: Unknown sighash type: {weird}!")
         );
     }
 
@@ -785,7 +861,7 @@ fn what_is_refused() {
     assert!(crypto
         .review(&request(&[outside], &[pay(9_000)]), "regtest")
         .unwrap_err()
-        .starts_with("error: WalletError: "));
+        .starts_with("error: "));
 
     // an input without the utxo it spends
     let mut psbt = psbt::decode_base64(&request(
@@ -797,5 +873,5 @@ fn what_is_refused() {
     assert!(crypto
         .review(&psbt::encode_base64(&psbt), "regtest")
         .unwrap_err()
-        .starts_with("error: WalletError: "));
+        .starts_with("error: "));
 }

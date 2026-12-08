@@ -59,8 +59,9 @@ fn policy<'a>(
 }
 
 /// Reads the PSBT the host sends and makes what the screens before the signature show.
-/// A request the device refuses to sign is an `Err`: an input of no wallet of the device,
-/// one the wallet cannot read or sign, a type of sighash Bitcoin does not define.
+/// A request the wallet cannot read, or a type of sighash Bitcoin does not define, is an
+/// `Err`. A transaction none of whose inputs the device can sign is shown as the legacy
+/// shows it, and the signature fails when it is asked for, as it fails there.
 pub fn review(
     wallets: &[Wallet],
     key: &Loaded,
@@ -70,9 +71,9 @@ pub fn review(
     // the legacy reads the prefix of the request before it decodes anything
     let text = base64::without_whitespace(text);
     if !text.starts_with("cHNi") {
-        return Err(refused("WalletError", "Invalid PSBT magic!"));
+        return Err(refused("Invalid PSBT magic!"));
     }
-    let invalid = || refused("WalletError", "Invalid PSBT:\n\nthe bytes are not a PSBT");
+    let invalid = || refused("Invalid PSBT:\n\nthe bytes are not a PSBT");
     let bytes = base64::decode(&text).ok_or_else(invalid)?;
     let mut psbt = psbt::decode(&bytes).map_err(|_| invalid())?;
     // what the device filled is what the user reads, and what is signed
@@ -140,10 +141,7 @@ pub fn review(
             // a wallet without an input of its own has nothing to sign: that is not
             // about the transaction
             if finding.code != "nothing-to-sign" {
-                return Err(refused(
-                    "WalletError",
-                    format!("{}: {}", finding.code, finding.detail),
-                ));
+                return Err(refused(format!("{}: {}", finding.code, finding.detail)));
             }
         }
         // a wallet whose keys are not the device's is shown, and signs nothing (the
@@ -151,12 +149,6 @@ pub fn review(
         if request.summary().ours > 0 && wallet.signable {
             signers.push(wallet.descriptor.clone());
         }
-    }
-    if signers.is_empty() {
-        return Err(refused(
-            "WalletError",
-            "nothing-to-sign: no input is the device's",
-        ));
     }
     Ok((
         review,
@@ -170,9 +162,10 @@ pub fn review(
 }
 
 /// Signs the transaction that was read, under what the user chose: the PSBT as it was
-/// read, with a signature on every input of every wallet of the device, base64. It is
-/// the serialization of the `bitcoin` crate, not the one of the legacy (which strips what
-/// it does not need): the signatures are the same.
+/// read, with a signature on every input of every wallet of the device the wallet crate
+/// can sign for, base64. Without a single signature it is the refusal of the legacy. It
+/// is the serialization of the `bitcoin` crate, not the one of the legacy (which strips
+/// what it does not need): the signatures are the same.
 pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, String> {
     if pending.done {
         return Ok(base64::encode(&pending.bytes));
@@ -184,10 +177,9 @@ pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, 
         ..
     } = pending;
     let secp = Secp256k1::new();
-    let signer =
-        Signer::new_with(&secp, &key.root).map_err(|e| refused(e.class(), "Keystore error"))?;
-    let mut current = psbt::decode(&bytes)
-        .map_err(|_| refused("WalletError", "Invalid PSBT:\n\nthe bytes are not a PSBT"))?;
+    let signer = Signer::new_with(&secp, &key.root).map_err(|_| refused("Unknown error"))?;
+    let mut current =
+        psbt::decode(&bytes).map_err(|_| refused("Invalid PSBT:\n\nthe bytes are not a PSBT"))?;
     let mut signatures = 0;
     for descriptor in &signers {
         let others: Vec<&Descriptor> = signers
@@ -203,16 +195,13 @@ pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, 
             &bytes,
             &policy(descriptor, &others, network, sighash),
         )
-        .map_err(|_| refused("WalletError", "Invalid PSBT:\n\nthe bytes are not a PSBT"))?;
+        .map_err(|_| refused("Invalid PSBT:\n\nthe bytes are not a PSBT"))?;
         if let Some(finding) = request.summary().denied() {
             // "Only sign ALL" took every input of this wallet: nothing of it is signed
             if finding.code == "nothing-to-sign" {
                 continue;
             }
-            return Err(refused(
-                "WalletError",
-                format!("{}: {}", finding.code, finding.detail),
-            ));
+            return Err(refused(format!("{}: {}", finding.code, finding.detail)));
         }
         // another wallet of the device that places the same inputs signed them already
         if request
@@ -226,10 +215,10 @@ pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, 
         let Ok(signed) = request
             .authorize()
             .map_err(|denied| {
-                refused(
-                    "WalletError",
-                    format!("{}: {}", denied.finding.code, denied.finding.detail),
-                )
+                refused(format!(
+                    "{}: {}",
+                    denied.finding.code, denied.finding.detail
+                ))
             })?
             .sign(&signer, &secp)
         else {
@@ -239,7 +228,7 @@ pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, 
         current = signed.psbt;
     }
     if signatures == 0 {
-        return Err(refused("WalletError", "We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it."));
+        return Err(refused("We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it."));
     }
     Ok(base64::encode(&psbt::encode(&current)))
 }
@@ -256,7 +245,9 @@ fn others_of<'a>(wallet: &'a Wallet, wallets: &'a [Wallet]) -> Vec<&'a Descripto
 /// What the transaction spends and what it costs: the value of every input, and the fee
 /// over everything it pays.
 struct Amounts {
+    /// The value of every input, in satoshi, in the order of the transaction.
     values: Vec<u64>,
+    /// What the inputs spend less what the outputs pay, in satoshi.
     fee: u64,
 }
 
@@ -266,12 +257,7 @@ fn amounts(psbt: &Psbt) -> Result<Amounts, String> {
     let values = (0..psbt.inputs.len())
         .map(|index| spent(psbt, index))
         .collect::<Option<Vec<_>>>()
-        .ok_or_else(|| {
-            refused(
-                "WalletError",
-                "Invalid PSBT:\n\nan input spends nothing known",
-            )
-        })?;
+        .ok_or_else(|| refused("Invalid PSBT:\n\nan input spends nothing known"))?;
     let taken: u128 = values.iter().map(|value| u128::from(*value)).sum();
     let paid: u128 = psbt
         .unsigned_tx
@@ -282,12 +268,7 @@ fn amounts(psbt: &Psbt) -> Result<Amounts, String> {
     let fee = taken
         .checked_sub(paid)
         .and_then(|fee| u64::try_from(fee).ok())
-        .ok_or_else(|| {
-            refused(
-                "WalletError",
-                "Invalid PSBT:\n\nit pays more than it spends",
-            )
-        })?;
+        .ok_or_else(|| refused("Invalid PSBT:\n\nit pays more than it spends"))?;
     Ok(Amounts { values, fee })
 }
 
@@ -306,15 +287,32 @@ fn screens(
 ) {
     let (values, fee) = (&amounts.values, amounts.fee);
     let inputs = psbt.inputs.len();
-    // the first wallet of the device that places an input is the one it counts for, so
-    // an input is one wallet's or nobody's: `None` for nobody
+    // The first wallet that places an input is the one it counts for, so an input is one
+    // wallet's or nobody's (`None`). The wallets that placed an input before are asked
+    // first, as the legacy does: most transactions spend from one wallet.
+    let mut detected: Vec<usize> = Vec::new();
+    let mut places_input = |index: usize, script: &ScriptBuf| {
+        let input = &psbt.inputs[index];
+        let found = detected.iter().copied().chain(0..wallets.len()).find(|at| {
+            places(
+                secp,
+                &wallets[*at].descriptor,
+                &input.bip32_derivation,
+                script,
+            )
+            .is_some()
+        });
+        if let Some(at) = found {
+            if !detected.contains(&at) {
+                detected.push(at);
+            }
+        }
+        found
+    };
     let spends: Vec<Option<usize>> = (0..inputs)
         .map(|index| -> Option<usize> {
-            let input = &psbt.inputs[index];
             let script = spent_script(psbt, index)?;
-            wallets.iter().position(|wallet| {
-                places(secp, &wallet.descriptor, &input.bip32_derivation, script).is_some()
-            })
+            places_input(index, script)
         })
         .collect();
     let mut order: Vec<Option<usize>> = Vec::new();
@@ -355,10 +353,25 @@ fn screens(
             let (label, change) = match psbt.outputs.get(index) {
                 None => (String::new(), false),
                 Some(output) => {
-                    let placed = wallets.iter().enumerate().find_map(|(at, wallet)| {
+                    // the wallets that placed an input or an output before are asked first
+                    let found = detected.iter().copied().chain(0..wallets.len()).find(|at| {
                         places(
                             secp,
-                            &wallet.descriptor,
+                            &wallets[*at].descriptor,
+                            &output.bip32_derivation,
+                            &psbt.unsigned_tx.output[index].script_pubkey,
+                        )
+                        .is_some()
+                    });
+                    if let Some(at) = found {
+                        if !detected.contains(&at) {
+                            detected.push(at);
+                        }
+                    }
+                    let placed = found.and_then(|at| {
+                        places(
+                            secp,
+                            &wallets[at].descriptor,
                             &output.bip32_derivation,
                             &psbt.unsigned_tx.output[index].script_pubkey,
                         )
@@ -408,7 +421,12 @@ fn screens(
         if !label.is_empty() {
             page.push(label.clone());
         }
-        page.push(paid(network, &psbt.unsigned_tx.output[index].script_pubkey));
+        // the legacy groups the address in six characters, four groups to a line under a
+        // label, three without one
+        page.extend(format_addr(
+            &paid(network, &psbt.unsigned_tx.output[index].script_pubkey),
+            if label.is_empty() { 3 } else { 4 },
+        ));
     }
     if fee > 0 {
         page.push(format!("Fee: {fee} satoshi{percent}"));
@@ -458,7 +476,10 @@ fn screens(
             "{index}: {} {unit} to {label}",
             coins(value_of(index))
         ));
-        page2.push(paid(network, &psbt.unsigned_tx.output[index].script_pubkey));
+        page2.extend(format_addr(
+            &paid(network, &psbt.unsigned_tx.output[index].script_pubkey),
+            4,
+        ));
     }
     if fee > 0 {
         page2.push(format!("Fee:  {fee} satoshi{percent}"));
@@ -563,12 +584,7 @@ fn custom_sighash(psbt: &Psbt) -> Result<Vec<(usize, &'static str)>, String> {
                 0x81 => "ALL | ANYONECANPAY",
                 0x82 => "NONE | ANYONECANPAY",
                 0x83 => "SINGLE | ANYONECANPAY",
-                _ => {
-                    return Err(refused(
-                        "WalletError",
-                        format!("Unknown sighash type: {found}!"),
-                    ))
-                }
+                _ => return Err(refused(format!("Unknown sighash type: {found}!"))),
             };
             custom.push((index, name));
         }
@@ -611,17 +627,55 @@ fn coins(sat: u64) -> String {
     format!("{}.{:08}", sat / 100_000_000, sat % 100_000_000)
 }
 
-/// `part` of `whole` in percent, with two decimals the way the legacy prints the fee
-/// (`%.2f`): a tie goes to the even digit.
+/// `part` of `whole` in percent, with two decimals the way the legacy prints the fee:
+/// the quotient is made a float as Python makes it (`fee * 100 / amount` is one rounding
+/// to the nearest float), and the float is rounded to two decimals on its exact value, a
+/// tie to the even digit (what `%.2f` of Python prints). Both roundings are made on
+/// integers here, so the figure is the same where the exact quotient would round another
+/// way (one satoshi in 4000: 0.03 %, not 0.02 %), and no formatter of floats is linked.
 fn hundredths(part: u64, whole: u64) -> String {
-    let scaled = u128::from(part) * 10_000;
-    let whole = u128::from(whole);
-    let mut hundredths = scaled / whole;
-    let rest = scaled % whole;
-    if rest * 2 > whole || (rest * 2 == whole && hundredths % 2 == 1) {
-        hundredths += 1;
-    }
-    format!("{}.{:02}%", hundredths / 100, hundredths % 100)
+    let percent = (u128::from(part) * 100) as f64 / whole as f64;
+    // a float is its mantissa times two to its exponent, exactly
+    let bits = percent.to_bits();
+    let biased = ((bits >> 52) & 0x7ff) as i32;
+    let fraction = u128::from(bits & ((1u64 << 52) - 1));
+    let (mantissa, exponent) = if biased == 0 {
+        (fraction, -1074)
+    } else {
+        (fraction | (1u128 << 52), biased - 1075)
+    };
+    // in hundredths: the same, times a hundred, rounded to the integer, a tie to even
+    let scaled = mantissa * 100;
+    let rounded = if exponent >= 0 {
+        scaled << exponent
+    } else {
+        let shift = (-exponent) as u32;
+        if shift >= 128 {
+            0
+        } else {
+            let quotient = scaled >> shift;
+            let rest = scaled & ((1u128 << shift) - 1);
+            let half = 1u128 << (shift - 1);
+            if rest > half || (rest == half && quotient & 1 == 1) {
+                quotient + 1
+            } else {
+                quotient
+            }
+        }
+    };
+    format!("{}.{:02}%", rounded / 100, rounded % 100)
+}
+
+/// An address or a script as the legacy shows it (`format_addr` of its GUI): in groups of
+/// six characters, a line every `words` groups. The legacy breaks the lines of the label
+/// it draws; here the lines are made.
+fn format_addr(text: &str, words: usize) -> Vec<String> {
+    let groups = text
+        .as_bytes()
+        .chunks(6)
+        .map(|group| String::from_utf8_lossy(group).into_owned())
+        .collect::<Vec<_>>();
+    groups.chunks(words).map(|line| line.join(" ")).collect()
 }
 
 /// Where an output goes, as the legacy prints it: the address, or the bytes of the
@@ -704,7 +758,8 @@ mod tests {
     use super::*;
 
     /// The formats of the legacy screens: amounts in coins, and the fee in percent of
-    /// what is sent, with the two decimals of the legacy (`%.2f`), a tie to the even digit.
+    /// what is sent, with the two decimals of the legacy (`%.2f` of Python on the float
+    /// of the division; the figures are what Python prints).
     #[test]
     fn amounts_are_printed_as_the_legacy_prints_them() {
         assert_eq!(coins(0), "0.00000000");
@@ -717,6 +772,47 @@ mod tests {
         // 3.125 % and 0.125 %: the ties fall on the even digit
         assert_eq!(hundredths(1, 32), "3.12%");
         assert_eq!(hundredths(1, 800), "0.12%");
+        // 2.5 %o and 0.5 %o are not exact in floating point: the legacy prints up where
+        // the exact quotient would be a tie
+        assert_eq!(hundredths(1, 4_000), "0.03%");
+        assert_eq!(hundredths(1, 20_000), "0.01%");
+        assert_eq!(hundredths(1, 2_400), "0.04%");
+        for (part, whole, printed) in [
+            (29, 3_000, "0.97%"),
+            (1, 160_000, "0.00%"),
+            (3, 400, "0.75%"),
+            (1, 80, "1.25%"),
+            (1, 110, "0.91%"),
+            (11, 1_200, "0.92%"),
+            (12_345, 999_999, "1.23%"),
+            (1, 3, "33.33%"),
+            (99_999, 100_000, "100.00%"),
+            (1, 1 << 63, "0.00%"),
+            (5, 7, "71.43%"),
+            (2_100_000_000_000_000, 2_100_000_000_000_000, "100.00%"),
+            (2_099_999_999_999_999, 2_100_000_000_000_000, "100.00%"),
+            (123_456_789, 987_654_321, "12.50%"),
+            (0, 5, "0.00%"),
+        ] {
+            assert_eq!(hundredths(part, whole), printed, "{part} of {whole}");
+        }
+    }
+
+    /// An address as the legacy groups it (`format_addr`): six characters to a group, and
+    /// `words` groups to a line; the figures are what the legacy's function prints.
+    #[test]
+    fn addresses_are_grouped_as_the_legacy_groups_them() {
+        let address = "bcrt1qvux25709r4uw6rzc8wyl7wwecjdhrx08uce287";
+        assert_eq!(
+            format_addr(address, 3),
+            ["bcrt1q vux257 09r4uw", "6rzc8w yl7wwe cjdhrx", "08uce2 87"]
+        );
+        assert_eq!(
+            format_addr(address, 4),
+            ["bcrt1q vux257 09r4uw 6rzc8w", "yl7wwe cjdhrx 08uce2 87"]
+        );
+        assert_eq!(format_addr("6a0568656c6c6f", 4), ["6a0568 656c6c 6f"]);
+        assert_eq!(format_addr("short", 3), ["short"]);
     }
 
     /// The sequence numbers the legacy names, and the relative locktimes in words.

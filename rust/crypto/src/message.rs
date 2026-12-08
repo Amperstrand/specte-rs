@@ -1,20 +1,24 @@
 //! Signatures that are not of a transaction: a message signed with a key of the device,
 //! the way Electrum wallets check it, and the master blinding key of SLIP-77. Both are
-//! what the legacy `signmessage` and `blindingkeys` apps answer, in their format.
+//! what the legacy `signmessage` and `blindingkeys` apps answer, in their format. The
+//! request of a message signature is read once, for the screen that shows it and for the
+//! signature.
 
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use bitcoin::hashes::{sha256d, Hash, HashEngine};
-use bitcoin::hex::FromHex;
+use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::hashes::hmac::{Hmac, HmacEngine};
 use bitcoin::secp256k1::hashes::sha512;
 use bitcoin::secp256k1::{Message, Secp256k1, SecretKey};
 use specte_wallet::key::Wif;
 use specte_wallet::network::Network;
-use specte_wallet::path;
+use specte_wallet::path::{self, HARDENED};
 use zeroize::Zeroizing;
+
+use specte_model::ShownMessage;
 
 use crate::{base64, refused, Loaded};
 
@@ -52,42 +56,11 @@ fn compact_size(length: usize, out: &mut Vec<u8>) {
 /// command word: the derivation path (or a fingerprint followed by one), a space, and
 /// the message, `ascii:` or `base64:` encoded. The key is the one the device loaded.
 pub fn sign_message(key: &Loaded, request: &str) -> Result<String, String> {
-    // the legacy strips the request, and splits it at the first space
-    let request = request.trim();
-    let (token, message) = request
-        .split_once(' ')
-        .ok_or_else(|| refused("AppError", "Invalid data encoding"))?;
-    // a path that starts with the fingerprint of the device instead of `m`
-    let derivation = if let Some(rest) = token.strip_prefix('m') {
-        String::from(rest)
-    } else {
-        // eight characters of hex; the first eight bytes of the token when that is text
-        let Some(fingerprint) = token.get(..8) else {
-            return Err(refused("AppError", "Invalid data encoding"));
-        };
-        let fingerprint = Vec::<u8>::from_hex(fingerprint)
-            .map_err(|_| refused("AppError", "Invalid data encoding"))?;
-        if fingerprint != key.fingerprint() {
-            return Err(refused("AppError", "Not my fingerprint"));
-        }
-        String::from(&token[8..])
-    };
-    let derivation = path::parse(&format!("m{derivation}"))
-        .map_err(|_| refused("AppError", format!("Invalid path: \"{token}\"")))?;
-    let message = match message.strip_prefix("ascii:") {
-        Some(text) => text.as_bytes().to_vec(),
-        // the base64 of a host may carry line breaks: they are not of the text
-        None => base64::decode(&base64::without_whitespace(
-            message
-                .strip_prefix("base64:")
-                .ok_or_else(|| refused("AppError", "Invalid message encoding!"))?,
-        ))
-        .ok_or_else(|| refused("AppError", "Invalid message encoding!"))?,
-    };
+    let (derivation, message) = read(Some(key), request)?;
     let secret = key
         .derive(&derivation)
         .and_then(|key| key.secret_key())
-        .map_err(|_| refused("KeyStoreError", "Derivation failed"))?;
+        .map_err(|_| refused("Unknown error"))?;
     let signature = Secp256k1::signing_only()
         .sign_ecdsa_recoverable(&Message::from_digest(message_hash(&message)), &secret);
     let (recovery, compact) = signature.serialize_compact();
@@ -96,6 +69,72 @@ pub fn sign_message(key: &Loaded, request: &str) -> Result<String, String> {
     ser.push(27 + recovery.to_i32() as u8 + 4);
     ser.extend_from_slice(&compact);
     Ok(base64::encode(&ser))
+}
+
+/// A request of a message signature as the legacy reads it: the steps of the path and the
+/// bytes of the message. A path that starts with the fingerprint of the device instead of
+/// `m` has to name the key of the device, so a device without a key refuses it; a path
+/// that does not parse is refused the way the legacy's host answers a `ValueError`.
+fn read(key: Option<&Loaded>, request: &str) -> Result<(Vec<u32>, Vec<u8>), String> {
+    // the legacy strips the request (the whitespace of ASCII), and splits it at the first
+    // space
+    let request = request.trim_matches(|c: char| c.is_ascii_whitespace());
+    let (token, message) = request
+        .split_once(' ')
+        .ok_or_else(|| refused("Invalid data encoding"))?;
+    let path = if let Some(rest) = token.strip_prefix('m') {
+        String::from(rest)
+    } else {
+        // eight characters of hex; the first eight bytes of the token when that is text.
+        // What is not hex, or is not eight bytes, is a `binascii` error in the legacy:
+        // answered as an exception it does not know
+        let fingerprint = token
+            .get(..8)
+            .and_then(|fingerprint| Vec::<u8>::from_hex(fingerprint).ok())
+            .ok_or_else(|| refused("Unknown error"))?;
+        let key = key.ok_or_else(|| refused("Device is locked"))?;
+        if fingerprint != key.fingerprint() {
+            return Err(refused("Not my fingerprint"));
+        }
+        String::from(&token[8..])
+    };
+    let steps = path::parse(&format!("m{path}")).map_err(|_| refused("Unknown error"))?;
+    let message = match message.strip_prefix("ascii:") {
+        Some(text) => text.as_bytes().to_vec(),
+        // the base64 of a host may carry line breaks: they are not of the text
+        None => base64::decode(&base64::without_whitespace(
+            message
+                .strip_prefix("base64:")
+                .ok_or_else(|| refused("Invalid message encoding!"))?,
+        ))
+        .ok_or_else(|| refused("Invalid message encoding!"))?,
+    };
+    Ok((steps, message))
+}
+
+/// What the prompt of a message signature shows, as the legacy makes it: the path of the
+/// key as the title names it, and the message between the rules of the screen: its bytes
+/// as ASCII, or `Hex message:` with their hex when one of them is not text.
+pub fn show(key: Option<&Loaded>, request: &str) -> Result<ShownMessage, String> {
+    let (steps, message) = read(key, request)?;
+    let path = core::iter::once(String::from("m"))
+        .chain(steps.iter().map(|step| {
+            if *step >= HARDENED {
+                format!("{}h", step - HARDENED)
+            } else {
+                format!("{step}")
+            }
+        }))
+        .collect::<Vec<_>>()
+        .join("/");
+    // `decode("ascii")` of the legacy fails on one byte that is not text, and the
+    // message is shown as hex instead
+    let message = if message.iter().all(|byte| *byte < 0x80) {
+        String::from_utf8_lossy(&message).into_owned()
+    } else {
+        format!("Hex message:\n\n{}", message.to_hex_string(Case::Lower))
+    };
+    Ok(ShownMessage { path, message })
 }
 
 /// The master blinding key of SLIP-77, the way embit derives it for the legacy: the
@@ -115,8 +154,7 @@ pub fn master_blinding_key(seed: &[u8]) -> Zeroizing<[u8; 32]> {
 /// network the device is on.
 pub fn blinding_wif(key: &Loaded, network: Network) -> Result<String, String> {
     let blinding = key.blinding();
-    let secret = SecretKey::from_slice(&blinding[..])
-        .map_err(|_| refused("KeyStoreError", "Invalid blinding key"))?;
+    let secret = SecretKey::from_slice(&blinding[..]).map_err(|_| refused("Unknown error"))?;
     Ok(Wif {
         secret,
         compressed: true,
@@ -244,32 +282,22 @@ mod tests {
         );
         assert_eq!(
             sign_message(&key, "73c5da0b/0/1 ascii:x"),
-            Err("error: AppError: Not my fingerprint".into())
+            Err("error: Not my fingerprint".into())
         );
         for (request, line) in [
-            (
-                "73c5da0/0/1 ascii:x",
-                "error: AppError: Invalid data encoding",
-            ),
-            // not text at the place of the fingerprint
-            (
-                "\u{e9}\u{e9}\u{e9}/0/1 ascii:x",
-                "error: AppError: Invalid data encoding",
-            ),
+            // not eight bytes of hex at the place of the fingerprint: a `binascii` error
+            // in the legacy
+            ("73c5da0/0/1 ascii:x", "error: Unknown error"),
+            ("73c5da0h/0/1 ascii:x", "error: Unknown error"),
+            ("\u{e9}\u{e9}\u{e9}/0/1 ascii:x", "error: Unknown error"),
             (
                 "\u{e9}\u{e9}\u{e9}\u{e9}/0/1 ascii:x",
-                "error: AppError: Invalid data encoding",
+                "error: Unknown error",
             ),
-            ("m/0/1", "error: AppError: Invalid data encoding"),
-            ("m/x ascii:x", "error: AppError: Invalid path: \"m/x\""),
-            (
-                "m/0/1 rot13:x",
-                "error: AppError: Invalid message encoding!",
-            ),
-            (
-                "m/0/1 base64:*",
-                "error: AppError: Invalid message encoding!",
-            ),
+            ("m/0/1", "error: Invalid data encoding"),
+            ("m/x ascii:x", "error: Unknown error"),
+            ("m/0/1 rot13:x", "error: Invalid message encoding!"),
+            ("m/0/1 base64:*", "error: Invalid message encoding!"),
         ] {
             assert_eq!(
                 sign_message(&key, request),
@@ -281,6 +309,47 @@ mod tests {
         assert_ne!(
             sign_message(&key, "m/0/1 ascii:Hello World!").expect("signed"),
             sign_message(&key, "m/0/1 ascii:Hello").expect("signed")
+        );
+    }
+
+    /// The prompt of a message signature shows the path as the legacy writes it and the
+    /// message as text, or as hex when it is not text; the device needs no key to show a
+    /// request that names its path with `m`, and refuses one that names a fingerprint.
+    #[test]
+    fn the_screen_of_a_message_signature_shows_the_message() {
+        let key = Loaded::load(WORDS).expect("key");
+        let shown = |request: &str| show(Some(&key), request);
+        assert_eq!(
+            shown("m/84h/1h/0h/0/0 ascii:hello specter").expect("shown"),
+            ShownMessage {
+                path: String::from("m/84h/1h/0h/0/0"),
+                message: String::from("hello specter")
+            }
+        );
+        assert_eq!(
+            shown("73c5da0a/0/1 ascii:hi").expect("shown"),
+            ShownMessage {
+                path: String::from("m/0/1"),
+                message: String::from("hi")
+            }
+        );
+        assert_eq!(
+            shown("m/0h base64:AP8A").expect("shown"),
+            ShownMessage {
+                path: String::from("m/0h"),
+                message: String::from("Hex message:\n\n00ff00")
+            }
+        );
+        // the bytes of ASCII are text, line breaks included
+        assert_eq!(shown("m/0/1 ascii:a\nb").expect("shown").message, "a\nb");
+        assert!(show(None, "m/0/1 ascii:x").is_ok());
+        assert_eq!(
+            show(None, "73c5da0a/0/1 ascii:x"),
+            Err(String::from("error: Device is locked"))
+        );
+        assert_eq!(
+            shown("73c5da0b/0/1 ascii:x"),
+            Err(String::from("error: Not my fingerprint"))
         );
     }
 

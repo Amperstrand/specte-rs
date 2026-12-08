@@ -16,6 +16,17 @@ use alloc::vec::Vec;
 
 use crate::{Spec, Val};
 
+/// What `prompt.signmessage` shows of a request: the path of the key as the title names
+/// it, and the message between the rules of the screen, as text or as hex when it is not
+/// text (what the legacy shows before it signs).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShownMessage {
+    /// The path of the key: `m/84h/1h/0h/0/0`.
+    pub path: String,
+    /// The message as the screen shows it.
+    pub message: String,
+}
+
 /// What the device read in the PSBT the host sent: what the screens before the
 /// signature show.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -88,6 +99,10 @@ pub trait Crypto: Send {
     /// A signature over a message, base64, after the `prompt.signmessage` screen:
     /// `request` is what follows the command word (the derivation path, the message).
     fn sign_message(&self, request: &str, network: &str) -> Result<String, String>;
+    /// What the prompt of a message signature shows, read from the request before the
+    /// screen opens: the user signs what the screen shows. `request` is what follows the
+    /// command word. A request the wallet cannot read is an `Err`, and no screen opens.
+    fn show_message(&self, request: &str, network: &str) -> Result<ShownMessage, String>;
     /// The master blinding key as a WIF, after the `prompt.slip77` screen.
     fn slip77(&self) -> Result<String, String>;
     /// Reads the wallet descriptor the host wants to add, before anything is shown:
@@ -173,6 +188,15 @@ impl Crypto for VectorCrypto {
     fn sign_message(&self, _request: &str, _network: &str) -> Result<String, String> {
         // a base64 line of the length the legacy answer has
         Ok("A".repeat(87) + "=")
+    }
+
+    fn show_message(&self, request: &str, _network: &str) -> Result<ShownMessage, String> {
+        // the recorded answers have no message: the path as the request names it, and
+        // the placeholder of the spec where the message goes
+        Ok(ShownMessage {
+            path: request.split(' ').next().unwrap_or("").to_string(),
+            message: String::from("{{message}}"),
+        })
     }
 
     fn slip77(&self) -> Result<String, String> {

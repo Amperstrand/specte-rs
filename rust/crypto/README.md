@@ -3,12 +3,17 @@
 The wallet of the device behind the model's `Crypto` seam (`specte-model`), on
 `specte-wallet`: what the recorded answers of the spec stood in for, done for real.
 
-One BIP-39 key, loaded from words or made from an entropy source. With it comes the wallet
+One BIP-39 key, loaded from words (typed, recovered or imported from the host) or made
+from an entropy source. With it comes the wallet
 the legacy makes on its first start, `Default` (`wpkh` at `m/84h/<coin>/0h`), and the
 wallets the host adds. The host's commands over it: `fingerprint`, `xpub`, `getrandom`,
 `listwallets`, `signmessage` (the format Electrum wallets check), `slip77` (the master
 blinding key of SLIP-77 as a WIF), and `sign`: the review of the PSBT with the two pages
 of the legacy `TransactionScreen`, then the signature after the confirmation.
+
+Every command the legacy answers with a line, it answers with the line of the legacy; what
+it refuses it refuses with `error: ` and the message of the legacy's exception, as the
+USB host of the legacy answers it.
 
 The crate builds without an operating system. The firmware links it behind the feature
 `wallet` of `specte-board`, the simulator behind its feature `wallet` and
@@ -23,18 +28,21 @@ The crate builds without an operating system. The firmware links it behind the f
 | `signmessage` | the message hash against Python `hashlib` (six messages, with the CompactSize of 252, 253 and 512 bytes), the signature recovered to the key the screen names | pass |
 | `slip77` | the two HMACs of SLIP-0077 against the vector of the standard (the one `test_liquid.py` of embit checks) and against Python `hmac` for the seed of the test mnemonic; the WIFs against `base58check` in Python | pass, exact |
 | `xpub`, `getrandom` | the account key of the test mnemonic with the version bytes of mainnet, encoded in Python; the lines of `getrandom.py` and `xpubs.py` of the legacy | pass, exact |
-| Every story of the spec, twice | `tests/stories.rs`: the 120 stories replayed with the recorded answers and with the real wallet, step by step | the same state, buttons and texts on every screen (the transaction screen says what was read where the recorded answers have a placeholder), the same 19 answers of the host; the one signed PSBT carries the recorded signature; the one message signature stands in for the placeholder of the spec |
+| The lines of refusal | `hosts/usb.py` and `specter.py` of the legacy (`error: %s` with `str(e)` of the exception), the messages of its apps | pass, exact, in `tests/recorded.rs` and the unit tests (the tests of the model use the same lines) |
+| Every story of the spec, twice | `tests/stories.rs`: the 120 stories replayed with the recorded answers and with the real wallet, step by step | the same state, buttons and texts on every screen, except where the recorded answers have a placeholder of the spec and the real wallet says what it read: the transaction screen, and the prompt of a message signature (the message); the same 19 answers of the host; the one signed PSBT carries the recorded signature; the one message signature stands in for the placeholder of the spec |
 | The Robot suites of the legacy, against the Rust simulator with the real wallet | `SPECTER_WALLET=real` and the feature `wallet` of `specte-sim` | 61 of 61 pass (by hand, 2026-12-08; the default build of the simulator answers the recorded values) |
 | The console of the device | `cargo host-run -p specte-device --example loopback -- regtest --wallet=real`: PIN, recovery from the words, then the six commands of the host | by hand: `73c5da0a`, the `tpub` of the example, `["Default"]`, the signed PSBT, the message signature, the WIF |
 
-`cargo test -p specte-crypto` on 2026-12-08: 22 unit tests, 14 in `tests/recorded.rs`, 1 in
+`cargo test -p specte-crypto` on 2026-12-08: 24 unit tests, 15 in `tests/recorded.rs`, 1 in
 `tests/stories.rs`, 0 failed. `tests/recorded.rs` also covers what the legacy decides
-without an example in the spec: an input of no wallet, two wallets of one device (alone
-and overlapping), a wallet the device cannot sign for, change on the second branch, an
-output that carries data, a fee of nothing, a fingerprint of zeroes (Blue Wallet), the
-order of the title, a PSBT signed already, what is refused, and that nothing stale is
-signed (a request refused after one accepted, a wallet renamed, added or removed, the key
-unloaded).
+without an example in the spec: an input of no wallet, two wallets of one device (alone,
+overlapping, and one asked before the other), a wallet the device cannot sign for, change
+on the second branch, an output that carries data, a fee of nothing, a fingerprint of
+zeroes (Blue Wallet), the order of the title, a PSBT signed already, what is refused, and
+that nothing stale is signed (a request refused after one accepted, a wallet renamed,
+added or removed, the key unloaded). The unit tests check the formats against Python: the
+fee in percent as `%.2f` prints it, an address as `format_addr` groups it, a request as
+MicroPython prints its bytes.
 
 ## Decisions
 
@@ -60,14 +68,19 @@ unloaded).
   outlive a change of the wallets, of the key or of the request.
 - **Who spends what.** An input is a wallet's when that wallet places it, the way the
   legacy `fill_scope` decides: a derivation of the input follows one of its keys and the
-  script spent is the one derived there. The first wallet of the device that places it
+  script spent is the one derived there. The wallets that placed an input before are
+  asked first, as the legacy does; otherwise the first wallet of the device that places it
   counts, so two wallets that share keys do not count an input twice. The title lists who
-  spends in the order of the inputs.
+  spends in the order of the inputs. An address on a page is in groups of six characters,
+  four groups to a line under a label and three without one, as the legacy's `format_addr`
+  groups it.
 - **A wallet the device cannot sign for** (keys of another seed, under any fingerprint) is
   shown with its inputs, named `(watch-only)` on the second page as the legacy names it,
   and signs nothing. A wallet that cannot sign what the review accepted adds nothing: the
   signatures of the others are counted, and without any the request fails with the line
-  of the legacy (`We didn't add any signatures!`). The legacy signs what it can, too.
+  of the legacy (`We didn't add any signatures!`). The legacy signs what it can, too. A
+  transaction none of whose inputs the device can sign is shown like any other, and the
+  signature fails with the same line, as it does there.
 - **A fingerprint of zeroes** (Blue Wallet) is replaced by the fingerprint of the device
   where the key is the device's at that derivation, in the inputs and in the outputs, as
   the legacy's `fill_zero_fingerprint` does. What the device filled is what the user reads
@@ -79,13 +92,31 @@ unloaded).
   whitespace is dropped and anything else that is not the alphabet is refused
   (`Invalid message encoding!`, `Invalid PSBT magic!` for the request of a signature).
 - **The network is fixed for a session.** It is the model's variable, and nothing in the
-  navigation port changes it: the wallets of the device are of that network, and a
-  request that names another network is read on the network of the device. The legacy
-  keeps its wallets per network and per key; a switch of network is not of this port yet.
-- **The key accessors are public.** `Loaded::derive` and `Loaded::blinding` are what the
-  loopback and the recorded tests read the key through; the device's own flow derives
-  nothing outside a wallet's descriptor. The blinding key is a copy that wipes itself
-  (`Zeroizing`), and so is the seed in the mnemonic.
+  navigation port changes it: the wallets of the device are of that network, and a request
+  that names no network, or one the device does not know, is read on the network of the
+  device. The legacy keeps its wallets per network and per key; a switch of network is
+  not of this port yet. The name of the network in a line is the one embit gives it
+  (`Mainnet`, `Testnet`).
+- **The message is shown before it is signed.** The prompt of a message signature shows
+  the path of the key as the legacy writes it (`m/84h/1h/0h/0/0`) and the message: its
+  bytes as ASCII between the rules of the screen, or `Hex message:` with their hex when
+  one of them is not text. The wallet reads the request before the screen opens; a
+  request it cannot read gets no screen. The device needs no key to show a request that
+  names its path with `m`, as the legacy does.
+- **A request no app knows** is refused with the line of the legacy's `HostError`, which
+  shows the request as MicroPython prints bytes (`b'...'`; between double quotes when it
+  has a single quote and no double one). The legacy prints what is left of the request
+  after it tried to read it as a mnemonic; here the request is shown from its first byte.
+  The navigation of the spec takes a request no app knows for an import of a mnemonic, so
+  the model does not reach this line.
+- **An exception the legacy does not know** (its host answers `error: Unknown error`):
+  the wallet answers the same for what cannot happen unless the request is malformed in a
+  way the legacy does not check either: a path of `signmessage` that does not parse, a
+  fingerprint that is not eight bytes of hex.
+- **The key accessors are public.** `Loaded::derive` and `Loaded::blinding` are how the
+  recorded tests read the key (the loopback only hands the wallet its entropy); the
+  device's own flow derives nothing outside a wallet's descriptor. The blinding key is a
+  copy that wipes itself (`Zeroizing`), and so is the seed in the mnemonic.
 
 ## Known limits
 
@@ -93,16 +124,30 @@ unloaded).
   build, nor `showaddr`, `verify_address`, `set_mnemonic`, `backup`, Liquid
   (`addasset`, `dumpassets`) and taproot.
 - A source of entropy is given to the wallet (`Entropy`), or a new key and `getrandom`
-  are refused. The firmware has none yet: on the board a key is recovered from words.
-- The two pages of the transaction are in the model's variables `page lines` and
-  `page2 lines`; the simulator's view and the renderer of the board do not draw them yet.
+  are refused. The firmware has none yet: on the board a key is recovered from words or
+  imported from the host.
+- **The transaction is not shown whole.** The two pages are in the model's variables
+  `page lines` and `page2 lines`, and the simulator's view and the renderer of the board
+  draw them: one label per line. Lines below the box of the page are not drawn, nothing
+  scrolls, and the second page is never up: the switch of the spec's template that would
+  show it has nothing behind it. So a transaction with more lines than the box holds is
+  confirmed without all of it being read, and the second page (the inputs in detail, the
+  outputs with their addresses, the fee, the version and the locktime) is not shown. The
+  legacy scrolls. The warnings of the legacy on inputs of several wallets (`Mixed inputs
+  from different wallets!`) and on unknown inputs (`Multiple unknown inputs may be from
+  different wallets!`) are not shown either. Until this is recorded and ported, the
+  firmware wallet is not for funds that matter.
+- A PSBT in BC-UR (the QR encoding) is refused with `Invalid PSBT magic!`; the legacy
+  decodes it.
+- A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of
+  its own; the legacy carries the text of embit's error there, or answers `Unknown error`.
 - On the board, the firmware with the wallet links only with the small tables of
   `specte-wallet` (the feature `wallet` of `specte-board`): see `rust/board/README.md`.
 - A signature that fails after the confirmation (a wallet that cannot sign, a sighash
   choice that leaves every input unsigned) is an `error:` line to the host without an
   alert on the screen. The legacy shows an alert with the title of the error's class; the
-  spec has no alert with a message of its own, so the model returns to the menu. The
-  recording of that alert is a follow-up for the owner.
-- The `page lines` of the transaction are drawn by no renderer yet (above), and the fee
-  limits of the device flow (`allow_foreign_inputs`, limits by policy) are the owner's
-  decision (D5, D6 of the decisions file).
+  spec has no alert with a message of its own, so the model returns to the screen the
+  request came from. The recording of that alert is a follow-up for the owner.
+- The device flow sets no fee limit: its policy takes every input of another wallet
+  (`allow_foreign_inputs`), and no limit of fee by policy is in this build. Limits of fee
+  are the owner's decision (D5 of the decisions file; D6 is the refusal of taproot).

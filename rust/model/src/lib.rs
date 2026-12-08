@@ -41,7 +41,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
 
-pub use crypto::{Crypto, Review, Sighash, VectorCrypto};
+pub use crypto::{Crypto, Review, ShownMessage, Sighash, VectorCrypto};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -1019,36 +1019,6 @@ impl Model {
         }
     }
 
-    /// A text as `json.dumps` of Python writes it between quotes: a quote or a backslash
-    /// is escaped, and so is every character outside the printable ASCII, as `\u`.
-    fn json_string(text: &str) -> String {
-        let mut out = String::from("\"");
-        for c in text.chars() {
-            match c {
-                '"' => out.push_str("\\\""),
-                '\\' => out.push_str("\\\\"),
-                '\u{08}' => out.push_str("\\b"),
-                '\t' => out.push_str("\\t"),
-                '\n' => out.push_str("\\n"),
-                '\u{0c}' => out.push_str("\\f"),
-                '\r' => out.push_str("\\r"),
-                c if (c as u32) < 0x20 || (c as u32) > 0x7e => {
-                    let code = c as u32;
-                    if code > 0xffff {
-                        // outside the plane a character is a pair of surrogates
-                        let code = code - 0x10000;
-                        out.push_str(&format!("\\u{:04x}\\u{:04x}", 0xd800 + (code >> 10), 0xdc00 + (code & 0x3ff)));
-                    } else {
-                        out.push_str(&format!("\\u{code:04x}"));
-                    }
-                }
-                c => out.push(c),
-            }
-        }
-        out.push('"');
-        out
-    }
-
     /// The request of the host is over, however it ended: what was read or sent for it is
     /// forgotten here, and in the wallet.
     fn request_over(&mut self) {
@@ -1306,7 +1276,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             "listwallets" => {
                 let names: Vec<String> = match self.vars.get("wallets") { Some(Var::List(l)) => l.clone(), _ => vec![] };
                 // the names as the legacy writes them: `json.dumps` of Python
-                format!("[{}]", names.iter().map(|n| Self::json_string(n)).collect::<Vec<_>>().join(", "))
+                format!("[{}]", names.iter().map(|n| json_string(n)).collect::<Vec<_>>().join(", "))
             }
             "getlabel" => { let l = self.str_var("label"); if l.is_empty() { "Specter-DIY".into() } else { l } }
             other => {
@@ -1354,8 +1324,19 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         let first = self.host_first_screen(&cmd_id);
         let first = match first.as_deref() {
             Some("prompt.signmessage") => {
-                self.set("path", Var::Str(request.splitn(3, ' ').nth(1).unwrap_or("").into()));
-                Some(self.open_host("prompt.signmessage"))
+                // the user signs what the screen shows: the wallet reads the request
+                // before the screen opens
+                match self.crypto.show_message(&self.host_args, &self.str_var("network")) {
+                    Err(refused) => {
+                        self.host_result = Some(refused);
+                        None
+                    }
+                    Ok(shown) => {
+                        self.set("path", Var::Str(shown.path));
+                        self.set("message", Var::Str(shown.message));
+                        Some(self.open_host("prompt.signmessage"))
+                    }
+                }
             }
             Some("prompt.setlabel") => {
                 let new_label = request.splitn(2, ' ').nth(1).unwrap_or("").to_string();
@@ -1384,15 +1365,15 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                 Some(self.open_host("mnemonic.imported"))
             }
             Some("prompt.slip77") => {
-                    // the legacy refuses before any screen when the device has no key
-                    match self.crypto.slip77() {
-                        Err(refused) => {
-                            self.host_result = Some(refused);
-                            None
-                        }
-                        Ok(_) => Some(self.open_host("prompt.slip77")),
+                // the legacy refuses before any screen when the device has no key
+                match self.crypto.slip77() {
+                    Err(refused) => {
+                        self.host_result = Some(refused);
+                        None
                     }
+                    Ok(_) => Some(self.open_host("prompt.slip77")),
                 }
+            }
             Some("prompt.backup") => Some(self.open_host("prompt.backup")),
             _ if cmd_id == "sign" => {
                 let network = self.str_var("network");
@@ -1789,6 +1770,37 @@ pub fn plain(text: &str) -> String {
     out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// A text as `json.dumps` of Python writes it between quotes: a quote or a backslash
+/// is escaped, and so is every character outside the printable ASCII, as `\u` (so that
+/// the answer of a host command is the line the legacy answers).
+pub fn json_string(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{08}' => out.push_str("\\b"),
+            '\t' => out.push_str("\\t"),
+            '\n' => out.push_str("\\n"),
+            '\u{0c}' => out.push_str("\\f"),
+            '\r' => out.push_str("\\r"),
+            c if (c as u32) < 0x20 || (c as u32) > 0x7e => {
+                let code = c as u32;
+                if code > 0xffff {
+                    // outside the plane a character is a pair of surrogates
+                    let code = code - 0x10000;
+                    out.push_str(&format!("\\u{:04x}\\u{:04x}", 0xd800 + (code >> 10), 0xdc00 + (code & 0x3ff)));
+                } else {
+                    out.push_str(&format!("\\u{code:04x}"));
+                }
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
     let theme = &spec.theme;
     let colors = &theme["colors"];
@@ -2124,6 +2136,9 @@ mod view_model_tests {
         }
         fn sign_message(&self, _request: &str, _network: &str) -> Result<String, String> {
             Ok(String::new())
+        }
+        fn show_message(&self, _request: &str, _network: &str) -> Result<ShownMessage, String> {
+            Ok(ShownMessage { path: String::new(), message: String::new() })
         }
         fn slip77(&self) -> Result<String, String> {
             Ok(String::new())
