@@ -1,0 +1,290 @@
+{
+  "began": "2026-12-08T12:20:42Z",
+  "target": "loopback",
+  "journeys": [
+    {
+      "name": "identity",
+      "checks": {
+        "board": true,
+        "wallet": true,
+        "crypto": true,
+        "entropy": true,
+        "renderer": true,
+        "has_the_real_wallet": true
+      },
+      "seconds": 0,
+      "said": {
+        "board": "loopback",
+        "crypto": "specte-wallet",
+        "entropy": "host-urandom",
+        "event": "identity",
+        "renderer": "embedded-graphics",
+        "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": true
+    },
+    {
+      "name": "recover",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "funded": {
+        "wallet": "device1",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/mission/journey-loopback-2/01-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 592,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "ba2c51b6315812985ab7b3ef35302685ff2f22114a6bc7fd66d3612c2b6d7ec2",
+        "confirmations": 1
+      },
+      "seconds": 0.808,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 2,
+            "last_us": 98,
+            "total_us": 102,
+            "worst_us": 98
+          },
+          "cancel": {
+            "calls": 1,
+            "last_us": 0,
+            "total_us": 0,
+            "worst_us": 0
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 28187,
+            "total_us": 28187,
+            "worst_us": 28187
+          },
+          "review": {
+            "calls": 1,
+            "last_us": 15996,
+            "total_us": 15996,
+            "worst_us": 15996
+          },
+          "sign": {
+            "calls": 1,
+            "last_us": 12361,
+            "total_us": 12361,
+            "worst_us": 12361
+          }
+        },
+        "event": "status",
+        "screen": "Menu",
+        "sd": false,
+        "seq": 8,
+        "template": "menu"
+      },
+      "ok": true
+    },
+    {
+      "name": "reset",
+      "boot_seconds": 0.003,
+      "first_screen": "PinScreen",
+      "said": {
+        "fingerprint": "error: Device is locked"
+      },
+      "checks": {
+        "asks_for_a_pin": true,
+        "nothing_of_a_key_is_answered": true
+      },
+      "seconds": 0.006,
+      "ok": true
+    },
+    {
+      "name": "generate",
+      "words": [
+        "obtain",
+        "evoke",
+        "hungry",
+        "regular",
+        "crouch",
+        "bar",
+        "indoor",
+        "unfold",
+        "click",
+        "distance",
+        "foam",
+        "imitate"
+      ],
+      "read": [
+        "obtain",
+        "evoke",
+        "hungry",
+        "resular",
+        "crouch",
+        "bar",
+        "indoor",
+        "unfold",
+        "click",
+        "distance",
+        "foam",
+        "imitate"
+      ],
+      "picture": "02-recovery-phrase.png",
+      "checks": {
+        "fingerprint_is_derived_from_the_words": true,
+        "xpub_is_derived_from_the_words": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "ff4ef5be",
+        "xpub": "tpubDDHjMW93d8nCBSrytMrv1ikDh3y1WQXAACAWMPe1JPVyQV4ebXEtsEVPbV942VnvifabtHKcSNP2nHmEEYsmSfDp8LuQNSQGa1dJGsiVq7p"
+      },
+      "funded": {
+        "wallet": "device2",
+        "address": "bcrt1qv5ymgywlzl6ajlwy0rt0ft4332wjnprxy8wxwj",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 6,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/mission/journey-loopback-2/03-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 592,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "75dd77cd9754d6f4b365fc802133e29a1541d5b5abd8f67ac9c511a11c77470c",
+        "confirmations": 1
+      },
+      "seconds": 1.794,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 2,
+            "last_us": 97,
+            "total_us": 101,
+            "worst_us": 97
+          },
+          "cancel": {
+            "calls": 1,
+            "last_us": 0,
+            "total_us": 0,
+            "worst_us": 0
+          },
+          "generate": {
+            "calls": 1,
+            "last_us": 18,
+            "total_us": 18,
+            "worst_us": 18
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 1402,
+            "total_us": 1402,
+            "worst_us": 1402
+          },
+          "review": {
+            "calls": 1,
+            "last_us": 11268,
+            "total_us": 11268,
+            "worst_us": 11268
+          },
+          "sign": {
+            "calls": 1,
+            "last_us": 11421,
+            "total_us": 11421,
+            "worst_us": 11421
+          }
+        },
+        "event": "status",
+        "screen": "Menu",
+        "sd": false,
+        "seq": 7,
+        "template": "menu"
+      },
+      "ok": true
+    },
+    {
+      "name": "again",
+      "said": {
+        "fingerprint": "8ae85e49",
+        "xpub": "tpubDDEvdqTpfESPbiY1a3trnQTVENJx9iDo737o84VorRSaGQjLgwwHik9MSrzzeyf2rXyv9es5HUKaUGXXNsSUWKctdrKFBa7Zw9Z7n5VV74N"
+      },
+      "checks": {
+        "another_key": true
+      },
+      "seconds": 0.009,
+      "ok": true
+    }
+  ],
+  "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "status_at_start": {
+    "crypto": {},
+    "event": "status",
+    "screen": "PinScreen",
+    "sd": false,
+    "seq": 1,
+    "template": "pin"
+  },
+  "ok": true
+}

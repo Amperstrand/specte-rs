@@ -144,15 +144,20 @@ python3 tools/console.py --port /dev/ttyACM0 --wait-boot 120 '{"cmd":"screen"}' 
 python3 tools/console.py --loopback '{"cmd":"screen"}'        # the same, no board
 ```
 
-`tools/journey.py` drives the journeys of the wallet on a device, a board or the loopback
-with `--wallet=real`, and judges each of them from the host: the key of the public test
-vector against a derivation of this file, a signature against a private node of Bitcoin
-Core, and a key made on the device against the words the panel shows (read from `!fb` with
-`tesseract`). It writes every line, the pictures and `journey.json` to `--out`:
+`tools/journey.py` drives the journeys of the brief on a device, a board or the loopback
+with `--wallet=real`, and judges each of them from the host: a key against a derivation of
+this file (BIP-39, BIP-32, BIP-173, held against published vectors), a signature against a
+private node of Bitcoin Core, the code on the panel (read from `!fb` with `zbarimg`) against
+the key's master public key, and a key made on the device against the words the panel shows
+(read from `!fb` with `tesseract`). A journey that fails goes on record and the run goes on.
+Two probes, `--probe session` and `--probe export-more`, are journeys the port fails on a
+defect; each says `KNOWN FAIL` until it is fixed. It writes every line, the pictures and
+`journey.json` to `--out`:
 
 ```
 python3 rust/board/tools/journey.py --loopback --real --out /tmp/journey
 python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --image specte-board.bin --out evidence
+python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --image specte-board.bin --probe session --out evidence
 ```
 
 `tools/firmware.py` computes from an image file what the firmware says of it in
@@ -214,5 +219,27 @@ compiled spec and the fonts.
 
 ## Status
 
-Built and inspected, not yet run on a board. The record is in
-`docs/research/experiments/2026-12-07-hardware-hil/`, files `rust-board-*.md`.
+Run on the board (STM32F469I-DISCO, the place `f469-specter-film`), with and without the
+wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, files
+`rust-board-*.md`.
+
+- Without the wallet: report 3, `rust-board-03-on-the-board.md`: 97 stories, 92 pass, 5
+  skipped on an SD card, 0 fail.
+- With the real wallet: report 4, `rust-board-04-wallet-on-the-board.md`. The board recovers
+  the test vector of BIP-84, signs a transaction that a private Bitcoin Core node builds from
+  its master public key, and Core mines what it signed; a wallet is registered with Core and
+  with the device from the code on the panel, and the device signs for it; it makes keys from
+  the entropy of the chip, and the words on the panel are the words of the key. On the image
+  this branch builds, the recorded suite is 38 stories, 35 pass, 3 skipped, 0 fail, and the
+  edges suite 59 stories, 57 pass, 2 skipped, 0 fail. `!identity` says of the image what
+  `tools/firmware.py` says of the file.
+- Three defects of the port, seen on the board and on the loopback, for the wallet stack
+  lane: `Lock device` does not lock (the key is answered and a transaction is signed after
+  one tap); the export on the panel shows the test vector's key, whatever the key and the
+  derivation; "Enter custom derivation" is a stub. `tools/journey.py` has a regression
+  journey for each of the first two.
+
+Not done on the board: a tap on the panel by a hand, a photograph of it, the SD card, a
+phrase of 24 words, a passphrase, mainnet. The device keeps nothing over a power cycle: every
+boot is a fresh device. The rest of the host command table (`showaddr`, `verify_address`)
+does not fit the flash as the profile stands: 6,908 bytes are left.
