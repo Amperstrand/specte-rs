@@ -38,6 +38,10 @@ branch named with it.
 | 12-08 14:26 to 14:32 | #32 reviewed and merged by the procedure (`e7e8b5d`), on the owner's word | 6 min |
 | 12-08 14:32 to 14:42 | the parity's blind spot closed: a frame while a host request is open, on both sides; measured on the tier (66 frames, 0 differ); shown to bite | 10 min |
 | 12-08 14:42 to 15:20 | the whole ladder with the change: the first run had whole button lists and the simulator steps on, so the firmware stopped every story at the keys of its PIN screen (the README says so); run again on the subset tier; meanwhile gen.029's cause measured by hand in the model | 38 min |
+| 12-08 15:20 to 15:33 | pull request #33 opened with the gate's evidence on it; on the owner's word (15:33 UTC) merged as `0745db1` | 13 min |
+| 12-08 15:33 to 15:45 | the plan reviewed; the board found possible as a test: the seat free, the image on the board, the tool proven on it by the mission window | 12 min |
+| 12-08 15:45 to 16:19 | the generated tier on the board (E10): 17 min of the seat lost before the run was watched (lesson 2.16), then 15 min of run; 375 steps judged by the device, 22 stories pass, 0 fail | 34 min |
+| 12-08 16:19 to 16:25 | a false line on the seats board and three lines sent to a seat that was no longer this lane's (lesson 2.15); both told where the next lane reads | 6 min |
 | 14:43 to 14:44 | the owner's word on pull request #17 ("go. merge and continue"): merged as `780ec59`; `main` had moved by documents only since the measurement | 1 min |
 | 12:26 to 12:40 | the comparison tool read as an instrument too (it compared with a different rule on the two sides); one rule, the counts taken again, everything pushed (`f67306e`) | 14 min |
 
@@ -273,6 +277,34 @@ used rarely is read in the tool's README before it is used.
 
 Rule: a row that contradicts the run before it is read in the run's own log before it is
 written anywhere.
+
+### 2.15 A refused acquire did not stop the script
+
+The script that meant to reset the board and read its screen had three commands in a row:
+acquire the place, find the console, send. The acquire was refused, because the mission lane had
+taken the seat eighteen seconds earlier, and the script went on to the next two. Three lines went
+to a console this lane did not hold, during another lane's run. None was answered, and nothing
+shows they reached the board; that is luck, not procedure.
+
+Changed: every sequence that means to touch a board runs under one guard: `labgrid-client … acquire`
+must succeed, or nothing else runs (`&&`, or a script that exits). A release is followed by no
+command at all; the next touch is a new acquisition.
+
+Rule: the labgrid place is the lock, as on every other bench seat; a script that does not stop
+when the lock is refused has no business near the board.
+
+### 2.16 Holding a seat is watching it
+
+The seat was acquired at 15:45 UTC with an estimate of thirty minutes. The first run died on its
+first line (the serial module was missing), and nobody looked: the log was read when the owner's
+next message came, seventeen minutes later. In the same minutes a line was written on the seats
+board that said the board had been reset, from a command whose failure was in the tool's exit code.
+
+Changed: a run on a seat is watched from its first second (the first lines of its log are read
+before the next step of the lane), and a line about a board's state is written after that state
+was read, never from the intent of a command.
+
+Rule: a seat is not a reservation; it is the other lanes' time.
 
 ## 3. What is repeatable now
 
