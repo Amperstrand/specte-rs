@@ -9,7 +9,8 @@
 //! Over the console: at boot what the board found out about itself, then the line protocol
 //! the harness speaks with the simulator, on the carrier of the legacy board's trace console
 //! (`specte_device::session`), starting with the first screen. And one
-//! `{"event":"pointer",..}` line per touch.
+//! `{"event":"pointer",..}` line per touch. `!fb` sends what the display controller scans
+//! out, read from its registers (`specte_device::frame`).
 //!
 //! The device side that touches no hardware is tested on the host; this crate only wires.
 //! SDRAM holds the panel first (the LTDC scans it from address zero of SDRAM) and the heap
@@ -22,6 +23,7 @@ extern crate alloc;
 
 use alloc::boxed::Box;
 use alloc::collections::BTreeMap;
+use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
@@ -44,6 +46,7 @@ use embedded_graphics::prelude::{DrawTarget, Size};
 use embedded_io_async::{Read as _, Write as _};
 use linked_list_allocator::LockedHeap;
 use serde_json::{json, Value as J};
+use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::{LineBuf, LineReader, EOL};
 use specte_device::pointer::{Phase, Pointer, Sample};
 use specte_device::{Board, Flow, Session};
@@ -59,9 +62,15 @@ const NETWORK: &str = "regtest";
 const FB_BYTES: usize = FB_WIDTH as usize * FB_HEIGHT as usize * 4;
 /// The heap is proved with this many bytes before anything depends on it.
 const HEAP_PROBE_BYTES: usize = 4 * 1024 * 1024;
+/// The pixel format the display controller is set to: `LTDC_PFCR.PF`, its lowest three bits
+/// (RM0386). 0 is ARGB8888, a byte each of B, G, R and A.
+const PF_ARGB8888: u32 = 0;
+
 /// A finger must travel this many pixels before it counts as a move.
 const MOVE_THRESHOLD_PX: i32 = 8;
 const TOUCH_POLL: Duration = Duration::from_millis(20);
+/// Where the SDRAM is on this board.
+const SDRAM_BASE: usize = 0xC000_0000;
 const HEARTBEAT_TICKS: u32 = 25;
 
 bind_interrupts!(struct Irqs {
@@ -105,11 +114,18 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
     }
 }
 
+/// A line goes to the console in pieces of this many bytes. The console's driver takes a
+/// buffer only as long as its ring buffer (`TX_BUF`), refuses a longer one, and does not wake
+/// a writer that waits for room; a piece that fits an empty ring is started at once.
+const CONSOLE_PIECE: usize = 256;
+
 /// The console on the ST-LINK virtual COM port, in its two halves: the loop waits for a
 /// line to come in and answers it in the same step, which needs the two directions apart.
 struct Console {
     rx: usart::BufferedUartRx<'static>,
     tx: usart::BufferedUartTx<'static>,
+    /// how many writes the driver refused (nothing of them went out)
+    tx_errors: u32,
 }
 
 impl Console {
@@ -121,9 +137,32 @@ impl Console {
     }
 
     /// Write one line of any length as it is, ended as a terminal expects it.
+    ///
+    /// The line goes out in pieces, each waited for before the next is given to the driver:
+    /// the driver starts a piece only when its ring is empty, and wakes nobody for room.
+    /// A piece that is refused ends the line, and the error is counted for `!status`.
     async fn text(&mut self, text: &str) {
-        let _ = self.tx.write_all(text.as_bytes()).await;
-        let _ = self.tx.write_all(EOL).await;
+        for piece in text.as_bytes().chunks(CONSOLE_PIECE) {
+            if !self.piece(piece).await {
+                return;
+            }
+        }
+        self.piece(EOL).await;
+    }
+
+    /// Give the driver one piece that fits, and wait until it is on the wire.
+    async fn piece(&mut self, bytes: &[u8]) -> bool {
+        let sent = self.tx.write_all(bytes).await;
+        let drained = if sent.is_ok() {
+            self.tx.flush().await
+        } else {
+            sent
+        };
+        if drained.is_err() {
+            self.tx_errors += 1;
+            return false;
+        }
+        true
     }
 
     /// Write lines of any length as they are, each ended as a terminal expects it.
@@ -159,6 +198,10 @@ struct Facts {
     worst_draw_ms: u64,
     /// how many times the console lost what came in (more arrived than its buffer holds)
     rx_errors: u32,
+    /// how many pieces of output the console's driver refused
+    tx_errors: u32,
+    /// the first address behind the SDRAM
+    sdram_end: usize,
 }
 
 impl Board for Facts {
@@ -171,6 +214,7 @@ impl Board for Facts {
             "last_draw_ms": self.last_draw_ms,
             "worst_draw_ms": self.worst_draw_ms,
             "rx_errors": self.rx_errors,
+            "tx_errors": self.tx_errors,
         })
     }
 
@@ -181,6 +225,49 @@ impl Board for Facts {
             "version": env!("CARGO_PKG_VERSION"),
             "spec": self.spec,
         })
+    }
+
+    /// What the display controller scans out: its first layer, as its registers say.
+    fn framebuffer(&mut self) -> Result<Frame<'_>, String> {
+        let controller = stm32_metapac::LTDC;
+        let layer = controller.layer(0);
+        if !controller.gcr().read().ltdcen() {
+            return Err("the display controller is off".into());
+        }
+        if !layer.cr().read().len() {
+            return Err("layer 1 is off".into());
+        }
+        let geometry = Geometry {
+            base: layer.cfbar().read().cfbadd(),
+            // the line length is in bytes; a pixel is four
+            width: u32::from(layer.cfblr().read().cfbll() / 4),
+            lines: u32::from(layer.cfblnr().read().cfblnbr()),
+            pitch: u32::from(layer.cfblr().read().cfbp()),
+            pixel_format: layer.pfcr().read().0 & 0b111,
+            background: controller.bccr().read().0,
+        };
+        if geometry.pixel_format != PF_ARGB8888 {
+            return Err(format!(
+                "pixel format {}: only ARGB8888 can be read",
+                geometry.pixel_format
+            ));
+        }
+        let bytes = geometry.pitch as usize * geometry.lines as usize;
+        let last = geometry.base as usize + bytes;
+        if (geometry.base as usize) < SDRAM_BASE || last > self.sdram_end {
+            return Err(format!(
+                "a framebuffer of {bytes} bytes at {:#010x} is not inside the SDRAM",
+                geometry.base
+            ));
+        }
+        // SAFETY: the whole range was just shown to lie inside the SDRAM, which was brought
+        // up and tested before anything was drawn, and the controller reads it constantly.
+        let pixels = unsafe { core::slice::from_raw_parts(geometry.base as *const u8, bytes) };
+        Ok(Frame { geometry, pixels })
+    }
+
+    fn now_ms(&mut self) -> u64 {
+        Instant::now().duration_since(self.started).as_millis()
     }
 }
 
@@ -250,7 +337,11 @@ async fn main(_spawner: Spawner) {
     .expect("console UART");
     CONSOLE_UP.store(true, Ordering::Relaxed);
     let (tx, rx) = uart.split();
-    let mut console = Console { rx, tx };
+    let mut console = Console {
+        rx,
+        tx,
+        tx_errors: 0,
+    };
     console
         .line(format_args!("specte-board: booting, sysclk 180 MHz"))
         .await;
@@ -349,8 +440,12 @@ async fn main(_spawner: Spawner) {
         last_draw_ms: 0,
         worst_draw_ms: 0,
         rx_errors: 0,
+        tx_errors: 0,
+        sdram_end: sdram_base as usize + FB_BYTES + heap_bytes.len(),
     };
     let (draw_ms, present_ms) = show(&session, &mut pixels, &mut fb, &mut facts);
+    // shown once: the loop does not need to draw it again
+    session.take_screen();
     green.set_low();
     console
         .line(format_args!(
@@ -413,6 +508,8 @@ async fn main(_spawner: Spawner) {
                 }
             }
         }
+        facts.tx_errors += console.tx_errors;
+        console.tx_errors = 0;
         // the answer goes out first; then the panel shows what the answer was about
         if session.take_screen().is_some() {
             show(&session, &mut pixels, &mut fb, &mut facts);
