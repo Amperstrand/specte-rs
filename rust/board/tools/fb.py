@@ -3,10 +3,11 @@
 
 The board is whatever answers `!fb` in the format of the legacy firmware's trace console: the
 Rust port on the STM32F469I-DISCO over the console of the bench, or the loopback device of
-this crate on the host. The dump is collected the way the harness's
-`SerialBoard.framebuffer` collects it, and decoded with `decode_frame` and `frame_to_image` of
-`python/specter_harness/serial_board.py`: the same code for both firmwares. `--harness` names
-the checkout that holds that file.
+this crate on the host. The dump is collected the way the harness's `SerialBoard.framebuffer`
+collects it, and decoded here. A checkout whose `python/specter_harness/serial_board.py` has
+the harness's own decoder and image writer (`--harness`, by default this repository's) is used
+too: the harness's decoder has to give the same framebuffer, and its picture is compared with
+this tool's.
 
     tools/fb.py --loopback --out host.png
     tools/fb.py --loopback --out host-menu.png '{"cmd":"digits","value":"1234"}' '{"cmd":"pin","value":"1234"}'
@@ -33,14 +34,56 @@ from console import ANSWER_OF, LoopbackPort, SerialPort, event_of, wait_for_boot
 
 
 def harness(checkout: Path):
-    """The harness's decoder, PNG writer and image comparison, from one checkout."""
+    """The harness's image comparison, and its decoder and PNG writer when the checkout has
+    them (`decode_frame`, `frame_to_image`: not every branch of the repository has them)."""
     root = checkout / "python"
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
-    from specter_harness.images import compare_images
-    from specter_harness.serial_board import decode_frame, frame_to_image
+    import specter_harness.serial_board
 
-    return decode_frame, frame_to_image, compare_images
+    from specter_harness.images import compare_images
+
+    theirs = tuple(getattr(specter_harness.serial_board, name, None) for name in ("decode_frame", "frame_to_image"))
+    return (theirs if all(callable(f) for f in theirs) else None), compare_images
+
+
+def decode(header: dict, parts: dict[int, str]) -> bytes:
+    """The framebuffer from its parts: the records as the legacy console writes them (a run of
+    1 to 254 pixels as its length, or 255 followed by the length less one as two bytes, then
+    the four bytes of a pixel), to exactly `pitch * lines` bytes."""
+    import base64
+
+    records = b"".join(base64.b64decode(parts[n]) for n in sorted(parts))
+    bpp = int(header.get("bpp", 4))
+    out = bytearray()
+    i = 0
+    while i < len(records):
+        n = records[i]
+        i += 1
+        if n == 255:
+            n = 1 + records[i] + (records[i + 1] << 8)
+            i += 2
+        if n == 0:
+            raise SystemExit(f"a record says a run of 0 pixels at byte {i - 1}")
+        out += records[i : i + bpp] * n
+        i += bpp
+    if len(out) != header["pitch"] * header["lines"]:
+        raise SystemExit(f"{len(out)} bytes decoded; the header says {header['pitch'] * header['lines']}")
+    return bytes(out)
+
+
+def to_image(header: dict, frame: bytes) -> "object":
+    """The framebuffer as a picture: B, G, R, A pixels over the background colour."""
+    from PIL import Image
+
+    width, lines, pitch = int(header["w"]), int(header["lines"]), int(header["pitch"])
+    rows = frame if pitch == width * 4 else b"".join(
+        frame[y * pitch : y * pitch + width * 4] for y in range(lines))
+    b, g, r, a = Image.frombytes("RGBA", (width, lines), rows).split()  # PIL reads the bytes as R first
+    rgba = Image.merge("RGBA", (r, g, b, a))
+    bg = int(str(header.get("bg", "0x0")), 16)
+    base = Image.new("RGBA", rgba.size, ((bg >> 16) & 255, (bg >> 8) & 255, bg & 255, 255))
+    return Image.alpha_composite(base, rgba).convert("RGB")
 
 
 def framebuffer(port, timeout: float = 60.0) -> tuple[dict, dict[int, str], dict]:
@@ -137,7 +180,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    decode_frame, frame_to_image, compare_images = harness(args.harness)
+    theirs, compare_images = harness(args.harness)
     if args.loopback:
         port = LoopbackPort(args.network)
     elif args.port:
@@ -158,12 +201,16 @@ def main() -> int:
     missing = sorted(set(range(1, int(ack["parts"]) + 1)) - set(parts))
     if missing:
         raise SystemExit(f"framebuffer parts missing: {missing[:8]}")
-    frame = decode_frame(header, parts)
-    image = frame_to_image(header, frame)
+    frame = decode(header, parts)
+    image = to_image(header, frame)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     image.save(args.out)
     said = dict(ack, header=header, host_ms=round(host_ms), sha256=hashlib.sha256(frame).hexdigest(),
                 png=str(args.out), size=list(image.size), mode=image.mode)
+    if theirs is not None:
+        decode_frame, frame_to_image = theirs
+        same = decode_frame(header, parts) == frame and frame_to_image(header, frame).convert("RGB").tobytes() == image.tobytes()
+        said["harness_decoder_agrees"] = bool(same)
     print(json.dumps(said, sort_keys=True))
     if args.against:
         for threshold in (32, 0):
