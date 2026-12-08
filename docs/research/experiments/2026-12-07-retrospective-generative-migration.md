@@ -30,6 +30,10 @@ branch named with it.
 | 12-07 15:12 to 12-08 02:43 | the session waited; eight commits of other lanes landed on `main` (the board port, the wallet crates, the model built without std and with the wallet as a trait), 659 of their lines in the file the commit edits | 11 h 31 min |
 | 12-08 02:43 to 02:46 | progress and the other lanes checked; the commit rebased onto `9b4e8ad` without conflict; one comment put back with its code: `9419828` | 3 min |
 | 12-08 02:46 to 03:26 | measured again in a worktree with a build directory of its own; the Rust step red; the baseline on `main` alone, the same; two defects of the ladder found and one fixed; pull request #26 | 40 min |
+| 12-08 03:26 to 04:54 | the session waited; the model lane's `59ac529` (04:48 UTC) restored the sign review's title; the owner's word on pull request #26 | 1 h 28 min |
+| 12-08 04:54 to 05:18 | the commit reviewed (which screens the rule reaches) and measured on the merge with `main` `59ac529`: gate PASS, nightly 59 of 59, 0 expectations differ, 52 snapshot fields (`main`'s own) | 24 min |
+| 12-08 05:18 to 14:13 | the session waited; the mission window opened at 11:10 UTC and its coordinator gated #26 at 12:50 UTC without merging it | 8 h 55 min |
+| 12-08 14:13 to 14:20 | the runbook read; the gate on the merge with `main` as it stood; the evidence on the pull request; `main` moved by one document under the merge and the guard stopped the first attempt; merged as `c41e4ac` | 7 min |
 | 14:43 to 14:44 | the owner's word on pull request #17 ("go. merge and continue"): merged as `780ec59`; `main` had moved by documents only since the measurement | 1 min |
 | 12:26 to 12:40 | the comparison tool read as an instrument too (it compared with a different rule on the two sides); one rule, the counts taken again, everything pushed (`f67306e`) | 14 min |
 
@@ -232,6 +236,27 @@ blamed, the data is read as the tool reads it: this took ten minutes longer beca
 counted steps from zero where the tool counts from one, and filtered on a name that is not the
 stored one.
 
+### 2.13 The runbook was on `main`, and the lane went on as before
+
+`docs/coordination/README.md` reached `main` on 12-07 at 12:41 UTC: the coordinator is the one
+lane that merges, and a worker lane never pushes to `main`. This lane did not read it. On a
+standing word given before it (12-06, "commit and push"), it pushed its records straight to
+`main` three times on 12-07 after the runbook and once on 12-08 (`a214e5d`, `a905d28`, 03:28
+UTC), and it would have merged #26 as it had merged #14 and #17, without the merge procedure,
+had the pull request's comment by the coordinator not led it to the runbook at 14:13.
+
+Changed: #26 was merged by the runbook's procedure (a detached worktree at `origin/main`, the
+head merged without fast-forward, `tools/gate.sh all` with a build directory of its own, the
+gate's own result line, the evidence on the pull request, the head pinned at the merge, the
+read-back and the tree comparison). The records of this lane go through a pull request from
+here. A guard on `origin/main` stopped a first attempt: `main` had moved by one document under
+the gate; the merge was repeated against the new tip and the tree comparison names that
+document.
+
+Rule: at each start, what changed on `main` under `docs/coordination/` and `docs/windows/` is
+read before a standing word is acted on; a standing word is read under the newest rules, and a
+conflict between the two is said to the owner, not resolved silently.
+
 ## 3. What is repeatable now
 
 ```
@@ -373,12 +398,17 @@ buttons at one position keep the order of their creation); 5 to 7 are not writte
     gate PASS 61 of 61 on three executors, nightly 59 of 59, the ladder clean; on the firmware
     335 of 339 button checks equal without the keys. Measured again on `9b4e8ad`: gate PASS,
     nightly 59 of 59, 335 of 339; the ladder's Rust step red with exactly what `main` does
-    alone (GEN-026). Not merged; the owner's word.
+    alone (GEN-026). The owner's word came at 12-08 04:54 UTC ("review and merge"); a third
+    measurement on the merge with `59ac529` and the gate on the merge with `main` as it stood
+    are on the pull request; merged at 14:19 UTC as `c41e4ac` by the research lane, by the
+    runbook's procedure (2.13).
 
 Found on `main` while measuring, and not proposed, because the model lane is at work there:
 since `9b4e8ad` the two models disagree after host requests, 10 expectations and 52
 whole-snapshot fields on the generated tier (GEN-026). Which of the two is what the firmware
-does is the first question; the committed suites do not see it.
+does is the first question; the committed suites do not see it. The model lane took it the same
+hour: `59ac529` (04:48 UTC) restores the title, so the 10 expectations are 0 again and
+`rust_sim` is 35 of 36, and puts the 52 fields to the owner's decision.
 
 ### 5.7 The four changes together
 
