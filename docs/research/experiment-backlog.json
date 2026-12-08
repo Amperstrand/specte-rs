@@ -1458,6 +1458,332 @@
     "2026-12-07 18:17 to 19:15 CET, build L: edge.007 and edge.036 stop the same way; the other 57 edge stories pass",
     "2026-12-07 19:58 CET, correction: a first version of the skip rule also matched the label 'Open SD card file' and skipped crawl.037, edge.014 and edge.024; those stories end on 'Host error' with or without a card and pass on the board without one (run again: 4/4, 5/5, 5/5, traces equal to the simulator's); five lines need the card, not seven"
    ]
+  },
+  {
+   "id": "IMP-038",
+   "title": "The raw console log of a board run is written unmasked, and shots of PIN screens name the hint word",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "ready",
+   "hypothesis": "The traces are masked (hush_hint works) but the raw log is not, and a picture cannot be masked after the fact. Nothing is on the remote. Masking the raw log in the harness closes the only path that lies in code on main.",
+   "evidence": [
+    "report.md section 3: 0 hint words in 97 layout traces, 3 in board.log, 18 in the raw captures, the hint word in every PIN-screen shot of the framebuffer evidence"
+   ],
+   "affected_components": [
+    "python/specter_harness/serial_board.py: SerialBoard.stop() writes every line the board sent",
+    "artifacts/board.log under the ignored build/ directory",
+    "docs/research/experiments/2026-12-07-hardware-hil/step2-framebuffer-evidence of the spike's worktree (untracked)"
+   ],
+   "experiment": "Mask the raw console log where it is written, with the masks and the hint rule the story tool already has (one module the harness and the tool share); add a test that a hint screen's line comes out without the word; then decide for the framebuffer evidence whether its PIN-screen shots are re-taken blurred or stay on the bench.",
+   "baseline_metric": "2026-12-08 01:18 UTC: 0 hint words in 97 layout traces of the story tool, 3 in board.log of its last run, 18 in the raw captures under /tmp/opencode/hil-spike; the hint word is the label and part of the file name of every PIN-screen shot of the framebuffer evidence",
+   "success_criteria": [
+    "a board.log written by a session contains no word of the BIP-39 list next to the hint phrase",
+    "the story tool and the harness share one definition of the masks",
+    "the framebuffer evidence is either publishable or marked as staying local"
+   ],
+   "dependencies": [
+    "not in the Rust lane's way: it may be editing serial_board.py for the board of the port",
+    "the owner's word on a fixed public test mnemonic for test builds"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: a masked field in a debug log; nothing else changes",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": []
+  },
+  {
+   "id": "IMP-039",
+   "title": "The figure for transitions that need hardware counts by name: of 58, three families, and most of the gap is stories",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "ready",
+   "hypothesis": "Only the 3 scans and the 21 smartcard transitions need a peripheral the bare Discovery kit does not have. The 19 QR settings transitions, the 84 others and the 10 host commands need stories; the SD family needs one card (IMP-035). A rule that counts what a transition does, not how its screen is named, would make the number tell that.",
+   "evidence": [
+    "report.md section 2: 65 hardware-named transitions (QR 22, SD 22, smartcard 21), 58 never fired; 84 simulator-testable transitions and 10 host commands never exercised"
+   ],
+   "affected_components": [
+    "tools/coverage.py: hardware_transition matches names (sd, qr, scan, camera, card, printer, memorycard)",
+    "the stories: 84 simulator-testable transitions and 10 of 18 host commands never exercised"
+   ],
+   "experiment": "Write stories for the 84 transitions and the 10 host commands and run them on the three executors, then on the board (host commands there need a USB host: a cable and a script). Change the rule to look at the action (scan, a read or write of the card) and at what the simulator mounts, and print both figures.",
+   "baseline_metric": "2026-12-08 01:22 UTC on 9b4e8ad: 65 hardware-named transitions, 58 never fired: QR 22 (3 scans, 19 clicks and toggles), SD 22 (19 clicks, 2 selections, 1 toggle), smartcard 21 (21 clicks); unexercised but simulator-testable: 84 transitions (prompt 22, alert 13, storage 9, mnemonic 8, wallet 6, xpubs 5, bip85 5, ...) and 10 host commands; 25 hardware-named states never seen",
+   "success_criteria": [
+    "every simulator-testable transition and host command is exercised by a story",
+    "the status prints how many transitions truly need a peripheral, and the number is 24 or fewer",
+    "the stories run on the board as they run on the simulator"
+   ],
+   "dependencies": [
+    "IMP-026: what a unit of work is (the owner's decision)",
+    "IMP-035: a card for the board (the owner's hand)"
+   ],
+   "estimated_effort": "large",
+   "risk": "medium: many new stories; a rule change alters what the status prints",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": []
+  },
+  {
+   "id": "IMP-040",
+   "title": "The bytecode frozen into the default simulator is stale: the simulator passes only from source",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "The frozen application in the binary was built from other sources than the tree it sits in. The harness hides it by compiling from source at run time; the board runs frozen bytecode. So the simulator and the board do not run the same code (IMP-034), and frozen-by-default (IMP-037) is not possible until the binary is rebuilt in step.",
+   "evidence": [
+    "report.md section 4: 61 of 61 generated tests fail at start with MICROPYPATH=: on the default simulator, in four rounds of four",
+    "NameError: name 'RAMKeyStore' isn't defined, keystore/javacard_keystore.py line 21"
+   ],
+   "affected_components": [
+    "/root/src/specter-diy/bin/micropython_unix: the application frozen into it",
+    "tools/legacy_sim/trace_sim.py line 784: how the application is started",
+    "IMP-037 as the spike's framebuffer report names it (never written to this file)"
+   ],
+   "experiment": "Rebuild the unix simulator in the legacy worktree from the sources under test, as the spike did for its control pass, and compare the verdicts of the two suites from source and from frozen bytecode on that binary. Give the harness a check that the binary is younger than the sources it freezes, or a digest of them.",
+   "baseline_metric": "2026-12-08 01:12 UTC: with MICROPYPATH=: and the default simulator, 61 of 61 generated tests fail at start (NameError: name 'RAMKeyStore' isn't defined, keystore/javacard_keystore.py line 21), in four rounds out of four",
+   "success_criteria": [
+    "with a simulator rebuilt from the sources under test, the two suites give the same verdicts from source and from frozen bytecode",
+    "the harness refuses a simulator binary whose frozen sources are not the ones under test, or says so"
+   ],
+   "dependencies": [],
+   "estimated_effort": "small",
+   "risk": "low: a rebuilt simulator binary in one worktree",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": []
+  },
+  {
+   "id": "IMP-041",
+   "title": "Layout traces keep receive addresses and QR payloads in clear, and differ from pass to pass only there",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "ready",
+   "hypothesis": "The masks of tools/run_stories.py were written for unbroken addresses. The firmware prints a receive address in six-character pieces, and a bech32 address may contain a zero, which the base58 mask does not allow; a QR widget carries the address as its payload. So the one variant that keeps widget texts is the one that keeps the wallet's addresses. Geometry itself is stable across passes, so with the volatile widgets masked the layout traces become comparable between runs, and between board and simulator.",
+   "evidence": [
+    "2026-12-08 02:05 to 02:44 UTC: three passes of each suite on the simulator: 38 and 59 stories pass each time, traces identical (38 of 38, 59 of 59), layout traces differ in 10 and 13 stories with 0 geometry differences; every difference is the address label and the QR code of the wallet screen",
+    "counted in one pass's layout files: recorded 8 addresses in chunks, 8 unbroken, 4 other QR payloads in clear; edges 6, 6, 9; no widget text is masked",
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md section 5"
+   ],
+   "affected_components": [
+    "tools/run_stories.py: MASKS (run_stories.py:62-70)",
+    "the .layout.json traces of a run",
+    "python/specter_harness/device.py: normalize_trace with layout"
+   ],
+   "experiment": "Add to the masks a bech32 address in pieces and a QR widget's payload, with a test built from a real trace line; run three passes of each suite again and diff_traces on the layout traces; then repeat the spike's geometry comparison of crawl.006 for every story of a board run against the simulator's.",
+   "baseline_metric": "2026-12-08 02:44 UTC: 10 of 38 recorded and 13 of 59 edge stories have a layout trace that differs from the previous pass; 21 and 21 volatile widgets in clear per pass",
+   "success_criteria": [
+    "three passes of each suite give byte-identical layout traces",
+    "no file under a run's traces directory holds an address or an xpub of a wallet",
+    "a board run's layout compared with the simulator's reports geometry differences only"
+   ],
+   "dependencies": [
+    "IMP-038: the same masks serve the raw console log",
+    "a board run for the comparison (the Rust lane has the board tonight)"
+   ],
+   "estimated_effort": "small for the masks and the test; medium for the board comparison",
+   "risk": "low: masking more cannot change a verdict; the layout comparison gains a meaning",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-034",
+    "IMP-038"
+   ]
+  },
+  {
+   "id": "IMP-042",
+   "title": "The port says which spec it compiled, not what is in flash: the board gate for the port is weaker than for the legacy board",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "ready",
+   "hypothesis": "run_stories.py accepts a board of the port on a prefix of the legacy commit of its spec (--spec). Any two builds of the same spec pass as the same board, so flash-only-as-needed cannot tell them apart. A port that digests its own image at boot and says it in !identity is compared the way the legacy bundle is.",
+   "evidence": [
+    "2026-12-08 02:50 UTC, review of PR #25: board_refusals takes --spec for a port; the comparison is got.startswith(args.spec)",
+    "rust-board-03-on-the-board.md of the Rust lane, pushed with PR #25, list at the end, 1"
+   ],
+   "affected_components": [
+    "tools/run_stories.py: board_refusals, --spec",
+    "rust/board/firmware: !identity",
+    "IMP-028: the installer compares a content hash"
+   ],
+   "experiment": "In the firmware, digest at boot the flash region the image occupies (or bake a build-time constant) and answer it in !identity. Let run_stories.py compare it with --image for the port as it does for the legacy bundle. Run both suites once on the board.",
+   "baseline_metric": "2026-12-08 02:48 UTC: a run on the port is accepted on a prefix of a commit; the image in flash is not compared",
+   "success_criteria": [
+    "a run on the port is refused when the image in flash is not the one named",
+    "the legacy path is unchanged"
+   ],
+   "dependencies": [
+    "IMP-028"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low: an added field",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-028",
+    "IMP-032"
+   ]
+  },
+  {
+   "id": "IMP-043",
+   "title": "The framebuffer decoder of the harness is not on main: it lives only on the spike's branch, which is not on the remote",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "owner-decision",
+   "hypothesis": "decode_frame and frame_to_image, the legacy generator's framebuffer dump and its offline test were written after the spike's last push. On 2026-12-08 at 15:33 UTC the spike's session committed them, with the two step-2 reports and the framebuffer evidence, on research/hardware-hil-spike: 14 ahead of main, not on the remote, no pull request. A file that exists only on a local branch does not exist.",
+   "evidence": [
+    "rust-board-03-on-the-board.md of the Rust lane, pushed with PR #25, list at the end, 2",
+    "2026-12-08 16:40 UTC: docs/coordination/STATUS.md on main: specte-rs-hil-spike is on research/hardware-hil-spike, 14 ahead of origin/main, no modified file; the branch is not on the remote and has no pull request",
+    "2026-12-08 16:47 UTC: that branch's tree holds step2-framebuffer.md and 63 files of step2-framebuffer-evidence (8 pictures, 18 manifests); the manifests still carry 2 distinct hint words of the test wallet as shot labels; git grep 'def decode_frame' origin/main -- python names 0 file(s)"
+   ],
+   "affected_components": [
+    "/root/src/worktrees/specte-rs-hil-spike (branch research/hardware-hil-spike, not on the remote): python/specter_harness/serial_board.py, device.py, tools/legacy_sim/gen_trace_board.py, tools/legacy_sim/test_fb_dump.py",
+    "docs/research/experiments/2026-12-07-hardware-hil/step2-framebuffer.md and step2-board-stories.md on that branch, not on origin/main"
+   ],
+   "experiment": "Open a pull request from that branch for the decoder, the offline test and the two step-2 reports with their curated evidence; scrub the two hint words from the 18 manifests before anything is pushed; run the gate. It changes python/specter_harness/, so it wants the owner's word.",
+   "baseline_metric": "2026-12-08 16:47 UTC: the decoder, its test and the two step-2 reports are on a local branch that is not on the remote",
+   "success_criteria": [
+    "the decoder and its test are on main",
+    "the two step-2 reports are on main",
+    "nothing with a hint word or a PIN screen is pushed"
+   ],
+   "dependencies": [
+    "IMP-038"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: landing existing, tested code; the only care is what evidence goes with it",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-035",
+    "IMP-038",
+    "IMP-034"
+   ]
+  },
+  {
+   "id": "IMP-044",
+   "title": "PIN screens cannot be compared to the pixel: the keypad is shuffled on every boot",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "owner-decision",
+   "hypothesis": "The port shuffles the keypad from the clock at every boot; the legacy firmware places the digits by the device's mnemonic. So the first screen differs between any two boots, and between the renderer and a board, in the keypad only. A fixed public test seed for the port and a published test mnemonic for the legacy firmware, in HIL builds only, make the screen comparable and put no secret-like material on a bench board.",
+   "evidence": [
+    "2026-12-08 01:59 UTC, first-screen-side-by-side.png of PR #25: same layout, the ten digits elsewhere",
+    "rust-board-03-on-the-board.md of the Rust lane, pushed with PR #25, Validation: first screen 386 of 384,000 differing, all in the keypad rectangle; the screen after the PIN is set 0 differing",
+    "report.md of 2026-12-08, section 3: hint words of a random wallet end in raw logs and in pictures"
+   ],
+   "affected_components": [
+    "rust/board: the shuffle of the keypad",
+    "hil/ of the legacy firmware: where the wallet is created",
+    "PR Amperstrand/specter-diy#60"
+   ],
+   "experiment": "Behind a flag that only the HIL build sets: seed the port's shuffle from a constant, and create the legacy wallet from a published test mnemonic. Compare the first screen to the pixel; run the suites twice and diff the layout traces; run scan_final.py on the evidence.",
+   "baseline_metric": "2026-12-08 02:41 UTC: first screen 0.10 % of pixels different on the board, 0.12 % on the loopback, always the keypad; raw logs and evidence of the legacy board carry a random wallet's hint words",
+   "success_criteria": [
+    "the first screen of two boots is the same picture",
+    "what a bench board shows of a wallet is public test material",
+    "a release build is unchanged"
+   ],
+   "dependencies": [
+    "IMP-038",
+    "IMP-041"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low for the port; for the legacy firmware it touches wallet creation, so it must stay behind a build flag",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-038",
+    "IMP-041",
+    "IMP-034"
+   ]
+  },
+  {
+   "id": "IMP-045",
+   "title": "last_draw_ms in the status of the port counts drawing and presenting together",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "ready",
+   "hypothesis": "The name says less than the number holds: 190 ms for the first screen is 30 of drawing and 159 of presenting. Two fields say what each costs.",
+   "evidence": [
+    "rust-board-03-on-the-board.md of the Rust lane, pushed with PR #25, list at the end, 4",
+    "boot-report.txt of PR #25: the first screen took 31 ms to draw, 159 ms to present; !status says last_draw_ms 190"
+   ],
+   "affected_components": [
+    "rust/board/firmware: !status"
+   ],
+   "experiment": "Report the two durations under their own names; keep the old field for a release or drop it with the port's one caller, tools/console.py.",
+   "baseline_metric": "2026-12-08 01:54 UTC: last_draw_ms 190 for a draw of 31 ms",
+   "success_criteria": [
+    "!status says drawing and presenting apart"
+   ],
+   "dependencies": [
+    "IMP-038: the same masks serve the raw console log",
+    "a board run for the comparison (the Rust lane has the board tonight)"
+   ],
+   "estimated_effort": "small",
+   "risk": "none",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-034",
+    "IMP-038"
+   ]
+  },
+  {
+   "id": "IMP-046",
+   "title": "A legacy simulator that fails at start keeps its scratch directory, with the files of the test wallet it was to hold",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P3",
+   "status": "ready",
+   "hypothesis": "LegacySim.__init__ makes a directory with mkdtemp and raises RuntimeError when the simulator exits at start, on a path that never calls stop(). So each failed start leaves one directory in /tmp. A normal run is clean: stop() removes it. Calling stop() before the raise, or removing the directory there, closes it.",
+   "evidence": [
+    "2026-12-08 03:02 UTC: 3,550 directories specter-sim-* in /tmp; one session started with MICROPYPATH=: leaves exactly one",
+    "2026-12-08 03:02 UTC: one Robot run of the generated suite on legacy_sim leaves 0 (61 tests, 61 passed); a session closed with close() removes its directory",
+    "report.md of 2026-12-08, section 8"
+   ],
+   "affected_components": [
+    "python/specter_harness/legacy_sim.py: the failure paths of LegacySim.__init__ (lines 327 to 380)"
+   ],
+   "experiment": "In every failure path of the constructor and of start(), stop what was started and remove the directory before raising. Add a unit test that starts a session with MICROPYPATH=: and asserts that the count of specter-sim-* directories did not change. Run the gate.",
+   "baseline_metric": "2026-12-08 03:02 UTC: one directory left per failed start; 3,548 unowned directories found and removed",
+   "success_criteria": [
+    "a failed start leaves no directory",
+    "the test fails on the code of today"
+   ],
+   "dependencies": [],
+   "estimated_effort": "small",
+   "risk": "none",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-040"
+   ]
   }
  ]
 }
