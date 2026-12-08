@@ -37,6 +37,9 @@ before 2026-12-08 (the two compilers order a menu differently where the applicat
 `OrderedDict` from a dict literal, IMP-034). `SPECTER_LEGACY_BOOT=<boot.py of the device>` gives
 the simulator the version, the bootloader lock and the build type that file injects on the device;
 without it the simulator reports `unknown`, `unix` and unlocked, as the project's own simulator does.
+`SPECTER_LEGACY_SD=absent` takes the card out of the simulator, as the bench board has none: a
+story then ends as skipped before its first step that needs a card, as it does on the board
+(IMP-035); without it the simulator always has a card, as the project's own simulator does.
 
 `tools/gate.sh` runs the first three and refuses a stale spec, suite or map (`quick` leaves out
 the legacy simulator). `tools/status.py` prints the current numbers of each executor and each

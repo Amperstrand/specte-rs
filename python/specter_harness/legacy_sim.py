@@ -26,6 +26,10 @@ never reaches the simulator.
 SPECTER_LEGACY_BOOT=<boot.py of the device> (opt-in) gives the platform module what that file
 injects on the device: the version, whether the bootloader is locked, the build type. The
 simulator has no boot.py and reports a version of its own.
+
+SPECTER_LEGACY_SD=absent (opt-in) takes the card out of the simulator, as the bench board has
+none: the application sees a card that is not present, identity() says so under "sd", and a run
+ends a story as skipped before its first step that needs a card, as it does on that board.
 """
 
 from __future__ import annotations
@@ -461,6 +465,7 @@ class LegacySim:
         stat = mp.stat()
         info = {"code": answer["code"], "specter": answer["specter"],
                 "application": {"commit": answer["commit"]}, "boot": answer.get("boot", {}),
+                "sd": answer.get("sd", "present"),
                 "tree": tree_state(self.legacy_root, stat.st_mtime if self.code == "frozen" else None),
                 "binary": {"path": str(mp), "bytes": stat.st_size, "sha256": hashlib.sha256(mp.read_bytes()).hexdigest(),
                            "built": time.strftime("%Y-%m-%d %H:%M", time.localtime(stat.st_mtime))}}

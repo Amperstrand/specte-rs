@@ -25,6 +25,9 @@ for. So a step waits long only when the expected screen is not the one shown.
 On the serial target the board's identity is read first and compared with the
 image given as --image (the same definition as tools/bundle_identity.py): on a
 mismatch the board does not run that bundle, nothing runs, the exit code is 2.
+A target that reports no SD card (a board without one, the simulator with
+SPECTER_LEGACY_SD=absent) ends a story as skipped before its first step that
+needs a card.
 
 A run saves the trace of every story (actions and the screens observed after
 them, volatile text masked) under --out/traces. A board and the simulator are
@@ -132,7 +135,7 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
             expect = step.get("expect") or {}
             text = " ".join(str(v) for k, v in step.items() if k not in ("action", "expect"))
             if "sd" in (absent or []) and SD_STEP.search(text):
-                res.update(ok="skip", skipped_at=i, reason="needs an SD card; the board reports none")
+                res.update(ok="skip", skipped_at=i, reason="needs an SD card; the target reports none")
                 break
             pending = bool(check_expectation(cur, expect))
             C.perform(d, [{"do": step["action"], **{k: v for k, v in step.items() if k not in ("action", "expect")}}])
@@ -231,9 +234,14 @@ def main() -> int:
                 tree = sim["tree"]
                 frozen = (f", the tree's src/ {tree['frozen']}" if "frozen" in tree else "")
                 boot = f"; what boot.py gives the device: {', '.join(sorted(sim['boot']))}" if sim.get("boot") else ""
+                card = sim.get("sd", "present")
+                no_card = "; no SD card" if card == "absent" else ""
                 print(f"simulator: {sim['code']} application of commit {sim['application']['commit'][:7]}, "
                       f"tree {tree['head']} (src/ {tree['src']}{frozen}); binary {sim['binary']['sha256'][:8]} of "
-                      f"{sim['binary']['bytes']} bytes, built {sim['binary']['built']}{boot}", flush=True)
+                      f"{sim['binary']['bytes']} bytes, built {sim['binary']['built']}{boot}{no_card}", flush=True)
+                if card == "absent":
+                    absent = ["sd"]
+                    print("simulator: no SD card; a story stops as skipped at its first step that needs one", flush=True)
             r = run_story(d, story, absent)
             path = out / "traces" / f"{sid}.{args.target}.json"
             path.parent.mkdir(parents=True, exist_ok=True)
