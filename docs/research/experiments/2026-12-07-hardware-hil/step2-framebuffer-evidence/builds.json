@@ -1,0 +1,52 @@
+[
+ {
+  "build": "N",
+  "sha256": "fe6c1f8fcb3c3aa6a1964659f5b981450728fb33ee7411eb41005b6598e4039c",
+  "bytes": 1516468,
+  "firmware": "762c79e1903a981bf5d148bd8e5e2baf007c00c5b00b67dab74bbd2a5962f6a3",
+  "head_end": "0x8003b0a",
+  "tail_end": "0x81723ad",
+  "image_end": "0x81723b4",
+  "what": "the first dump that read the registers right: binascii, a growing buffer, 600-byte parts"
+ },
+ {
+  "build": "O",
+  "sha256": "7a0f04a4905750ee2b19273b77a4d0a444a8282bcee66f7c22802846d869dfca",
+  "bytes": 1517204,
+  "firmware": "e987d6b139d55cd35750fae26c6b71068b52dd3f65b5451a253ff54f1c4722c4",
+  "head_end": "0x8003b0a",
+  "tail_end": "0x817268d",
+  "image_end": "0x8172694",
+  "what": "two buffers taken once, base64 in place, part sizes with a fallback; 16 byte tests"
+ },
+ {
+  "build": "P",
+  "sha256": "fc027633d23f24ab82a01ea8d4505daee9045019dc4bb0c5e7e2d0eb64d374b4",
+  "bytes": 1517292,
+  "firmware": "9e13a09a332175b33b6dbf188e90727f0edd2d0e3437a311ea0e31cacbcbb7c1",
+  "head_end": "0x8003b0a",
+  "tail_end": "0x81726e5",
+  "image_end": "0x81726ec",
+  "what": "4 byte tests, the pixel fixed at 4 bytes"
+ },
+ {
+  "build": "Q",
+  "sha256": "26a78e19ebe6d6669e32df1d61d4b5f01598c555c5170428c1431cf3946b01ad",
+  "bytes": 1517388,
+  "firmware": "cf4089a7dd63cd1c91fa519941b032bcc0f84b5bd2196e22fb34fee3e456a80a",
+  "head_end": "0x8003b0a",
+  "tail_end": "0x8172745",
+  "image_end": "0x817274c",
+  "what": "the ack names the time spent in uart.write; the build of the tables"
+ },
+ {
+  "build": "R",
+  "sha256": "3380443c512cedd87663451d6edb5979b39f159705b3ad6278c6916188053250",
+  "bytes": 1517396,
+  "firmware": "b7ad4663d74e512310f47526e0003d9161b3c341f16fbd05cd3731e259ddcecf",
+  "head_end": "0x8003b0a",
+  "tail_end": "0x817274d",
+  "image_end": "0x8172754",
+  "what": "a collection before the ack reads gc_mem_free; the build of the tables"
+ }
+]

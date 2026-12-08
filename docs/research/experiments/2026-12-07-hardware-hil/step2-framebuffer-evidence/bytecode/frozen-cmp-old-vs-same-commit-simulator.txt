@@ -1,0 +1,30 @@
+# frozen_cmp.py <frozen_mpy embedded in the old simulator binary> <frozen_mpy embedded in the same-commit simulator binary>
+modules: 152 in A, 143 in B, 143 common
+identical (decoded): 128
+jump distances only: 0 ()
+different code: 15
+   apps/bip85.mpy  (782 vs 753 lines)
+   apps/signmessage/signmessage.mpy  (484 vs 437 lines)
+   apps/wallets/manager.mpy  (4495 vs 4363 lines)
+   apps/wallets/wallet.mpy  (1948 vs 1920 lines)
+   apps/xpubs/xpubs.mpy  (1648 vs 1608 lines)
+   config_default.mpy  (57 vs 49 lines)
+   git_info.mpy  (10 vs 10 lines)
+   gui/async_gui.mpy  (759 vs 663 lines)
+   gui/screens/menu.mpy  (385 vs 339 lines)
+   keystore/javacard/util.mpy  (400 vs 93 lines)
+   keystore/memorycard.mpy  (1585 vs 1675 lines)
+   keystore/ram.mpy  (1390 vs 1370 lines)
+   main.mpy  (288 vs 226 lines)
+   platform.mpy  (1277 vs 1246 lines)
+   specter.mpy  (3040 vs 2878 lines)
+only in one build: 9
+   keystore/javacard/applets/satochip_applet.mpy  (A)
+   keystore/javacard/applets/secure_applet_base.mpy  (A)
+   keystore/javacard/applets/seedkeeper_applet.mpy  (A)
+   keystore/javacard/applets/seedkeeper_securechannel.mpy  (A)
+   keystore/javacard/card_detector.mpy  (A)
+   keystore/javacard_keystore.mpy  (A)
+   keystore/satochip.mpy  (A)
+   keystore/seedkeeper.mpy  (A)
+   test_mode.mpy  (A)

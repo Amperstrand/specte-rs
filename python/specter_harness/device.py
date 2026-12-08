@@ -192,7 +192,8 @@ class DeviceSession:
             self.usb = backend.usb
         elif target == "serial":
             # the legacy firmware on a board, over the trace console of its serial line
-            board = SerialBoard(fresh=fresh, log_path=log_path or (self.artifacts / "board.log"))
+            board = SerialBoard(fresh=fresh, screenshots=screenshots,
+                                log_path=log_path or (self.artifacts / "board.log"))
             board.start()
             self._backend = board
             self.gui = board.gui

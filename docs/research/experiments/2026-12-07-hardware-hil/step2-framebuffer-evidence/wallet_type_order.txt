@@ -1,0 +1,8 @@
+hash of the four keys, 16 bits: {'zpub': 10104, 'ypub': 29083, 'legacy': 21456, 'taproot': 11526}
+the simulator's interpreter prints for hash(k): {'zpub': 10104, 'ypub': 29083, 'legacy': 21456, 'taproot': 11526}
+order of the dict literal (4 slots): ['zpub', 'legacy', 'taproot', 'ypub']
+after popping zpub, filled by walking the literal's table: ['legacy', 'taproot', 'ypub'] ['Legacy', 'Taproot', 'Nested Segwit']
+after popping zpub, in the order of the source:         ['ypub', 'legacy', 'taproot'] ['Nested Segwit', 'Legacy', 'Taproot']
+buttons of the step 2 trace, board:     ['Native Segwit', 'Legacy', 'Taproot', 'Nested Segwit']
+buttons of the step 2 trace, simulator: ['Native Segwit', 'Nested Segwit', 'Legacy', 'Taproot']
+board == table order: True | simulator == source order: True

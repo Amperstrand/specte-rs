@@ -10,6 +10,11 @@ Two substitutions are made in the copied text, each asserted to match:
   1. os.getenv("SPECTER_TRACE_DEBUG")  ->  TRACE_DEBUG   (no getenv on stm32)
   2. the "quit" branch: sys.exit(1)     ->  pyb.hard_reset()
 
+The console also dumps the framebuffer ("!fb"): run-length coded parts of the
+layer the display controller scans out. The coder is the FRAMEBUFFER text below
+and runs unchanged on the unix build of the firmware, which is what
+tools/legacy_sim/test_fb_dump.py does.
+
 Usage:
   gen_trace_board.py --out <legacy-worktree>/hil [--legacy-root <legacy-worktree>]
 Writes hil/trace_board.py and hil/boot.py. hil/boot.py is the stock boot module
@@ -76,8 +81,8 @@ Everything between the two GENERATED-FROM-TRACE_SIM markers is copied verbatim
 from trace_sim.py, with two substitutions (see the generator): the debug flag
 is a constant instead of os.getenv, and "quit" resets the board.
 
-Not generated: the imports, the UART transport (class header up to _emit) and
-the run() entry point at the end.
+Not generated: the imports, the UART transport (class header up to _emit), the
+framebuffer dump before the class header, and the run() entry point at the end.
 """
 
 import sys
@@ -120,11 +125,240 @@ def _console_write(obj):
 
 '''
 
+FRAMEBUFFER = '''LTDC_L1_CR = 0x40016884
+LTDC_L1_WHPCR = 0x40016888
+LTDC_L1_PFCR = 0x40016894
+LTDC_L1_CFBAR = 0x400168AC
+LTDC_L1_CFBLR = 0x400168B0
+LTDC_L1_CFBLNR = 0x400168B4
+LTDC_BCCR = 0x4001682C
+LTDC_PF_BPP = (4, 3, 2, 2, 2, 1, 0, 1)
+FB_RUN_MAX = 65536
+FB_PARTS = (600, 300, 150, 75)
+FB_TEST = 4
+FB_B64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+SDRAM_START = 0xC0000000
+SDRAM_END = 0xC1000000
+
+
+def fb_reg(addr):
+    """A register of the display controller as a non-negative number.
+
+    machine.mem32 hands a register over as a signed number on the board, so
+    0xC0000000 arrives as -1073741824.
+    """
+    value = machine.mem32[addr]
+    return value & 0xFFFFFFFF if value < 0 else value
+
+
+def fb_geometry():
+    """The framebuffer of layer 1 as the display controller scans it out, read from its registers.
+
+    The addresses are the offsets of LTDC_Layer_TypeDef in stm32f469xx.h. PFCR
+    bits 2:0 select the pixel format, 0 to 7: ARGB8888, RGB888, RGB565,
+    ARGB1555, ARGB4444, L8, AL44, AL88, with LTDC_PF_BPP as their bytes per
+    pixel. CFBLR bits 31:16 are the pitch in bytes, WHPCR the window width as
+    stop position minus start position plus one, CFBLNR bits 10:0 the lines,
+    CFBAR the address, BCCR the background colour, CR bit 0 the layer being on.
+    """
+    reg = fb_reg
+    pf = reg(LTDC_L1_PFCR) & 7
+    cfblr = reg(LTDC_L1_CFBLR)
+    whpcr = reg(LTDC_L1_WHPCR)
+    return {"base": reg(LTDC_L1_CFBAR), "bpp": LTDC_PF_BPP[pf], "pf": pf,
+            "pitch": (cfblr >> 16) & 0xFFFF, "lines": reg(LTDC_L1_CFBLNR) & 0x7FF,
+            "w": ((whpcr >> 16) & 0xFFF) - (whpcr & 0xFFF) + 1, "bg": reg(LTDC_BCCR) & 0xFFFFFF,
+            "enabled": bool(reg(LTDC_L1_CR) & 1)}
+
+
+def fb_check(geo):
+    """Raise ValueError unless the geometry is one this dump can read: the layer is on, the pixels are ARGB8888,
+    the pitch is a multiple of the pixel, the whole framebuffer lies in the SDRAM."""
+    size = geo["pitch"] * geo["lines"]
+    if not geo["enabled"] or geo["bpp"] == 0:
+        raise ValueError("layer 1 shows nothing: %s" % geo)
+    if geo["bpp"] != 4:
+        raise ValueError("only ARGB8888 framebuffers are dumped: %s" % geo)
+    if geo["w"] * geo["bpp"] > geo["pitch"] or geo["pitch"] % geo["bpp"]:
+        raise ValueError("the pitch does not fit the pixels: %s" % geo)
+    if not (SDRAM_START <= geo["base"] and geo["base"] + size <= SDRAM_END):
+        raise ValueError("the framebuffer is not in the SDRAM: %s" % geo)
+
+
+def fb_records(view, count, out, part, emit):
+    """Run-length code count ARGB8888 pixels of view into out; emit(number, n) whenever out holds part bytes or more.
+
+    A record is n for a run of n equal pixels (1..254), or 255 followed by n - 1
+    as two little-endian bytes (255..FB_RUN_MAX); the 4 bytes of the pixel follow.
+    A run is measured from its first pixel: FB_TEST pixels byte by byte, then
+    spans through memoryviews, doubled until one differs and halved again down
+    to FB_TEST pixels, then byte by byte once more. On the board a probe costs
+    four objects and a dozen bytecodes, a byte test a good thirty bytecodes,
+    and both are slow on a nearly full heap: so the ladder is climbed with as
+    few probes as there are doublings, and the ends are paid in byte tests.
+    out is one buffer reused for every part, valid only during emit().
+    Returns (parts, runs, bytes).
+    """
+    mv = memoryview(view)
+    size = count * 4
+    pos = parts = runs = total = 0
+    o = 0
+    while o < size:
+        n = (size - o) // 4
+        d = 1
+        while d <= FB_TEST and d < n:
+            q = o + d * 4
+            if not (view[q] == view[o] and view[q + 1] == view[o + 1] and view[q + 2] == view[o + 2]
+                    and view[q + 3] == view[o + 3]):
+                break
+            d += 1
+        if d > FB_TEST:
+            span = min(n - 1, FB_RUN_MAX - 1)
+            low = FB_TEST
+            while low * 2 <= span and mv[o:o + low * 8] == mv[o + 4:o + 4 + low * 8]:
+                low *= 2
+            high = min(low * 2, span)
+            while high - low > FB_TEST:
+                mid = (low + high) // 2
+                if mv[o:o + mid * 4] == mv[o + 4:o + 4 + mid * 4]:
+                    low = mid
+                else:
+                    high = mid
+            d = low + 1
+            while d <= high:
+                q = o + d * 4
+                if not (view[q] == view[o] and view[q + 1] == view[o + 1] and view[q + 2] == view[o + 2]
+                        and view[q + 3] == view[o + 3]):
+                    break
+                d += 1
+        if d < 255:
+            out[pos] = d
+            pos += 1
+        else:
+            out[pos] = 255
+            out[pos + 1] = (d - 1) & 0xFF
+            out[pos + 2] = (d - 1) >> 8
+            pos += 3
+        out[pos] = view[o]
+        out[pos + 1] = view[o + 1]
+        out[pos + 2] = view[o + 2]
+        out[pos + 3] = view[o + 3]
+        pos += 4
+        o += d * 4
+        runs += 1
+        if pos >= part:
+            parts += 1
+            total += pos
+            emit(parts, pos)
+            pos = 0
+    if pos:
+        parts += 1
+        total += pos
+        emit(parts, pos)
+    return parts, runs, total
+
+
+def fb_b64(line, at, data, n):
+    """The n bytes of data as base64, written into line from position at; returns the position after it.
+
+    Encoded here, byte by byte, because binascii returns a new bytes object: on
+    a fragmented heap that one large block is what a dump fails on.
+    """
+    table = FB_B64
+    i = 0
+    while i < n:
+        v = data[i] << 16
+        c3 = 61
+        c4 = 61
+        if i + 1 < n:
+            v |= data[i + 1] << 8
+            if i + 2 < n:
+                v |= data[i + 2]
+                c4 = table[v & 63]
+            c3 = table[(v >> 6) & 63]
+        line[at] = table[v >> 18]
+        line[at + 1] = table[(v >> 12) & 63]
+        line[at + 2] = c3
+        line[at + 3] = c4
+        at += 4
+        i += 3
+    return at
+
+
+def fb_line_size(part):
+    """Bytes of the console line that carries part record bytes at most."""
+    return (part + 8) * 4 // 3 + 48
+
+
+def fb_send(uart, line, number, out, n):
+    """One part on the console: a JSON line with the n record bytes of out as base64. Returns its length."""
+    head = b'{"event": "fb", "part": %d, "data": "' % number
+    line[:len(head)] = head
+    at = fb_b64(line, len(head), out, n)
+    line[at] = 34
+    line[at + 1] = 125
+    line[at + 2] = 13
+    line[at + 3] = 10
+    uart.write(memoryview(line)[:at + 4])
+    return at + 4
+
+
+def fb_header(geo):
+    """What the host needs to decode the parts; announced before them."""
+    return {"event": "fb", "fmt": "rle", "base": hex(geo["base"]), "bg": hex(geo["bg"]), "w": geo["w"],
+            "lines": geo["lines"], "pitch": geo["pitch"], "bpp": geo["bpp"], "pf": geo["pf"],
+            "pixels": geo["pitch"] // geo["bpp"] * geo["lines"]}
+
+
+def fb_dump(uart, write):
+    """One framebuffer on the console: the header, the parts, then the ack. Nothing else runs meanwhile.
+
+    uart receives the part lines; write() a JSON record each, for the header and the ack.
+    The ack's write_ms is the time spent inside uart.write, the rest of ms went
+    into the search; its gc_mem_free is taken after a collection, because the
+    search leaves its small, short-lived objects on the heap until then, so the
+    figure is what the screen leaves, not what the search dropped. After a
+    collection the dump takes two buffers, as large as the heap allows.
+    """
+    import time
+    started = time.ticks_ms()
+    probe = memoryview(bytearray(b"\\x01\\x02\\x03\\x04\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08"))
+    if probe[0:4] != probe[4:8] or probe[0:4] == probe[8:12]:
+        raise ValueError("this build does not compare memoryview slices by content")
+    gc.collect()
+    geo = fb_geometry()
+    fb_check(geo)
+    size = geo["pitch"] * geo["lines"]
+    for part in FB_PARTS:
+        try:
+            out, line = bytearray(part + 8), bytearray(fb_line_size(part))
+            break
+        except MemoryError:
+            pass
+    else:
+        raise MemoryError("no room for the buffers of a dump, %d bytes free" % gc.mem_free())
+    write(fb_header(geo))
+    waited = [0]
+
+    def send(number, n):
+        before = time.ticks_ms()
+        fb_send(uart, line, number, out, n)
+        waited[0] += time.ticks_diff(time.ticks_ms(), before)
+
+    parts, runs, total = fb_records(uctypes.bytearray_at(geo["base"], size), size // 4, out, part, send)
+    gc.collect()
+    write({"event": "ack", "cmd": "fb", "ok": True, "parts": parts, "runs": runs, "bytes": total,
+           "part_bytes": part, "ms": time.ticks_diff(time.ticks_ms(), started), "write_ms": waited[0],
+           "gc_mem_free": gc.mem_free()})
+
+'''
+
 TRANSPORT = '''# --------------------------------------------------------------------------- #
 # UART transport (ST-LINK VCP = UART3): generated file's own code
 # --------------------------------------------------------------------------- #
 import binascii
 import hashlib
+import machine
 import uctypes
 import gui.specter
 from gui.specter import SpecterGUI
@@ -246,7 +480,7 @@ def _pieces(obj):
     else:
         yield json.dumps(obj)
 
-
+@FRAMEBUFFER@
 class TraceGUI(SpecterGUI):
     """The simulator's TraceGUI on its serial carrier: same protocol, same commands."""
 
@@ -285,6 +519,9 @@ class TraceGUI(SpecterGUI):
                 _fatal("update_loop", e, self._write)
                 return
             await asyncio.sleep_ms(dt)
+
+    def _fb(self):
+        fb_dump(self.uart, self._write)
 
     async def uart_loop(self):
         res = b""
@@ -329,6 +566,11 @@ class TraceGUI(SpecterGUI):
                 self._write({"event": "fatal", "where": "wipe", "error": str(e)})
         elif line == b"!reset":
             pyb.hard_reset()
+        elif line == b"!fb":
+            try:
+                self._fb()
+            except Exception as e:
+                self._write({"event": "error", "where": "fb", "error": str(e), "gc_mem_free": gc.mem_free()})
         elif line.split()[0] == b"!identity":
             try:
                 self._write(identity([p.decode() for p in line.split()[1:]]))
@@ -403,7 +645,8 @@ def main() -> None:
     out += ["# --- GENERATED FROM trace_sim.py (instrumentation, registries, snapshot, helpers) --- #\n"]
     out += core
     out += ["\n"]
-    out += [TRANSPORT]
+    assert TRANSPORT.count("@FRAMEBUFFER@") == 1
+    out += [TRANSPORT.replace("@FRAMEBUFFER@", FRAMEBUFFER)]
     out += ["# --- GENERATED FROM trace_sim.py (TraceGUI: _emit, load/open/close, _handle, _dispatch) --- #\n"]
     out += methods
     out += [TAIL]

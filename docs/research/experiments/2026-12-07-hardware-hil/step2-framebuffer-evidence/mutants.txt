@@ -1,0 +1,4 @@
+mutant a: no fallback when the heap is fragmented: tests run 12, failures 1, errors 2
+mutant b: last byte test of a run skipped: tests run 12, failures 2, errors 0
+mutant e: halving search moves the wrong end: tests run 12, failures 4, errors 0
+mutant g: the alpha byte left out of the pixel test: tests run 12, failures 1, errors 0

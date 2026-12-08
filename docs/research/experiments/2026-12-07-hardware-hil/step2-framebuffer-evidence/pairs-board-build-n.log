@@ -1,0 +1,6 @@
+crawl.001 PASS 9/9 steps  207.3 s  
+crawl.006 NONE 6/8 steps  201.0 s  RuntimeError: the board at rfc2217://<masked>.<masked>.<masked>.<masked>:<masked>?ign_set_<masked>fer: {'where': 'fb', '
+crawl.009 PASS 8/8 steps  291.8 s  
+crawl.033 PASS 4/4 steps  119.2 s  
+edge.018  PASS 5/5 steps  128.6 s  
+edge.008  NONE 4/6 steps  153.0 s  RuntimeError: the board at rfc2217://<masked>.<masked>.<masked>.<masked>:<masked>?ign_set_<masked>fer: {'where': 'fb', '
