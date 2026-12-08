@@ -254,24 +254,32 @@ wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, f
   skipped on an SD card, 0 fail.
 - With the real wallet: report 4, `rust-board-04-wallet-on-the-board.md`. The board recovers
   the test vector of BIP-84, signs a transaction that a private Bitcoin Core node builds from
-  its master public key, and Core mines what it signed; a wallet is registered with Core and
-  with the device from the code on the panel, and the device signs for it; it makes keys from
-  the entropy of the chip, and the words on the panel are the words of the key. On the image
-  this branch builds, the recorded suite is 38 stories, 35 pass, 3 skipped, 0 fail, and the
-  edges suite 59 stories, 57 pass, 2 skipped, 0 fail. `!identity` says of the image what
-  `tools/firmware.py` says of the file. Every request of the host's table is sent and judged
-  (`tools/commands.py`): ten commands are answered and right, five are not in this build,
-  and `backup` is wrong.
-- Four defects of the port, seen on the board and on the loopback, for the wallet stack
-  lane: `Lock device` does not lock (the key is answered and a transaction is signed after
-  one tap); the export on the panel shows the test vector's key, whatever the key and the
+  its master public key, and Core mines what it signed; a wallet of the standard account is
+  registered with Core and with the device from the host, and the device signs for it; it
+  makes keys from the entropy of the chip, and the words on the panel are the words of the
+  key. On the image this branch built before `main` was merged in (`db17eaf`), the recorded
+  suite is 38 stories, 35 pass, 3 skipped, 0 fail, and the edges suite 59 stories, 57 pass,
+  2 skipped, 0 fail; that image was driven for an hour in a row, fifteen runs, without a
+  fault of its own. `!identity` says of the image what `tools/firmware.py` says of the
+  file. Every request of the host's table is sent and judged (`tools/commands.py`); on the
+  loopback with the real wallet, at the head, every check passes: `showaddr` and
+  `verify_address` answer as the legacy does, three entries are not in this build
+  (`set_mnemonic`, `addasset`, `dumpassets`), the `backup` request of the legacy is taken
+  and the bare word `backup` is refused.
+  On the board, with the image of the merged head (`opt-level = "s"`, 1,584,852 bytes,
+  written once): the six journeys of the brief pass whole, `generate` included, the two
+  probes pass, and every check of the table passes.
+- Defects of the port, seen on the board and on the loopback, for the wallet stack lane:
+  `Lock device` did not lock (the key was answered and a transaction was signed after one
+  tap); the export on the panel showed the test vector's key, whatever the key and the
   derivation; "Enter custom derivation" is a stub; the `backup` request of the legacy
-  (`bip39:` and a phrase) is not taken (the panel lists `bip39:` as a word and Confirm is
-  refused), and the bare word `backup`, which the legacy refuses, shows the test mnemonic
-  whatever the key holds. `tools/journey.py` has a regression journey for each of the first
-  two and `tools/commands.py` four rows for the fourth.
+  (`bip39:` and a phrase) was not taken, and the bare word `backup`, which the legacy
+  refuses, showed the test mnemonic whatever the key held. #40 on `main` took the first, the
+  second and the fourth: `tools/journey.py --probe session`, `--probe export-more`, the
+  `generate` journey and the `backup` rows of `tools/commands.py` say PASS where they said
+  FAIL; the two probes stay as the regression journeys of what was fixed.
 
 Not done on the board: a tap on the panel by a hand, a photograph of it, the SD card, a
 phrase of 24 words, a passphrase, mainnet. The device keeps nothing over a power cycle: every
-boot is a fresh device. The rest of the host command table (`showaddr`, `verify_address`)
-does not fit the flash as the profile stands: 6,908 bytes are left.
+boot is a fresh device. With `main` merged in, the wallet firmware of this branch links only
+with `opt-level = "s"` (Build and test): which profile the board runs is the owner's decision.

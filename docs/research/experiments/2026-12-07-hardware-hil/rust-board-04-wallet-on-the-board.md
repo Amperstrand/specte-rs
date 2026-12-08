@@ -134,6 +134,30 @@ firmware as it is at commit `db17eaf`), unless another image is named.
   answer its negotiation, and nothing had been sent to the board); the run was taken again.
   [The table](rust-board-04-evidence/soak/soak.md) has every run;
   [the log](rust-board-04-evidence/soak/soak.log) has every line the worker said.
+- **`main` was merged into the branch, and the tools judge the port as it stands there.**
+  `bdf3894` merges `main` at `fc23409` (the addresses of the wallets (#30), the lock, the
+  screen of a master public key and the backup request (#40), #25's later amendments); the
+  timed wallet forwards the six methods `Crypto` gained, and `2a89127` teaches the tools
+  what came in: "Single key" shows the key of `m/84h/1h/0h`, the device refuses to take its
+  "Default" wallet twice, `showaddr` and `verify_address` are in the build, the bare word
+  `backup` is refused. On the loopback with the real wallet at that tree the six journeys
+  pass (`generate` included), the probes `session` and `export-more` pass, and every check
+  of the host's table passes
+  ([journeys](rust-board-04-evidence/merged-loopback/journey.json),
+  [probes](rust-board-04-evidence/merged-loopback/session.json),
+  [the other](rust-board-04-evidence/merged-loopback/export-more.json),
+  [table](rust-board-04-evidence/merged-loopback/commands.md)).
+  The wallet build at `opt-level = 3` does not link at that head (3,680 bytes over; `main`
+  alone leaves 5,680); at `opt-level = "s"` it is 1,584,852 bytes.
+  On the board, with the image of that build (`12be3b67…`, 1,584,852 bytes,
+  `opt-level = "s"`), written once and brought up by the debugger's reset: the six
+  journeys of the brief pass whole, `generate` included (key `4630a144`: the code on the
+  panel is the key's), the probes `session` and `export-more` pass
+  ([the probes](rust-board-04-evidence/merged-board/session.json),
+  [the other](rust-board-04-evidence/merged-board/export-more.json)), and every check of
+  the host's table passes
+  ([the run](rust-board-04-evidence/merged-board/journey.json),
+  [the table](rust-board-04-evidence/merged-board/commands.md)).
 - **Every request of the host's table is sent, and each answer is judged from the host**
   (`tools/commands.py`, the board, 15:26Z,
   [the table](rust-board-04-evidence/commands-board.md),
@@ -254,6 +278,13 @@ the left edge of the screen (`confirmation.png`); the dots of the PIN are drawn 
 a screen drawn over another (the confirmation over the PIN screen, the `Add wallet`
 question: `locked-transaction.png`, `register.png`).
 
+**After the merge.** Defects 1, 2 and 4 were taken by the wallet stack lane in #40 (merged
+19:33Z as `fc23409`). With `main` in the branch the journeys, the probes and the table say
+so on the loopback with the real wallet
+([the table](rust-board-04-evidence/merged-loopback/commands.md)) and on the board
+([the run](rust-board-04-evidence/merged-board/journey.json),
+[the table](rust-board-04-evidence/merged-board/commands.md)); defect 3 stands.
+
 ### Defects found on the way, all fixed in the branch or in the tool
 
 1. *A line of the console was 512 bytes.* The first PSBT Core built for the device (588
@@ -296,12 +327,14 @@ question: `locked-transaction.png`, `register.png`).
   `ai-legion-small:/opt/bench/backups/specte-before-20261208-121227.bin` (sha256
   `0b6037dc…`, 2 MiB). The backup the window names, `specter-hil-3380443c.bin`, is another
   build of the legacy firmware and was not touched.
-- **Eighteen writes; what a write leaves behind was found, and the worker handles it.** The
-  flash was written eighteen times in the window: `4aec8f3a…`, `6d6f44d8…`, `0a0ebce3…` nine
-  times and the image with `opt-level = "s"` (`c8bd463d…`) seven times, each one after the
-  flash was read whole. After every write by the worker that followed such a reading the
-  board did not come up (eight times, 13:00Z to 18:04Z); the same image written once more
-  brought it up (five times). The cause was looked for from 16:19Z to 18:11Z:
+- **Nineteen writes; what a write leaves behind was found, and the worker handles it.** The
+  flash was written nineteen times in the window: `4aec8f3a…`, `6d6f44d8…`, `0a0ebce3…` nine
+  times, the image with `opt-level = "s"` (`c8bd463d…`) seven times, and the image of the
+  merged head (`577de0e7…`, 20:35Z) once; each one after the flash was read whole, and the
+  last one found the vector catches set again (a lane before it had used `st-flash`). After
+  every write by the worker that followed such a reading the board did not come up (eight
+  times, 13:00Z to 18:04Z); the same image written once more brought it up (five times).
+  The cause was looked for from 16:19Z to 18:11Z:
   [by hand, with the console watched](rust-board-04-evidence/bring-up/e1.log), [a reset
   after a reset by `st-flash`](rust-board-04-evidence/bring-up/e2.log), [the debug
   registers](rust-board-04-evidence/bring-up/e3.log), and the worker's
@@ -323,21 +356,28 @@ question: `locked-transaction.png`, `register.png`).
   boot report of the image that was on the board before the write no longer counts: the
   board is asked its image. The bound of the grant is two writes: two that do not bring the
   board up leave it alone, with what it ran before written back.
-- **The flash is nearly full.** 6,908 bytes are left of 2 MiB (the image is 2,090,244 bytes
-  long, as the firmware says it in `!identity`; `size`'s text and data are 40 bytes fewer,
-  which an earlier figure of this window counted from). The port without the wallet leaves
-  1,238,496. The wallet stack lane's `showaddr` and `verify_address` will not fit.
-  `opt-level = "s"` gives 516,028 bytes of room (1,581,124 bytes for the wallet build at
-  this head) and costs nothing that shows on the board (the Outcome); which profile the
-  board runs is the owner's decision, and it was not changed.
+- **The flash is full at `opt-level = 3` once `main` is in the branch.** 6,908 bytes were
+  left of 2 MiB by the image this report proves on the board (2,090,244 bytes long, as the
+  firmware says it in `!identity`; `size`'s text and data are 40 bytes fewer, which an
+  earlier figure of this window counted from), built at `db17eaf`. With `main` at `fc23409`
+  merged (`bdf3894`) the wallet build is 3,680 bytes over, where `main` alone leaves 5,680:
+  the identity of the image, the figures of the wallet's calls and the entropy of the chip
+  take 7,992 bytes. The port without the wallet leaves 1,244,784. `opt-level = "s"` makes
+  room (1,584,852 bytes for the wallet build at the merged head, 512,300 left) and costs
+  nothing that shows on the board (the Outcome); which profile the board runs is the
+  owner's decision, and it was not changed.
 
 ## State
 
-- **Board.** Runs the port with the real wallet: image sha256 `0a0ebce3…`, 2,090,244 bytes,
-  `image.crc32 0x2707073d`, the firmware as it is at commit `db17eaf` of
-  `mission/wallet-on-board` (the manifest is [`images.json`](rust-board-04-evidence/images.json)).
-  It is at the PIN screen, after a reset, and comes up on its own reset (the worker checks
-  it at the end of every run since 17:18Z). To restart it: `!reset` over the console, or
+- **Board.** Runs the port with the real wallet, the branch with `main` at `fc23409` merged
+  in (`bdf3894`): image sha256 `12be3b67…`, 1,584,852 bytes, `image.crc32 0x577de0e7`,
+  `opt-level = "s"` (the file is `/tmp/opencode/mission/specte-board-wallet-m1.bin` on
+  `ai-legion`). It is at the PIN screen, after a reset, and comes up on its own reset (the
+  worker checks it at the end of every run since 17:18Z). The image the first part of this
+  report proves, at `opt-level = 3` (`0a0ebce3…`, built at `db17eaf`; the manifest of that
+  time is [`images.json`](rust-board-04-evidence/images.json)), is on `ai-legion` as
+  `specte-board-wallet-v6.bin` and on the bench as the backup
+  `specte-before-20261208-203548.bin`. To restart the board: `!reset` over the console, or
   OpenOCD `reset run`. To put another firmware on: `st-flash` with the backup, then a reset
   by the worker's `reset_by_debugger` or OpenOCD `reset run`, not `st-flash reset`: that
   one leaves the board halting at its own next reset.
@@ -345,8 +385,10 @@ question: `locked-transaction.png`, `register.png`).
   `specte-rs#mission-20261208~est=1h~…` (`~est=15m~…` in the soak); nobody holds it now.
   The seats board has the entries.
 - **Branch and PR.** `mission/wallet-on-board`, pull request #31 against `main`, not merged;
-  it carries #25's branch, which the window merged into the lane for a firmware with the
-  console fixes.
+  #25's branch is in it, and `main` at `fc23409` was merged in at `bdf3894` (the PR had
+  become conflicting: #25, #30 and #40 landed on `main` during the window). The head is
+  `2a89127` for the code, and the documents after it; the gate's result at the head is on
+  the pull request's evidence comment.
 - **Running.** Nothing of this lane: the node of Core of each run is stopped and its
   directory removed (the tool does it, and on an abnormal end the node goes with the
   process); nothing is left on `ai-legion-small` but the backups.
@@ -354,17 +396,20 @@ question: `locked-transaction.png`, `register.png`).
   `firmware.py`, and `console.py` with `SPECTE_LOOPBACK`. `commands.py` sends every request
   of the host's table, answers the panels and judges the answers (the same consoles as
   `journey.py`; `commands.json`, `commands.md`, the console log and the pictures in `--out`;
-  exit 0 when the table is written whole). Its checks that fail are `backup`'s while defect 4
-  stands. One command takes the board window:
+  exit 0 when the table is written whole). Every check passes where the port is as `main` has
+  it (since `2a89127`). On the board a tool run starts on a device as it comes from a reset:
+  the worker resets it before `--then`, and between two tools of one window the command that
+  chains them sends `!reset` itself (the journeys end with a PIN set). One command takes the
+  board window:
   `python3 rust/board/tools/hw_worker.py --image <image> --out <evidence> --as
   'specte-rs#<session>~est=1h~<purpose>'`; `--then "<command with {console}>"` runs the
   journeys or the story suites behind it with the seat still held, and `--no-flash` leaves
   the board alone unless it already runs the image. After a write it resets the board by
   the debugger (`reset_by_debugger`), and before the seat is given back it resets the board
   over the console and reads it come up. `journey.py --probe session` and
-  `--probe export-more` run the two probes after a recovered key: each prints `KNOWN FAIL`
-  with the checks that fail while the defect stands, and `PASS` when it is gone; they are
-  not part of a run that is to pass.
+  `--probe export-more` run the two probes after a recovered key: each prints `PASS` where
+  its defect is gone (both are, since #40) and `KNOWN FAIL` while it stands; they are not
+  part of a run that is to pass.
 
 ## Validation
 
@@ -402,8 +447,10 @@ question: `locked-transaction.png`, `register.png`).
 | The image with `opt-level = "s"` on the board, three runs ([table](rust-board-04-evidence/profile-s/profile-s.md), [a report](rust-board-04-evidence/profile-s/journey-s-1759Z.json), [its console](rust-board-04-evidence/profile-s/console-s-1759Z.log)) | the same verdicts; `recover` 35.1 / 35.9 / 37.1 s; `load_mnemonic` 860 to 861 ms, `review` 5.59 s, `sign` 5.67 s, `answer` 53.4 ms; `rx_errors`, `tx_errors` 0 |
 | A write, and the board after it, twice each way ([run 23](rust-board-04-evidence/bring-up/board-run-23.log), [run 24](rust-board-04-evidence/bring-up/board-run-24.log)) | one write each; `DEMCR 0x1000501` read, the core at `0x80d6ecc` and at `0x814fb24`; the catches cleared, the core reset; the boot report, and `!identity` with the image's CRC |
 | The board on its own reset | `!reset` acknowledged and the boot report within a second, at the end of every run since 17:18Z (19 runs: the four before the soak and the 15 of it) |
+| The branch with `main` merged (`2a89127`), loopback with the real wallet ([journeys](rust-board-04-evidence/merged-loopback/journey.json), [console](rust-board-04-evidence/merged-loopback/journey.log), [probes](rust-board-04-evidence/merged-loopback/session.json), [the other](rust-board-04-evidence/merged-loopback/export-more.json), [table](rust-board-04-evidence/merged-loopback/commands.md), [its report](rust-board-04-evidence/merged-loopback/commands.json)) | the six journeys PASS, `generate` included; the probes `session` and `export-more` PASS; every check of the host's table passes (`showaddr` the vector's address, `verify_address` `success`, the bare word `backup` refused before and after a made key); `addasset`, `dumpassets` not in this build |
+| The image of the merged head (`opt-level = "s"`, sha256 `12be3b67…`, 1,584,852 bytes) on the board, written once ([run](rust-board-04-evidence/merged-board/journey.json), [console](rust-board-04-evidence/merged-board/journey.log), [the table](rust-board-04-evidence/merged-board/commands.md), [its report](rust-board-04-evidence/merged-board/commands.json), [the worker](rust-board-04-evidence/merged-board/worker.log)) | booted after the 1. write, and on its own reset; the journeys PASS: recover 37.1 s, export 21.1 s, register 33.8 s, reset 12.9 s, generate 73.2 s (key `4630a144`), again 20.9 s; Core mines what it signs; the probes `session` and `export-more` PASS ([session](rust-board-04-evidence/merged-board/session.json), [export-more](rust-board-04-evidence/merged-board/export-more.json)); every check of the host's table passes: `showaddr` the vector's address (31.4 s), `verify_address` `success`, `backup` taken and the bare word refused, before and after a made key, `sign` 23.4 s, `setlabel`, `slip77`, `signmessage` |
 | The soak: the final image driven 15 times in a row (19:10Z to 20:14Z, [the table](rust-board-04-evidence/soak/soak.md)) | the same verdicts 15 times (`generate` fails on the code alone); `recover` 36.3 to 40.8 s, `register` 33.1 to 42.3 s, `again` 20.2 to 21.7 s (the slowest is run 13); heap free at boot 12,216,144 every time, 12,207,572 at the lowest; `rx_errors`, `tx_errors` 0; 30 keys made, 30 different |
-| the same verdicts 15 times (`generate` fails on the code alone); `recover` 36.3 to 40.8 s, `register` 33.1 to 42.3 s, `again` 20.2 to 21.7 s; heap free at boot 12,216,144 every time, 12,207,572 at the lowest; `rx_errors`, `tx_errors` 0; 30 keys made, 30 different |
+| The merged head's builds (`bdf3894`) and host checks | wallet at `opt-level = 3`: does not link, 3,680 bytes over; wallet at `opt-level = "s"`: text 1,584,760, data 84, bss 8,232, image 1,584,852 bytes; recorded answers at `opt-level = 3`: text 852,240, image 852,368 bytes; `cargo host-test` of the board crates 78 + 1 + 11 + 8 pass; clippy `-D warnings` clean (host, all targets; the firmware with the wallet for `thumbv7em-none-eabihf`); `cargo fmt --check` clean for the three board packages |
 
 Not validated, said plainly: a tap on the panel by a hand (the journeys drive the buttons
 over the console, as the harness does); a photograph of the panel (the place's camera exposes
@@ -418,33 +465,32 @@ key and of the registered wallet is judged by Core on regtest only.
 
 ## Blockers
 
-- **Four defects for the wallet stack lane** (above), in `rust/model/` and `rust/crypto/`,
-  which are that lane's: the lock that does not lock, the export that shows the test vector's
-  key, the custom derivation that is a stub, the `backup` request that is not the legacy's.
-  Until they are fixed, two of the brief's six journeys do not hold on a key of the device's
-  own, and one of the host's requests is wrong; the probes, the `generate` check and four
-  rows of the table say the moment they do.
-- **The profile of the board is the owner's decision.** At `opt-level = 3` the wallet build
-  has 6,908 bytes left: the next growth of the wallet (`showaddr`, `verify_address`) will not
-  link for the board, or will link over the flash. `opt-level = "s"` makes room (516,028
-  bytes at this head) and costs nothing that shows on the board: measured, the review and
-  the signature are 11 % shorter and the loading of a key 0.26 s longer (the Outcome). The
-  decision is the owner's; the profile was not changed.
+- **One defect stands for the wallet stack lane** (above), in `rust/model/`, which is that
+  lane's: the custom derivation that is a stub. The other three were taken in #40, and the
+  journeys, the probes and the table say so, on the loopback with the real wallet and on the board.
+- **The profile of the board is the owner's decision, and it now decides whether the wallet
+  firmware links.** At `opt-level = 3` the wallet build of this branch does not link once
+  `main` is in it (3,680 bytes over; `main` alone leaves 5,680). `opt-level = "s"` makes
+  room (512,300 bytes at the merged head) and costs nothing that shows on the board:
+  measured, the review and the signature are 11 % shorter and the loading of a key 0.26 s
+  longer (the Outcome). The decision is the owner's; the profile was not changed. The
+  image this report proves at `opt-level = 3` is the one built at `db17eaf`.
 - **The device keeps nothing.** The session and persistence of the brief has no second half
   in the port: no key, PIN, wallet or setting survives a reset, and where a store would live
   (the flash behind the image, the SD card) is not decided.
 
 ## Next
 
-1. The wallet stack lane fixes the four defects; then `journey.py --probe session` and
-   `--probe export-more` say PASS, the `generate` journey passes whole, the six checks of
-   `commands.py` that fail on `backup` pass, and the probes join the journeys: one command on
-   the board (`hw_worker.py`, above).
+1. The owner says which profile the board runs, now that the wallet firmware of this branch
+   links only with `opt-level = "s"` (or the wallet stack lane makes 3,680 bytes, and the
+   growth to come, fit at `opt-level = 3`). The wallet stack lane takes defect 3, the custom
+   derivation; the probes and the checks of the table say the moment it does.
 2. The owner says which profile the board runs, and where the device keeps what it keeps.
 3. A person at the bench: one tap on the panel during a journey, and a photograph of the
    confirmation next to `confirmation.png`.
-4. The word of the owner on #25 and #31 (and #26, which the window gated and left): nothing
-   of this is merged.
+4. The word of the owner on #31, which has `main` merged in and nothing of it merged
+   (#25 and #40 were merged by the owner during the window; #26, which the window gated,
+   is left).
 5. Every lane that writes this board's flash with `st-flash`: bring the board up after the
    write with the worker's `reset_by_debugger` or OpenOCD `reset run`, and not with
    `st-flash reset`, which leaves the board halting at its own next reset (the seats board
@@ -458,11 +504,13 @@ key and of the registered wallet is judged by Core on regtest only.
   (a rebuild of the firmware takes 18 s warm; a cold one about 10 minutes).
 - Seat `f469-specter-film`: **released**; the entry on the seats board says what the board
   runs.
-- `ai-legion-small`: twelve backups under `/opt/bench/backups/`
+- `ai-legion-small`: thirteen backups under `/opt/bench/backups/`
   (`specte-before-20261208-*.bin`, 2 MiB each: two of the legacy firmware, one of the image
   that was on the board before each later write), **kept** for the owner to dispose of; the
   images the worker copied to `/tmp` there are removed by it.
-- Target directory `/root/.cargo-target-specte-mission-board-s` (the one build with
+- Target directory `/root/.cargo-target-specte-mission-board-s` (the builds with
   `opt-level = "s"`): **removed** at the close of the window.
+- Scratch worktree `/tmp/opencode/merge-scratch` (the rehearsal of the merge, never pushed):
+  **removed** at the close of the window.
 - Scratch under `/tmp/opencode/mission`: **kept** until the window closes (the evidence is
   copied into the branch); no node of Core runs there now.
