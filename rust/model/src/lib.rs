@@ -877,6 +877,11 @@ impl Model {
         if t.to.as_deref() == Some("wallet.address") || (prev_state == "wallet.address" && t.to.as_deref() == Some("$self")) {
             self.show_wallet_address();
         }
+        // the screen of a master public key shows the key of the device at the derivation
+        // the user chose
+        if t.to.as_deref() == Some("xpub.show") {
+            self.show_xpub();
+        }
         self.host_result = self.map_host_result(t.host_result.as_deref());
         let target = t.to.clone().unwrap_or_default();
         let depth = self.depth_of(&t);
@@ -971,6 +976,23 @@ impl Model {
         }
     }
 
+    /// The screen of a master public key: the key of the device at the derivation the
+    /// user chose, as the wallet answers the `xpub` command of the host for it, and the
+    /// fingerprint of the device for the caption of the code. The layout of the screen
+    /// reads the code from the variable that holds the xpub of the test mnemonic
+    /// (`xpub_m44h1h0h`), so that is where the key of the device goes; where the wallet
+    /// knows none (the recorded answers) it is that xpub again. A wallet that refuses the
+    /// derivation leaves no code: the one it showed before is of another path.
+    pub fn show_xpub(&mut self) {
+        let derivation = template(&self.str_var("derivation"), &self.vars, &self.spec);
+        let network = self.str_var("network");
+        let xpub = self.crypto.answer("xpub", &derivation, &network).unwrap_or_default();
+        self.set("xpub_m44h1h0h", Var::Str(xpub));
+        if let Ok(fingerprint) = self.crypto.answer("fingerprint", "", &network) {
+            self.set("fingerprint", Var::Str(fingerprint));
+        }
+    }
+
     /// What a request that shows an address puts on the screen: the wallet, its place
     /// in it, the address and the policy the wallet gives.
     fn show_address(&mut self, shown: &ShownAddress) {
@@ -1008,6 +1030,16 @@ impl Model {
                     self.make_phrase(op["value"].as_i64().unwrap_or(12).max(0) as usize)?;
                 }
             }
+        }
+        // the user locks the device: the wallet keeps the key and refuses everything for
+        // it until the PIN is entered again
+        if t.from == "menu.main" && t.arg.as_deref() == Some("Lock device") {
+            self.crypto.lock();
+        }
+        // the PIN was right: the key of a device the user locked is back (on a device that
+        // was not locked the call changes nothing)
+        if t.from == "pin.enter" && t.do_.as_deref() == Some("pin") && t.arg.as_deref() == Some("correct") {
+            self.crypto.unlock();
         }
         for op in &t.set {
             if op["op"].as_str() != Some("set") || op["key"].as_str() != Some("mnemonic_loaded") {
@@ -2324,6 +2356,8 @@ mod view_model_tests {
             Ok(())
         }
         fn unload(&mut self) {}
+        fn lock(&mut self) {}
+        fn unlock(&mut self) {}
         fn review(&mut self, _psbt: &str, _network: &str) -> Result<Review, String> {
             Ok(Review {
                 inputs: 1,
@@ -2646,6 +2680,30 @@ mod view_model_tests {
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!(vm.labels[1].text, format!("[73c5da0a/48h/1h/0h/2h]{xpub}"));
         assert_eq!(vm.qrs[0].text, xpub);
+    }
+
+    #[test]
+    fn xpub_screen_code_follows_the_key_of_the_model() {
+        let spec = Spec::load();
+        // the model asked the wallet for the key at this derivation, and holds it where the
+        // layout reads the code, with the fingerprint of the device
+        let other = "tpubDCAEGbq3DZjU3xe5kuwhddqa4jQDUMw1bnWEL6RqH2LJVREpCZE9BZNHvzcoBEAKqApr85YWPSuvq9NCrCaTtr7rNWRzmJ2ri4CTqWnTH8Z";
+        let vars = BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("derivation".to_string(), Var::Str("m/84h/1h/0h".into())),
+            ("xpub_m44h1h0h".to_string(), Var::Str(other.into())),
+            ("fingerprint".to_string(), Var::Str("deadbeef".into())),
+        ]);
+        let mut model = Model::new(spec, "xpub.show", vars);
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert_eq!(vm.qrs.len(), 1);
+        assert_eq!(vm.qrs[0].text, other);
+        assert_eq!(vm.labels[1].text, format!("[deadbeef/84h/1h/0h]{other}"));
+        // a wallet that refused the derivation: no code, and the caption without one
+        model.vars.insert("xpub_m44h1h0h".to_string(), Var::Str(String::new()));
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        assert!(vm.qrs.is_empty());
+        assert_eq!(vm.labels[1].text, "[deadbeef/84h/1h/0h]");
     }
 
     #[test]

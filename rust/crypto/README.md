@@ -126,6 +126,13 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   (`json_string` of the model, which the harness of the spec agrees with). The
   `json.dumps` of MicroPython writes characters outside ASCII and control characters as
   they are: the same JSON value, another line, for a name with such a character.
+- **A locked device answers nothing.** `lock` is the lock of the legacy's keystore, a
+  flag: the key stays loaded (this build has no storage to keep it in) and every request
+  of the host, every screen of a wallet and every signature is refused with `Device is
+  locked`, the line of the legacy's xpubs app (its own USB host is disabled meanwhile and
+  answers nothing at all): `listwallets` and `getrandom` included. `unlock` is the PIN
+  entered again; a transaction read for the signature before the lock is not signed after
+  it. `unload`, and a key that is loaded, end the lock.
 - **An exception the legacy does not know** (its host answers `error: Unknown error`):
   the wallet answers the same for what cannot happen unless the request is malformed in a
   way the legacy does not check either: a path of `signmessage` that does not parse, a

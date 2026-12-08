@@ -288,6 +288,12 @@ pub trait Crypto: Send {
     fn load_kept(&mut self, from: &str) -> Result<(), String>;
     /// The key is gone, as after a wipe: with every wallet and every request read.
     fn unload(&mut self);
+    /// The user locked the device. The key stays where the wallet keeps it, and nothing
+    /// is answered, shown or derived for it until `unlock`: every request is an `Err`
+    /// with the line of the legacy for a locked keystore.
+    fn lock(&mut self);
+    /// The PIN was entered again after `lock`: the key is back.
+    fn unlock(&mut self);
     /// Reads the PSBT the host sent, base64, for the screens before the signature.
     /// A request the device refuses to sign is an `Err` here, and nothing is shown.
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String>;
@@ -418,6 +424,12 @@ impl Crypto for VectorCrypto {
     }
 
     fn unload(&mut self) {}
+
+    /// Nothing to lock: the recorded answers stand in for a device whose key is always
+    /// there, as the tables of the Python model do.
+    fn lock(&mut self) {}
+
+    fn unlock(&mut self) {}
 
     fn review(&mut self, _psbt: &str, _network: &str) -> Result<Review, String> {
         // the plain regtest vector: one unsigned input of the Default wallet, the

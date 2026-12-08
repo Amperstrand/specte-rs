@@ -4,7 +4,8 @@
 //! One key: the root of a BIP-39 mnemonic, loaded from words that were typed, recovered
 //! or imported, or made from an [`Entropy`] source. While it is loaded the device holds
 //! the words (the export shows them) and the master blinding key of SLIP-77; `unload`
-//! wipes the key. With the key comes the wallet the legacy makes on its first start,
+//! wipes the key, and `lock` refuses everything for it until `unlock`. With the key
+//! comes the wallet the legacy makes on its first start,
 //! `Default`: `wpkh` at `m/84h/<coin>/0h`. A wallet the host adds is a name and a
 //! descriptor, and everything lives in memory for the session: nothing is stored.
 //!
@@ -167,6 +168,10 @@ pub struct RealCrypto {
     pending: Option<sign::Pending>,
     /// Where a new key and `getrandom` come from, when the device has a source.
     entropy: Option<Box<dyn Entropy + Send>>,
+    /// Whether the user locked the device and the PIN was not entered again: the key
+    /// stays loaded, as in the keystore of the legacy (its lock is a flag too), and
+    /// nothing is answered for it meanwhile.
+    locked: bool,
 }
 
 impl RealCrypto {
@@ -179,6 +184,7 @@ impl RealCrypto {
             wallets: Vec::new(),
             pending: None,
             entropy: None,
+            locked: false,
         }
     }
 
@@ -200,6 +206,11 @@ impl RealCrypto {
         self.key.is_some()
     }
 
+    /// Whether the user locked the device and the PIN was not entered again.
+    pub fn is_locked(&self) -> bool {
+        self.locked
+    }
+
     /// The names of the wallets, in the order the device lists them.
     pub fn wallets(&self) -> Vec<String> {
         self.wallets
@@ -215,17 +226,70 @@ impl RealCrypto {
         self.wallets = vec![wallet];
         self.key = Some(key);
         self.pending = None;
+        self.locked = false;
         Ok(())
     }
 
-    /// The loaded key, or the refusal of the legacy for a device without one.
+    /// The loaded key, or the refusal of the legacy for a device without a key or that
+    /// the user locked.
     pub fn key(&self) -> Result<&Loaded, String> {
-        self.key.as_ref().ok_or_else(|| refused("Device is locked"))
+        match self.key.as_ref() {
+            Some(key) if !self.locked => Ok(key),
+            _ => Err(refused("Device is locked")),
+        }
+    }
+
+    /// The refusal of the legacy for a request to a locked device (`Device is locked`,
+    /// the line of its xpubs app): the host of the legacy is disabled meanwhile, and
+    /// answers nothing at all.
+    fn unlocked(&self) -> Result<(), String> {
+        if self.locked {
+            Err(refused("Device is locked"))
+        } else {
+            Ok(())
+        }
     }
 
     /// The network a request names, and the device's own when it names none.
     fn network_of(&self, name: &str) -> Network {
         Network::from_name(name).unwrap_or(self.network)
+    }
+
+    /// A command of the host answered for a device that is not locked ([`Self::key`]
+    /// refuses for one without a key).
+    fn answered(&self, command: &str, args: &str, network: &str) -> Result<String, String> {
+        match command {
+            "fingerprint" => Ok(self.key()?.fingerprint_text()),
+            "xpub" => self.xpub(args, self.network_of(network)),
+            "getrandom" => self.random(args),
+            // the names as the legacy writes them: `json.dumps` of Python
+            "listwallets" => Ok(format!(
+                "[{}]",
+                self.wallets()
+                    .iter()
+                    .map(|name| specte_model::json_string(name))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )),
+            // the requests with a screen the model opens itself, and those of another build
+            "signmessage" | "slip77" | "showaddr" | "verify_address" => {
+                Err(refused("the device asks before it answers this"))
+            }
+            "set_mnemonic" | "backup" | "addasset" | "dumpassets" => {
+                Err(refused("not in this build"))
+            }
+            // no app knows the request: the legacy says so, and shows the request
+            _ => Err(refused(format!(
+                "Can't find matching app for this request:\n\n {}",
+                // the legacy prints what is left of the request after it tried to read it
+                // as a mnemonic; the request is printed from its first byte here
+                python_bytes(&if args.is_empty() {
+                    String::from(command)
+                } else {
+                    format!("{command} {args}")
+                })
+            ))),
+        }
     }
 
     /// The account key at a path, as the legacy `xpub` command answers it: the public
@@ -575,36 +639,10 @@ fn default_wallet(key: &Loaded, network: Network) -> Result<Wallet, String> {
 
 impl Crypto for RealCrypto {
     fn answer(&self, command: &str, args: &str, network: &str) -> Result<String, String> {
-        match command {
-            "fingerprint" => Ok(self.key()?.fingerprint_text()),
-            "xpub" => self.xpub(args, self.network_of(network)),
-            "getrandom" => self.random(args),
-            // the names as the legacy writes them: `json.dumps` of Python
-            "listwallets" => Ok(format!(
-                "[{}]",
-                self.wallets()
-                    .iter()
-                    .map(|name| specte_model::json_string(name))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )),
-            // the requests with a screen the model opens itself, and those of another build
-            "signmessage" | "slip77" | "showaddr" | "verify_address" => {
-                Err(refused("the device asks before it answers this"))
-            }
-            "set_mnemonic" | "backup" | "addasset" | "dumpassets" => {
-                Err(refused("not in this build"))
-            }
-            // no app knows the request: the legacy says so, and shows the request
-            _ => Err(refused(format!(
-                "Can't find matching app for this request:\n\n {}",
-                python_bytes(&if args.is_empty() {
-                    String::from(command)
-                } else {
-                    format!("{command} {args}")
-                })
-            ))),
-        }
+        // the device says first whether it is locked, as the legacy's host is silent
+        // meanwhile: nothing is answered, not the wallets, not the requests no app knows
+        self.unlocked()?;
+        self.answered(command, args, network)
     }
 
     fn sign_message(&self, request: &str, _network: &str) -> Result<String, String> {
@@ -612,6 +650,7 @@ impl Crypto for RealCrypto {
     }
 
     fn show_message(&self, request: &str, _network: &str) -> Result<ShownMessage, String> {
+        self.unlocked()?;
         message::show(self.key.as_ref(), request)
     }
 
@@ -622,6 +661,7 @@ impl Crypto for RealCrypto {
         branch: u32,
         network: &str,
     ) -> Result<Option<ShownAddress>, String> {
+        self.unlocked()?;
         let wallet = self
             .wallets
             .iter()
@@ -637,6 +677,7 @@ impl Crypto for RealCrypto {
         args: &str,
         network: &str,
     ) -> Result<Option<ShownAddress>, String> {
+        self.unlocked()?;
         let network = self.network_of(network);
         match command {
             "showaddr" => self.derived_address(args, network),
@@ -651,11 +692,13 @@ impl Crypto for RealCrypto {
     }
 
     fn check_wallet(&self, _name: &str, descriptor: &str) -> Result<bool, String> {
+        self.unlocked()?;
         let parsed = self.checked(descriptor)?;
         self.owns(&parsed)
     }
 
     fn add_wallet(&mut self, name: &str, descriptor: &str) -> Result<(), String> {
+        self.unlocked()?;
         if descriptor.is_empty() {
             return Err(refused(
                 "A wallet made on the device is not in this build: add it from the host",
@@ -730,6 +773,17 @@ impl Crypto for RealCrypto {
         self.key = None;
         self.wallets.clear();
         self.pending = None;
+        self.locked = false;
+    }
+
+    fn lock(&mut self) {
+        self.locked = true;
+        // a transaction read for the signature and not signed is not signed after the PIN
+        self.pending = None;
+    }
+
+    fn unlock(&mut self) {
+        self.locked = false;
     }
 
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String> {
@@ -884,6 +938,78 @@ mod tests {
         assert!(!crypto.has_key());
         assert!(crypto.wallets().is_empty());
         assert!(crypto.phrase().is_err());
+    }
+
+    /// `lock` is the lock of the legacy's keystore: the key stays, and nothing is answered
+    /// for it, not even the wallets, until `unlock`; then everything is as before.
+    #[test]
+    fn a_locked_device_answers_nothing_until_it_is_unlocked() {
+        let mut crypto = loaded(Network::Regtest);
+        let fingerprint = said(crypto.answer("fingerprint", "", ""));
+        let xpub = said(crypto.answer("xpub", "m/84h/1h/0h", ""));
+        let wallets = said(crypto.answer("listwallets", "", ""));
+        crypto.lock();
+        assert!(crypto.is_locked());
+        assert!(crypto.has_key());
+        assert_eq!(crypto.wallets(), ["Default"]);
+        for (command, args) in [
+            ("fingerprint", ""),
+            ("xpub", "m/84h/1h/0h"),
+            ("listwallets", ""),
+            ("getrandom", "32"),
+            ("nonsense", ""),
+        ] {
+            assert_eq!(
+                said(crypto.answer(command, args, "")),
+                err("error: Device is locked"),
+                "{command}"
+            );
+        }
+        assert_eq!(said(crypto.phrase()), err("error: Device is locked"));
+        assert_eq!(said(crypto.slip77()), err("error: Device is locked"));
+        assert_eq!(
+            said(crypto.sign_message("signmessage 73c5da0a m/0 hello", "")),
+            err("error: Device is locked")
+        );
+        let address = |shown: Result<Option<ShownAddress>, String>| {
+            said(shown.map(|shown| shown.map_or(String::new(), |s| s.address)))
+        };
+        assert_eq!(
+            address(crypto.wallet_address("Default", 0, 0, "")),
+            err("error: Device is locked")
+        );
+        assert_eq!(
+            address(crypto.show_address("showaddr", "wpkh m/84h/1h/0h/0/0", "")),
+            err("error: Device is locked")
+        );
+        assert_eq!(
+            said(crypto.check_wallet("Legacy", "wpkh([73c5da0a/84h/1h/0h]tpubDC5/0/*)")),
+            err("error: Device is locked")
+        );
+        assert_eq!(
+            said(
+                crypto
+                    .add_wallet("Legacy", "wpkh([73c5da0a/84h/1h/0h]tpubDC5/0/*)")
+                    .map(|_| "")
+            ),
+            err("error: Device is locked")
+        );
+        assert_eq!(
+            said(crypto.review("", "").map(|review| review.inputs)),
+            err("error: Device is locked")
+        );
+        crypto.unlock();
+        assert!(!crypto.is_locked());
+        assert_eq!(said(crypto.answer("fingerprint", "", "")), fingerprint);
+        assert_eq!(said(crypto.answer("xpub", "m/84h/1h/0h", "")), xpub);
+        assert_eq!(said(crypto.answer("listwallets", "", "")), wallets);
+        // the wipe and a key that is loaded end the lock as well
+        crypto.lock();
+        crypto.unload();
+        assert!(!crypto.is_locked());
+        crypto.lock();
+        crypto.load_words(WORDS).expect("loaded");
+        assert!(!crypto.is_locked());
     }
 
     /// A new key has the count BIP-39 knows, and needs a source that gives; entropy of
