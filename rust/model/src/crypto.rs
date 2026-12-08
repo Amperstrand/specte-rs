@@ -63,6 +63,18 @@ impl Review {
     }
 }
 
+/// What the user decided on the prompt about sighash flags, for the signature that
+/// follows it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sighash {
+    /// Every input of the wallet is signed with the sighash type it carries: the user
+    /// went on anyway, or there was nothing to ask.
+    Provided,
+    /// Only the inputs of the default type are signed ("Only sign ALL"); the others are
+    /// left as they are.
+    DefaultOnly,
+}
+
 /// The wallet behind the device.
 ///
 /// A `Send` wallet: the simulator shares one model between its threads. The methods
@@ -114,8 +126,8 @@ pub trait Crypto: Send {
     /// A request the device refuses to sign is an `Err` here, and nothing is shown.
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String>;
     /// Signs what was read, after the user confirmed: the PSBT with the signatures,
-    /// base64.
-    fn sign(&mut self) -> Result<String, String>;
+    /// base64. `sighash` is what the user chose on the prompt about sighash flags.
+    fn sign(&mut self, sighash: Sighash) -> Result<String, String>;
     /// The request is over, however it ended (answered, signed, backed out): what was
     /// read for it is forgotten, and nothing is left that a later tap could sign.
     fn cancel(&mut self);
@@ -211,7 +223,7 @@ impl Crypto for VectorCrypto {
         })
     }
 
-    fn sign(&mut self) -> Result<String, String> {
+    fn sign(&mut self, _sighash: Sighash) -> Result<String, String> {
         // USB answers with the PSBT itself: the model declares the legacy vector
         self.examples
             .get("sign")
@@ -258,12 +270,17 @@ mod tests {
                 ..Review::default()
             })
         );
+        // the recorded PSBT either way: what the user chose is not the vector's
         assert_eq!(
-            crypto.sign(),
+            crypto.sign(Sighash::Provided),
             Ok(spec.commands["sign"]["example"]["response"]
                 .as_str()
                 .unwrap()
                 .to_string())
+        );
+        assert_eq!(
+            crypto.sign(Sighash::DefaultOnly),
+            crypto.sign(Sighash::Provided)
         );
     }
 

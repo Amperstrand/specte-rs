@@ -92,8 +92,8 @@ impl Crypto for Fake {
         self.log.push(format!("review {psbt} {network}"));
         self.review.clone()
     }
-    fn sign(&mut self) -> Result<String, String> {
-        self.log.push("sign".to_string());
+    fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
+        self.log.push(format!("sign {sighash:?}"));
         self.signature.clone()
     }
     fn cancel(&mut self) {
@@ -349,7 +349,7 @@ fn the_warnings_come_in_order_and_nothing_is_signed_before_the_end() {
         .expect("goes on");
     assert_eq!(model.state, "tx.confirm");
     assert!(
-        !log.so_far().iter().any(|c| c == "sign"),
+        !log.so_far().iter().any(|c| c.starts_with("sign")),
         "nothing signed before the user: {:?}",
         log.so_far()
     );
@@ -359,12 +359,13 @@ fn the_warnings_come_in_order_and_nothing_is_signed_before_the_end() {
     assert_eq!(model.host_result.as_deref(), Some("signed psbt"));
     assert_eq!(
         log.so_far(),
-        [format!("review {PSBT} regtest"), "sign".to_string()]
+        [format!("review {PSBT} regtest"), "sign Provided".to_string()]
     );
 }
 
 /// "Only sign ALL" goes past the warning while an input still has the default type:
-/// the flag of the review is what the row asks for.
+/// the flag of the review is what the row asks for. The choice is the wallet's at the
+/// signature.
 #[test]
 fn only_sign_all_is_there_while_an_input_keeps_the_default_type() {
     let read = Review {
@@ -374,7 +375,7 @@ fn only_sign_all_is_there_while_an_input_keeps_the_default_type() {
         ..Review::default()
     };
     let log = Log::default();
-    let (mut model, _log) = model_at("menu.main", wallet(&log, Ok(true), Ok(read), true));
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), Ok(read), true));
     model.host_begin(&format!("sign {PSBT}")).expect("a screen");
     assert_eq!(model.state, "prompt.sighash");
     assert_eq!(model.vars.get("num_inputs"), Some(&Var::Int(2)));
@@ -386,6 +387,58 @@ fn only_sign_all_is_there_while_an_input_keeps_the_default_type() {
         model.state, "tx.confirm",
         "2 inputs, none signed: the already-signed warning is skipped"
     );
+    model.act(&Action::Click("Confirm".into())).expect("signed");
+    assert_eq!(log.so_far(), [format!("review {PSBT} regtest"), "sign DefaultOnly".to_string()]);
+}
+
+/// The choice of the prompt about sighash flags does not outlive its request: the next
+/// one is asked for again, and signed with what its user chose.
+#[test]
+fn the_sighash_choice_is_forgotten_with_its_request() {
+    let custom = Review {
+        inputs: 2,
+        custom_sighash: true,
+        only_custom_sighash: false,
+        ..Review::default()
+    };
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), Ok(custom), true));
+    model.host_begin(&format!("sign {PSBT}")).expect("a screen");
+    model.act(&Action::Click("Only sign ALL".into())).expect("only ALL");
+    assert_eq!(model.str_var("sighash"), "ALL");
+    model.act(&Action::Click("Confirm".into())).expect("signed");
+    model.act(&Action::Click("Close".into())).expect("closed");
+    assert_eq!(model.str_var("sighash"), "");
+    assert!(log.so_far().contains(&"sign DefaultOnly".to_string()));
+
+    model.host_begin(&format!("sign {PSBT}")).expect("a screen");
+    assert_eq!(model.state, "prompt.sighash", "asked again");
+    model.act(&Action::Click("Proceed anyway".into())).expect("anyway");
+    model.act(&Action::Click("Confirm".into())).expect("signed");
+    assert_eq!(
+        log.so_far().iter().filter(|c| c.starts_with("sign ")).count(),
+        2
+    );
+    assert!(log.so_far().contains(&"sign Provided".to_string()));
+}
+
+/// `slip77` opens the prompt the command table names; what the wallet answers is the
+/// answer of the host, a refusal when it gives none.
+#[test]
+fn the_blinding_key_is_asked_for_on_its_prompt() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let first = model.host_begin("slip77").expect("a screen");
+    assert_eq!(first.state, "prompt.slip77");
+    assert_eq!(log.so_far(), Vec::<String>::new());
+    model.act(&Action::Click("Confirm".into())).expect("confirmed");
+    assert_eq!(model.host_result.as_deref(), Some("a wif"));
+    assert_eq!(log.so_far(), ["slip77".to_string(), "cancel".to_string()]);
+
+    model.host_begin("slip77").expect("a screen");
+    model.act(&Action::Click("Cancel".into())).expect("cancelled");
+    assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
+    assert_eq!(log.so_far().iter().filter(|c| c.as_str() == "slip77").count(), 1);
 }
 
 /// An input list where everything is signed asks whether to go on at all.
@@ -462,7 +515,7 @@ fn what_the_wallet_refuses_to_sign_is_not_signed() {
     assert_eq!(model.host_result.as_deref(), Some(REFUSED));
     assert_eq!(
         log.so_far(),
-        [format!("review {PSBT} regtest"), "sign".to_string()]
+        [format!("review {PSBT} regtest"), "sign Provided".to_string()]
     );
 }
 
@@ -1100,7 +1153,7 @@ fn a_sign_on_the_device_after_a_usb_sign_signs_nothing_of_it() {
         "no host is waiting for this one"
     );
     assert_eq!(
-        log.so_far().iter().filter(|c| *c == "sign").count(),
+        log.so_far().iter().filter(|c| c.starts_with("sign")).count(),
         1,
         "{:?}",
         log.so_far()

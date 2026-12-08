@@ -1,0 +1,27 @@
+[package]
+name = "specte-crypto"
+version = "0.1.0"
+edition = "2021"
+description = "The wallet of the device behind the model's Crypto seam: specte-wallet behind the same calls the recorded answers stand in for"
+license = "MIT"
+publish = false
+
+[dependencies]
+# Without default features, so the same code links into the firmware.
+specte-model = { path = "../model", default-features = false }
+specte-wallet = { path = "../wallet", default-features = false }
+# With the recovery API: a message signature carries the id its public key is recovered by.
+bitcoin = { version = "=0.32.102", default-features = false, features = ["secp-recovery"] }
+bip39 = { version = "=3.0.0", default-features = false, features = ["alloc"] }
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
+
+[features]
+default = ["std"]
+std = ["specte-model/std", "specte-wallet/std"]
+# The small tables of secp256k1 and of the hash functions, for a microcontroller: the same
+# results, up to 608 bytes more stack (see `specte-wallet`).
+low-memory = ["specte-wallet/low-memory"]
+
+[dev-dependencies]
+# The recorded examples of the spec are the oracle of the tests.
+serde_json = "1"

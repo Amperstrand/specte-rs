@@ -25,8 +25,20 @@ embassy-futures = { workspace = true }
 embedded-io-async = { workspace = true }
 linked_list_allocator = { workspace = true }
 serde_json = { workspace = true }
+specte-crypto = { path = "../../crypto", default-features = false, optional = true }
 specte-device = { path = "../device" }
 specte-model = { workspace = true }
 specte-render = { path = "../render" }
 static_cell = { workspace = true }
 stm32-metapac = { workspace = true }
+
+[features]
+default = []
+# The real wallet behind the model's `Crypto` seam instead of the recorded answers. The
+# board has no entropy source wired yet, so the wallet makes no key of its own: one is
+# recovered from the words, or imported.
+wallet = ["dep:specte-crypto"]
+# The same, with the small tables of secp256k1: without them the wallet's tables alone are
+# larger than the flash of the board. The default stays with the owner's decision on
+# `low-memory`; this is the build that links.
+wallet-low-memory = ["wallet", "specte-crypto/low-memory"]

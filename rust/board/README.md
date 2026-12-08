@@ -28,7 +28,29 @@ and its answer come back), and draws every screen on the way.
 `cargo host-run -p specte-device --example loopback` is a device that is all console, on the
 host: it reads the lines the harness sends the way the firmware's loop reads them and writes
 what the firmware writes. It is what a host-side driver can be written against before there
-is a board.
+is a board. With `--wallet=real` the loopback has the real wallet behind the model's
+`Crypto` seam (`rust/crypto`) instead of the recorded answers: it comes up without a key
+and takes one from the words the `mnemonic` command sends.
+
+The firmware carries the recorded answers by default. The real wallet is the feature
+`wallet` of `specte-board`, and on the board it links only with the small tables of
+`specte-wallet`, as the feature `wallet-low-memory`:
+
+```
+cargo build --release -p specte-board --features wallet-low-memory
+```
+
+| firmware, release | text | data | bss |
+|---|---|---|---|
+| the recorded answers (default) | 846,240 | 80 | 3,776 |
+| the real wallet, small tables (`wallet-low-memory`) | 2,044,780 | 84 | 3,776 |
+
+The flash of the board is 2 MiB (2,097,152 bytes): the second build leaves 52,288 of them.
+With the full tables of secp256k1 the wallet does not link (the tables alone are larger
+than the flash), and neither build with the wallet links in debug. The profile of the
+board is not changed for it (`opt-level = 3`; with `opt-level = "s"` the build with the
+wallet is 1,558,136 bytes of text). Whether `low-memory` becomes the default of the board
+is the owner's decision.
 
 The screen tests of `specte-render` also write PNG pictures of what they drew, for a person
 to look at: every screen of the spec among them. They go to the directory named by

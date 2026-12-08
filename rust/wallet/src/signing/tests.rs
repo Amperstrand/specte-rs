@@ -453,6 +453,93 @@ fn unusual_sighash_is_denied_unless_allowed() {
     assert_eq!(signed.signatures[0].sighash_type, 2);
 }
 
+/// "Only sign ALL": the user saw the sighash flags and chose the default type. The
+/// inputs that carry another standard type are left unsigned, and the request goes on
+/// with the rest; the finding says which.
+#[test]
+fn only_sign_all_leaves_the_unusual_inputs_unsigned() {
+    let (wallet, _) = ordinary();
+    let mut psbt = Psbt::deserialize(&bytes(
+        &[
+            Spend::ours(&wallet, 0, 0, 10_000),
+            Spend::ours(&wallet, 0, 1, 10_000),
+        ],
+        &[Pay::change(&wallet, 1, 0, 19_700)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt");
+    psbt.inputs[1].sighash_type = Some(PsbtSighashType::from_str("3").expect("type"));
+    let bytes = psbt.serialize();
+
+    let mut policy = Policy::new(&wallet.descriptor, Network::Main);
+    policy.skip_unusual_sighash = true;
+    let request = Request::parse(&bytes, &policy).expect("parsed");
+    assert!(request.allowed(), "{:?}", request.summary().findings);
+    assert_eq!(request.ours().collect::<Vec<_>>(), [0]);
+    assert_eq!(request.summary().ours, 1);
+    assert_eq!(codes(request.summary()), ["sighash"]);
+    assert!(request.summary().findings[0]
+        .detail
+        .ends_with("left unsigned under this policy"));
+    assert_eq!(request.summary().spending.to_sat(), 10_000);
+
+    let secp = Secp256k1::new();
+    let signer = Signer::new_with(&secp, &wallet.root).expect("signer");
+    let signed = read(&bytes, &policy)
+        .expect("allowed")
+        .sign(&signer, &secp)
+        .expect("signed");
+    assert_eq!(signed.signatures.len(), 1);
+    assert_eq!(signed.psbt.inputs[0].partial_sigs.len(), 1);
+    assert!(signed.psbt.inputs[1].partial_sigs.is_empty());
+}
+
+/// "Only sign ALL" on a request where every input of the wallet carries another type:
+/// nothing is left to sign, and the request is denied as such.
+#[test]
+fn only_sign_all_with_no_default_input_is_nothing_to_sign() {
+    let (wallet, _) = ordinary();
+    let bytes = bytes(
+        &[Spend::ours(&wallet, 0, 0, 10_000)],
+        &[Pay::change(&wallet, 1, 0, 9_700)],
+        Some(2),
+        Sequence::MAX,
+    );
+    let mut policy = Policy::new(&wallet.descriptor, Network::Main);
+    policy.skip_unusual_sighash = true;
+    let request = Request::parse(&bytes, &policy).expect("parsed");
+    assert_eq!(request.ours().count(), 0);
+    let denied = request.authorize().expect_err("denied");
+    assert_eq!(denied.finding.code, "nothing-to-sign");
+}
+
+/// A type the crate cannot sign stops the request whatever the policy says about the
+/// standard ones.
+#[test]
+fn only_sign_all_does_not_take_a_type_that_cannot_be_signed() {
+    let (wallet, _) = ordinary();
+    let mut psbt = Psbt::deserialize(&bytes(
+        &[
+            Spend::ours(&wallet, 0, 0, 10_000),
+            Spend::ours(&wallet, 0, 1, 10_000),
+        ],
+        &[Pay::change(&wallet, 1, 0, 19_700)],
+        None,
+        Sequence::MAX,
+    ))
+    .expect("psbt");
+    psbt.inputs[1].sighash_type = Some(PsbtSighashType::from_str("4").expect("type"));
+    let mut policy = Policy::new(&wallet.descriptor, Network::Main);
+    policy.skip_unusual_sighash = true;
+    let denied = read(&psbt.serialize(), &policy).expect_err("denied");
+    assert_eq!(denied.finding.code, "sighash");
+    assert!(denied
+        .finding
+        .detail
+        .ends_with("which this wallet cannot sign"));
+}
+
 #[test]
 fn without_a_utxo_the_request_is_denied() {
     let (wallet, _) = ordinary();
@@ -509,6 +596,86 @@ fn a_derivation_of_the_seed_outside_the_descriptor_is_denied() {
     let policy = Policy::new(&wallet.descriptor, Network::Main);
     let denied = read(&psbt.serialize(), &policy).expect_err("denied");
     assert_eq!(denied.finding.code, "unknown-derivation");
+}
+
+/// Two wallets of one device share the seed. With the other wallet in the policy, its input
+/// is shown as its own and left to it; without the list it is a key of the seed the
+/// descriptor does not place.
+#[test]
+fn an_input_of_another_wallet_of_the_seed_is_that_wallets() {
+    let (wallet, _) = ordinary();
+    let account = [84 + HARDENED, HARDENED, 1 + HARDENED];
+    let zpub = wallet
+        .root
+        .derive(&account)
+        .expect("account")
+        .to_public()
+        .expect("public")
+        .with_version(slip132::version(Network::Main, "zpub").expect("zpub"));
+    let text = format!(
+        "wpkh([{}/84h/0h/1h]{}/{{0,1}}/*)",
+        wallet.fingerprint.as_bytes().to_lower_hex_string(),
+        zpub.to_base58(None).expect("base58")
+    );
+    let other = Descriptor::parse(&text).expect("descriptor");
+    let path: DerivationPath = [84 + HARDENED, HARDENED, 1 + HARDENED, 0, 0]
+        .into_iter()
+        .map(ChildNumber::from)
+        .collect();
+    let theirs = Spend {
+        script: other.address(0, 0).expect("address").script_pubkey,
+        key: wallet
+            .root
+            .derive(&[84 + HARDENED, HARDENED, 1 + HARDENED, 0, 0])
+            .expect("key")
+            .public_key()
+            .expect("public key"),
+        fingerprint: wallet.fingerprint,
+        path,
+        sat: 5_000,
+    };
+    let bytes = bytes(
+        &[Spend::ours(&wallet, 0, 0, 10_000), theirs],
+        &[Pay::change(&wallet, 1, 0, 13_000)],
+        None,
+        Sequence::MAX,
+    );
+
+    let mut policy = Policy::new(&wallet.descriptor, Network::Main);
+    policy.allow_foreign_inputs = true;
+    let denied = read(&bytes, &policy).expect_err("denied without the list");
+    assert_eq!(denied.finding.code, "unknown-derivation");
+
+    let others = [&other];
+    policy.other_wallets = &others;
+    let request = Request::parse(&bytes, &policy).expect("parsed");
+    assert!(request.allowed(), "{:?}", request.summary().findings);
+    assert_eq!(request.summary().spending.to_sat(), 10_000);
+    assert_eq!(request.summary().theirs.to_sat(), 5_000);
+    assert_eq!(request.summary().ours, 1);
+    assert!(request.ours().eq(0..1));
+    assert_eq!(request.summary().fee.to_sat(), 2_000);
+    assert!(
+        request
+            .summary()
+            .findings
+            .iter()
+            .any(|finding| finding.code == "other-wallet" && finding.severity == Severity::Warn),
+        "{:?}",
+        request.summary().findings
+    );
+    let secp = Secp256k1::new();
+    let signer = Signer::new_with(&secp, &wallet.root).expect("signer");
+    let signed = request
+        .authorize()
+        .expect("allowed")
+        .sign(&signer, &secp)
+        .expect("signed");
+    assert_eq!(signed.psbt.inputs[0].partial_sigs.len(), 1);
+    assert!(
+        signed.psbt.inputs[1].partial_sigs.is_empty(),
+        "left to the other wallet"
+    );
 }
 
 #[test]

@@ -41,7 +41,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
 
-pub use crypto::{Crypto, Review, VectorCrypto};
+pub use crypto::{Crypto, Review, Sighash, VectorCrypto};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -1020,7 +1020,7 @@ impl Model {
         self.review_open = false;
         self.host_flags.clear();
         self.host_args.clear();
-        for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs"] {
+        for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs", "sighash"] {
             self.vars.remove(var);
         }
         self.forget_words();
@@ -1095,7 +1095,10 @@ impl Model {
     fn signed(&mut self) {
         if self.review_open && self.state == "alert.tx_signed" && self.host_result.is_none() {
             self.review_open = false;
-            let answer = self.crypto.sign().unwrap_or_else(|refused| refused);
+            // what the user chose on the prompt about sighash flags is the spec's variable
+            // `sighash`: `ALL` is "Only sign ALL", anything else the types provided
+            let sighash = if self.str_var("sighash") == "ALL" { Sighash::DefaultOnly } else { Sighash::Provided };
+            let answer = self.crypto.sign(sighash).unwrap_or_else(|refused| refused);
             self.host_result = Some(answer.clone());
             self.answer_signed = Some(answer);
         }
@@ -1326,6 +1329,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                 self.set("import words", Var::Str(self.host_args.clone()));
                 Some(self.open_host("mnemonic.imported"))
             }
+            Some("prompt.slip77") => Some(self.open_host("prompt.slip77")),
             Some("prompt.backup") => Some(self.open_host("prompt.backup")),
             _ if cmd_id == "sign" => {
                 let network = self.str_var("network");
@@ -2089,7 +2093,7 @@ mod view_model_tests {
                 ..Review::default()
             })
         }
-        fn sign(&mut self) -> Result<String, String> {
+        fn sign(&mut self, _sighash: Sighash) -> Result<String, String> {
             Ok("signed".into())
         }
         fn cancel(&mut self) {}
