@@ -1,0 +1,46 @@
+{
+  "$comment": "Counterparts of the legacy functions the story trace records with carriable arguments (EXP-A, step 4). `trace` is the label the tracer gives a call (its first namespace, a dot, the function name); `crate` is the Rust crate a vector is replayed against, `crate_dir` its directory in this repository; an entry without `crate` states why nothing can be driven. `basis` cites the file and line read on 2026-12-08. tools/research/contracts_from_trace.py reads this file.",
+  "functions": {
+    "embit.bip39.mnemonic_is_valid": {
+      "trace": "embit.bip39.mnemonic_is_valid",
+      "crate": "specte-wallet",
+      "crate_dir": "rust/wallet",
+      "path": ["mnemonic"],
+      "name": "is_valid",
+      "params": ["mnemonic: &str"],
+      "ret": "bool",
+      "arity": 1,
+      "basis": "legacy f469-disco/libs/common/embit/src/embit/bip39.py:66 mnemonic_is_valid(mnemonic, wordlist=WORDLIST): True when mnemonic_to_bytes raises nothing; Rust rust/wallet/src/mnemonic.rs:16 is_valid(&str) -> bool: Mnemonic::parse_in(Language::English, mnemonic).is_ok()"
+    },
+    "gui.screens.mnemonic.separate": {
+      "trace": "gui.screens.mnemonic.separate",
+      "crate": null,
+      "arity": 1,
+      "basis": "legacy src/gui/common.py:195 separate(addr, letters=6, separator=' '); the only Rust of that name is a private helper of a test file (rust/crypto/tests/recorded.rs:195), not a library function; every traced call passes letters and separator as keywords"
+    },
+    "gui.screens.mnemonic.format_addr": {
+      "trace": "gui.screens.mnemonic.format_addr",
+      "crate": null,
+      "arity": 1,
+      "basis": "legacy src/gui/common.py:205 format_addr(addr, letters=6, words=3, eol='\\n', space=' '); rust/crypto/src/sign.rs:762 format_addr(text, words) is private and takes two arguments instead of five"
+    },
+    "embit.descriptor.checksum.polymod": {
+      "trace": "embit.descriptor.checksum.polymod",
+      "crate": null,
+      "arity": 2,
+      "basis": "no port: legacy f469-disco/libs/common/embit/src/embit/descriptor/checksum.py:4 polymod(c: int, val: int) -> int; rust/wallet/src/descriptor.rs reads a trailing checksum comment and computes none (line 779); grep finds no fn polymod under rust/"
+    },
+    "embit.descriptor.checksum.checksum": {
+      "trace": "embit.descriptor.checksum.checksum",
+      "crate": null,
+      "arity": 1,
+      "basis": "no port: as polymod; grep finds no fn checksum under rust/"
+    },
+    "apps.wallets.app.is_liquid": {
+      "trace": "apps.wallets.app.is_liquid",
+      "crate": null,
+      "arity": 1,
+      "basis": "legacy src/helpers.py:16 is_liquid(network); grep finds no fn is_liquid under rust/"
+    }
+  }
+}
