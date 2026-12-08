@@ -175,3 +175,66 @@ A wake reads `date -u`, this file's ledger, `python3 tools/lanes.py`, and `/root
   directory `/tmp/opencode/landing-target`). The journal keeps the commands, not the error: a
   link that overflowed the flash is the likely one. Not this window's build; nobody was
   asked.
+- 2026-12-08T14:18Z, checkpoint 3 (3 h 08 min in). **The wallet is verified on the board on the
+  final image; the six journeys of the brief are judged; three defects of the port are found and
+  handed to the wallet stack lane.**
+  - **Final run on the image the branch builds** (`0a0ebce3…`, CRC `0x2707073d`, built at
+    `db17eaf`), 13:01Z to 13:47Z, seat held throughout. The journeys as the tool stood pass:
+    recover 37.3 s (Core mines `7e868348…`), reset 12.5 s, generate 49.8 s (key `8631f31c`,
+    the words read off the panel without a wrong letter, Core `099ee60c…`), again 20.4 s. The
+    story suites: recorded 38 stories, 35 pass, 3 skipped (SD card), 0 fail, 256 steps, 3.8 to
+    12.3 s a story; edges 59 stories, 57 pass, 2 skipped, 0 fail, 383 steps, 4.8 to 11.3 s: the
+    figures of the image before, again.
+  - **Four writes, one boot report that did not come.** After the third write (the final image)
+    no boot report came in 180 s although `st-flash` had verified the write; the worker wrote
+    the same image once more and the board came up. Why, is not established; the bound of the
+    grant (two) was not reached. No write since 13:00Z: the four runs behind began with a
+    reset over the console (`hw_worker.py --no-flash`).
+  - **The journeys of the brief** (`journey.py`, commit `301f024`). `export` reads the code on
+    the panel (`!fb`, `zbarimg`) and holds it against the key's master public key, derived in
+    the tool and asked of the device. `register` registers a wallet with Core from that code
+    (its first address derived here, Bech32) and with the device (`addwallet`, which asks
+    before it takes it), and the device signs for it. On the board, one run, 13:56Z to 14:00Z:
+    recover 38.0 s (`8369ca30…`), export 19.4 s, register 32.2 s (`d9db8695…`), reset 12.7 s,
+    again 20.2 s pass. **`generate` fails on one check**: key `6a221214` is made from the
+    entropy, the words on the panel are its words, its fingerprint and master public key are
+    answered right, Core mines what it signs (`d23ba68a…`), and the code on the panel is the
+    public test vector's.
+  - **Three defects of the port**, none in the files of this lane; the wallet stack lane was
+    told at 13:20Z over Herdr (`w16:p3B`), with the traces and the places in its code.
+    1. *`Lock device` does not lock*: the key is answered over the console and a transaction is
+       shown over the PIN screen and signed after one tap. Probe `session`, on the board: 3 of
+       6 checks fail, 44.8 s. The spec's transition clears nothing, and "Device is locked"
+       comes only from a key that is not loaded (`rust/crypto/src/lib.rs:207`).
+    2. *The export on the panel is the test vector's key*, whatever the key and the
+       derivation: every code reads the same `tpubDC5FS…`. The screen is drawn from the model's
+       variables, where "the test vectors of the spec stand in"; with the real wallet nothing
+       replaces them. Probe `export-more`, on the board: 3 of 6 checks fail, 64.5 s. Wallet
+       software that registers a device by this code watches a key the world knows.
+    3. *"Enter custom derivation" is a stub*: no letter can be typed; what is entered becomes
+       `m/<digits>`.
+    Both probes are in the tool (`--probe session`, `--probe export-more`), say `KNOWN FAIL`
+    while the defects stand, and `PASS` the day they are fixed.
+  - **The tool**: a journey that fails goes on record and the run goes on. The reading of the
+    words off the panel had cut the letters that stand taller than the digits on one run (three
+    words; the run stopped there): each line is read with the room to the gap, the whole
+    picture beside it as a second reading, and a word still off by the checksum; that picture
+    reads right now. The derivation is held against BIP-84, BIP-173 and the spec's own vectors
+    at every start.
+  - **Report 4** is committed with its evidence (commit `41c136a`):
+    `docs/research/experiments/2026-12-07-hardware-hil/rust-board-04-wallet-on-the-board.md`;
+    the Status of `rust/board/README.md` says the same.
+  - **Pull request #31** (`mission/wallet-on-board`, head `41c136a`): body rewritten. Gate of
+    the head merged into `main` `de47049` (as `2809593c`): **PASS**, 14:14Z: spec 0 errors,
+    stories 0/120 failed; Robot spec, rust_sim and legacy_sim 61/61 each; Rust 2,471 tests; port
+    map 91 of 148 rows done, 56 `no test`, 1 `no ui element`. Evidence on the pull request.
+    **Not merged**: it carries #25's change to a judging file.
+  - **Board**: runs `0a0ebce3…`, at the PIN screen after a reset; the seat is free; `BOARD
+    AFTER` is written on the seats board, with what the board ran before the window (the legacy
+    firmware).
+  - **Running**: nothing of this window, on the board, on `ai-legion-small` or here. The regtest
+    node of the exploration (pid 465578) is stopped; the nodes of the journey runs went with
+    their runs.
+  - **For the owner** (the blockers of report 4): the flash profile (6,908 bytes left at
+    `opt-level = 3`; `opt-level = "s"` gives about 529,000); the three defects above and the
+    lane that fixes them; what the device keeps, since nothing survives a reset today.
