@@ -215,6 +215,8 @@ impl Board for Facts {
             "worst_draw_ms": self.worst_draw_ms,
             "rx_errors": self.rx_errors,
             "tx_errors": self.tx_errors,
+            // no SD card and nothing that could use one, as a board without one reports it
+            "sd": false,
         })
     }
 

@@ -29,7 +29,7 @@ use std::time::Instant;
 
 use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
 use embedded_graphics::prelude::Size;
-use serde_json::Value as J;
+use serde_json::{json, Value as J};
 use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::LineReader;
 use specte_device::{Board, Flow, Session};
@@ -41,17 +41,19 @@ const WIDTH: usize = 480;
 const HEIGHT: usize = 800;
 
 /// The loopback's "panel": the last screen as the renderer drew it, in the bytes a framebuffer
-/// of ARGB8888 holds.
+/// of ARGB8888 holds; and what it says of itself when asked, as a board does.
 struct Panel {
     pixels: Vec<u8>,
     started: Instant,
+    spec: String,
 }
 
 impl Panel {
-    fn new() -> Panel {
+    fn new(spec: String) -> Panel {
         Panel {
             pixels: vec![0; WIDTH * HEIGHT * 4],
             started: Instant::now(),
+            spec,
         }
     }
 
@@ -71,11 +73,16 @@ impl Panel {
 
 impl Board for Panel {
     fn status(&mut self) -> J {
-        J::Null
+        // no SD card, as a board without one reports it
+        json!({"sd": false})
     }
 
     fn identity(&mut self) -> J {
-        J::Null
+        json!({
+            "board": "loopback",
+            "version": env!("CARGO_PKG_VERSION"),
+            "spec": self.spec,
+        })
     }
 
     fn framebuffer(&mut self) -> Result<Frame<'_>, String> {
@@ -117,14 +124,10 @@ fn main() {
     vars.insert("network".to_string(), Var::Str(network));
     vars.insert("pin_set".to_string(), Var::Bool(false));
     vars.insert("first_boot".to_string(), Var::Bool(true));
-    let mut session = Session::new(Model::with_clock(
-        Spec::load(),
-        "boot",
-        vars,
-        Box::new(Wallclock),
-    ));
+    let spec = Spec::load();
+    let mut panel = Panel::new(spec.legacy_commit.clone());
+    let mut session = Session::new(Model::with_clock(spec, "boot", vars, Box::new(Wallclock)));
     let mut out = Vec::new();
-    let mut panel = Panel::new();
     panel.show(&session);
 
     let stdout = std::io::stdout();
