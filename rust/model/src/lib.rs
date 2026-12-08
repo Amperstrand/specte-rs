@@ -1032,7 +1032,10 @@ impl Model {
             }
         }
         // the backup of the legacy makes the words of the request the key of the device
-        // when the user confirms them
+        // when the user confirms them. The wallets are the default one again, as after an
+        // import of the legacy (`set_mnemonic` calls `init_apps`); its backup app calls the
+        // keystore alone and leaves the wallets of the key before in place
+        // (src/apps/backup.py): a wallet of another key is not kept here
         if t.from == "prompt.backup" && t.arg.as_deref() == Some("Confirm") {
             self.crypto.load_mnemonic(&self.str_var("payload"))?;
             self.set("mnemonic_loaded", Var::Bool(true));
@@ -1041,6 +1044,13 @@ impl Model {
         // the user locks the device: the wallet keeps the key and refuses everything for
         // it until the PIN is entered again
         if t.from == "menu.main" && t.arg.as_deref() == Some("Lock device") {
+            self.crypto.lock();
+        }
+        // the way to the export asks for the PIN with the key locked, as the keystore of
+        // the legacy locks itself before it asks (`show_mnemonic`, src/keystore/ram.py):
+        // nothing is answered for the key until the PIN is right, and the right PIN ends
+        // the lock as below
+        if t.from == "prompt.mnemonic_warning" && t.to.as_deref() == Some("pin.enter") {
             self.crypto.lock();
         }
         // the PIN was right: the key of a device the user locked is back (on a device that
@@ -1491,6 +1501,15 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         self.host_result = None;
         self.answer_signed = None;
         self.wallet_under = None;
+        // a locked device is asked nothing of the host, not even what the model would show
+        // or answer by itself (the words of an import or of a backup, a label, the list of
+        // the wallets): the legacy disables its hosts for as long as the lock lasts
+        // (`Specter.lock`, src/specter.py), and its apps refuse with their line
+        // (src/apps/xpubs/xpubs.py). Asked here, where every request of the host begins
+        if self.crypto.is_locked() {
+            self.host_result = Some(String::from("error: Device is locked"));
+            return None;
+        }
         self.host_cmd = Some(cmd_id.clone());
         // a request told by its payload (a bare PSBT, a descriptor, the words of a mnemonic)
         // is all args; one with its command word is what follows the word, or what follows
@@ -1550,10 +1569,23 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                 })
             }
             Some("mnemonic.imported") => {
-                // the legacy shows nothing for what makes no key: it answers as for a
-                // request no app knows
-                if self.crypto.mnemonic_is_valid(self.host_args.trim()) {
-                    self.set("import words", Var::Str(self.host_args.clone()));
+                // the legacy reads the first line of the request as the words of a mnemonic
+                // (`maybe_import_mnemonic`, src/specter.py: cut at a carriage return, then
+                // at a line feed). Its other forms of one (digits, raw bytes) are not in
+                // this build, and what makes no key gets no screen: the answer is that of
+                // a request no app knows
+                let first = self
+                    .host_args
+                    .split('\r')
+                    .next()
+                    .unwrap_or("")
+                    .split('\n')
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_string();
+                if self.crypto.mnemonic_is_valid(&first) {
+                    self.set("import words", Var::Str(first));
                     Some(self.open_host("mnemonic.imported"))
                 } else {
                     self.host_result = Some(Self::no_app_knows(request));
@@ -2366,7 +2398,6 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     // text is not drawn.
     let places: Vec<Place> = out.buttons.iter().enumerate().map(|(i, b)| (b.y, b.x, i)).collect();
     for (k, button) in snap.buttons.iter().enumerate() {
-        // the box with k boxes before it on the screen
         if let Some(slot) = kth_place(&places, k) {
             let text = plain(&button.text);
             if !text.is_empty() && out.buttons[slot].text.is_empty() {
@@ -2439,6 +2470,9 @@ mod view_model_tests {
         fn unload(&mut self) {}
         fn lock(&mut self) {}
         fn unlock(&mut self) {}
+        fn is_locked(&self) -> bool {
+            false
+        }
         fn review(&mut self, _psbt: &str, _network: &str) -> Result<Review, String> {
             Ok(Review {
                 inputs: 1,
@@ -2795,6 +2829,8 @@ mod view_model_tests {
         assert_eq!(vm.qrs[0].text, xpub);
     }
 
+    /// The mnemonic table of the backup prompt lists the words of the request, in their
+    /// order: the words the request set, each one a label of its own.
     #[test]
     fn backup_prompt_lists_the_words_of_the_request() {
         let spec = Spec::load();
@@ -2815,11 +2851,14 @@ mod view_model_tests {
         assert_eq!(listed, wanted);
     }
 
+    /// The code of the xpub screen and its caption are what the model holds for the
+    /// wallet's answer (`show_xpub`), where the layout reads them: the code is another
+    /// key's xpub, not the recorded one, and a refused derivation leaves no code.
     #[test]
     fn xpub_screen_code_follows_the_key_of_the_model() {
         let spec = Spec::load();
-        // the model asked the wallet for the key at this derivation, and holds it where the
-        // layout reads the code, with the fingerprint of the device
+        // what `show_xpub` holds for a wallet that answered the key at this derivation,
+        // with the fingerprint of the device
         let other = "tpubDCAEGbq3DZjU3xe5kuwhddqa4jQDUMw1bnWEL6RqH2LJVREpCZE9BZNHvzcoBEAKqApr85YWPSuvq9NCrCaTtr7rNWRzmJ2ri4CTqWnTH8Z";
         let vars = BTreeMap::from([
             ("network".to_string(), Var::Str("regtest".into())),

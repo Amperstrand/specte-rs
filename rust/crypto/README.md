@@ -116,9 +116,9 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   shows the request as MicroPython prints bytes (`b'...'`; between double quotes when it
   has a single quote and no double one). The legacy prints what is left of the request
   after it tried to read it as a mnemonic (nothing, `b''`, for a request shorter than 240
-  bytes); here the request is shown from its first byte. The navigation of the spec takes
-  a request no app knows for an import of a mnemonic, so the model does not reach this
-  line.
+  bytes); here the request is shown from its first byte. The model has a line of its
+  own for it (`no_app_knows`), for a request that is neither a command nor words that
+  make a key; the wallet's line stands for what reaches the wallet directly.
 - **`xpub`** asks for the key before it reads the path, as the legacy does; the path is
   the request stripped of the whitespace of ASCII, as `bytes.strip()` strips it (a
   vertical tab and a form feed included, a space of UTF-8 not).
@@ -130,9 +130,14 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   flag: the key stays loaded (this build has no storage to keep it in) and every request
   of the host, every screen of a wallet and every signature is refused with `Device is
   locked`, the line of the legacy's xpubs app (its own USB host is disabled meanwhile and
-  answers nothing at all): `listwallets` and `getrandom` included. `unlock` is the PIN
-  entered again; a transaction read for the signature before the lock is not signed after
-  it. `unload`, and a key that is loaded, end the lock.
+  answers nothing at all): `listwallets` and `getrandom` included. The model asks
+  `is_locked` where every request of the host begins, before it opens a screen or answers
+  by itself (the words of an import or of a backup, a label, the list of the wallets): the
+  line is the answer to every request while the lock lasts, no screen opens, and no
+  request replaces the key of a locked device. `unlock` is the PIN entered again; a
+  transaction read for the signature before the lock is not signed after it. The way to
+  the export locks the key before it asks for the PIN, as the keystore of the legacy does
+  (`show_mnemonic`). `unload`, and a key that is loaded, end the lock.
 - **An exception the legacy does not know** (its host answers `error: Unknown error`):
   the wallet answers the same for what cannot happen unless the request is malformed in a
   way the legacy does not check either: a path of `signmessage` that does not parse, a
@@ -145,8 +150,11 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 ## Known limits
 
 - Nothing is stored: `load_kept` refuses. The wallets made on the device are not in this
-  build, nor `set_mnemonic`, `backup`, Liquid
-  (`addasset`, `dumpassets`) and taproot.
+  build, nor `set_mnemonic`, Liquid (`addasset`, `dumpassets`) and taproot.
+- A mnemonic reaches the device from the host as words: those of the legacy's backup
+  request, or the first line of a text as its import reads it. The other forms its import
+  knows (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build,
+  and are refused as a request no app knows.
 - A source of entropy is given to the wallet (`Entropy`), or a new key and `getrandom`
   are refused. The firmware has none yet: on the board a key is recovered from words or
   imported from the host.

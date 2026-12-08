@@ -142,6 +142,10 @@ impl Crypto for Fake {
         Ok(self.made.clone())
     }
     fn phrase(&self) -> Result<String, String> {
+        if self.locked.get() {
+            // the words of a locked key are refused, as the real wallet refuses them
+            return Err("error: Device is locked".into());
+        }
         self.log.push("phrase".to_string());
         if self.refuses_phrase {
             Err("error: Invalid mnemonic".into())
@@ -152,6 +156,8 @@ impl Crypto for Fake {
     fn load_mnemonic(&mut self, words: &str) -> Result<(), String> {
         self.log.push(format!("load {words}"));
         if self.words_load {
+            // a key that is loaded ends the lock, as the real wallet's does
+            self.locked.set(false);
             Ok(())
         } else {
             Err("error: Invalid mnemonic".into())
@@ -179,6 +185,9 @@ impl Crypto for Fake {
     fn unlock(&mut self) {
         self.log.push("unlock".to_string());
         self.locked.set(false);
+    }
+    fn is_locked(&self) -> bool {
+        self.locked.get()
     }
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String> {
         self.ready()?;
@@ -1245,8 +1254,10 @@ fn a_return_to_the_screen_of_a_new_key_makes_no_new_key() {
 
 /// The export of the key shows the words the wallet holds for the device however it is
 /// reached: after a wrong PIN, from the SD card screens and the QR screens, each under a
-/// popup of the host, and after a popup over the PIN pad was walked out of and the way
-/// back closed on the PIN pad. The words are never the model's on the way.
+/// popup of the host. On the PIN pad of the way no popup of the host opens: the key is
+/// locked there until the PIN, as the keystore of the legacy locks itself before it asks
+/// (`show_mnemonic`), and a request of the host is refused meanwhile. The words are never
+/// the model's on the way.
 #[test]
 fn the_export_shows_the_words_of_the_wallet_however_it_is_reached() {
     let made: String = "zoo ".repeat(23) + "vote";
@@ -1274,8 +1285,8 @@ fn the_export_shows_the_words_of_the_wallet_however_it_is_reached() {
     let mut model = start(&log);
     assert_eq!(
         log.so_far(),
-        ["phrase".to_string()],
-        "asked once, where the way begins"
+        ["phrase".to_string(), "lock".to_string()],
+        "asked once, where the way begins, and locked for the PIN"
     );
     assert_eq!(model.state, "pin.enter");
     assert!(
@@ -1285,9 +1296,7 @@ fn the_export_shows_the_words_of_the_wallet_however_it_is_reached() {
             .all(|v| !matches!(v, Var::Str(s) if s == &made)),
         "the words are not the model's on the way"
     );
-    // the PIN pad under a popup of the host, a wrong PIN, the PIN
-    model.host_begin("setlabel Bar").expect("the screen");
-    model.act(&Action::Click("Cancel".into())).expect("closed");
+    // a wrong PIN, the PIN
     model.act(&Action::Pin("000000".into())).expect("wrong");
     assert_eq!(model.state, "alert.pin_error");
     model
@@ -1339,30 +1348,39 @@ fn the_export_shows_the_words_of_the_wallet_however_it_is_reached() {
     model.act(&Action::Click("OK".into())).expect("left");
     assert_eq!(model.state, "settings");
 
-    // a popup over the PIN pad, walked out of by a row that goes elsewhere: the screen it
-    // opened over stays on the stack, so `$pop` closes on it, not past it. The walk-out
-    // goes to the main menu, which has no `$pop` of its own, so the model is put on a
-    // screen whose Close is one. The export after the PIN shows the words
+    // no popup of the host over the PIN pad on the way: a request is refused there, with
+    // the line of the lock, and nothing is pushed over the pad. The PIN ends the lock, and
+    // the export after it shows the words
     let log = Log::default();
     let mut model = start(&log);
     let depth = model.stack.len();
-    model.host_begin(WORDS).expect("the screen");
-    assert_eq!(model.stack.len(), depth + 1);
-    model.act(&Action::Click("Confirm".into())).expect("loaded");
-    assert!(!model.in_host_request(), "the request is over");
-    assert_eq!(
-        model.stack.len(),
-        depth + 1,
-        "the screen the popup opened over stays"
-    );
-    model.state = "wallet.address".into();
-    model.act(&Action::Click("Close".into())).expect("closed");
-    assert_eq!(model.state, "pin.enter", "not past the PIN");
+    for request in [WORDS.to_string(), "setlabel Bar".to_string()] {
+        assert!(model.host_begin(&request).is_none(), "{request}");
+        assert_eq!(
+            model.host_result.as_deref(),
+            Some("error: Device is locked")
+        );
+    }
+    assert!(!model.in_host_request());
+    assert_eq!(model.stack.len(), depth, "nothing opened over the PIN pad");
+    assert_eq!(model.state, "pin.enter");
     model.act(&Action::Pin("123456".into())).expect("the PIN");
+    assert_eq!(
+        log.so_far(),
+        [
+            "phrase".to_string(),
+            "lock".to_string(),
+            "unlock".to_string()
+        ]
+    );
     assert_eq!(
         (model.state.as_str(), shown(&model).as_str()),
         ("mnemonic.export", made.as_str())
     );
+    // unlocked, the host opens its screen again
+    model.host_begin("setlabel Bar").expect("the screen");
+    model.act(&Action::Click("Cancel".into())).expect("closed");
+    assert_eq!(model.state, "mnemonic.export");
 }
 
 /// A wallet that cannot give the phrase of the key refuses the way to the export where it
@@ -2143,7 +2161,10 @@ fn the_recorded_answers_keep_the_screen_of_the_tables() {
 }
 
 /// "Lock device" asks the wallet to lock, and from then on no request of the host opens a
-/// screen or is answered; the PIN asks it to unlock, and the same request opens its screen.
+/// screen or is answered, neither the ones the wallet refuses nor the ones the model would
+/// show or answer by itself (the words of an import or of a backup, a label, the list of
+/// the wallets, a message to sign): the key of a locked device is not replaced by a
+/// request. The PIN asks it to unlock, and the same request opens its screen.
 #[test]
 fn a_locked_device_shows_nothing_of_the_host_until_the_pin() {
     let log = Log::default();
@@ -2159,6 +2180,12 @@ fn a_locked_device_shows_nothing_of_the_host_until_the_pin() {
         "showaddr wpkh m/84h/1h/0h/1/2".to_string(),
         REQUEST.to_string(),
         format!("sign {PSBT}"),
+        "listwallets".to_string(),
+        "getlabel".to_string(),
+        "setlabel Mission".to_string(),
+        format!("signmessage m/84h/1h/0h/0/0 ascii:{WORDS}"),
+        format!("bip39: {WORDS}"),
+        WORDS.to_string(),
     ] {
         assert!(model.host_begin(&request).is_none(), "{request}");
         assert_eq!(
@@ -2169,6 +2196,12 @@ fn a_locked_device_shows_nothing_of_the_host_until_the_pin() {
         assert!(!model.in_host_request());
     }
     assert_eq!(model.state, "pin.enter");
+    assert_ne!(
+        model.str_var("label"),
+        "Mission",
+        "the label is not changed"
+    );
+    assert!(model.str_var("import words").is_empty());
     assert_eq!(log.so_far(), ["lock"]);
     model
         .vars
@@ -2296,8 +2329,29 @@ fn the_bare_word_backup_is_the_request_of_no_app() {
     assert!(!model.in_host_request());
 }
 
-/// Words that make no key get no prompt, from the backup request as from an import: the
-/// backup app of the legacy refuses them with its line before any screen.
+/// An import reads the first line of the request as the words, as the legacy does (cut at
+/// a carriage return, then at a line feed). The other forms of a mnemonic its import knows
+/// (a digital one of digits, raw bytes) are not in this build: they are refused as a
+/// request no app knows.
+#[test]
+fn an_import_reads_the_first_line_of_the_request() {
+    let log = Log::default();
+    let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let screen = model
+        .host_begin(&format!("{WORDS}\r\nthe rest of a file"))
+        .expect("the words of the first line");
+    assert_eq!(screen.state, "mnemonic.imported");
+    assert_eq!(model.str_var("import words"), WORDS);
+    let digits = "0000".repeat(12);
+    assert!(model.host_begin(&digits).is_none());
+    let line = format!("error: Can't find matching app for this request:\n\n b'{digits}'");
+    assert_eq!(model.host_result.as_deref(), Some(line.as_str()));
+    assert!(!model.in_host_request());
+}
+
+/// Words that make no key get no prompt from the backup request: the backup app of the
+/// legacy refuses them with its line before any screen. An import refuses what makes no
+/// key as a request no app knows, without a screen (the tests before this one).
 #[test]
 fn words_that_make_no_key_get_no_prompt() {
     let log = Log::default();

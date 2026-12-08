@@ -288,7 +288,8 @@ pub trait Crypto: Send {
     fn phrase(&self) -> Result<String, String>;
     /// The words of a mnemonic reached the device, typed by the user or sent by the
     /// host: the key of the device from now on, and its wallets are the default one.
-    /// Words the device cannot make a key of are an `Err`, and nothing changes.
+    /// Words the device cannot make a key of are an `Err`, and nothing changes. A key
+    /// that is loaded ends a lock.
     fn load_mnemonic(&mut self, words: &str) -> Result<(), String>;
     /// Whether words make a key, as the legacy's `bip39.mnemonic_is_valid` says before it
     /// shows a prompt for them, or answers a request no app knows. Nothing is loaded.
@@ -296,14 +297,19 @@ pub trait Crypto: Send {
     /// The key the wallet kept for the device is loaded instead: `storage` (a file of
     /// the SD card) or `card`. A key that is not there, or cannot be read, is an `Err`.
     fn load_kept(&mut self, from: &str) -> Result<(), String>;
-    /// The key is gone, as after a wipe: with every wallet and every request read.
+    /// The key is gone, as after a wipe: with every wallet, every request read and a
+    /// lock ended.
     fn unload(&mut self);
     /// The user locked the device. The key stays where the wallet keeps it, and nothing
-    /// is answered, shown or derived for it until `unlock`: every request is an `Err`
-    /// with the line of the legacy for a locked keystore.
+    /// is answered, shown or derived for it until `unlock`, `unload` or another key is
+    /// loaded: every request is an `Err` with the line of the legacy for a locked keystore.
     fn lock(&mut self);
     /// The PIN was entered again after `lock`: the key is back.
     fn unlock(&mut self);
+    /// Whether the device is locked. The model asks before it opens a screen or answers
+    /// a request of the host by itself, where the wallet is not asked: a locked device
+    /// shows nothing of the host and answers it with the line of the legacy's apps.
+    fn is_locked(&self) -> bool;
     /// Reads the PSBT the host sent, base64, for the screens before the signature.
     /// A request the device refuses to sign is an `Err` here, and nothing is shown.
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String>;
@@ -441,11 +447,16 @@ impl Crypto for VectorCrypto {
 
     fn unload(&mut self) {}
 
-    /// Nothing to lock: the recorded answers stand in for a device whose key is always
-    /// there, as the tables of the Python model do.
-    fn lock(&mut self) {}
+    fn lock(&mut self) {
+        // nothing to lock: the recorded answers stand in for a device whose key is
+        // always there, as the tables of the Python model do
+    }
 
     fn unlock(&mut self) {}
+
+    fn is_locked(&self) -> bool {
+        false
+    }
 
     fn review(&mut self, _psbt: &str, _network: &str) -> Result<Review, String> {
         // the plain regtest vector: one unsigned input of the Default wallet, the

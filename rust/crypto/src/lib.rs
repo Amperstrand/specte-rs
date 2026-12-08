@@ -10,8 +10,9 @@
 //! descriptor, and everything lives in memory for the session: nothing is stored.
 //!
 //! What this build refuses rather than fakes: a key from storage (`load_kept`), a wallet
-//! made on the device, `set_mnemonic`, `backup`, Liquid (`addasset`, `dumpassets`) and
-//! taproot.
+//! made on the device, `set_mnemonic`, Liquid (`addasset`, `dumpassets`) and taproot.
+//! The backup of the legacy (`bip39:` and the words) is the model's: it loads the words
+//! with [`Crypto::load_mnemonic`] when the user confirms them.
 //!
 //! The lines of error are those of the legacy's USB host: `error: ` and the message of
 //! its exception, nothing else (the class of the exception is the title of the alert the
@@ -275,9 +276,7 @@ impl RealCrypto {
             "signmessage" | "slip77" | "showaddr" | "verify_address" => {
                 Err(refused("the device asks before it answers this"))
             }
-            "set_mnemonic" | "backup" | "addasset" | "dumpassets" => {
-                Err(refused("not in this build"))
-            }
+            "set_mnemonic" | "addasset" | "dumpassets" => Err(refused("not in this build")),
             // no app knows the request: the legacy says so, and shows the request
             _ => Err(refused(format!(
                 "Can't find matching app for this request:\n\n {}",
@@ -778,6 +777,10 @@ impl Crypto for RealCrypto {
         self.locked = false;
     }
 
+    fn is_locked(&self) -> bool {
+        self.locked
+    }
+
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String> {
         // a transaction read before is not the one read now
         self.pending = None;
@@ -976,6 +979,14 @@ mod tests {
             said(crypto.sign_message("signmessage 73c5da0a m/0 hello", "")),
             err("error: Device is locked")
         );
+        assert_eq!(
+            said(
+                crypto
+                    .show_message("signmessage 73c5da0a m/0 hello", "")
+                    .map(|_| "")
+            ),
+            err("error: Device is locked")
+        );
         let address = |shown: Result<Option<ShownAddress>, String>| {
             said(shown.map(|shown| shown.map_or(String::new(), |s| s.address)))
         };
@@ -1155,7 +1166,7 @@ mod tests {
                 "{command}"
             );
         }
-        for command in ["set_mnemonic", "backup", "addasset", "dumpassets"] {
+        for command in ["set_mnemonic", "addasset", "dumpassets"] {
             assert_eq!(
                 said(crypto.answer(command, "", "")),
                 err("error: not in this build"),

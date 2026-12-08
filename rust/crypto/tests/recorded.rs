@@ -313,9 +313,15 @@ fn a_lock_closes_the_transaction_read_for_the_signature() {
     let mut crypto = wallet();
     crypto.review(&example_psbt(), "regtest").expect("reviewed");
     crypto.lock();
-    assert_eq!(crypto.sign(Sighash::Provided), Err("error: Nothing to sign".to_string()));
+    assert_eq!(
+        crypto.sign(Sighash::Provided),
+        Err("error: Nothing to sign".to_string())
+    );
     crypto.unlock();
-    assert_eq!(crypto.sign(Sighash::Provided), Err("error: Nothing to sign".to_string()));
+    assert_eq!(
+        crypto.sign(Sighash::Provided),
+        Err("error: Nothing to sign".to_string())
+    );
 }
 
 /// A PSBT whose every input is signed already is shown like any other, asked about, and
