@@ -1,0 +1,9 @@
+{
+  "label": "m9beb203-box",
+  "elf_bytes": 13261588,
+  "elf_sha256": "267baf3af53cc6a7640a353d0b75c2de631fc5d60f6efe785211d11c5eae612f",
+  "bin_bytes": 1608996,
+  "bin_sha256": "b2ec4c833b3eff4bf29f2439b2a3d0da9c1a6f287344901421349d448e1c6d2e",
+  "bin_crc32": "0xafbdaa85",
+  "paths_in_bin": 117
+}

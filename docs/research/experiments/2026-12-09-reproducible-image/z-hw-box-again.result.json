@@ -1,0 +1,9 @@
+{
+  "label": "z-hw-box-again",
+  "elf_bytes": 13253568,
+  "elf_sha256": "d783f98236479b8402d4984e2e52045438487135e0968ec5364c804cf94ba59e",
+  "bin_bytes": 1603340,
+  "bin_sha256": "697304fd4556f3d2d68d265957bcf4062db5c0296a8783b2161d370f584d230d",
+  "bin_crc32": "0xddd7d3fe",
+  "paths_in_bin": 117
+}

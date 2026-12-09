@@ -1,0 +1,9 @@
+{
+  "label": "g-hw-dirG-wrapper",
+  "elf_bytes": 13242820,
+  "elf_sha256": "51176ddb1a4a5b9f3232dfc6e40f724615db1accc3a18f905baf4b0cc864b88d",
+  "bin_bytes": 1603172,
+  "bin_sha256": "caf4ecfd45b3160a1ff203f9fb64cb9c147ef454ef5a2c2ec20ee60d7b8a8d32",
+  "bin_crc32": "0x1c55b60d",
+  "paths_in_bin": 117
+}
