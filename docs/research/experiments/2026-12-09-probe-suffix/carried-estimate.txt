@@ -1,11 +1,11 @@
 The twelve stories of origin/amperstrand/test-quality (9a00b70) that main does not have,
 replayed on main. Python model: tools/validate_spec.py --only <story>, each story on its own, in a
-copy of main at 2d6ace0 with the nine stories not yet carried appended (so that --only finds
-them). Rust model: the story test of the Rust model on the same copy after tools/compile_spec.py
-(136 stories); the Rust model reads its stories from the compiled spec. The three carried
-stories: the same replay on the branch, and the gate of #111 for the legacy simulator.
-Legacy simulator: the gate of the branch with five stories (70 tests, 68 passed) and, for the
-two that failed, the run of carried-legacy-sim.txt. Not run for the seven host.* stories.
+copy of main at 253947a (#71, #99, #106 and #107 on it) with the nine stories not yet carried
+appended, so that --only finds them. Rust model: the story test of the Rust model on the same copy
+after tools/compile_spec.py (136 stories); the Rust model reads its stories from the compiled spec.
+The three carried stories: the same replay on the branch, and the gate of #111 for the legacy
+simulator. Legacy simulator: the gate of the branch with five stories (70 tests, 68 passed) and, for
+the two that failed, the run of carried-legacy-sim.txt. Not run for the seven host.* stories.
 
 story                              Python model                             Rust model                                   legacy simulator                   where it stands
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

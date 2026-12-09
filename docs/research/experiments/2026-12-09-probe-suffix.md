@@ -152,7 +152,7 @@ the legacy simulator (`carried-estimate.txt`). Three pass everywhere as they are
 What they are worth, from the script of the planted defects, unchanged, on two copies of the same
 base (`carried-stories.txt`):
 
-| | `main` at `2d6ace0`, without the three | the same, with the three |
+| | `main` at `253947a`, without the three | the same, with the three |
 |---|---|---|
 | its summary line | `seeded defects: 23, alive 5 ['SD-04', 'SD-05', 'SD-12', 'SD-13', 'SD-21']` | `seeded defects: 23, alive 2 ['SD-12', 'SD-13']` |
 
@@ -170,8 +170,8 @@ What the other nine wait for:
 - Five fail in both models at the same step: `host.xpub_invalid_path`,
   `host.addwallet_foreign_fingerprint`, `host.addwallet_no_origin`, `host.request_without_app` and
   `host.unknown_mnemonic_cancel`. The sixth, `host.addwallet_without_prefix`, crashes the Python
-  model (#105) and fails in the Rust model at step 6. With #71, #99 and #106 on `main`, the models
-  do not answer those requests as the firmware does.
+  model (#105) and fails in the Rust model at step 6. With #71, #99, #106 and #107 on `main`, the
+  models do not answer those requests as the firmware does.
 
 How the estimate went wrong twice before it was right, since it is the lesson of this section: a
 replay that ends without its summary line is no pass. The twelve were first replayed in one run,
@@ -228,7 +228,7 @@ The asks are in #94. Where the parked branch stands in the order of landings is 
    of `cargo test`. A standing form changes `spec/stories` or `tools/gen_robot.py`, which are
    owner-gated. It matters less now: of the two that are left, one has a story that waits for
    #109.
-5. #93: the popup the Rust replay reports for a repeated request.
+5. Done for #93: since #107 the Rust replay reports the popup of the request itself.
 
 Withdrawn from the first version of this record: to re-anchor the nine plants to `main` (they
 are right where they are, and all of them apply on the parked branch), and to write a story for
