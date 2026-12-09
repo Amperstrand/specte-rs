@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -515,7 +516,7 @@ def main() -> None:
           + ", ".join(f"{k}={v}" for k, v in values.items() if k in ("SHOTS_NONE", "SHOTS_CARD", "SHOTS_BOOT", "SHOTS_BOTH", "RESID_DIFF", "ABOUT_N",
                                                                      "W_BEFORE_PY", "W_BEFORE_RUST", "ROBOT_TOTAL", "CMP_EQUAL", "T_TRACES", "T_SHOTS", "T_GATE", "T_BOARD")))
     if len(sys.argv) == 6:
-        merge_note(Path(sys.argv[4]), Path(sys.argv[5]), len(ids), added)
+        merge_note(Path(sys.argv[4]), Path(sys.argv[5]), len(ids), added, root)
 
 
 def render(template: Path, output: Path, values: dict) -> tuple[int, int]:
@@ -530,7 +531,7 @@ def render(template: Path, output: Path, values: dict) -> tuple[int, int]:
     return len(text.splitlines()), len(text.encode())
 
 
-def merge_note(ev: Path, output: Path, w_count: int, added: str) -> None:
+def merge_note(ev: Path, output: Path, w_count: int, added: str, root: Path) -> None:
     """The note of the merge of main (2026-12-09), from merge-main-2026-12-09-evidence/."""
     read = lambda name: (ev / name).read_text()
     git = read("merge.txt")
@@ -591,11 +592,30 @@ def merge_note(ev: Path, output: Path, w_count: int, added: str) -> None:
     board = read("stories_board_refused.txt")
     assert exit_status(board) == 2 and len(re.findall(r"^  - ", board, re.M)) == 3 and "nothing was sent to any board" in board
 
+    rc = lambda text: int(re.findall(r"^(?:# exit status: |rc=)(\d+)$", text, re.M)[-1])
+    crash = read("loopback-image-before-the-fix.txt")
+    assert crash.count("TypeError: 'NoneType' object is not subscriptable") == 1 and rc(crash) == 1
+    nofile = read("loopback-image-nofile.txt")
+    assert rc(nofile) == 2 and len(re.findall(r"^  - ", nofile, re.M)) == 1 and "nothing was sent to any board" in nofile
+    assert "gives no identity to compare with" in nofile
+    port = read("loopback-image-port.txt")
+    assert rc(port) == 2 and "it runs no legacy bundle that --image could name" in port and not re.findall(r"^  - ", port, re.M)
+    loop = read("loopback-spec-recorded.txt")
+    run = json.loads(next(l for l in loop.splitlines() if l.startswith("{")))
+    assert run["target"] == "serial" and run["failed"] == 0 and run["identity"]["firmware"] is None and exit_status(loop) == 0
+    assert run["passed"] + run["skipped"] == len(run["stories"]) == len(nocard["stories"])
+    assert sorted(k for k, v in run["stories"].items() if v["ok"] == "skip") == skipped
+    assert len(re.findall(r"^crawl\.\S+ (?:PASS|SKIP) ", loop, re.M)) == len(run["stories"])
+    fix = subprocess.run(["git", "log", "-1", "--format=%h %s", "--", "tools/run_stories.py"], cwd=root, capture_output=True,
+                         text=True, check=True).stdout
+    assert fix.split(" ", 1)[1].startswith("tools: run_stories.py says what it met"), fix
+
     values = {
         "MAIN_AHEAD": str(main_ahead), "CONFLICT_FILES": str(len(conflicts)), "HAND_FILES": str(len(hand)), "W_COUNT": str(w_count),
         "DEFAULT_ROOT_NEWER": str(n_newer), "DEFAULT_ROOT_BUILT": built,
         "MERGE_GATE_TABLE": "\n".join(rows),
         "NOCARD_PASSED": str(nocard["passed"]), "NOCARD_SKIPPED": str(nocard["skipped"]),
+        "FIX_COMMIT": fix.split(" ", 1)[0], "LOOPBACK_PASS": str(run["passed"]), "LOOPBACK_SKIP": str(run["skipped"]),
     }
     size = render(ev / "merge-main-template.md", output, values)
     print(f"{output}: {size[0]} lines, {size[1]} bytes; "

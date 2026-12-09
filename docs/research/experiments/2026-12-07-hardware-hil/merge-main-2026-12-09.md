@@ -62,11 +62,26 @@ without conflict.
 3 skipped, the three that save to the card (`stories_recorded_nocard.txt`); a
 board run without the three names is refused with the exit status 2 (`stories_board_refused.txt`).
 
+## What the board lane's report asked of this lane
+
+`rust-board-05-main-on-the-board.md` (pull request #48) finds that `tools/run_stories.py` stops
+on a `TypeError` with `--image` against the Rust port, whose identity names no firmware digest
+(`loopback-image-before-the-fix.txt`). The comparison is this lane's: it came with the stories
+on the board. Since `72ad9cb` the tool says what it met and ends with the exit status 2
+(`loopback-image-port.txt`), and an image that cannot be read is refused before the console is
+opened (`loopback-image-nofile.txt`).
+
+The Rust port behind its loopback (`rust/board/tools/loopback_console.py`, the example built
+from this tree) stood in for a board: the merged tool's board path, with `--spec`, runs the
+recorded suite on it, 35 passed and 3 skipped, none failed
+(`loopback-spec-recorded.txt`). A loopback is not a board: its flash, its console line and its
+panel are the host's.
+
 ## What is not done
 
-- The merged board tools did not run on a board: the seat was not asked for. A board run of the
-  legacy firmware through the merged `tools/run_stories.py` (now with `--wipe`) is due before
-  the merge is called proven.
+- The merged board tools did not run on a board: the seat was not asked for; the loopback of the
+  section above is what there is. A board run of the legacy firmware through the merged
+  `tools/run_stories.py` (now with `--wipe`) is due before the merge is called proven.
 - The ladder on a generated tier (`tools/specgen/verify_tier.py`) was not run by this lane.
 - The default root keeps a simulator older than its tree and a tree without the wallet-type fix:
   with the lane's rule on `main`, the gate's `legacy_sim` step stays red there until the owner

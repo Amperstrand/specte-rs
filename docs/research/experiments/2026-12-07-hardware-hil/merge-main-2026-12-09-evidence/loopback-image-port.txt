@@ -1,0 +1,6 @@
+# with the fix: --image against the Rust port behind its loopback
+# .venv/bin/python tools/run_stories.py --target serial --console socket://127.0.0.1:7137 --image /tmp/opencode/hil-spike/build-s.bin --wipe --suite wallet_types
+board: no SD card; a story stops as skipped at its first step that needs one
+identity: the board names no firmware digest in its identity (it says spec '8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf'): it runs no legacy bundle that --image could name; a port of the legacy firmware is driven with --spec; nothing ran
+{"target": "serial", "suite": "wallet_types", "stories": {}, "board": {"sd": false}, "identity": {"firmware": null, "head_end": null, "tail_end": null, "device": null, "git": null, "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf", "board": "loopback"}, "image": {"file": "/tmp/opencode/hil-spike/build-s.bin", "firmware": "72dd2c0974be2709b18af1f0fef8971c1fed89c9b8eb3c92597e29fe87989e0d", "head_end": "0x8003b0a", "tail_end": "0x817274d"}, "verdict": "the board does not run the image given: nothing ran"}
+rc=2
