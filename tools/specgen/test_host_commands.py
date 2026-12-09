@@ -124,10 +124,12 @@ class WhatTheModelAnswers(unittest.TestCase):
         self.assertEqual(out["title"], "Imported mnemonic:")
 
     def test_a_phrase_with_bip39_opens_the_backup_prompt(self):
-        # src/apps/backup.py: "Load this mnemonic to memory?"
+        # src/apps/backup.py:26-29: a Prompt ("Load this mnemonic to memory?", "Mnemonic:")
+        # with a MnemonicTable under its message; the class is Prompt, not MnemonicPrompt,
+        # which is the screen of an import (src/gui/screens/mnemonic.py:27)
         out = self.act("bip39: " + GOOD)
-        self.assertEqual(out["screen"], "MnemonicPrompt")
-        self.assertEqual(out["title"], "Load this mnemonic to memory?")
+        self.assertEqual((out["screen"], out["template"]), ("Prompt", "prompt"))
+        self.assertEqual((out["title"], out["message"]), ("Load this mnemonic to memory?", "Mnemonic:"))
 
     def test_the_refusal_keeps_the_first_hundred_bytes_of_the_request(self):
         request = "x" * 150

@@ -79,6 +79,7 @@
   "edge.060": 1,
   "host.addwallet": 1,
   "host.addwallet_foreign": 1,
+  "host.backup": 2,
   "host.setlabel": 1,
   "host.sign_cancel": 1,
   "host.sign_confirm": 2,

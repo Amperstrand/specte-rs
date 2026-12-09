@@ -331,7 +331,7 @@
       "source": "src/apps/blindingkeys/app.py:44"
     },
     "prompt.backup": {
-      "screen": "mnemonic_prompt",
+      "screen": "prompt",
       "title": "Load this mnemonic to memory?",
       "message": "Mnemonic:",
       "buttons": [

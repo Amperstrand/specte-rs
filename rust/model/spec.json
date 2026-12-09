@@ -2460,7 +2460,7 @@
    "message": "Mnemonic:",
    "modal": false,
    "note": null,
-   "screen": "mnemonic_prompt",
+   "screen": "prompt",
    "source": "src/apps/backup.py:26",
    "title": "Load this mnemonic to memory?",
    "with_cancel": false
@@ -5168,6 +5168,63 @@
     "usb"
    ],
    "title": "setlabel asks for confirmation on the device, getlabel returns the new label"
+  },
+  {
+   "id": "host.backup",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "host",
+     "confirm": "Cancel",
+     "expect": {
+      "message": "Mnemonic:",
+      "response": "error: User cancelled",
+      "screen": "prompt",
+      "title": "Load this mnemonic to memory?"
+     },
+     "request": "bip39: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "host",
+     "confirm": "Confirm",
+     "expect": {
+      "message": "Mnemonic:",
+      "response": "success",
+      "screen": "prompt",
+      "title": "Load this mnemonic to memory?"
+     },
+     "request": "bip39: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    }
+   ],
+   "tags": [
+    "host",
+    "usb"
+   ],
+   "title": "bip39: asks on a prompt that lists the words; Cancel answers the cancellation, Confirm loads them"
   },
   {
    "id": "host.signmessage",
@@ -17932,6 +17989,17 @@
      "role": "message",
      "style": "body",
      "type": "label"
+    },
+    {
+     "box": [
+      20,
+      118,
+      440,
+      312
+     ],
+     "optional": true,
+     "role": "table",
+     "type": "table"
     },
     {
      "box": [
