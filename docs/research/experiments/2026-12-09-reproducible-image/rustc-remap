@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# rustc, with every path of the build named by a fixed name: the same commit gives the same
+# image wherever the checkout, the registry of crates and the build directory are.
+#
+#   RUSTC_WRAPPER=<this script> cargo build --release -p specte-board --features wallet
+#
+# The panic locations a Rust binary carries are the paths of the source files as the compiler
+# was given them. Cargo gives the crates of the board's workspace relative to its root
+# (`device/src/frame.rs`), and everything else absolute: the crates the workspace names by a
+# path outside its root (`/wherever/the/checkout/is/rust/model/src/lib.rs`), the crates of the
+# registry (`$CARGO_HOME/registry/src/...`), the code a build script generated (under the
+# target directory), and the standard library when a crate of this build instantiates a
+# generic of it (the sources of the toolchain). The image is then a build's, not a commit's.
+#
+# This wrapper adds a `--remap-path-prefix` for each of the four roots. The flags are not
+# given to cargo (RUSTFLAGS), because cargo hashes its rustflags into the name of the
+# directory a build script writes to, and a flag that names the checkout would name the
+# checkout twice over.
+#
+# The roots: the checkout (SPECTE_CHECKOUT, or the root of the git checkout the compiler
+# runs in), CARGO_HOME, the target directory (CARGO_TARGET_DIR, or what `--out-dir` says),
+# and the sysroot of the rustc cargo names.
+set -euo pipefail
+rustc=$1
+shift
+
+# The checkout: SPECTE_CHECKOUT when it is given; else the nearest directory above the
+# package the compiler is run for (CARGO_MANIFEST_DIR, which cargo sets) that has the
+# workspace of the board in it. A crate of the registry or of a git dependency has no such
+# directory above it, and its files are named by the cargo home below. (The root of the git
+# work tree the compiler runs in is not it: a dependency of cargo's is a work tree of its own.)
+checkout=${SPECTE_CHECKOUT:-}
+if [ -z "$checkout" ]; then
+    dir=${CARGO_MANIFEST_DIR:-}
+    while [ -n "$dir" ] && [ "$dir" != / ] && [ ! -f "$dir/rust/board/Cargo.toml" ]; do
+        dir=${dir%/*}
+    done
+    [ -f "${dir:-/}/rust/board/Cargo.toml" ] && checkout=$dir
+fi
+home=${CARGO_HOME:-$HOME/.cargo}
+target=${CARGO_TARGET_DIR:-}
+sysroot=${SPECTE_SYSROOT:-$("$rustc" --print sysroot)}
+
+remaps=()
+add() {
+    # FROM ends with one slash, so that the root itself is not a prefix of its neighbours.
+    local from=${1%/} to=$2
+    [ -n "$from" ] && [ "$from" != / ] && remaps+=("--remap-path-prefix=$from/=$to")
+}
+
+args=("$@")
+if [ -z "$target" ]; then
+    for ((i = 0; i + 1 < ${#args[@]}; i++)); do
+        if [[ ${args[i]} == --out-dir ]]; then
+            # <target>/<triple>/<profile>/build/<package>/<hash>/out[...]
+            if [[ ${args[i + 1]} =~ ^(.*)/[^/]+/[^/]+/build(/|$) ]]; then
+                target=${BASH_REMATCH[1]}
+            fi
+        fi
+    done
+fi
+
+# the deepest root first: the target directory may be inside the checkout
+[ -n "$target" ] && add "$target" target
+add "$home" cargo
+add "$sysroot" rustc
+[ -n "$checkout" ] && add "$checkout" specte-rs
+
+exec "$rustc" "$@" ${remaps[@]+"${remaps[@]}"}

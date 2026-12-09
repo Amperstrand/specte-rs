@@ -339,6 +339,13 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   in a target directory with a longer name. So the `image.crc32` of `!identity` names a
   build, not a commit: a manifest (`tools/firmware.py`) is good for the file it was made
   from, and the figures of the flash are a build's.
+  So it is still for a plain build. Built at fixed paths in a mount namespace (the checkout
+  at `/src`, the home of cargo at `/cargo`, the build directory at `/target`, the toolchain
+  at `/rustc`; `in-the-box.sh` in `docs/research/experiments/2026-12-09-reproducible-image/`,
+  the record of the experiment beside it), three builds of `4ed61c7` from two checkouts,
+  three build directories and two homes of cargo gave the same bytes, the ELF and the image
+  both. One host, and as root, so far. The first image built that way ran on the board the
+  same evening: `9beb203`, twelve of twelve journeys (#113).
 - The CRC unit of the chip (`DR` at `0x40023000`, `CR` at `0x40023008`) loses a word written
   to `DR` in the first cycle or two after the write that resets it (`CR` bit 0): the unit
   then says the CRC of the words after the first. On this board at 180 MHz, with the clock of

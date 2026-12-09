@@ -1,0 +1,9 @@
+{
+  "label": "a-hw-dirA",
+  "elf_bytes": 13267744,
+  "elf_sha256": "62e34ac5cfff07c32e2dcb42e1a995b45cd7201df9efed73f446354aee4fe34b",
+  "bin_bytes": 1604724,
+  "bin_sha256": "6fa30793d8cebf7c78aa0759898d68f3f20c4ed3022bcd5ec384d2d5ef7cce3f",
+  "bin_crc32": "0x9876d387",
+  "paths_in_bin": 117
+}

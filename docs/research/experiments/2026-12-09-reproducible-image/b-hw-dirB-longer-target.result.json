@@ -1,0 +1,9 @@
+{
+  "label": "b-hw-dirB-longer-target",
+  "elf_bytes": 13267784,
+  "elf_sha256": "7282454c9f0efb3faa0efcfe87af8ed59e6f8d3f47e4393c8115ba87a352ea52",
+  "bin_bytes": 1604748,
+  "bin_sha256": "d7d50df95c5891ab0254137de7705f07a51a92b09a6a10aee9590f70df906f87",
+  "bin_crc32": "0xb30f7563",
+  "paths_in_bin": 117
+}

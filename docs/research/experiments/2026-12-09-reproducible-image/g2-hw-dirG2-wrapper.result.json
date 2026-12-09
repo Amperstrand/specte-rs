@@ -1,0 +1,9 @@
+{
+  "label": "g2-hw-dirG2-wrapper",
+  "elf_bytes": 13243248,
+  "elf_sha256": "08ec5ba170af01e05bd7c6905708e49567e55b4545eb6080be3365279cf2aa24",
+  "bin_bytes": 1603292,
+  "bin_sha256": "1d8f9581b071d24f91e26bf5e91d9fb39ea060b266be940ec839f6937dc1cb0a",
+  "bin_crc32": "0x558dd2c5",
+  "paths_in_bin": 117
+}
