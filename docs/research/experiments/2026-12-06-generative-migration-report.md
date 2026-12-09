@@ -571,3 +571,41 @@ entry's second half is found open: a host's `set_mnemonic` is answered `success`
 where the legacy refuses it, the command living only in the calls between apps. The record, with
 the four runs, the full ladder and both gates beside it:
 `2026-12-09-host-commands-by-their-prefix.md`.
+
+## Addendum, 2026-12-09, evening: GEN-030's second half and two more fixes of the request of the host (#99, #106, #107)
+
+Three pull requests of the research lane were merged between 18:40 and 19:31 UTC, each one
+bounded change with a known answer that fails without it, each on a gate read line by line and
+on a ladder.
+
+#99 (the issue #92, found by the probe experiment of IMP-008): the spec model of Python kept
+the frame it had pushed under a request of the host that opens no screen, so Back after
+`fingerprint`, `listwallets` or `getlabel` returned to the screen it had left. One line on
+that path pops it. Three known answers, each failing on the model as it was; the instrument of
+the experiment shows the before and the after on the same tree. Merged as `33ae3ed`.
+
+#106 (the last line of #88, and the second half of GEN-030): a host's `set_mnemonic` was
+answered `success` with no screen by both models, where the legacy refuses it, no app of its
+own having the prefix and the command living in the calls between apps. The spec model now
+learns from the table that a row given to the calls between apps names no request of the host;
+the Rust model names the command apart, and reads a request without a name by its first 40
+bytes, as the wallets app of the legacy does. Eleven known answers of the spec model, three
+of them failing before the change, and two of the Rust model, both failing. Merged as
+`2d6ace0`. With it the three
+parts of the success criteria of GEN-030 hold, and the entry is `done`.
+
+#107 (the issue #93): the Rust model reported, for a request a story made a second time, the
+popup of the first. It now looks for the popup from where the request began. One known answer,
+the story `host.setlabel`, failing before the change with the issue's own line. Merged as
+`253947a`.
+
+The three ladders, one tier each time, gave the same figures: 2,479 steps, none differing
+between the models, the 52 snapshot fields of GEN-013 unchanged. None of the three exercised
+the change it was run for, and the evidence on each request says so: the proof of a change is
+its known answer and the gate. The gates: 2,525, 2,527 and 2,528 Rust tests passed, growing
+by the tests of the requests; 0 of 124 stories failed on the spec model; 65 of 65 on each of
+the three executors. The record, with the three ladders and the three gates beside it:
+`2026-12-09-three-fixes-of-the-host-request.md`.
+
+Still open from the day: #89 (the screen of the backup prompt), three lines of #88, and
+GEN-032, which waits on the shape the spec should give a screen's fixed text.
