@@ -1,0 +1,13 @@
+17:46:50 {"event":"pointer","phase":"down","x":306,"y":741,"tap":false,"n":67}
+17:46:51 {"event":"pointer","phase":"up","x":306,"y":741,"tap":true,"n":68}
+17:46:52 {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Op
+17:46:53 {"cmd":"click","error":null,"event":"ack","ok":true,"seq":37}
+17:47:06 {"event":"pointer","phase":"down","x":329,"y":142,"tap":false,"n":69}
+17:47:07 {"event":"pointer","phase":"up","x":329,"y":142,"tap":true,"n":70}
+17:47:08 {"buttons":[{"text":"Default","value":"wallet:Default"},{"text":" Back","value":255}],"event":"screen","labels":["YOUR WALLETS"],"message":"","note":"","popup":false,"screen":"Menu","seq":38,"template":"menu","title":"W
+17:47:09 {"cmd":"click","error":null,"event":"ack","ok":true,"seq":38}
+17:47:10 {"event":"pointer","phase":"down","x":326,"y":744,"tap":false,"n":71}
+17:47:11 {"event":"pointer","phase":"up","x":326,"y":744,"tap":true,"n":72}
+17:47:12 {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Op
+17:47:13 {"cmd":"click","error":null,"event":"ack","ok":true,"seq":39}
+--- 12 lines in 180 s
