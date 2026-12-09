@@ -1,0 +1,144 @@
+# Rust migration plan: specter-diy (Python)
+
+1 package, 91 source files (10828 lines), 29 test files, 0 UI files, grouped into 30 units.
+
+| Ready | Caution | Blocked | Keep in source language |
+| ---: | ---: | ---: | ---: |
+| 7 | 22 | 1 | 0 |
+
+## Start here
+
+Best first ports: safe to port (readiness) and worth porting (loops and string work, tests, size).
+
+| # | Unit | Lines | Priority | Readiness | Tests | Bridge | Main risks |
+| ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
+| 1 | `tools/` | 88 | 66 | 97 | 0 | PyO3 | State outside the arguments (globals, environment) (2); Exceptions (2) |
+| 2 | `src/apps/` | 411 | 60 | 63 | 1 | PyO3 | Async and promises (48); Dynamic typing (13); Class inheritance (7) |
+| 3 | `src/keystore/javacard/` | 30 | 54 | 85 | 0 | PyO3 | State outside the arguments (globals, environment) (2); Dynamic typing (1) |
+| 4 | `hwidevice.py` | 317 | 54 | 59 | 0 | PyO3 | String offsets and slicing (8); Dynamic typing (9); Class inheritance (3) |
+
+### `tools/`
+
+88 lines in 1 file, wave 0, priority 66, readiness 97, bridge **PyO3**.
+
+- Leaf: imports no other unit.
+- State outside the arguments (globals, environment) x2: `tools/embed_git_info.py:37`, `tools/embed_git_info.py:44`
+- Exceptions x2: `tools/embed_git_info.py:29`, `tools/embed_git_info.py:101`
+
+### `src/apps/`
+
+411 lines in 6 files, wave 5, priority 60, readiness 63, bridge **PyO3**.
+
+- 2 PyPI dependencies not in the crate table: check them by hand.
+- Imports `src/app.py`, `src/gui/`, `src/gui/components/`, `src/gui/screens/`, `src/helpers.py`, `src/platform.py`, `src/rng.py`: port them first, or port them together.
+- 1 test file imports it directly.
+- Async and promises x48: `src/apps/backup.py:17`, `src/apps/backup.py:30`, `src/apps/bip85.py:66`
+- Dynamic typing x13: `src/apps/backup.py:17`, `src/apps/bip85.py:66`, `src/apps/compatibility.py:16`
+- Class inheritance x7: `src/apps/backup.py:12`, `src/apps/bip85.py:13`, `src/apps/bip85.py:24`
+- Exceptions x15: `src/apps/backup.py:22`, `src/apps/backup.py:25`, `src/apps/bip85.py:165`
+
+### `src/keystore/javacard/`
+
+30 lines in 2 files, wave 0, priority 54, readiness 85, bridge **PyO3**.
+
+- 2 PyPI dependencies not in the crate table: check them by hand.
+- Leaf: imports no other unit.
+- State outside the arguments (globals, environment) x2: `src/keystore/javacard/util.py:12`, `src/keystore/javacard/util.py:28`
+- Dynamic typing x1: `src/keystore/javacard/util.py:36`
+
+### `hwidevice.py`
+
+317 lines in 1 file, wave 0, priority 54, readiness 59, bridge **PyO3**.
+
+- 2 PyPI dependencies not in the crate table: check them by hand.
+- Leaf: imports no other unit.
+- String offsets and slicing x8: `hwidevice.py:56`, `hwidevice.py:58`, `hwidevice.py:304`
+- Dynamic typing x9: `hwidevice.py:117`, `hwidevice.py:254`, `hwidevice.py:265`
+- Class inheritance x3: `hwidevice.py:25`, `hwidevice.py:274`, `hwidevice.py:314`
+- Exceptions x16: `hwidevice.py:54`, `hwidevice.py:56`, `hwidevice.py:58`
+- Clock and random numbers x4: `hwidevice.py:285`, `hwidevice.py:293`, `hwidevice.py:325`
+
+## Order by package
+
+Packages come after the workspace packages they use. Inside a package, port by wave: a unit's imports are in earlier waves.
+
+### 1. root (`.`, portable, 29 test files)
+
+| Wave | Unit | Status | Lines | Readiness | Bridge | Main risks |
+| ---: | --- | --- | ---: | ---: | --- | --- |
+| 0 | `manifests/` | ready | 11 | 100 | PyO3 | - |
+| 0 | `src/config_default.py` | ready | 15 | 100 | PyO3 | Exceptions (1) |
+| 0 | `src/errors.py` | caution | 5 | 100 | PyO3 | Class inheritance (1) |
+| 0 | `tools/` | ready | 88 | 97 | PyO3 | State outside the arguments (globals, environment) (2); Exceptions (2) |
+| 0 | `src/keystore/javacard/` | ready | 30 | 85 | PyO3 | State outside the arguments (globals, environment) (2); Dynamic typing (1) |
+| 0 | `hwidevice.py` | ready | 317 | 59 | PyO3 | String offsets and slicing (8); Dynamic typing (9) |
+| 1 | `src/rng.py` | caution | 82 | 74 | PyO3 | String offsets and slicing (1); Dynamic typing (5) |
+| 1 | `src/platform.py` | caution | 315 | 45 | PyO3 | String offsets and slicing (4); Dynamic typing (5) |
+| 2 | `boot/main/` | caution | 37 | 91 | PyO3 | Dynamic typing (2); Exceptions (1) |
+| 2 | `src/app.py` | caution | 58 | 90 | PyO3 | Dynamic typing (4); Class inheritance (1) |
+| 2 | `src/helpers.py` | blocked | 169 | 44 | PyO3 | String offsets and slicing (8); Dynamic code (eval, code built at runtime, computed import) (2) |
+| 2 | `src/keystore/javacard/applets/` | caution | 309 | 43 | PyO3 | String offsets and slicing (15); Dynamic typing (14) |
+| 3 | `src/qrencoder.py` | caution | 117 | 73 | PyO3 | Dynamic typing (11); Class inheritance (3) |
+| 4 | `src/gui/components/` | caution | 429 | 46 | PyO3 | String offsets and slicing (2); Dynamic typing (21) |
+| 4 | `src/gui/` | caution | 485 | 9 | PyO3 | Runtime changes to code (3); String offsets and slicing (1) |
+| 4 | `src/gui/screens/` | caution | 1331 | 3 | PyO3 | String offsets and slicing (7); Dynamic typing (28) |
+| 5 | `demo_apps/` | caution | 38 | 94 | PyO3 | Async and promises (3); Dynamic typing (1) |
+| 5 | `src/apps/blindingkeys/` | caution | 44 | 86 | PyO3 | Async and promises (6); Dynamic typing (3) |
+| 5 | `src/apps/signmessage/` | caution | 88 | 72 | PyO3 | String offsets and slicing (5); Async and promises (3) |
+| 5 | `src/apps/` | ready | 411 | 63 | PyO3 | Async and promises (48); Dynamic typing (13) |
+| 5 | `src/apps/xpubs/` | caution | 428 | 54 | PyO3 | String offsets and slicing (2); Async and promises (61) |
+| 5 | `src/apps/wallets/liquid/` | caution | 521 | 31 | PyO3 | String offsets and slicing (9); Runtime changes to code (2) |
+| 5 | `src/keystore/` | caution | 1138 | 13 | PyO3 | String offsets and slicing (13); Async and promises (168) |
+| 5 | `src/apps/wallets/` | caution | 1443 | 0 | PyO3 | String offsets and slicing (15); Runtime changes to code (3) |
+| 5 | `src/hosts/` | caution | 1314 | 0 | PyO3 | String offsets and slicing (14); Hash iteration order (1) |
+| 6 | `boot/debug/` | caution | 112 | 66 | PyO3 | Runtime changes to code (2); Async and promises (33) |
+| 6 | `src/specter.py` | caution | 583 | 36 | PyO3 | String offsets and slicing (4); Runtime changes to code (3) |
+| 7 | `src/main.py` | caution | 58 | 92 | PyO3 | Runtime changes to code (4) |
+| 8 | `simulate.py` | ready | 8 | 100 | PyO3 | - |
+| 8 | `hil/` | caution | 844 | 0 | PyO3 | String offsets and slicing (8); Hash iteration order (1) |
+
+## PyPI dependencies
+
+| Package | Units | Rust | Fit | Note |
+| --- | ---: | --- | --- | --- |
+| `lvgl` | 10 | ? | unknown |  |
+| `embit` | 9 | ? | unknown |  |
+| `pyb` | 7 | ? | unknown |  |
+| `micropython` | 4 | ? | unknown |  |
+| `secp256k1` | 4 | ? | unknown |  |
+| `bcur` | 2 | ? | unknown |  |
+| `display` | 2 | ? | unknown |  |
+| `microur` | 2 | ? | unknown |  |
+| `qrcode` | 2 | ? | unknown |  |
+| `ucryptolib` | 2 | ? | unknown |  |
+| `uscard` | 2 | ? | unknown |  |
+| `config` | 1 | ? | unknown |  |
+| `git-info` | 1 | ? | unknown |  |
+| `hwilib` | 1 | ? | unknown |  |
+| `lvqr` | 1 | ? | unknown |  |
+| `sdram` | 1 | ? | unknown |  |
+| `serial` | 1 | ? | unknown |  |
+| `stm` | 1 | ? | unknown |  |
+| `uctypes` | 1 | ? | unknown |  |
+| `utime` | 1 | ? | unknown |  |
+
+## Blocked
+
+- `src/helpers.py`: Uses dynamic code (eval, code built at runtime or computed imports).
+
+## Risk guide
+
+- **String offsets and slicing** (High): Rust slices strings at UTF-8 byte offsets that fall on character boundaries. Convert offsets from the source's indexing units as needed and test with non-ASCII text.
+- **Dynamic code (eval, code built at runtime, computed import)** (High): eval, code built and run at runtime, and computed imports have no Rust equivalent. Keep this part in the original language or replace it with an explicit registry.
+- **Dynamic typing** (Medium): Values whose shape is checked at runtime need an explicit Rust enum or `serde_json::Value`.
+- **Exceptions** (Low): Represent source exceptions with `Result`. Preserve the original exception type and message when errors cross the bridge.
+- **Async and promises** (Medium): Promises become futures. Bridge with napi-rs `async fn` or `wasm-bindgen-futures`, or keep the async shell in JS and port the sync core.
+- **Generators** (Medium): Lazy generators become iterators, or return a collected Vec across the bridge.
+- **Class inheritance** (Medium): Class hierarchies become traits plus composition; `instanceof` checks become enums.
+- **Number semantics** (Low): Python ints have no width: `&`, `|`, `^` and `>>` work on any size and read a negative number as two's complement with endless sign bits (`(1 << 70) | 1` is exact). A Rust integer has a fixed width: pick `i64`, `i128` or a bignum crate deliberately, and test negative values and values past 64 bits.
+- **Integer width and overflow** (Medium): Python ints never overflow; C, Go and Java ints wrap or are undefined on overflow. Pick i64, i128 or a bignum crate deliberately, and use wrapping_* where the source wraps.
+- **Division and modulo** (Medium): Python integer `//` and `%` floor toward negative infinity and the remainder takes the sign of the divisor. Rust `/` and `%` truncate. `div_euclid` and `rem_euclid` equal the floor forms only for a positive divisor (`7.div_euclid(-2)` is -3, Python's `7 // -2` is -4): write `q = a / b; if a % b != 0 && (a < 0) != (b < 0) { q - 1 }` and `r = a % b; if r != 0 && (r < 0) != (b < 0) { r + b }`, and record negative divisors. Floats floor too, but the formulas are for ints: `1.0 // 0.1` is 9.0 where `(1.0 / 0.1).floor()` is 10. A zero divisor raises ZeroDivisionError for ints and floats, where Rust panics for ints and gives an infinity or NaN for floats. Ints never overflow in Python, but `i64::MIN / -1` and `i64::MIN % -1` panic in Rust: use `checked_div` for the first and `wrapping_rem` for the second, whose answer is 0.
+- **Hash iteration order** (High): Set and map iteration order comes from the source language's hash function. A port cannot reproduce it: sort before output, or make the order part of the contract.
+- **Runtime changes to code** (High): Code that rewrites classes or modules at runtime has no Rust equivalent: keep it in the source language and port the stable parts.
+- **Clock and random numbers** (Low): Results that depend on the time or on random numbers differ on every run, so a plain recording cannot pin them down. Record with `record --pin-clock` (TS/JS with the napi bridge, Python): `Date.now()`, `new Date()` and `Math.random` (`time.time`, `datetime.now` and `random`) then return fixed values during record, diff and gate, and the port reads the same ones from `src/port/pinned.rs` (`now_ms()`, `random()`, a documented mulberry32). Or pass the time and the seed in as parameters.
+- **State outside the arguments (globals, environment)** (Medium): A function that reads or changes a module, package or global variable, or reads the environment, does not depend on its arguments alone: a port owns a second copy of the variable (other code of the source module no longer sees its changes) and a recording holds this machine's value. `bridge` keeps such an export in the source language; port it together with the state, or pass the state in as a parameter.
