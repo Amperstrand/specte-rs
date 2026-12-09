@@ -34,24 +34,33 @@ and takes one from the words the `mnemonic` command sends.
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
-hash functions (`low-memory` of `specte-crypto`). At `main` (`66d823a`) that build does not
-link at `opt-level = 3` (5,816 bytes over the flash in `.rodata` and 5,900 in `.data`, the
-linker's figures); it links with `opt-level = "s"`, set for one build, and with `2`:
+hash functions (`low-memory` of `specte-crypto`). The board's profile is `opt-level = "s"`
+(`rust/board/Cargo.toml`; the owner's decision of 2026-12-09, #45). At `opt-level = 3` that
+build does not link (5,856 bytes over the flash on `main` of 2026-12-09: 5,752 in `.rodata`
+and 5,836 in `.data`, the linker's figures), since `main` took the addresses of the wallets
+and the lock (#30, #40) and the identity of the image, the figures of the wallet's calls and
+the entropy of the chip (#31). Both images are built the same way:
 
 ```
 cargo build --release -p specte-board   # the recorded answers
-CARGO_PROFILE_RELEASE_OPT_LEVEL=s cargo build --release -p specte-board --features wallet
+cargo build --release -p specte-board --features wallet
 ```
 
 | firmware, release | text | data | bss | left in the flash |
 |---|---|---|---|---|
-| the recorded answers (default), `opt-level = 3` | 854,424 | 80 | 7,760 | 1,242,608 |
-| the recorded answers (default), `opt-level = "s"` | 730,364 | 80 | 7,768 | 1,366,704 |
+| the recorded answers, `opt-level = 3` | 854,424 | 80 | 7,760 | 1,242,608 |
+| the recorded answers, `opt-level = "s"` (the board's profile) | 730,364 | 80 | 7,768 | 1,366,704 |
 | the real wallet, small tables (`wallet`), `opt-level = "z"` | 1,341,384 | 84 | 8,224 | 755,676 |
-| the same, `opt-level = "s"` | 1,585,832 | 84 | 8,232 | 511,228 |
+| the same, `opt-level = "s"` (the board's profile) | 1,585,832 | 84 | 8,232 | 511,228 |
 | the same, `"s"` and the five crates of the crypto stack at `3` | 1,691,704 | 84 | 8,232 | 405,356 |
 | the same, `opt-level = 2` | 1,962,388 | 84 | 8,232 | 134,636 |
 | the same, `opt-level = 3` | does not link | | | 5,900 over |
+
+The rows are of six builds of one commit (`66d823a`), each in a build directory of its own,
+measured by the board window of 2026-12-09 (report 5). With the profile in the manifest, the
+same two builds of `main` of 2026-12-09 (after #25, #48 and #49) give: the recorded answers
+730,356, 80 and 7,768 (1,366,716 left); the real wallet 1,585,760, 84 and 8,232 (511,308
+left); the real wallet at `3` does not link, 5,856 over.
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
@@ -61,8 +70,8 @@ proves on the board was built at `db17eaf`, before both, and was 2,090,244 bytes
 6,908 left. The five crates of the crypto stack are `specte-crypto`, `secp256k1-sys`,
 `secp256k1`, `bitcoin_hashes` and `bip39`; at `"s"` they take 98,732 bytes of the text,
 where `miniscript` takes 225,836 (25 % of it: descriptor code the wallet compiles for each
-of its key types). The profile of the board is not changed (`opt-level = 3`): which profile
-the board runs is the owner's decision (#45). On the board, each built at `66d823a` and run
+of its key types). The profile of the board is `opt-level = "s"` since 2026-12-09: the owner's
+decision, taken on this table (#45). On the board, each built at `66d823a` and run
 with the journeys (once each; the image of `main` sixteen times; the image at `2` only with the
 fix of the CRC unit, Traps): a key is recovered in 35 to
 37 s at `"s"` and at `"z"` (36 to 38 s on the image built at `3`, report 4), and the wallet's
@@ -363,5 +372,5 @@ Not done on the board: a tap on the panel by a hand, a photograph of it, the SD 
 mainnet. A phrase of 24 words is recovered (`words24`), and a passphrase is entered and
 judged: the key does not change (defect 5). The device keeps nothing over a power cycle:
 every boot is a fresh device. The wallet firmware of `main` links at `opt-level = "s"` and
-at `2`, not at `3` (Build and test): which profile the board runs is the owner's decision
-(#45).
+at `2`, not at `3` (Build and test); `"s"` is the board's profile since 2026-12-09: the
+owner's decision (#45).
