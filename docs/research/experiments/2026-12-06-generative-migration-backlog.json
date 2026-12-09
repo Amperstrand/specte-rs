@@ -1,7 +1,7 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
- "updated": "2026-12-08T22:20:00Z",
+ "updated": "2026-12-09T17:45:55Z",
  "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done ; E8: the eleven button checks, one decision per class (GEN-024, GEN-025) ; 14:44 UTC: pull request #17 merged on the owner's word; GEN-024 done ; 12-08: the PIN row proposed with a rule of the view model (pull request #26); main's two models disagree after host requests (GEN-026); the parity's blind spot (GEN-027)",
  "priority_values": {
   "P1": "the gate must mean what it says before more work is judged by it",
@@ -17,7 +17,7 @@
   "done": "its success criteria are met and the result file is linked"
  },
  "rules": [
-  "An agent never changes a file that judges its own work; entries that touch tools/gate.sh, tools/supervisor.py, tools/status.py or python/specter_harness/ need an infrastructure worktree and the owner's word.",
+  "An agent never changes a file that judges its own work; entries that touch python/specter_harness/ need an infrastructure worktree and merge on a green gate with their evidence on it (D1, docs/coordination/DECISIONS.md, 2026-12-09); the owner's word is for tools/gate.sh, tools/supervisor.py, tools/status.py, tools/validate_spec.py, tools/compile_spec.py and tools/gen_robot.py",
   "Production work (kind 'production') keeps priority over process work when the owner has named a firmware goal; process work must not starve it.",
   "Every entry names its baseline metric and where the number comes from; a number without a source is not a baseline.",
   "A negative result is recorded in the entry ('measured' with the outcome), never deleted."
@@ -1094,12 +1094,14 @@
     "tools/specgen/explore.py"
    ],
    "artifacts": [
-    "docs/research/experiments/2026-12-08-board-tool-host-requests.md"
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md",
+    "docs/research/experiments/2026-12-09-host-commands-by-their-prefix.md",
+    "docs/research/experiments/2026-12-09-host-commands-by-their-prefix/"
    ],
    "baseline_metric": "on main fc23409 (#40 in) with the tier of before: 30 steps of the tier differ between the models, all the bare `backup` in 5 stories; with the generator corrected: 15, all `bip39:` in 11 stories (45 of 56 fields while a request is open)",
    "category": "spec",
    "dependencies": [
-    "the owner's word: python/specter_harness/spec.py is a file that judges",
+    "D1 (docs/coordination/DECISIONS.md): the spec model merges on a green gate in an infrastructure worktree; no word of the owner since 2026-12-09",
     "the port's lane for rust/model (set_mnemonic)"
    ],
    "estimated_effort": "small: one rule in `_host` (the table's prefix in place of the first word), a refusal for what matches no prefix, the flows' rows unchanged; then the ladder: the 15 steps of `bip39:` should agree and no story of the tier should send the bare word any more (the generator offers `bip39:` since #43)",
@@ -1110,7 +1112,10 @@
     "python/specter_harness/spec.py:659-662: the command is named by the first word of the request being its id",
     "tools/specgen/explore.py, host_templates: the literal \"backup\" (the legacy's form since the same change)",
     "/root/evidence/specte-rs/generative-migration/proposals/board-host-requests/regen-92f1871/ (the regenerated tier, its ladder: report.md, rust-divergences.txt, robot-legacy_sim.log)",
-    "python/specter_harness/spec.py:659-672 (`_host`: the first word of the request as the command's id) and spec/flows/host.json, `commands`: the prefixes of the 18 rows"
+    "python/specter_harness/spec.py:659-672 (`_host`: the first word of the request as the command's id) and spec/flows/host.json, `commands`: the prefixes of the 18 rows",
+    "2026-12-09: pull request #91 merged (`549e920`): the spec model names a request by the prefix of its row and refuses what is no mnemonic; ten known answers in tools/specgen/test_host_commands.py (10 of 10 on the model as it is; 6 failures and 20 errors on the model as it was)",
+    "2026-12-09, the ladder before and after, four tiers: main 188e2d1 15 differing steps of 2,491 and the branch 86aec58 0 of 2,501; main 460931c 15 of 2,491 and the merge a00e14e 0 of 2,501; the 52 whole-snapshot fields the same lines in the four runs; during a host request 45 differing snapshots, then 0 (docs/research/experiments/2026-12-09-host-commands-by-their-prefix.md)",
+    "2026-12-09, not done: the second half. A host's `set_mnemonic <mnemonic>` is answered `success`, with no screen, by both models (the row of the command table names it, and its gui is a string where each model looks for a list); the legacy's host path refuses it: no app has the prefix, and the command lives in the calls between apps (specter-diy src/specter.py:224-237). The last line of #88"
    ],
    "experiment": "Measured 12-08 19:43 to 19:45 UTC. Spec model, one-shot path: `backup` gives prompt.backup and success; `bip39: <12 words>` gives mnemonic.imported with no answer, for Confirm and Cancel alike and for words that make no key. Device crate of main fc23409 over its console: `backup` is refused with the legacy's error; `bip39:` gives success, error: User cancelled, error: Invalid mnemonic!; `set_mnemonic <words>` gives success for Confirm and for Cancel alike. The legacy: `backup` is no request (no app claims it), `bip39:` is the backup app's, `set_mnemonic` is a call between apps. 12-08 20:08 to 20:19 UTC, the tier regenerated with the generator's requests corrected and the whole ladder on it: 15 steps on which the models differ, all `bip39:` (30 before, all the bare `backup`); the legacy firmware on its simulator shows the backup prompt for `bip39: <words>` (gen.002), as the Rust model does and the spec model does not; the port answers `set_mnemonic` from a host with success for Cancel as for Confirm. 12-08 21:35 UTC, the size of the fix read in the code: the spec's table of the host's commands (`spec/flows/host.json`) carries each command's prefix as the legacy's source has it (`backup`: `bip39:`; `import_mnemonic`, `verify_address`, the exports: detected); the model names the command by the first word of the request being the command's id (`python/specter_harness/spec.py:659-662`) and sniffs the payload only then. The proposal: name the command by the table's prefix, as the firmware does, and answer what matches nothing with the firmware's refusal; a change to two files that judge.",
    "hypothesis": "The spec model names a command by the first word of the request being its id and takes every other request for a mnemonic import; the legacy names it by the app's prefix and checks the words. With the rule of the legacy in the spec model, and `set_mnemonic` refused from a host in the port, the 30 steps of the tier that differ with #40 become 0, and the request of the backup app can be judged on every executor.",
@@ -1123,11 +1128,12 @@
     "GEN-029"
    ],
    "risk": "low: the spec model and the port change towards the legacy's source; the generator's change is in a file that discovers, not one that judges",
-   "status": "owner-decision",
+   "status": "in-progress",
    "success_criteria": "the spec model answers `backup` with the legacy's refusal and `bip39: <words>` with prompt.backup and its three answers; the port refuses `set_mnemonic` from a host; on the next tier, 0 steps differ between the models on these requests",
    "title": "The spec model names a command by the word before the space being its id, and the port takes a call between apps for a request of the host (backup, bip39:, set_mnemonic)",
    "id": "GEN-030",
-   "measured": "2026-12-08"
+   "measured": "2026-12-09",
+   "owner": "research lane (Herdr pane w16:p35; #71, pull request #91 for the first half)"
   },
   {
    "affected_components": [
@@ -1168,7 +1174,7 @@
   {
    "id": "GEN-032",
    "title": "The derivation screen's label \"m/\" is in the table of screens and in no state of the flows: both models draw the screen without it, and no executor can see it",
-   "status": "owner-decision",
+   "status": "in-progress",
    "priority": "P2",
    "category": "spec",
    "kind": "production",
@@ -1194,7 +1200,9 @@
     "the console's answer for the state: {\"buttons\": [], \"labels\": [], \"screen\": \"DerivationScreen\", \"template\": \"derivation_input\", \"title\": \"Enter derivation path\"}; the spec model's snapshots: labels [] (regen-92f1871/verify-regen/python-snapshots.jsonl)",
     "python/specter_harness/spec.py:372-378 (_labels_of: the sections of a menu; nothing else)",
     "specter-diy src/gui/screens/input.py:345-360 (DerivationScreen.__init__: the label `m/`, the textarea at PADDING + 40, one line, its cursor hidden) and :366-392 (cb: OK hands back \"m/\" with the text typed)",
-    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-04-wallet-on-the-board.md, defect 3 (\"Enter custom derivation\" is a stub)"
+    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-04-wallet-on-the-board.md, defect 3 (\"Enter custom derivation\" is a stub)",
+    "2026-12-09: claimed by the research lane (#72, 11:47 UTC); no worktree yet",
+    "2026-12-09 11:53 UTC: seen on the board's own panel: the three pictures are the same files as the loopback's (docs/research/experiments/2026-12-09-derivation-screen-on-the-board.md; #72, comment of 17:16 UTC)"
    ],
    "artifacts": [
     "/root/evidence/specte-rs/generative-migration/proposals/derivation-keypad-panel/"
@@ -1205,7 +1213,8 @@
     "GEN-031",
     "2026-12-07-hardware-hil report 4, defect 3"
    ],
-   "owner_approval_required": true
+   "owner_approval_required": true,
+   "owner": "research lane (Herdr pane w16:p35; #72)"
   }
  ]
 }

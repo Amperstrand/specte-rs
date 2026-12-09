@@ -55,6 +55,10 @@ branch named with it.
 | 12-08 21:18 to 21:48 | #42: its lane asked to put `main` under its head and to say when it is final; gated on that head (`e49e8c7`, re-based; its cold ladder, the lines of `main`) and merged (`2b3ed1c`) | 30 min |
 | 12-08 21:48 to 22:06 | #41: one conflict in the model's file, resolved by its lane; gated (`da90a02`) and merged (`dad0090`): the order of the owner's word complete | 18 min |
 | 12-08 22:10 to 22:20 | the keypad of the derivation screen seen through the loopback's framebuffer (`tools/fb.py --loopback`): drawn as the theme says, the keys act; the label `m/` of the legacy's screen missing from both models (GEN-032; lesson 2.28) | 10 min |
+| 12-09 11:49 to 11:53 | the derivation screen read on the board's own panel through its console (`!fb`): the keypad of #41 drawn, the keys of #42 acting, the three pictures the same files as the loopback's; the seat released, the board as found | 5 min |
+| 12-09 12:04 to 12:17 | GEN-030 (#71): two ladders side by side (`main` and the branch: 15 differing steps, then 0), the change committed (`86aec58`), its full ladder started detached; the session killed by the host's lack of memory | 13 min |
+| 12-09 13:44 | the full ladder ended by itself: 0 differing steps; the build of the simulator lost to the same lack of memory | 87 min, unattended |
+| 12-09 16:53 to 17:31 | resumed from a handoff: `main` had moved twice (gated on `a00e14e`, then on `da0e19c`); #88 and #89 filed; #91 opened, gated and merged (`549e920`); the second half of GEN-030 found open (lessons 2.29 to 2.31) | 38 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
 
@@ -515,6 +519,45 @@ it is called seen (`rust/board/tools/fb.py --loopback`); the picture goes to the
 
 Rule: parity between the models says they agree, not that either is the legacy; the panel is an
 executor too, and it is read with a picture.
+
+### 2.29 A check with nothing to compare says "the same"
+
+Three times in one day a comparison passed on empty inputs, each time in the voice of a true line.
+The release of the board's seat said IDENTICAL after comparing two files that were not there. The
+read-back of two issues said identical after splitting their addresses at the first colon and
+comparing two empty strings. A count of the snapshot differences anchored its pattern to a line
+that begins with two spaces, found 0 fields in four listings, and called the four sets the same.
+
+Changed: a comparison in a check prints what it compared, how many things and from which files,
+and refuses to pass on an empty input.
+
+Rule: a check that can pass on nothing is not a check; it says how many things it compared, or it
+says nothing.
+
+### 2.30 A line cut off is not a fact
+
+The issue of the departures (#88) was drafted with five lines. One said that the Rust model takes
+`wpkh(` for a descriptor: a line my own output had cut off after `starts_wit`. Checked at the
+source before filing, the model has no such line; the departure was the old spec model's, and the
+change of the day removed it. The issue was filed with four.
+
+Changed: before a record cites a line of code, the line is read whole, by a search for its exact
+text, in the file it cites.
+
+Rule: a tool's output that ends in an ellipsis is a question, not an answer.
+
+### 2.31 What must outlive the session is started detached, and its result written to a file
+
+The session died at 12:17 UTC with the host out of memory. The full ladder, started with
+`setsid nohup`, a log on disk and its report in a file, ran to its end and was read five hours
+later. The filing of two issues, run in the foreground of the session, left no trace but a draft.
+A handoff restated a rule from memory, that the spec model needs the owner's word; D1 says
+otherwise, and the owner corrected it.
+
+Changed: a run longer than a tool call is started detached, with its log and its result on disk; a
+handoff quotes a rule with its file and its entry.
+
+Rule: the session is not the keeper of a run; the disk is.
 
 ## 3. What is repeatable now
 
