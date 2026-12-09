@@ -275,6 +275,18 @@
           "text": "{{message}}"
         },
         {
+          "role": "table",
+          "type": "table",
+          "box": [
+            20,
+            118,
+            440,
+            312
+          ],
+          "optional": true,
+          "note": "the table of a mnemonic that the backup app puts 30 under the message of its prompt (MnemonicTable(scr), src/apps/backup.py:27-28); shown on prompt.backup only. 118 is the top of a one-line message plus 30, as the legacy's alignment says; not measured on the panel"
+        },
+        {
           "role": "warning",
           "type": "label",
           "style": "warning",

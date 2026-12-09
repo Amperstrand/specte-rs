@@ -1211,6 +1211,63 @@
       ]
     },
     {
+      "id": "host.backup",
+      "title": "bip39: asks on a prompt that lists the words; Cancel answers the cancellation, Confirm loads them",
+      "tags": [
+        "host",
+        "usb"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true,
+          "usb_pre_enabled": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "host",
+          "request": "bip39: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+          "confirm": "Cancel",
+          "expect": {
+            "screen": "prompt",
+            "title": "Load this mnemonic to memory?",
+            "message": "Mnemonic:",
+            "response": "error: User cancelled"
+          }
+        },
+        {
+          "action": "host",
+          "request": "bip39: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+          "confirm": "Confirm",
+          "expect": {
+            "screen": "prompt",
+            "title": "Load this mnemonic to memory?",
+            "message": "Mnemonic:",
+            "response": "success"
+          }
+        }
+      ]
+    },
+    {
       "id": "host.signmessage",
       "title": "signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error",
       "tags": [

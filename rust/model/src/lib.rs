@@ -2258,6 +2258,13 @@ fn kth_place(places: &[Place], k: usize) -> Option<usize> {
     places.iter().position(|place| places.iter().filter(|other| other < &place).count() == k).map(|at| places[at].2)
 }
 
+/// The states that show a table their screen marks optional: the table of screens says of
+/// such a widget that it is not on every state of the screen, and the compiled spec keeps
+/// that it is optional, not where it is. The backup app of the legacy puts a table of the
+/// mnemonic 30 under the message of its prompt (`MnemonicTable(scr)`,
+/// src/apps/backup.py:27-28), on the state `prompt.backup` and nowhere else.
+const OPTIONAL_TABLE_ON: [&str; 1] = ["prompt.backup"];
+
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
     let theme = &spec.theme;
     let colors = &theme["colors"];
@@ -2426,6 +2433,9 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                                          action: toggle_action(row), track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() });
             }
             ("table", _) if table_cols.len() >= 2 => {
+                if w["optional"].as_bool() == Some(true) && !OPTIONAL_TABLE_ON.contains(&snap.state.as_str()) {
+                    continue;
+                }
                 let (iw, wd) = (table_cols[0], table_cols[1]);
                 let row_h = if h > 0 { h / table_rows } else { 26 };
                 for (i, word) in words.iter().enumerate() {
@@ -2695,6 +2705,26 @@ mod view_model_tests {
         model.vars.insert("progress".into(), Var::Str("42%".into()));
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert!(vm.labels.iter().any(|l| l.y == 524 && l.text == "42%"), "{:?}", vm.labels);
+    }
+
+    #[test]
+    fn the_backup_prompt_is_a_prompt_with_the_table_under_its_message() {
+        // the backup app of the legacy shows a Prompt with a MnemonicTable 30 under its
+        // message (src/apps/backup.py:26-29), not a MnemonicPrompt: the class is Prompt, the
+        // message is on the screen, and the table lists the words of the request
+        let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+        let phrase = model.spec.test_mnemonic.get("phrase").cloned().expect("the spec keeps its test phrase");
+        let snap = model.host_begin(&format!("bip39: {phrase}")).expect("the words make a key: the prompt opens");
+        assert_eq!((snap.template.as_str(), snap.legacy_class.as_str()), ("prompt", "Prompt"));
+        assert_eq!((snap.title.as_str(), snap.message.as_str()), ("Load this mnemonic to memory?", "Mnemonic:"));
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        let table: Vec<_> = vm.labels.iter().filter(|l| l.w == 40 || l.w == 180).collect();
+        assert_eq!(table.len(), 24, "twelve rows of an index and a word; labels: {:?}", vm.labels);
+        assert_eq!(cells(&vm, 118), vec![(20, 40, "1"), (60, 100, "abandon")]);
+        assert_eq!(cells(&vm, 118 + 11 * 26), vec![(20, 40, "12"), (60, 100, "about")]);
+        // a prompt that is not the backup app's carries no table
+        let (_, vm) = vm_of("prompt.setlabel");
+        assert!(!vm.labels.iter().any(|l| l.w == 40 || l.w == 180), "labels: {:?}", vm.labels);
     }
 
     #[test]
