@@ -5199,6 +5199,13 @@
     },
     {
      "action": "host",
+     "expect": {
+      "response": "error: Application error: Invalid mnemonic!"
+     },
+     "request": "bip39: zebra"
+    },
+    {
+     "action": "host",
      "confirm": "Cancel",
      "expect": {
       "message": "Mnemonic:",
@@ -5224,7 +5231,7 @@
     "host",
     "usb"
    ],
-   "title": "bip39: asks on a prompt that lists the words; Cancel answers the cancellation, Confirm loads them"
+   "title": "bip39: words that make no key are refused before any screen; a prompt lists the words; Cancel answers the cancellation, Confirm loads them"
   },
   {
    "id": "host.signmessage",

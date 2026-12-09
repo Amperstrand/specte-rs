@@ -1212,7 +1212,7 @@
     },
     {
       "id": "host.backup",
-      "title": "bip39: asks on a prompt that lists the words; Cancel answers the cancellation, Confirm loads them",
+      "title": "bip39: words that make no key are refused before any screen; a prompt lists the words; Cancel answers the cancellation, Confirm loads them",
       "tags": [
         "host",
         "usb"
@@ -1242,6 +1242,13 @@
         {
           "action": "click",
           "label": "<DONE>"
+        },
+        {
+          "action": "host",
+          "request": "bip39: zebra",
+          "expect": {
+            "response": "error: Application error: Invalid mnemonic!"
+          }
         },
         {
           "action": "host",
