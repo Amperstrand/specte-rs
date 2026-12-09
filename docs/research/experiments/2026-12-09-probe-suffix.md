@@ -5,7 +5,8 @@ pane `w16:p3W`, worktree `specte-rs-rust-anything`, branch `imp-008/probe-suffix
 `origin/main` at `549e920`. A first run at `0dadbef`, before `549e920` changed how the spec model
 of Python names a request of the host (#71), gave the same numbers. From
 `2026-12-09-rust-anything.md`, M3. The raw outputs are in the directory beside this file. The unit
-is #94; what was found on the way is #92 and #93.
+is #94; what was found on the way is #92 and #93. Since #111 three of the stories of the
+parked branch are on `main`, and the gate lets 2 of the 14 through; a section below says which.
 
 ## Question
 
@@ -135,6 +136,49 @@ Robot suite merge by themselves. The changes of the branch to both models are of
 `main` has changed both since, #71 on the naming of a request among them, and the `host.*`
 stories were written against the model of the branch.
 
+## Three of the twelve stories, carried to `main`
+
+The owner's word of 2026-12-09 was to salvage the parked branch where it makes sense (#103). Each
+of its 12 stories was replayed on its own on `main`, in both models; the candidates then ran on
+the legacy simulator (`carried-estimate.txt`). Three pass everywhere as they are. They are on
+`main` since #111, word for word and in the order of the parked file:
+
+| story | its title on the branch |
+|---|---|
+| `wipe.cancel` | Wipe the device: Cancel returns to the Settings menu and keeps the key |
+| `wipe.cancel_no_key` | Wipe the device from the first-boot menu: Cancel returns to that menu |
+| `home.menus_exact` | Main menu and Settings menu on regtest: exactly these entries, no Blinding key and nothing else |
+
+What they are worth, from the script of the planted defects, unchanged, on two copies of the same
+base (`carried-stories.txt`):
+
+| | `main` at `2d6ace0`, without the three | the same, with the three |
+|---|---|---|
+| its summary line | `seeded defects: 23, alive 5 ['SD-04', 'SD-05', 'SD-12', 'SD-13', 'SD-21']` | `seeded defects: 23, alive 2 ['SD-12', 'SD-13']` |
+
+The verdicts that change are those of SD-04, SD-05 and SD-21, and no other. `wipe.cancel` passes
+through one stand-in in the Rust model, the number the story test reported, and says so in
+`rust/model/tests/fallbacks.json`.
+
+What the other nine wait for:
+
+- `wipe.confirm` and `pin.wrong_until_wipe` pass in both models and on `rust_sim`, and fail on the
+  legacy simulator with a broken pipe (`carried-legacy-sim.txt`): the simulator process ends when
+  the firmware reboots after a wipe. The parked lane changed `device.py` and `legacy_sim.py` to
+  boot the same storage again. That is the harness, which is the owner's word (#109).
+- `host.addwallet_foreign_path` passes in the Python model and fails in the Rust model.
+- Five fail in both models at the same step: `host.xpub_invalid_path`,
+  `host.addwallet_foreign_fingerprint`, `host.addwallet_no_origin`, `host.request_without_app` and
+  `host.unknown_mnemonic_cancel`. The sixth, `host.addwallet_without_prefix`, crashes the Python
+  model (#105) and fails in the Rust model at step 6. With #71, #99 and #106 on `main`, the models
+  do not answer those requests as the firmware does.
+
+How the estimate went wrong twice before it was right, since it is the lesson of this section: a
+replay that ends without its summary line is no pass. The twelve were first replayed in one run,
+and the last of them crashed the Python model, so it stood as passing. And the Rust model reads
+its stories from the compiled spec, so a Rust run made before `tools/compile_spec.py` had not
+seen them at all.
+
 ## What this says
 
 1. A probe reads more of each state a story reaches; it does not reach a state no story reaches.
@@ -150,7 +194,7 @@ stories were written against the model of the branch.
    7 that were alive).
 5. A measurement of `main` says what `main` notices, not what exists. The answer to the first
    four points was written on 2026-12-06 and is parked: there 22 of 23 plants are killed; here 5
-   of the 14 that apply are let through.
+   of the 14 that apply were let through, 2 since three of its stories were carried over.
 
 ## Limits
 
@@ -171,21 +215,24 @@ stories were written against the model of the branch.
 
 The asks are in #94. Where the parked branch stands in the order of landings is #50.
 
-1. The line of #92 on `main`. The parked branch has the line and a story that keeps it
-   (`wipe.cancel`); `main` has neither.
-2. The parked branch: land its 12 stories with the model changes they were written against, or
-   carry the stories to the models of today, one group at a time. That is a decision for the
-   owner. Until then `main` notices 9 of the 14 plants that apply to it.
+1. Done for the line of #92: it is on `main` (#99), and `wipe.cancel`, the story that keeps it,
+   since #111.
+2. The parked branch: three of its 12 stories are on `main` (#103, #111). `wipe.confirm` and
+   `pin.wrong_until_wipe` pass in both models and wait for the legacy simulator to boot again
+   after a wipe (#109). The seven `host.*` stories wait for the models to answer as the firmware
+   does (#71, #88). What is left of the branch is the owner's decision (#50). `main` now notices
+   12 of the 14 plants that apply to it.
 3. SD-12 is alive on both: the one story missing everywhere is the settings menu of a device
    without a key.
 4. Whether the twins become a generated suite. A set costs one run of `validate_spec.py` and one
    of `cargo test`. A standing form changes `spec/stories` or `tools/gen_robot.py`, which are
-   owner-gated. It matters less while the 12 stories are parked: they kill four of the five.
+   owner-gated. It matters less now: of the two that are left, one has a story that waits for
+   #109.
 5. #93: the popup the Rust replay reports for a repeated request.
 
 Withdrawn from the first version of this record: to re-anchor the nine plants to `main` (they
 are right where they are, and all of them apply on the parked branch), and to write a story for
-the PIN screen when the wipe is due (`pin.wrong_until_wipe` exists, parked).
+the PIN screen when the wipe is due (`pin.wrong_until_wipe` exists, and waits for #109).
 
 ## Reproduce
 
@@ -208,7 +255,27 @@ On two copies of `549e920` (the tool refuses a checkout):
 Without `--target` cargo builds beside the copies, a cold build of the model crate; pass a warm
 build directory to keep the run short.
 
+For the two runs of `carried-stories.txt`, the script of the planted defects, unchanged, with a
+warm build directory; once with the `main` of the run, once with the commit that carries the three
+stories:
+
+    mkdir -p /tmp/x/tree /tmp/x/pristine
+    git archive <commit> | tar -x -C /tmp/x/tree
+    cp -r /tmp/x/tree /tmp/x/pristine
+    env CARGO_TARGET_DIR=<warm build directory> CARGO_BUILD_JOBS=4 \
+        python3 docs/research/experiments/seeded_defects.py --tree /tmp/x/tree \
+        --pristine /tmp/x/pristine --python python3 --out /tmp/x/seeded.json
+
+The two stories that wait for #109, on the legacy simulator, in a copy with the nine stories left
+parked appended, the spec compiled and the suites generated again:
+
+    tools/netns-exec .venv/bin/robot --pythonpath python --variable SPECTER_TARGET:legacy_sim \
+        --test wipe.confirm --test pin.wrong_until_wipe tests/robot/generated/legacy_v1.robot
+
 The files beside this record: `probe-set-1.txt` and `probe-set-1.json` (probe set 1, 23 defects),
 `probe-set-2.txt` and `probe-set-2.json` (probe set 2, the five), `reach.txt`, `stale-frame.txt`;
 and of the parked branch: `parked-branch.txt` (the script of the planted defects on a copy of
-`9a00b70`), `parked-reach.txt`, `parked-merge.txt`.
+`9a00b70`), `parked-reach.txt`, `parked-merge.txt`. Of the carried stories: `carried-estimate.txt`
+(the twelve in both models and on the legacy simulator), `carried-stories.txt` (the script of the
+planted defects before and after, same base), `carried-legacy-sim.txt` (the two that fail on the
+legacy simulator).

@@ -1,0 +1,26 @@
+The twelve stories of origin/amperstrand/test-quality (9a00b70) that main does not have,
+replayed on main. Python model: tools/validate_spec.py --only <story>, each story on its own, in a
+copy of main at 2d6ace0 with the nine stories not yet carried appended (so that --only finds
+them). Rust model: the story test of the Rust model on the same copy after tools/compile_spec.py
+(136 stories); the Rust model reads its stories from the compiled spec. The three carried
+stories: the same replay on the branch, and the gate of #111 for the legacy simulator.
+Legacy simulator: the gate of the branch with five stories (70 tests, 68 passed) and, for the
+two that failed, the run of carried-legacy-sim.txt. Not run for the seven host.* stories.
+
+story                              Python model                             Rust model                                   legacy simulator                   where it stands
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+wipe.cancel                        ok                                       ok                                           pass                               carried (#111)
+wipe.cancel_no_key                 ok                                       ok                                           pass                               carried (#111)
+wipe.confirm                       ok                                       ok                                           FAIL: BrokenPipeError, the firm... waits for the harness to boot again after a wipe (#109)
+pin.wrong_until_wipe               ok                                       ok                                           FAIL: BrokenPipeError, the devi... waits for the harness to boot again after a wipe (#109)
+home.menus_exact                   ok                                       ok                                           pass                               carried (#111)
+host.xpub_invalid_path             FAIL   - step 6: response: expected '... FAIL step 6: response: expected "error: I... not run                            both models depart from the firmware; the naming of a request (#71, #88)
+host.addwallet_foreign_path        ok                                       FAIL step 5: screen: expected "prompt", m... not run                            the two models disagree
+host.addwallet_foreign_fingerprint FAIL   - step 5: screen: expected 'pr... FAIL step 5: screen: expected "prompt", m... not run                            both models depart from the firmware; the naming of a request (#71, #88)
+host.addwallet_no_origin           FAIL   - step 5: screen: expected 'pr... FAIL step 5: screen: expected "prompt", m... not run                            both models depart from the firmware; the naming of a request (#71, #88)
+host.request_without_app           FAIL   - step 5: response: expected "... FAIL step 5: response: expected "error: C... not run                            both models depart from the firmware; the naming of a request (#71, #88)
+host.unknown_mnemonic_cancel       FAIL   - step 5: screen: expected 'mn... FAIL step 5: screen: expected "mnemonic_p... not run                            both models depart from the firmware; the naming of a request (#71, #88)
+host.addwallet_without_prefix      CRASH IndexError: list index out of r... FAIL step 6: title: expected "Add wallet ... not run                            the Python model crashes (#105); fails in the Rust model
+
+A replay that ends without its summary line is no pass: host.addwallet_without_prefix crashes
+the Python model, and a run of the twelve in one piece ends there.
