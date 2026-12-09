@@ -187,11 +187,11 @@ settings and judges the key after it, registers a wallet from the host and signs
 locks the device and sees it refuse, resets, makes a key from the entropy of the chip and
 exports it again, and recovers 24 words. Four of these are probes, and each runs alone with
 `--probe`:
-`session`, `export-more` and `derivation` are journeys the port failed on a defect that `main`
-has fixed (#40, #42), kept as their regression journeys; `passphrase` is a journey the port
-fails on a defect it still has, and says `KNOWN FAIL` until the port derives the key again
-from its words with it. A `click` whose text names no button the screen shows is refused by
-the tool, not sent. It writes every line, the pictures and `journey.json` to `--out`:
+`session`, `export-more`, `derivation` and `passphrase` are journeys the port failed on a
+defect that `main` has fixed (#40, #42, #51), kept as their regression journeys; the first
+three pass on the board, and `passphrase` passes on the loopback and has not been run on the
+board since the fix (#53). A `click` whose text names no button the screen shows is refused
+by the tool, not sent. It writes every line, the pictures and `journey.json` to `--out`:
 
 ```
 python3 rust/board/tools/journey.py --loopback --real --out /tmp/journey
@@ -363,14 +363,17 @@ wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, f
   second and the fourth: `tools/journey.py --probe session`, `--probe export-more`, the
   `generate` journey and the `backup` rows of `tools/commands.py` say PASS where they said
   FAIL; the two probes stay as the regression journeys of what was fixed. #42 took the
-  third (`--probe derivation`). The fifth is still there: a passphrase entered in the
-  settings does not change the key (the legacy derives the key again from its words with
-  the passphrase, `set_mnemonic(password=..)`), so the fingerprint stays that of the words
-  alone: `--probe passphrase` says `KNOWN FAIL`.
+  third (`--probe derivation`). The fifth was on this image: a passphrase entered in the
+  settings did not change the key (the legacy derives the key again from its words with
+  the passphrase, `set_mnemonic(password=..)`), so the fingerprint stayed that of the words
+  alone, and `--probe passphrase` said `KNOWN FAIL`. #51 takes it on `main`: the probe
+  passes on the loopback, and judges too that the key of the words alone is answered again
+  with no passphrase typed.
 
 Not done on the board: a tap on the panel by a hand, a photograph of it, the SD card,
 mainnet. A phrase of 24 words is recovered (`words24`), and a passphrase is entered and
-judged: the key does not change (defect 5). The device keeps nothing over a power cycle:
+judged: the key does not change on this image (defect 5, taken by #51 on `main`: not run on
+the board since). The device keeps nothing over a power cycle:
 every boot is a fresh device. The wallet firmware of `main` links at `opt-level = "s"` and
 at `2`, not at `3` (Build and test); `"s"` is the board's profile since 2026-12-09: the
 owner's decision (#45).
