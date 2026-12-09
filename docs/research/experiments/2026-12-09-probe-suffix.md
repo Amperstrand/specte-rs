@@ -190,8 +190,8 @@ is never false:
 - Both models start it at True (`python/specter_harness/spec.py:81`,
   `rust/model/spec.json:148`), and the Rust model reads the same guard (`spec.json:659-661`).
 - The firmware asks `hasattr(self.keystore, "show_mnemonic")` (`src/specter.py:403` at
-  `fa39eb7`), and every class of keystore in its `src/keystore/` is `RAMKeyStore` or under it,
-  which defines the method (`src/keystore/ram.py:367`).
+  `fa39eb7`); of the keystore classes in its `src/keystore/` every one but the base `KeyStore`
+  is `RAMKeyStore` or under it, and `RAMKeyStore` defines the method (`ram.py:367`).
 
 So the item is offered with the guard and without it, in every state of every story. A story
 could see the plant only by setting the flag false in its setup: a device that does not exist.
