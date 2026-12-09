@@ -10,7 +10,7 @@
 use core::ptr::addr_of;
 use embassy_stm32::crc::Crc;
 use embassy_time::Instant;
-use specte_device::identity::{crc32_of_flash, ImageIdentity};
+use specte_device::identity::{crc32_of_flash, image_bytes, ImageIdentity};
 
 /// Where the flash is, and so where the image begins.
 const FLASH: usize = 0x0800_0000;
@@ -51,21 +51,17 @@ impl Digest {
 }
 
 /// How many bytes of the flash the image fills: up to the end of the initial values of
-/// `.data`. `Err` when the linker's marks are outside the flash.
-fn image_bytes() -> Result<usize, &'static str> {
+/// `.data`, from the marks of the linker. The arithmetic is `image_bytes` of
+/// `specte_device::identity`, where it is tested on the host.
+fn image_len() -> Result<usize, &'static str> {
     // the addresses of three symbols the linker defines; nothing is read through them
-    let (load, begin, end) = (
+    image_bytes(
+        FLASH,
         addr_of!(__sidata) as usize,
         addr_of!(__sdata) as usize,
         addr_of!(__edata) as usize,
-    );
-    let bytes = load
-        .checked_sub(FLASH)
-        .and_then(|code| end.checked_sub(begin).map(|data| code + data));
-    match bytes {
-        Some(bytes) if bytes > 0 && bytes <= FLASH_BYTES => Ok(bytes),
-        _ => Err("the linker's marks are outside the flash"),
-    }
+        FLASH_BYTES,
+    )
 }
 
 /// Hand the unit bytes as the image lies in memory: a word at a time, each byte-swapped so
@@ -102,7 +98,7 @@ pub fn digest(crc: &mut Crc<'_>) -> Digest {
     let unit_agrees = crc.read() == crc32_of_flash(example);
 
     let began = Instant::now();
-    let identity = image_bytes().map(|bytes| {
+    let identity = image_len().map(|bytes| {
         // SAFETY: the flash is memory-mapped at `FLASH`, read-only, and holds the running
         // image: the range was just shown to lie inside it.
         let image = unsafe { core::slice::from_raw_parts(FLASH as *const u8, bytes) };
