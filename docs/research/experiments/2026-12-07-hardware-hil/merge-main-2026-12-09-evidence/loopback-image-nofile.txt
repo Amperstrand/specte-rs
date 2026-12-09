@@ -1,0 +1,5 @@
+# with the fix: an image that cannot be read is refused before the console is opened
+# .venv/bin/python tools/run_stories.py --target serial --console socket://127.0.0.1:7137 --image /tmp/opencode/hil-spike/no-such-image.bin --wipe --suite wallet_types
+--target serial is refused, nothing was sent to any board, the exit code is 2:
+  - --image /tmp/opencode/hil-spike/no-such-image.bin gives no identity to compare with: [Errno 2] No such file or directory: '/tmp/opencode/hil-spike/no-such-image.bin'
+rc=2

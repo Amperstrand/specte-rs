@@ -1,0 +1,109 @@
+--- a/rust/model/src/lib.rs
++++ b/rust/model/src/lib.rs
+@@ -88,6 +88,8 @@
+     pub host_result: Option<String>,
+     #[serde(default)]
+     pub pipeline: Option<String>,
++    #[serde(default)]
++    pub error: Option<String>,
+ }
+ 
+ fn default_depth() -> J {
+@@ -424,7 +426,7 @@
+             pad: vec![],
+             pad_seq: 0,
+         };
+-        m.enter(start, 1, "");
++        m.enter(start, 1, "", None);
+         m
+     }
+ 
+@@ -439,7 +441,7 @@
+ 
+     /// Close the popup of a finished host request (what "OK" on the last alert does).
+     pub fn close_host_popup(&mut self) -> Snapshot {
+-        self.enter("$pop", 1, "")
++        self.enter("$pop", 1, "", None)
+     }
+ 
+     pub fn str_var(&self, key: &str) -> String {
+@@ -532,7 +534,7 @@
+         snap
+     }
+ 
+-    fn enter(&mut self, target: &str, depth: usize, pipeline: &str) -> Snapshot {
++    fn enter(&mut self, target: &str, depth: usize, pipeline: &str, error: Option<&str>) -> Snapshot {
+         let mut target = target.to_string();
+         if target == "$pop" {
+             let depth = depth.min(self.stack.len()).max(1);
+@@ -548,7 +550,9 @@
+         } else if target == "$self" {
+             target = self.state.clone();
+         } else if target == "error" {
+-            let st = State { screen: Some("alert".into()), title: Some("Error!".into()), note: None, message: None,
++            let text = error.unwrap_or("Unknown error");
++            let title = text.split_once(": ").map(|(t, _)| t).unwrap_or(text);
++            let st = State { screen: Some("alert".into()), title: Some(title.into()), note: None, message: None,
+                              modal: false, menu: None, buttons: vec!["\u{F053} Back".into()], with_cancel: false };
+             self.spec.states.insert("dyn.error".into(), st);
+             target = "dyn.error".into();
+@@ -771,7 +775,7 @@
+         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" && matches!(action, Action::Pin(_)) {
+             // the new PIN was confirmed: it is the PIN from now on (set below after enter)
+         }
+-        let snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"));
++        let snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), t.error.as_deref());
+         if self.text_area(&prev_state)["mask"].is_string() {
+             let buf = self.input_buffer(&prev_state);
+             self.set(&buf, Var::Str(String::new()));
+@@ -901,12 +905,17 @@
+         }
+     }
+ 
++    /// The screens the command table names for this command, without their notes.
++    fn command_screens(&self, cmd_id: &str) -> Vec<String> {
++        self.spec.commands[cmd_id]["gui"].as_array().map(|a| {
++            a.iter().filter_map(|g| g.as_str().map(|x| x.split(" (").next().unwrap_or("").to_string())).collect()
++        }).unwrap_or_default()
++    }
++
+     /// First screen the command table names for this command, if any.
+     fn host_first_screen(&self, cmd_id: &str) -> Option<String> {
+-        let gui: Vec<String> = self.spec.commands[cmd_id]["gui"].as_array().map(|a| {
+-            a.iter().filter_map(|g| g.as_str().map(|x| x.split(" (").next().unwrap_or("").to_string())).collect()
+-        }).unwrap_or_default();
+-        gui.iter().find(|g| self.spec.states.contains_key(g.as_str()) && !g.starts_with("prompt.wallet_nokey")).cloned()
++        self.command_screens(cmd_id).iter()
++            .find(|g| self.spec.states.contains_key(g.as_str()) && !g.starts_with("prompt.wallet_nokey")).cloned()
+     }
+ 
+     /// Answer of a command that needs no interaction (fingerprint, listwallets, ...).
+@@ -991,8 +1000,9 @@
+         let Some(first) = self.host_begin(request) else { return Ok(self.snapshot()) };
+         let first_state = self.state.clone();
+         let mut snap = first;
++        let screens = self.command_screens(self.host_cmd.as_deref().unwrap_or(""));
+         for _ in 0..16 {
+-            if !self.in_host_request || self.host_result.is_some() || self.state == "alert.tx_signed" {
++            if !self.in_host_request || self.host_result.is_some() || self.state == "alert.tx_signed" || !screens.iter().any(|g| *g == self.state) {
+                 break;
+             }
+             self.act(&Action::Click(confirm.clone()))?;
+@@ -1005,7 +1015,7 @@
+         if self.host_cmd.as_deref() == Some("sign") && self.state == "alert.tx_signed" {
+             // USB answers with the PSBT itself: the model declares the legacy vector
+             self.host_result = self.spec.commands["sign"]["example"]["response"].as_str().map(str::to_string);
+-            self.enter("$pop", 1, "");
++            self.enter("$pop", 1, "", None);
+         }
+         Ok(Self::first_popup(&snap, &first_state, self))
+     }
+@@ -1014,7 +1024,7 @@
+         let (t, flags, _) = self.find_transition(&Action::Click(confirm.into()), None).ok_or_else(|| format!("cannot answer prompt in {} with {:?}", self.state, confirm))?;
+         self.apply_set(&t.set, &flags);
+         self.host_result = self.map_host_result(t.host_result.as_deref());
+-        self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "");
++        self.enter(t.to.as_deref().unwrap_or("$pop"), 1, "", t.error.as_deref());
+         Ok(())
+     }
+ }

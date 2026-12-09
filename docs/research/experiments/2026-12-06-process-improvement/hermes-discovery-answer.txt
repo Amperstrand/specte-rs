@@ -1,0 +1,21 @@
+Nothing was written, started or changed. `tools/status.py` ran once (16:53 CET), after I read its call chain; no file is newer than that run.
+
+1. Files read, in order
+AGENTS.md; tools/status.py; docs/handoff/hermes.md; docs/windows/2026-12-06-unattended.md; docs/research/continuous-improvement.md; docs/research/experiment-backlog.json; docs/playbook/README.md; docs/prompts/process-improvement.md; status.py's callees (tools/coverage.py, tools/legacy_map.py, tools/port_map.py, tools/validate_spec.py, python/specter_harness/spec.py); ledger tail, closeout.md, status.py, git state; docs/prompts/supervisor-brief.md; experiments/2026-12-06-process-improvement/replay_stories.py; experiments/2026-12-06-experiment-a-crawler-identity.md; tools/gate.sh and the map lines of tools/supervisor.py.
+Departure: handoff and window note came before status.py.
+
+2. Next task: IMP-020
+First in the handover's order, the only entry marked ready, P1, production work. Its six paths replay on the firmware, so they survive the IMP-021 check that exposed the two wasted units. Owner-gated: without a word only measurements are allowed (IMP-001's cargo-nextest measurement is one).
+
+3. First step
+Re-measure the baseline on a git archive copy of 76d2683: six of six paths fail in the spec model and replay on the legacy simulator. The arms' recordings were not kept, so this needs a history crawl with crawler-identity.patch.
+
+4. Wrong, stale or contradictory
+- tools/gate.sh never checks spec/legacy-map.json; the supervisor rewrites it only in reconcile or after a port-map-only red. Main therefore carries a stale map (254 transitions against 259, last written by ee82575; no item's status changed). Not in the backlog or handoff.
+- The handoff's draft wake asks for the first Next task "that needs no new permission"; all eleven need the owner's word.
+- Status cannot say whether the gate is green on main: its gate line is the checkout's 08:55 CET run (FAIL, 48 tests a suite against 55 now).
+- The do-not-touch lists differ: AGENTS.md names six files; the handoff adds status.py and coverage.py; the backlog's rule names four.
+- docs/playbook/README.md still says the lane runs an unattended window; it ended at 14:58Z (service and timer inactive).
+
+5. Rules to lift
+This wake's read-only and no-simulator rules; the standing word for the six stories and the spec; decision 8.7 (mirror or fix) for the two paths where the legacy looks at fault; the word to re-arm the supervisor if units are used.

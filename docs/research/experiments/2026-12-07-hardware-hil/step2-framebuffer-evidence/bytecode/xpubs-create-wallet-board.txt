@@ -1,0 +1,299 @@
+file /root/src/worktrees/specter-diy-hil-spike/f469-disco/micropython/ports/stm32/build-STM32F469DISC/frozen_mpy/apps/xpubs/xpubs.mpy: version 5, flags 0x2 (cache 0, unicode 1, native arch 0), small-int bits 31, window 32, static names 3077
+end of record at 6386 of 6386 bytes
+    == scope create_wallet  (apps/xpubs/xpubs.py)  record at 4950, 635 bytes, args 6, kwonly 0, defaults 0, state 32, exc 0, flags 0x1, sig 4, info 67, cell 1
+       72: LOAD_GLOBAL NETWORKS
+       75: LOAD_FAST 0
+       76: LOAD_ATTR network
+       79: LOAD_SUBSCR
+       80: STORE_FAST 6
+       81: LOAD_GLOBAL OrderedDict
+       84: BUILD_MAP 4
+       86: LOAD_CONST_OBJ object 6
+       88: LOAD_FAST 3
+       89: LOAD_FAST 2
+       90: BUILD_TUPLE 2
+       92: BINARY_OP %
+       93: LOAD_CONST_OBJ object 7
+       95: BUILD_TUPLE 2
+       97: LOAD_CONST_STRING zpub
+      100: STORE_MAP
+      101: LOAD_CONST_OBJ object 8
+      103: LOAD_FAST 3
+      104: LOAD_FAST 2
+      105: BUILD_TUPLE 2
+      107: BINARY_OP %
+      108: LOAD_CONST_OBJ object 9
+      110: BUILD_TUPLE 2
+      112: LOAD_CONST_STRING ypub
+      115: STORE_MAP
+      116: LOAD_CONST_OBJ object 10
+      118: LOAD_FAST 3
+      119: LOAD_FAST 2
+      120: BUILD_TUPLE 2
+      122: BINARY_OP %
+      123: LOAD_CONST_STRING Legacy
+      126: BUILD_TUPLE 2
+      128: LOAD_CONST_STRING legacy
+      131: STORE_MAP
+      132: LOAD_CONST_OBJ object 11
+      134: LOAD_FAST 3
+      135: LOAD_FAST 2
+      136: BUILD_TUPLE 2
+      138: BINARY_OP %
+      139: LOAD_CONST_STRING Taproot
+      142: BUILD_TUPLE 2
+      144: LOAD_CONST_STRING taproot
+      147: STORE_MAP
+      148: CALL_FUNCTION 1 args, 0 kw
+      150: STORE_DEREF 19
+      152: LOAD_FAST 4
+      153: LOAD_FAST 6
+      154: LOAD_CONST_STRING ypub
+      157: LOAD_SUBSCR
+      158: STORE_FAST 25
+      159: POP_JUMP_IF_FALSE +27 -> 189
+      162: LOAD_CONST_NONE
+      163: LOAD_CONST_OBJ object 12
+      165: BUILD_TUPLE 2
+      167: LOAD_DEREF 19
+      169: LOAD_METHOD <static 120 pop>
+      172: LOAD_CONST_STRING ypub
+      175: CALL_METHOD 1 args, 0 kw
+      177: LOAD_CONST_NONE
+      178: LOAD_CONST_STRING Other
+      181: BUILD_TUPLE 2
+      183: BUILD_LIST 3
+      185: STORE_FAST 7
+      186: JUMP +110 -> 299
+      189: LOAD_FAST 4
+      190: LOAD_FAST 6
+      191: LOAD_CONST_STRING zpub
+      194: LOAD_SUBSCR
+      195: STORE_FAST 25
+      196: POP_JUMP_IF_FALSE +27 -> 226
+      199: LOAD_CONST_NONE
+      200: LOAD_CONST_OBJ object 13
+      202: BUILD_TUPLE 2
+      204: LOAD_DEREF 19
+      206: LOAD_METHOD <static 120 pop>
+      209: LOAD_CONST_STRING zpub
+      212: CALL_METHOD 1 args, 0 kw
+      214: LOAD_CONST_NONE
+      215: LOAD_CONST_STRING Other
+      218: BUILD_TUPLE 2
+      220: BUILD_LIST 3
+      222: STORE_FAST 7
+      223: JUMP +73 -> 299
+      226: LOAD_CONST_STRING /86h/
+      229: LOAD_FAST 1
+      230: STORE_FAST 29
+      231: POP_JUMP_IF_FALSE +27 -> 261
+      234: LOAD_CONST_NONE
+      235: LOAD_CONST_OBJ object 14
+      237: BUILD_TUPLE 2
+      239: LOAD_DEREF 19
+      241: LOAD_METHOD <static 120 pop>
+      244: LOAD_CONST_STRING taproot
+      247: CALL_METHOD 1 args, 0 kw
+      249: LOAD_CONST_NONE
+      250: LOAD_CONST_STRING Other
+      253: BUILD_TUPLE 2
+      255: BUILD_LIST 3
+      257: STORE_FAST 7
+      258: JUMP +38 -> 299
+      261: LOAD_CONST_STRING /44h/
+      264: LOAD_FAST 1
+      265: STORE_FAST 29
+      266: POP_JUMP_IF_FALSE +27 -> 296
+      269: LOAD_CONST_NONE
+      270: LOAD_CONST_OBJ object 15
+      272: BUILD_TUPLE 2
+      274: LOAD_DEREF 19
+      276: LOAD_METHOD <static 120 pop>
+      279: LOAD_CONST_STRING legacy
+      282: CALL_METHOD 1 args, 0 kw
+      284: LOAD_CONST_NONE
+      285: LOAD_CONST_STRING Other
+      288: BUILD_TUPLE 2
+      290: BUILD_LIST 3
+      292: STORE_FAST 7
+      293: JUMP +3 -> 299
+      296: BUILD_LIST 0
+      298: STORE_FAST 7
+      299: LOAD_FAST 7
+      300: LOAD_FAST_N 19
+      302: MAKE_CLOSURE 21, closing 1
+      305: LOAD_DEREF 19
+      307: CALL_FUNCTION 1 args, 0 kw
+      309: BINARY_OP +=
+      310: STORE_FAST 7
+      311: LOAD_FAST 5
+      312: LOAD_GLOBAL Menu
+      315: LOAD_FAST 7
+      316: LOAD_CONST_STRING last
+      319: LOAD_CONST_SMALL_INT 255
+      322: LOAD_CONST_NONE
+      323: BUILD_TUPLE 2
+      325: LOAD_CONST_STRING title
+      328: LOAD_CONST_OBJ object 16
+      330: CALL_FUNCTION 1 args, 2 kw
+      333: CALL_FUNCTION 1 args, 0 kw
+      335: GET_ITER
+      336: LOAD_CONST_NONE
+      337: YIELD_FROM
+      338: STORE_FAST 8
+      339: LOAD_FAST 8
+      340: LOAD_CONST_SMALL_INT 255
+      343: STORE_FAST 25
+      344: POP_JUMP_IF_FALSE +2 -> 349
+      347: LOAD_CONST_NONE
+      348: RETURN_VALUE
+      349: LOAD_FAST 0
+      350: LOAD_METHOD communicate
+      353: LOAD_GLOBAL BytesIO
+      356: LOAD_CONST_OBJ object 17
+      358: CALL_FUNCTION 1 args, 0 kw
+      360: LOAD_CONST_STRING app
+      363: LOAD_CONST_STRING wallets
+      366: CALL_METHOD 1 args, 1 kw
+      369: GET_ITER
+      370: LOAD_CONST_NONE
+      371: YIELD_FROM
+      372: UNPACK_SEQUENCE 2
+      374: STORE_FAST 9
+      375: STORE_FAST 10
+      376: LOAD_GLOBAL json
+      379: LOAD_METHOD load
+      382: LOAD_FAST 9
+      383: CALL_METHOD 1 args, 0 kw
+      385: STORE_FAST 11
+      386: LOAD_FAST 8
+      387: LOAD_METHOD <static 147 startswith>
+      390: LOAD_CONST_STRING pkh(
+      393: CALL_METHOD 1 args, 0 kw
+      395: POP_JUMP_IF_FALSE +12 -> 410
+      398: LOAD_CONST_STRING Legacy %d
+      401: LOAD_FAST 0
+      402: LOAD_ATTR account
+      405: BINARY_OP %
+      406: STORE_FAST 12
+      407: JUMP +81 -> 491
+      410: LOAD_FAST 8
+      411: LOAD_METHOD <static 147 startswith>
+      414: LOAD_CONST_STRING wpkh(
+      417: CALL_METHOD 1 args, 0 kw
+      419: POP_JUMP_IF_FALSE +12 -> 434
+      422: LOAD_CONST_STRING Native %d
+      425: LOAD_FAST 0
+      426: LOAD_ATTR account
+      429: BINARY_OP %
+      430: STORE_FAST 12
+      431: JUMP +57 -> 491
+      434: LOAD_FAST 8
+      435: LOAD_METHOD <static 147 startswith>
+      438: LOAD_CONST_STRING sh(wpkh(
+      441: CALL_METHOD 1 args, 0 kw
+      443: POP_JUMP_IF_FALSE +12 -> 458
+      446: LOAD_CONST_STRING Nested %d
+      449: LOAD_FAST 0
+      450: LOAD_ATTR account
+      453: BINARY_OP %
+      454: STORE_FAST 12
+      455: JUMP +33 -> 491
+      458: LOAD_FAST 8
+      459: LOAD_METHOD <static 147 startswith>
+      462: LOAD_CONST_STRING tr(
+      465: CALL_METHOD 1 args, 0 kw
+      467: POP_JUMP_IF_FALSE +12 -> 482
+      470: LOAD_CONST_STRING Taproot %d
+      473: LOAD_FAST 0
+      474: LOAD_ATTR account
+      477: BINARY_OP %
+      478: STORE_FAST 12
+      479: JUMP +9 -> 491
+      482: LOAD_CONST_STRING Wallet %d
+      485: LOAD_FAST 0
+      486: LOAD_ATTR account
+      489: BINARY_OP %
+      490: STORE_FAST 12
+      491: LOAD_FAST 12
+      492: STORE_FAST 13
+      493: LOAD_CONST_SMALL_INT 1
+      494: STORE_FAST 14
+      495: JUMP +13 -> 511
+      498: LOAD_CONST_STRING %s (%d)
+      501: LOAD_FAST 13
+      502: LOAD_FAST 14
+      503: BUILD_TUPLE 2
+      505: BINARY_OP %
+      506: STORE_FAST 12
+      507: LOAD_FAST 14
+      508: LOAD_CONST_SMALL_INT 1
+      509: BINARY_OP +=
+      510: STORE_FAST 14
+      511: LOAD_FAST 12
+      512: LOAD_FAST 11
+      513: STORE_FAST 29
+      514: POP_JUMP_IF_TRUE -19 -> 498
+      517: LOAD_FAST 5
+      518: LOAD_GLOBAL InputScreen
+      521: LOAD_CONST_STRING title
+      524: LOAD_CONST_OBJ object 18
+      526: LOAD_CONST_STRING note
+      529: LOAD_CONST_STRING <static 1 >
+      532: LOAD_CONST_STRING suggestion
+      535: LOAD_FAST 12
+      536: LOAD_CONST_STRING min_length
+      539: LOAD_CONST_SMALL_INT 1
+      540: LOAD_CONST_STRING <static 152 strip>
+      543: LOAD_CONST_TRUE
+      544: CALL_FUNCTION 0 args, 5 kw
+      547: CALL_FUNCTION 1 args, 0 kw
+      549: GET_ITER
+      550: LOAD_CONST_NONE
+      551: YIELD_FROM
+      552: STORE_FAST 15
+      553: LOAD_FAST 15
+      554: POP_JUMP_IF_TRUE +2 -> 559
+      557: LOAD_CONST_NONE
+      558: RETURN_VALUE
+      559: LOAD_FAST 8
+      560: STORE_FAST_N 16
+      562: LOAD_GLOBAL is_liquid
+      565: LOAD_FAST 0
+      566: LOAD_ATTR network
+      569: CALL_FUNCTION 1 args, 0 kw
+      571: POP_JUMP_IF_FALSE +16 -> 590
+      574: LOAD_CONST_OBJ object 19
+      576: LOAD_FAST 0
+      577: LOAD_ATTR keystore
+      580: LOAD_ATTR slip77_key
+      583: LOAD_FAST_N 16
+      585: BUILD_TUPLE 2
+      587: BINARY_OP %
+      588: STORE_FAST_N 16
+      590: LOAD_CONST_OBJ object 20
+      592: LOAD_FAST 15
+      593: LOAD_FAST_N 16
+      595: BUILD_TUPLE 2
+      597: BINARY_OP %
+      598: STORE_FAST_N 17
+      600: LOAD_GLOBAL BytesIO
+      603: LOAD_FAST_N 17
+      605: LOAD_METHOD encode
+      608: CALL_METHOD 0 args, 0 kw
+      610: CALL_FUNCTION 1 args, 0 kw
+      612: STORE_FAST_N 18
+      614: LOAD_FAST 0
+      615: LOAD_METHOD communicate
+      618: LOAD_FAST_N 18
+      620: LOAD_CONST_STRING app
+      623: LOAD_CONST_STRING wallets
+      626: CALL_METHOD 1 args, 1 kw
+      629: GET_ITER
+      630: LOAD_CONST_NONE
+      631: YIELD_FROM
+      632: POP_TOP
+      633: LOAD_CONST_NONE
+      634: RETURN_VALUE
+          args ['<static 137 self>', 'derivation', 'xpub', 'prefix', 'version', 'show_screen'], objects ['str(wpkh(%s%s/{0,1}/*))', 'str(Native Segwit)', 'str(sh(wpkh(%s%s/{0,1}/*)))', 'str(Nested Segwit)', 'str(pkh(%s%s/{0,1}/*))', 'str(tr(%s%s/{0,1}/*))', 'str(Recommended)', 'str(Recommended)', 'str(Recommended)', 'str(Recommended)', 'str(Select wallet type to create)', 'bytes(listwallets)', 'str(Name your wallet)', 'str(blinded(slip77(%s),%s))', 'str(addwallet %s&%s)'], children 1

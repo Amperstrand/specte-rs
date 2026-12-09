@@ -7,7 +7,7 @@
 // the same view model; the Robot suites assert the snapshot, not the toolkit.
 export struct Lbl {
     x: length, y: length, w: length, h: length,
-    text: string, size: length, color: color, center: bool, wrap: bool, opacity: float,
+    text: string, size: length, color: color, center: bool, wrap: bool, char-wrap: bool, opacity: float,
 }
 export struct Btn {
     x: length, y: length, w: length, h: length,
@@ -20,11 +20,27 @@ export struct Sw {
 
 export struct Ta {
     x: length, y: length, w: length, h: length,
-    text: string, size: length, color: color,
+    text: string, size: length, color: color, spacing: length,
 }
 export struct PadKey {
     x: length, y: length, w: length, h: length,
     key: string, text: string, size: length, color: color, text-color: color,
+}
+export struct Qr {
+    x: length, y: length, w: length, h: length,
+    card: color, radius: length,
+    mx: length, my: length, ms: length,
+    image: image,
+}
+// spinner arc: a ring with a 30 degree segment, the first frame of the legacy animation
+export struct Spinner {
+    x: length, y: length, w: length, h: length,
+    width: length, color: color, track: color,
+}
+// message box: a panel with its text over a dark overlay (`overlay` = 0..1)
+export struct Mbox {
+    x: length, y: length, w: length, h: length,
+    text: string, size: length, color: color, panel: color, radius: length, overlay: float,
 }
 
 export component DeviceWindow inherits Window {
@@ -37,6 +53,9 @@ export component DeviceWindow inherits Window {
     in property <[Sw]> switches;
     in property <[Ta]> areas;
     in property <[PadKey]> keys;
+    in property <[Qr]> qrs;
+    in property <[Spinner]> arcs;
+    in property <[Mbox]> mboxes;
     callback button-clicked(int);
     callback switch-clicked(int);
     callback key-clicked(int);
@@ -49,13 +68,30 @@ export component DeviceWindow inherits Window {
     for l in labels: Rectangle {
         x: l.x; y: l.y; width: l.w; height: l.h;
         Text {
+            // the width of the box is the line to wrap at; the height stays implicit
+            width: parent.width;
             text: l.text;
             font-size: l.size;
             color: l.color;
             opacity: l.opacity;
             horizontal-alignment: l.center ? TextHorizontalAlignment.center : TextHorizontalAlignment.left;
             vertical-alignment: TextVerticalAlignment.top;
+            // a long text (an alert message, the xpub under a code) wraps in its box like the
+            // legacy label: at words, or anywhere when there is no space to break at
+            wrap: !l.wrap ? TextWrap.no-wrap : (l.char-wrap ? TextWrap.char-wrap : TextWrap.word-wrap);
             overflow: elide;
+        }
+    }
+    // qr code: a card in the spec box; the modules are rasterised by the adapter and fill
+    // the square the view model centres in the card (quiet zone in the card colour)
+    for qr in qrs: Rectangle {
+        x: qr.x; y: qr.y; width: qr.w; height: qr.h;
+        border-radius: qr.radius;
+        background: qr.card;
+        Image {
+            x: qr.mx - qr.x; y: qr.my - qr.y;
+            width: qr.ms; height: qr.ms;
+            source: qr.image;
         }
     }
     // switch: a pill-shaped track from the spec box, the knob on the left (off) or right (on)
@@ -84,9 +120,11 @@ export component DeviceWindow inherits Window {
             horizontal-alignment: TextHorizontalAlignment.center;
             vertical-alignment: TextVerticalAlignment.center;
             overflow: elide;
+            letter-spacing: ta.spacing;
         }
     }
-    // button map (keypad): flat keys that tile the map box, each reporting its index
+    // button map (keypad): flat keys that tile the map box, each reporting its index;
+    // a blank cell (no key) takes no tap
     for k[i] in keys: Rectangle {
         x: k.x; y: k.y; width: k.w; height: k.h;
         background: k.color;
@@ -98,8 +136,52 @@ export component DeviceWindow inherits Window {
             vertical-alignment: TextVerticalAlignment.center;
             overflow: elide;
         }
-        TouchArea {
+        if k.key != "": TouchArea {
             clicked => { root.key-clicked(i); }
+        }
+    }
+    // spinner (lv.arc): the ring in the box with a 30 degree segment at the top right,
+    // the first frame of the legacy animation (progress.py:19: angles 0 to 30);
+    // the viewbox is 200 x 200, the ring 90 from the centre, stroke `width`
+    for a in arcs: Rectangle {
+        x: a.x; y: a.y; width: a.w; height: a.h;
+        Path {
+            width: 100%; height: 100%;
+            viewbox-width: 200; viewbox-height: 200;
+            fill: transparent;
+            stroke: a.track; stroke-width: a.width;
+            commands: "M 10 100 A 90 90 0 1 1 190 100 A 90 90 0 1 1 10 100";
+        }
+        Path {
+            width: 100%; height: 100%;
+            viewbox-width: 200; viewbox-height: 200;
+            fill: transparent;
+            stroke: a.color; stroke-width: a.width;
+            commands: "M 190 100 A 90 90 0 0 0 177.94 55";
+        }
+    }
+    // message box: a dark overlay over the screen, then the panel with its text; the
+    // buttons of the box are drawn after it, on top, in a row under the text
+    for m in mboxes: Rectangle {
+        x: 0; y: 0; width: parent.width; height: parent.height;
+        Rectangle {
+            x: 0; y: 0; width: 100%; height: 100%;
+            background: #000000;
+            opacity: m.overlay;
+        }
+        Rectangle {
+            x: m.x; y: m.y; width: m.w; height: m.h;
+            border-radius: m.radius;
+            background: m.panel;
+            Text {
+                x: 20px; y: 20px; width: parent.width - 40px; height: parent.height - 40px;
+                text: m.text;
+                font-size: m.size;
+                color: m.color;
+                wrap: word-wrap;
+                overflow: elide;
+                vertical-alignment: TextVerticalAlignment.top;
+            }
         }
     }
     for b[i] in buttons: Rectangle {

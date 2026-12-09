@@ -1,0 +1,6 @@
+# 2026-12-08 08:40 CET: wallet_type_cases.py serial, board S, console port 53387
+08:37:06 cases on the board start (port 53387)
+case.zpub     PASS  Select wallet type to create   ['Native Segwit', 'Nested Segwit', 'Legacy', 'Taproot']
+case.taproot  PASS  Select wallet type to create   ['Taproot', 'Native Segwit', 'Nested Segwit', 'Legacy']
+case.ypub     PASS  Select wallet type to create   ['Nested Segwit', 'Native Segwit', 'Legacy', 'Taproot']
+08:40:24 cases rc=0

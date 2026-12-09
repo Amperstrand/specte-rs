@@ -1,0 +1,22 @@
+ok   no cache, dry run: nothing queued, both stories without a verdict: [] ['crawl.010', 'edge.038']
+ok   no cache, dry run: nothing written
+ok   both stories rejected by the firmware: no divergence unit, one replay for both: [] [['crawl.010', 'edge.038']]
+ok   verdicts kept with format and signature
+ok   with the trap gone no divergence unit is queued; only widget units follow, as many as the base has: 0 widget units
+ok   second call: served from the cache, no new replay
+ok   mixed cause: the unit keeps only the story the firmware replays; the unknown id is not queued: [['crawl.004']]
+ok   every story without a verdict is asked for, once
+ok   the story without a verdict stays listed as missing: ['crawl.999']
+ok   brief names the spec model as the one that shows the unexpected screen
+ok   a story the firmware replays still holds the widget units back: ['divergence:text-saved']
+ok   replay gives no answer: nothing is queued (fail closed)
+ok   ... and it is tried once per run, not at every claim: [['crawl.010', 'edge.038']]
+ok   ... both stories stay without a verdict
+ok   no verdict (ok null) is not kept as one
+ok   a cache from another work list or recording is ignored
+ok   a cache of another format is ignored
+ok   a matching cache is used without a replay: [['crawl.010']], 0 replays
+ok   a damaged cache file is ignored
+ok   a changed recording makes the verdicts stale
+ok   no work list: nothing queued, no replay, no missing
+all checks pass

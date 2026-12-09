@@ -1,0 +1,38 @@
+# the gate's legacy_sim step as tools/gate.sh runs it (no SPECTER_LEGACY_ROOT: the default root), one suite, on 2b61bef
+# 2026-12-09 08:33:41 CET
+==============================================================================
+Wallet Types V1 :: Generated from spec/stories/wallet_types_v1.json by tool...
+==============================================================================
+wallet_type.taproot_recommended :: Wallet type menu: with a Taproo... | FAIL |
+Setup failed:
+newer than /root/src/specter-diy/bin/micropython_unix, so its frozen application is not what the tree builds: src/platform.py, src/specter.py, src/config_default.py and 11 more. Rebuild the simulator (make unix), or run it on the source tree with code='source'.
+
+Also teardown failed:
+no device started: call Start Device first
+------------------------------------------------------------------------------
+wallet_type.nested_segwit_recommended :: Wallet type menu: with a ... | FAIL |
+Setup failed:
+newer than /root/src/specter-diy/bin/micropython_unix, so its frozen application is not what the tree builds: src/platform.py, src/specter.py, src/config_default.py and 11 more. Rebuild the simulator (make unix), or run it on the source tree with code='source'.
+
+Also teardown failed:
+no device started: call Start Device first
+------------------------------------------------------------------------------
+wallet_type.legacy_custom_derivation :: Wallet type menu: with a L... | FAIL |
+Setup failed:
+newer than /root/src/specter-diy/bin/micropython_unix, so its frozen application is not what the tree builds: src/platform.py, src/specter.py, src/config_default.py and 11 more. Rebuild the simulator (make unix), or run it on the source tree with code='source'.
+
+Also teardown failed:
+no device started: call Start Device first
+------------------------------------------------------------------------------
+wallet_type.multisig_no_recommendation :: Wallet type menu: with a... | FAIL |
+Setup failed:
+newer than /root/src/specter-diy/bin/micropython_unix, so its frozen application is not what the tree builds: src/platform.py, src/specter.py, src/config_default.py and 11 more. Rebuild the simulator (make unix), or run it on the source tree with code='source'.
+
+Also teardown failed:
+no device started: call Start Device first
+------------------------------------------------------------------------------
+Wallet Types V1 :: Generated from spec/stories/wallet_types_v1.jso... | FAIL |
+4 tests, 0 passed, 4 failed
+==============================================================================
+Output:  /tmp/opencode/hil-spike/merge-gate/robot-default-root/output.xml
+# exit status: 4

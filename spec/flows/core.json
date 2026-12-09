@@ -155,6 +155,7 @@
     },
     "input.passphrase": {
       "screen": "input",
+      "buttons": [" Back", " Done"],
       "title": "Enter your passphrase:",
       "note": "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
       "source": "src/gui/async_gui.py:76 (AsyncGUI.get_input)"
@@ -309,10 +310,7 @@
       "title": "First enter your old PIN code",
       "note": "Do you recognize these words?",
       "with_cancel": true,
-      "buttons": [
-        "Next ",
-        " Cancel"
-      ],
+      "buttons": ["\uf053 Cancel", "Next \uf054"],
       "source": "src/keystore/ram.py:353 (RAMKeyStore.change_pin)"
     },
     "alert.pin_changed": {
@@ -505,6 +503,9 @@
       "arg": "{{keystore.load_button}}",
       "to": "storage.select_file",
       "push": "menu.init",
+      "set": {
+        "storage.pick": "init"
+      },
       "source": "src/specter.py:280"
     },
     {
@@ -654,8 +655,38 @@
       "from": "storage.select_file",
       "do": "click",
       "arg": "Cancel",
+      "when": "storage.pick == 'load'",
+      "to": "settings",
+      "set": {
+        "stack": "clear",
+        "settings.is_current": true
+      },
+      "push": "menu.main",
+      "source": "src/keystore/flash.py:256-262 (Cancel -> None -> False), :344-349 (the storage menu returns True after any load attempt, loaded or not), src/specter.py:415-418 (the settings menu again); probe 2026-12-06"
+    },
+    {
+      "from": "storage.select_file",
+      "do": "click",
+      "arg": "Cancel",
       "to": "$pop",
       "source": "src/keystore/flash.py:261 (return False)"
+    },
+    {
+      "from": "storage.select_file",
+      "do": "select",
+      "arg": "file",
+      "when": "storage.pick == 'delete'",
+      "to": "alert.key_deleted",
+      "push": "storage.flash",
+      "source": "src/keystore/flash.py:350-353,294-306 (delete_mnemonic returns True -> the alert, then the storage menu loop); probe 2026-12-06 (alert 'Your key is deleted.', OK, the storage menu, the file is gone)"
+    },
+    {
+      "from": "storage.select_file",
+      "do": "select",
+      "arg": "file",
+      "when": "storage.pick == 'load'",
+      "to": "alert.key_loaded_storage",
+      "source": "src/keystore/flash.py:344-346 (load_mnemonic returns True -> the alert); probe 2026-12-06 (alert 'Your key is loaded.', OK, the settings menu)"
     },
     {
       "from": "storage.select_file",
@@ -743,14 +774,20 @@
       "arg": "Settings",
       "to": "settings",
       "push": "menu.main",
-      "source": "src/specter.py:371 (settingsmenu)"
+      "set": {
+        "settings.is_current": false
+      },
+      "source": "src/specter.py:371 (settingsmenu); while its first item runs the main menu is still the current one (:212-214)"
     },
     {
       "from": "settings",
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/specter.py:412 (255 -> mainmenu)"
+      "set": {
+        "settings.is_current": false
+      },
+      "source": "src/specter.py:412 (255 -> mainmenu); the main menu is the current one again (:212-214)"
     },
     {
       "from": "settings",
@@ -818,7 +855,10 @@
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/specter.py:452 (255)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/specter.py:452 (255); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "settings.network",
@@ -826,9 +866,10 @@
       "arg": "{{network item}}",
       "to": "$pop",
       "set": {
-        "network": "$value"
+        "network": "$value",
+        "settings.is_current": true
       },
-      "source": "src/specter.py:453 (set_network -> back to settingsmenu)"
+      "source": "src/specter.py:453 (set_network -> back to settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "input.passphrase",
@@ -846,23 +887,30 @@
       "arg": " Done",
       "to": "$pop",
       "set": {
-        "passphrase_set": true
+        "passphrase_set": true,
+        "settings.is_current": true
       },
-      "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu)"
+      "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "input.passphrase",
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/specter.py:421 (pwd None -> settingsmenu)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/specter.py:421 (pwd None -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "prompt.mnemonic_warning",
       "do": "click",
       "arg": "Cancel",
       "to": "$pop",
-      "source": "src/keystore/ram.py:371 (return)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/keystore/ram.py:371 (return); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "prompt.mnemonic_warning",
@@ -944,7 +992,10 @@
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/specter.py:587 (255 -> return)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/specter.py:587 (255 -> return); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "settings.device",
@@ -1053,7 +1104,27 @@
       "arg": "OK",
       "when": "not mnemonic_loaded",
       "to": "menu.init",
-      "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons). Only the path without a key in RAM is recorded, so it is the only one modelled."
+      "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons). The path with a key in RAM is the next row (recorded 2026-12-06)."
+    },
+    {
+      "from": "alert.settings_confirm_error",
+      "do": "click",
+      "arg": "OK",
+      "when": "mnemonic_loaded and not settings.is_current",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again: the main menu while the first item of the settings menu is still running, :212-214); probe 2026-12-06"
+    },
+    {
+      "from": "alert.settings_confirm_error",
+      "do": "click",
+      "arg": "OK",
+      "when": "mnemonic_loaded and settings.is_current",
+      "to": "settings",
+      "push": "menu.main",
+      "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again: the settings menu once one of its items is done, :437, :212-214); recorded 2026-12-06 after a network switch; probe 2026-12-06 after a same-network re-selection and after the storage menu"
     },
     {
       "from": "alert.qr_settings_confirm_error",
@@ -1221,6 +1292,9 @@
       "do": "click",
       "arg": "Close",
       "to": "$pop",
+      "set": {
+        "settings.is_current": true
+      },
       "source": "src/specter.py:476 -> returns to the caller",
       "depth": "$about_depth",
       "note": "returns to the screen that opened it: 1 level from the Settings menu, 2 levels from Device settings (which returns to its own caller)"

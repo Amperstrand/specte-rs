@@ -1,0 +1,289 @@
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Enter recovery phrase"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":4,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":6}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":7,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "host", "request": "bip39: legal winner thank year wave sausage worth useful legal winner thank yellow"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":8,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":8}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":9,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Enter recovery phrase"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":4,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":6}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":7,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "host", "request": "bip39: legal winner thank year wave sausage worth useful legal winner thank yellow"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":8,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":8}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":9,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":10,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "click", "text": "Cancel"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":11,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"error: User cancelled","seq":11}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":11}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":11}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":11}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":12,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":12}
+> {"cmd": "host", "request": "bip39: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":13,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":13}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":14,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":14}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":15,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":15}
+> {"cmd": "click", "text": "Cancel"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":16,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"error: User cancelled","seq":16}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":16}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":16}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":16}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":17,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":17}
+> {"cmd": "host", "request": "backup"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":18,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":18}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":19,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":19}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":20,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":20}
+> {"cmd": "click", "text": "Cancel"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":21,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"error: User cancelled","seq":21}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":21}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":21}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":21}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":22,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":22}
+> {"cmd": "host", "request": "backup legal winner thank year wave sausage worth useful legal winner thank yellow"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":23,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":23}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":24,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":24}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":25,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":25}
+> {"cmd": "click", "text": "Cancel"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":26,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"error: User cancelled","seq":26}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":26}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":26}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":26}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Generate new key"}
+< {"buttons":[{"text":" Back","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"Write it down and never show it to anybody.","popup":false,"screen":"NewMnemonicScreen","seq":4,"template":"mnemonic_new","title":"Your recovery phrase:"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":5,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"4b663530","seq":5}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "backup"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":7,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":8,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":8}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":9,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":10,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"success","seq":10}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"4b663530","seq":10}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":11,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":11}
+> {"cmd": "host", "request": "backup legal winner thank year wave sausage worth useful legal winner thank yellow"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":12,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":12}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":13,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":13}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"Mnemonic:","note":"","popup":true,"screen":"MnemonicPrompt","seq":14,"template":"mnemonic_prompt","title":"Load this mnemonic to memory?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":14}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":15,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"success","seq":15}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":15}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"4b663530","seq":15}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":15}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":16,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":16}
+> {"cmd": "host", "request": "bip39: legal winner thank year wave sausage worth useful legal winner thank yellow"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":17,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":17}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":18,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":18}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":19,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":19}
+> {"cmd": "click", "text": "Confirm"}
+< {"cmd":"click","error":"error: Invalid mnemonic","event":"ack","ok":false,"seq":19}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":20,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":20}
+> {"cmd": "click", "text": "Confirm"}
+< {"cmd":"click","error":"error: Invalid mnemonic","event":"ack","ok":false,"seq":20}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":21,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":21}
+> {"cmd": "click", "text": "Confirm"}
+< {"cmd":"click","error":"error: Invalid mnemonic","event":"ack","ok":false,"seq":21}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":22,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":22}
+> {"cmd": "click", "text": "Confirm"}
+< {"cmd":"click","error":"error: Invalid mnemonic","event":"ack","ok":false,"seq":22}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":23,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":23}
+> {"cmd": "click", "text": "Confirm"}
+< {"cmd":"click","error":"error: Invalid mnemonic","event":"ack","ok":false,"seq":23}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":24,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":24}
+> {"cmd": "click", "text": "Confirm"}
+< {"cmd":"click","error":"error: Invalid mnemonic","event":"ack","ok":false,"seq":24}
+> {"cmd": "host", "request": "fingerprint"}
+< {"cmd":"host","error":"a request of the host is waiting for the user","event":"ack","ok":false,"seq":24}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Generate new key"}
+< {"buttons":[{"text":" Back","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"Write it down and never show it to anybody.","popup":false,"screen":"NewMnemonicScreen","seq":4,"template":"mnemonic_new","title":"Your recovery phrase:"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":5,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"b46da141","seq":5}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":7,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":8,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":8}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":9,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":10,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"success","seq":10}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":10}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":11,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":11}
+> {"cmd": "host", "request": "legal winner thank year wave sausage worth useful legal winner thank yellow"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":12,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":12}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":13,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":13}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":14,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":14}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":15,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"success","seq":15}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":15}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"b8688df1","seq":15}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":15}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":16,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":16}
+> {"cmd": "host", "request": "bip39: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":17,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":17}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":18,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":18}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"MnemonicPrompt","seq":19,"template":"mnemonic_prompt","title":"Imported mnemonic:"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":19}
+> {"cmd": "click", "text": "Confirm"}
+< {"cmd":"click","error":"error: Invalid mnemonic","event":"ack","ok":false,"seq":19}
+> {"cmd": "cancel"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":20,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"error: User cancelled","seq":20}
+< {"cmd":"cancel","error":null,"event":"ack","ok":true,"seq":20}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"b8688df1","seq":20}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":20}

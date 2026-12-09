@@ -1,0 +1,434 @@
+{
+  "began": "2026-12-08T16:36:10Z",
+  "target": "rfc2217://ai-legion-small:60511",
+  "journeys": [
+    {
+      "name": "identity",
+      "checks": {
+        "board": true,
+        "wallet": true,
+        "crypto": true,
+        "entropy": true,
+        "renderer": true,
+        "unit_agrees_with_the_model": true,
+        "image_is_the_file": true,
+        "has_the_real_wallet": true
+      },
+      "seconds": 0,
+      "said": {
+        "board": "STM32F469I-DISCO",
+        "chip": "1E0036000D50315239353020",
+        "crypto": "specte-wallet",
+        "entropy": "stm32-rng",
+        "event": "identity",
+        "image": {
+          "bytes": 2090244,
+          "crc32": "0x2707073d"
+        },
+        "image_ms": 42,
+        "image_unit": "PASS",
+        "profile": "release",
+        "renderer": "embedded-graphics",
+        "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": true
+    },
+    {
+      "name": "recover",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "funded": {
+        "wallet": "device1",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/mission/board-18/01-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 592,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "311ed730be4870bedf6df3d92d24bfd09fb8e9ef3633d6a50c653de192e028f9",
+        "confirmations": 1
+      },
+      "seconds": 37.623,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 2,
+            "last_us": 58342,
+            "total_us": 58357,
+            "worst_us": 58342
+          },
+          "cancel": {
+            "calls": 1,
+            "last_us": 1,
+            "total_us": 1,
+            "worst_us": 1
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 598097,
+            "total_us": 598097,
+            "worst_us": 598097
+          },
+          "review": {
+            "calls": 1,
+            "last_us": 6296947,
+            "total_us": 6296947,
+            "worst_us": 6296947
+          },
+          "sign": {
+            "calls": 1,
+            "last_us": 6384450,
+            "total_us": 6384450,
+            "worst_us": 6384450
+          }
+        },
+        "draws": 8,
+        "event": "status",
+        "heap_bytes": 15241216,
+        "heap_free": 12209996,
+        "last_draw_ms": 229,
+        "last_present_ms": 159,
+        "rx_errors": 0,
+        "screen": "Menu",
+        "sd": false,
+        "seq": 8,
+        "template": "menu",
+        "tx_errors": 0,
+        "uptime_ms": 63937,
+        "worst_draw_ms": 231
+      },
+      "ok": true
+    },
+    {
+      "name": "export",
+      "code": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+      "picture": "02-export.png",
+      "checks": {
+        "the_code_is_derived_here": true,
+        "the_device_says_the_same": true
+      },
+      "seconds": 19.781,
+      "ok": true
+    },
+    {
+      "name": "register",
+      "descriptor": "wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/{0,1}/*)",
+      "address": "bcrt1q8gk5z3dy7zv9ywe7synlrk58elz4hrnegvpv6m",
+      "checks": {
+        "the_first_address_is_derived_here": true,
+        "the_device_took_the_wallet": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "asked": "Add wallet \"Registered\"?",
+      "picture": "03-register.png",
+      "said": "success",
+      "wallets": "[\"Default\", \"Registered\"]",
+      "funded": {
+        "wallet": "registered",
+        "address": "bcrt1q8gk5z3dy7zv9ywe7synlrk58elz4hrnegvpv6m",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 15,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Registered\""
+      },
+      "confirmation_picture": "/tmp/opencode/mission/board-18/04-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 592,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "6463186c68c037cb2969f7803ce351de27232ba3b5a8fa08166be80747bbfdfb",
+        "confirmations": 1
+      },
+      "seconds": 33.718,
+      "ok": true
+    },
+    {
+      "name": "reset",
+      "boot_seconds": 8.591,
+      "first_screen": "PinScreen",
+      "said": {
+        "fingerprint": "error: Device is locked"
+      },
+      "checks": {
+        "asks_for_a_pin": true,
+        "nothing_of_a_key_is_answered": true
+      },
+      "seconds": 12.592,
+      "ok": true
+    },
+    {
+      "name": "generate",
+      "picture": "05-recovery-phrase.png",
+      "words": [
+        "cotton",
+        "visual",
+        "educate",
+        "steak",
+        "awkward",
+        "drink",
+        "color",
+        "dune",
+        "artist",
+        "north",
+        "struggle",
+        "question"
+      ],
+      "read": [
+        "cotton",
+        "visual",
+        "educate",
+        "steak",
+        "awkward",
+        "drink",
+        "color",
+        "dune",
+        "artist",
+        "north",
+        "struggle",
+        "question"
+      ],
+      "whole": [
+        "phrase",
+        "write",
+        "never",
+        "cotton",
+        "visual",
+        "educate",
+        "steak",
+        "drink",
+        "color",
+        "dune",
+        "artist",
+        "north",
+        "struggle",
+        "question"
+      ],
+      "settled_by_the_checksum": [],
+      "export": {
+        "name": "export",
+        "code": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+        "picture": "06-export.png",
+        "checks": {
+          "the_code_is_derived_here": false,
+          "the_device_says_the_same": true
+        },
+        "seconds": 19.827
+      },
+      "checks": {
+        "the_words_on_the_panel_are_read": true,
+        "fingerprint_is_derived_from_the_words": true,
+        "xpub_is_derived_from_the_words": true,
+        "the_code_on_the_panel_is_derived_from_the_words": false,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "8035e0c2",
+        "xpub": "tpubDCauEyQPu4rRNnNGLNBNw5MvdpkwgQdcgAdCCqcajgHtwqjPYkcT1u5X9uDn54qag33dLjsFUgdqu8uivmbamfBMvJkJgkpMXDSuWSbm3mj"
+      },
+      "funded": {
+        "wallet": "device2",
+        "address": "bcrt1q3ld5s9z2kgltznnxffuux26947hcnqqzqwyyrr",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 10,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/mission/board-18/07-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 592,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "8ab71687a49ce6d11aaa12b9e2b7700e7dc169b0ef21681b538022bd6356c0ba",
+        "confirmations": 1
+      },
+      "seconds": 70.754,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 3,
+            "last_us": 58325,
+            "total_us": 116680,
+            "worst_us": 58339
+          },
+          "cancel": {
+            "calls": 1,
+            "last_us": 1,
+            "total_us": 1,
+            "worst_us": 1
+          },
+          "generate": {
+            "calls": 1,
+            "last_us": 120,
+            "total_us": 120,
+            "worst_us": 120
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 598756,
+            "total_us": 598756,
+            "worst_us": 598756
+          },
+          "review": {
+            "calls": 1,
+            "last_us": 6361038,
+            "total_us": 6361038,
+            "worst_us": 6361038
+          },
+          "sign": {
+            "calls": 1,
+            "last_us": 6458196,
+            "total_us": 6458196,
+            "worst_us": 6458196
+          }
+        },
+        "draws": 11,
+        "event": "status",
+        "heap_bytes": 15241216,
+        "heap_free": 12207572,
+        "last_draw_ms": 223,
+        "last_present_ms": 156,
+        "rx_errors": 0,
+        "screen": "Menu",
+        "sd": false,
+        "seq": 11,
+        "template": "menu",
+        "tx_errors": 0,
+        "uptime_ms": 68489,
+        "worst_draw_ms": 237
+      },
+      "ok": false
+    },
+    {
+      "name": "again",
+      "said": {
+        "fingerprint": "f566fb8e",
+        "xpub": "tpubDDrToBxC5LVicRmrsU986NLwLVpoEqMMV9sMsXpGUW1unzKmgNpk5hVAVL73gaG1HHTDkRhAVPJ4WzqUzbhfkFA46MpddBQnbKS2hrCWYoy"
+      },
+      "checks": {
+        "another_key": true
+      },
+      "seconds": 20.294,
+      "ok": true
+    }
+  ],
+  "probes": [],
+  "identity": {
+    "board": "STM32F469I-DISCO",
+    "chip": "1E0036000D50315239353020",
+    "crypto": "specte-wallet",
+    "entropy": "stm32-rng",
+    "event": "identity",
+    "image": {
+      "bytes": 2090244,
+      "crc32": "0x2707073d"
+    },
+    "image_ms": 42,
+    "image_unit": "PASS",
+    "profile": "release",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "status_at_start": {
+    "crypto": {},
+    "draws": 1,
+    "event": "status",
+    "heap_bytes": 15241216,
+    "heap_free": 12216144,
+    "last_draw_ms": 190,
+    "last_present_ms": 159,
+    "rx_errors": 0,
+    "screen": "PinScreen",
+    "sd": false,
+    "seq": 1,
+    "template": "pin",
+    "tx_errors": 0,
+    "uptime_ms": 19464,
+    "worst_draw_ms": 190
+  },
+  "image_expected": {
+    "bytes": 2090244,
+    "crc32": "0x2707073d",
+    "sha256": "0a0ebce30c47787474dc121c2341321eb3b44bc27b71800e2e16fafa3b4f032a"
+  },
+  "ok": false
+}

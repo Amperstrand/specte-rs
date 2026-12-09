@@ -1,0 +1,8 @@
+$ /root/src/specter-diy/bin/micropython_unix ordered_dict_probe.py   (built 2026-11-26 from the legacy checkout)
+micropython (1, 12, 0)
+hash of the keys: [10104, 29083, 21456, 11526]
+dict literal             iterates ['zpub', 'legacy', 'taproot', 'ypub'] after the pop ['legacy', 'taproot', 'ypub']
+OrderedDict({...})       iterates ['zpub', 'ypub', 'legacy', 'taproot'] after the pop ['ypub', 'legacy', 'taproot']
+OrderedDict(variable)    iterates ['zpub', 'legacy', 'taproot', 'ypub'] after the pop ['legacy', 'taproot', 'ypub']
+
+The same probe on an interpreter built on 2026-12-07 from the worktree's source (f469-disco/micropython @ 728f633, ports/unix, then removed) gave the same three lines.

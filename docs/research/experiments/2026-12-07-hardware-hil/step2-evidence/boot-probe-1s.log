@@ -1,0 +1,68 @@
+   0.53 sent !probe00
+   0.73 recv {"event": "ack", "cmd": "!probe00", "ok": false, "error": "unknown spike command"}
+   1.53 sent !probe01
+   1.73 recv {"event": "ack", "cmd": "!probe01", "ok": false, "error": "unknown spike command"}
+   2.53 sent !probe02
+   2.73 recv {"event": "ack", "cmd": "!probe02", "ok": false, "error": "unknown spike command"}
+   3.53 sent !probe03
+   3.93 recv RAW [trace] console up
+   4.53 sent !probe04
+   5.53 sent !probe05
+   6.53 sent !probe06
+   7.53 sent !probe07
+   8.53 sent !probe08
+   8.83 recv {"event": "screen", "seq": 1, "screen": "PinScreen"}
+   8.83 recv {"event": "ack", "cmd": "!probe04", "ok": false, "error": "unknown spike command"}
+   8.83 recv {"event": "ack", "cmd": "!probe05", "ok": false, "error": "unknown spike command"}
+   9.03 recv {"event": "ack", "cmd": "!!probe07", "ok": false, "error": "unknown spike command"}
+   9.03 recv {"event": "ack", "cmd": "!probe08", "ok": false, "error": "unknown spike command"}
+   9.53 sent !probe09
+   9.63 recv {"event": "ack", "cmd": "!probe09", "ok": false, "error": "unknown spike command"}
+  10.53 sent !probe10
+  10.63 recv {"event": "ack", "cmd": "!probe10", "ok": false, "error": "unknown spike command"}
+  11.53 sent !probe11
+  11.63 recv {"event": "ack", "cmd": "!probe11", "ok": false, "error": "unknown spike command"}
+  12.53 sent !probe12
+  12.63 recv {"event": "ack", "cmd": "!probe12", "ok": false, "error": "unknown spike command"}
+  13.53 sent !probe13
+  13.63 recv {"event": "ack", "cmd": "!probe13", "ok": false, "error": "unknown spike command"}
+  14.54 sent !probe14
+  14.63 recv {"event": "ack", "cmd": "!probe14", "ok": false, "error": "unknown spike command"}
+  15.54 sent !probe15
+  15.64 recv {"event": "ack", "cmd": "!probe15", "ok": false, "error": "unknown spike command"}
+  16.54 sent !probe16
+  16.64 recv {"event": "ack", "cmd": "!probe16", "ok": false, "error": "unknown spike command"}
+  17.54 sent !probe17
+  17.84 recv {"event": "ack", "cmd": "!probe17", "ok": false, "error": "unknown spike command"}
+  18.54 sent !probe18
+  18.84 recv {"event": "ack", "cmd": "!probe18", "ok": false, "error": "unknown spike command"}
+  19.54 sent !probe19
+  19.64 recv {"event": "ack", "cmd": "!probe19", "ok": false, "error": "unknown spike command"}
+  20.54 sent !probe20
+  20.64 recv {"event": "ack", "cmd": "!probe20", "ok": false, "error": "unknown spike command"}
+  21.54 sent !probe21
+  21.64 recv {"event": "ack", "cmd": "!probe21", "ok": false, "error": "unknown spike command"}
+  22.54 sent !probe22
+  22.64 recv {"event": "ack", "cmd": "!probe22", "ok": false, "error": "unknown spike command"}
+  23.54 sent !probe23
+  23.64 recv {"event": "ack", "cmd": "!probe23", "ok": false, "error": "unknown spike command"}
+  24.54 sent !probe24
+  24.64 recv {"event": "ack", "cmd": "!probe24", "ok": false, "error": "unknown spike command"}
+  25.54 sent !probe25
+  25.64 recv {"event": "ack", "cmd": "!probe25", "ok": false, "error": "unknown spike command"}
+  26.54 sent !probe26
+  26.64 recv {"event": "ack", "cmd": "!probe26", "ok": false, "error": "unknown spike command"}
+  27.54 sent !probe27
+  27.64 recv {"event": "ack", "cmd": "!probe27", "ok": false, "error": "unknown spike command"}
+  28.54 sent !probe28
+  28.64 recv {"event": "ack", "cmd": "!probe28", "ok": false, "error": "unknown spike command"}
+  29.54 sent !probe29
+  29.64 recv {"event": "ack", "cmd": "!probe29", "ok": false, "error": "unknown spike command"}
+  30.54 sent !probe30
+  30.64 recv {"event": "ack", "cmd": "!probe30", "ok": false, "error": "unknown spike command"}
+  31.54 sent !probe31
+  31.64 recv {"event": "ack", "cmd": "!probe31", "ok": false, "error": "unknown spike command"}
+  32.54 sent !probe32
+  32.65 recv {"event": "ack", "cmd": "!probe32", "ok": false, "error": "unknown spike command"}
+  33.54 sent !probe33
+  33.65 recv {"event": "ack", "cmd": "!probe33", "ok": false, "error": "unknown spike command"}

@@ -1,0 +1,22 @@
+# 2026-12-08: readbacks of the bench board's flash over ST-LINK (2 MiB each; the binaries are scratch of the lane, not evidence files)
+
+# 18:41 CET, after flash.sh had run at 18:36 (st-flash erase, then st-flash write of build S); backup = the whole flash read at 18:35, before flash.sh (/opt/bench/backups/f469-specte-rs-rust-port-2026-12-08-1835.bin):
+# flash_readback.py flash-after-flash-sh.bin build-s.bin rust-port-1835.bin
+flash read: 2097152 bytes, its content ends at 0x081fe504; image: 1517396 bytes (0x08000000..0x08172754); backup: 2097152 bytes, its content ends at 0x081fe504
+bytes inside the image's range that differ from the image: 4390
+  from 0x08008000 to 0x0800de70
+blocks of 1024 bytes above the image that are not erased: 506
+  0x0817ff54..0x081fe754
+of these, blocks equal to the backup's: 505
+blocks above the image's size in the backup: 560, from 0x08172754
+# the readback of 18:41 itself: 2097152 bytes, sha256 3b04bab0cb668fd0263ad8371f725c2a5cd0c45a81d93b2b740ad72353fe8e52 (kept in the scratch of the lane as flash-now-1841.bin)
+# the readback of the morning is the backup f469-specte-rs-rust-port-2026-12-08.bin, sha256 dd1a812a3215f6c93e7e415f9c9838b28afccfe674a4bfb5daf0bb57ee251965 (/opt/bench/backups)
+
+# the whole flash as it was read back on the morning of 2026-12-08 before build S was flashed the first time (/opt/bench/backups/f469-specte-rs-rust-port-2026-12-08.bin), against build S:
+# flash_readback.py rust-port-morning.bin build-s.bin rust-port-morning.bin
+flash read: 2097152 bytes, its content ends at 0x0817274d; image: 1517396 bytes (0x08000000..0x08172754); backup: 2097152 bytes, its content ends at 0x0817274d
+bytes inside the image's range that differ from the image: 910885
+  from 0x08000000 to 0x080f3d7f
+blocks of 1024 bytes above the image that are not erased: 0
+of these, blocks equal to the backup's: 0
+the backup holds nothing above the image's size

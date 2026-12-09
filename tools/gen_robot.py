@@ -47,8 +47,12 @@ def rf_str(text: str) -> str:
 
 
 def rf_list(items: list) -> str:
-    """Robot list literal: quoted strings so spaces and symbols survive."""
-    return "[" + ", ".join('"' + str(i).replace("\\", "\\\\").replace('"', '\\"') + '"' for i in items) + "]"
+    """Robot list literal: quoted strings so spaces, symbols and line breaks survive. A break is
+    escaped twice: once for the Python literal Robot parses the list with, once for Robot's reader."""
+    def one(i) -> str:
+        literal = str(i).replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace('"', '\\"')
+        return '"' + literal.replace("\\", "\\\\") + '"'
+    return "[" + ", ".join(one(i) for i in items) + "]"
 
 
 def escape_expr(text: str) -> str:

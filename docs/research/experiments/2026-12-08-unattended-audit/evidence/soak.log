@@ -1,0 +1,287 @@
+soak start 2026-12-08T01:19:21Z worktree 9b4e8ad deadline 2026-12-08T04:40:00Z
+warning: variable does not need to be mutable
+   --> sim/src/render.rs:171:9
+    |
+171 |     let mut drawn = false;
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `drawn`
+   --> sim/src/render.rs:171:9
+    |
+171 |     let mut drawn = false;
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_drawn`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> sim/src/main.rs:153:13
+    |
+153 |         let mut a = app.lock().unwrap();
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+
+warning: function `take_clicked` is never used
+   --> sim/src/render.rs:195:8
+    |
+195 | pub fn take_clicked() -> Option<String> {
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warm build rc=0
+gate rc=0 at 2026-12-08T01:20:57Z
+status rc=0
+generated spec round=1 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=1 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=1 rc=0 secs=82 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=1 rc=61 secs=8 61 tests, 0 passed, 61 failed
+nightly spec round=1 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=1 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=1 rc=0 secs=79 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=1 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 1 done at 2026-12-08T01:24:07Z
+generated spec round=2 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=2 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=2 rc=0 secs=82 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=2 rc=61 secs=6 61 tests, 0 passed, 61 failed
+nightly spec round=2 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=2 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=2 rc=0 secs=79 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=2 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 2 done at 2026-12-08T01:27:14Z
+generated spec round=3 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=3 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=3 rc=0 secs=80 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=3 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=3 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=3 rc=0 secs=4 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=3 rc=0 secs=79 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=3 rc=59 secs=6 59 tests, 0 passed, 59 failed
+round 3 done at 2026-12-08T01:30:18Z
+generated spec round=4 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=4 rc=0 secs=7 61 tests, 61 passed, 0 failed
+generated legacy_sim round=4 rc=0 secs=80 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=4 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=4 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=4 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=4 rc=0 secs=78 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=4 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 4 done at 2026-12-08T01:33:24Z
+generated spec round=5 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=5 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=5 rc=0 secs=81 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=5 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=5 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=5 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=5 rc=0 secs=78 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=5 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 5 done at 2026-12-08T01:36:30Z
+generated spec round=6 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=6 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=6 rc=0 secs=81 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=6 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=6 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=6 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=6 rc=0 secs=78 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=6 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 6 done at 2026-12-08T01:39:36Z
+generated spec round=7 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=7 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=7 rc=0 secs=80 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=7 rc=61 secs=6 61 tests, 0 passed, 61 failed
+nightly spec round=7 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=7 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=7 rc=0 secs=79 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=7 rc=59 secs=6 59 tests, 0 passed, 59 failed
+round 7 done at 2026-12-08T01:42:40Z
+generated spec round=8 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=8 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=8 rc=0 secs=81 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=8 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=8 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=8 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=8 rc=0 secs=78 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=8 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 8 done at 2026-12-08T01:45:46Z
+generated spec round=9 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=9 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=9 rc=0 secs=80 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=9 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=9 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=9 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=9 rc=0 secs=78 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=9 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 9 done at 2026-12-08T01:48:51Z
+generated spec round=10 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=10 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=10 rc=0 secs=79 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=10 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=10 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=10 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=10 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=10 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 10 done at 2026-12-08T01:51:54Z
+generated spec round=11 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=11 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=11 rc=0 secs=80 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=11 rc=61 secs=6 61 tests, 0 passed, 61 failed
+nightly spec round=11 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=11 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=11 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=11 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 11 done at 2026-12-08T01:54:57Z
+generated spec round=12 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=12 rc=0 secs=5 61 tests, 61 passed, 0 failed
+generated legacy_sim round=12 rc=0 secs=80 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=12 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=12 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=12 rc=0 secs=4 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=12 rc=0 secs=78 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=12 rc=59 secs=6 59 tests, 0 passed, 59 failed
+round 12 done at 2026-12-08T01:57:59Z
+generated spec round=13 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=13 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=13 rc=0 secs=81 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=13 rc=61 secs=6 61 tests, 0 passed, 61 failed
+nightly spec round=13 rc=0 secs=2 59 tests, 59 passed, 0 failed
+nightly rust_sim round=13 rc=0 secs=4 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=13 rc=0 secs=78 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=13 rc=59 secs=6 59 tests, 0 passed, 59 failed
+round 13 done at 2026-12-08T02:01:03Z
+generated spec round=14 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=14 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=14 rc=0 secs=79 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=14 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=14 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=14 rc=0 secs=4 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=14 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=14 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 14 done at 2026-12-08T02:04:05Z
+generated spec round=15 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=15 rc=0 secs=5 61 tests, 61 passed, 0 failed
+generated legacy_sim round=15 rc=0 secs=79 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=15 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=15 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=15 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=15 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=15 rc=59 secs=6 59 tests, 0 passed, 59 failed
+round 15 done at 2026-12-08T02:07:06Z
+generated spec round=16 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=16 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=16 rc=0 secs=81 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=16 rc=61 secs=6 61 tests, 0 passed, 61 failed
+nightly spec round=16 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=16 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=16 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=16 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 16 done at 2026-12-08T02:10:10Z
+generated spec round=17 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=17 rc=0 secs=5 61 tests, 61 passed, 0 failed
+generated legacy_sim round=17 rc=0 secs=79 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=17 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=17 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=17 rc=0 secs=4 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=17 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=17 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 17 done at 2026-12-08T02:13:11Z
+generated spec round=18 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=18 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=18 rc=0 secs=78 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=18 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=18 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=18 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=18 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=18 rc=59 secs=6 59 tests, 0 passed, 59 failed
+round 18 done at 2026-12-08T02:16:12Z
+generated spec round=19 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=19 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=19 rc=0 secs=79 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=19 rc=61 secs=8 61 tests, 0 passed, 61 failed
+nightly spec round=19 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=19 rc=0 secs=4 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=19 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=19 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 19 done at 2026-12-08T02:19:15Z
+generated spec round=20 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=20 rc=0 secs=5 61 tests, 61 passed, 0 failed
+generated legacy_sim round=20 rc=0 secs=79 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=20 rc=61 secs=6 61 tests, 0 passed, 61 failed
+nightly spec round=20 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=20 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=20 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=20 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 20 done at 2026-12-08T02:22:16Z
+generated spec round=21 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=21 rc=0 secs=5 61 tests, 61 passed, 0 failed
+generated legacy_sim round=21 rc=0 secs=80 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=21 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=21 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=21 rc=0 secs=4 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=21 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=21 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 21 done at 2026-12-08T02:25:18Z
+generated spec round=22 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=22 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=22 rc=0 secs=78 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=22 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=22 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=22 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=22 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=22 rc=59 secs=6 59 tests, 0 passed, 59 failed
+round 22 done at 2026-12-08T02:28:19Z
+generated spec round=23 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=23 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=23 rc=0 secs=79 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=23 rc=61 secs=6 61 tests, 0 passed, 61 failed
+nightly spec round=23 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=23 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=23 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=23 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 23 done at 2026-12-08T02:31:21Z
+generated spec round=24 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=24 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=24 rc=0 secs=78 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=24 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=24 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=24 rc=0 secs=4 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=24 rc=0 secs=78 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=24 rc=59 secs=6 59 tests, 0 passed, 59 failed
+round 24 done at 2026-12-08T02:34:22Z
+generated spec round=25 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=25 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=25 rc=0 secs=79 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=25 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=25 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=25 rc=0 secs=4 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=25 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=25 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 25 done at 2026-12-08T02:37:24Z
+generated spec round=26 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=26 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=26 rc=0 secs=78 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=26 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=26 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=26 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=26 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=26 rc=59 secs=6 59 tests, 0 passed, 59 failed
+round 26 done at 2026-12-08T02:40:25Z
+generated spec round=27 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=27 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=27 rc=0 secs=79 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=27 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=27 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=27 rc=0 secs=5 59 tests, 59 passed, 0 failed
+nightly legacy_sim round=27 rc=0 secs=77 59 tests, 59 passed, 0 failed
+nightly legacy_sim_frozen round=27 rc=59 secs=7 59 tests, 0 passed, 59 failed
+round 27 done at 2026-12-08T02:43:28Z
+generated spec round=28 rc=0 secs=1 61 tests, 61 passed, 0 failed
+generated rust_sim round=28 rc=0 secs=6 61 tests, 61 passed, 0 failed
+generated legacy_sim round=28 rc=0 secs=80 61 tests, 61 passed, 0 failed
+generated legacy_sim_frozen round=28 rc=61 secs=7 61 tests, 0 passed, 61 failed
+nightly spec round=28 rc=0 secs=1 59 tests, 59 passed, 0 failed
+nightly rust_sim round=28 rc=0 secs=4 59 tests, 59 passed, 0 failed

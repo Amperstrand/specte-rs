@@ -1,0 +1,29 @@
+{
+  "image": {
+    "bytes": 1585924,
+    "crc32": "0x67608587",
+    "sha256": "09a0d087e367d73af68a6a930a8bc052f97b0be591c93531fb2d3763c0c38e4a"
+  },
+  "began": "2026-12-09T00:39:48Z",
+  "console": "rfc2217://ai-legion-small:36871",
+  "before": {
+    "identity": {
+      "board": "STM32F469I-DISCO",
+      "chip": "1E0036000D50315239353020",
+      "crypto": "specte-wallet",
+      "entropy": "stm32-rng",
+      "event": "identity",
+      "image": {
+        "bytes": 1585924,
+        "crc32": "0x67608587"
+      },
+      "image_ms": 37,
+      "image_unit": "PASS",
+      "profile": "release",
+      "renderer": "embedded-graphics",
+      "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+      "version": "0.1.0",
+      "wallet": true
+    }
+  }
+}

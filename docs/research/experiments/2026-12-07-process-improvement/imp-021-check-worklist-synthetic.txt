@@ -1,0 +1,8 @@
+[2026-12-07T07:55:10+00:00] firmware replays 1 of 3 work-list stories just replayed
+work list: /root/src/worktrees/specte-rs-infra-imp-021/build/crawl/legacy_sim/mismatches.json (2026-12-07T07:55:10+00:00), verdicts kept in firmware_verdicts.json
+  - crawl.010: the firmware does NOT replay it: step 6 shows Alert 'Saved!', the story expects {"screen": "alert", "title": "Success!", "buttons": ["OK"]}
+  - edge.038: the firmware does NOT replay it: step 6 shows Alert 'Saved!', the story expects {"screen": "alert", "title": "Success!", "buttons": ["OK"]}
+  - crawl.004: the firmware replays it
+  - crawl.999: no verdict: the replay did not answer; not queued
+queue:
+  - divergence:text-saved attempt 1 (divergence)

@@ -93,6 +93,7 @@
     },
     "wallet.name_input": {
       "screen": "input",
+      "buttons": [" Back", " Done"],
       "title": "Name your wallet",
       "note": "",
       "suggestion": "{{Native|Nested|Legacy|Taproot|Wallet}} {{account}}",
@@ -136,15 +137,44 @@
       ],
       "source": "src/apps/bip85.py:115"
     },
-    "bip85.result": {
+    "bip85.wif": {
       "screen": "qr_with_sd",
-      "title": "{{Derived private key|Derived master private key|Derived N-byte entropy}}",
+      "title": "Derived private key",
       "note": "index: {{index}}",
       "buttons": [
         "Save to SD card",
         "Close"
       ],
-      "source": "src/apps/bip85.py:173 (QRWithSD)"
+      "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD); recorded 2026-12-06"
+    },
+    "bip85.xprv": {
+      "screen": "qr_with_sd",
+      "title": "Derived master private key",
+      "note": "index: {{index}}",
+      "buttons": [
+        "Save to SD card",
+        "Close"
+      ],
+      "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD); recorded 2026-12-06"
+    },
+    "bip85.entropy": {
+      "screen": "qr_with_sd",
+      "title": "Derived {{bytes}}-byte entropy",
+      "note": "index: {{index}}",
+      "buttons": [
+        "Save to SD card",
+        "Close"
+      ],
+      "source": "src/apps/bip85.py:152-163,166,173-174 (QRWithSD); probe 2026-12-06 with 32 and 64 bytes (15 and 65 are refused)"
+    },
+    "alert.bip85_bytes": {
+      "screen": "alert",
+      "title": "Application error",
+      "message": "Only 16-64 bytes can be generated with BIP-85",
+      "buttons": [
+        "OK"
+      ],
+      "source": "src/apps/bip85.py:164-165 (raise AppError), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-142 (gui.alert(e.NAME, str(e))); recorded 2026-12-06 with one byte"
     },
     "prompt.set_mnemonic": {
       "screen": "prompt",
@@ -177,6 +207,7 @@
     },
     "storage.name": {
       "screen": "input",
+      "buttons": [" Back", " Done"],
       "title": "Enter a name for this seed",
       "note": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!",
       "source": "src/keystore/flash.py:308 (get_input)"
@@ -342,7 +373,8 @@
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
-        "derivation": "m/84h/{{coin}}h/{{account}}h"
+        "derivation": "m/84h/{{coin}}h/{{account}}h",
+        "xpubs.recommended": "$recommended type"
       },
       "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True)"
     },
@@ -353,7 +385,8 @@
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
-        "derivation": "m/48h/{{coin}}h/{{account}}h/2h"
+        "derivation": "m/48h/{{coin}}h/{{account}}h/2h",
+        "xpubs.recommended": "$recommended type"
       },
       "source": "src/apps/xpubs/xpubs.py:137"
     },
@@ -415,7 +448,8 @@
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
-        "derivation": "$value"
+        "derivation": "$value",
+        "xpubs.recommended": "$recommended type"
       },
       "source": "src/apps/xpubs/xpubs.py:137"
     },
@@ -467,7 +501,8 @@
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
-        "derivation": "m/$text"
+        "derivation": "m/$text",
+        "xpubs.recommended": "$recommended type"
       },
       "source": "src/apps/xpubs/xpubs.py:89 (return True -> xpubs menu afterwards)"
     },
@@ -729,22 +764,51 @@
       "from": "numeric.bip85_index",
       "do": "key",
       "arg": "",
-      "when": "bip85.item == 3 or bip85.item == 4",
-      "to": "bip85.result",
+      "when": "bip85.item == 3",
+      "to": "bip85.wif",
       "set": {
         "index": "$account_input or 0"
       },
-      "source": "src/apps/bip85.py:144-175"
+      "source": "src/apps/bip85.py:144-147,173-174"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 4",
+      "to": "bip85.xprv",
+      "set": {
+        "index": "$account_input or 0"
+      },
+      "source": "src/apps/bip85.py:148-151,173-174"
     },
     {
       "from": "numeric.bip85_bytes",
       "do": "key",
       "arg": "",
-      "to": "bip85.result",
+      "when": "account_input == \"\"",
+      "to": "bip85.entropy",
       "set": {
-        "bytes": "$account_input or 32"
+        "bytes": 32
       },
-      "source": "src/apps/bip85.py:166-175"
+      "source": "src/apps/bip85.py:161-162,166,173-174 (an empty entry is 32 bytes); probe 2026-12-06"
+    },
+    {
+      "from": "numeric.bip85_bytes",
+      "do": "key",
+      "arg": "",
+      "to": "bip85.entropy",
+      "set": {
+        "bytes": "$account_input or 0"
+      },
+      "source": "src/apps/bip85.py:163,166,173-174"
+    },
+    {
+      "from": "bip85.entropy",
+      "do": "auto",
+      "when": "bytes < 16 or bytes > 64",
+      "to": "alert.bip85_bytes",
+      "source": "src/apps/bip85.py:164-165 (raise AppError before anything is shown); recorded 2026-12-06 with one byte"
     },
     {
       "from": "bip85.mnemonic",
@@ -777,19 +841,59 @@
       "source": "src/apps/bip85.py:118-136"
     },
     {
-      "from": "bip85.result",
+      "from": "bip85.wif",
       "do": "click",
       "arg": "Close",
       "to": "$pop",
-      "source": "src/apps/bip85.py:175 -> return True"
+      "source": "src/apps/bip85.py:174-175 -> return True"
     },
     {
-      "from": "bip85.result",
+      "from": "bip85.wif",
       "do": "click",
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
       "push": "bip85.menu",
       "source": "src/apps/bip85.py:176-187"
+    },
+    {
+      "from": "bip85.xprv",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/bip85.py:174-175 -> return True"
+    },
+    {
+      "from": "bip85.xprv",
+      "do": "click",
+      "arg": "Save to SD card",
+      "to": "alert.bip85_saved",
+      "push": "bip85.menu",
+      "source": "src/apps/bip85.py:176-187"
+    },
+    {
+      "from": "bip85.entropy",
+      "do": "click",
+      "arg": "Close",
+      "to": "$pop",
+      "source": "src/apps/bip85.py:174-175 -> return True"
+    },
+    {
+      "from": "bip85.entropy",
+      "do": "click",
+      "arg": "Save to SD card",
+      "to": "alert.bip85_saved",
+      "push": "bip85.menu",
+      "source": "src/apps/bip85.py:176-187"
+    },
+    {
+      "from": "alert.bip85_bytes",
+      "do": "click",
+      "arg": "OK",
+      "to": "menu.main",
+      "set": {
+        "stack": "clear"
+      },
+      "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again), :372-376 (the app was started from mainmenu); recorded 2026-12-06"
     },
     {
       "from": "alert.bip85_saved",
@@ -832,7 +936,10 @@
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/keystore/flash.py:336 (255 -> return False)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/keystore/flash.py:336 (255 -> return False); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "storage.flash",
@@ -945,26 +1052,35 @@
       "do": "click",
       "arg": "Load key",
       "to": "storage.select_file",
-      "push": "alert.key_loaded_storage",
-      "source": "src/keystore/flash.py:344-349"
+      "push": "storage.flash",
+      "set": {
+        "storage.pick": "load"
+      },
+      "source": "src/keystore/flash.py:344 (load_mnemonic -> select_file); the storage menu ends after any load attempt (:344-349)"
     },
     {
       "from": "alert.key_loaded_storage",
       "do": "click",
       "arg": "OK",
-      "to": "$pop",
+      "to": "settings",
       "set": {
-        "mnemonic_loaded": true
+        "mnemonic_loaded": true,
+        "stack": "clear",
+        "settings.is_current": true
       },
-      "source": "src/keystore/flash.py:346 (return True -> init_apps, settings)"
+      "push": "menu.main",
+      "source": "src/keystore/flash.py:346 (return True), src/specter.py:415-418 (the settings menu again); probe 2026-12-06"
     },
     {
       "from": "storage.flash",
       "do": "click",
       "arg": "Delete key",
       "to": "storage.select_file",
-      "push": "alert.key_deleted",
-      "source": "src/keystore/flash.py:350-353"
+      "push": "storage.flash",
+      "set": {
+        "storage.pick": "delete"
+      },
+      "source": "src/keystore/flash.py:350-353 (delete_mnemonic -> select_file), :295-297 (Cancel -> False: the storage menu stays); recorded 2026-12-06"
     },
     {
       "from": "alert.key_deleted",
@@ -978,7 +1094,10 @@
       "do": "click",
       "arg": " Back",
       "to": "$pop",
-      "source": "src/keystore/memorycard.py:383 (255 -> return False)"
+      "set": {
+        "settings.is_current": true
+      },
+      "source": "src/keystore/memorycard.py:383 (255 -> return False); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
     },
     {
       "from": "storage.smartcard",

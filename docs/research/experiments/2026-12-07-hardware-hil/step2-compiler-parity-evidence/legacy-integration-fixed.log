@@ -1,0 +1,7 @@
+# the worktree with the patch: its bin and src
+# run 2026-12-08 from a scratch copy of test/integration with run_with_core.py (in this directory): their run_tests.py, with Bitcoin Core v27.1.0 on regtest started by the runner in a datadir of its own (authenticated by the cookie it writes, no password) and with -deprecatedrpc=create_bdb (without it Core refuses the BDB wallet test_miniscript makes); the simulator from source, as their runner starts it
+test_get_xpub (tests.test_basic.BasicTest.test_get_xpub) ... ok
+test_sign_psbt (tests.test_basic.BasicTest.test_sign_psbt) ... ok
+Ran 16 tests in 39.075s
+OK
+Bitcoin Core answers on regtest, by its cookie

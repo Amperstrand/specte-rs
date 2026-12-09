@@ -1,0 +1,9 @@
+# main's rule kept in the merged tools/run_stories.py: a board run without a console, an identity and --wipe is refused before the console is opened
+# tree 72ad9cb
+# 2026-12-09 09:23 CET
+# env -u SPECTER_BOARD_CONSOLE .venv/bin/python tools/run_stories.py --target serial --suite recorded --out <scratch>
+--target serial is refused, nothing was sent to any board, the exit code is 2:
+  - no console: --console or SPECTER_BOARD_CONSOLE is missing
+  - --image or --spec is missing: the board's identity is compared with it before anything else (--image: the legacy bundle the board has to run; --spec: the legacy commit a port compiled in)
+  - --wipe is missing: every story starts on a fresh device, which on a board means erasing the device's data and rebooting it
+# exit status: 2

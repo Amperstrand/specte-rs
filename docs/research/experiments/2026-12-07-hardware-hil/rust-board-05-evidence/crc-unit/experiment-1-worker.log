@@ -1,0 +1,29 @@
+- seat f469-specter-film taken as specte-rs#mission-20261209~est=5m~crc-probe
+- console rfc2217://ai-legion-small:41087
+- the board runs something else: {'board': 'STM32F469I-DISCO', 'chip': '1E0036000D50315239353020', 'crypto': 'specte-wallet', 'entropy': 'stm32-rng', 'event': 'identity', 'image': {'bytes': 1585924, 'crc32': '0x67608587'}, 'image_ms': 37, 'image_unit': 'PASS', 'profile': 'release', 'renderer': 'embedded-graphics', 'spec': '8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf', 'version': '0.1.0', 'wallet': True}
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-014613.bin (44408e6cc886)
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 246 ms, 1488464 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1966484,"crc32":"0x7ab55e14"},"image_ms":41,"image_unit":"PASS"}
+<= crc-probe: 
+<= specte-board: up; the first screen took 29 ms to draw, 144 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- the debugger read DEMCR 0x1000000 with the core at 0x80016e6
+- booted after the 1. write
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":1}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 246 ms, 1488464 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1966484,"crc32":"0x7ab55e14"},"image_ms":41,"image_unit":"PASS"}
+<= crc-probe: 
+<= specte-board: up; the first screen took 29 ms to draw, 144 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- and it comes up on its own reset
+- seat f469-specter-film released

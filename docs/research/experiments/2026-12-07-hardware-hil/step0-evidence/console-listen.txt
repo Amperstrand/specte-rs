@@ -1,0 +1,87 @@
+2026-12-07T08:35:21.108Z bench flock taken (place: f469-specter-film-spike-temp , temporary)
+2026-12-07T08:35:21.876Z temporary place f469-specter-film-spike-temp created with matches ['ai-legion-small-nfc/f469-specter-vcp/NetworkSerialPort', 'ai-legion-small-nfc/s20-camera/AndroidADDDevice']
+2026-12-07T08:35:22.131Z labgrid who (rc=0):
+User  Host       Place             Changed                   
+root  ai-legion  android-emulator  2026-12-07 08:46:11.472494
+root  ai-legion  t7670-wanderer    2026-11-30 22:26:40.281396
+root  ai-legion  ws3915i-79b1      2026-11-29 21:57:41.520350
+2026-12-07T08:35:22.431Z ser2net processes on small before acquire: {3614: '/usr/local/sbin/ser2net -n -c /etc/ser2net.yaml -P /run/ser2net.pid'}
+2026-12-07T08:35:23.204Z place f469-specter-film-spike-temp acquired
+2026-12-07T08:35:23.457Z show after acquire (rc=0):
+Place 'f469-specter-film-spike-temp':
+  comment: TEMPORARY - specte-rs hardware spike step 0 (specte-hil-spike): listen-only console read of the F469 + read-only S20 props; created and deleted in the same run. The registered seat f469-specter-film is unacquirable (stale s20-camera/USBDevice match).
+  matches:
+    ai-legion-small-nfc/f469-specter-vcp/NetworkSerialPort
+    ai-legion-small-nfc/s20-camera/AndroidADDDevice
+  acquired: ai-legion/root
+  acquired resources:
+    ai-legion-small-nfc/f469-specter-vcp/NetworkSerialPort/RawSerialPort
+    ai-legion-small-nfc/s20-camera/AndroidADDDevice/AndroidADDDevice
+  created: 2026-12-07 09:35:21.335402
+  changed: 2026-12-07 09:35:23.176155
+Acquired resource 'RawSerialPort' (ai-legion-small-nfc/f469-specter-vcp/NetworkSerialPort/RawSerialPort):
+  {'acquired': 'f469-specter-film-spike-temp',
+   'avail': True,
+   'cls': 'NetworkSerialPort',
+   'params': {'extra': {'path': '/dev/serial/by-id/usb-STMicroelectronics_STM32_STLink_066FFF505567494867224125-if02',
+                        'proxy': 'ai-legion-small',
+                        'proxy_required': False},
+              'host': 'ai-legion-small',
+              'port': 55161,
+              'speed': 115200}}
+Acquired resource 'AndroidADDDevice' (ai-legion-small-nfc/s20-camera/AndroidADDDevice/AndroidADDDevice):
+  {'acquired': 'f469-specter-film-spike-temp',
+   'avail': True,
+   'cls': 'AndroidADDDevice',
+   'params': {'extra': {'proxy': 'ai-legion-small', 'proxy_required': False},
+              'serial': 'RF8NB01ZYAH'}}
+2026-12-07T08:35:23.761Z new ser2net pid 3830078: /usr/local/sbin/ser2net -d -n -Y connection: &con01#  accepter: telnet(rfc2217,mode=server),tcp,55161 -Y   connector: serialdev(nouucplock=true),/dev/serial/by-id/usb-STMicroelectronics_STM32_STLink_066FFF505567494867224125-if02,115200n81,local -Y   options: -Y     max-connections: 10
+2026-12-07T08:35:24.078Z ser2net listeners (ss -ltnp):
+LISTEN 0      5          127.0.0.1:3000       0.0.0.0:*    users:(("ser2net",pid=3614,fd=9))                      
+LISTEN 0      5          127.0.0.1:3001       0.0.0.0:*    users:(("ser2net",pid=3614,fd=11))                     
+LISTEN 0      5          127.0.0.1:2000       0.0.0.0:*    users:(("ser2net",pid=3614,fd=5))                      
+LISTEN 0      5          127.0.0.1:2001       0.0.0.0:*    users:(("ser2net",pid=3614,fd=7))                      
+LISTEN 0      5              [::1]:2000          [::]:*    users:(("ser2net",pid=3614,fd=4))                      
+LISTEN 0      5              [::1]:2001          [::]:*    users:(("ser2net",pid=3614,fd=6))                      
+LISTEN 0      5                  *:55161            *:*    users:(("ser2net",pid=3830078,fd=4))                   
+LISTEN 0      5              [::1]:3000          [::]:*    users:(("ser2net",pid=3614,fd=8))                      
+LISTEN 0      5              [::1]:3001          [::]:*    users:(("ser2net",pid=3614,fd=10))
+2026-12-07T08:35:24.078Z console endpoint on small: tcp/192.168.13.221:55161  (identified by: pid 3830078 listener)
+2026-12-07T08:35:24.078Z opening rfc2217://192.168.13.221:55161?ign_set_control at 115200 (ign_set_control: no modem-line commands), listen only
+2026-12-07T08:35:24.593Z opened; server-reported line states: cts=True dsr=False ri=False cd=False
+2026-12-07T08:35:39.595Z rx 15 bytes: '[TestMode] HB\r\n'
+2026-12-07T08:35:44.596Z listen window over: 15 bytes total in 20s
+2026-12-07T08:35:44.596Z raw capture saved to /tmp/opencode/hil-spike/console-listen-run4.raw.bin
+2026-12-07T08:35:44.896Z serial closed
+2026-12-07T08:35:45.264Z s20 $ adb devices -l
+List of devices attached
+2026-12-07T08:35:45.588Z s20 $ adb -s RF8NB01ZYAH shell getprop ro.product.model
+
+[stderr] adb: device 'RF8NB01ZYAH' not found
+2026-12-07T08:35:45.871Z s20 $ adb -s RF8NB01ZYAH shell getprop ro.build.version.release
+
+[stderr] adb: device 'RF8NB01ZYAH' not found
+2026-12-07T08:35:46.144Z s20 $ adb -s RF8NB01ZYAH shell getprop ro.build.version.sdk
+
+[stderr] adb: device 'RF8NB01ZYAH' not found
+2026-12-07T08:35:46.438Z s20 $ adb -s RF8NB01ZYAH shell getprop ro.build.display.id
+
+[stderr] adb: device 'RF8NB01ZYAH' not found
+2026-12-07T08:35:46.714Z s20 $ adb -s RF8NB01ZYAH shell getprop ro.lineage.version
+
+[stderr] adb: device 'RF8NB01ZYAH' not found
+2026-12-07T08:35:46.984Z s20 $ adb -s RF8NB01ZYAH shell 'df -h /sdcard | tail -1'
+
+[stderr] adb: device 'RF8NB01ZYAH' not found
+2026-12-07T08:35:47.260Z s20 $ adb -s RF8NB01ZYAH shell 'dumpsys power | grep -E "mWakefulness=" | head -1'
+
+[stderr] adb: device 'RF8NB01ZYAH' not found
+2026-12-07T08:35:47.526Z place f469-specter-film-spike-temp released (rc=0) released place f469-specter-film-spike-temp
+2026-12-07T08:35:47.781Z temporary place f469-specter-film-spike-temp deleted (rc=0)
+2026-12-07T08:35:48.038Z labgrid who at the end: f469-specter-film-spike-temp held = False
+User  Host       Place             Changed                   
+root  ai-legion  android-emulator  2026-12-07 08:46:11.472494
+root  ai-legion  t7670-wanderer    2026-11-30 22:26:40.281396
+root  ai-legion  ws3915i-79b1      2026-11-29 21:57:41.520350
+2026-12-07T08:35:48.292Z place f469-specter-film-spike-temp still listed after the run = False
+2026-12-07T08:35:48.292Z bench flock released

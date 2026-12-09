@@ -1,0 +1,12 @@
+target extended-remote localhost:4242
+monitor halt
+echo \n== DEMCR\n
+x/1wx 0xE000EDFC
+echo \n== QUADSPI CR\n
+x/1wx 0xA0001000
+echo \n== QSPI mapped at 0x90000000: bytes 0-15, label at +0x2b, signature at +0x1fe, block 1 bytes 0-15\n
+x/16bx 0x90000000
+x/s 0x9000002b
+x/1hx 0x900001fe
+x/16bx 0x90000200
+monitor resume

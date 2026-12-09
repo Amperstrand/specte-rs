@@ -1,0 +1,381 @@
+# The device side of the port, for the STM32F469I-DISCO board
+
+A workspace of its own, nested under `rust/`: these crates are built for
+`thumbv7em-none-eabihf`, the workspace above is built for the host. The parts that
+touch no hardware build for the host as well and are tested there.
+
+| crate | runs on | holds |
+|---|---|---|
+| `specte-device` | board, tested on the host | what the device does with a touch and with a line from the harness, and the session behind both (the model, the screen last shown, the sequence number): no board, no transport, no toolkit |
+| `specte-render` | board, tested on the host | draws one screen of the view model into pixels the caller owns, with embedded-graphics |
+| `specte-board` | board | the firmware: the spec, the model, the session and the renderer, wired to the panel, the touch controller and the console |
+
+## Build and test
+
+```
+cargo host-test                         # the hardware-free crates, on the host
+cargo build --release -p specte-board   # the firmware; the board target is the default
+arm-none-eabi-size target/thumbv7em-none-eabihf/release/specte-board
+```
+
+On a shared build host set `CARGO_TARGET_DIR` to a directory of your own.
+
+`cargo host-test` also replays every story of the spec through the session, one line per
+step as the harness sends it, checks every expectation on the lines that come back (a step
+that asks the host something included: its request goes in as the `host` command, its screens
+and its answer come back), and draws every screen on the way.
+
+`cargo host-run -p specte-device --example loopback` is a device that is all console, on the
+host: it reads the lines the harness sends the way the firmware's loop reads them and writes
+what the firmware writes. It is what a host-side driver can be written against before there
+is a board. With `--wallet=real` the loopback has the real wallet behind the model's
+`Crypto` seam (`rust/crypto`) instead of the recorded answers: it comes up without a key
+and takes one from the words the `mnemonic` command sends.
+
+The firmware carries the recorded answers by default. The real wallet is the feature
+`wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
+hash functions (`low-memory` of `specte-crypto`). The board's profile is `opt-level = "s"`
+(`rust/board/Cargo.toml`; the owner's decision of 2026-12-09, #45). At `opt-level = 3` that
+build does not link (5,856 bytes over the flash on `main` of 2026-12-09: 5,752 in `.rodata`
+and 5,836 in `.data`, the linker's figures), since `main` took the addresses of the wallets
+and the lock (#30, #40) and the identity of the image, the figures of the wallet's calls and
+the entropy of the chip (#31). Both images are built the same way:
+
+```
+cargo build --release -p specte-board   # the recorded answers
+cargo build --release -p specte-board --features wallet
+```
+
+| firmware, release | text | data | bss | left in the flash |
+|---|---|---|---|---|
+| the recorded answers, `opt-level = 3` | 854,424 | 80 | 7,760 | 1,242,608 |
+| the recorded answers, `opt-level = "s"` (the board's profile) | 730,364 | 80 | 7,768 | 1,366,704 |
+| the real wallet, small tables (`wallet`), `opt-level = "z"` | 1,341,384 | 84 | 8,224 | 755,676 |
+| the same, `opt-level = "s"` (the board's profile) | 1,585,832 | 84 | 8,232 | 511,228 |
+| the same, `"s"` and the five crates of the crypto stack at `3` | 1,691,704 | 84 | 8,232 | 405,356 |
+| the same, `opt-level = 2` | 1,962,388 | 84 | 8,232 | 134,636 |
+| the same, `opt-level = 3` | does not link | | | 5,900 over |
+
+The rows are of six builds of one commit (`66d823a`), each in a build directory of its own,
+measured by the board window of 2026-12-09 (report 5). With the profile in the manifest, the
+same two builds of `main` of 2026-12-09 (after #25, #48 and #49) give: the recorded answers
+730,356, 80 and 7,768 (1,366,716 left); the real wallet 1,585,760, 84 and 8,232 (511,308
+left); the real wallet at `3` does not link, 5,856 over.
+
+The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
+image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
+the text and data that `size` counts. The wallet build at `opt-level = 3` linked until
+`main` took the addresses of the wallets and the lock (#30, #40): the image report 4
+proves on the board was built at `db17eaf`, before both, and was 2,090,244 bytes with
+6,908 left. The five crates of the crypto stack are `specte-crypto`, `secp256k1-sys`,
+`secp256k1`, `bitcoin_hashes` and `bip39`; at `"s"` they take 98,732 bytes of the text,
+where `miniscript` takes 225,836 (25 % of it: descriptor code the wallet compiles for each
+of its key types). The profile of the board is `opt-level = "s"` since 2026-12-09: the owner's
+decision, taken on this table (#45). `"z"` is the next lever, for the day an image comes within
+150 KB of the flash, and after a run of the journeys on the board with it (IMP-047). On the
+board, each built at `66d823a` and run
+with the journeys (once each; the image of `main` sixteen times; the image at `2` only with the
+fix of the CRC unit, Traps): a key is recovered in 35 to
+37 s at `"s"` and at `"z"` (36 to 38 s on the image built at `3`, report 4), and the wallet's
+calls to review a transaction and to sign are 11 % shorter than on that image (5.65 s and
+5.74 s, against 6.30 s and 6.38 s); the loading of a mnemonic is 46 % longer (871 ms, against
+598 ms) and 21 % longer again at `"z"` (1,057 ms), where the spec takes 443 ms to parse
+(269 at `"s"`). The five crates at `3` on top of `"s"` cost
+105,872 bytes of the flash, make the loading of a mnemonic 30 % shorter (611 ms) and the
+review and the signing 12 % longer (6.32 s and 6.41 s). At `2` the spec is parsed in 246 to
+248 ms (269 at `"s"`) and the wallet's calls to review and to sign take what they take with
+the five crates at `3`, for 134,636 bytes left in the flash; and the image of `66d823a` at
+`2` fails its own check of the CRC unit (Traps).
+The line of the console is 4,096 bytes long in the memory of the board (`bss`), not in
+the flash: it costs the flash 16 bytes.
+With the full tables of secp256k1 the wallet does not link: at `main` of 2026-12-08
+18:18Z that build needed 3,174,112 bytes of flash, 1,076,960 more than the board has (the
+figure the linker reports). Neither build with the wallet links in debug.
+
+The screen tests of `specte-render` also write PNG pictures of what they drew, for a person
+to look at: every screen of the spec among them. They go to the directory named by
+`SPECTE_RENDER_OUT`, or to a `specte-render` directory under the system's temporary
+directory. The picture encoder is behind the crate's `png` feature, which the firmware does
+not turn on.
+
+## The board, as the firmware uses it
+
+- Console: USART3, PB10 sends and PB11 receives, 115200 8N1. That is the ST-LINK
+  virtual COM port. (PD8 and PD9 are SDRAM data lines on this board.) What it carries is
+  below.
+- Panel: NT35510, 480 by 800, ARGB8888, in SDRAM from `0xC0000000`. The heap is the
+  SDRAM behind the panel.
+- Touch: FT6X06 on I2C1.
+- Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
+  interrupt handler of the time driver only with its `rt` feature, which is on by
+  default: keep the default features, or the board hangs shortly after start.
+- Random numbers: the generator of the chip (RNG), for the keys the device makes itself
+  (`firmware/src/entropy.rs`). It is brought up at boot and asked through the wallet's
+  `Entropy`; a generator that gives no word in 50 ms, or reports an error, is refused and
+  the device stays up to say so.
+- Image: the CRC unit of the chip reads the image it is part of at boot
+  (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
+  values of `.data`. The unit is started over before each of its two computations (the
+  example of the manual, then the image), and a barrier follows each start (Traps).
+
+## The console line
+
+At boot the console writes what the board found out about itself (SDRAM, heap, touch
+controller, how long the spec took to parse and the first screen to draw), ending in a
+line that says `console up`. Then the line protocol of the harness starts, and the first
+thing it carries is the first screen. The rules are in the module docs of
+`specte_device::session`; in short:
+
+- A command is a JSON object on one line, the same commands the simulator takes
+  (`click`, `pin`, `type`, `mnemonic`, `digits`, `key`, `screen`, `cancel`). A line can be
+  4,096 bytes: a request of the host to sign a PSBT is one line, and a PSBT is longer than
+  512 bytes. A line longer than that is dropped whole and counted in `rx_errors`.
+- Any other line is taken as a bare JSON value that the legacy protocol sets on the
+  screen, as the legacy trace console takes it. So are the lines that start with `!`: the
+  legacy spike's control lines, of which the board answers `!status`, `!identity`,
+  `!reset`, `!wipe` and `!fb`. `quit` starts the board over.
+- A command answers with the screen it led to (`{"event":"screen",..,"seq":N}`) and then
+  `{"event":"ack","cmd":..,"ok":true,"seq":N}`. A command the model refuses answers with
+  the acknowledgement alone, `ok` false and the reason in `error`, and the sequence does
+  not move. A line that is not JSON is refused the same way, never dropped.
+- `!fb` sends what the display controller scans out, in the format of the legacy firmware's
+  trace console: a header with the geometry as the controller's registers have it, the pixels
+  run-length coded in base64 parts, then the acknowledgement (`specte_device::frame`). The
+  harness decodes the dump of either firmware with `decode_frame` and `frame_to_image` of
+  `python/specter_harness/serial_board.py`.
+- `!identity` says what runs: `board`, `chip`, `version`, `spec` (the commit of the legacy
+  firmware the spec was compiled from), `wallet` (whether the real wallet is built in),
+  `crypto` (`specte-wallet` or `recorded`), `renderer`, `entropy` (`stm32-rng`, or why
+  nothing feeds the wallet), `profile`, and `image`: `bytes` and `crc32` of the image as the
+  unit read it, `image_ms` how long that took, and `image_unit`, whether the unit agreed
+  with the software model (`specte_device::identity`) on the example of the reference
+  manual. `tools/firmware_queue.py` computes the same CRC from an image file: a board whose
+  `image.crc32` equals it runs that file.
+- `!status` says `heap_bytes`, `heap_free`, `uptime_ms`, `draws`, `last_draw_ms` (drawing
+  and presenting together), `last_present_ms` (the presenting alone), `worst_draw_ms`,
+  `rx_errors`, `tx_errors`, `sd`, and `crypto`: for every method of the wallet that was
+  called, `calls`, `last_us`, `worst_us` and `total_us` in microseconds
+  (`specte_device::timed`); `null` where the answers are recorded.
+- A tap on the panel does what the command of the widget it lands on does, and is
+  answered with the same lines. Each pointer event is reported too, as before: one
+  `{"event":"pointer",..}` line per event.
+
+The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
+the firmware). It stores nothing, so a reset starts it over blank. With the feature `wallet`
+a key made on the device ("Generate new key") comes from the generator of the chip; without
+it the screen shows the recorded words. `!wipe` is the legacy
+board's factory reset, which the harness asks for to start from a fresh device: with
+nothing to erase it is answered with `wiping` true, as the legacy board answers it, and the
+board starts over, which leaves it as fresh as a wipe would.
+
+`tools/console.py` sends lines to the port and prints what comes back, each line once the
+answer to the one before it has arrived; it needs pyserial and nothing else:
+
+```
+python3 tools/console.py --port /dev/ttyACM0 --wait-boot 120 '{"cmd":"screen"}' '!status'
+python3 tools/console.py --loopback '{"cmd":"screen"}'        # the same, no board
+```
+
+`tools/journey.py` drives the journeys of the brief on a device, a board or the loopback
+with `--wallet=real`, and judges each of them from the host: a key against a derivation of
+this file (BIP-39, BIP-32, BIP-173, held against published vectors), a signature against a
+private node of Bitcoin Core, the code on the panel (read from `!fb` with `zbarimg`) against
+the key's master public key, and a key made on the device against the words the panel shows
+(read from `!fb` with `tesseract`). A journey that fails goes on record and the run goes on.
+In one run it recovers the 12 words of the vector of BIP-84 and signs with the key, exports
+the master public key of the standard account and of two other purposes, types a custom
+derivation (`84h/1h/5h/7h`) and judges the key the panel shows, enters a passphrase in the
+settings and judges the key after it, registers a wallet from the host and signs for it,
+locks the device and sees it refuse, resets, makes a key from the entropy of the chip and
+exports it again, and recovers 24 words. Four of these are probes, and each runs alone with
+`--probe`:
+`session`, `export-more`, `derivation` and `passphrase` are journeys the port failed on a
+defect that `main` has fixed (#40, #42, #51), kept as their regression journeys; the first
+three pass on the board, and `passphrase` passes on the loopback and has not been run on the
+board since the fix (#53). A `click` whose text names no button the screen shows is refused
+by the tool, not sent. It writes every line, the pictures and `journey.json` to `--out`:
+
+```
+python3 rust/board/tools/journey.py --loopback --real --out /tmp/journey
+python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --image specte-board.bin --out evidence
+python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --image specte-board.bin --probe derivation --out evidence
+python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --image specte-board.bin --probe passphrase --out evidence
+```
+
+`tools/commands.py` sends the device every request of the legacy host's table (`commands` of
+the spec), each as the legacy sends it, answers the panel it opens and judges the answer
+where the host can know it: keys against the derivation of `journey.py`, a signature against
+Bitcoin Core, a `signmessage` signature by the key it recovers to, `slip77` by the rule of
+SLIP-77, the words a panel lists against the key's or the request's. It takes the same
+consoles as `journey.py`, resets the device at the end, and writes `commands.json`,
+`commands.md` (the table), the console log and the pictures to `--out`:
+
+```
+python3 rust/board/tools/commands.py --loopback --real --out /tmp/commands
+python3 rust/board/tools/commands.py --port 'rfc2217://host:port' --image specte-board.bin --out evidence
+```
+
+`tools/firmware.py` computes from an image file what the firmware says of it in
+`!identity` (`image_identity`), and writes the manifest of a build (`manifest`).
+`tools/hw_worker.py` is the board window in one command: it takes the place on the bench
+under a signed name, opens the console, reads the flash whole (to `/opt/bench/backups/` of
+the bench host) and writes the image if the board does not run it (twice at the most: two
+writes that do not bring the board up leave it alone, with what ran before written back),
+sees the board come up on a reset of its own, drives the journeys, runs the `--then` command
+if there is one, and gives the place back on every exit path. Its exit code is 0 when what
+was asked was done.
+
+What writes is `--writer`: `st-flash` (the default) or `openocd`. The reset by the debugger
+after an `st-flash` write is there because `st-flash` (1.8.0) leaves two things behind: the
+vector catches of `DEMCR` set, so that the board halts at its next reset, and the firmware
+that ran resumed at the address where it was halted, an address of the new image now: that
+board is silent. The bench host's `st-util` and `gdb-multiarch` clear the catches and reset
+the core; nothing else is touched. With `--writer openocd`, OpenOCD writes, verifies and
+resets (`program <file> 0x08000000 verify reset exit`); the boot report is waited for, and
+what the write left in `DEMCR` is read after it, said and put on the report
+(`demcr_after_write`). A board that did not come up is reset by the debugger, whatever
+wrote it.
+
+`--no-journey` brings the board up and runs no journey; `--then` is a command that runs once
+the console is closed, with `{console}` replaced by the console's URL.
+
+```
+python3 rust/board/tools/hw_worker.py --image specte-board.bin --out evidence \
+    --as 'specte-rs#mission~est=1h~wallet-on-board'
+python3 rust/board/tools/hw_worker.py --image specte-board.bin --out evidence --writer openocd \
+    --as 'specte-rs#mission~est=15m~bring-up' --no-journey --then "tools/console.py --port {console} '!status'"
+```
+
+Open the port before the board is reset: the boot report and the first screen come once, at
+boot, and a COM port discards what arrived before it was opened.
+`--port` also takes a pyserial URL, for a console the bench exporter serves over the
+network (`rfc2217://host:port`).
+
+`tools/fb.py` asks for the framebuffer and writes it as a PNG, decoded by the harness's own
+`decode_frame` and `frame_to_image`; with `--against` it compares two pictures by the
+harness's `compare_images`, at channel thresholds 32 and 0, and `--side-by-side` puts them
+next to each other. It needs a checkout whose `python/specter_harness/serial_board.py` has
+the decoder (`--harness`, by default this repository's) and its dependencies (Pillow):
+
+```
+python3 tools/fb.py --loopback --out host.png
+python3 tools/fb.py --port 'rfc2217://host:port' --out board.png --against host.png --side-by-side both.png
+```
+
+Memory, as measured on the host with a counting allocator: the parsed spec with the model
+built on it takes about 2.1 MiB of the heap, the canvas the renderer draws into 1.1 MiB,
+of 14.5 MiB. On the board 1,488,068 bytes of the heap are in use after the model is built
+(the boot report says so; 1,488,464 on the image with the wallet). The firmware with the recorded
+answers is 834 KiB of the 2 MiB flash, most of it the compiled spec and the fonts; with the
+wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the text is).
+
+## Traps
+
+- The linker is not told to use `link.x` unless someone says so. Without it the link
+  "succeeds" with a warning about a missing `_start`, and the image has no vector
+  table and no code. `.cargo/config.toml` passes it.
+- `embassy-futures` has no `select!` macro. `embassy_futures::select::select` takes the two
+  futures and answers with an `Either`; the firmware's loop is written that way.
+- `Model::new` needs `std`. On the board, and in the tests of `specte-device`, the model is
+  built with `Model::with_clock`, which takes the clock to use.
+- In a crate without `std` nothing from `alloc` is in the prelude: `format!`, `vec`, `Box`,
+  `String` and `ToString` are each an import away (`use alloc::string::ToString;` and so on).
+- The console's driver (`BufferedUartTx` of embassy-stm32 0.6) takes a buffer only as long
+  as its ring buffer and refuses a longer one with `BufferTooLong`; and a write that does
+  not fit the room left waits without registering a waker, so it moves on only when
+  something else wakes the task. The firmware writes every line in pieces that fit and
+  waits for each (`Console::text`); a part line of a framebuffer dump is longer than the
+  ring buffer. This showed on the board only: the loopback writes to a pipe.
+- `st-flash` 1.8 writes a raw image, not the sections of an ELF: `arm-none-eabi-objcopy -O
+  binary`, then `st-flash write image.bin 0x08000000`. And once OpenOCD has been used,
+  `st-flash` can leave the core parked at the reset vector: `reset run` from OpenOCD starts
+  it.
+- OpenOCD's write leaves `DEMCR` as it found it: `openocd -f interface/stlink.cfg
+  -c 'transport select hla_swd' -f target/stm32f4x.cfg -c 'program image.bin 0x08000000
+  verify reset exit'` wrote, verified and reset, `DEMCR` read `0x01000000` before it and
+  after it, and the board came up on its own reset with no reset by the debugger: fifteen
+  writes of 2026-12-09, one after the other, on the bench host. One thing it does set: the
+  target's configuration (`target/stm32f4x.cfg`, at every connect) sets the three low-power
+  bits of `DBGMCU_CR` (`0xE0042004` reads `0x7`), which keep the clocks on in the low-power
+  modes for a debugger and stay over a reset. The firmware only sleeps (`wfi`), it does not
+  stop or stand by, and the journeys pass as before.
+- The image is not independent of where it is built. It carries absolute paths: 9 of the
+  checkout (the files of `specte-crypto`, `specte-model` and `specte-wallet`, which the
+  board's workspace names by a path outside its root, in the panic locations) and 1 of the
+  target directory (`embassy-stm32`'s generated code). The same commit (`66d823a`,
+  `opt-level = "s"`) built three times on one host: 1,585,924 bytes in the checkout
+  `specte-rs-mission-hw`, 1,585,844 in `specte-rs-mission` (a shorter path), and 1,585,932
+  in a target directory with a longer name. So the `image.crc32` of `!identity` names a
+  build, not a commit: a manifest (`tools/firmware.py`) is good for the file it was made
+  from, and the figures of the flash are a build's.
+- The CRC unit of the chip (`DR` at `0x40023000`, `CR` at `0x40023008`) loses a word written
+  to `DR` in the first cycle or two after the write that resets it (`CR` bit 0): the unit
+  then says the CRC of the words after the first. On this board at 180 MHz, with the clock of
+  `APB1` at a quarter of it, the word is lost at most phases of that clock when it follows
+  the reset write at once or after one instruction, and kept when two or more instructions
+  separate the two; a read of `DR` between the reset and the word does not help; a `dsb`
+  after the reset does (the experiment of 2026-12-09, report 5). Which it is is decided by
+  the code the compiler makes: the wallet firmware of `66d823a` built at `opt-level = 2`
+  fails the check of the unit at every boot (`image_unit: FAIL`) where the same source at
+  `"s"` passes. So `digest` puts a barrier after every reset (`start_over`), and the check
+  stays in the boot report. The forum of the vendor has the same for an STM32F407 ("CRC data
+  ignored after CRC reset", 2017: one `nop` is not enough, two are, and the reference manual
+  names no time to wait). It is seen on the board only: the loopback has no unit.
+
+## Status
+
+Run on the board (STM32F469I-DISCO, the place `f469-specter-film`), with and without the
+wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, files
+`rust-board-*.md`.
+
+- Without the wallet: report 3, `rust-board-03-on-the-board.md`: 97 stories, 92 pass, 5
+  skipped on an SD card, 0 fail.
+- With the real wallet: report 4, `rust-board-04-wallet-on-the-board.md`. The board recovers
+  the test vector of BIP-84, signs a transaction that a private Bitcoin Core node builds from
+  its master public key, and Core mines what it signed; a wallet of the standard account is
+  registered with Core and with the device from the host, and the device signs for it; it
+  makes keys from the entropy of the chip, and the words on the panel are the words of the
+  key. On the image this branch built before `main` was merged in (`db17eaf`), the recorded
+  suite is 38 stories, 35 pass, 3 skipped, 0 fail, and the edges suite 59 stories, 57 pass,
+  2 skipped, 0 fail; that image was driven for an hour in a row, fifteen runs, without a
+  fault of its own. `!identity` says of the image what `tools/firmware.py` says of the
+  file. Every request of the host's table is sent and judged (`tools/commands.py`); on the
+  loopback with the real wallet, at the head, every check passes: `showaddr` and
+  `verify_address` answer as the legacy does, three entries are not in this build
+  (`set_mnemonic`, `addasset`, `dumpassets`), the `backup` request of the legacy is taken
+  and the bare word `backup` is refused.
+  On the board, with the image of the merged head (`opt-level = "s"`, 1,584,852 bytes,
+  written once): the six journeys of the brief pass whole, `generate` included, the two
+  probes pass, and every check of the table passes.
+- On the image of the merged `main` (`66d823a`, `opt-level = "s"`, 1,585,924 bytes, written
+  by OpenOCD): report 5, `rust-board-05-main-on-the-board.md`. The twelve journeys of
+  `tools/journey.py` in one run, sixteen times: eleven pass (`identity` included: 24 words
+  recovered, a custom derivation judged, the device locked and refusing), and `passphrase`
+  says `KNOWN FAIL` every time (defect 5 below); the recorded suite is 38 stories, 35 pass,
+  3 skipped, 0 fail, and the edges suite 59 stories, 57 pass, 2 skipped, 0 fail; every check
+  of the host's table passes. The same journeys pass on the same source built at `"z"`, and
+  at `opt-level = 2` and at `"s"` with the fix of the CRC unit; at `2` without it the board
+  refuses itself at boot (Traps).
+- Defects of the port, seen on the board and on the loopback, for the wallet stack lane:
+  `Lock device` did not lock (the key was answered and a transaction was signed after one
+  tap); the export on the panel showed the test vector's key, whatever the key and the
+  derivation; "Enter custom derivation" is a stub; the `backup` request of the legacy
+  (`bip39:` and a phrase) was not taken, and the bare word `backup`, which the legacy
+  refuses, showed the test mnemonic whatever the key held. #40 on `main` took the first, the
+  second and the fourth: `tools/journey.py --probe session`, `--probe export-more`, the
+  `generate` journey and the `backup` rows of `tools/commands.py` say PASS where they said
+  FAIL; the two probes stay as the regression journeys of what was fixed. #42 took the
+  third (`--probe derivation`). The fifth was on this image: a passphrase entered in the
+  settings did not change the key (the legacy derives the key again from its words with
+  the passphrase, `set_mnemonic(password=..)`), so the fingerprint stayed that of the words
+  alone, and `--probe passphrase` said `KNOWN FAIL`. #51 takes it on `main`: the probe
+  passes on the loopback, and judges too that the key of the words alone is answered again
+  with no passphrase typed.
+
+Not done on the board: a tap on the panel by a hand, a photograph of it, the SD card,
+mainnet. A phrase of 24 words is recovered (`words24`), and a passphrase is entered and
+judged: the key does not change on this image (defect 5, taken by #51 on `main`: not run on
+the board since). The device keeps nothing over a power cycle:
+every boot is a fresh device. The wallet firmware of `main` links at `opt-level = "s"` and
+at `2`, not at `3` (Build and test); `"s"` is the board's profile since 2026-12-09: the
+owner's decision (#45).

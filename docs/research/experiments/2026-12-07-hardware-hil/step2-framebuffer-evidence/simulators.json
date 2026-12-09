@@ -1,0 +1,78 @@
+[
+ {
+  "root": "/root/src/specter-diy",
+  "binary": {
+   "path": "/root/src/specter-diy/bin/micropython_unix",
+   "bytes": 2716664,
+   "sha256": "fdf063db40e43d12ac4b936c34afa6325705a4f76d4baeeea06b6e8974a65d7b",
+   "built": "2026-11-26 15:41",
+   "same_as_build_directory": true
+  },
+  "user_modules_registered": [
+   "SDL",
+   "hashlib",
+   "hmac",
+   "lvgl",
+   "qrcode",
+   "secp256k1",
+   "uarray",
+   "udisplay",
+   "uembit"
+  ],
+  "frozen": {
+   "modules": 152,
+   "feature_byte_of_app.mpy": "0x03",
+   "git_info": {
+    "repository": "unknown",
+    "branch": "unknown",
+    "commit": "564510f62cc1157624e69e9f4b53ae1a43689bb8"
+   }
+  },
+  "binary_mentions__supports_taproot": 1,
+  "source_tree": {
+   "head": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+   "branch": "docs/roadmap",
+   "dirty_entries": 1,
+   "git_info.COMMIT": "564510f62cc1157624e69e9f4b53ae1a43689bb8",
+   "xpubs_has__supports_taproot": false
+  }
+ },
+ {
+  "root": "/root/src/worktrees/specter-diy-hil-spike",
+  "binary": {
+   "path": "/root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix",
+   "bytes": 2592184,
+   "sha256": "a2df2d06930dc44f6602bf34ba9d26e333b01fdfc351348d2d683bcf740e1569",
+   "built": "2026-12-08 00:27",
+   "same_as_build_directory": true
+  },
+  "user_modules_registered": [
+   "SDL",
+   "hashlib",
+   "hmac",
+   "lvgl",
+   "qrcode",
+   "secp256k1",
+   "uarray",
+   "udisplay",
+   "uembit"
+  ],
+  "frozen": {
+   "modules": 143,
+   "feature_byte_of_app.mpy": "0x03",
+   "git_info": {
+    "repository": "unknown",
+    "branch": "unknown",
+    "commit": "df34917371821cc422ff568afcc1e69130ef7cfc"
+   }
+  },
+  "binary_mentions__supports_taproot": 0,
+  "source_tree": {
+   "head": "df34917371821cc422ff568afcc1e69130ef7cfc",
+   "branch": "hil-spike/trace-console",
+   "dirty_entries": 1,
+   "git_info.COMMIT": "df34917371821cc422ff568afcc1e69130ef7cfc",
+   "xpubs_has__supports_taproot": false
+  }
+ }
+]

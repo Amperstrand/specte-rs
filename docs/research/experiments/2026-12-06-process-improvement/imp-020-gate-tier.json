@@ -1,0 +1,102 @@
+{
+ "note": "The gate's Robot step run by hand from the worktree on 2026-12-06 (gate.sh itself was not run, build/gate.log was not written, port/map.json was not regenerated). tests/robot/generated: divergences_v1 6, legacy_v1 17, recorded 38 stories.",
+ "spec": {
+  "binary": "spec model (python/specter_harness)",
+  "seconds": 2,
+  "results": "all passed",
+  "passed": 61,
+  "failed": 0
+ },
+ "rust_sim": {
+  "binary": "specte-sim built from the worktree with CARGO_TARGET_DIR in scratch, named by SPECTER_RUST_SIM (an earlier run without it took a binary of another lane from the shared /root/.cargo-target and showed the old behaviour)",
+  "seconds": 5,
+  "results": "all passed",
+  "passed": 61,
+  "failed": 0
+ },
+ "legacy_sim": {
+  "binary": "legacy simulator, /root/src/specter-diy at 8eab8c3",
+  "seconds": 78,
+  "results": "all passed",
+  "passed": 61,
+  "failed": 0
+ },
+ "nightly tier": {
+  "note": "tests/robot/nightly/recorded_edges.robot, 59 stories, run the same way by hand on 2026-12-06",
+  "spec": {
+   "passed": 59,
+   "failed": 0,
+   "seconds": 2
+  },
+  "rust_sim": {
+   "passed": 59,
+   "failed": 0,
+   "seconds": 5
+  },
+  "legacy_sim": {
+   "passed": 59,
+   "failed": 0,
+   "seconds": 75
+  }
+ },
+ "validator": "tools/validate_spec.py: integrity errors: 0, stories failed: 0/120; compiled spec 108 states, 272 transitions (was 105, 259)",
+ "cargo test": "ok: 11 passed, 1 passed (every story replayed in the Rust model), 4 s",
+ "port map": "tools/port_map.py --check: exit 1, ERROR states: unknown id 'bip85.result' (the map is not regenerated; that is the supervisor's step after a gate run)",
+ "base of the first verification": "76d2683 (sections spec, rust_sim, legacy_sim, nightly tier)",
+ "second verification": {
+  "base": "7de5d96, main at 22:04 UTC 2026-12-06 (three commits after 76d2683: the Rust model and simulator gained the arc and mbox widget types; spec/flows, spec/stories and tests/robot unchanged)",
+  "gate tier, 61 stories": {
+   "spec model": {
+    "passed": 61,
+    "failed": 0,
+    "not passed": "none"
+   },
+   "rust_sim": {
+    "passed": 61,
+    "failed": 0,
+    "not passed": "none"
+   },
+   "legacy_sim": {
+    "passed": 61,
+    "failed": 0,
+    "not passed": "none"
+   },
+   "seconds on the firmware": 79
+  },
+  "nightly tier, 59 stories": {
+   "spec model": {
+    "passed": 59,
+    "failed": 0,
+    "not passed": "none"
+   },
+   "rust_sim": {
+    "passed": 59,
+    "failed": 0,
+    "not passed": "none"
+   },
+   "legacy_sim": {
+    "passed": 59,
+    "failed": 0,
+    "not passed": "none"
+   },
+   "seconds on the firmware": 76
+  },
+  "cargo test": "ok (13 passed, 1 passed), with the model of 7de5d96",
+  "validator": "integrity errors: 0, stories failed: 0/120; 108 states, 272 transitions",
+  "maps on the merged tree (checks only, nothing written)": "tools/port_map.py --check: exit 1, unknown id 'bip85.result'; tools/legacy_map.py --check: exit 1, STALE. Both are regenerated after a gate run: tools/gen_port_map.py and tools/legacy_map.py --write."
+ },
+ "landing": {
+  "base": "ede8a6a (main at 07:00 UTC 2026-12-07; since 7de5d96 only docs and research tooling changed)",
+  "commit": "d40c9ca, 2026-12-07 07:06 UTC, eight files; main fast-forwarded; pushed at 07:18 UTC (ede8a6a..d40c9ca, origin/main at d40c9ca)",
+  "how": "tools/gate.sh all run by hand in the worktree specte-rs-imp-020 only, with a private build directory (CARGO_TARGET_DIR under scratch, SPECTER_RUST_SIM naming that binary); the shared checkout's build/gate.log was not written",
+  "gate run 1": "FAIL on port_map --check and gen_port_map --check only; 61 of 61 on the spec model, rust_sim and legacy_sim; 118 s including a from-scratch build",
+  "between the runs": "tools/gen_port_map.py (from the outputs of run 1) and tools/legacy_map.py --write",
+  "gate run 2": "PASS in 87 s; integrity errors: 0, stories failed: 0 of 120; 61 of 61 on the spec model, rust_sim and legacy_sim; log kept as imp-020-gate-landing.log",
+  "nightly tier on ede8a6a": {
+   "spec model": "59 passed, 0 failed",
+   "rust_sim": "59 passed, 0 failed",
+   "legacy_sim": "59 passed, 0 failed"
+  },
+  "port map after regeneration": "states: 108 rows, done 66; rows by status: done 91, no test 56, no ui element 1; proven by the gate run at 2026-12-07T08:00:58+01:00"
+ }
+}

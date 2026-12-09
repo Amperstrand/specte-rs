@@ -1,0 +1,6 @@
+12:48:18
+{"start": "12:48:18", "mode": "story"}
+{"pass": false, "template": "menu", "screen_ok": false, "title_ok": true, "buttons_missing": [], "step": {"cmd": "pin", "value": "1234"}, "ack": {"seq": 3, "event": "ack", "error": null, "cmd": "pin", "ok": true}, "secs": 27.0, "got": {"seq": 4, "screen": "Menu", "popup": false, "title": "What do you want to do?", "note": "", "buttons": ["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]}}
+{"story": "crawl.033", "start": 1, "steps_passed": 0, "steps_total": 3}
+{"end": "12:48:45", "events": 2, "text": []}
+12:48:45

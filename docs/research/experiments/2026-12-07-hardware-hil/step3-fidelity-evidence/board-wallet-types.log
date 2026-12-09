@@ -1,0 +1,8 @@
+# 2026-12-08 18:46 to 18:51 CET: the four stories on board S through tools/run_stories.py (--target serial --suite wallet_types --image build-s.bin --against build/wallet-types/traces), identity checked against the image; the fourth story lost (see board-wallet-types-multisig.log)
+18:46:44 wallet_types start (console port 57123)
+board: no SD card; a story stops as skipped at its first step that needs one
+wallet_type.taproot_recommended PASS 8/8 steps   42.3 s  | trace = legacy_sim
+wallet_type.nested_segwit_recommended PASS 8/8 steps   45.3 s  | trace = legacy_sim
+wallet_type.legacy_custom_derivation PASS 9/9 steps   46.8 s  | trace = legacy_sim
+wallet_type.multisig_no_recommendation FAIL 2/7 steps   73.8 s  step 2 {'action': 'click', 'label': 'Generate new key'}: screen: expected 'mnemonic_new', device shows 'pin' ('PinScreen')  | trace vs legacy_sim: 11 differences
+18:51:45 wallet_types rc=0

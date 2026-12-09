@@ -1,0 +1,52 @@
+Obligations of the original (Python, shape cli)
+
+export      partial           832  3 sites could not be enumerated (first at hwidevice.py:11)
+            detectors: tree-sitter-exports
+command     unknown             0  31 sites could not be enumerated (first at boot/debug/boot.py:3)
+            detectors: tree-sitter-surface, argparse
+flag        partial             2  31 sites could not be enumerated (first at boot/debug/boot.py:3)
+            detectors: tree-sitter-surface, argparse
+route       unknown             0  29 sites could not be enumerated (first at boot/debug/boot.py:3)
+            detectors: tree-sitter-surface
+env         unknown             0  31 sites could not be enumerated (first at boot/debug/boot.py:3)
+            detectors: tree-sitter-surface, os
+error-path  partial           157  2 sites could not be scanned, so error paths may be missing (first at src/helpers.py:110)
+            detectors: tree-sitter-raise
+
+Not enumerated:
+  export  hwidevice.py:11  `from hwilib.hwwclient import *` re-exports names this scan does not list
+  all  src/helpers.py:110  `__import__(...)` loads a module whose name is not a literal: it is not read
+  all  src/helpers.py:118  `__import__(...)` loads a module whose name is not a literal: it is not read
+  command,flag,route,env  boot/debug/boot.py:3  package micropython is not one rust-anything knows: it may declare commands, flags or routes, or read the environment (imported by 4 files)
+  command,flag,route,env  boot/debug/boot.py:3  package pyb is not one rust-anything knows: it may declare commands, flags or routes, or read the environment (imported by 9 files)
+  command,flag,route,env  boot/debug/hardwaretest.py:3  package lvgl is not one rust-anything knows: it may declare commands, flags or routes, or read the environment (imported by 28 files)
+  command,flag,route,env  hil/trace_board.py:605  package uctypes is not one rust-anything knows: it may declare commands, flags or routes, or read the environment
+  command,flag,route,env  hwidevice.py:11  names are imported with * from hwilib.hwwclient; what they declare or read is not followed
+  command,flag,route,env  hwidevice.py:11  package hwilib is not one rust-anything knows: it may declare commands, flags or routes, or read the environment
+  command,flag  hwidevice.py:375  sys.argv is read directly
+  command,flag,route,env  src/apps/backup.py:6  package embit is not one rust-anything knows: it may declare commands, flags or routes, or read the environment (imported by 16 files)
+  command,flag,route,env  src/apps/signmessage/signmessage.py:11  package secp256k1 is not one rust-anything knows: it may declare commands, flags or routes, or read the environment (imported by 5 files)
+  command,flag,route,env  src/apps/wallets/liquid/manager.py:1  names are imported with * from ..manager; what they declare or read is not followed
+  command,flag,route,env  src/apps/wallets/liquid/wallet.py:1  names are imported with * from ..wallet; what they declare or read is not followed
+  command,flag,route,env  src/apps/wallets/manager.py:16  package bcur is not one rust-anything knows: it may declare commands, flags or routes, or read the environment (imported by 2 files)
+  command,flag  src/config_default.py:9  sys.argv is read directly
+  command,flag,route,env  src/gui/components/qrcode.py:2  package lvqr is not one rust-anything knows: it may declare commands, flags or routes, or read the environment
+  command,flag,route,env  src/gui/core.py:4  package display is not one rust-anything knows: it may declare commands, flags or routes, or read the environment (imported by 2 files)
+  command,flag,route,env  src/gui/screens/input.py:6  names are imported with * from ..common; what they declare or read is not followed
+  command,flag,route,env  src/gui/screens/input.py:7  names are imported with * from ..decorators; what they declare or read is not followed
+  command,flag,route,env  src/gui/screens/mnemonic.py:3  names are imported with * from ..common; what they declare or read is not followed
+  command,flag,route,env  src/gui/screens/mnemonic.py:4  names are imported with * from ..decorators; what they declare or read is not followed
+  command,flag,route,env  src/helpers.py:4  package ucryptolib is not one rust-anything knows: it may declare commands, flags or routes, or read the environment (imported by 2 files)
+  command,flag,route,env  src/helpers.py:10  package utime is not one rust-anything knows: it may declare commands, flags or routes, or read the environment
+  command,flag,route,env  src/helpers.py:110  a module is imported by a computed name; what it declares is not enumerated
+  command,flag,route,env  src/helpers.py:118  a module is imported by a computed name; what it declares is not enumerated
+  command,flag,route,env  src/hosts/qr.py:13  package microur is not one rust-anything knows: it may declare commands, flags or routes, or read the environment (imported by 2 files)
+  command,flag,route,env  src/keystore/javacard/applets/applet.py:3  package uscard is not one rust-anything knows: it may declare commands, flags or routes, or read the environment (imported by 2 files)
+  command,flag,route,env  src/platform.py:20  package config is not one rust-anything knows: it may declare commands, flags or routes, or read the environment
+  command,flag,route,env  src/platform.py:25  package sdram is not one rust-anything knows: it may declare commands, flags or routes, or read the environment
+  command,flag,route,env  src/platform.py:26  package stm is not one rust-anything knows: it may declare commands, flags or routes, or read the environment
+  command,flag,route,env  src/platform.py:141  package git_info is not one rust-anything knows: it may declare commands, flags or routes, or read the environment
+  env  tools/embed_git_info.py:37  environment variable name is not a string literal
+  env  tools/embed_git_info.py:44  environment variable name is not a string literal
+
+991 obligations; 6 families are not fully enumerated

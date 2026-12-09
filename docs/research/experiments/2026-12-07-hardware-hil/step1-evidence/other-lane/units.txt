@@ -1,0 +1,40 @@
+[Unit]
+Description=F469 bench campaign harness (fault classes + instrumentation)
+After=f469-console.service
+
+[Service]
+ExecStart=/usr/bin/python3 /home/ubuntu/conwrt-bench/tools/f469-overnight-campaign.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
+----
+[Unit]
+Description=F469 console daemon (durable path, single-owner VCP FIFO bridge)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 -u /home/ubuntu/conwrt-bench/tools/f469-console-daemon.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
+----
+-rw-rw-r-- 1 ubuntu ubuntu  273 Nov 15 10:16 f469-campaign.service
+-rw-rw-r-- 1 ubuntu ubuntu  269 Nov 20 06:31 f469-console.service
+----
+lrwxrwxrwx 1 ubuntu ubuntu   55 Nov 15 10:16 f469-campaign.service -> /home/ubuntu/.config/systemd/user/f469-campaign.service
+lrwxrwxrwx 1 ubuntu ubuntu   54 Nov 15 08:50 f469-console.service -> /home/ubuntu/.config/systemd/user/f469-console.service
+---- watchdog state
+102
+
+---- campaign files
+-rwxrwxr-x  1 ubuntu ubuntu  3664 Nov 14 22:33 f469-blame.sh
+-rw-rw-r--  1 ubuntu ubuntu  3555 Nov 15 23:15 f469-campaign-report.py
+-rw-rw-r--  1 ubuntu ubuntu  1651 Nov 19 08:34 f469-console-daemon-labgrid.py
+-rw-rw-r--  1 ubuntu ubuntu  1761 Nov 14 17:00 f469-console-daemon.py
+-rw-rw-r--  1 ubuntu ubuntu  3839 Nov 15 19:02 f469-console-daemon-v2.py
+-rw-rw-r--  1 ubuntu ubuntu 13600 Nov 19 08:39 f469-overnight-campaign.py
+-rwxrwxr-x  1 ubuntu ubuntu  4584 Nov 14 22:32 f469-watchdog.sh

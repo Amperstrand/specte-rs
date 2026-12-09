@@ -1,0 +1,1287 @@
+{
+ "divergence.bip85_bytes_refused": {
+  "target": "legacy_sim",
+  "steps": [
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Choose your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Confirm your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Generate new key",
+     "Enter recovery phrase",
+     "Import recovery phrase",
+     "Load key",
+     "Device settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Generate new key"
+   },
+   {
+    "screen": "NewMnemonicScreen",
+    "popup": false,
+    "title": "Your recovery phrase:",
+    "note": null,
+    "buttons": [
+     " Back",
+     " Done"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": " Done"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Wallets",
+     "Master public keys",
+     "Deterministic derivation (BIP-85)",
+     "Scan QR code",
+     "Open SD card file",
+     "Lock device",
+     "Settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Deterministic derivation (BIP-85)"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to derive?",
+    "note": "",
+    "buttons": [
+     "12-word mnemonic",
+     "18-word mnemonic",
+     "24-word mnemonic",
+     "WIF key (single private key)",
+     "Master private key (xprv)",
+     "Raw entropy (16-64 bytes)",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Raw entropy (16-64 bytes)"
+   },
+   {
+    "screen": "NumericScreen",
+    "popup": false,
+    "title": "Enter derivation index",
+    "note": "Default: 0",
+    "buttons": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "",
+     "0",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "digits",
+    "value": "1"
+   },
+   {
+    "step": "action",
+    "kind": "key",
+    "value": ""
+   },
+   {
+    "screen": "NumericScreen",
+    "popup": false,
+    "title": "Number of bytes to generate",
+    "note": "16 <= N <= 64. Default: 32",
+    "buttons": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "",
+     "0",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "digits",
+    "value": "1"
+   },
+   {
+    "step": "action",
+    "kind": "key",
+    "value": ""
+   },
+   {
+    "screen": "Alert",
+    "popup": false,
+    "title": "Application error",
+    "note": null,
+    "buttons": [
+     "OK"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "OK"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Wallets",
+     "Master public keys",
+     "Deterministic derivation (BIP-85)",
+     "Scan QR code",
+     "Open SD card file",
+     "Lock device",
+     "Settings"
+    ]
+   }
+  ]
+ },
+ "divergence.bip85_wif_title": {
+  "target": "legacy_sim",
+  "steps": [
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Choose your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Confirm your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Generate new key",
+     "Enter recovery phrase",
+     "Import recovery phrase",
+     "Load key",
+     "Device settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Generate new key"
+   },
+   {
+    "screen": "NewMnemonicScreen",
+    "popup": false,
+    "title": "Your recovery phrase:",
+    "note": null,
+    "buttons": [
+     " Back",
+     " Done"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": " Done"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Wallets",
+     "Master public keys",
+     "Deterministic derivation (BIP-85)",
+     "Scan QR code",
+     "Open SD card file",
+     "Lock device",
+     "Settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Deterministic derivation (BIP-85)"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to derive?",
+    "note": "",
+    "buttons": [
+     "12-word mnemonic",
+     "18-word mnemonic",
+     "24-word mnemonic",
+     "WIF key (single private key)",
+     "Master private key (xprv)",
+     "Raw entropy (16-64 bytes)",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "WIF key (single private key)"
+   },
+   {
+    "screen": "NumericScreen",
+    "popup": false,
+    "title": "Enter derivation index",
+    "note": "Default: 0",
+    "buttons": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "",
+     "0",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "digits",
+    "value": "1"
+   },
+   {
+    "step": "action",
+    "kind": "key",
+    "value": ""
+   },
+   {
+    "screen": "QRWithSD",
+    "popup": false,
+    "title": "Derived private key",
+    "note": "index: 1",
+    "buttons": [
+     "Close",
+     "Save to SD card"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Save to SD card"
+   },
+   {
+    "screen": "Alert",
+    "popup": false,
+    "title": "Success",
+    "note": null,
+    "buttons": [
+     "Close"
+    ]
+   }
+  ]
+ },
+ "divergence.bip85_xprv_title": {
+  "target": "legacy_sim",
+  "steps": [
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Choose your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Confirm your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Generate new key",
+     "Enter recovery phrase",
+     "Import recovery phrase",
+     "Load key",
+     "Device settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Generate new key"
+   },
+   {
+    "screen": "NewMnemonicScreen",
+    "popup": false,
+    "title": "Your recovery phrase:",
+    "note": null,
+    "buttons": [
+     " Back",
+     " Done"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": " Done"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Wallets",
+     "Master public keys",
+     "Deterministic derivation (BIP-85)",
+     "Scan QR code",
+     "Open SD card file",
+     "Lock device",
+     "Settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Deterministic derivation (BIP-85)"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to derive?",
+    "note": "",
+    "buttons": [
+     "12-word mnemonic",
+     "18-word mnemonic",
+     "24-word mnemonic",
+     "WIF key (single private key)",
+     "Master private key (xprv)",
+     "Raw entropy (16-64 bytes)",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Master private key (xprv)"
+   },
+   {
+    "screen": "NumericScreen",
+    "popup": false,
+    "title": "Enter derivation index",
+    "note": "Default: 0",
+    "buttons": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "",
+     "0",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "digits",
+    "value": "1"
+   },
+   {
+    "step": "action",
+    "kind": "key",
+    "value": ""
+   },
+   {
+    "screen": "QRWithSD",
+    "popup": false,
+    "title": "Derived master private key",
+    "note": "index: 1",
+    "buttons": [
+     "Close",
+     "Save to SD card"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Save to SD card"
+   },
+   {
+    "screen": "Alert",
+    "popup": false,
+    "title": "Success",
+    "note": null,
+    "buttons": [
+     "Close"
+    ]
+   }
+  ]
+ },
+ "divergence.settings_usb_error_with_key": {
+  "target": "legacy_sim",
+  "steps": [
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Choose your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Confirm your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Generate new key",
+     "Enter recovery phrase",
+     "Import recovery phrase",
+     "Load key",
+     "Device settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Generate new key"
+   },
+   {
+    "screen": "NewMnemonicScreen",
+    "popup": false,
+    "title": "Your recovery phrase:",
+    "note": null,
+    "buttons": [
+     " Back",
+     " Done"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": " Done"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Wallets",
+     "Master public keys",
+     "Deterministic derivation (BIP-85)",
+     "Scan QR code",
+     "Open SD card file",
+     "Lock device",
+     "Settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Settings"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": "Firmware version unknown",
+    "buttons": [
+     "Switch network (Regtest)",
+     "Flash & SD card storage",
+     "Enter passphrase",
+     "Show recovery phrase",
+     "Device settings",
+     "About this device",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Switch network (Regtest)"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Bitcoin Mainnet",
+     "Liquid Mainnet",
+     "Testnet",
+     "Signet",
+     "Regtest",
+     "Liquid Testnet",
+     "Liquid Regtest",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Bitcoin Mainnet"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": "Firmware version unknown",
+    "buttons": [
+     "Switch network (Mainnet)",
+     "Flash & SD card storage",
+     "Enter passphrase",
+     "Show recovery phrase",
+     "Device settings",
+     "About this device",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Device settings"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "Device settings",
+    "note": "Firmware version unknown",
+    "buttons": [
+     "Communication",
+     "About this device",
+     "Change PIN code",
+     "Reboot",
+     "Wipe the device",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Communication"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "Communication settings",
+    "note": "Firmware version unknown",
+    "buttons": [
+     "USB communication",
+     "QR scanner",
+     "SD card",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "USB communication"
+   },
+   {
+    "screen": "HostSettings",
+    "popup": false,
+    "title": "USB communication",
+    "note": null,
+    "buttons": [
+     "Cancel",
+     "Confirm",
+     "Cancel",
+     "Confirm"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Confirm"
+   },
+   {
+    "screen": "Alert",
+    "popup": false,
+    "title": "Error!",
+    "note": null,
+    "buttons": [
+     "OK"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "OK"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": "Firmware version unknown",
+    "buttons": [
+     "Switch network (Mainnet)",
+     "Flash & SD card storage",
+     "Enter passphrase",
+     "Show recovery phrase",
+     "Device settings",
+     "About this device",
+     " Back"
+    ]
+   }
+  ]
+ },
+ "divergence.storage_delete_cancel": {
+  "target": "legacy_sim",
+  "steps": [
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Choose your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Confirm your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Generate new key",
+     "Enter recovery phrase",
+     "Import recovery phrase",
+     "Load key",
+     "Device settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Generate new key"
+   },
+   {
+    "screen": "NewMnemonicScreen",
+    "popup": false,
+    "title": "Your recovery phrase:",
+    "note": null,
+    "buttons": [
+     " Back",
+     " Done"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": " Done"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Wallets",
+     "Master public keys",
+     "Deterministic derivation (BIP-85)",
+     "Scan QR code",
+     "Open SD card file",
+     "Lock device",
+     "Settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Settings"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": "Firmware version unknown",
+    "buttons": [
+     "Switch network (Regtest)",
+     "Flash & SD card storage",
+     "Enter passphrase",
+     "Show recovery phrase",
+     "Device settings",
+     "About this device",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Flash & SD card storage"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Save key",
+     "Load key",
+     "Delete key",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Delete key"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "Select a file",
+    "note": null,
+    "buttons": [
+     "Cancel"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Cancel"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Save key",
+     "Load key",
+     "Delete key",
+     " Back"
+    ]
+   }
+  ]
+ },
+ "divergence.wallet_address_after_info": {
+  "target": "legacy_sim",
+  "steps": [
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Choose your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "PinScreen",
+    "popup": false,
+    "title": "Confirm your PIN code",
+    "note": null,
+    "buttons": [
+     "Next ",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     ""
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "pin",
+    "value": "<pin>"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Generate new key",
+     "Enter recovery phrase",
+     "Import recovery phrase",
+     "Load key",
+     "Device settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Generate new key"
+   },
+   {
+    "screen": "NewMnemonicScreen",
+    "popup": false,
+    "title": "Your recovery phrase:",
+    "note": null,
+    "buttons": [
+     " Back",
+     " Done"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": " Done"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Wallets",
+     "Master public keys",
+     "Deterministic derivation (BIP-85)",
+     "Scan QR code",
+     "Open SD card file",
+     "Lock device",
+     "Settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Settings"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": "Firmware version unknown",
+    "buttons": [
+     "Switch network (Regtest)",
+     "Flash & SD card storage",
+     "Enter passphrase",
+     "Show recovery phrase",
+     "Device settings",
+     "About this device",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Switch network (Regtest)"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Bitcoin Mainnet",
+     "Liquid Mainnet",
+     "Testnet",
+     "Signet",
+     "Regtest",
+     "Liquid Testnet",
+     "Liquid Regtest",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Bitcoin Mainnet"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": "Firmware version unknown",
+    "buttons": [
+     "Switch network (Mainnet)",
+     "Flash & SD card storage",
+     "Enter passphrase",
+     "Show recovery phrase",
+     "Device settings",
+     "About this device",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": " Back"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Wallets",
+     "Master public keys",
+     "Deterministic derivation (BIP-85)",
+     "Scan QR code",
+     "Open SD card file",
+     "Lock device",
+     "Settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Wallets"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "What do you want to do?",
+    "note": null,
+    "buttons": [
+     "Default",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Default"
+   },
+   {
+    "screen": "WalletScreen",
+    "popup": false,
+    "title": "    Default  #708092 ",
+    "note": "Receiving address #0",
+    "buttons": [
+     "Close",
+     "",
+     "",
+     " Settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": ""
+   },
+   {
+    "screen": "WalletScreen",
+    "popup": false,
+    "title": "    Default  #708092 ",
+    "note": "Receiving address #1",
+    "buttons": [
+     "Close",
+     "",
+     "",
+     " Settings"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": " Settings"
+   },
+   {
+    "screen": "Menu",
+    "popup": false,
+    "title": "Default",
+    "note": "What do you want to do?",
+    "buttons": [
+     "Show detailed information",
+     "Export wallet descriptor",
+     " Change the name",
+     " Delete wallet",
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": "Show detailed information"
+   },
+   {
+    "screen": "WalletInfoScreen",
+    "popup": false,
+    "title": "Default",
+    "note": null,
+    "buttons": [
+     " Back"
+    ]
+   },
+   {
+    "step": "action",
+    "kind": "click",
+    "text": " Back"
+   },
+   {
+    "screen": "WalletScreen",
+    "popup": false,
+    "title": "    Default  #708092 ",
+    "note": "Receiving address #0",
+    "buttons": [
+     "Close",
+     "",
+     "",
+     " Settings"
+    ]
+   }
+  ]
+ }
+}

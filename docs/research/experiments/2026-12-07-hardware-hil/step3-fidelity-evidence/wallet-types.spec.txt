@@ -1,0 +1,6 @@
+# the spec model with the change of this step, the Robot run of gate-robot_spec.txt on all generated suites; the four wallet-type tests and the count:
+wallet_type.taproot_recommended                      PASS
+wallet_type.nested_segwit_recommended                PASS
+wallet_type.legacy_custom_derivation                 PASS
+wallet_type.multisig_no_recommendation               PASS
+65 passed, 0 failed, of 65 tests

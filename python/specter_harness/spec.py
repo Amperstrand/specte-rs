@@ -164,6 +164,45 @@ def template(text: Any, variables: dict) -> Any:
     return re.sub(r"\{\{\s*([^}]+?)\s*\}\}", sub, text)
 
 
+def recommended_type(derivation: Any) -> str | None:
+    """The wallet type the legacy application recommends for a derivation (create_wallet of
+    src/apps/xpubs/xpubs.py): Nested Segwit (ypub) for a path that starts with 49h, Native Segwit
+    (zpub) for one that starts with 84h (what bip32.detect_version tells from its first element),
+    else Taproot when the path holds /86h/, Legacy when it holds /44h/; None for any other path
+    (multisig), for which the application lists no recommended type."""
+    path = str(derivation or "").rstrip("/")
+    elements = path.split("/")[1:] if path.startswith("m/") else path.split("/")
+    first = elements[0] if elements else ""
+    purpose = first[:-1] if first[-1:] in ("h", "H", "'") else ""
+    if purpose == "49":
+        return "ypub"
+    if purpose == "84":
+        return "zpub"
+    if "/86h/" in path:
+        return "taproot"
+    if "/44h/" in path:
+        return "legacy"
+    return None
+
+
+def typed_path(keys: Any) -> str:
+    """The derivation the custom derivation screen of the legacy application builds from the keys
+    typed on its keyboard (DerivationScreen.cb): a key is added, except that "h" after a digit
+    adds "h/", and "/" is added only after a digit or an "h". The path starts with "m/"."""
+    text = ""
+    for c in str(keys or ""):
+        last = text[-1] if text else "/"
+        if c == "h":
+            if last.isdigit():
+                text += "h/"
+        elif c == "/":
+            if last.isdigit() or last == "h":
+                text += "/"
+        else:
+            text += c
+    return "m/" + text
+
+
 def menu_items(menu: dict, variables: dict) -> list[dict]:
     """Expand a menu definition into the ordered list of visible entries."""
     items: list[dict] = []
@@ -394,6 +433,7 @@ class SpecModel:
             for _ in range(depth):
                 if self.stack:
                     self.stack.pop()
+            self.as_popup = False
         elif target == "$pipeline":
             self._start_pipeline(flags.pop("$pipeline", "tx.sign"))
             return
@@ -404,8 +444,6 @@ class SpecModel:
             target = self.state
         self.state = target
         self.in_host_request = False
-        if target == "$pop":
-            self.as_popup = False
         # automatic transitions (boot)
         for _ in range(10):
             auto = [t for t in self.spec["transitions"]
@@ -616,6 +654,8 @@ class SpecModel:
                 return flags.get("$value")
             if val == "$label":
                 return action.get("label")
+            if val == "$recommended type":
+                return recommended_type(self.vars.get("derivation"))
             if val == "$rename_text":
                 return self.vars.get("rename_text")
             if val == "$request_label":
@@ -643,7 +683,7 @@ class SpecModel:
                 except ValueError:
                     return self.vars.get("account", 0)
             if val == "m/$text":
-                return "m/" + (self.vars.get("account_input") or "")
+                return typed_path(self.vars.get("account_input"))
             if val == "12 + 6*item for mnemonics":
                 return 12 + 6 * int(self.vars.get("bip85.item") or 0)
             if val == "$derived":
@@ -746,7 +786,7 @@ class SpecModel:
                     self._enter("$pop")
                     return snap
                 self.state = first_screen
-                snap = self._emit()
+                self._emit()
             else:
                 self.state = first_screen
                 snap = self._emit()
@@ -788,6 +828,7 @@ class SpecModel:
             self._answer_prompt(confirm, "Confirm", "Cancel")
             return snap
         # no GUI: answer from the command examples / simple derivations
+        self.as_popup = False   # no screen was opened, so nothing is a popup
         example = cmd.get("example", {})
         if cmd_id == "fingerprint":
             self.host_result = self.spec["story_meta"]["test_mnemonic"]["fingerprint"] if self.vars.get("test_mnemonic") else "73c5da0a"

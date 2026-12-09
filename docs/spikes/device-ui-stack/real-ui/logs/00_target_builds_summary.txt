@@ -1,0 +1,19 @@
+01_baseline: cargo build --release --target thumbv7em-none-eabihf -p baseline-probe   -> exit 0, 0 s, 10:41:13
+  entry:   Entry point address:               0x8000081
+02_toy_probe: cargo build --release --target thumbv7em-none-eabihf -p toy-probe   -> exit 0, 1 s, 10:41:14
+  entry:   Entry point address:               0x8000081
+03_real_ui_as_is: cargo build --release --target thumbv7em-none-eabihf -p real-ui --features as-is  -> exit 101, 0 s, 10:41:14
+  entry:   Entry point address:               0x8000081
+04_real_ui_full_nopath: cargo build --release --target thumbv7em-none-eabihf -p real-ui   -> exit 0, 1 s, 10:41:15
+  entry:   Entry point address:               0x8000081
+05_real_ui_theme_fonts: cargo build --release --target thumbv7em-none-eabihf -p real-ui  env: SLINT_FONT_SIZES=16,28 -> exit 0, 10 s, 10:41:25
+  entry:   Entry point address:               0x8000081
+06_real_ui_v1: cargo build --release --target thumbv7em-none-eabihf -p real-ui --features v1  -> exit 0, 4 s, 10:41:29
+  entry:   Entry point address:               0x8000081
+07_real_ui_v2: cargo build --release --target thumbv7em-none-eabihf -p real-ui --features v2  -> exit 0, 4 s, 10:41:33
+  entry:   Entry point address:               0x8000081
+08_real_ui_v3: cargo build --release --target thumbv7em-none-eabihf -p real-ui --features v3  -> exit 0, 6 s, 10:41:39
+  entry:   Entry point address:               0x8000081
+09_real_ui_sparse: cargo build --release --target thumbv7em-none-eabihf -p real-ui --features sparse  -> exit 0, 6 s, 10:41:45
+  entry:   Entry point address:               0x8000081
+ALL DONE 10:41:45

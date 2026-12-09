@@ -1,0 +1,1851 @@
+{
+ "schema": "specte-rs/experiment-backlog/1",
+ "description": "Improvement backlog of the two loops around specte-rs. One entry per bounded change; 'measured' means an experiment produced numbers and nothing was changed; 'proposed' means nothing was run. Numbers in evidence are dated and must be re-measured before they are quoted. Field names follow the mission's suggested schema; JSON because every other machine-readable file of the repository is JSON.",
+ "updated": "2026-12-09",
+ "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026; the board lane of 2026-12-09 (the window of #48) added IMP-047; the session of the owner of 2026-12-09 (lane rust-anything, worktree specte-rs-rust-anything) added the evidence of the rust-anything spike to IMP-001, IMP-002, IMP-008, IMP-009, IMP-016 and IMP-026",
+ "status_values": {
+  "proposed": "described from evidence, nothing run",
+  "measured": "an experiment produced numbers; no change to the product or the process yet",
+  "ready": "the next step is bounded and its input exists",
+  "owner-decision": "waits for a decision by the owner",
+  "in-progress": "someone is working on it (name the lane in 'owner')",
+  "done": "its success criteria are met and the result file is linked"
+ },
+ "priority_values": {
+  "P1": "the gate must mean what it says before more work is judged by it",
+  "P2": "throughput and discovery",
+  "P3": "oversight and convenience"
+ },
+ "rules": [
+  "An agent never changes a file that judges its own work; entries that touch tools/gate.sh, tools/supervisor.py, tools/status.py or python/specter_harness/ need an infrastructure worktree and the owner's word.",
+  "Production work (kind 'production') keeps priority over process work when the owner has named a firmware goal; process work must not starve it.",
+  "Every entry names its baseline metric and where the number comes from; a number without a source is not a baseline.",
+  "A negative result is recorded in the entry ('measured' with the outcome), never deleted."
+ ],
+ "entries": [
+  {
+   "id": "IMP-001",
+   "title": "Gate correctness and provenance",
+   "kind": "process-improvement",
+   "category": "gate",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "A green unit can reach main with a defect the suites do not notice, and the gate can pass while one of its checks fails.",
+   "evidence": [
+    "tools/supervisor.py reconcile_recorded_stories(): regenerates the recorded stories and pushes them to main with no gate run and no validate_spec before the push",
+    "tools/gate.sh: the cargo step greps for 'test result: ok. 1 passed'; cargo test -p specte-model prints three result lines (lib 0 passed, stories 1 passed, doctests 0 passed), so a failing second binary would not fail the gate",
+    "tools/gate.sh: run_robot judges the last summary line of each suite and has no expected test count",
+    "the full gate runs before the rebase onto main; after the rebase only validate_spec and cargo test run",
+    "build/supervisor/ledger.jsonl 2026-12-06T08:53:14Z: divergence:crawl.010 gate PASS, outcome red, note 'rebase conflict' (work that passed the gate was not landed)",
+    "2026-12-06-seeded-defects.md: 7 of 13 seeded defects alive in all 99 stories",
+    "tools/gate.sh (read 2026-12-06 at 3009a11): run_robot takes a suite as passed when the last summary line ends in '0 failed'; no expected number of tests per suite",
+    "tools/supervisor.py:482 (read 2026-12-06 at 3009a11): reconcile regenerates the recorded stories with `stories --max 40` and pushes them; no validate_spec and no gate before the push",
+    "build/supervisor/ledger.jsonl, 2026-12-06: two green units (6a4a8f8 09:05Z, c525e7b 11:06Z) for a story that fails on the firmware; at 76d2683 the story is on the work list again with the same errors (IMP-021)",
+    "spec/legacy-map.json, 2026-12-06 at 76d2683: summary.transitions is 254 while the spec has 259; tools/legacy_map.py --check prints STALE and exits 1; tools/gate.sh has no mention of the map; tools/supervisor.py rewrites it at lines 489 and 592 only (found by the Hermes run of 2026-12-06)",
+    "tools/status.py, 2026-12-06: the gate line is the checkout's own last full run, mode=all at 07:55 UTC, FAIL on gen_port_map --check, while the last five units passed 55 tests each in their worktrees",
+    "three lists of files no agent may change: AGENTS.md names six, the rule of this file names four, the handover names seven and adds tools/coverage.py (found by the Hermes run)",
+    "2026-12-09-rust-anything.md, M2: its recording carries a SHA-256 per source file of the original and a hash of the cases, and a missing file, a changed file or a smaller recording is refused; its DECISIONS L16 keeps the mistake, 'let rm recorded-from.json switch off two checks', and the rule that closed it: a check that cannot run fails. Read on origin/main 4d74729: spec/legacy-map.json pins legacy 8eab8c3 and counts 120 stories where port/map.json counts 124, and the gate_run of port/map.json is 'unknown'; on the host the shared simulator root has diverged from the pin (fa39eb7: 7 commits on its side, 8 on the side of the pin; six lines under src/).",
+    "2026-12-09-oracle-fingerprints.md: of 11 inputs the gate trusts, 4 are checked and agree, 2 drift (the legacy tree and its frozen application name fa39eb7 where the spec names 8eab8c3), 1 is stale (the legacy map: 120 stories of 124), 3 are unpinned (the simulator binary, kept by no version control; the Python packages; the Rust compiler) and 1 is unknown (gate_run of the port map); the simulator computes its identity at every start and nothing reads it"
+   ],
+   "affected_components": [
+    "tools/gate.sh",
+    "tools/supervisor.py",
+    "tools/gen_port_map.py",
+    "tools/status.py"
+   ],
+   "experiment": "Seed defects, then make the gate stricter one rule at a time and re-run: expected test counts per suite, cargo exit status, gate on the rebased commit, validate_spec before any reconcile push, a rebase conflict retries instead of turning red. A rule from the rust-anything spike (2026-12-09-rust-anything.md, M2): every oracle input, the compiled spec, the stories, the vectors, the contracts, the two maps and the simulator build, carries the digest of the legacy tree and of the binary that produced it, and the gate refuses to judge when one is missing or different. Measured on 2026-12-09 (docs/research/experiments/2026-12-09-oracle-fingerprints.md): 11 inputs, 4 agree, 2 drift, 1 stale, 3 unpinned, 1 unknown; docs/research/experiments/oracle_fingerprints.py prints them, and with --identity asks the running simulator. The rule proposed, four lines of tools/gate.sh that need the owner's word: the root is at the pin, the frozen application names the pin, the binary has the recorded digest, the identity is written into build/gate.log.",
+   "baseline_metric": "seeded defects alive: 7 of 13; gate steps that can pass with a failing part: 2 (cargo grep, robot count); green units lost to a rebase conflict: 1 of 3 units that reached the gate today",
+   "success_criteria": "Each suite must report exactly its expected number of tests; cargo exit status decides; the commit that lands is the commit that passed the full gate; nothing is pushed to main without validate_spec and the Rust story test; the seeded-defect script reports 0 alive",
+   "dependencies": [
+    "an infrastructure worktree",
+    "the owner's word for every change to gate.sh or supervisor.py"
+   ],
+   "estimated_effort": "small for the three greps and the expected counts; medium for gate-after-rebase and the retry",
+   "risk": "low: every change makes the gate stricter; a stricter gate can turn units red that were green for the wrong reason",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-seeded-defects.md",
+    "docs/research/experiments/seeded_defects.py",
+    "docs/research/experiments/2026-12-09-rust-anything.md",
+    "docs/research/experiments/2026-12-09-oracle-fingerprints.md",
+    "docs/research/experiments/oracle_fingerprints.py"
+   ],
+   "related": [
+    "docs/prompts/supervisor-brief.md",
+    "docs/research/differential-mbt-tooling.md",
+    "playbook Part 01"
+   ],
+   "measured": "2026-12-06 10:09 CET, commit 2e0ddf8: 7 of 13 seeded defects alive; cargo test -p specte-model prints three result lines while the gate greps for one; 1 of 6 agent runs that reached the gate passed it and was not landed (rebase conflict, ledger 08:53:14Z); 2026-12-06 15:40 UTC, 76d2683: unchanged; the gate passes units whose story cannot replay on the firmware; 2026-12-06 16:20 UTC: the gate has one more hole, a staleness check that exists (legacy_map.py --check) and is not run; main carries a stale map"
+  },
+  {
+   "id": "IMP-002",
+   "title": "Separate real functionality from fixtures and stubs in every status number",
+   "kind": "process-improvement",
+   "category": "metrics",
+   "priority": "P1",
+   "status": "owner-decision",
+   "hypothesis": "The status counts structural snapshots; a row can be 'done' while its answer is a copied constant.",
+   "evidence": [
+    "python/specter_harness/spec.py:567-576: '<base64 signature>' becomes 87 times the letter A, '<wif>' 52 times L",
+    "python/specter_harness/spec.py:788-800 and rust/model/src/lib.rs:853-866: host commands without a popup answer from the command table",
+    "python/specter_harness/spec.py:732-738: the model holds one xpub of the test mnemonic",
+    "rust/sim/src/main.rs:37 and 200-203: a signed PSBT is the constant SIGNED-PSBT-PLACEHOLDER",
+    "the transaction confirmation popup shows the unfilled text '{{inputs summary}}' in both models (probe 8 of the seeded-defect run)",
+    "spec/legacy-map.json: of 47 legacy UX items 1 is ported, 33 stubbed, 6 specified, 1 hardware-only, 6 missing",
+    "rust/sim/src/main.rs:62-69: the snapshot the suites check is built from the model, not from the renderer; SPECTER_RENDER=0 runs the suites without any window",
+    "tools/status.py:119 (read 2026-12-06 at 76d2683): RENDERED_WIDGET_TYPES = {'label', 'btn', 'page'}, comment 'what rust/sim draws today'; the renderer (rust/model/src/lib.rs) has an arm for 8 widget types since 3009a11: three units of the day added switch and table, button matrix and text area, QR code",
+    "rust/model/src/lib.rs, table_answer (read 2026-12-06 at 3009a11): xpub is answered with the xpub of m/44h/1h/0h for every path; on the firmware's answers to 9 requests that is wrong for 7 (story mnemonic) and for 9 (another valid mnemonic)",
+    "2026-12-09-rust-anything.md, M1: rust-anything keeps a fallback journal in its whole-app mode, one line for each call the original still answers; the rate only goes down, and its lift refuses while a fallback is unexplained. Here a stand-in is listed in this entry and in the legacy map, but no story says that it passed through one, so a row can be done on the strength of a story that a constant answered.",
+    "2026-12-09-fallback-journal.md: the journal is in the crate (rust/model/src/crypto.rs, VectorCrypto), the verdict of each story carries its count (rust/model/tests/stories.rs), and rust/model/tests/fallbacks.json keeps the count per story as a ratchet: with one more answer from the recorded wallet added to the model, 16 stories fail the replay"
+   ],
+   "affected_components": [
+    "tools/status.py",
+    "tools/legacy_map.py",
+    "port/map.json",
+    "python/specter_harness/spec.py",
+    "rust/model",
+    "rust/model/tests/fallbacks.json"
+   ],
+   "experiment": "Classify each host command answer and each screen variable as computed, state-derived, table constant or placeholder; print the four counts in tools/status.py next to the existing numbers. Next step, from the rust-anything spike (2026-12-09-rust-anything.md, M1): a fallback journal. Each stand-in answer writes one line with the story, the step and the command or the variable; each story's verdict says how many stand-ins it passed through; the count of a story only goes down; a row is done only when the story that proves it passed through none. Done on 2026-12-09 in the Rust model: the journal, the count in the verdict of each story, and the count kept per story as a ratchet of the story test. What waits for the owner's word: the same journal in the Python model (python/specter_harness/spec.py), the rule of the port map (done only when the proving story passed through none: tools/gen_port_map.py, tools/status.py), and a keyword of the Robot suites that reads the count of a story.",
+   "baseline_metric": "host commands with an answer that is computed from the request: 0 of 18 (2 of 18 are derived from state: listwallets, getlabel); crypto operations computed in the tree on main: 0",
+   "success_criteria": "status.py prints 'functional' and 'fixture' per dimension; a row counts as done only when its answer is computed A story that passes through a stand-in says so, and no such story proves a row.",
+   "dependencies": [
+    "IMP-007 for the first computed answers"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: a stricter label, no behaviour change",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-experiment-c-atlas.md",
+    "docs/research/experiments/2026-12-06-experiment-d-wallet-core.md",
+    "docs/research/experiments/2026-12-09-rust-anything.md",
+    "docs/research/experiments/2026-12-09-fallback-journal.md"
+   ],
+   "related": [
+    "playbook Part 09",
+    "docs/research/wallet-test-vectors.md"
+   ],
+   "measured": "2026-12-06: the status line says 4 of 23 templates complete; by the renderer's source 16 of 23 (docs/research/experiments/2026-12-06-experiment-c-atlas.md). Of 18 host commands 2 are derived from state and 0 computed; for fingerprint and xpub the table equals the firmware on 2 of 18 answers (docs/research/experiments/2026-12-06-experiment-d-wallet-core.md) 2026-12-09, 16:10 CET, Rust model with its default wallet (docs/research/experiments/2026-12-09-fallback-journal.md, #79): 95 of 124 stories pass through a stand-in, 35 of them through an answer that nothing computed (22 in the gate tier); of the 91 rows the port map calls done, 67 are proved only by stories that pass through a stand-in and 28 only by such answers, among them sign, signmessage, xpub and fingerprint."
+  },
+  {
+   "id": "IMP-003",
+   "title": "Semantic state identity in the crawler",
+   "kind": "process-improvement",
+   "category": "discovery",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "Screens that look alike but differ in hidden state are merged into one node, so the crawl never explores what the hidden state changes.",
+   "evidence": [
+    "tools/crawl_legacy.py:80-84: a screen is identified by class, popup flag, masked title, masked note and button list",
+    "tools/crawl_legacy.py:64-77: fingerprints, mnemonics, addresses, the network name and counters are masked; lines 69-71 say the network is hidden state and mask it on purpose",
+    "a toggle (USB, a switch) returns to the same screen: the same node, a different device",
+    "tools/crawl_legacy.py:569-593: a recorded story asserts template, title (or its static prefix), note and that the static buttons are present",
+    "recording of 2026-12-05 (build/crawl/legacy_sim/crawl.json): 22 of the 68 screens are reached by two or more different actions (10 by two, 5 by three, 4 by four, one each by six, seven and eight); 118 pairs of screen and action",
+    "the menu 'Select a format' is recorded once and reached by 'Export all keys for this account' (session 25) and by 'Export multiple accounts' (session 26); paths through it are spliced"
+   ],
+   "affected_components": [
+    "tools/crawl_legacy.py",
+    "tools/legacy_sim/trace_sim.py",
+    "python/specter_harness/device.py"
+   ],
+   "experiment": "Experiment A: record a bounded semantic key next to the visual one (has key, PIN set, active wallet count, network, USB on) where the legacy trace offers it; count how many of the 68 recorded screens split, and how many recorded paths stop replaying.",
+   "baseline_metric": "recorded screens: 68, recorded edges: 173, all keyed visually; divergence work list: 17 recorded paths the spec does not replay",
+   "success_criteria": "the semantic key splits at least the toggle and wallet-dependent screens; a recorded path still replays with the same seed; the count of explored edges per session rises",
+   "dependencies": [
+    "a lane-owned file: coordinate before touching tools/crawl_legacy.py"
+   ],
+   "estimated_effort": "medium",
+   "risk": "medium: more nodes mean longer crawls and a new recording, which renumbers the recorded stories (IMP-011)",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-experiment-a-crawler-identity.md",
+    "docs/research/experiments/2026-12-06-process-improvement/crawler-identity.patch",
+    "docs/research/experiments/2026-12-06-process-improvement/replay_stories.py",
+    "docs/research/experiments/2026-12-06-process-improvement/experiment-a-table.txt"
+   ],
+   "related": [
+    "docs/research/differential-mbt-tooling.md",
+    "docs/research/legacy-mirror-method.md",
+    "playbook Part 03"
+   ],
+   "measured": "2026-12-06 14:04 to 14:51 UTC, five identities on copies of 3009a11, same budget of 80 sessions (docs/research/experiments/2026-12-06-experiment-a-crawler-identity.md). Work-list stories that replay on the firmware: visual 0 of 2, content 0 of 2, semantic 0 of 2, history 4 of 4, full 6 of 6. Edges 173, 180, 224, 304, 345; states 68, 78, 112, 142, 178; seconds 672, 658, 688, 776, 815. The criteria as first written (a key from hidden variables) are not the answer: labels and network do not separate the two menus; the action that led to the screen does. Next: the history identity as the crawler's default, after the mask of key-dependent text and a valid phrase (IMP-019)"
+  },
+  {
+   "id": "IMP-004",
+   "title": "Stateful and parameterized exploration",
+   "kind": "process-improvement",
+   "category": "discovery",
+   "priority": "P2",
+   "status": "proposed",
+   "hypothesis": "One fixed input per input screen and one press per button leave branches unexplored that a small set of input classes would reach.",
+   "evidence": [
+    "tools/crawl_legacy.py:45-48: one recovery phrase, PIN 1234, wrong PIN 9999; line 146-148: the text 'crawl' or the digit '1' on every keyboard",
+    "tools/crawl_legacy.py:127-164: each enabled button is pressed once; the order is back, then harmless, then destructive",
+    "47 transitions in spec/flows carry a guard (`when`): core 15, keys 16, host 9, wallets 7",
+    "seeded-defect probes: an invalid derivation path, a missing argument and an unknown command reach nothing in either model"
+   ],
+   "affected_components": [
+    "tools/crawl_legacy.py",
+    "tools/crawl_legacy.py host",
+    "spec/stories"
+   ],
+   "experiment": "Mutate passing sequences and input classes (valid, invalid, empty, too long, wrong type) per screen; measure new screens and new divergences per session against the same session budget.",
+   "baseline_metric": "inputs per input screen: 1 to 2; screens 68, edges 173 from a recording of 80 sessions by default",
+   "success_criteria": "more simulator-testable transitions fired per session at equal wall time; every malformed request of the probe list has a recorded legacy answer",
+   "dependencies": [
+    "IMP-011 (stable ids) first, or the new recording renumbers everything"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low for the legacy simulator; never run against hardware",
+   "owner_approval_required": true,
+   "artifacts": [],
+   "related": [
+    "docs/research/differential-mbt-tooling.md",
+    "docs/research/statechart-spec-codegen.md"
+   ]
+  },
+  {
+   "id": "IMP-005",
+   "title": "Firmware atlas",
+   "kind": "process-improvement",
+   "category": "visualization",
+   "priority": "P3",
+   "status": "measured",
+   "hypothesis": "Oversight needs one generated view of spec, coverage, port map, legacy map, stories, divergences and supervisor history; today it is five artifacts.",
+   "evidence": [
+    "wireframes/ (index.html, flow.mmd, one SVG per state), tools/ab_report.py (368 lines), port/map.json, spec/legacy-map.json and tools/status.py each hold one part",
+    "tools/status.py already computes every number; docs/visual-ab.md describes the A/B report"
+   ],
+   "affected_components": [
+    "new tools/atlas.py (infrastructure worktree)",
+    "tools/status.py",
+    "tools/ab_report.py"
+   ],
+   "experiment": "Experiment C: generate one self-contained HTML from the committed artifacts plus build/supervisor/ledger.jsonl; ask whether a reviewer finds an open capability and its state faster than with status.py.",
+   "baseline_metric": "artifacts to open for one screen's full state: 5; generated views that combine them: 0",
+   "success_criteria": "one file, generated, no hand-written status; every number is a link to its artifact; opens offline",
+   "dependencies": [
+    "IMP-011 (the recording on disk is the only source of the crawl graph)"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-experiment-c-atlas.md",
+    "docs/research/experiments/2026-12-06-process-improvement/atlas.py",
+    "docs/research/experiments/2026-12-06-process-improvement/coverage_trace.py"
+   ],
+   "related": [
+    "docs/research/differential-mbt-tooling.md",
+    "docs/research/screenshot-golden-ui.md",
+    "docs/visual-ab.md"
+   ],
+   "measured": "2026-12-06: one generator of 481 lines (standard library only), 0.3 s, one HTML file of 311 KB that loads nothing from outside (docs/research/experiments/2026-12-06-experiment-c-atlas.md). First run, at 76d2683: the status line's '4 of 23' against 16 of 23 from the renderer's source; 18 states and 10 host commands without a story, by name; 2 wireframes without a state and 5 states without a wireframe; 17 recorded screens that match no spec state; 101 of 105 states date from the first commit. It inherits the rule of coverage.py and was wrong in 3 states until the trace was taken (IMP-018). Manual comparison: the capability map of the playbook took 36 agent-minutes for 112 rows and answers another question. Not measured: whether a reviewer finds a state faster with the page than with status.py"
+  },
+  {
+   "id": "IMP-006",
+   "title": "rewrite-harness output reaches the integrated Rust tree",
+   "kind": "process-improvement",
+   "category": "module-port",
+   "priority": "P2",
+   "status": "proposed",
+   "hypothesis": "A module that passes its gates in the harness is not yet a module of the product; the last step is missing and unmeasured.",
+   "evidence": [
+    "tools/rewrite-harness/dogfood/migration-map.json: 94 entries; 76 modules not started, 1 generated, 0 done; 14 test files not started, 1 generated, 1 stuck, 1 blocked; target commit 2ad7616, behind main",
+    "docs/research/cheap-model-rewrites.md: src/rng.py to Rust in 3 attempts, 150 s, 45k tokens; test_with_rpc.py stuck at 12 of 13"
+   ],
+   "affected_components": [
+    "tools/rewrite-harness/",
+    "rust/"
+   ],
+   "experiment": "Experiment E: one real module end to end (legacy module, contract, gates, integration into the workspace, its tests in the gate) with a cheap model and once with a strong model; record time, tokens, repairs and who did the integration.",
+   "baseline_metric": "modules of the migration map integrated and verified in the tree: 0 of 77",
+   "success_criteria": "one module integrated with its legacy tests in the gate; the map's 'done' count is produced by the gate, not declared",
+   "dependencies": [
+    "IMP-001 (the gate must be trustworthy first)",
+    "IMP-017 (cost per module)"
+   ],
+   "estimated_effort": "medium",
+   "risk": "medium: integrated code must pass the same gates as hand-written code",
+   "owner_approval_required": true,
+   "artifacts": [],
+   "related": [
+    "docs/research/cheap-model-rewrites.md",
+    "playbook Part 09"
+   ]
+  },
+  {
+   "id": "IMP-007",
+   "title": "Functional vertical slice: the wallet core behind the simulator's host protocol",
+   "kind": "production",
+   "category": "functional",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "The first genuinely computed answers can replace table constants without changing the wire protocol or the stories.",
+   "evidence": [
+    "crate specte-wallet on branch amperstrand/specter-wallet-core (b2a2aa6), worktree /root/src/worktrees/specte-rs-wallet-core: BIP-39, BIP-32, fingerprints, xpubs, descriptors, PSBT signing; 2,334 vectors; Bitcoin Core 27.1.0 and 32.1.0 accept 81 of 81 rows; nothing committed",
+    "seeded-defect probes: the xpub answer is one table entry whatever path is asked; malformed paths are accepted",
+    "rust/Cargo.toml on main: members model, sim"
+   ],
+   "affected_components": [
+    "rust/wallet (new)",
+    "rust/model/src/lib.rs table_answer",
+    "rust/sim/src/main.rs handle_usb",
+    "spec/stories"
+   ],
+   "experiment": "Experiment D: behind the simulator's USB port answer fingerprint, xpub and signmessage from the crate for the test mnemonic; keep every story green; add stories that send a derivation path the table does not hold and a malformed one.",
+   "baseline_metric": "host commands answered by the tree on main with a computed value: 0 of 18",
+   "success_criteria": "fingerprint, xpub and signmessage are computed; the legacy vectors of the crate's ledger reproduce on the simulator port; the existing 99 stories stay green; the two malformed probes are refused",
+   "dependencies": [
+    "the lane that owns rust/model and rust/sim (coordinate the files)",
+    "the owner's word to commit the branch"
+   ],
+   "estimated_effort": "small to medium (the crate exists; the integration and its stories are new)",
+   "risk": "medium: changes model code that the stories of three executors check",
+   "owner_approval_required": true,
+   "artifacts": [
+    "/root/src/worktrees/specte-rs-wallet-core/rust/wallet/README.md",
+    "docs/playbook/prompts/09-specter-core.md",
+    "docs/research/experiments/2026-12-06-experiment-d-wallet-core.md",
+    "docs/research/experiments/2026-12-06-process-improvement/wallet-core.patch",
+    "docs/research/experiments/2026-12-06-process-improvement/wallet_diff.py"
+   ],
+   "related": [
+    "playbook Part 09",
+    "docs/research/wallet-test-vectors.md"
+   ],
+   "measured": "2026-12-06 (docs/research/experiments/2026-12-06-experiment-d-wallet-core.md): in a scratch copy of 3009a11 plus the crate: trait WalletCore with fingerprint and xpub; the table as the default core; 15 unit tests and the 114 stories pass; the real core equals the firmware on 18 of 18 answers (fingerprint and 8 xpubs, two valid mnemonics), the table on 2 of 18. Not done: no executor runs with the real core, signmessage, the stories of IMP-016, a run on a device. The patch (docs/research/experiments/2026-12-06-process-improvement/wallet-core.patch) applies to the working tree at 76d2683; the crate is in its lane, uncommitted"
+  },
+  {
+   "id": "IMP-008",
+   "title": "Seeded-defect suite as a standing check",
+   "kind": "process-improvement",
+   "category": "test-quality",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "Stories written to kill known defect classes make the suites discriminate, and the same script shows whether a change to the suites helped.",
+   "evidence": [
+    "2026-12-06-seeded-defects.md: 13 seeded defects, 6 noticed, 7 alive; the alive ones are a missing confirm button, a cancel that wipes, guards removed, the wipe threshold removed, an extra button",
+    "python/specter_harness/expectations.py:60-69: 'buttons' means 'these are present'; 0 of 99 stories use buttons_exact, and the Rust test has no buttons_exact",
+    "the 82 recorded stories killed no defect by an assertion on their own; four security defects were each noticed by exactly one hand-written story",
+    "2026-12-09-rust-anything.md, M3 and M6: its selftest plants 16 wrong ports and one correct port, each must be refused by the check meant for it, a catch by another check fails the run, and a known gap is a row with its reason (34 rows, 30 caught, 2 known gaps, its docs/how-it-works.md:646-649); its state exploration records each transition followed by the calls that tell the state it reaches from every other state found, after one recorded call per transition let a port that kept the wrong state pass all 356 cases (its DECISIONS L22)"
+   ],
+   "affected_components": [
+    "spec/stories/legacy_v1.json",
+    "rust/model/tests/stories.rs",
+    "docs/research/experiments/seeded_defects.py"
+   ],
+   "experiment": "Write the stories that kill SD-01 to SD-05, SD-12 and SD-13, confirm each on the legacy simulator, re-run seeded_defects.py. Two rules from the rust-anything spike (2026-12-09-rust-anything.md, M3 and M6): the seven stories are one suffix added to stories, the host fingerprint, listwallets and the exact buttons of the screen reached after the last step, compared on every executor; and each planted defect names the story and the assertion meant to notice it, a notice by another one being reported as unexpected.",
+   "baseline_metric": "seeded defects alive: 7 of 13 (run 2026-12-06 10:09 CET, commit 2e0ddf8)",
+   "success_criteria": "seeded_defects.py reports 13 of 13 noticed, with every kill by an assertion, and the script runs in under a minute in the gate's nightly tier",
+   "dependencies": [
+    "story files are regenerated by the crawler: new hand-written stories go to spec/stories/legacy_v1.json, which the lane owns",
+    "a suffix added to every story changes the story files or tools/gen_robot.py: lane-owned or owner-gated, so the first form is a research tool that appends the suffix to a copy"
+   ],
+   "estimated_effort": "small",
+   "risk": "low",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-seeded-defects.md",
+    "docs/research/experiments/seeded_defects.py",
+    "docs/research/experiments/2026-12-09-rust-anything.md"
+   ],
+   "related": [
+    "playbook Part 03",
+    "docs/research/statechart-spec-codegen.md"
+   ],
+   "measured": "2026-12-06 10:09 CET, commit 2e0ddf8: 13 defects seeded, 6 noticed, 7 alive; 0 noticed only by the nightly stories; 5 noticed by exactly one hand-written story each, 1 by the integrity check"
+  },
+  {
+   "id": "IMP-009",
+   "title": "Bounded task generation from measured gaps",
+   "kind": "process-improvement",
+   "category": "process",
+   "priority": "P3",
+   "status": "proposed",
+   "hypothesis": "The next unit can be chosen from the backlog and the status by rule, with a task text generated from evidence, instead of from a fixed list of divergences.",
+   "evidence": [
+    "tools/supervisor.py: two kinds of work exist, divergence:<id> and widget:<id>; the task text is hard-coded in task_text()",
+    "docs/research/experiment-backlog.json: this list",
+    "2026-12-09-rust-anything.md, M4: its obligations ledger is a work list built from the source and the recorded files alone, one item per obligation, and --check names what blocks done"
+   ],
+   "affected_components": [
+    "tools/supervisor.py"
+   ],
+   "experiment": "Propose, not run: a process-improvement:<IMP-id> unit that reads the backlog entry and writes a result file under docs/research/experiments/; the gate for it is the entry's success criteria.",
+   "baseline_metric": "unit kinds: 2; units that improve the process: 0",
+   "success_criteria": "one unit kind added; its output is a result file with numbers; it never edits judge files",
+   "dependencies": [
+    "IMP-001",
+    "the owner's word for a scheduler change"
+   ],
+   "estimated_effort": "medium",
+   "risk": "medium: an agent must never change what judges it",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/prompts/process-improvement.md",
+    "docs/research/experiments/2026-12-09-rust-anything.md"
+   ],
+   "related": [
+    "docs/prompts/supervisor-brief.md",
+    "IMP-026"
+   ]
+  },
+  {
+   "id": "IMP-010",
+   "title": "Interactive access to the device harness from an agent",
+   "kind": "process-improvement",
+   "category": "research",
+   "priority": "P3",
+   "status": "proposed",
+   "hypothesis": "An agent that can start a device, act and look through a tool call finds divergences faster than one that edits a script and runs it.",
+   "evidence": [
+    "python/specter_harness/device.py (383 lines) and keywords.py (276 lines) already offer the calls: start, click, pin, text, host request, screenshot",
+    "tools/crawl_legacy.py uses them from a script"
+   ],
+   "affected_components": [
+    "python/specter_harness/",
+    "a new MCP server (infrastructure worktree)"
+   ],
+   "experiment": "Compare a thin wrapper over DeviceSession with the public RobotMCP server on one task: find why recorded path crawl.012 fails. Measure time and requests.",
+   "baseline_metric": "not measured",
+   "success_criteria": "a chosen design with numbers; the reference is verified with the research tools before it is used",
+   "dependencies": [
+    "none"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low; research only until a design is chosen",
+   "owner_approval_required": false,
+   "artifacts": [],
+   "related": [
+    "docs/research/BRIEF.md"
+   ]
+  },
+  {
+   "id": "IMP-011",
+   "title": "Preserve and identify exploration evidence",
+   "kind": "process-improvement",
+   "category": "discovery",
+   "priority": "P2",
+   "status": "proposed",
+   "hypothesis": "Evidence that lives only in a git-ignored build directory is lost with the disk, and positional story ids change meaning when the recording grows.",
+   "evidence": [
+    "build/crawl/legacy_sim/ (crawl.json, host.json, mismatches.json, sessions/) is not committed; at 09:36 CET the recording was 15 h 44 m old",
+    "tools/crawl_legacy.py:651 and :662: story ids are the position of a path in a greedy set cover and the position of an edge in the list; the docstring of recorded_stories() promises determinism for one recording only",
+    "tools/crawl_legacy.py:20-22 and spec/stories/recorded.json header name build/crawl/legacy_sim/crawl.json as the source",
+    "the gate logs of a green unit are deleted with its worktree; only the ledger summary remains",
+    "tools/crawl_legacy.py stories (read 2026-12-06): without --out and --edges-out it writes spec/stories/recorded.json, spec/stories/recorded_edges.json and build/crawl/legacy_sim/mismatches.json of its own tree; on 2026-12-06 15:34 UTC a query meant as read-only rewrote the three files in the main checkout with identical content, and the age the status line reports for the work list became the age of that write",
+    "2026-12-06: the recordings of the five arms of Experiment A lived under /tmp and were deleted; only the stories that mattered were exported first"
+   ],
+   "affected_components": [
+    "tools/crawl_legacy.py",
+    "spec/stories/",
+    "tools/supervisor.py"
+   ],
+   "experiment": "Commit the recording under spec/recordings/ with the legacy commit and a hash in its header; derive a story id from the hash of its action sequence and keep the positional id as an alias; measure how many ids survive a longer crawl.",
+   "baseline_metric": "recordings committed: 0; ids that survive a new crawl: not measured",
+   "success_criteria": "a story id names the same actions across crawls; every number in status.py can be regenerated from the repository alone",
+   "dependencies": [
+    "a lane-owned file: coordinate"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low",
+   "owner_approval_required": true,
+   "artifacts": [],
+   "related": [
+    "docs/research/differential-mbt-tooling.md",
+    "playbook Part 03"
+   ]
+  },
+  {
+   "id": "IMP-012",
+   "title": "Cheap versus strong model for bounded migrations",
+   "kind": "process-improvement",
+   "category": "module-port",
+   "priority": "P2",
+   "status": "proposed",
+   "hypothesis": "A cheap model finishes a bounded translation as well as a strong one when the contract and the gates are exact; the strong model is needed for the contract.",
+   "evidence": [
+    "docs/research/cheap-model-rewrites.md: one module (src/rng.py) and two test files measured; no cost accounting per unit exists in the supervisor ledger"
+   ],
+   "affected_components": [
+    "tools/rewrite-harness/",
+    "tools/supervisor.py"
+   ],
+   "experiment": "Experiment E, the model comparison of IMP-006, repeated on five modules with the ledger of IMP-017.",
+   "baseline_metric": "modules measured with both models: 0 of 77",
+   "success_criteria": "five modules with time, tokens, repairs and gate result per model; a rule for which model gets which task",
+   "dependencies": [
+    "IMP-017"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low",
+   "owner_approval_required": false,
+   "artifacts": [],
+   "related": [
+    "docs/research/cheap-model-rewrites.md"
+   ]
+  },
+  {
+   "id": "IMP-013",
+   "title": "Executor abstraction toward hardware",
+   "kind": "production",
+   "category": "hardware",
+   "priority": "P3",
+   "status": "owner-decision",
+   "hypothesis": "One keyword library for every executor lets the same stories run on the board when hardware is allowed.",
+   "evidence": [
+    "python/specter_harness/keywords.py:1-21: targets spec, legacy_sim, rust_sim; target=serial is announced, not built",
+    "the legacy fork has a branch feature/hil; rust/Cargo.toml on main has no target for the board (members model, sim)",
+    "docs/windows/2026-12-06-unattended.md: hardware work is owner-gated",
+    "2026-12-07: `labgrid-client r` lists, under the exporter on ai-legion-small: f469-specter-vcp/NetworkSerialPort, s20-camera/AndroidADDDevice and acr1252/NetworkSmartcardReader; on ai-legion itself: stm32f469-stlink/SerialPort, stm32f469-ccid/USBDevice, phone-s20/USBDevice. Read only; no device was addressed",
+    "2026-12-07 08:35 UTC, step 0 of the hardware spike (lane specte-hil-spike), listen-only: the board on ai-legion-small delivered `[TestMode] HB` with nothing sent, so it runs an HIL-enabled specter-diy build whose feature/hil TestMode loop is alive on the ST-LINK VCP (UART3, 115200); which build it is, and with which keystore it got past setup, is unknown without a reset or a console query. Nothing was flashed, reset or written.",
+    "2026-12-07: the board is a 32F469IDISCOVERY whose onboard ST-LINK (0483:374b, 066FFF505567494867224125) sits on ai-legion-small's USB, where st-flash, openocd and dfu-util are installed; the health board records the ccid lane flashing this board from there with st-flash (2026-11-14 to 2026-11-16) and the specter-diy film lane reflashing it (2026-11-15). Flashing needs no device moved and not the F469 on ai-legion. The image on the board has no backup.",
+    "2026-12-07: feature/hil at 564510f cannot run a story as it is: its console reports the screen class and title only (TEST_SCREEN) and has no click by text, type, mnemonic, digits, key or re-emit, while a story asserts on the snapshot that tools/legacy_sim/trace_sim.py builds at run time on the simulator. The bounded change is IMP-027.",
+    "2026-12-07, bench facts (SEATS.md, entry of 2026-12-07): the seat place f469-specter-film cannot be acquired (two stale matches; the seed already has the `*` forms); the S20 RF8NB01ZYAH exposes no ADB interface, so adb lists nothing and its Android version is unknown; test/integration/hil_runner.py on feature/hil imports a labgrid `Client` class that labgrid 26.0 does not have.",
+    "2026-12-07 17:17 to 19:58 CET: with the serial executor behind the device.py contract (python/specter_harness/serial_board.py, tools/run_stories.py, Amperstrand/specte-rs#16) both suites ran on the board: recorded 38 stories, 35 pass, 3 skipped; edge 59 stories, 57 pass, 2 skipped; none fails; the board's identity equalled the image's in every run",
+    "2026-12-07: the simulator and the board disagree where the legacy application relies on the order of a dict (IMP-034): an executor for hardware is where such differences show; the board's order is the device's"
+   ],
+   "affected_components": [
+    "python/specter_harness/",
+    "rust/ (a board crate)",
+    "the bench on ai-legion-small"
+   ],
+   "experiment": "None until the owner opens hardware. Then: one story on target=serial with the owner present.",
+   "baseline_metric": "stories run on hardware: 0",
+   "success_criteria": "defined by the owner when hardware is opened",
+   "dependencies": [
+    "owner decision; a person at the bench"
+   ],
+   "estimated_effort": "large",
+   "risk": "high: physical devices",
+   "owner_approval_required": true,
+   "artifacts": [],
+   "related": [
+    "playbook Parts 07, 08, 11",
+    "docs/research/legacy-mirror-method.md"
+   ]
+  },
+  {
+   "id": "IMP-014",
+   "title": "Hermes discovery and persistent handovers",
+   "kind": "process-improvement",
+   "category": "process",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "A session that starts without memory of earlier sessions finds the backlog and the handover through the files agents load at start.",
+   "evidence": [
+    "/root/.hermes/hermes-agent/agent/prompt_builder.py:1721-1746 and 1856-1871: Hermes loads .hermes.md/HERMES.md, else the AGENTS.md chain from the git root down to the working directory, else CLAUDE.md; exactly one type loads",
+    "/root/.hermes/hermes-agent/agent/subdirectory_hints.py:1-5: when a tool call touches a path, the AGENTS.md of that directory is appended to the tool result",
+    "/root/.hermes/cron/jobs.json: 13 jobs, none for specte-rs; /root/.hermes/projects.db: 0 rows",
+    "/root/.hermes/config.yaml memory.memory_char_limit is 2200 and /root/.hermes/memories/MEMORY.md is 2225 bytes: the memory file is at its cap and is not a place for project notes",
+    "before this session the repository had no AGENTS.md",
+    "hermes --help, v0.22.2 (read 2026-12-06): one-shot mode loads 'AGENTS.md in the CWD as normal' and 'approvals are auto-bypassed'; its default toolset has terminal, write_file, patch and cronjob_manage",
+    "2026-12-06 15:50 to 15:58 UTC: one one-shot run in the checkout, inside a read-only mount sandbox: 28 tool calls (17 read_file, 5 search_files, 6 terminal, all reads); nothing written (the hash of git status is the same before and after)",
+    "hermes cron create --help (read 2026-12-06): --workdir injects AGENTS.md of that directory; --monitor-script names a script under ~/.hermes/scripts/ whose unchanged output suppresses the agent run and whose changed output is injected as a diff; the output must carry no timestamp"
+   ],
+   "affected_components": [
+    "AGENTS.md (new)",
+    "docs/handoff/hermes.md (new)",
+    "docs/research/continuous-improvement.md (new)",
+    "this file"
+   ],
+   "experiment": "Experiment F: start a fresh agent in the repository with a neutral wake prompt and ask what it would read first and which task it would claim; compare with the handover.",
+   "baseline_metric": "entry-point files that lead to the backlog before: 0; after: AGENTS.md, docs/playbook/README.md",
+   "success_criteria": "a fresh OpenCode session names the backlog and the next task without being told where they are; a Hermes session does the same once the files are committed",
+   "dependencies": [
+    "the owner's word to commit the new files (untracked files are not seen by sessions that start in a worktree)"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: the entry-point file restates existing rules and grants nothing",
+   "owner_approval_required": true,
+   "artifacts": [
+    "AGENTS.md",
+    "docs/handoff/hermes.md",
+    "docs/research/continuous-improvement.md",
+    "docs/prompts/process-improvement.md",
+    "docs/research/experiments/2026-12-06-discovery-test.md",
+    "docs/research/experiments/2026-12-06-hermes-discovery-test.md",
+    "docs/research/experiments/2026-12-06-process-improvement/hermes-sandbox.sh"
+   ],
+   "related": [
+    "docs/windows/2026-12-06-unattended.md",
+    "docs/playbook/README.md"
+   ],
+   "measured": "2026-12-06 10:23 to 10:29 CET: one fresh opencode run, started in the repository with a prompt that named no path, received AGENTS.md at start and found the backlog and the handover (3 of 8 file reads, 2 of 8 shell commands used, nothing written); it found four errors in the files, since corrected. Hermes: loader read in source; no Hermes session started; 2026-12-06 15:50 to 15:58 UTC (docs/research/experiments/2026-12-06-hermes-discovery-test.md): a fresh Hermes session (model glm-5.4) received AGENTS.md, read the handover second and the backlog fifth, named IMP-020 as the next task and the trap in the work list, and found five errors in the files, all confirmed afterwards (one new: the committed legacy map is stale and the gate does not check it). 8 calls to the provider, 707,235 tokens of which 536,384 read from the cache, 8 min 10 s; no price reported. No job was created; the loading of AGENTS.md by a cron wake with --workdir is read in the help, not exercised"
+  },
+  {
+   "id": "IMP-015",
+   "title": "Integration policy: keep green work when main moves; count infra faults and rate limits separately",
+   "kind": "process-improvement",
+   "category": "process",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "Units are red more often from the integration step, the infrastructure and the provider than from the work itself.",
+   "evidence": [
+    "build/supervisor/ledger.jsonl, 2026-12-06: 38 rows at 09:30 CET: 35 red, 2 green, 1 parked",
+    "07:47:39Z to 07:48:23Z: 8 units and 3 attempts each recorded red in 44 seconds on 'worktree setup failed: [Errno 17] File exists: .venv'; fixed later by the lane",
+    "08:14:11Z: crawl.007 red, 'supervisor error: git add -A returned 1'; 21 minutes of agent work banked and reused",
+    "08:53:14Z: crawl.010 gate PASS, then red on a rebase conflict",
+    "~/.local/share/opencode/log/opencode.log: 'Rate limit reached' lines on 2026-12-06: 18 in UTC hour 06, 71 in hour 07, 47 in hour 08, across all sessions of the host"
+   ],
+   "affected_components": [
+    "tools/supervisor.py",
+    "tools/status.py"
+   ],
+   "experiment": "Classify every ledger row by cause (work, integration, infrastructure, provider) and print the four counts in status.py; then change one rule: a rebase conflict re-runs the gate on the rebased commit and lands it when green.",
+   "baseline_metric": "units that reached the gate today: 3; green: 2; green on the first attempt: 0; green work lost: 1; rows caused by infrastructure: 24 of 35 red rows",
+   "success_criteria": "status.py prints red rows by cause; no green gate result is discarded",
+   "dependencies": [
+    "IMP-001 (the gate after rebase)",
+    "the owner's word for a supervisor change"
+   ],
+   "estimated_effort": "small for the classification; medium for the retry",
+   "risk": "low",
+   "owner_approval_required": true,
+   "artifacts": [],
+   "related": [
+    "docs/windows/2026-12-06-unattended.md",
+    "#50: the lanes' form of this question (the roadmap)",
+    "#55: the two writers to main take turns (D5)"
+   ],
+   "measured": "2026-12-06 10:18 CET: 41 ledger rows 06:54Z to 09:16Z: red 36 (infrastructure 32, supervisor or rebase 2, the work itself 2), green 4, parked 1; 7 agent runs with a result, 5 passed the gate, 4 landed; green on the first run that reached the gate: 2 of 4; 2026-12-06 15:30 UTC, 58 rows 06:54Z to 14:00Z: green 18, red 38 (31 the .venv worktree setup fault; 2 protected paths touched; 1 reconcile FileExistsError; 1 git add -A; 1 rebase conflict; 2 without a note), parked 2"
+  },
+  {
+   "id": "IMP-016",
+   "title": "Model-versus-model probes and malformed-request stories",
+   "kind": "production",
+   "category": "test-quality",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "The Python and the Rust model agree on the inputs the stories send and disagree on others; sending generated host requests to both finds port defects no story sees.",
+   "evidence": [
+    "2026-12-06-seeded-defects.md, probes: of 8 requests 2 give different answers (addwallet with a foreign key of path /49h/1h/0h; an unknown command) and 3 malformed requests are accepted by both",
+    "rust/model/src/lib.rs:905 warns about a foreign key only for '/84h/1h/0h'; python/specter_harness/spec.py:734-738 warns for every path but '/44h/1h/0h'; the legacy firmware warns whenever the key is not ours (src/apps/wallets/manager.py:679)",
+    "python/specter_harness/expectations.py:57-59 against rust/model/tests/stories.rs: 'message' is exact membership in Python and a substring of the message in Rust",
+    "2026-12-06, legacy simulator, fingerprint and xpub for 8 paths after a typed phrase (docs/research/experiments/2026-12-06-experiment-d-wallet-core.md): the firmware answers 9 of 9 for a valid mnemonic and refuses the crawler's phrase (wrong checksum) with the alert 'Keystore error'; the table answers in every case",
+    "2026-12-09-rust-anything.md, M5: its recorder generates 200 cases per function from the types and pools of edge values, each export that fails on purpose needs a recorded failing case, and every gate run sends fresh inputs from a new seed and one-change perturbations through the original and the port"
+   ],
+   "affected_components": [
+    "rust/model/src/lib.rs",
+    "python/specter_harness/spec.py",
+    "spec/stories/legacy_v1.json"
+   ],
+   "experiment": "A nightly differential run: generate host requests (valid, malformed, unknown, foreign keys, each confirm and cancel) and require the same first popup and the same answer from both models; record the legacy answer on the simulator for the generated set. From the rust-anything spike (2026-12-09-rust-anything.md, M5): a grammar per command gives the cases (empty, malformed, wrong type, huge, unicode); each command that refuses on purpose gets a case that it refuses; and each recorded request is replayed with one change, a character, a sign or an item swapped, added or removed, that both models must answer the same way.",
+   "baseline_metric": "probes run: 8; divergent: 2; malformed requests refused by the models: 0 of 3",
+   "success_criteria": "the generated set of one night gives 0 divergences between the models and 0 malformed requests accepted; the legacy answers are recorded",
+   "dependencies": [
+    "tools/status.py and the story files are lane-owned: coordinate"
+   ],
+   "estimated_effort": "small for the two hand-written stories that pin the probes; medium for the generator",
+   "risk": "low",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-seeded-defects.md",
+    "docs/research/experiments/2026-12-09-rust-anything.md"
+   ],
+   "related": [
+    "IMP-001",
+    "IMP-004",
+    "docs/research/differential-mbt-tooling.md"
+   ],
+   "measured": "2026-12-06 10:09 CET, commit 2e0ddf8: 8 requests, 2 answers differ between the models (addwallet with a foreign key on /49h/1h/0h; an unknown command); 3 of 3 malformed requests accepted by both models"
+  },
+  {
+   "id": "IMP-017",
+   "title": "Cost accounting per unit in the supervisor ledger",
+   "kind": "process-improvement",
+   "category": "metrics",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "Process improvement needs cost per unit; the ledger has durations but no tokens, no retries by cause and no model name.",
+   "evidence": [
+    "build/supervisor/ledger.jsonl fields: unit, outcome, lane, attempt, agent_rc, gate, note, commit, branch, log, duration_s, changed files, agent tail, ts; no usage"
+   ],
+   "affected_components": [
+    "tools/supervisor.py",
+    "tools/status.py"
+   ],
+   "experiment": "Add tokens in and out, model name and cause to each ledger row; print units per hour, tokens per green unit and first-attempt success per day in status.py.",
+   "baseline_metric": "ledger rows with token usage, model name or cause: 0 of 41 (10:18 CET)",
+   "success_criteria": "every new row carries usage and cause; status.py prints the three rates from the ledger only",
+   "dependencies": [
+    "the owner's word for a supervisor change"
+   ],
+   "estimated_effort": "small",
+   "risk": "low",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-llm-usage.md",
+    "docs/research/experiments/2026-12-08-llm-usage/llm_usage.py"
+   ],
+   "related": [
+    "IMP-006",
+    "IMP-012",
+    "IMP-015",
+    "#58: tooling so that a new agent starts fast and lean (D7)"
+   ],
+   "measured": "2026-12-06 10:18 CET: 0 of 41 ledger rows carry token usage, a model name or a cause; fields present: agent_rc, attempt, branch, changed, commit, duration_s, gate, lane, log, outcome, ts, unit; 2026-12-06 15:30 UTC: 0 of 58 rows carry usage, a model name or a cause; same fields as at 10:18 CET; 2026-12-08 21:48 UTC (Hermes, read from the OpenCode session store, not the ledger): 88 sessions of 2026-12-05 to 12-08: output 7.43M, reasoning 12.91M, uncached input 111.35M, cache read 1,799.05M tokens, cost column 0 for all; 57 lane sessions hold 95% of the output and 92% of the cache reads, the largest three 3.46M output; 29 supervisor unit runs hold 0.24M output: per run, median 6,680 output and 2.17M cache read for a divergence unit (20 runs), 11,730 and 3.63M for a widget unit (9 runs); 18 green units of 2026-12-06 cost a sixth of the output of the largest lane session"
+  },
+  {
+   "id": "IMP-018",
+   "title": "Coverage of states from the trace of the story replays",
+   "kind": "process-improvement",
+   "category": "metrics",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "The status line's 'states seen' is derived from transitions looked up by a key, not from where the model is during a story; it credits states no story reaches and hides states stories do reach.",
+   "evidence": [
+    "tools/coverage.py:93-101 (read 2026-12-06 at 3009a11): a state is seen when a transition found by _find_transition starts there or names it as target; the transition is taken from by_key[(from, do, arg)], so two transitions with one key and different guards count as one",
+    "21 keys (from, action, argument) of the spec are shared by 51 transitions",
+    "2026-12-06, docs/research/experiments/2026-12-06-process-improvement/coverage_trace.py on 3009a11 and on 76d2683, 114 stories: credited 71 states; targets of the transitions actually fired 67; states the model enters 66",
+    "credited, never entered: alert.critical_wipe, alert.key_loaded_storage, alert.xpubs_saved_all, alert.xpubs_saved_all_cc, bip85.result, mnemonic.export, sd.select_file, storage.smartcard",
+    "entered, never credited: alert.wallet_exported, alert.xpub_saved, prompt.setlabel (the story host.setlabel: no error, step 5 asserts the popup, the model is in prompt.setlabel twice)"
+   ],
+   "affected_components": [
+    "tools/coverage.py",
+    "tools/status.py"
+   ],
+   "experiment": "Count the states from a model that records its state during each story replay (the method of coverage_trace.py); print that number next to the old one for a day; then replace the old one.",
+   "baseline_metric": "states seen by coverage.py: 71 of 105; states the model enters during the story replays: 66 of 105 (2026-12-06, 76d2683)",
+   "success_criteria": "the number of states seen equals the number of states the model enters; no state is credited that no story enters; prompt.setlabel is counted",
+   "dependencies": [
+    "the owner's word: a tool that reports on the work",
+    "an infrastructure worktree"
+   ],
+   "estimated_effort": "small",
+   "risk": "low",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-experiment-c-atlas.md",
+    "docs/research/experiments/2026-12-06-process-improvement/coverage_trace.py"
+   ],
+   "related": [
+    "IMP-001",
+    "IMP-005",
+    "IMP-002"
+   ],
+   "measured": "2026-12-06 15:20 UTC: 71 credited against 66 entered; 8 credited and never entered; 3 entered and never credited; the same numbers on 3009a11 and on 76d2683"
+  },
+  {
+   "id": "IMP-019",
+   "title": "The phrase the crawler types is refused by the firmware",
+   "kind": "process-improvement",
+   "category": "discovery",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "A constant of the crawler that the firmware refuses has kept every exploration away from everything that follows a recovery phrase, and the spec model cannot tell a valid phrase from an invalid one.",
+   "evidence": [
+    "tools/crawl_legacy.py:47 (read 2026-12-06 at 3009a11): PHRASE is 'abandon' nine times, then 'about', 'abandon', 'about'; the BIP-39 checksum is wrong (checked against the word list of bip39 3.0.0)",
+    "recording of 2026-12-05: 1 of 173 edges has a mnemonic action; the device stays on 'Enter your recovery phrase' with the button 'fix'",
+    "2026-12-06, legacy simulator (docs/research/experiments/2026-12-06-experiment-d-wallet-core.md): with the crawler's phrase, Done leads to the alert 'Keystore error' and no host request is answered; with a valid phrase, Done leads to the main menu",
+    "spec/stories/recorded_edges.json, edge.009: a recorded story types the phrase",
+    "rust/model/spec.json: the transition out of mnemonic.recover sets recover_valid to true on every mnemonic action, although the state's note says Done is enabled only for a valid checksum"
+   ],
+   "affected_components": [
+    "tools/crawl_legacy.py",
+    "spec/flows (the mnemonic action)",
+    "spec/stories/recorded_edges.json"
+   ],
+   "experiment": "Put the phrase of the stories into the constant, crawl again with the same budget, and count the screens and edges behind the recovery screen; let the spec model evaluate the checksum of what the story types.",
+   "baseline_metric": "recorded edges that leave the recovery screen after a typed phrase: 0 of 173 (recording of 2026-12-05)",
+   "success_criteria": "the crawler's phrase leads to the main menu; the recording holds edges behind the recovery screen; a story with an invalid phrase replays to the Keystore error in the spec model",
+   "dependencies": [
+    "the lane that owns tools/crawl_legacy.py",
+    "a new recording renumbers the recorded stories (IMP-011)"
+   ],
+   "estimated_effort": "small (the constant); medium (the model)",
+   "risk": "low",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-experiment-a-crawler-identity.md",
+    "docs/research/experiments/2026-12-06-experiment-d-wallet-core.md"
+   ],
+   "related": [
+    "IMP-003",
+    "IMP-011",
+    "IMP-016"
+   ],
+   "measured": "2026-12-06 14:55 UTC: the phrase is refused on the firmware; the wallet crate refuses it too (KeyStoreError); the table of the model answers as if it were valid"
+  },
+  {
+   "id": "IMP-020",
+   "title": "Six paths on which the spec model and the firmware differ, confirmed on the firmware",
+   "kind": "production",
+   "category": "spec",
+   "priority": "P1",
+   "status": "done",
+   "hypothesis": "Each of the six is one hand-written story with what the firmware shows and one bounded change to the spec. In all six the firmware is right and the spec is wrong or incomplete.",
+   "evidence": [
+    "BIP-85, Raw entropy (16-64 bytes), index, OK, one byte, OK: the firmware shows the alert 'Application error' (only 16 to 64 bytes can be generated); the spec model shows qr_with_sd with the title '{{Derived private key|Derived master private key|Derived N-byte entropy}}', because the transition out of numeric.bip85_bytes has when True",
+    "BIP-85, WIF key (single private key) and Master private key (xprv), index 1, OK: the firmware shows qr_with_sd titled 'Derived private key' and 'Derived master private key' (note: index: 1); the spec model shows the template text unresolved: it is the title of the state bip85.result",
+    "Settings, Flash & SD card storage, Delete key, Cancel: the firmware shows the storage menu again (Save key, Load key, Delete key, Back); the spec model shows the alert 'Success!'",
+    "the same switch to mainnet, Back, Wallets, Default, next, Settings, Show detailed information: the firmware shows note 'Receiving address #0' after the return from the wallet info; the spec model shows 'Receiving address #1'",
+    "Switch network (Regtest), Bitcoin Mainnet, Device settings, Communication, USB communication, Confirm, OK: the firmware shows the settings menu again (the network is mainnet from then on); the spec model has no transition for OK in alert.settings_confirm_error while a key is loaded (its one way out is for a device without one)",
+    "all six: replayed on the legacy simulator on 2026-12-06 (docs/research/experiments/2026-12-06-experiment-a-crawler-identity.md); none among the 99 candidates of the control",
+    "2026-12-06: the ten stories (six paths) are kept with their steps in docs/research/experiments/2026-12-06-process-improvement/confirmed-divergence-stories.json (export_divergences.py); each step carries what the firmware showed",
+    "2026-12-06 22:01 UTC: done in the detached worktree, not committed (patch docs/research/experiments/2026-12-06-process-improvement/imp-020.patch, six files): validate_spec reports 0 of 120 stories failed; the 61 gate-tier and the 59 nightly stories pass on the spec model, on the Rust simulator and on the legacy simulator, run by hand (docs/research/experiments/2026-12-06-process-improvement/imp-020-gate-tier.json); gate.sh itself was not run and the port map was not regenerated",
+    "rows beyond the recorded paths were put to the firmware as probes (docs/research/experiments/2026-12-06-process-improvement/imp-020-probe-rounds.json): two written from the legacy source were wrong and are corrected: Load key then Cancel goes to the settings menu, not the storage menu; the USB error returns to the main menu while the first item of the settings menu is still running, and to the settings menu once one of its items is done",
+    "2026-12-06 22:03 UTC: the supervisor's queue (tools/supervisor.py --dry-run) holds one unit, divergence:text-saved: crawl.010 and edge.038, failing on alert.xpub_saved. That is the trap path (the stories are wrong, Experiment A), not a path of IMP-020; IMP-020 changes no xpub row",
+    "2026-12-07 07:06 UTC: commit d40c9ca on main (eight files: six of the change, the regenerated port map and legacy map); gate log of the landing: docs/research/experiments/2026-12-06-process-improvement/imp-020-gate-landing.log",
+    "2026-12-07 07:18 UTC: pushed, ede8a6a..d40c9ca; before the push a fetch showed no move of origin/main and a scan of the commit's added lines found nothing key-like"
+   ],
+   "affected_components": [
+    "spec/flows",
+    "spec/stories"
+   ],
+   "experiment": "Write the six as hand-written stories with the firmware's expectation; one unit per spec change; the 114 stories stay green.",
+   "baseline_metric": "6 of 6 fail in the spec model and replay on the firmware (2026-12-06, 3009a11)",
+   "success_criteria": "the six stories are in a gate suite and replay in the spec model, on the Rust simulator and on the legacy simulator; the 114 existing stories stay green",
+   "dependencies": [
+    "the owner's word for the stories and the spec",
+    "the lane that owns spec/ and the story files",
+    "the owner's word to commit it: the work is in a detached worktree and as a patch"
+   ],
+   "estimated_effort": "small",
+   "risk": "low",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-experiment-a-crawler-identity.md",
+    "docs/research/experiments/2026-12-06-process-improvement/confirmed-divergence-stories.json",
+    "docs/research/experiments/2026-12-06-process-improvement/export_divergences.py",
+    "docs/research/experiments/2026-12-06-imp-020-six-divergences.md",
+    "docs/research/experiments/2026-12-06-process-improvement/imp-020.patch",
+    "docs/research/experiments/2026-12-06-process-improvement/imp-020-gate-tier.json",
+    "docs/research/experiments/2026-12-06-process-improvement/imp-020-probe-rounds.json",
+    "docs/research/experiments/2026-12-06-process-improvement/imp-020-story-traces-firmware.json",
+    "docs/research/experiments/2026-12-06-process-improvement/imp-020-gate-landing.log"
+   ],
+   "related": [
+    "IMP-003",
+    "IMP-021"
+   ],
+   "measured": "2026-12-06: 6 of 6 fail in the spec model and replay on the firmware. Correction of 2026-12-06: the first version of the evidence named the two sides the wrong way round and derived a decision for the owner from it (mirror or fix the legacy); there is no such decision; 2026-12-06 21:17 UTC: claimed by the second improvement session on the owner's word (\"go\"): a unit's work by hand, in a detached worktree at 76d2683, uncommitted 2026-12-06 22:01 UTC: 6 of 6 pass in the spec model (0 of 120 stories fail); the 61 gate-tier and the 59 nightly stories pass on the spec model, on the Rust simulator and on the legacy simulator. The status is owner-decision only because the work is not committed: its success criteria are met in the worktree. The effort was more than 'small': 233 lines in three flow files, and nine rows of the settings menu carry a new variable (the model had no notion of which menu is the current one). Result: docs/research/experiments/2026-12-06-imp-020-six-divergences.md 2026-12-06 22:04 UTC: main had moved to 7de5d96 (the Rust model and simulator gained two widget types; spec/flows, spec/stories and tests/robot unchanged); the worktree was moved there and everything verified again: validate_spec 0 of 120 failed, the 61 gate-tier and the 59 nightly stories pass on the spec model, on the Rust simulator and on the legacy simulator, cargo test ok. On the merged tree tools/port_map.py --check and tools/legacy_map.py --check both fail, as expected after a change to the spec: both maps are regenerated after a gate run. The patch is made against 7de5d96. Result: docs/research/experiments/2026-12-06-imp-020-six-divergences.md. 2026-12-07 07:06 UTC: landed on main as d40c9ca on the owner's word, one commit ahead of origin/main and not pushed. Re-based to ede8a6a (docs and research tooling only since 7de5d96). The full gate ran by hand in the worktree only, with a private build directory: FAIL on the two map checks with 61 of 61 on three executors; both maps regenerated; PASS; the 59 nightly stories pass on each executor. The port map counts 91 rows done, 56 without a test, 1 without a UI element. Pushed at 07:18 UTC on the owner's delegated judgment: origin/main is d40c9ca. The unit's worktree was removed after the push."
+  },
+  {
+   "id": "IMP-021",
+   "title": "Replay a work-list story on the firmware before a unit is dispatched",
+   "kind": "process-improvement",
+   "category": "gate",
+   "priority": "P1",
+   "status": "done",
+   "hypothesis": "A story is on the work list because the spec model cannot replay it. When the story itself is wrong, the unit built for it can turn green only without making anything right.",
+   "evidence": [
+    "2026-12-06 at 3009a11: both stories of the work list (crawl.010, edge.038) fail on the firmware at step 6: after 'Export all keys for this account', 'Cold Card (json)' the device shows alert 'Saved!', not 'Success!'",
+    "build/supervisor/ledger.jsonl: divergence:crawl.010 green 09:06Z (6a4a8f8), divergence:edge.038 green 11:08Z (c525e7b); 51 minutes of agent time; both changed the keys flow of the spec",
+    "at 76d2683 the same two stories are the work list, with the same errors; neither is in a suite",
+    "docs/research/experiments/2026-12-06-process-improvement/replay_stories.py: a firmware verdict for a story is one boot of the legacy simulator",
+    "2026-12-06 22:03 UTC: the supervisor's queue holds exactly one unit, divergence:text-saved: crawl.010 and edge.038 on alert.xpub_saved ('Saved!' with Close on the model; the story expects 'Success!' with OK), the same two stories Experiment A found to be wrong. The night window note (docs/windows/2026-12-06-night-unattended.md) calls it the path of the OpenCode IMP-020 lane; it is not: IMP-020 does not touch the xpub rows, so the queue will not clear by itself",
+    "2026-12-07 07:40 to 07:46 UTC, on the owner's \"go\": built and tested in the infrastructure worktree specte-rs-infra-imp-021 (tools/replay_on_firmware.py new, tools/supervisor.py, tools/status.py); neither story of the work list replays on the firmware (step 6: Saved! with Close; the story expects Success! with OK), eight other recorded stories do; --check-worklist builds no divergence unit from the real work list and lists 19 widget units; --dry-run stays read-only; 21 checks pass; not committed",
+    "2026-12-07 07:53 to 07:55 UTC, again on origin/main 9a35364 after pull request #5: 21 checks pass; --check-worklist builds no divergence unit and the queue is empty (no template has a pending widget type on that base); the patch applies cleanly on 9a35364",
+    "`origin/main` is `a9efa43` (2026-12-07 08:06 UTC): IMP-021 landed as `ffd796d` (the change) and `a9efa43` (a unit's brief names the spec model, not the firmware), rebased onto `7e81c8d` where pull requests #5, #6 and #9 had been merged. --check-worklist on the landed tree: 0 of 2 work-list stories replay, queue empty, 14 s"
+   ],
+   "affected_components": [
+    "tools/supervisor.py",
+    "tools/crawl_legacy.py"
+   ],
+   "experiment": "In reconcile, replay every story of the work list on the legacy simulator and queue only the stories that replay; count the units saved in a day.",
+   "baseline_metric": "work-list stories that replay on the firmware: 0 of 2 (2026-12-06, 3009a11); under the history identity 4 of 4 and 6 of 6; agent minutes spent on stories that cannot pass: 51",
+   "success_criteria": "no unit is dispatched for a story that does not replay on the firmware; the count of such stories is in status.py",
+   "dependencies": [
+    "the owner's word to land it: a commit of three files on main and the push, since they judge the work"
+   ],
+   "estimated_effort": "small",
+   "risk": "low",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-experiment-a-crawler-identity.md",
+    "docs/research/experiments/2026-12-06-process-improvement/replay_stories.py",
+    "docs/research/experiments/2026-12-07-imp-021-replay-before-dispatch.md",
+    "docs/research/experiments/2026-12-07-process-improvement/imp-021.patch",
+    "docs/research/experiments/2026-12-07-process-improvement/imp-021-brief-heading.patch",
+    "docs/research/experiments/2026-12-07-process-improvement/imp-021-checks.txt",
+    "docs/research/experiments/2026-12-07-process-improvement/imp-021-check-worklist-landed.txt",
+    "docs/research/experiments/2026-12-07-process-improvement/imp-021-status-after-landing.txt"
+   ],
+   "related": [
+    "IMP-001",
+    "IMP-003",
+    "IMP-020",
+    "IMP-025",
+    "IMP-026"
+   ],
+   "measured": "2026-12-06: the replay exists and was run on 114 stories in five arms; 108 replay, 6 do not, and the 6 are the work list of the control"
+  },
+  {
+   "id": "IMP-022",
+   "title": "A rust_sim run can judge a simulator built from another checkout",
+   "kind": "process-improvement",
+   "category": "gate",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "If the harness named the simulator binary, or refused one that was not built from the checkout under test, a rust_sim verdict would always describe the checkout it claims to.",
+   "evidence": [
+    "2026-12-06: the first run of the six new stories on rust_sim failed 6 of 6 with exactly the old behaviour; the binary was /root/.cargo-target/debug/specte-sim, built minutes earlier by another lane; named by SPECTER_RUST_SIM, the same suite passed 6 of 6 (docs/research/experiments/2026-12-06-imp-020-six-divergences.md, finding 1)",
+    "/root/.cargo/config.toml:3 sets target-dir = /root/.cargo-target, so every checkout on the host builds into one directory",
+    "python/specter_harness/rust_sim.py:37-47 takes the first executable it finds in $SPECTER_RUST_SIM, rust/target/debug and the cargo target directory; it does not ask where the binary was built",
+    "the gate builds before it runs, so its exposure is the window between its own build and its run, with another lane building in that window; a hand run without a build before it is exposed every time",
+    "2026-12-07 00:10 to 00:24 UTC: the night window's full gate on main failed with no Rust change (no field arcs on ScreenWidgets): a library built from another checkout's sources in the shared directory was reported fresh. Recorded as decision 8 of docs/handoff/hermes.md; until the owner decides, a gate runs with a private CARGO_TARGET_DIR (the landing of IMP-020 did the same)"
+   ],
+   "affected_components": [
+    "python/specter_harness/rust_sim.py",
+    "tools/gate.sh"
+   ],
+   "experiment": "In an infrastructure worktree: make the harness refuse a binary that was not built from the checkout under test (or build into a directory of the checkout); then run the gate from two worktrees at once.",
+   "baseline_metric": "1 of 1 hand runs without a build before it took a binary of another lane (2026-12-06); not measured inside the gate",
+   "success_criteria": "a rust_sim run cannot start a simulator that was not built from the checkout under test; the gate stays green",
+   "dependencies": [
+    "an infrastructure worktree",
+    "the owner's word: python/specter_harness/ and tools/gate.sh judge the work"
+   ],
+   "estimated_effort": "small",
+   "risk": "medium: it changes what the gate starts",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-imp-020-six-divergences.md",
+    "docs/research/experiments/2026-12-06-process-improvement/imp-020-gate-tier.json"
+   ],
+   "related": [
+    "IMP-001",
+    "IMP-020",
+    "IMP-021"
+   ]
+  },
+  {
+   "id": "IMP-023",
+   "title": "The storage menu's round trips and its file list in the spec model",
+   "kind": "production",
+   "category": "spec",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "Three facts of the storage menu are modelled loosely: the stack after an alert round trip, the content of the file list, and the action that chooses a file. Each is one bounded change once a recorded story exists for it.",
+   "evidence": [
+    "2026-12-06, a probe on the firmware: Save key, Internal flash, a name, Done, OK, Back shows the settings menu with one press (docs/research/experiments/2026-12-06-process-improvement/imp-020-probe-rounds.json, round 5)",
+    "2026-12-06, the spec model on the same steps: the first Back lands in the storage menu again, the second reaches the settings menu (docs/research/experiments/2026-12-06-process-improvement/imp-020-model-trace-save-then-back.json)",
+    "the file list of the firmware shows the key saved a moment earlier ('probe', 'Cancel'); the list of the model shows 'Default', 'Default', 'Cancel' (round 4 and the final round of imp-020-probe-rounds.json)",
+    "a story cannot choose a file: the replay of tools/validate_spec.py and the Robot keywords know click, pin, text, digits, mnemonic, key and host requests, not select; so three rows with the select action (storage.select_file to alert.key_loaded, to alert.key_deleted, to alert.key_loaded_storage) have no test and cannot get one",
+    "the mechanism of the stale entry, read in the spec model on 2026-12-06: storage.media pushes storage.flash; the Save key flow ends in alert.key_stored, whose entry pushes storage.flash again; the OK row of that alert pops one entry, so the stack is [menu.main, settings, storage.flash] when the settings menu is shown, and the next Back returns to storage.flash once more. The robust shape of a return is the one IMP-020 used for alert.key_loaded_storage in spec/flows/keys.json: an explicit target with set {stack: clear} and a push of menu.main"
+   ],
+   "affected_components": [
+    "spec/flows",
+    "spec/stories",
+    "python/specter_harness",
+    "tools/validate_spec.py"
+   ],
+   "experiment": "Record a path that saves a key and presses Back (crawl); fix the rows that push the return address in the storage menu; decide whether stories get an action that chooses a file; then the three rows get tests.",
+   "baseline_metric": "1 Back on the firmware and 2 in the model after Save key (2026-12-06); 3 select rows without a test (rust/model/spec.json at 76d2683 plus IMP-020)",
+   "success_criteria": "a recorded story covers save-then-Back and replays in the spec model; the file list of the model shows saved keys; every select row has a test or a recorded reason why it cannot have one",
+   "dependencies": [
+    "a recorded path that saves a key and presses Back (crawl)",
+    "for the story vocabulary: python/specter_harness/ and tools/, so an infrastructure worktree and the owner's word"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-imp-020-six-divergences.md",
+    "docs/research/experiments/2026-12-06-process-improvement/imp-020-probe-rounds.json",
+    "docs/research/experiments/2026-12-06-process-improvement/imp-020-model-trace-save-then-back.json"
+   ],
+   "related": [
+    "IMP-020",
+    "IMP-016",
+    "IMP-021"
+   ]
+  },
+  {
+   "id": "IMP-024",
+   "title": "The validator does not flag a value template the model cannot evaluate",
+   "kind": "process-improvement",
+   "category": "gate",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "An integrity check that lists every value template against the forms the model evaluates would have refused the byte count row at the first validation.",
+   "evidence": [
+    "spec/flows/keys.json at 76d2683, numeric.bip85_bytes to bip85.result: set bytes \"$account_input or 32\"; the model stored the text, because the value forms it evaluates are \"$account_input or 0\", \"$account_input or account\", \"$index+1\", \"$index-1\" and three mnemonic forms (python/specter_harness/spec.py:628-648)",
+    "tools/validate_spec.py reported 'integrity errors: 0' with that row in place (2026-12-06, in the worktree of IMP-020 before its change)",
+    "no story reached the row, so nothing showed; it was found while tracing the raw entropy path (docs/research/experiments/2026-12-06-imp-020-six-divergences.md)"
+   ],
+   "affected_components": [
+    "tools/validate_spec.py",
+    "python/specter_harness/spec.py"
+   ],
+   "experiment": "In an infrastructure worktree: add the check to validate_spec.py; run it on 76d2683 (one error expected, the byte count row) and on the tree of IMP-020 (none expected).",
+   "baseline_metric": "1 template the model cannot evaluate, accepted with 0 integrity errors (2026-12-06, 76d2683)",
+   "success_criteria": "validate_spec refuses a value template outside the evaluated forms, and it is clean on main",
+   "dependencies": [
+    "an infrastructure worktree",
+    "the owner's word: tools/validate_spec.py and the harness judge the work"
+   ],
+   "estimated_effort": "small",
+   "risk": "low",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-06-imp-020-six-divergences.md",
+    "docs/research/experiments/2026-12-06-process-improvement/imp-020.patch"
+   ],
+   "related": [
+    "IMP-001",
+    "IMP-020"
+   ]
+  },
+  {
+   "id": "IMP-025",
+   "title": "A divergence unit's gate does not contain the unit's own stories",
+   "kind": "process-improvement",
+   "category": "gate",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "A unit is sent to make recorded stories replay in the spec model, but the gate that judges it runs only the stories under spec/stories. The unit's stories are not among them, so the unit turns green whatever it did to them, and nothing checks its goal.",
+   "evidence": [
+    "build/supervisor/ledger.jsonl: divergence:crawl.010 green 09:06Z and divergence:edge.038 green 11:08Z on 2026-12-06, while the work list kept both stories; 51 minutes of agent time",
+    "tools/gate.sh: validate_spec runs over spec/stories and the generated suites; the work list (build/crawl/legacy_sim/mismatches.json) is read by no gate",
+    "2026-12-07: IMP-021 decides which stories may get a unit; it does not judge the unit against them"
+   ],
+   "affected_components": [
+    "tools/gate.sh",
+    "tools/supervisor.py"
+   ],
+   "experiment": "In the gate of a divergence unit, run validate_spec over the unit's stories as well (the supervisor names them when it gates the unit); the unit is green only when they replay. Count the units that were green without reaching their goal.",
+   "baseline_metric": "2 of 2 divergence units green on 2026-12-06 with the work list unchanged",
+   "success_criteria": "a divergence unit is green only when its stories replay in the spec model",
+   "dependencies": [
+    "the owner's word: tools/gate.sh judges the work",
+    "IMP-021 landed, so a unit's stories are true of the firmware"
+   ],
+   "estimated_effort": "small",
+   "risk": "medium: it changes what judges a unit",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-imp-021-replay-before-dispatch.md"
+   ],
+   "related": [
+    "IMP-021"
+   ]
+  },
+  {
+   "id": "IMP-026",
+   "title": "After #5, #6 and IMP-021 the supervisor has no unit to dispatch",
+   "kind": "production",
+   "category": "process",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "The supervisor's two unit sources are exhausted by kind: no story that the firmware replays is left unqueued (IMP-021), and no template has a widget type the window does not draw; with #6 the status counts 23 of 23 templates fully rendered. What is not proven needs hardware or new stories: 56 port-map rows without a test, 58 transitions that need hardware fixtures, 25 hardware-only states, 10 of 18 host commands never exercised. None of these is a unit today.",
+   "evidence": [
+    "2026-12-07 08:06 UTC: tools/supervisor.py --check-worklist on the landed tree (origin/main a9efa43): 0 of 2 work-list stories replay, queue (empty)",
+    "tools/status.py on the same tree: templates fully rendered by the Slint window: 23/23; pending widget types: none; port map: 91 done, 56 no test, 1 no ui element; transitions 118/272 fired, 58 need hardware fixtures; states 74/108 seen, 25 hardware-only; host commands 8/18 exercised",
+    "owner's direction of 2026-12-07: test on hardware (flash the legacy firmware, run the stories on the device, screenshots, then the Rust port, then both devices in parallel); brief in docs/research/experiments/2026-12-07-hardware-hil/spike-brief.md",
+    "2026-12-07 08:50 UTC, hardware spike step 0 (lane specte-hil-spike): the hardware route is inventoried and nothing was changed on the bench (docs/research/experiments/2026-12-07-hardware-hil/step0-inventory.md in the worktree specte-rs-hil-spike). One story on the board needs four things before it can be queued: the owner's word to flash, after a backup of the board's present image; the seat place made acquirable; a trace console in the firmware (IMP-027); and target=serial (IMP-013). The queue stays empty until then.",
+    "2026-12-09-rust-anything.md, M4: its obligations ledger lists, per family, what the original offers as complete, partial or unknown, with each site it could not enumerate and why; each item is linked to the cases that exercise it; --check names what blocks done; a waiver writes an ADR and an attestation carries a fingerprint and goes stale (its DECISIONS.md:156). Read on origin/main 4d74729: 10 of 18 host commands are exercised by no story (addasset, backup, coldcard / specter / bluewallet exports, dumpassets, getrandom, import_mnemonic, set_mnemonic, showaddr, slip77, verify_address); 71 of 108 states and 118 of 272 transitions are."
+   ],
+   "affected_components": [
+    "tools/supervisor.py",
+    "tools/status.py"
+   ],
+   "experiment": "Decide and build the next unit source for what is left: more stories (each port-map row without a test, each unexercised host command), hardware fixtures (IMP-013: one story on the board), or both. Measure the queue after each. A shape for that source, from the rust-anything spike (2026-12-09-rust-anything.md, M4): one ledger built from the data that exists, one row per port-map row without a test, legacy item stubbed, host command never exercised and transition never fired; each row exercised, uncovered, waived with a reason, or in need of hardware; the uncovered rows that need no hardware are the units.",
+   "baseline_metric": "queue empty on origin/main a9efa43; 23 of 23 templates fully rendered; 56 port-map rows without a test; 58 transitions need hardware fixtures",
+   "success_criteria": "defined by the owner: which gap makes a template a unit, and what proves it closed",
+   "dependencies": [
+    "the owner's word: what a unit is for a template",
+    "IMP-021 landed"
+   ],
+   "estimated_effort": "medium",
+   "risk": "medium: it changes what the supervisor sends and what closes a unit",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-imp-021-replay-before-dispatch.md",
+    "docs/research/experiments/2026-12-07-hardware-hil/spike-brief.md",
+    "docs/research/experiments/2026-12-09-rust-anything.md"
+   ],
+   "related": [
+    "IMP-013",
+    "IMP-021",
+    "IMP-009"
+   ]
+  },
+  {
+   "id": "IMP-027",
+   "title": "Hardware trace console: the simulator's snapshot protocol on the board",
+   "kind": "production",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "A story can run on the board under the existing harness contract once the board firmware emits what the simulator emits: a SpecterGUI subclass with the run-time instrumentation of tools/legacy_sim/trace_sim.py, carried over the ST-LINK VCP instead of TCP 8787, answering the same nine commands. feature/hil alone is not enough: TEST_SCREEN reports the screen class and title only.",
+   "evidence": [
+    "2026-12-07: python/specter_harness/device.py:1-9 states the target contract (gui.command, gui.wait_screen, gui.trace, optional usb.query and capture); a story asserts on the snapshot fields (screen, title, note_prefix, buttons) that tools/legacy_sim/trace_sim.py builds at run time",
+    "2026-12-07: src/test_mode.py at feature/hil 564510f: TEST_SCREEN returns class and title; the commands are pin, xpub, sign, set_network, get_address, full_check, status, boot_state, reboot, wait_ready, wallet_smoke, screen, ui_set, ui_pin, reset and fb_dump; none clicks by text, types a phrase or re-emits a screen",
+    "2026-12-07: src/main.py at feature/hil: the board instantiates SpecterGUI and the simulator TCPGUI; both derive from AsyncGUI (src/gui/async_gui.py), so TraceGUI's three overrides and the instrumentation can move to a SpecterGUI subclass",
+    "2026-12-07: lineages in the legacy fork: docs/roadmap (what bin/micropython_unix runs) and feature/hil share no commit; at the base src/ differs by 21 files and 3781 inserted lines; the HIL delta is 12 files and 820 lines (git, /root/src/specter-diy)",
+    "2026-12-07: TEST_FB_DUMP sends 800 x 480 pixels as ARGB8888 hex in 1500 chunks, about 3.1 MB, about 4.5 minutes at 115200 (computed from src/test_mode.py, not measured)",
+    "2026-12-07 08:35 UTC: the board's console is alive (heartbeat received, nothing sent) and the board can be flashed from ai-legion-small (evidence of IMP-013)",
+    "2026-12-07 13:13 CET, hardware spike step 1 (lane specte-hil-spike): crawl.033 passes on the board, 4 of 4 steps, on two boots (snapshots seq 3 to 6 on the first, seq 1 to 5 from a fresh device on the second); compared with the story's expect values under check_expectation semantics (template, title, buttons as a subset); not compared with the simulator's trace",
+    "2026-12-07: stories run on hardware: 1 of 23 (crawl.033); trace-console commands the board answers: 9 of 9, plus four spike commands; console banner 5 s after an OpenOCD reset run",
+    "2026-12-07: the run went over another lane's console daemon (19 to 27 s per step), timed between that lane's resets of the board every 7 min 38 s (IMP-029); a fresh device needed a reflash because the firmware's wipe does not fit this board (IMP-030); the build needed two GCC 13.2.1 fixes (IMP-031)",
+    "2026-12-07: open on the console: PinScreen snapshots carry a hint word of the board's internal mnemonic in labels; !status reports no bundle identity",
+    "2026-12-07 16:10 CET: DeviceSession(target=\"serial\") runs crawl.033 on the board (build G): PASS, 4 of 4 steps, 23.3 s after the first screen; the board's identity was read first and equal to the image's prediction",
+    "2026-12-07 16:13 CET: the board and the simulator cannot share one process: the simulator needs a network namespace and the bench console is outside of it (OSError: Network is unreachable); the comparison is two runs, the simulator's traces saved under --out, the board's run names them with --against",
+    "2026-12-07 16:17 CET: the first recorded story on the board (crawl.001) stopped at 2 of 9 steps: after Done on the recovery-phrase screen no snapshot arrived while the console counted them (seq 6 to 9) and acknowledged; the console's write had swallowed the exception",
+    "2026-12-07 16:47 CET: with the failure reported, the board says it: 'memory allocation failed, allocating 2792 bytes' with gc_mem_free 32080 (then 3016 and 2912 bytes): the heap is fragmented after the wallet is created, see IMP-033",
+    "2026-12-07 16:53 CET: the console streams its records piece by piece (build I, 10b1c884): crawl.001 PASS 9 of 9 steps, 44.3 s, trace equal to the simulator's",
+    "2026-12-07 17:02 CET: first difference against the simulator in 6 stories: crawl.006, step 14 (input 'Name your wallet'): the buttons Native Segwit, Nested Segwit, Legacy, Taproot, Back on the simulator; Native Segwit, Legacy, Taproot, Nested Segwit, Back on the board. The tracer orders buttons by where they stand (top to bottom, then left to right), so the wallet-type buttons stand elsewhere on the board; the story passes (it asks for presence, not order); cause not yet measured"
+   ],
+   "affected_components": [
+    "python/specter_harness/ (target=serial: owner-gated, infrastructure worktree)",
+    "tools/legacy_sim/trace_sim.py (the reference for the board console)",
+    "the legacy firmware (specter-diy): a launcher-side trace GUI over UART3"
+   ],
+   "experiment": "In a worktree of the legacy fork, on the lineage the simulator runs: move TraceGUI's three overrides and the instrumentation of trace_sim.py into a SpecterGUI subclass that reads and writes UART3, keep feature/hil's hardware-proven fixes, and prove it first on the unix simulator with a file as the carrier. In an infrastructure worktree: the serial executor behind the device.py contract. Then, with the owner's word and after a full backup of the board's image: flash, and run crawl.033 (Recorded: About this device: two PIN entries, two clicks).",
+   "baseline_metric": "stories run on hardware: 0 (23 hand-written stories pass on each of the three simulators, tools/status.py at 219f7b5); trace-console commands the board firmware answers today: 0 of the 9 the simulator answers (src/test_mode.py at feature/hil 564510f); 2026-12-07 16:55 CET: on the board, 4 recorded stories passed of 4 run (crawl.001 to crawl.004), each with a trace equal to the legacy_sim trace; the simulator passes 38 of 38; 2026-12-07 19:58 CET, build L, both suites: of 97 story lines on the board 92 pass and 5 are skipped (no SD card); 91 of the 92 passing have a trace equal to the simulator's",
+   "success_criteria": "crawl.033 passes with target=serial on the board and its normalized trace equals the legacy_sim trace of the same story (same templates, titles, notes and buttons); the board's former image is restored, or kept, as agreed with the owner (both met 2026-12-07: crawl.033 4 of 4 steps on the board with the trace equal to the legacy_sim trace, 16:10 CET; the former image kept by the owner's word of 13:30 CET to flash as needed, a copy of every image under /opt/bench/backups on the bench host)",
+   "dependencies": [
+    "the owner's word to flash the bench board, after a backup of its present image",
+    "IMP-013",
+    "the seat place f469-specter-film made acquirable, or a temporary place per run",
+    "fresh storage on the board per run: a re-flash with a fresh filesystem, or the firmware's own wipe"
+   ],
+   "estimated_effort": "medium",
+   "risk": "medium: on-device memory (the simulator's registries keep every loaded screen referenced, a leak on the board), 115200 baud shared with the heartbeat, and two firmware lineages that share no commit",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-hardware-hil/step0-inventory.md (worktree specte-rs-hil-spike, uncommitted)",
+    "docs/research/experiments/2026-12-07-hardware-hil/step1-report.md (worktree specte-rs-hil-spike, uncommitted), with step1-evidence/",
+    "python/specter_harness/serial_board.py and tools/run_stories.py (commit 55e42bc, Amperstrand/specte-rs#16)",
+    "docs/research/experiments/2026-12-07-hardware-hil/step2-board-stories.md (to follow in Amperstrand/specte-rs#16)"
+   ],
+   "related": [
+    "IMP-013",
+    "IMP-026",
+    "IMP-029",
+    "IMP-030",
+    "IMP-031"
+   ]
+  },
+  {
+   "id": "IMP-028",
+   "title": "The F469-DISCO bench board: the probe in its place, and firmware installed only when the version differs",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P1",
+   "status": "ready",
+   "hypothesis": "The board can be flashed from the bench host today, but a holder of its place does not own the flash path, and no project asks the board what it runs before flashing. The probe added to the place, plus an installer that compares the requested bundle identity with the board's own answer, makes sharing safe and removes needless reflashes.",
+   "evidence": [
+    "2026-12-07 08:20 UTC: exporter ai-legion-small-nfc declares only the ST-LINK's virtual COM port (conwrt-bench/deploy/exporter-nfc-small.yaml, group f469-specter-vcp); the debug interface of the same ST-LINK (serial 066FFF505567494867224125) is not declared",
+    "st-info --probe on ai-legion-small: STM32F46x_F47x, 2 MB flash; openocd, st-flash, dfu-util installed there",
+    "2026-12-07 12:00 UTC: labgrid-client places and show: place f469-specter-film matches the console and the camera, not the probe; recorded as acquired by root@ai-legion since 10:07 UTC",
+    "2026-12-07 12:03 UTC: the hardware spike programmed the board over SWD with OpenOCD from ai-legion-small and ran a story on it, with no exporter change",
+    "ccid-firmware-rs/docs/FLASH-VIA-LABGRID-DESIGN.md sections 3.3 and 3.5: st-flash under place lock, flash bundles with a bundle_id content hash, family check; no step that skips a flash when the installed bundle matches (searched: none in the design or in micronuts, prta-hil, ccid-firmware-rs)",
+    "the exporter file warns that a restart drops two live resources not in the file (m5stick-usb, nucula-c3)",
+    "2026-12-07 12:29 UTC: the owner decided that flashing only as needed is the default: usually one project works on the board at a time, and there is no security concern about one project reaching another project's firmware (for now)",
+    "2026-12-07 13:30 CET: the owner's decision, recorded in flash-access-profiles.md under 'Decision of the owner': flash only as needed is the default; the installer does not refuse and has no force flag; a copy of what was replaced when no backup exists; the board's identity must cover everything installed. Still open in this entry: the probe in the place and the exporter restart. First need of the default: the bundle-identity command (IMP-032).",
+    "2026-12-07 15:30 CET: st-flash erase with no arguments (stlink v1.8.0) left the last 128 KiB sector unerased behind a 'Mass erase completed successfully'; 2 KiB written at 0x08180000 survived it and were reported by the board's identity (tail_end 0x8180800); st-flash erase 0x08180000 0x20000 removed them (one observation): the installer erases by explicit range and verifies tail_end",
+    "2026-12-07 16:10 CET: tools/run_stories.py compares the board's identity with the image before any story and runs nothing on a mismatch: the step that compares and decides exists as a tool; the flash step is still by hand"
+   ],
+   "affected_components": [
+    "coordinator place f469-specter-film",
+    "conwrt-bench deploy/exporter-nfc-small.yaml",
+    "firmware installer under place lock",
+    "firmware test console (version command)"
+   ],
+   "experiment": "1) add the probe to the place's matches and to the exporter group; 2) an installer under the place lock that asks the board for its bundle identity and flashes, verifies and resets only on mismatch or no answer, reusing the flash-bundle tooling, with a read-back copy before the first flash of an image that has none, without any refusal or force flag; 3) a command in the test console that prints the bundle identity; 4) a data reset step separate from the firmware step.",
+   "baseline_metric": "probe declared or matched: no; version-aware install in the sibling projects: none found",
+   "success_criteria": "acquiring the board locks console, camera and probe together; a test that needs the installed bundle flashes nothing and resets nothing; a test that needs another bundle flashes, verifies by the board's own answer, and records the change; a replaced image that had no backup was copied first",
+   "dependencies": [
+    "the owner's word on the exporter restart and the two resources not in its file",
+    "IMP-027 (version command on the board)",
+    "the flash-bundle tooling of ccid-firmware-rs",
+    "a repository for the installer (one tool for every project)"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low for the installer; the exporter restart touches resources other lanes use",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-hardware-hil/flash-access-profiles.md",
+    "docs/research/experiments/2026-12-07-hardware-hil/step0-inventory.md (worktree specte-rs-hil-spike, uncommitted)"
+   ],
+   "related": [
+    "IMP-013",
+    "IMP-026",
+    "IMP-027"
+   ]
+  },
+  {
+   "id": "IMP-029",
+   "title": "The F469 bench board is shared with a boot-enabled campaign that resets it every 7 min 38 s",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "No hardware run on the board is stable while the ccid lane's f469-campaign.service and f469-console.service run: each round halts and resets the MCU, USB-resets the ST-LINK, restarts a daemon that holds the console port, and tries to reflash the board. Parking both units, or naming windows, is the owner's decision.",
+   "evidence": [
+    "2026-12-07: user units on ai-legion-small, enabled at boot since 2026-11-15 (WantedBy=default.target): f469-campaign.service runs /home/ubuntu/conwrt-bench/tools/f469-overnight-campaign.py, Restart=on-failure; f469-console.service runs f469-console-daemon.py and holds /dev/ttyACM0",
+    "2026-12-07, the campaign's own run logs under /home/ubuntu/src/specter-diy/evidence/overnight-2026-11-15/ since the 10:58 boot, counted at 13:15: 19 rounds with a CPU halt and a GPIO poke, 18 daemon restarts, 18 USB resets of the ST-LINK, 18 OpenOCD reset run of the MCU, 18 reflash attempts, none carried out because /tmp/opencode/v2216.bin is missing; the campaign dies at that step and systemd restarts it",
+    "2026-12-07: the lane holding seat f469-specter-film lost its firmware run to these resets 15 times between 11:19 and 13:07; its ser2net capture and the daemon split the console bytes (garbled snapshot at 12:38); the place was released at 13:09:02 while held, cause not established",
+    "the campaign's own stop switch is the file /tmp/opencode/overnight-stop; the spike did not stop it (not its process)",
+    "2026-12-07 13:50 to 17:38 CET: with both units parked (stop file of 12:46 UTC) and the seat f469-specter-film held, every story of the recorded suite ran on the board from !wipe to its end through one console session per story (tools/run_stories.py --target serial): 38 stories in 45 minutes, 24 to 135 s each, no reset, halt or foreign reader observed during a story",
+    "2026-12-07 16:18 to 16:41 CET: one reboot of the board between two stories, not requested and not attributed to another process (build G, after a failed story); not seen again in the 38 wipes and reboots of the recorded suite on build I nor in the runs on builds J to L; open under IMP-033",
+    "2026-12-07 17:58 CET: the edge suite on the board started under the same conditions (result in step2-board-stories.md)",
+    "2026-12-07 17:10 CET: the stop switch /tmp/opencode/overnight-stop is a file under /tmp of ai-legion-small and the two units are enabled at boot: they come back with the next boot of the bench host unless the owner disables them; the spike did not change their unit state"
+   ],
+   "affected_components": [
+    "ai-legion-small user units f469-campaign.service and f469-console.service (ccid lane)",
+    "the place f469-specter-film and its console resource",
+    "every hardware story run on the board"
+   ],
+   "experiment": "The owner parks both units (or names the windows in which the board belongs to the seat). Then one story in one invocation on an exclusive console, with the per-step latency recorded, and the place watched for a release while held.",
+   "baseline_metric": "resets of the board by another process while the seat was held: 15 between 11:19 and 13:07 CET on 2026-12-07 (campaign run logs); seconds per story step through the daemon: 19 to 27 (step1-evidence/runs/); 2026-12-07 13:50 to 17:38 CET: resets of the board by another process while a story ran: 0 of 38 stories",
+   "success_criteria": [
+    "a story run on the board is not reset, halted or read by another process for its whole duration (met 2026-12-07: the recorded suite, 38 stories, and the edge suite on the board, none disturbed)",
+    "the two units are parked, or their windows are written down (met 2026-12-07 while the stop file exists; the units are still enabled at boot)",
+    "the place stays acquired while held (met 2026-12-07: the seat stayed acquired from 13:50 CET through the runs of the afternoon)"
+   ],
+   "dependencies": [
+    "the owner: the units belong to the ccid lane"
+   ],
+   "estimated_effort": "small",
+   "risk": "stopping another lane's running infrastructure; both units come back at the next boot of ai-legion-small unless disabled",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-hardware-hil/step1-report.md (worktree specte-rs-hil-spike, uncommitted)"
+   ],
+   "related": [
+    "IMP-027",
+    "IMP-028",
+    "IMP-013"
+   ]
+  },
+  {
+   "id": "IMP-030",
+   "title": "A fresh device for each hardware run, and a reset that starts the firmware",
+   "kind": "production",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "Firmware and data are two axes on this board. The PIN persists in the internal flash filesystem across resets, and the firmware's own wipe removes it: on this layout the wipe overwrites the internal flash filesystem and the first two blocks of the QSPI partition, and boot reformats both filesystems. A reset issued by the firmware itself starts the firmware after an OpenOCD reset run; a st-flash reset after another session's OpenOCD halt left the reset vector catch set and parked the core.",
+   "evidence": [
+    "2026-12-07: after the story set PIN 1234 the board booted to 'Enter your PIN code' at 12:51:48, 12:52:44 and 12:59:28; a reflash at 13:03:01 brought back 'Choose your PIN code' at 13:03:07 and 13:07:07",
+    "corrected 2026-12-07 14:35 CET: an earlier line here said the wipe writes the wrong blocks for the DISCO layout and would fail without rebooting (read, not run). That was wrong: pyb.Flash() is the whole-flash device of ports/stm32/storage.c, whose partition 1 starts at block 256 (FLASH_PART1_START_BLOCK (0x100)), so the wipe's own map (256 to 447 internal flash, 448 up QSPI) is this layout; the block numbers of flashbdev.c count inside the partition",
+    "2026-12-07 14:23 CET, run on the board (build D): '!wipe' answered {\"wiping\": true} after 7 s, the board rebooted by itself (console up 12.5 s later) and showed 'Choose your PIN code'",
+    "2026-12-07 14:30 to 14:49 CET: four runs of crawl.033, each from '!wipe' on a device with PIN 1234 set: boot screen 20 s after the wipe, 4 of 4 steps in 41 to 42 s",
+    "code path for QSPI (not read back): the wipe writes random data to the first two blocks of the QSPI partition, so at boot f_mount fails with FR_NO_FILESYSTEM and init_flash_fs_part creates a fresh filesystem there (ports/stm32/main.c)",
+    "2026-12-07: resets that started the firmware: 2 of 2 by OpenOCD reset run (console banner after 5 s); after st-flash reset at 12:16:35 and 12:36:38 the core sat at the reset vector until another session's OpenOCD resumed it (89 s of silence at 12:36); DEMCR.VC_CORERESET read as set at 12:20",
+    "2026-12-07 13:30 CET: the owner's decision, recorded in flash-access-profiles.md under 'Decision of the owner': a test flashes only when the board does not run the bundle it needs, so a fresh device per run has to come from the firmware's own wipe or reset; today's only way, a reflash, is no longer one",
+    "2026-12-07 14:23 CET: after an OpenOCD reset run, DEMCR reads 0x01000000 (no vector catch) and the firmware's own reset (pyb.hard_reset at the end of the wipe) starts the firmware",
+    "2026-12-07 13:46 CET, relayed to this lane: a data reset may erase QSPI data as well as the internal flash filesystem",
+    "2026-12-07 15:27 CET: 'st-flash erase' with no arguments (stlink v1.8.0) did not erase the last 128 KiB sector of this board: 2 KiB at 0x08180000 survived 'Mass erase completed successfully.'; 'st-flash erase 0x08180000 0x20000' did erase it (one observation); the flash step erases by explicit range and compares tail_end of !identity",
+    "2026-12-07 14:30 to 15:45 CET: !wipe before every story run since, seven runs: boot screen 19 to 20 s after the command, 4 of 4 steps each time",
+    "2026-12-07 15:22 CET: a line sent before the first snapshot (4 to 6 s after a reset, about 6 s more on the first boot after a flash, which formats the filesystem) arrives truncated; the executor waits for the first snapshot before it sends",
+    "2026-12-07 17:47 CET: the reply 'bad command: list index out of range' to the first !status after a flash and a reset (seen at 16:18, 17:38 and 17:47 CET) is explained by the board's own report of the line (build K): b'\\x00\\x00\\x00!status', three NUL bytes in front of the command; they do not come from the sender; with the console stripping NUL bytes (build L) the same flow answers with a normal status",
+    "2026-12-07 17:40 and 17:42 CET, probe with marked lines (boot_probe.py, /tmp/opencode/hil-spike/boot-probe-1.log and -2.log): the line sent at the reset is lost without an answer; between the console banner (0.9 s after reset) and the first snapshot (5.8 s) one line of four, sent 3.5 s after the reset, arrives without everything after its first byte and its neighbours whole; at ten lines per second three lines within half a second lose their tails; the cause is not found (no second re-initialisation of that port in the application's start); the rule for an executor stands: send nothing between a reset and the first snapshot"
+   ],
+   "affected_components": [
+    "the trace firmware for the board (hil/ trace module, spike commands)",
+    "the serial executor to be written: its reset step",
+    "the installer profile of IMP-028"
+   ],
+   "experiment": "Use '!wipe' as the fresh-state step of the serial executor and an OpenOCD reset run as its reboot; measure boot to console for both, and check that a firmware reset also starts the board after each debugger session type the bench uses.",
+   "baseline_metric": "ways to get a fresh device on 2026-12-07: 1 (a reflash, 60 s); blocks written by the firmware's own wipe on this layout: 0 of 194 (code reading); resets that started the firmware: 2 of 2 by OpenOCD, 0 of 2 observed after st-flash reset",
+   "success_criteria": [
+    "a run can make the device fresh without a reflash, in under 30 s (met on 2026-12-07: 20 s, four runs)",
+    "a reset issued by the executor starts the firmware every time, whatever ran before"
+   ],
+   "dependencies": [
+    "IMP-027",
+    "the owner's word: whether QSPI data may be erased",
+    "the owner's word for the flash that carries the change"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: the erase targets the filesystem sectors only, and a mistake is covered by a reflash",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-hardware-hil/step1-report.md (worktree specte-rs-hil-spike), blocker 4 and addendum",
+    "docs/research/experiments/2026-12-07-hardware-hil/step1-evidence/runs/build-d-wipe.txt, build-d-story-pass-1..3.txt"
+   ],
+   "related": [
+    "IMP-027",
+    "IMP-028",
+    "IMP-029",
+    "IMP-032"
+   ]
+  },
+  {
+   "id": "IMP-031",
+   "title": "The legacy firmware does not boot when built with GCC 13.2.1",
+   "kind": "production",
+   "category": "hardware",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "Two changes make it boot: a volatile store to QUADSPI->DR in ports/stm32/qspi.c, and -fno-tree-loop-distribute-patterns for the board, because GCC 13 turns the C library's memset and strlen into calls that recurse.",
+   "evidence": [
+    "2026-12-07: build without the changes (image d579b80a) hangs in the first flash-chip command: the store to QUADSPI->DR was moved above the control-register write, loop in qspi_write_cmd_data at 0x0804b18c under gdb",
+    "2026-12-07: with the qspi.c change only, the firmware hangs in memset: strlen at 0x0803fb30 calls itself (lib/libc/string0.c at -O2)",
+    "2026-12-07: with both changes (builds B and C): gc_init, mp_init, boot.py, main.py and display_init reached under gdb, then 95 s without a fault (step1-evidence/swd-fix2-trace.txt)",
+    "both changes are uncommitted in /root/src/worktrees/specter-diy-hil-spike (f469-disco, branch hil-spike/trace-console): ports/stm32/qspi.c and boards/STM32F469DISC/mpconfigboard.mk"
+   ],
+   "affected_components": [
+    "the legacy fork, f469-disco: ports/stm32/qspi.c, boards/STM32F469DISC/mpconfigboard.mk"
+   ],
+   "experiment": "Review the two changes and put them on a branch of the legacy fork; build with GCC 13.2.1 and with the toolchain the fork documents; boot both on the board.",
+   "baseline_metric": "builds that boot with GCC 13.2.1 on 2026-12-07: 0 of 1 without the changes, 2 of 2 with them",
+   "success_criteria": [
+    "a build of the fork with GCC 13.2.1 boots and prints the trace banner",
+    "the changes are on a branch, named in the report"
+   ],
+   "dependencies": [
+    "the owner's word for a commit in the legacy fork"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: both changes are local and standard for this compiler",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-hardware-hil/step1-report.md (worktree specte-rs-hil-spike, uncommitted)"
+   ],
+   "related": [
+    "IMP-027"
+   ]
+  },
+  {
+   "id": "IMP-032",
+   "title": "A bundle-identity command in the board firmware's console: one identity for everything installed",
+   "kind": "production",
+   "category": "hardware",
+   "priority": "P1",
+   "status": "measured",
+   "hypothesis": "The default 'flash only when the board does not run the bundle it needs' needs the board to say what it runs. A console command that prints one identity over the firmware and every installed filesystem part lets a test compare, flash on a mismatch and move on; without it every run flashes or guesses.",
+   "evidence": [
+    "2026-12-07 13:30 CET: the owner's decision, recorded in flash-access-profiles.md under 'Decision of the owner': the board's identity must cover everything that is installed, the firmware and any filesystem part alike; otherwise 'same identity, skip' can run the wrong thing",
+    "2026-12-07: the trace firmware's !status reports sequence, screen and free heap only (spike commands of tools/legacy_sim/gen_trace_board.py); no version command was found in the board's former firmware",
+    "2026-12-07: what is installed on this board: the image at 0x08000000 (text from 0x08020000), the internal flash filesystem 0x08008000 to 0x08020000, the QSPI filesystem, and the frozen modules of manifests/hil.py in the HIL worktree (hil/trace_board.py, hil/boot.py, src/); the device data (the PIN) lives in the internal flash filesystem",
+    "ccid-firmware-rs/docs/FLASH-VIA-LABGRID-DESIGN.md as cited in flash-access-profiles.md: a bundle carries the image, the expected device identity and the git revision, with bundle_id a SHA-256 over a canonical manifest",
+    "2026-12-07 15:41 to 15:45 CET, build G on the board: !identity answered firmware d9b0def6ce5384a3 with head_end 0x8003b0a and tail_end 0x817161d, the value tools/bundle_identity.py predicts from the image file; the first call after a boot 2.0 s, later calls at once",
+    "2026-12-07 15:44 CET: the same value before and after !wipe and the story crawl.033 (PIN set, keystore files written); the digests of the /flash files changed underneath",
+    "2026-12-07: builds F and G each answered the value predicted from their own image (298624325d9df6c6 with tail_end 0x81715ad; d9b0def6ce5384a3 with 0x817161d), and the predictions of four builds are all different; two clean builds of one tree were byte-identical (build E, 7cdc49a7b3c67b20 twice)",
+    "2026-12-07 15:27 CET: with 2 KiB of 0xA5 behind the image at 0x08180000 the board answered 860bd1b2dac2729e with tail_end 0x8180800; after the erase of that sector the expected value again",
+    "2026-12-07: this bundle installs no files onto the filesystems (the manifests freeze everything), so the image is the whole bundle; trees named as arguments enter by path and content, a missing tree is reported and changes the value (checked with /qspi/no-such-tree)",
+    "2026-12-07 15:17 CET, the first build with the command (E) answered an error, this firmware's bytearray has no count; fixed in the generator, builds F and G",
+    "2026-12-07 15:22 CET: a line sent between the console banner and the first snapshot arrives truncated (of '!identity' only '!' came, and it stuck to the next line); the executor sends nothing before the first snapshot",
+    "2026-12-07 16:44 to 16:53 CET: builds H (98335d71) and I (10b1c884) each answered with the firmware value predicted from their image file; build I is the module of commit ee3f320 in Amperstrand/specter-diy#60"
+   ],
+   "affected_components": [
+    "the trace firmware for the board: a spike command in tools/legacy_sim/gen_trace_board.py and the generated hil/ module",
+    "the installer profile of IMP-028",
+    "the manifest of the frozen modules (manifests/hil.py in the HIL worktree)"
+   ],
+   "experiment": "Run on the board as written (read after boot and after a story changed the device data). What stays: the step that compares and decides (IMP-028), and a bundle that installs files, to compare its file digests with a host computation.",
+   "baseline_metric": "console commands that report the installed bundle on 2026-12-07 (build C): 0; times the identity of the installed firmware was read from the console today: 0; 2026-12-07 15:41 CET (build G): read six times from the console, equal to the prediction every time",
+   "success_criteria": [
+    "the command prints one identity covering the firmware and every installed filesystem part (met 2026-12-07 for the firmware; file trees on request, not yet compared with a host: no bundle installs files)",
+    "two builds with different content print different identities, and the same content built twice prints the same (met 2026-12-07: builds F and G; two clean builds byte-identical)",
+    "the installer of IMP-028 can skip a flash on a match (both halves exist, the board's answer and the host's prediction; the step itself is not written)"
+   ],
+   "dependencies": [
+    "a decision on what counts as installed",
+    "the owner's word for a flash of the build that carries the command",
+    "IMP-027"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low for the board; medium for the design: an identity that misses an installed part makes the default run the wrong thing",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-hardware-hil/unit2-identity.md (branch research/hardware-hil-spike, Amperstrand/specte-rs#16)",
+    "docs/research/experiments/2026-12-07-hardware-hil/step1-evidence/identity/ (on-board-build-f.txt, on-board-build-g.txt)",
+    "tools/bundle_identity.py; tools/legacy_sim/gen_trace_board.py; the generated hil/trace_board.py in Amperstrand/specter-diy#60 (commit c05f9ef)"
+   ],
+   "related": [
+    "IMP-028",
+    "IMP-027",
+    "IMP-030"
+   ]
+  },
+  {
+   "id": "IMP-033",
+   "title": "The heap of the F469 after a wallet is created: too fragmented for one block of 3 KiB",
+   "kind": "production",
+   "category": "hardware",
+   "priority": "P1",
+   "status": "measured",
+   "affected_components": [
+    "the legacy firmware on the STM32F469: what follows Done on the recovery-phrase screen (wallet creation and saving)",
+    "the trace console of the board, which asked for the block first and failed"
+   ],
+   "baseline_metric": "largest allocation that failed on the board with more than 30 KiB free: 2792 bytes (2026-12-07 16:47 CET, build H, first recorded story, after the wallet was created)",
+   "hypothesis": "The device runs with about 32 KiB free after a wallet is created, but no run of it is 3 KiB long. The trace console was the first to ask for one and failed. The application asks for blocks of that size in heavier steps (signing, larger wallets), where nobody reports it. If the heap can be compacted, or the application avoids big contiguous blocks, the device fails later and louder.",
+   "experiment": "On the board with the trace console: run the heavier recorded and edge stories and note allocation failures of the application and of the console. Add the largest free block to !status (not in the MicroPython API: a probe that allocates growing blocks). Compare the heap before and after gc.collect() at the moment of a failure. Then decide where the fix is: the console (smaller snapshots), the application (fewer big blocks), or the build (heap size, placement).",
+   "success_criteria": [
+    "!status reports the largest free block on the board, before and after a wallet is created",
+    "no story on the board fails for an allocation of the console",
+    "an allocation failure inside the application is reported on the screen or the console, never silently"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-hardware-hil/step2-board-stories.md (to follow in Amperstrand/specte-rs#16)",
+    "the console's error records of crawl.001 on build H (raw capture under /tmp/opencode/hil-spike/, not committed)"
+   ],
+   "dependencies": [
+    "IMP-027",
+    "a run of the heavier stories on the board"
+   ],
+   "estimated_effort": "medium",
+   "risk": "medium: an allocation failure inside the application is not reported today",
+   "owner_approval_required": false,
+   "related": [
+    "IMP-027",
+    "IMP-032"
+   ],
+   "evidence": [
+    "2026-12-07 16:17 CET: crawl.001 on the board (build G): 2 of 9 steps, then no snapshot although the console counted and acknowledged them",
+    "2026-12-07 16:47 CET: build H reports the cause: 'memory allocation failed, allocating 2792 bytes', gc_mem_free 32080; then 3016 bytes with 34496 free and 2912 bytes with 31456 free: 32 KiB free and no run of 3 KiB",
+    "2026-12-07 16:53 CET: the console streams its records, no piece larger than one widget: crawl.001 passes 9 of 9; the application's own exposure is not measured",
+    "2026-12-07 16:41 CET: observation, not reproduced: the board (build G) was at its boot screen with seq 1, 23 minutes after the failed story and with no reset requested; build H was still on the menu one minute after its failed story",
+    "2026-12-07 16:53 to 17:38 CET: with the console writing its records piece by piece (build I) the recorded suite ran on the board: 38 stories, 35 pass; the write error did not come back",
+    "2026-12-07 17:47 and 17:49 CET, build K, PIN screen of a first boot after a flash: gc_mem_free 15360 before any identity call; 26288, then 24352, then 22416 after three !status in a row two seconds apart: each status reply leaves 1936 bytes less free until something collects (544 bytes on build G); whether any of it is a leak is not measured",
+    "2026-12-07: the reboot that nobody requested was seen once (build G, 16:18 to 16:41 CET) and not again in about 120 wipes and reboots on builds H to L between 16:45 and 19:15 CET",
+    "2026-12-07 18:17 to 19:15 CET: edge suite on the board, build L: 59 stories, 55 pass, 4 skipped (no SD card), none lost the board"
+   ]
+  },
+  {
+   "id": "IMP-034",
+   "title": "The simulator and the board run different MicroPython code under the same version: the order of the wallet types",
+   "kind": "production",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "measured",
+   "affected_components": [
+    "the simulator binary bin/micropython_unix of the legacy checkout (built 2026-11-26) and the MicroPython of the board's firmware (Amperstrand/micropython, F469DISC): both report 1.12.0",
+    "the legacy application: src/apps/xpubs/xpubs.py, create_wallet: OrderedDict over a dict literal, then pop, then iteration",
+    "the port: a screen whose order the Rust code has to choose"
+   ],
+   "baseline_metric": "screens of the first 17 recorded stories on which the board and the simulator list the same buttons in a different order: 1 (crawl.006, 'Select wallet type to create', 2026-12-07)",
+   "hypothesis": "In the simulator's interpreter an OrderedDict keeps the order of the literal it is built from; in the board's it is an ordered array filled by iterating the literal, and a plain dict iterates in hash order. The application's 'ordered' mapping is therefore ordered on the simulator only. Any other place where the application relies on dict order may differ the same way, and only the board shows it.",
+   "experiment": "1) On the board and in the simulator, print the iteration order of OrderedDict built from a literal, built by assignment, and of a plain dict (done for the simulator: literal and assignment keep the order, a plain dict gives zpub, legacy, taproot, ypub). 2) Find the other dict-order dependencies of the application (grep for iteration over a dict or OrderedDict built from a literal) and run the stories that reach them on the board. 3) Decide with the owner whether the application fixes its order (build the mapping by assignment), which makes board and simulator agree, and the port follows the board until then.",
+   "success_criteria": [
+    "the board's iteration order of an OrderedDict built from a literal is measured, not inferred",
+    "every story that reaches a dict-ordered list on the board has a trace compared with the simulator's",
+    "the order of the wallet types on 'Select wallet type to create' is defined for the port: the board's, or the application's after a fix"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-hardware-hil/step2-board-stories.md (to follow in Amperstrand/specte-rs#16)",
+    "the layout trace build/stories-sim/traces/crawl.006.legacy_sim.layout.json (worktree, not committed)"
+   ],
+   "dependencies": [
+    "IMP-027",
+    "the owner's decision on the order of the wallet types"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: cosmetic order; medium for the method: the simulator is not the same interpreter as the board",
+   "owner_approval_required": true,
+   "related": [
+    "IMP-027",
+    "IMP-033"
+   ],
+   "evidence": [
+    "2026-12-07 17:02 CET: crawl.006 on the board passes 8 of 8 steps; the trace differs from the simulator's in one step: the buttons of 'Select wallet type to create' are Native Segwit, Nested Segwit, Legacy, Taproot, Back in the simulator and Native Segwit, Legacy, Taproot, Nested Segwit, Back on the board",
+    "2026-12-07 17:10 CET: the simulator's layout trace: one column, full width, y = 105 (recommended), then 235, 320, 405 (under the hint 'OTHER'); the order is data, not geometry",
+    "2026-12-07 17:13 CET: the code: descriptors = OrderedDict({...}); descriptors.pop(the recommended one); buttons += [descriptors[k] for k in descriptors]; identical in the legacy checkout and in the HIL worktree",
+    "2026-12-07 17:16 CET: the simulator's interpreter (bin/micropython_unix, 1.12.0): OrderedDict from a literal and OrderedDict built by assignment iterate zpub, ypub, legacy, taproot; a plain dict iterates zpub, legacy, taproot, ypub, which is the board's order after the recommended one is popped",
+    "2026-12-07 17:17 CET: the board's firmware reports 1.12.0 too, but its MicroPython (Amperstrand/micropython, map.c with is_ordered since 2022-11-07) implements OrderedDict as an ordered array; the board's own iteration order is inferred from the screen, not printed",
+    "2026-12-07 17:58 CET: measured on the board with the layout trace: the five buttons stand at y = 105, 235, 320, 405 and 700, x = 20, w = 440 on board and simulator alike; the labels in the three slots under 'OTHER' are Legacy, Taproot, Nested Segwit on the board and Nested Segwit, Legacy, Taproot in the simulator"
+   ]
+  },
+  {
+   "id": "IMP-035",
+   "title": "The bench board reports no SD card: five story lines cannot be judged to their end",
+   "kind": "production",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "owner-decision",
+   "affected_components": [
+    "the STM32F469 board of the bench (seat f469-specter-film): no card in its slot, or none the firmware detects",
+    "tools/run_stories.py of Amperstrand/specte-rs#16: skips a story at its first step that needs the card",
+    "the stories: crawl.013, crawl.019, crawl.020, edge.007, edge.036"
+   ],
+   "baseline_metric": "2026-12-07 19:58 CET: of 97 story lines of the two suites on the board, 5 stop as skipped at the step that saves to the card; the board answers !status with sd false",
+   "hypothesis": "The firmware reports the card absent (platform.sdcard.is_present, pyb.SDCard().present()), so the application gives the wallet menu's 'Save to SD card' no action and the BIP-85 save ends on 'Error!'. With a card the seven lines can be judged; a card is also state that !wipe does not reset, so files a story leaves stay for the next one unless the reset clears the card too.",
+   "experiment": "The owner puts a spare, empty microSD card in the board's slot (physical). Read !status (sd true), run the seven lines again with tools/run_stories.py --target serial, then the whole of both suites; repeat one card line twice to see whether a file of the first run changes the second.",
+   "success_criteria": [
+    "!status reports sd true on the bench board",
+    "the seven card lines run to their end on the board and their traces are compared with the simulator's",
+    "it is written down whether the reset of a run clears the card, and what a run leaves on it"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-hardware-hil/step2-board-stories.md (Amperstrand/specte-rs#16)"
+   ],
+   "dependencies": [
+    "the owner: a card in the slot, and the word on what the reset may erase on it"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: cosmetic; a card with files on it may change what the card stories show",
+   "owner_approval_required": true,
+   "related": [
+    "IMP-027",
+    "IMP-031"
+   ],
+   "evidence": [
+    "2026-12-07 17:20 CET, build I: crawl.013 stops at step 8 ('Save to SD card': button has no action), crawl.019 and crawl.020 end on 'Error!' where the simulator shows Success and Saved!",
+    "2026-12-07 17:49 CET: !status on build K answers sd false at the PIN screen of a first boot; the application gives the menu entry its action only when a card is present (src/apps/wallets/wallet.py:75)",
+    "2026-12-07 17:53 to 17:58 CET, build L: the three lines stop as skipped at step 8, 8 and 6 with 7, 7 and 5 steps passed",
+    "2026-12-07 18:17 to 19:15 CET, build L: edge.007 and edge.036 stop the same way; the other 57 edge stories pass",
+    "2026-12-07 19:58 CET, correction: a first version of the skip rule also matched the label 'Open SD card file' and skipped crawl.037, edge.014 and edge.024; those stories end on 'Host error' with or without a card and pass on the board without one (run again: 4/4, 5/5, 5/5, traces equal to the simulator's); five lines need the card, not seven"
+   ]
+  },
+  {
+   "id": "IMP-038",
+   "title": "The raw console log of a board run is written unmasked, and shots of PIN screens name the hint word",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "ready",
+   "hypothesis": "The traces are masked (hush_hint works) but the raw log is not, and a picture cannot be masked after the fact. Nothing is on the remote. Masking the raw log in the harness closes the only path that lies in code on main.",
+   "evidence": [
+    "report.md section 3: 0 hint words in 97 layout traces, 3 in board.log, 18 in the raw captures, the hint word in every PIN-screen shot of the framebuffer evidence"
+   ],
+   "affected_components": [
+    "python/specter_harness/serial_board.py: SerialBoard.stop() writes every line the board sent",
+    "artifacts/board.log under the ignored build/ directory",
+    "docs/research/experiments/2026-12-07-hardware-hil/step2-framebuffer-evidence of the spike's worktree (untracked)"
+   ],
+   "experiment": "Mask the raw console log where it is written, with the masks and the hint rule the story tool already has (one module the harness and the tool share); add a test that a hint screen's line comes out without the word; then decide for the framebuffer evidence whether its PIN-screen shots are re-taken blurred or stay on the bench.",
+   "baseline_metric": "2026-12-08 01:18 UTC: 0 hint words in 97 layout traces of the story tool, 3 in board.log of its last run, 18 in the raw captures under /tmp/opencode/hil-spike; the hint word is the label and part of the file name of every PIN-screen shot of the framebuffer evidence",
+   "success_criteria": [
+    "a board.log written by a session contains no word of the BIP-39 list next to the hint phrase",
+    "the story tool and the harness share one definition of the masks",
+    "the framebuffer evidence is either publishable or marked as staying local"
+   ],
+   "dependencies": [
+    "not in the Rust lane's way: it may be editing serial_board.py for the board of the port",
+    "the owner's word on a fixed public test mnemonic for test builds"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: a masked field in a debug log; nothing else changes",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": []
+  },
+  {
+   "id": "IMP-039",
+   "title": "The figure for transitions that need hardware counts by name: of 58, three families, and most of the gap is stories",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "ready",
+   "hypothesis": "Only the 3 scans and the 21 smartcard transitions need a peripheral the bare Discovery kit does not have. The 19 QR settings transitions, the 84 others and the 10 host commands need stories; the SD family needs one card (IMP-035). A rule that counts what a transition does, not how its screen is named, would make the number tell that.",
+   "evidence": [
+    "report.md section 2: 65 hardware-named transitions (QR 22, SD 22, smartcard 21), 58 never fired; 84 simulator-testable transitions and 10 host commands never exercised"
+   ],
+   "affected_components": [
+    "tools/coverage.py: hardware_transition matches names (sd, qr, scan, camera, card, printer, memorycard)",
+    "the stories: 84 simulator-testable transitions and 10 of 18 host commands never exercised"
+   ],
+   "experiment": "Write stories for the 84 transitions and the 10 host commands and run them on the three executors, then on the board (host commands there need a USB host: a cable and a script). Change the rule to look at the action (scan, a read or write of the card) and at what the simulator mounts, and print both figures.",
+   "baseline_metric": "2026-12-08 01:22 UTC on 9b4e8ad: 65 hardware-named transitions, 58 never fired: QR 22 (3 scans, 19 clicks and toggles), SD 22 (19 clicks, 2 selections, 1 toggle), smartcard 21 (21 clicks); unexercised but simulator-testable: 84 transitions (prompt 22, alert 13, storage 9, mnemonic 8, wallet 6, xpubs 5, bip85 5, ...) and 10 host commands; 25 hardware-named states never seen",
+   "success_criteria": [
+    "every simulator-testable transition and host command is exercised by a story",
+    "the status prints how many transitions truly need a peripheral, and the number is 24 or fewer",
+    "the stories run on the board as they run on the simulator"
+   ],
+   "dependencies": [
+    "IMP-026: what a unit of work is (the owner's decision)",
+    "IMP-035: a card for the board (the owner's hand)"
+   ],
+   "estimated_effort": "large",
+   "risk": "medium: many new stories; a rule change alters what the status prints",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": []
+  },
+  {
+   "id": "IMP-040",
+   "title": "The bytecode frozen into the default simulator is stale: the simulator passes only from source",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "The frozen application in the binary was built from other sources than the tree it sits in. The harness hides it by compiling from source at run time; the board runs frozen bytecode. So the simulator and the board do not run the same code (IMP-034), and frozen-by-default (IMP-037) is not possible until the binary is rebuilt in step.",
+   "evidence": [
+    "report.md section 4: 61 of 61 generated tests fail at start with MICROPYPATH=: on the default simulator, in four rounds of four",
+    "NameError: name 'RAMKeyStore' isn't defined, keystore/javacard_keystore.py line 21"
+   ],
+   "affected_components": [
+    "/root/src/specter-diy/bin/micropython_unix: the application frozen into it",
+    "tools/legacy_sim/trace_sim.py line 784: how the application is started",
+    "IMP-037 as the spike's framebuffer report names it (never written to this file)"
+   ],
+   "experiment": "Rebuild the unix simulator in the legacy worktree from the sources under test, as the spike did for its control pass, and compare the verdicts of the two suites from source and from frozen bytecode on that binary. Give the harness a check that the binary is younger than the sources it freezes, or a digest of them.",
+   "baseline_metric": "2026-12-08 01:12 UTC: with MICROPYPATH=: and the default simulator, 61 of 61 generated tests fail at start (NameError: name 'RAMKeyStore' isn't defined, keystore/javacard_keystore.py line 21), in four rounds out of four",
+   "success_criteria": [
+    "with a simulator rebuilt from the sources under test, the two suites give the same verdicts from source and from frozen bytecode",
+    "the harness refuses a simulator binary whose frozen sources are not the ones under test, or says so"
+   ],
+   "dependencies": [],
+   "estimated_effort": "small",
+   "risk": "low: a rebuilt simulator binary in one worktree",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": []
+  },
+  {
+   "id": "IMP-041",
+   "title": "Layout traces keep receive addresses and QR payloads in clear, and differ from pass to pass only there",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "ready",
+   "hypothesis": "The masks of tools/run_stories.py were written for unbroken addresses. The firmware prints a receive address in six-character pieces, and a bech32 address may contain a zero, which the base58 mask does not allow; a QR widget carries the address as its payload. So the one variant that keeps widget texts is the one that keeps the wallet's addresses. Geometry itself is stable across passes, so with the volatile widgets masked the layout traces become comparable between runs, and between board and simulator.",
+   "evidence": [
+    "2026-12-08 02:05 to 02:44 UTC: three passes of each suite on the simulator: 38 and 59 stories pass each time, traces identical (38 of 38, 59 of 59), layout traces differ in 10 and 13 stories with 0 geometry differences; every difference is the address label and the QR code of the wallet screen",
+    "counted in one pass's layout files: recorded 8 addresses in chunks, 8 unbroken, 4 other QR payloads in clear; edges 6, 6, 9; no widget text is masked",
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md section 5"
+   ],
+   "affected_components": [
+    "tools/run_stories.py: MASKS (run_stories.py:62-70)",
+    "the .layout.json traces of a run",
+    "python/specter_harness/device.py: normalize_trace with layout"
+   ],
+   "experiment": "Add to the masks a bech32 address in pieces and a QR widget's payload, with a test built from a real trace line; run three passes of each suite again and diff_traces on the layout traces; then repeat the spike's geometry comparison of crawl.006 for every story of a board run against the simulator's.",
+   "baseline_metric": "2026-12-08 02:44 UTC: 10 of 38 recorded and 13 of 59 edge stories have a layout trace that differs from the previous pass; 21 and 21 volatile widgets in clear per pass",
+   "success_criteria": [
+    "three passes of each suite give byte-identical layout traces",
+    "no file under a run's traces directory holds an address or an xpub of a wallet",
+    "a board run's layout compared with the simulator's reports geometry differences only"
+   ],
+   "dependencies": [
+    "IMP-038: the same masks serve the raw console log",
+    "a board run for the comparison (the Rust lane has the board tonight)"
+   ],
+   "estimated_effort": "small for the masks and the test; medium for the board comparison",
+   "risk": "low: masking more cannot change a verdict; the layout comparison gains a meaning",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-034",
+    "IMP-038"
+   ]
+  },
+  {
+   "id": "IMP-042",
+   "title": "The port says which spec it compiled, not what is in flash: the board gate for the port is weaker than for the legacy board",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "ready",
+   "hypothesis": "run_stories.py accepts a board of the port on a prefix of the legacy commit of its spec (--spec). Any two builds of the same spec pass as the same board, so flash-only-as-needed cannot tell them apart. A port that digests its own image at boot and says it in !identity is compared the way the legacy bundle is.",
+   "evidence": [
+    "2026-12-08 02:50 UTC, review of PR #25: board_refusals takes --spec for a port; the comparison is got.startswith(args.spec)",
+    "rust-board-03-on-the-board.md of the Rust lane, pushed with PR #25, list at the end, 1"
+   ],
+   "affected_components": [
+    "tools/run_stories.py: board_refusals, --spec",
+    "rust/board/firmware: !identity",
+    "IMP-028: the installer compares a content hash"
+   ],
+   "experiment": "In the firmware, digest at boot the flash region the image occupies (or bake a build-time constant) and answer it in !identity. Let run_stories.py compare it with --image for the port as it does for the legacy bundle. Run both suites once on the board.",
+   "baseline_metric": "2026-12-08 02:48 UTC: a run on the port is accepted on a prefix of a commit; the image in flash is not compared",
+   "success_criteria": [
+    "a run on the port is refused when the image in flash is not the one named",
+    "the legacy path is unchanged"
+   ],
+   "dependencies": [
+    "IMP-028"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low: an added field",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-028",
+    "IMP-032"
+   ]
+  },
+  {
+   "id": "IMP-043",
+   "title": "The framebuffer decoder of the harness is not on main: it lives only on the spike's branch, which is not on the remote",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "owner-decision",
+   "hypothesis": "decode_frame and frame_to_image, the legacy generator's framebuffer dump and its offline test were written after the spike's last push. On 2026-12-08 at 15:33 UTC the spike's session committed them, with the two step-2 reports and the framebuffer evidence, on research/hardware-hil-spike: 14 ahead of main, not on the remote, no pull request. A file that exists only on a local branch does not exist.",
+   "evidence": [
+    "rust-board-03-on-the-board.md of the Rust lane, pushed with PR #25, list at the end, 2",
+    "2026-12-08 16:40 UTC: docs/coordination/STATUS.md on main: specte-rs-hil-spike is on research/hardware-hil-spike, 14 ahead of origin/main, no modified file; the branch is not on the remote and has no pull request",
+    "2026-12-08 16:47 UTC: that branch's tree holds step2-framebuffer.md and 63 files of step2-framebuffer-evidence (8 pictures, 18 manifests); the manifests still carry 2 distinct hint words of the test wallet as shot labels; git grep 'def decode_frame' origin/main -- python names 0 file(s)"
+   ],
+   "affected_components": [
+    "/root/src/worktrees/specte-rs-hil-spike (branch research/hardware-hil-spike, not on the remote): python/specter_harness/serial_board.py, device.py, tools/legacy_sim/gen_trace_board.py, tools/legacy_sim/test_fb_dump.py",
+    "docs/research/experiments/2026-12-07-hardware-hil/step2-framebuffer.md and step2-board-stories.md on that branch, not on origin/main"
+   ],
+   "experiment": "Open a pull request from that branch for the decoder, the offline test and the two step-2 reports with their curated evidence; scrub the two hint words from the 18 manifests before anything is pushed; run the gate. It changes python/specter_harness/, so it wants the owner's word.",
+   "baseline_metric": "2026-12-08 16:47 UTC: the decoder, its test and the two step-2 reports are on a local branch that is not on the remote",
+   "success_criteria": [
+    "the decoder and its test are on main",
+    "the two step-2 reports are on main",
+    "nothing with a hint word or a PIN screen is pushed"
+   ],
+   "dependencies": [
+    "IMP-038"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: landing existing, tested code; the only care is what evidence goes with it",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-035",
+    "IMP-038",
+    "IMP-034"
+   ]
+  },
+  {
+   "id": "IMP-044",
+   "title": "PIN screens cannot be compared to the pixel: the keypad is shuffled on every boot",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "owner-decision",
+   "hypothesis": "The port shuffles the keypad from the clock at every boot; the legacy firmware places the digits by the device's mnemonic. So the first screen differs between any two boots, and between the renderer and a board, in the keypad only. A fixed public test seed for the port and a published test mnemonic for the legacy firmware, in HIL builds only, make the screen comparable and put no secret-like material on a bench board.",
+   "evidence": [
+    "2026-12-08 01:59 UTC, first-screen-side-by-side.png of PR #25: same layout, the ten digits elsewhere",
+    "rust-board-03-on-the-board.md of the Rust lane, pushed with PR #25, Validation: first screen 386 of 384,000 differing, all in the keypad rectangle; the screen after the PIN is set 0 differing",
+    "report.md of 2026-12-08, section 3: hint words of a random wallet end in raw logs and in pictures"
+   ],
+   "affected_components": [
+    "rust/board: the shuffle of the keypad",
+    "hil/ of the legacy firmware: where the wallet is created",
+    "PR Amperstrand/specter-diy#60"
+   ],
+   "experiment": "Behind a flag that only the HIL build sets: seed the port's shuffle from a constant, and create the legacy wallet from a published test mnemonic. Compare the first screen to the pixel; run the suites twice and diff the layout traces; run scan_final.py on the evidence.",
+   "baseline_metric": "2026-12-08 02:41 UTC: first screen 0.10 % of pixels different on the board, 0.12 % on the loopback, always the keypad; raw logs and evidence of the legacy board carry a random wallet's hint words",
+   "success_criteria": [
+    "the first screen of two boots is the same picture",
+    "what a bench board shows of a wallet is public test material",
+    "a release build is unchanged"
+   ],
+   "dependencies": [
+    "IMP-038",
+    "IMP-041"
+   ],
+   "estimated_effort": "medium",
+   "risk": "low for the port; for the legacy firmware it touches wallet creation, so it must stay behind a build flag",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-038",
+    "IMP-041",
+    "IMP-034"
+   ]
+  },
+  {
+   "id": "IMP-045",
+   "title": "last_draw_ms in the status of the port counts drawing and presenting together",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "ready",
+   "hypothesis": "The name says less than the number holds: 190 ms for the first screen is 30 of drawing and 159 of presenting. Two fields say what each costs.",
+   "evidence": [
+    "rust-board-03-on-the-board.md of the Rust lane, pushed with PR #25, list at the end, 4",
+    "boot-report.txt of PR #25: the first screen took 31 ms to draw, 159 ms to present; !status says last_draw_ms 190"
+   ],
+   "affected_components": [
+    "rust/board/firmware: !status"
+   ],
+   "experiment": "Report the two durations under their own names; keep the old field for a release or drop it with the port's one caller, tools/console.py.",
+   "baseline_metric": "2026-12-08 01:54 UTC: last_draw_ms 190 for a draw of 31 ms",
+   "success_criteria": [
+    "!status says drawing and presenting apart"
+   ],
+   "dependencies": [
+    "IMP-038: the same masks serve the raw console log",
+    "a board run for the comparison (the Rust lane has the board tonight)"
+   ],
+   "estimated_effort": "small",
+   "risk": "none",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-034",
+    "IMP-038"
+   ]
+  },
+  {
+   "id": "IMP-046",
+   "title": "A legacy simulator that fails at start keeps its scratch directory, with the files of the test wallet it was to hold",
+   "kind": "process-improvement",
+   "category": "hardware",
+   "priority": "P3",
+   "status": "ready",
+   "hypothesis": "LegacySim.__init__ makes a directory with mkdtemp and raises RuntimeError when the simulator exits at start, on a path that never calls stop(). So each failed start leaves one directory in /tmp. A normal run is clean: stop() removes it. Calling stop() before the raise, or removing the directory there, closes it.",
+   "evidence": [
+    "2026-12-08 03:02 UTC: 3,550 directories specter-sim-* in /tmp; one session started with MICROPYPATH=: leaves exactly one",
+    "2026-12-08 03:02 UTC: one Robot run of the generated suite on legacy_sim leaves 0 (61 tests, 61 passed); a session closed with close() removes its directory",
+    "report.md of 2026-12-08, section 8"
+   ],
+   "affected_components": [
+    "python/specter_harness/legacy_sim.py: the failure paths of LegacySim.__init__ (lines 327 to 380)"
+   ],
+   "experiment": "In every failure path of the constructor and of start(), stop what was started and remove the directory before raising. Add a unit test that starts a session with MICROPYPATH=: and asserts that the count of specter-sim-* directories did not change. Run the gate.",
+   "baseline_metric": "2026-12-08 03:02 UTC: one directory left per failed start; 3,548 unowned directories found and removed",
+   "success_criteria": [
+    "a failed start leaves no directory",
+    "the test fails on the code of today"
+   ],
+   "dependencies": [],
+   "estimated_effort": "small",
+   "risk": "none",
+   "owner_approval_required": false,
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-unattended-audit/report.md"
+   ],
+   "related": [
+    "IMP-040"
+   ]
+  },
+  {
+   "id": "IMP-047",
+   "title": "The profile of the board is opt-level = \"s\"; \"z\" is the next lever for the size of the image",
+   "kind": "production",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "An image with the wallet built at opt-level = \"z\" is 244,448 bytes smaller than at \"s\" and the journeys end on it on the board as they do at \"s\"; the loading of a mnemonic takes 21 % longer. The owner kept \"s\" on the table of six builds and named \"z\" the next lever: for the day an image comes within 150 KB of the 2 MiB of the flash, and only after a run of the journeys on the board with it (DECISIONS.md, D4).",
+   "evidence": [
+    "rust/board/README.md, Build and test: six builds of 66d823a; the wallet firmware is 1,585,832 bytes of text at \"s\" (511,228 left in the flash) and 1,341,384 at \"z\" (755,676 left); on the board a mnemonic loads in 871 ms at \"s\" and 1,057 ms at \"z\"",
+    "2026-12-09, report 5 (rust-board-05-main-on-the-board.md): on the same source built at \"z\" the journeys end as at \"s\": eleven pass and passphrase fails as known (its fix is #66)",
+    "2026-12-09: the owner's answer in the interview of the board lane, the session of the window of #48 (DECISIONS.md, D4)"
+   ],
+   "affected_components": [
+    "rust/board/Cargo.toml: opt-level of the profile",
+    "the image the board runs"
+   ],
+   "experiment": "When an image with the wallet comes within 150 KB of the flash: build the same tree at opt-level = \"z\", write it to the board at the owner's word and run the twelve journeys on it more than once, as the image at \"s\" ran sixteen times. Take \"z\" if they pass, and write the times the boot report gives next to those at \"s\".",
+   "baseline_metric": "2026-12-09, on 66d823a: 1,585,832 bytes of text at \"s\" with 511,228 left in the flash; 1,341,384 at \"z\" with 755,676 left (rust/board/README.md, Build and test)",
+   "success_criteria": [
+    "an image with the wallet links with room to spare",
+    "the twelve journeys pass on the board on the image at the profile taken"
+   ],
+   "dependencies": [
+    "the owner's word for a write to the board"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: a flag of the manifest, moved only with a run of the journeys on the board",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md",
+    "docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md"
+   ],
+   "related": []
+  }
+ ]
+}

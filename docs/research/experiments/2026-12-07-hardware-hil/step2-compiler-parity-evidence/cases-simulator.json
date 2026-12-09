@@ -1,0 +1,35 @@
+{
+ "case.zpub": {
+  "ok": true,
+  "title": "Select wallet type to create",
+  "menu": [
+   "Native Segwit",
+   "Nested Segwit",
+   "Legacy",
+   "Taproot"
+  ],
+  "error": null
+ },
+ "case.taproot": {
+  "ok": true,
+  "title": "Select wallet type to create",
+  "menu": [
+   "Taproot",
+   "Native Segwit",
+   "Nested Segwit",
+   "Legacy"
+  ],
+  "error": null
+ },
+ "case.ypub": {
+  "ok": true,
+  "title": "Select wallet type to create",
+  "menu": [
+   "Nested Segwit",
+   "Native Segwit",
+   "Legacy",
+   "Taproot"
+  ],
+  "error": null
+ }
+}

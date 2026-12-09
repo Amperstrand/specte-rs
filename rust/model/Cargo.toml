@@ -7,6 +7,12 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[features]
+# `std` (the default: the simulator and the tests) lets the model read the clock of the host.
+# Without it the crate is `no_std` (`alloc` only) and the caller hands the model its clock.
+default = ["std"]
+std = ["serde/std", "serde_json/std"]
+
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde = { version = "1", default-features = false, features = ["derive"] }
+serde_json = { version = "1", default-features = false, features = ["alloc"] }

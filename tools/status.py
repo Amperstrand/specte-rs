@@ -113,10 +113,25 @@ def crawl() -> list[str]:
         for it in j[:8]:
             err = (it.get("errors") or [""])[0]
             out.append(f"  - {it.get('id')}: {err[:150]}")
+        v = ROOT / "build" / "supervisor" / "firmware_verdicts.json"   # IMP-021
+        if v.exists():
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import supervisor  # noqa: E402  (stdlib only; for worklist_signature)
+            w = json.loads(v.read_text())
+            if w.get("signature") != supervisor.worklist_signature():
+                out.append("  firmware verdicts: stale (the work list or the recording changed since they were taken)")
+            else:
+                got = {k: x for k, x in (w.get("stories") or {}).items() if k in {it.get("id") for it in j}}
+                bad = sorted(k for k, x in got.items() if x.get("ok") is False)
+                out.append(f"  firmware replays {sum(1 for x in got.values() if x.get('ok') is True)} of {len(j)} of them; "
+                           f"does not replay {len(bad)}" + (f" ({', '.join(bad[:8])})" if bad else "") + f" ({age(v)})")
     return out
 
 
-RENDERED_WIDGET_TYPES = {"label", "btn", "page"}  # what rust/sim draws today
+# what rust/sim draws today: one match arm per type in specte_model::snapshot_widgets
+# (rust/model/src/lib.rs). `label` counts as drawn although rows of another role than
+# title / note / message / progress are still skipped there (17 rows over 11 templates).
+RENDERED_WIDGET_TYPES = {"label", "btn", "page", "sw", "table", "ta", "btnm", "qrcode", "arc", "mbox"}
 
 
 def port() -> list[str]:

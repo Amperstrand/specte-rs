@@ -15,9 +15,9 @@
  "summary": {
   "by_kind": {
    "screen": {
-    "ported": 1,
-    "stubbed": 18,
-    "specified": 3,
+    "ported": 6,
+    "stubbed": 14,
+    "specified": 2,
     "hardware-only": 0,
     "missing": 1,
     "total": 23
@@ -40,39 +40,38 @@
    }
   },
   "total": {
-   "ported": 1,
-   "stubbed": 34,
-   "specified": 6,
+   "ported": 6,
+   "stubbed": 30,
+   "specified": 5,
    "hardware-only": 0,
    "missing": 6,
    "total": 47
   },
-  "stories": 114,
-  "states": 105,
-  "states_exercised": 67,
-  "transitions": 254,
-  "transitions_exercised": 113,
+  "stories": 120,
+  "states": 108,
+  "states_exercised": 71,
+  "transitions": 272,
+  "transitions_exercised": 118,
   "renderer": {
    "templates": 23,
-   "rendered_completely": 4,
+   "rendered_completely": 23,
    "drawn_widget_types": [
-    "btn",
-    "label",
-    "page"
-   ],
-   "pending_widget_types": [
     "arc",
+    "btn",
     "btnm",
+    "label",
     "mbox",
+    "page",
     "qrcode",
     "sw",
     "ta",
     "table"
-   ]
+   ],
+   "pending_widget_types": []
   },
   "port_map": {
-   "done": 86,
-   "no test": 58,
+   "done": 91,
+   "no test": 56,
    "no ui element": 1
   }
  },
@@ -104,6 +103,10 @@
       "crawl.020",
       "crawl.033",
       "crawl.037",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
       "edge.002",
       "edge.007",
       "edge.011",
@@ -113,7 +116,6 @@
       "edge.024",
       "edge.036",
       "edge.047",
-      "edge.060",
       "onboarding.pin_mismatch",
       "onboarding.recover_wrong_pin",
       "settings.change_pin",
@@ -154,10 +156,13 @@
       "bip85.menu"
      ],
      "states": [
+      "alert.bip85_bytes",
       "alert.bip85_saved",
+      "bip85.entropy",
       "bip85.menu",
       "bip85.qr",
-      "bip85.result",
+      "bip85.wif",
+      "bip85.xprv",
       "numeric.bip85_bytes",
       "numeric.bip85_index",
       "prompt.backup",
@@ -165,6 +170,9 @@
      ],
      "transitions": [
       "alert.bip85_saved: click Close",
+      "bip85.entropy: auto None",
+      "bip85.entropy: click Close",
+      "bip85.entropy: click Save to SD card",
       "bip85.menu: click {{item}}",
       "bip85.menu: click  Back",
       "bip85.mnemonic: click OK",
@@ -172,8 +180,10 @@
       "bip85.mnemonic: click Show QR code",
       "bip85.mnemonic: click Use now (load to device)",
       "bip85.qr: click Close",
-      "bip85.result: click Close",
-      "bip85.result: click Save to SD card",
+      "bip85.wif: click Close",
+      "bip85.wif: click Save to SD card",
+      "bip85.xprv: click Close",
+      "bip85.xprv: click Save to SD card",
       "numeric.bip85_bytes: key ",
       "numeric.bip85_index: key ",
       "prompt.backup: click Cancel",
@@ -187,6 +197,9 @@
       "crawl.003",
       "crawl.018",
       "crawl.019",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
       "edge.021",
       "edge.022",
       "edge.041",
@@ -206,11 +219,14 @@
       "pending_widget_types": []
      },
      "port_map": {
+      "states:alert.bip85_bytes": "done",
       "states:alert.bip85_saved": "done",
+      "states:bip85.entropy": "done",
       "states:bip85.menu": "done",
       "states:bip85.qr": "done",
-      "states:bip85.result": "no test",
-      "states:numeric.bip85_bytes": "no test",
+      "states:bip85.wif": "done",
+      "states:bip85.xprv": "done",
+      "states:numeric.bip85_bytes": "done",
       "states:numeric.bip85_index": "done",
       "states:prompt.backup": "no test",
       "states:prompt.setlabel": "no test",
@@ -219,10 +235,12 @@
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 4 no test"
+     "port/map.json: 2 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
+     "index: {{index}}",
+     "index: {{index}}",
      "index: {{index}}",
      "index: {{index}}",
      "16 <= N <= 64. Default: 32",
@@ -232,7 +250,7 @@
    {
     "id": "src/apps/bip85.py:Bip85MnemonicScreen",
     "kind": "screen",
-    "status": "stubbed",
+    "status": "ported",
     "legacy": {
      "file": "src/apps/bip85.py",
      "line": 24,
@@ -264,18 +282,14 @@
       "rust/model"
      ],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "table"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {
       "states:bip85.mnemonic": "done"
      }
     },
-    "open": [
-     "widget types the Slint window does not draw yet: table"
-    ],
+    "open": [],
     "legacy_quirks": 0,
     "notes": [
      "index: {{index}}"
@@ -330,7 +344,7 @@
    {
     "id": "src/apps/wallets/screens.py:ConfirmWalletScreen",
     "kind": "screen",
-    "status": "stubbed",
+    "status": "ported",
     "legacy": {
      "file": "src/apps/wallets/screens.py",
      "line": 173,
@@ -358,18 +372,14 @@
       "rust/model"
      ],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "sw"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {
       "states:wallet.confirm": "done"
      }
     },
-    "open": [
-     "widget types the Slint window does not draw yet: sw"
-    ],
+    "open": [],
     "legacy_quirks": 0,
     "notes": []
    },
@@ -400,16 +410,12 @@
      "model": null,
      "modules": [],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "btnm",
-       "ta"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {}
     },
     "open": [
-     "widget types the Slint window does not draw yet: btnm, ta",
      "no port/map.json row for its spec items"
     ],
     "legacy_quirks": 0,
@@ -478,17 +484,14 @@
       "rust/model"
      ],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "table"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {
       "states:mnemonic.export": "no test"
      }
     },
     "open": [
-     "widget types the Slint window does not draw yet: table",
      "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
@@ -513,6 +516,11 @@
      "menus": [],
      "states": [],
      "transitions": [
+      "host.settings.qr: toggle Aim light",
+      "host.settings.qr: toggle Enable QR scanner",
+      "host.settings.qr: toggle Flashlight",
+      "host.settings.qr: toggle Sound",
+      "host.settings.sd: toggle Enable SD card",
       "host.settings.usb: click Cancel",
       "host.settings.usb: toggle Enable USB communication"
      ],
@@ -520,6 +528,7 @@
       "crawl.005",
       "crawl.030",
       "crawl.031",
+      "divergence.settings_usb_error_with_key",
       "edge.002",
       "edge.016",
       "edge.017",
@@ -532,15 +541,12 @@
      "model": "rust/model",
      "modules": [],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "sw"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {}
     },
     "open": [
-     "widget types the Slint window does not draw yet: sw",
      "no port/map.json row for its spec items"
     ],
     "legacy_quirks": 0,
@@ -582,16 +588,12 @@
      "model": "rust/model",
      "modules": [],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "btnm",
-       "ta"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {}
     },
     "open": [
-     "widget types the Slint window does not draw yet: btnm, ta",
      "no port/map.json row for its spec items"
     ],
     "legacy_quirks": 0,
@@ -688,6 +690,12 @@
       "crawl.037",
       "crawl.038",
       "crawl.039",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.001",
       "edge.002",
       "edge.003",
@@ -849,10 +857,8 @@
      "model": null,
      "modules": [],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "table"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {}
     },
@@ -885,10 +891,8 @@
      "model": null,
      "modules": [],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "table"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {}
     },
@@ -899,7 +903,7 @@
    {
     "id": "src/gui/screens/mnemonic.py:NewMnemonicScreen",
     "kind": "screen",
-    "status": "stubbed",
+    "status": "ported",
     "legacy": {
      "file": "src/gui/screens/mnemonic.py",
      "line": 49,
@@ -948,6 +952,12 @@
       "crawl.028",
       "crawl.029",
       "crawl.032",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.003",
       "edge.004",
       "edge.005",
@@ -1007,20 +1017,14 @@
       "rust/model"
      ],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "btnm",
-       "sw",
-       "table"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {
       "states:mnemonic.new": "done"
      }
     },
-    "open": [
-     "widget types the Slint window does not draw yet: btnm, sw, table"
-    ],
+    "open": [],
     "legacy_quirks": 0,
     "notes": [
      "Write it down and never show it to anybody."
@@ -1056,6 +1060,9 @@
       "crawl.017",
       "crawl.018",
       "crawl.019",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
       "edge.021",
       "edge.022",
       "edge.037",
@@ -1071,16 +1078,12 @@
      "model": "rust/model",
      "modules": [],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "btnm",
-       "ta"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {}
     },
     "open": [
-     "widget types the Slint window does not draw yet: btnm, ta",
      "no port/map.json row for its spec items"
     ],
     "legacy_quirks": 0,
@@ -1145,6 +1148,12 @@
       "crawl.037",
       "crawl.038",
       "crawl.039",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.001",
       "edge.002",
       "edge.003",
@@ -1226,16 +1235,12 @@
      "model": null,
      "modules": [],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "btnm",
-       "ta"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {}
     },
     "open": [
-     "widget types the Slint window does not draw yet: btnm, ta",
      "no port/map.json row for its spec items"
     ],
     "legacy_quirks": 0,
@@ -1270,15 +1275,12 @@
      "model": null,
      "modules": [],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "arc"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {}
     },
     "open": [
-     "widget types the Slint window does not draw yet: arc",
      "no port/map.json row for its spec items"
     ],
     "legacy_quirks": 0,
@@ -1360,15 +1362,12 @@
      "model": null,
      "modules": [],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "qrcode"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {}
     },
     "open": [
-     "widget types the Slint window does not draw yet: qrcode",
      "no port/map.json row for its spec items"
     ],
     "legacy_quirks": 0,
@@ -1377,7 +1376,7 @@
    {
     "id": "src/apps/bip85.py:QRWithSD",
     "kind": "screen",
-    "status": "specified",
+    "status": "stubbed",
     "legacy": {
      "file": "src/apps/bip85.py",
      "line": 13,
@@ -1393,20 +1392,24 @@
      "menus": [],
      "states": [],
      "transitions": [],
-     "stories": []
+     "stories": [
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title"
+     ]
     },
     "new": {
      "model": null,
      "modules": [],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "qrcode"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {}
     },
-    "open": [],
+    "open": [
+     "no port/map.json row for its spec items"
+    ],
     "legacy_quirks": 0,
     "notes": []
    },
@@ -1456,12 +1459,8 @@
       "rust/model"
      ],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "btnm",
-       "mbox",
-       "table"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {
       "states:mnemonic.recover": "done",
@@ -1469,7 +1468,6 @@
      }
     },
     "open": [
-     "widget types the Slint window does not draw yet: btnm, mbox, table",
      "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
@@ -1503,15 +1501,12 @@
      "model": null,
      "modules": [],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "sw"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {}
     },
     "open": [
-     "widget types the Slint window does not draw yet: sw",
      "no port/map.json row for its spec items"
     ],
     "legacy_quirks": 0,
@@ -1540,6 +1535,7 @@
      "transitions": [],
      "stories": [
       "crawl.014",
+      "divergence.wallet_address_after_info",
       "edge.004",
       "wallets.browse_default"
      ]
@@ -1618,6 +1614,7 @@
       "crawl.013",
       "crawl.014",
       "crawl.015",
+      "divergence.wallet_address_after_info",
       "edge.003",
       "edge.004",
       "edge.005",
@@ -1662,7 +1659,7 @@
    {
     "id": "src/apps/wallets/screens.py:WalletScreen",
     "kind": "screen",
-    "status": "stubbed",
+    "status": "ported",
     "legacy": {
      "file": "src/apps/wallets/screens.py",
      "line": 8,
@@ -1692,6 +1689,7 @@
       "crawl.013",
       "crawl.014",
       "crawl.015",
+      "divergence.wallet_address_after_info",
       "edge.003",
       "edge.004",
       "edge.005",
@@ -1705,18 +1703,14 @@
       "rust/model"
      ],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "qrcode"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {
       "states:wallet.address": "done"
      }
     },
-    "open": [
-     "widget types the Slint window does not draw yet: qrcode"
-    ],
+    "open": [],
     "legacy_quirks": 0,
     "notes": [
      "{{branch}} address #{{index}}"
@@ -1757,7 +1751,7 @@
    {
     "id": "src/apps/xpubs/screens.py:XPubScreen",
     "kind": "screen",
-    "status": "stubbed",
+    "status": "ported",
     "legacy": {
      "file": "src/apps/xpubs/screens.py",
      "line": 8,
@@ -1796,19 +1790,14 @@
       "rust/model"
      ],
      "renderer": {
-      "slint": "partial",
-      "pending_widget_types": [
-       "qrcode",
-       "sw"
-      ]
+      "slint": "rendered",
+      "pending_widget_types": []
      },
      "port_map": {
       "states:xpub.show": "done"
      }
     },
-    "open": [
-     "widget types the Slint window does not draw yet: qrcode, sw"
-    ],
+    "open": [],
     "legacy_quirks": 0,
     "notes": []
    },
@@ -2041,10 +2030,12 @@
       "alert.key_stored: click OK",
       "storage.flash: click Delete key",
       "storage.flash: click Load key",
-      "storage.flash: click  Back"
+      "storage.flash: click  Back",
+      "storage.select_file: select file"
      ],
      "stories": [
       "crawl.007",
+      "divergence.storage_delete_cancel",
       "edge.059",
       "edge.060"
      ]
@@ -2097,6 +2088,7 @@
      "stories": [
       "crawl.005",
       "crawl.031",
+      "divergence.settings_usb_error_with_key",
       "edge.002",
       "edge.017",
       "edge.031",
@@ -2333,6 +2325,12 @@
       "crawl.037",
       "crawl.038",
       "crawl.039",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.001",
       "edge.002",
       "edge.003",
@@ -2489,6 +2487,12 @@
       "crawl.028",
       "crawl.029",
       "crawl.032",
+      "divergence.bip85_bytes_refused",
+      "divergence.bip85_wif_title",
+      "divergence.bip85_xprv_title",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.003",
       "edge.004",
       "edge.005",
@@ -2607,6 +2611,9 @@
       "crawl.025",
       "crawl.028",
       "crawl.029",
+      "divergence.settings_usb_error_with_key",
+      "divergence.storage_delete_cancel",
+      "divergence.wallet_address_after_info",
       "edge.025",
       "edge.026",
       "edge.027",
@@ -2664,6 +2671,7 @@
      ],
      "stories": [
       "crawl.005",
+      "divergence.settings_usb_error_with_key",
       "edge.002"
      ]
     },
@@ -2778,6 +2786,7 @@
       "crawl.013",
       "crawl.014",
       "crawl.015",
+      "divergence.wallet_address_after_info",
       "edge.003",
       "edge.004",
       "edge.005",
@@ -2832,6 +2841,7 @@
       "crawl.013",
       "crawl.014",
       "crawl.015",
+      "divergence.wallet_address_after_info",
       "edge.004",
       "wallets.browse_default",
       "wallets.rename"

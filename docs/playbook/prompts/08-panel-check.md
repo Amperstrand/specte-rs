@@ -1,5 +1,10 @@
 # Task: panel check, camera photo versus firmware framebuffer (Part 08)
 
+> **UNDER REVISION, do not run as written (after Part 00, 2026-12-05).** `prior-art.md` found that
+> two in-house labgrid rigs exist (`micronuts/tools/hil`, `gm65-scanner/tools/hil`) whose rig
+> pattern should be reused instead of a new workspace. The file is rewritten against that survey before it is used again.
+
+
 You are a computer-vision engineer. Goal: a tool that decides whether the panel of a device shows
 what its firmware says it drew. It compares a camera photo with the firmware's own framebuffer
 dump. It never compares with simulator images.

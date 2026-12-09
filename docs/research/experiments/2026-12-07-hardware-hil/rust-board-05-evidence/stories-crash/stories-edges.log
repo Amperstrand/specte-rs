@@ -1,0 +1,9 @@
+board: no SD card; a story stops as skipped at its first step that needs one
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-mission-hw/tools/run_stories.py", line 344, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/root/src/worktrees/specte-rs-mission-hw/tools/run_stories.py", line 277, in main
+    print(f"identity: board {got[0][:16]} ends at {got[2]}; image {need[0][:16]} ends at {need[2]}: "
+                             ~~~~~~^^^^^
+TypeError: 'NoneType' object is not subscriptable

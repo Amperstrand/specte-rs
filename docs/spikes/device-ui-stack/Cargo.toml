@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["slint-mcu-probe", "baseline-probe", "real-ui", "model-probe"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Copied from specte-rs rust/Cargo.toml so the numbers use the project's release profile.
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

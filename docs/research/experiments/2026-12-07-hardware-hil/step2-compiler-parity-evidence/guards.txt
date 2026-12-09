@@ -1,0 +1,29 @@
+# 2026-12-08 08:02 CET: what the harness does with a simulator binary that is not what its tree builds; one story each
+
+== old-checkout-frozen: env SPECTER_LEGACY_ROOT=/root/src/specter-diy tools/netns-exec .venv/bin/python tools/run_stories.py --target legacy_sim --suite recorded crawl.006
+    raise RuntimeError(f"newer than {mp}, so its frozen application is not what the tree builds: {names}. "
+RuntimeError: newer than /root/src/specter-diy/bin/micropython_unix, so its frozen application is not what the tree builds: src/platform.py, src/specter.py, src/config_default.py and 11 more. Rebuild the simulator (make unix), or run it on 
+rc=1
+
+== old-checkout-source: env SPECTER_LEGACY_ROOT=/root/src/specter-diy SPECTER_LEGACY_CODE=source tools/netns-exec .venv/bin/python tools/run_stories.py --target legacy_sim --suite recorded crawl.006
+simulator: source application of commit 564510f, tree 8eab8c3db924 (src/ clean); binary fdf063db of 2716664 bytes, built 2026-11-26 15:41
+crawl.006 PASS 8/8 steps    6.8 s
+rc=0
+   identity record: {"code": "source", "specter": "/root/src/specter-diy/src/specter.py", "commit": "564510f62cc1157624e69e9f4b53ae1a43689bb8", "tree": {"head": "8eab8c3db924", "src": "clean"}, "binary": ["/root/src/specter-diy/bin/micropython_unix", 2716664, "fdf063db40e43d12ac4
+
+== worktree-frozen: env SPECTER_LEGACY_ROOT=/root/src/worktrees/specter-diy-hil-spike tools/netns-exec .venv/bin/python tools/run_stories.py --target legacy_sim --suite recorded crawl.006
+simulator: frozen application of commit df34917, tree df3491737182 (src/ modified, the tree's src/ current); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32
+crawl.006 PASS 8/8 steps    6.8 s
+rc=0
+   identity record: {"code": "frozen", "specter": "specter.py", "commit": "df34917371821cc422ff568afcc1e69130ef7cfc", "tree": {"head": "df3491737182", "src": "modified", "frozen": "current"}, "binary": ["/root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix", 2592184, "5
+
+== worktree-source-with-MICROPYPATH: env SPECTER_LEGACY_ROOT=/root/src/worktrees/specter-diy-hil-spike SPECTER_LEGACY_CODE=source MICROPYPATH=: tools/netns-exec .venv/bin/python tools/run_stories.py --target legacy_sim --suite recorded crawl.006
+simulator: source application of commit df34917, tree df3491737182 (src/ modified); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32
+crawl.006 PASS 8/8 steps    6.9 s
+rc=0
+   identity record: {"code": "source", "specter": "/root/src/worktrees/specter-diy-hil-spike/src/specter.py", "commit": "df34917371821cc422ff568afcc1e69130ef7cfc", "tree": {"head": "df3491737182", "src": "modified"}, "binary": ["/root/src/worktrees/specter-diy-hil-spike/bin/micro
+
+# the tree changed and the binary not: seen at the time the record below was taken; its log is guard-stale-binary.log
+    raise RuntimeError(f"{newer[0]} and {len(newer) - 1} more files of the tree are newer than {mp}: its "
+RuntimeError: src/apps/xpubs/xpubs.py and 0 more files of the tree are newer than /root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix: its frozen application is not what the tree builds. Rebuild the simulator (make unix), or run 
+rc=1

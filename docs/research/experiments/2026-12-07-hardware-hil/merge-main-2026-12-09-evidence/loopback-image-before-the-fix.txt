@@ -1,0 +1,13 @@
+# tools/run_stories.py as it was committed (2b61bef), the finding of the board lane for this lane (rust-board-05-main-on-the-board.md):
+# --image against the Rust port, here the port behind its loopback, stops on a TypeError
+# .venv/bin/python tools/run_stories.py --target serial --console socket://127.0.0.1:7137 --image /tmp/opencode/hil-spike/build-s.bin --wipe --suite wallet_types
+board: no SD card; a story stops as skipped at its first step that needs one
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-hil-spike/tools/run_stories.py", line 372, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/root/src/worktrees/specte-rs-hil-spike/tools/run_stories.py", line 291, in main
+    print(f"identity: board {got[0][:16]} ends at {got[2]}; image {need[0][:16]} ends at {need[2]}: "
+                             ~~~~~~^^^^^
+TypeError: 'NoneType' object is not subscriptable
+rc=1

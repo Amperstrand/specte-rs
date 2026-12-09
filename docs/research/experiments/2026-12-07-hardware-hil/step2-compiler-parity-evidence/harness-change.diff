@@ -1,0 +1,384 @@
+diff --git a/README.md b/README.md
+index 49ccc0e..a05472d 100644
+--- a/README.md
++++ b/README.md
+@@ -25,10 +25,19 @@ Everything is data in `spec/`. The same generated Robot suites run against every
+ | executor | what it is | judged by |
+ |---|---|---|
+ | `spec` | pure-Python interpreter of the spec (`python/specter_harness/spec.py`) | the generated suites replay in the model |
+-| `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation: the oracle | the same suites, on a private network namespace |
++| `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation, run from the bytecode frozen into its unix build: the oracle | the same suites, on a private network namespace |
+ | `rust_sim` | `rust/sim`: Rust navigation core (`rust/model`) + Slint renderer, same snapshot protocol | the same suites |
+ | `serial` | the STM32F469I-DISCO board over a test console (playbook parts 06, 07 and 11) | planned |
+ 
++The legacy simulator runs the application from the bytecode that `mpy-cross` froze into its unix
++build, the compiler of the device's image, so that nothing depends on which compiler the two targets
++got. A binary whose frozen bytecode is not what its source tree builds is refused (rebuild it with
++`make unix`); `SPECTER_LEGACY_CODE=source` compiles the tree at run time instead, as every run did
++before 2026-12-08 (the two compilers order a menu differently where the application builds an
++`OrderedDict` from a dict literal, IMP-034). `SPECTER_LEGACY_BOOT=<boot.py of the device>` gives
++the simulator the version, the bootloader lock and the build type that file injects on the device;
++without it the simulator reports `unknown`, `unix` and unlocked, as the project's own simulator does.
++
+ `tools/gate.sh` runs the first three and refuses a stale spec, suite or map (`quick` leaves out
+ the legacy simulator). `tools/status.py` prints the current numbers of each executor and each
+ map; the counts in this file are dated and go stale, that tool does not. On 2026-12-07 the three
+diff --git a/python/specter_harness/device.py b/python/specter_harness/device.py
+index a8da550..62caa0a 100644
+--- a/python/specter_harness/device.py
++++ b/python/specter_harness/device.py
+@@ -161,7 +161,7 @@ class DeviceSession:
+ 
+     def __init__(self, target: str = "legacy_sim", legacy_root=None, network: str = "regtest",
+                  fresh: bool = True, screenshots: bool = False, log_path: Path | None = None,
+-                 artifacts: Path | str = "artifacts"):
++                 artifacts: Path | str = "artifacts", legacy_code: str | None = None):
+         self.target = target
+         self.artifacts = Path(artifacts)
+         self.artifacts.mkdir(parents=True, exist_ok=True)
+@@ -170,7 +170,7 @@ class DeviceSession:
+         self._backend = None
+         if target == "legacy_sim":
+             sim = LegacySim(legacy_root=legacy_root, network=network, fresh=fresh, screenshots=screenshots,
+-                            log_path=log_path or (self.artifacts / "legacy-sim.log"))
++                            log_path=log_path or (self.artifacts / "legacy-sim.log"), code=legacy_code)
+             sim.start()
+             self._backend = sim
+             self.gui = sim.gui
+@@ -192,7 +192,8 @@ class DeviceSession:
+             self.usb = backend.usb
+         elif target == "serial":
+             # the legacy firmware on a board, over the trace console of its serial line
+-            board = SerialBoard(fresh=fresh, log_path=log_path or (self.artifacts / "board.log"))
++            board = SerialBoard(fresh=fresh, screenshots=screenshots,
++                                log_path=log_path or (self.artifacts / "board.log"))
+             board.start()
+             self._backend = board
+             self.gui = board.gui
+diff --git a/python/specter_harness/legacy_sim.py b/python/specter_harness/legacy_sim.py
+index bac75cd..c767f97 100644
+--- a/python/specter_harness/legacy_sim.py
++++ b/python/specter_harness/legacy_sim.py
+@@ -10,10 +10,27 @@ entry point and connects its three TCP channels:
+ 
+ Port 8787 is also used by unrelated services on shared hosts. When it is taken,
+ run the whole test process inside a network namespace (tools/netns-exec).
++
++The code the simulator runs. By default (code="frozen", or SPECTER_LEGACY_CODE=frozen)
++the application is loaded from the bytecode that bin/mpy-cross froze into the unix binary
++at build time: the compiler that makes the board's image. A simulator that compiles the
++source tree at run time is the board's equal only where no behaviour depends on the compiler,
++and at least one does: the order of an OrderedDict built from a dict literal. code="source"
++compiles the tree of the legacy root at run time instead, as the simulator did before.
++
++With code="frozen" a simulator is refused whose binary carries no frozen application, and one
++that is older than a file its build freezes (identity() records what it runs, and the commit the
++binary names): it would stand in for another build. A variable MICROPYPATH in the environment
++never reaches the simulator.
++
++SPECTER_LEGACY_BOOT=<boot.py of the device> (opt-in) gives the platform module what that file
++injects on the device: the version, whether the bootloader is locked, the build type. The
++simulator has no boot.py and reports a version of its own.
+ """
+ 
+ from __future__ import annotations
+ 
++import hashlib
+ import json
+ import os
+ import queue
+@@ -32,6 +49,8 @@ TRACE_SIM = REPO / "tools" / "legacy_sim" / "trace_sim.py"
+ GUI_PORT = 8787
+ USB_PORT = 8789
+ QR_PORT = 22849
++CODES = ("frozen", "source")
++FROZEN_SOURCES = ("src", "f469-disco/libs", "manifests")
+ 
+ 
+ def default_legacy_root() -> Path:
+@@ -41,6 +60,41 @@ def default_legacy_root() -> Path:
+     return Path("/root/src/specter-diy")
+ 
+ 
++def default_code() -> str:
++    return os.environ.get("SPECTER_LEGACY_CODE", "frozen")
++
++
++def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
++    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
++
++
++def newer_sources(root: Path, built: float) -> list[str]:
++    """Files of the tree that the unix build freezes and that are newer than `built`, newest first."""
++    out = []
++    for name in FROZEN_SOURCES:
++        base = root / name
++        if base.is_dir():
++            out += [p for p in base.rglob("*.py") if p.stat().st_mtime > built]
++    return sorted((str(p.relative_to(root)) for p in out), key=lambda n: (root / n).stat().st_mtime, reverse=True)
++
++
++def tree_state(root: Path, built: float | None = None) -> dict:
++    """The source tree of the legacy root: its head, whether src/ has uncommitted changes, and,
++    given the time its simulator binary was built, whether that binary is older than a file the
++    unix build freezes ("frozen": current or stale).
++
++    Every make re-freezes the application, so a binary older than a source file does not run
++    that file, and one that is newer was built from what the tree holds, committed or not. A
++    tree without git gives unknown for head and src."""
++    head = _git(root, "rev-parse", "--short=12", "HEAD")
++    out = {"head": head.stdout.strip() if head.returncode == 0 else None,
++           "src": "unknown" if head.returncode != 0 else
++           ("modified" if _git(root, "status", "--porcelain", "--", "src").stdout.strip() else "clean")}
++    if built is not None:
++        out["frozen"] = "stale" if newer_sources(root, built) else "current"
++    return out
++
++
+ def port_free(port: int) -> bool:
+     with socket.socket() as s:
+         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+@@ -285,7 +339,8 @@ class LegacySim:
+     """Context manager: launch the legacy simulator with the trace GUI, connect channels."""
+ 
+     def __init__(self, legacy_root: Path | str | None = None, network: str = "regtest", fresh: bool = True,
+-                 screenshots: bool = False, log_path: Path | None = None, gui_port: int = GUI_PORT):
++                 screenshots: bool = False, log_path: Path | None = None, gui_port: int = GUI_PORT,
++                 code: str | None = None):
+         self.legacy_root = Path(legacy_root) if legacy_root else default_legacy_root()
+         self.network = network
+         self.fresh = fresh
+@@ -294,6 +349,10 @@ class LegacySim:
+         self.usb_port = gui_port + 2
+         self.qr_port = 22849
+         self.log_path = log_path
++        self.code = code or default_code()
++        if self.code not in CODES:
++            raise ValueError(f"unknown code {self.code!r} for the simulator: {', '.join(CODES)}")
++        self.identity_info: dict | None = None
+         self._workdir: Path | None = None
+         self.proc: subprocess.Popen | None = None
+         self.xvfb: XvfbDisplay | None = None
+@@ -336,24 +395,32 @@ class LegacySim:
+         shared_fs = self.shared_cwd / "fs"
+         if not self.fresh and shared_fs.is_dir():
+             shutil.copytree(shared_fs, self._workdir / "fs")  # keep the persisted device state
+-        env = dict(os.environ, SPECTER_LEGACY_ROOT=str(self.legacy_root), SPECTER_NETWORK=self.network)
++        env = dict(os.environ, SPECTER_LEGACY_ROOT=str(self.legacy_root), SPECTER_NETWORK=self.network,
++                   SPECTER_LEGACY_CODE=self.code)
++        env.pop("MICROPYPATH", None)
+         if self.screenshots:
+             self.xvfb = XvfbDisplay()
+             self.xvfb.__enter__()
+             env.update(SDL_VIDEODRIVER="x11", SDL_AUDIODRIVER="dummy", DISPLAY=self.xvfb.display)
+         else:
+             env.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
++        if self.code == "frozen":
++            try:
++                self._check_frozen(mp)
++            except Exception:
++                self.stop()
++                raise
+         self._log = open(self.log_path, "wb") if self.log_path else subprocess.DEVNULL
+         cmd = [str(mp), str(TRACE_SIM)]
+         try:
+             self.proc = subprocess.Popen(cmd, cwd=str(self.cwd), env=env, stdout=self._log,
+                                          stderr=subprocess.STDOUT, start_new_session=True)
++            self._wait_port(self.gui_port)
++            self.gui = GuiChannel(self.gui_port)
++            self.identity_info = self.identity()
+         except Exception:
+-            if self.xvfb is not None:
+-                self.xvfb.__exit__()
++            self.stop()
+             raise
+-        self._wait_port(self.gui_port)
+-        self.gui = GuiChannel(self.gui_port)
+         # The USB port (8789) is only opened by the legacy firmware once the
+         # USB host is enabled, which happens when the MAIN MENU is reached
+         # (USBHost has no button, so Specter.mainmenu enables it). Before
+@@ -366,6 +433,47 @@ class LegacySim:
+         except TimeoutError:
+             self.qr = None
+ 
++    def _check_frozen(self, mp: Path) -> None:
++        """Before anything runs: no file the unix build freezes is newer than the binary.
++
++        A binary whose frozen application is older than its source tree, or of another lineage,
++        would mix its frozen modules with modules of the tree (seen: NameError at start), so it is
++        refused here rather than started."""
++        newer = newer_sources(self.legacy_root, mp.stat().st_mtime)
++        if newer:
++            names = ", ".join(newer[:3]) + (f" and {len(newer) - 3} more" if len(newer) > 3 else "")
++            raise RuntimeError(f"newer than {mp}, so its frozen application is not what the tree builds: {names}. "
++                               f"Rebuild the simulator (make unix), or run it on the source tree with code='source'.")
++
++    def identity(self) -> dict:
++        """What this simulator runs, checked against what was asked for.
++
++        The application says itself where specter was loaded from (the frozen name or a file of
++        the source tree) and which commit git_info names; the binary (digest, size, time) and the
++        state of the source tree are read on the host. With code="frozen" a simulator that loaded
++        specter from the tree raises RuntimeError."""
++        mp = self.legacy_root / "bin" / "micropython_unix"
++        self.gui.command({"cmd": "identity"})
++        with self.gui.lock:
++            answer = next((e for e in reversed(self.gui.trace) if e.get("event") == "identity"), None)
++        if answer is None:
++            raise RuntimeError("the simulator did not say where it loaded the application from")
++        stat = mp.stat()
++        info = {"code": answer["code"], "specter": answer["specter"],
++                "application": {"commit": answer["commit"]}, "boot": answer.get("boot", {}),
++                "tree": tree_state(self.legacy_root, stat.st_mtime if self.code == "frozen" else None),
++                "binary": {"path": str(mp), "bytes": stat.st_size, "sha256": hashlib.sha256(mp.read_bytes()).hexdigest(),
++                           "built": time.strftime("%Y-%m-%d %H:%M", time.localtime(stat.st_mtime))}}
++        if self.code == "frozen" and info["code"] != "frozen":
++            raise RuntimeError(f"{mp} carries no frozen application: the simulator loaded specter from "
++                               f"{answer['specter']}. Build it with FROZEN_MANIFEST=manifests/unix.py, "
++                               f"or run it on the source tree with code='source'.")
++        if self.code == "frozen" and info["tree"]["frozen"] == "stale":
++            raise RuntimeError(f"the frozen application of {mp} is of commit {answer['commit'][:7]}, and files "
++                               f"of {self.legacy_root} are newer than the binary: rebuild the simulator, or run "
++                               f"it on the source tree with code='source'.")
++        return info
++
+     def _wait_port(self, port: int, timeout: float = 20.0) -> None:
+         deadline = time.monotonic() + timeout
+         while time.monotonic() < deadline:
+diff --git a/tools/legacy_sim/trace_sim.py b/tools/legacy_sim/trace_sim.py
+index a42d85f..44cf711 100644
+--- a/tools/legacy_sim/trace_sim.py
++++ b/tools/legacy_sim/trace_sim.py
+@@ -59,6 +59,12 @@ for p in (LEGACY_ROOT + "/src",
+     if p not in sys.path:
+         sys.path.append(p)
+ 
++CODE = _env("SPECTER_LEGACY_CODE", "frozen")
++if CODE not in ("frozen", "source"):
++    raise SystemExit("SPECTER_LEGACY_CODE must be frozen or source, not %r" % CODE)
++if CODE == "frozen":
++    sys.path.insert(0, "")
++
+ # make sure USB is enabled (same as the legacy integration simulator.py)
+ from specter import Specter
+ Specter.usb = True
+@@ -781,5 +787,62 @@ class TraceGUI(TCPGUI):
+ # main.py imports TCPGUI lazily from gui.tcp_gui -> swap the class there
+ gui.tcp_gui.TCPGUI = TraceGUI
+ 
++
++def _mirror_boot():
++    """What boot.py injects into the platform module on the device, when SPECTER_LEGACY_BOOT names
++    that file: the version, whether the bootloader is locked, the build type. The simulator has no
++    boot.py, so it reports a version of its own ("unknown", build type unix, unlocked); with the
++    file it reports what the device reports."""
++    path = _env("SPECTER_LEGACY_BOOT", "")
++    mirrored = {}
++    if not path:
++        return mirrored
++    import platform
++    with open(path) as f:
++        for raw in f.read().split("\n"):
++            line = raw.strip()
++            if line.startswith('version = "') and line.endswith('"'):
++                platform.version = line[len('version = "'):-1]
++                mirrored["version"] = True
++            elif line.startswith("platform.bootloader_locked = "):
++                platform.bootloader_locked = line.endswith("True")
++                mirrored["bootloader_locked"] = platform.bootloader_locked
++            elif line.startswith('platform.build_type = "') and line.endswith('"'):
++                platform.build_type = line[len('platform.build_type = "'):-1]
++                mirrored["build_type"] = platform.build_type
++    return mirrored
++
++
++def _code_identity():
++    """Where the application was loaded from, the commit git_info names (unknown without it), and
++    what a boot.py gave the platform module."""
++    import specter
++    frozen = not specter.__file__.startswith("/")
++    try:
++        import git_info
++        commit = getattr(git_info, "COMMIT", None) or "unknown"
++    except ImportError:
++        commit = "unknown"
++    return {"code": "frozen" if frozen else "source", "specter": specter.__file__, "commit": commit,
++            "boot": BOOT}
++
++
++BOOT = _mirror_boot()
++
++
++_trace_dispatch = TraceGUI._dispatch
++
++
++async def _dispatch_with_identity(self, name, cmd):
++    if name == "identity":
++        answer = {"event": "identity"}
++        answer.update(_code_identity())
++        self._write(answer)
++        return None
++    return await _trace_dispatch(self, name, cmd)
++
++
++TraceGUI._dispatch = _dispatch_with_identity
++
+ import main
+ main.main(network=NETWORK)
+diff --git a/tools/run_stories.py b/tools/run_stories.py
+index af61451..adb4878 100644
+--- a/tools/run_stories.py
++++ b/tools/run_stories.py
+@@ -11,6 +11,11 @@ On the simulator (the same steps, for comparison; the simulator needs its TCP po
+ 
+   tools/netns-exec .venv/bin/python tools/run_stories.py --target legacy_sim --suite recorded
+ 
++The simulator runs the application from the bytecode frozen into its binary, the board's
++compiler (--legacy-code source compiles the tree at run time instead), and the run's summary
++records what it ran: the binary's digest, the commit its frozen application names, and whether
++the source tree still builds that.
++
+ A story runs from a fresh device through the same steps on every target: the
+ two PIN entries of the boot, then every recorded step, each one checked against
+ what the story expects, with the semantics of the Robot keywords. On a board a
+@@ -158,10 +163,10 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
+     return res
+ 
+ 
+-def new_session(target: str, out: Path):
++def new_session(target: str, out: Path, legacy_code: str | None = None):
+     from specter_harness.device import DeviceSession
+ 
+-    return DeviceSession(target=target, fresh=True, artifacts=str(out / "artifacts"))
++    return DeviceSession(target=target, fresh=True, artifacts=str(out / "artifacts"), legacy_code=legacy_code)
+ 
+ 
+ def main() -> int:
+@@ -174,6 +179,9 @@ def main() -> int:
+     ap.add_argument("--against", type=Path,
+                     help="traces directory of a run on another target; every story's trace is compared with its file there")
+     ap.add_argument("--out", type=Path, default=ROOT / "build" / "stories")
++    ap.add_argument("--legacy-code", choices=["frozen", "source"],
++                    help="what the simulator runs: the bytecode frozen into its binary (default, the board's "
++                         "compiler) or the source tree compiled at run time (default: SPECTER_LEGACY_CODE, frozen)")
+     args = ap.parse_args()
+     if args.console:
+         os.environ["SPECTER_BOARD_CONSOLE"] = args.console
+@@ -216,7 +224,16 @@ def main() -> int:
+         sid = story["id"]
+         d = None
+         try:
+-            d = new_session(args.target, out)
++            d = new_session(args.target, out, args.legacy_code)
++            if args.target == "legacy_sim" and "simulator" not in summary:
++                summary["simulator"] = d._backend.identity_info
++                sim = summary["simulator"]
++                tree = sim["tree"]
++                frozen = (f", the tree's src/ {tree['frozen']}" if "frozen" in tree else "")
++                boot = f"; what boot.py gives the device: {', '.join(sorted(sim['boot']))}" if sim.get("boot") else ""
++                print(f"simulator: {sim['code']} application of commit {sim['application']['commit'][:7]}, "
++                      f"tree {tree['head']} (src/ {tree['src']}{frozen}); binary {sim['binary']['sha256'][:8]} of "
++                      f"{sim['binary']['bytes']} bytes, built {sim['binary']['built']}{boot}", flush=True)
+             r = run_story(d, story, absent)
+             path = out / "traces" / f"{sid}.{args.target}.json"
+             path.parent.mkdir(parents=True, exist_ok=True)

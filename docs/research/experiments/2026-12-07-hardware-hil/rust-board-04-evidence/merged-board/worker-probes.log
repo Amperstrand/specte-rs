@@ -1,0 +1,45 @@
+- seat f469-specter-film taken as specte-rs#mission-20261208~est=10m~merged-probes
+- console rfc2217://ai-legion-small:39469
+- the board runs the image (0x577de0e7), and is reset over the console
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":1}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 270 ms, 1487512 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1584852,"crc32":"0x577de0e7"},"image_ms":37,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 50 ms to draw, 141 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- and it comes up on its own reset
+== session 20:48:16Z
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":1}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 270 ms, 1487512 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1584852,"crc32":"0x577de0e7"},"image_ms":37,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 50 ms to draw, 141 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+reset sent; booted: True
+- identity: PASS in 0 s
+- recover: PASS in 37.055 s
+- session: PASS in 31.071 s (the defect is gone: the probe can join the journeys)
+PASS: journey.json and console.log are in /tmp/opencode/mission/merged/probe-session
+== export-more 20:50:05Z
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":2}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 270 ms, 1487512 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1584852,"crc32":"0x577de0e7"},"image_ms":37,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 50 ms to draw, 141 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+reset sent; booted: True
+- identity: PASS in 0 s
+- recover: PASS in 37.985 s
+- export-more: PASS in 67.898 s (the defect is gone: the probe can join the journeys)
+PASS: journey.json and console.log are in /tmp/opencode/mission/merged/probe-export-more
+MERGED_PROBES_DONE rc=0 20:52:37Z
+- seat f469-specter-film released

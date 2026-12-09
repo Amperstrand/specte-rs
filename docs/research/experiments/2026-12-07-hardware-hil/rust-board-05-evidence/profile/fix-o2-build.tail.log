@@ -1,0 +1,3 @@
+# the tail of fix-o2-build.log (2 lines)
+   Compiling specte-board v0.1.0 (/root/src/worktrees/specte-rs-mission-hw/rust/board/firmware)
+    Finished `release` profile [optimized + debuginfo] target(s) in 18.70s

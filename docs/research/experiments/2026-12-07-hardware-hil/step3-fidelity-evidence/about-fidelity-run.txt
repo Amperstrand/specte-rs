@@ -1,0 +1,6 @@
+# 2026-12-08 19:34:27 CET: the simulator with both knobs (SPECTER_LEGACY_SD=absent, SPECTER_LEGACY_BOOT=boot.py of the device) on the story of the About screen, for its layout trace (traces/crawl.033.simulator-fidelity.layout.json); the run's lines, then the summary without its traces:
+simulator: frozen application of commit df34917, tree df3491737182 (src/ modified, the tree's src/ current); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32; what boot.py gives the device: bootloader_locked, build_type, version; no SD card
+simulator: no SD card; a story stops as skipped at its first step that needs one
+crawl.033 PASS 4/4 steps    3.4 s
+{"target": "legacy_sim", "suite": "recorded", "stories": {"crawl.033": {"ok": true, "steps_total": 4, "seconds": 3.4, "steps_passed": 4}}, "simulator": {"code": "frozen", "specter": "specter.py", "application": {"commit": "df34917371821cc422ff568afcc1e69130ef7cfc"}, "boot": {"version": true, "build_type": "disco", "bootloader_locked": true}, "sd": "absent", "tree": {"head": "df3491737182", "src": "modified", "frozen": "current"}, "binary": {"path": "/root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix", "bytes": 2592184, "sha256": "5c9701c2677b917208f461fd2fcc54e5a58a0a888df140e74032f25888b0bb2b", "built": "2026-12-08 06:32"}}, "passed": 1, "failed": 0, "skipped": 0, "not_judged": 0}
+# exit status: 0

@@ -1,0 +1,183 @@
+--- a/tools/crawl_legacy.py
++++ b/tools/crawl_legacy.py
+@@ -27,6 +27,7 @@
+ 
+ import argparse
+ import json
++import os
+ import re
+ import sys
+ import time
+@@ -42,6 +43,7 @@
+ STORY_FILE = ROOT / "spec" / "stories" / "recorded.json"
+ EDGE_FILE = ROOT / "spec" / "stories" / "recorded_edges.json"   # nightly tier, see gen_robot.py
+ NIGHTLY_TAG = "edge"
++IDENTITY = os.environ.get("CRAWL_IDENTITY", "visual")   # visual (the recorded key) | semantic (Experiment A)
+ PHRASE = "abandon abandon abandon abandon abandon abandon abandon abandon abandon about abandon about"
+ PIN = "1234"
+ NETWORK = "regtest"  # DeviceSession default network of the legacy simulator
+@@ -77,11 +79,63 @@
+     return text
+ 
+ 
++def buttons_of(snap: dict) -> list[str]:
++    return [normalize_label(b.get("text", "")) for b in snap.get("buttons", [])
++            if not b.get("key") and not b.get("ina")]
++
++
+ def sid_of(snap: dict) -> str:
+-    buttons = [normalize_label(b.get("text", "")) for b in snap.get("buttons", [])
+-               if not b.get("key") and not b.get("ina")]
+     return json.dumps([snap.get("screen"), bool(snap.get("popup")), mask(snap.get("title")),
+-                       mask(snap.get("note")), buttons], ensure_ascii=False)
++                       mask(snap.get("note")), buttons_of(snap)], ensure_ascii=False)
++
++
++def sem_mask(text: str | None) -> str | None:
++    """Volatile content of free text (labels, messages): everything a fresh device, a fresh
++    key or a fresh file name changes. The structure of the text stays."""
++    if not text:
++        return text
++    t = mask(text)
++    t = re.sub(r"\[<hex>", "[<fp>", t)   # keep the derivation path, drop the fingerprint
++    t = re.sub(r"\b(?:[0-9a-z]{4,6}\s+){3,}[0-9a-z]{4,6}\b", "<chunks>", t)   # address and xpub chunks
++    t = re.sub(r"/root/src/specter-diy", "<legacy>", t)
++    t = re.sub(r"\b[0-9a-z]*[0-9][0-9a-z]{7,}\b", "<id>", t)   # long alphanumeric ids (file names)
++    return t
++
++
++def sid_semantic(snap: dict, with_network: bool = True) -> str:
++    """The visual identity plus what the screen shows in its labels and message and the
++    network it is shown on: two visits that look alike but differ in any of these are two
++    states. The anti-phishing words of the PIN screen are random per device."""
++    labels = snap.get("labels") or []
++    if snap.get("screen") == "PinScreen":
++        labels = [l for l in labels if not re.fullmatch(r"[a-z]{3,8}", l.strip())]
++    return json.dumps([snap.get("screen"), bool(snap.get("popup")), sem_mask(snap.get("title")),
++                       sem_mask(snap.get("note")), buttons_of(snap),
++                       snap.get("network") if with_network else None,
++                       [sem_mask(l) for l in labels], sem_mask(snap.get("message"))], ensure_ascii=False)
++
++
++def base_of(snap: dict) -> str:
++    """Identity without the incoming action."""
++    if IDENTITY in ("semantic", "full"):
++        return sid_semantic(snap)
++    if IDENTITY in ("content", "history"):
++        return sid_semantic(snap, with_network=False)
++    return sid_of(snap)
++
++
++def key_of(snap: dict, steps: list | None = None) -> str:
++    """Identity of a screen. `history` and `full` add the action that led to it: a screen that
++    carries a mode the firmware keeps off-screen is one state per way of reaching it.
++    `history` = labels, message, incoming action; `full` = the same plus the network."""
++    base = base_of(snap)
++    if IDENTITY in ("history", "full") and steps:
++        return json.dumps(["via", base, ckey(steps)], ensure_ascii=False)
++    return base
++
++
++def is_boot(ctx: dict, snap: dict) -> bool:
++    return base_of(snap) in ctx["boot_sids"]
+ 
+ 
+ def trim(snap: dict) -> dict:
+@@ -210,12 +264,12 @@
+     """Fresh device: set a PIN, land on the initial menu. The screens seen are the boot identity."""
+     ctx.setdefault("boot_screens", [])
+     snap = d.current_screen(timeout=60)
+-    ctx["boot_sids"].add(sid_of(snap))
++    ctx["boot_sids"].add(key_of(snap))
+     if not ctx["boot_screens"]:
+         ctx["boot_screens"].append(trim(snap))
+     d.enter_pin(PIN)
+     snap = observe(d)
+-    ctx["boot_sids"].add(sid_of(snap))
++    ctx["boot_sids"].add(key_of(snap))
+     if len(ctx["boot_screens"]) < 2:
+         ctx["boot_screens"].append(trim(snap))
+     d.enter_pin(PIN)
+@@ -263,9 +317,9 @@
+                 ctx["skipped"].append({"node": node, "label": label, "screen": short(snap)})
+ 
+ 
+-def explore(d: DeviceSession, ctx: dict, snap: dict, deadline: float, log) -> None:
++def explore(d: DeviceSession, ctx: dict, snap: dict, deadline: float, log, came_by: list | None = None) -> None:
+     depth = 0
+-    cur = sid_of(snap)
++    cur = key_of(snap, came_by)
+     while depth < MAX_DEPTH and time.monotonic() < deadline:
+         remember_node(ctx, cur, snap)
+         fresh = fresh_candidates(ctx, cur)
+@@ -286,13 +340,15 @@
+                 snap = observe(d)
+             except Exception as ex:  # noqa: BLE001
+                 raise SessionDead(str(ex))
+-            if sid_of(snap) in ctx["boot_sids"] or sid_of(snap) != e["to"]:
++            back_steps = [{"do": "click", "label": label}]
++            if is_boot(ctx, snap) or key_of(snap, back_steps) != e["to"]:
+                 return
+-            cur = sid_of(snap)
++            cur = key_of(snap, back_steps)
+             depth += 1
+             continue
+         c = fresh[0]
+-        edge = {"from": cur, "steps": c["steps"], "to": None, "snap": None, "session": ctx["session"]}
++        edge = {"from": cur, "steps": c["steps"], "to": None, "snap": None, "session": ctx["session"],
++                "from_snap": trim(snap)}
+         ctx["tried"][(cur, ckey(c["steps"]))] = edge
+         ctx["edges"].append(edge)
+         what = c["steps"][-1].get("label") or c["steps"][-1].get("value")
+@@ -309,14 +365,14 @@
+                 snap = d.current_screen(timeout=8)
+             except Exception as ex2:  # noqa: BLE001
+                 raise SessionDead(str(ex2))
+-            cur = sid_of(snap)
++            cur = key_of(snap, c["steps"])
+             continue
+-        new = sid_of(snap)
++        new = key_of(snap, c["steps"])
+         edge["to"] = new
+         edge["snap"] = trim(snap)
+         remember_node(ctx, new, snap)
+         log(f"  {short(ctx['nodes'][cur])} --{what}--> {short(snap)}")
+-        if new in ctx["boot_sids"]:
++        if is_boot(ctx, snap):
+             return  # the device was wiped or reset: nothing of this session is left
+         cur = new
+         depth += 1
+@@ -334,7 +390,7 @@
+                 raise SessionDead(str(ex))
+             log(f"  replay failed at {short(ctx['nodes'].get(e['from']))}: {type(ex).__name__} {str(ex)[:110]}")
+             return None
+-        if sid_of(snap) != e["to"]:
++        if key_of(snap, e["steps"]) != e["to"]:
+             log(f"  replay diverged at {short(ctx['nodes'].get(e['from']))}: got {short(snap)}, recorded {short(e.get('snap'))}")
+             return None
+     return snap
+@@ -386,7 +442,7 @@
+         try:
+             d = new_session()
+             snap = boot(d, ctx)
+-            root = sid_of(snap)
++            root = key_of(snap)
+             if not ctx.get("root"):
+                 ctx["root"] = root
+                 log(f"root: {short(snap)}")
+@@ -400,13 +456,14 @@
+             node, path = target
+             log(f"session {session}: target {short(ctx['nodes'][node])} via {len(path)} steps")
+             snap = replay(d, ctx, path, log)
++            came_by = path[-1]["steps"] if path else None
+             if snap is None:
+                 stale += 1
+                 for e in path:
+                     if e.get("to") == node:
+                         e["to"] = None  # the path no longer holds: route around it
+                 continue
+-            explore(d, ctx, snap, min(deadline, time.monotonic() + 240), log)
++            explore(d, ctx, snap, min(deadline, time.monotonic() + 240), log, came_by)
+         except SessionDead as ex:
+             log(f"session {session}: device died: {str(ex)[:120]}")
+         except Exception as ex:  # noqa: BLE001

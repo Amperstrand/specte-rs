@@ -1,0 +1,65 @@
+# AGENTS.md: specte-rs
+
+A port of Specter-DIY to Rust, driven by behaviour captured as data: stories in
+`spec/stories/*.json` describe the legacy firmware, a spec model (`spec/`), the legacy
+simulator and the Rust model (`rust/`) replay them, and generated Robot suites
+(`tests/robot/`) run the same stories on every executor. `README.md` explains the executors,
+`docs/framework.md` the method, `docs/research/` the research behind it.
+
+## Start of every session
+
+1. `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python tools/status.py`: the generated status: gate
+   result, coverage, work list, port map. Numbers come from here, never from a note.
+2. `docs/windows/`: notes of the current supervisor window: what the owner decided, what is
+   owner-gated, and the wake protocol in the newest file there.
+3. `docs/handoff/hermes.md`: the handover for a session that oversees the loops: state, next
+   task, open decisions.
+4. `docs/research/continuous-improvement.md`: how the production loop and the improvement
+   loop work together. `docs/research/experiment-backlog.json`: the improvement backlog, one
+   entry per bounded change, each with evidence and a baseline.
+5. `docs/playbook/README.md`: the owner's playbook: parts, decisions D01-D17, task files.
+6. `docs/coordination/DECISIONS.md` and `docs/coordination/MILESTONES.md`: the owner's
+   decisions in force, the milestone in course, and how a lane claims an issue. Claim before
+   you start: a comment on the issue. Two lanes never work on one issue.
+7. `README.md`, "What this is, and what it is not": the direction of the project.
+
+## An implementation unit
+
+`tools/supervisor.py` starts units as `opencode run` with `docs/prompts/supervisor-brief.md`.
+The brief lists the files an implementation agent never touches and the files that are
+generated. A session that is not such a unit keeps to the same list unless the owner says
+otherwise in that session. An improvement session uses `docs/prompts/process-improvement.md`.
+
+## Rules that hold for every session
+
+- A lane commits and pushes to its own branch at each stop. A pull request merges when the
+  full gate passes and its evidence is on it (`docs/coordination/DECISIONS.md`, D1); no
+  word is asked for that. The owner's word is still needed for what the rules below keep to
+  the owner: a change to what judges the work, and anything at the bench. An unattended
+  window grants what its note in `docs/windows/` says, for its duration only.
+- No agent changes what judges its own work (`tools/gate.sh`, `tools/supervisor.py`,
+  `tools/validate_spec.py`, `tools/compile_spec.py`, `tools/gen_robot.py`,
+  `python/specter_harness/`). Such a change is proposed and tested in a separate
+  infrastructure worktree.
+- Generated files are regenerated, never edited by hand: `rust/model/spec.json`,
+  `tests/robot/`, `spec/stories/recorded*.json`, `spec/legacy-map.json`, `port/map.json`.
+- Another lane's worktree, branch or running unit is not touched. Nothing a session runs
+  kills a process it did not start.
+- Hardware is owner-gated: no flashing and no device action without the owner's word for
+  that action.
+- Test material is synthetic (the test mnemonic of the stories). No real secret, key or seed
+  is typed, pasted, committed or sent to a model provider.
+- `build/` is not committed. A finding keeps its evidence under `docs/research/experiments/`.
+- What this is: a mirror of existing wallets on a Rust backend (README, "What this
+  is, and what it is not"), an experiment in agentic porting and in auditing by
+  reimplementing. It is not a wallet for mainnet, and it is not a fork of the wallets
+  it mirrors: their repositories are read, never changed.
+- Prefer a crate in use to code of our own for crypto and primitives: keys, signatures,
+  hashes, seeds, scripts, descriptors, the encodings of the wire and of the QR codes. The
+  crates the Rust wallet ecosystem builds on are listed in
+  `docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md`. This is advice, not a
+  gate. To write one of these ourselves, open an issue on this repository that says why,
+  and name it in the module. Mocks and stand-ins in tests (the recorded answers, a fake
+  device) are fine and need no issue.
+- Report in English. A session ends with six headings: Outcome, State, Validation, Blockers,
+  Next, Cleanup.

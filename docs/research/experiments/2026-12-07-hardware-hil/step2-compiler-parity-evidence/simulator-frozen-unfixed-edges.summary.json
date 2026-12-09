@@ -1,0 +1,449 @@
+{
+ "target": "legacy_sim",
+ "suite": "edges",
+ "stories": {
+  "edge.001": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 3.5,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "edge.002": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 5.9,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.003": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 53.3,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.004": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 7.6,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "edge.005": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.006": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.007": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": [
+    "step 13: device has {'step': 'action', 'kind': 'click', 'text': '\\uf0c7 Save to SD'} but the baseline ended",
+    "step 14: device has {'screen': 'Alert', 'popup': False, 'title': 'Saved!', 'note': None, 'buttons': ['Close']} but the baseline ended",
+    "step 15: device has {'step': 'action', 'kind': 'click', 'text': 'Close'} but the baseline ended",
+    "step 16: device has {'screen': 'Menu', 'popup': False, 'title': 'Select the key', 'note': 'Current account number: 0', 'buttons': ['Single key', 'Multisig', 'Show more keys', 'Change account number', 'Enter custom derivation', 'E<masked>', 'Export multiple accounts', '\\uf053 Back']} but the baseline ended"
+   ]
+  },
+  "edge.008": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.009": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 5.7,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "edge.010": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 4.4,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.011": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 4.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.012": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 6.5,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.013": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 3.4,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "edge.014": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 4.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.015": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 3.4,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "edge.016": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.0,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.017": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.018": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 4.2,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.019": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 4.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.020": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 4.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.021": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 9.9,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "edge.022": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.2,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.023": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 4.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.024": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 4.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.025": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.026": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.027": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.028": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.029": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.030": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 7.4,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.031": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.032": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.033": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.034": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.035": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.036": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": [
+    "step 13: device has {'step': 'action', 'kind': 'click', 'text': 'Specter-DIY (plaintext)'} but the baseline ended",
+    "step 14: device has {'screen': 'Alert', 'popup': False, 'title': 'Saved!', 'note': None, 'buttons': ['Close']} but the baseline ended"
+   ]
+  },
+  "edge.037": {
+   "ok": true,
+   "steps_total": 10,
+   "seconds": 12.9,
+   "steps_passed": 10,
+   "trace_diffs": []
+  },
+  "edge.039": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 9.9,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "edge.040": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.2,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.041": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.042": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.2,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.043": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.2,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.044": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.045": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.2,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.046": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.047": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.048": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.049": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.2,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.050": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.051": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.052": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.053": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.054": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.055": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.056": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.057": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.058": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.059": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.9,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.060": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 5.9,
+   "steps_passed": 7,
+   "trace_diffs": []
+  }
+ },
+ "simulator": {
+  "code": "frozen",
+  "specter": "specter.py",
+  "application": {
+   "commit": "df34917371821cc422ff568afcc1e69130ef7cfc"
+  },
+  "tree": {
+   "head": "df3491737182",
+   "src": "clean",
+   "frozen": "current"
+  },
+  "binary": {
+   "path": "/root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix",
+   "bytes": 2592184,
+   "sha256": "a2df2d06930dc44f6602bf34ba9d26e333b01fdfc351348d2d683bcf740e1569",
+   "built": "2026-12-08 00:27"
+  }
+ },
+ "passed": 59,
+ "failed": 0,
+ "skipped": 0,
+ "not_judged": 0
+}

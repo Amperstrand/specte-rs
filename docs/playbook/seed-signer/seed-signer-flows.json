@@ -1,0 +1,384 @@
+{
+  "$comment": "Five SeedSigner journeys (dev @ de8de4f) drafted in the lane's flow schema. Each element of journeys is one lane flow (id, states, transitions), as in the lane's flows/*.json. They sit in one file only because the journeys share states (menu.main, seed.finalize, seed.options, scan); the lane's loader merges states flat and rejects a duplicate state id (python/specter_harness/spec.py:91-95), so a shared state is defined once, in the first journey that needs it, and later journeys only add transitions to and from it. Every state and transition names the SeedSigner file and line it was read from (by the crawler, from the syntax tree). Conventions: a state is one View plus the Screen class it passes to View.run_screen (views/view.py:112-118); screen is the id in seed-signer-screens.json; buttons are the labels in source order. do=click with arg=<label> is choosing that entry: on the device the joystick moves the selection and a press confirms it, there is no touch. do=key with arg=back is the top-nav back button (KEY_LEFT selects the top nav, gui/screens/screen.py:243 and 491); the view then returns Destination(BackStackView) and Controller.start pops its back stack (controller.py:346-358), written as to=$pop. do=auto is a destination the view computes without input (redirects, settings), guarded by when. do=text is typed on a SeedSigner keyboard screen; do=scan is the camera returning a QR payload. push is the view the controller keeps on its back stack (its default unless skip_current_view is set, controller.py:337-362); set stack=clear is clear_history=True. Outcomes the device computes (checksum, signature added, address found) and facts it reads from the scanned code or the settings (what kind of QR code it is, which script type was chosen) are selected by when over story variables; the model does not compute them.",
+  "journeys": [
+    {
+      "$comment": "(a) Start with no seed, generate a new seed. Path drafted: main menu > Tools > New seed (dice) > 12 or 24 words > warning > seed words > backup test > finalize > seed options. The camera path (ToolsImageEntropyLivePreviewView, tools_views.py:42) joins at SeedWordsWarningView and is not drafted.",
+      "id": "seed_signer_new_seed",
+      "states": {
+        "menu.main": {
+          "screen": "main_menu", "title": "Home", "buttons": ["Scan", "Seeds", "Tools", "Settings"],
+          "note": "Settings (view.py:223) and the power button (view.py:207) are not drafted.",
+          "source": "src/seedsigner/views/view.py:191 (MainMenuView); screen call view.py:200; options view.py:192-195; title view.py:202"
+        },
+        "menu.tools": {
+          "screen": "button_list", "title": "Tools",
+          "buttons": ["New seed", "New seed", "Calc 12th/24th word", "Address explorer", "Verify address"],
+          "note": "Two entries carry the label New seed: the first is the camera (tools_views.py:22), the second the dice (tools_views.py:23).",
+          "source": "src/seedsigner/views/tools_views.py:21 (ToolsMenuView); screen call tools_views.py:31; options tools_views.py:22-26; title tools_views.py:33"
+        },
+        "tools.dice_length": {
+          "screen": "button_list", "title": "Mnemonic Length",
+          "buttons": ["12 words ({} rolls)", "24 words ({} rolls)"],
+          "note": "The number of rolls is filled in at run time.",
+          "source": "src/seedsigner/views/tools_views.py:232 (ToolsDiceEntropyMnemonicLengthView); screen call tools_views.py:246; labels tools_views.py:238 and 242; title tools_views.py:248"
+        },
+        "tools.dice_entry": {
+          "screen": "tools_dice_entropy_entry", "title": "Dice Roll {}/{}",
+          "source": "src/seedsigner/views/tools_views.py:265 (ToolsDiceEntropyEntryView); screen call tools_views.py:273; title literal src/seedsigner/gui/screens/tools_screens.py:298"
+        },
+        "seed.words_warning": {
+          "screen": "dire_warning", "title": "Caution",
+          "message": "You must keep your seed words private & away from all online devices.",
+          "buttons": ["I understand"],
+          "note": "Skipped entirely when the dire warnings setting is disabled.",
+          "source": "src/seedsigner/views/seed_views.py:1002 (SeedWordsWarningView); screen call seed_views.py:1023; text seed_views.py:1025; setting seed_views.py:1019"
+        },
+        "seed.words": {
+          "screen": "seed_words", "title": "Seed Words: {}/{}", "buttons": ["Next", "Done"],
+          "source": "src/seedsigner/views/seed_views.py:1037 (SeedWordsView); screen call seed_views.py:1073; options seed_views.py:1038-1039; title literal src/seedsigner/gui/screens/seed_screens.py:458"
+        },
+        "seed.backup_test_prompt": {
+          "screen": "seed_words_backup_test_prompt", "title": "Verify Backup?",
+          "message": "Optionally verify that your mnemonic backup is correct.",
+          "buttons": ["Verify", "Skip"],
+          "source": "src/seedsigner/views/seed_views.py:1213 (SeedWordsBackupTestPromptView); screen call seed_views.py:1225; options seed_views.py:1214-1215"
+        },
+        "seed.backup_test": {
+          "screen": "button_list", "title": "Verify Word #{}", "buttons": ["{{candidate word}}"],
+          "note": "Four word choices are built at run time (seed_views.py:1283-1286).",
+          "source": "src/seedsigner/views/seed_views.py:1244 (SeedWordsBackupTestView); screen call seed_views.py:1293; title seed_views.py:1292"
+        },
+        "seed.backup_test_success": {
+          "screen": "large_icon_status", "title": "Backup Verified",
+          "message": "Success! All mnemonic backup words were successfully verified!",
+          "buttons": ["OK"],
+          "source": "src/seedsigner/views/seed_views.py:1386 (SeedWordsBackupTestSuccessView); screen call seed_views.py:1393; literals seed_views.py:1395-1399"
+        },
+        "seed.backup_test_mistake": {
+          "screen": "dire_warning", "title": "Verification Error",
+          "message": "Word #{} is not \"{}\"!",
+          "buttons": ["Review seed words", "Try again"],
+          "source": "src/seedsigner/views/seed_views.py:1335 (SeedWordsBackupTestMistakeView); screen call seed_views.py:1357; literals seed_views.py:1336-1337, 1352, 1359"
+        },
+        "seed.finalize": {
+          "screen": "seed_finalize", "title": "Finalize Seed", "buttons": ["Done", "BIP-39 Passphrase"],
+          "note": "BIP-39 Passphrase goes to SeedAddPassphraseView (seed_views.py:343-344), not drafted.",
+          "source": "src/seedsigner/views/seed_views.py:303 (SeedFinalizeView); screen call seed_views.py:333; options seed_views.py:304-305"
+        },
+        "seed.options": {
+          "screen": "seed_options", "title": "{{fingerprint}}",
+          "buttons": ["Scan transaction", "Export xpub", "Address explorer", "Sign message", "Backup seed", "BIP-85 child seed", "Discard seed"],
+          "note": "The title is the seed's fingerprint (seed_views.py:592). Sign message, Backup seed, BIP-85 child seed and Discard seed (seed_views.py:611-624) and the resume branches (seed_views.py:547-570) are not drafted.",
+          "source": "src/seedsigner/views/seed_views.py:528 (SeedOptionsView); screen call seed_views.py:589; options seed_views.py:529-535"
+        }
+      },
+      "transitions": [
+        {"from": "menu.main", "do": "click", "arg": "Tools", "to": "menu.tools", "push": "menu.main", "source": "src/seedsigner/views/view.py:219"},
+        {"from": "menu.main", "do": "click", "arg": "Scan", "to": "scan.qr", "push": "menu.main", "source": "src/seedsigner/views/view.py:211"},
+        {"from": "menu.main", "do": "click", "arg": "Seeds", "to": "menu.seeds", "push": "menu.main", "source": "src/seedsigner/views/view.py:215"},
+        {"from": "menu.tools", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/tools_views.py:38-39"},
+        {"from": "menu.tools", "do": "click", "arg": "New seed", "to": "tools.dice_length", "push": "menu.tools", "note": "the dice entry (second New seed, tools_views.py:23); the camera entry is not drafted", "source": "src/seedsigner/views/tools_views.py:44-45"},
+        {"from": "menu.tools", "do": "click", "arg": "Verify address", "to": "scan.address", "push": "menu.tools", "source": "src/seedsigner/views/tools_views.py:53-55"},
+        {"from": "tools.dice_length", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/tools_views.py:254-255"},
+        {"from": "tools.dice_length", "do": "click", "arg": "12 words ({} rolls)", "to": "tools.dice_entry", "push": "tools.dice_length", "set": {"num_words": 12}, "source": "src/seedsigner/views/tools_views.py:257-258"},
+        {"from": "tools.dice_length", "do": "click", "arg": "24 words ({} rolls)", "to": "tools.dice_entry", "push": "tools.dice_length", "set": {"num_words": 24}, "source": "src/seedsigner/views/tools_views.py:260-261"},
+        {"from": "tools.dice_entry", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/tools_views.py:278-279"},
+        {"from": "tools.dice_entry", "do": "text", "arg": "{{dice rolls}}", "to": "seed.words_warning", "set": {"stack": "clear", "seed": "pending"}, "source": "src/seedsigner/views/tools_views.py:284-288"},
+        {"from": "seed.words_warning", "do": "auto", "when": "not dire_warnings", "to": "seed.words", "source": "src/seedsigner/views/seed_views.py:1010, 1019-1021 (skip_current_view)"},
+        {"from": "seed.words_warning", "do": "click", "arg": "I understand", "to": "seed.words", "push": "seed.words_warning", "source": "src/seedsigner/views/seed_views.py:1028-1030"},
+        {"from": "seed.words_warning", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:1032-1033"},
+        {"from": "seed.words", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:1082-1083"},
+        {"from": "seed.words", "do": "click", "arg": "Next", "when": "page + 1 < num_pages", "to": "seed.words", "set": {"page": "$page + 1"}, "source": "src/seedsigner/views/seed_views.py:1088-1095"},
+        {"from": "seed.words", "do": "click", "arg": "Next", "when": "page + 1 == num_pages", "to": "seed.backup_test_prompt", "push": "seed.words", "source": "src/seedsigner/views/seed_views.py:1088-1090"},
+        {"from": "seed.words", "do": "click", "arg": "Done", "to": "seed.backup_test_prompt", "push": "seed.words", "source": "src/seedsigner/views/seed_views.py:1100-1102"},
+        {"from": "seed.backup_test_prompt", "do": "click", "arg": "Verify", "to": "seed.backup_test", "push": "seed.backup_test_prompt", "source": "src/seedsigner/views/seed_views.py:1230-1231"},
+        {"from": "seed.backup_test_prompt", "do": "click", "arg": "Skip", "when": "seed == 'pending'", "to": "seed.finalize", "push": "seed.backup_test_prompt", "source": "src/seedsigner/views/seed_views.py:1236-1238"},
+        {"from": "seed.backup_test_prompt", "do": "click", "arg": "Skip", "when": "seed != 'pending'", "to": "seed.options", "push": "seed.backup_test_prompt", "source": "src/seedsigner/views/seed_views.py:1240"},
+        {"from": "seed.backup_test", "do": "click", "arg": "{{candidate word}}", "when": "word_correct and confirmed + 1 < num_words", "to": "seed.backup_test", "push": "seed.backup_test", "set": {"confirmed": "$confirmed + 1"}, "source": "src/seedsigner/views/seed_views.py:1305-1315"},
+        {"from": "seed.backup_test", "do": "click", "arg": "{{candidate word}}", "when": "word_correct and confirmed + 1 == num_words", "to": "seed.backup_test_success", "push": "seed.backup_test", "source": "src/seedsigner/views/seed_views.py:1305-1309"},
+        {"from": "seed.backup_test", "do": "click", "arg": "{{candidate word}}", "when": "not word_correct", "to": "seed.backup_test_mistake", "push": "seed.backup_test", "source": "src/seedsigner/views/seed_views.py:1322"},
+        {"from": "seed.backup_test_success", "do": "click", "arg": "OK", "when": "seed == 'pending'", "to": "seed.finalize", "push": "seed.backup_test_success", "source": "src/seedsigner/views/seed_views.py:1402-1403"},
+        {"from": "seed.backup_test_success", "do": "click", "arg": "OK", "when": "seed != 'pending'", "to": "seed.options", "set": {"stack": "clear"}, "source": "src/seedsigner/views/seed_views.py:1405"},
+        {"from": "seed.backup_test_mistake", "do": "click", "arg": "Review seed words", "to": "seed.words", "push": "seed.backup_test_mistake", "source": "src/seedsigner/views/seed_views.py:1368"},
+        {"from": "seed.backup_test_mistake", "do": "click", "arg": "Try again", "to": "seed.backup_test", "push": "seed.backup_test_mistake", "source": "src/seedsigner/views/seed_views.py:1374"},
+        {"from": "seed.finalize", "do": "click", "arg": "Done", "to": "seed.options", "set": {"stack": "clear", "seeds": "$seeds + 1", "seed": "loaded"}, "source": "src/seedsigner/views/seed_views.py:339-341"},
+        {"from": "seed.options", "do": "key", "arg": "back", "to": "menu.main", "source": "src/seedsigner/views/seed_views.py:595-597"},
+        {"from": "seed.options", "do": "click", "arg": "Scan transaction", "to": "scan.psbt", "push": "seed.options", "source": "src/seedsigner/views/seed_views.py:599-602"},
+        {"from": "seed.options", "do": "click", "arg": "Export xpub", "to": "xpub.sig_type", "push": "seed.options", "source": "src/seedsigner/views/seed_views.py:604-605"}
+      ]
+    }
+    ,
+    {
+      "$comment": "(b) Load a seed from 12 or 24 words. Starts at menu.main, whose Tools/Seeds entries are in journey (a). The words are typed one screen at a time; the last word triggers the checksum check.",
+      "id": "seed_signer_load_seed_words",
+      "states": {
+        "menu.seeds": {
+          "screen": "button_list", "title": "In-Memory Seeds",
+          "buttons": ["{{fingerprint}}", "Load a seed"],
+          "note": "One entry per seed held in memory, then Load a seed.",
+          "source": "src/seedsigner/views/seed_views.py:26 (SeedsMenuView); screen call seed_views.py:48; entries seed_views.py:27 and 45; title seed_views.py:50"
+        },
+        "seed.load": {
+          "screen": "button_list", "title": "Load a Seed",
+          "buttons": ["Scan a SeedQR", "Enter 12-word seed", "Enter 24-word seed", "Enter Electrum seed", "Create a seed"],
+          "note": "Enter Electrum seed is offered only when the Electrum setting is enabled (seed_views.py:176). Scan a SeedQR (seed_views.py:191-193), Electrum (seed_views.py:203-204) and Create a seed (seed_views.py:206-208) are not drafted.",
+          "source": "src/seedsigner/views/seed_views.py:162 (LoadSeedView); screen call seed_views.py:181; options seed_views.py:163-167; title seed_views.py:183"
+        },
+        "seed.mnemonic_entry": {
+          "screen": "seed_mnemonic_entry", "title": "Seed Word #{}",
+          "note": "The keyboard screen repeats once per word with cur_word_index + 1 (seed_views.py:253-254). Back on the first word discards the words typed so far.",
+          "source": "src/seedsigner/views/seed_views.py:212 (SeedMnemonicEntryView); screen call seed_views.py:221; title seed_views.py:224"
+        },
+        "seed.mnemonic_invalid": {
+          "screen": "dire_warning", "title": "Invalid Mnemonic!",
+          "message": "Checksum failure; not a valid seed phrase.",
+          "buttons": ["Review & edit", "Discard"],
+          "source": "src/seedsigner/views/seed_views.py:273 (SeedMnemonicInvalidView); screen call seed_views.py:284; options seed_views.py:274-275; title seed_views.py:286; text seed_views.py:289"
+        }
+      },
+      "transitions": [
+        {"from": "menu.seeds", "do": "auto", "when": "seeds == 0", "to": "seed.load", "set": {"stack": "clear"}, "source": "src/seedsigner/views/seed_views.py:39-41 (clear_history)"},
+        {"from": "menu.seeds", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:55-56"},
+        {"from": "menu.seeds", "do": "click", "arg": "{{fingerprint}}", "to": "seed.options", "push": "menu.seeds", "set": {"seed": "loaded"}, "source": "src/seedsigner/views/seed_views.py:58-60"},
+        {"from": "menu.seeds", "do": "click", "arg": "Load a seed", "to": "seed.load", "push": "menu.seeds", "source": "src/seedsigner/views/seed_views.py:62-63"},
+        {"from": "seed.load", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:188-189"},
+        {"from": "seed.load", "do": "click", "arg": "Enter 12-word seed", "to": "seed.mnemonic_entry", "push": "seed.load", "set": {"num_words": 12, "word_index": 0}, "source": "src/seedsigner/views/seed_views.py:195-197"},
+        {"from": "seed.load", "do": "click", "arg": "Enter 24-word seed", "to": "seed.mnemonic_entry", "push": "seed.load", "set": {"num_words": 24, "word_index": 0}, "source": "src/seedsigner/views/seed_views.py:199-201"},
+        {"from": "seed.mnemonic_entry", "do": "key", "arg": "back", "when": "word_index == 0", "to": "$pop", "set": {"pending_mnemonic": "discarded"}, "source": "src/seedsigner/views/seed_views.py:229-236"},
+        {"from": "seed.mnemonic_entry", "do": "text", "arg": "{{word}}", "when": "word_index + 1 < num_words", "to": "seed.mnemonic_entry", "set": {"word_index": "$word_index + 1"}, "source": "src/seedsigner/views/seed_views.py:239, 253-254"},
+        {"from": "seed.mnemonic_entry", "do": "text", "arg": "{{word}}", "when": "word_index + 1 == num_words and mnemonic_valid", "to": "seed.finalize", "source": "src/seedsigner/views/seed_views.py:265-269"},
+        {"from": "seed.mnemonic_entry", "do": "text", "arg": "{{word}}", "when": "word_index + 1 == num_words and not mnemonic_valid", "to": "seed.mnemonic_invalid", "source": "src/seedsigner/views/seed_views.py:265-267"},
+        {"from": "seed.mnemonic_invalid", "do": "click", "arg": "Review & edit", "to": "seed.mnemonic_entry", "push": "seed.mnemonic_invalid", "set": {"word_index": 0}, "source": "src/seedsigner/views/seed_views.py:294-295"},
+        {"from": "seed.mnemonic_invalid", "do": "click", "arg": "Discard", "to": "menu.main", "set": {"stack": "clear", "pending_mnemonic": "discarded"}, "source": "src/seedsigner/views/seed_views.py:297-299"}
+      ]
+    },
+    {
+      "$comment": "(c) Sign a PSBT scanned from a QR code and show the signed QR code. Two entries are drafted: Scan on the main menu (scan.qr, the general ScanView) and Scan transaction on the seed options (scan.psbt). Both use the same camera screen and loop. The path continues through the review screens to the signed QR, which is animated (UR encoder).",
+      "id": "seed_signer_sign_psbt",
+      "states": {
+        "scan.qr": {
+          "screen": "scan", "message": "Scan a QR code",
+          "note": "Camera loop in gui/screens/scan_screens.py:225-265: frames go to the decoder until it is complete; multi-part QR codes report their parts in between.",
+          "source": "src/seedsigner/views/scan_views.py:14 (ScanView); screen call scan_views.py:46; text scan_views.py:23; screen src/seedsigner/gui/screens/scan_screens.py:18"
+        },
+        "scan.psbt": {
+          "screen": "scan", "message": "Scan Transaction",
+          "note": "ScanPSBTView changes only the instruction text and the error text; the loop is ScanView's.",
+          "source": "src/seedsigner/views/scan_views.py:176 (ScanPSBTView, base ScanView); text scan_views.py:177; error text scan_views.py:178"
+        },
+        "psbt.select_seed": {
+          "screen": "button_list", "title": "Select Signer",
+          "buttons": ["{{fingerprint}}", "Scan a seed", "Enter 12-word seed", "Enter 24-word seed", "Enter Electrum seed"],
+          "note": "Only seeds whose fingerprint matches an input are listed (psbt_views.py:48).",
+          "source": "src/seedsigner/views/psbt_views.py:23 (PSBTSelectSeedView); screen call psbt_views.py:61; options psbt_views.py:24-27; title psbt_views.py:63"
+        },
+        "psbt.overview": {
+          "screen": "psbt_overview", "title": "Review Transaction", "message": "Parsing PSBT...",
+          "buttons": ["Review details"],
+          "note": "Parsing runs in a thread (psbt_views.py:107). 19 failed verifications each redirect to their own error view with a cleared history (psbt_views.py:127-210); none is drafted.",
+          "source": "src/seedsigner/views/psbt_views.py:97 (PSBTOverviewView); screen call psbt_views.py:242; back and continue psbt_views.py:255-263"
+        },
+        "psbt.warning": {
+          "note": "No screen class is named in this view (seed-signer-navigation.json lists none for it). It shows the parser's warnings one at a time.",
+          "source": "src/seedsigner/views/psbt_views.py:267 (PSBTWarningView); continue psbt_views.py:279; back psbt_views.py:330"
+        },
+        "psbt.math": {
+          "screen": "psbt_math", "title": "Transaction Math", "buttons": ["Review recipients"],
+          "source": "src/seedsigner/views/psbt_views.py:341 (PSBTMathView); screen call psbt_views.py:358; back and continue psbt_views.py:370-385"
+        },
+        "psbt.address_details": {
+          "screen": "psbt_address_details", "title": "Will Send", "buttons": ["Next recipient", "Next"],
+          "source": "src/seedsigner/views/psbt_views.py:389 (PSBTAddressDetailsView); screen call psbt_views.py:418; options psbt_views.py:413 and 416; title psbt_views.py:407"
+        },
+        "psbt.change_details": {
+          "screen": "psbt_change_details", "title": "Your Change", "buttons": ["Next", "Skip verification", "Verify multisig change", "Verify multisig addr"],
+          "note": "Title is Self-Transfer (psbt_views.py:511), Unverified Change (psbt_views.py:541) or Unverified Self-Transfer (psbt_views.py:543) in the other cases. Skip verification leads to PSBTUnverifiedChangeWarningView (psbt_views.py:569-570), not drafted.",
+          "source": "src/seedsigner/views/psbt_views.py:475 (PSBTChangeDetailsView); screen call psbt_views.py:551; options psbt_views.py:476-479; Next psbt_views.py:572-573 and 456-471"
+        },
+        "psbt.op_return": {
+          "screen": "psbt_op_return", "buttons": ["Next"],
+          "source": "src/seedsigner/views/psbt_views.py:1237 (PSBTOpReturnView); screen call psbt_views.py:1262; back and Next psbt_views.py:1271-1276"
+        },
+        "psbt.finalize": {
+          "screen": "psbt_finalize", "title": "Sign Transaction",
+          "message": "Click to approve this transaction", "buttons": ["Approve transaction"],
+          "source": "src/seedsigner/views/psbt_views.py:1280 (PSBTFinalizeView); screen call psbt_views.py:1297; option psbt_views.py:1283"
+        },
+        "psbt.signed_qr": {
+          "screen": "qr_display",
+          "note": "The encoder is UrPsbtQrEncoder (psbt_views.py:1327): the QR animates through several frames.",
+          "source": "src/seedsigner/views/psbt_views.py:1323 (PSBTSignedQRDisplayView); screen call psbt_views.py:1331; exit psbt_views.py:1335; screen src/seedsigner/gui/screens/screen.py:743"
+        },
+        "psbt.signing_error": {
+          "screen": "warning", "title": "Transaction Error",
+          "message": "Signing Failed. Signing with this seed did not add a valid signature.",
+          "buttons": ["Select different seed"],
+          "source": "src/seedsigner/views/psbt_views.py:1339 (PSBTSigningErrorView); screen call psbt_views.py:1349; literals psbt_views.py:1351-1354; option psbt_views.py:1340"
+        }
+      },
+      "transitions": [
+        {"from": "scan.qr", "do": "scan", "arg": "$payload", "when": "qr_type == 'psbt'", "to": "psbt.select_seed", "set": {"payload": "$payload"}, "source": "src/seedsigner/views/scan_views.py:92-97 (skip_current_view)"},
+        {"from": "scan.qr", "do": "scan", "arg": "$payload", "when": "qr_type == 'unrecognised'", "to": "error", "error": "Wrong QR Type", "source": "src/seedsigner/views/scan_views.py:57-64"},
+        {"from": "scan.qr", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/scan_views.py:66-69 (skip_current_view)"},
+        {"from": "scan.psbt", "do": "scan", "arg": "$payload", "when": "qr_type == 'psbt'", "to": "psbt.select_seed", "source": "src/seedsigner/views/scan_views.py:92-97 (ScanView.run, skip_current_view)"},
+        {"from": "scan.psbt", "do": "scan", "arg": "$payload", "when": "qr_type != 'psbt'", "to": "error", "error": "Wrong QR Type", "note": "text under the headline: Expected a transaction (scan_views.py:178)", "source": "src/seedsigner/views/scan_views.py:57-64 (ScanView.run)"},
+        {"from": "scan.psbt", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/scan_views.py:66-69 (ScanView.run)"},
+        {"from": "psbt.select_seed", "do": "auto", "when": "psbt_seed_matches", "to": "psbt.overview", "source": "src/seedsigner/views/psbt_views.py:39-42"},
+        {"from": "psbt.select_seed", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/psbt_views.py:68-69"},
+        {"from": "psbt.select_seed", "do": "click", "arg": "{{fingerprint}}", "to": "psbt.overview", "push": "psbt.select_seed", "set": {"psbt_seed": "$value"}, "source": "src/seedsigner/views/psbt_views.py:71-74"},
+        {"from": "psbt.overview", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/psbt_views.py:255-257"},
+        {"from": "psbt.overview", "do": "click", "arg": "Review details", "when": "warnings == 0", "to": "psbt.math", "push": "psbt.overview", "source": "src/seedsigner/views/psbt_views.py:263"},
+        {"from": "psbt.overview", "do": "click", "arg": "Review details", "when": "warnings > 0", "to": "psbt.warning", "push": "psbt.overview", "source": "src/seedsigner/views/psbt_views.py:259-260"},
+        {"from": "psbt.warning", "do": "auto", "to": "psbt.math", "source": "src/seedsigner/views/psbt_views.py:279"},
+        {"from": "psbt.warning", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/psbt_views.py:330"},
+        {"from": "psbt.math", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/psbt_views.py:370-371"},
+        {"from": "psbt.math", "do": "click", "arg": "Review recipients", "when": "num_destinations > 0", "to": "psbt.address_details", "push": "psbt.math", "set": {"address_num": 0}, "source": "src/seedsigner/views/psbt_views.py:373-374"},
+        {"from": "psbt.math", "do": "click", "arg": "Review recipients", "when": "num_destinations == 0 and num_change_outputs > 0", "to": "psbt.change_details", "push": "psbt.math", "set": {"change_address_num": 0}, "source": "src/seedsigner/views/psbt_views.py:376-378"},
+        {"from": "psbt.math", "do": "click", "arg": "Review recipients", "when": "num_destinations == 0 and num_change_outputs == 0 and num_op_returns > 0", "to": "psbt.op_return", "push": "psbt.math", "source": "src/seedsigner/views/psbt_views.py:380-382"},
+        {"from": "psbt.math", "do": "click", "arg": "Review recipients", "when": "num_destinations == 0 and num_change_outputs == 0 and num_op_returns == 0", "to": "psbt.finalize", "push": "psbt.math", "source": "src/seedsigner/views/psbt_views.py:385"},
+        {"from": "psbt.address_details", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/psbt_views.py:426-427"},
+        {"from": "psbt.address_details", "do": "click", "arg": "Next recipient", "when": "address_num + 1 < num_destinations", "to": "psbt.address_details", "push": "psbt.address_details", "set": {"address_num": "$address_num + 1"}, "source": "src/seedsigner/views/psbt_views.py:429-431"},
+        {"from": "psbt.address_details", "do": "click", "arg": "Next", "when": "address_num + 1 == num_destinations and change_amount > 0", "to": "psbt.change_details", "push": "psbt.address_details", "set": {"change_address_num": 0}, "source": "src/seedsigner/views/psbt_views.py:433-435"},
+        {"from": "psbt.address_details", "do": "click", "arg": "Next", "when": "address_num + 1 == num_destinations and change_amount == 0 and num_op_returns > 0", "to": "psbt.op_return", "push": "psbt.address_details", "source": "src/seedsigner/views/psbt_views.py:437-438"},
+        {"from": "psbt.address_details", "do": "click", "arg": "Next", "when": "address_num + 1 == num_destinations and change_amount == 0 and num_op_returns == 0", "to": "psbt.finalize", "push": "psbt.address_details", "source": "src/seedsigner/views/psbt_views.py:442"},
+        {"from": "psbt.change_details", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/psbt_views.py:566-567"},
+        {"from": "psbt.change_details", "do": "click", "arg": "Next", "when": "change_address_num + 1 < num_change_outputs", "to": "psbt.change_details", "push": "psbt.change_details", "set": {"change_address_num": "$change_address_num + 1"}, "source": "src/seedsigner/views/psbt_views.py:572-573, 463-464 (skip_current_view)"},
+        {"from": "psbt.change_details", "do": "click", "arg": "Next", "when": "change_address_num + 1 == num_change_outputs and num_op_returns > 0", "to": "psbt.op_return", "push": "psbt.change_details", "source": "src/seedsigner/views/psbt_views.py:572-573, 466-467 (skip_current_view)"},
+        {"from": "psbt.change_details", "do": "click", "arg": "Next", "when": "change_address_num + 1 == num_change_outputs and num_op_returns == 0", "to": "psbt.finalize", "push": "psbt.change_details", "source": "src/seedsigner/views/psbt_views.py:572-573, 471 (skip_current_view)"},
+        {"from": "psbt.op_return", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/psbt_views.py:1271"},
+        {"from": "psbt.op_return", "do": "click", "arg": "Next", "when": "op_return_num + 1 < num_op_returns", "to": "psbt.op_return", "push": "psbt.op_return", "set": {"op_return_num": "$op_return_num + 1"}, "source": "src/seedsigner/views/psbt_views.py:1274"},
+        {"from": "psbt.op_return", "do": "click", "arg": "Next", "when": "op_return_num + 1 == num_op_returns", "to": "psbt.finalize", "push": "psbt.op_return", "source": "src/seedsigner/views/psbt_views.py:1276"},
+        {"from": "psbt.finalize", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/psbt_views.py:1302-1303"},
+        {"from": "psbt.finalize", "do": "click", "arg": "Approve transaction", "when": "signature_added", "to": "psbt.signed_qr", "push": "psbt.finalize", "source": "src/seedsigner/views/psbt_views.py:1307-1319"},
+        {"from": "psbt.finalize", "do": "click", "arg": "Approve transaction", "when": "not signature_added", "to": "psbt.signing_error", "push": "psbt.finalize", "source": "src/seedsigner/views/psbt_views.py:1311-1315"},
+        {"from": "psbt.signed_qr", "do": "key", "arg": "any", "to": "menu.main", "set": {"stack": "clear"}, "note": "the QR screen returns after its input wait (gui/screens/screen.py:885) and the view goes to the main menu with the history cleared", "source": "src/seedsigner/views/psbt_views.py:1331-1335 (clear_history)"},
+        {"from": "psbt.signing_error", "do": "click", "arg": "Select different seed", "to": "psbt.select_seed", "set": {"stack": "clear"}, "source": "src/seedsigner/views/psbt_views.py:1358-1361 (clear_history)"},
+        {"from": "psbt.signing_error", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/psbt_views.py:1363-1364"}
+      ]
+    }
+    ,
+    {
+      "$comment": "(d) Export an xpub as a QR code. Starts from seed.options (its Export xpub entry is in journey (a)). Where the user has only one option configured (signature type, script type, QR format) the view skips that list; those branches are the auto transitions.",
+      "id": "seed_signer_export_xpub",
+      "states": {
+        "xpub.sig_type": {
+          "screen": "button_list", "title": "Export Xpub", "buttons": ["Single Sig", "Multisig"],
+          "source": "src/seedsigner/views/seed_views.py:664 (SeedExportXpubSigTypeView); screen call seed_views.py:680; options seed_views.py:665-666; title seed_views.py:682"
+        },
+        "xpub.script_type": {
+          "screen": "button_list", "title": "Export Xpub", "buttons": ["{{script type}}"],
+          "note": "The entries are the script types enabled in the settings (seed_views.py:705); one of them opens the custom derivation screen.",
+          "source": "src/seedsigner/views/seed_views.py:693 (SeedExportXpubScriptTypeView); screen call seed_views.py:732; title seed_views.py:723"
+        },
+        "xpub.custom_derivation": {
+          "screen": "seed_export_xpub_custom_derivation",
+          "source": "src/seedsigner/views/seed_views.py:760 (SeedExportXpubCustomDerivationView); screen call seed_views.py:771"
+        },
+        "xpub.qr_format": {
+          "screen": "button_list", "title": "Xpub QR Format", "buttons": ["{{qr format}}"],
+          "source": "src/seedsigner/views/seed_views.py:798 (SeedExportXpubQRFormatView); screen call seed_views.py:823; title seed_views.py:825"
+        },
+        "xpub.warning": {
+          "screen": "warning", "title": "Caution",
+          "message": "Privacy Leak! Xpub can be used to view all future transactions.",
+          "buttons": ["I understand"],
+          "note": "Skipped when the privacy warnings setting is disabled.",
+          "source": "src/seedsigner/views/seed_views.py:840 (SeedExportXpubWarningView); screen call seed_views.py:867; literals seed_views.py:869-870; setting seed_views.py:863-865; default button src/seedsigner/gui/screens/screen.py:1049"
+        },
+        "xpub.details": {
+          "screen": "seed_export_xpub_details", "title": "Xpub Details",
+          "message": "Generating xpub...", "buttons": ["Export xpub"],
+          "note": "Skipped when the xpub details setting is disabled (seed_views.py:911).",
+          "source": "src/seedsigner/views/seed_views.py:882 (SeedExportXpubDetailsView); screen call seed_views.py:942; text seed_views.py:918; continue seed_views.py:949-950"
+        },
+        "xpub.qr_display": {
+          "screen": "qr_display",
+          "note": "One of three encoders by QR format: StaticXpubQrEncoder (seed_views.py:977), SpecterLegacyXPubQrEncoder (seed_views.py:980, animated), otherwise UrXpubQrEncoder (animated).",
+          "source": "src/seedsigner/views/seed_views.py:964 (SeedExportXpubQRDisplayView); screen call seed_views.py:990; exit seed_views.py:995; screen src/seedsigner/gui/screens/screen.py:743"
+        }
+      },
+      "transitions": [
+        {"from": "xpub.sig_type", "do": "auto", "when": "num_sig_types == 1", "to": "xpub.script_type", "source": "src/seedsigner/views/seed_views.py:674-676 (skip_current_view)"},
+        {"from": "xpub.sig_type", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:686-687"},
+        {"from": "xpub.sig_type", "do": "click", "arg": "Single Sig", "to": "xpub.script_type", "push": "xpub.sig_type", "set": {"sig_type": "single sig"}, "source": "src/seedsigner/views/seed_views.py:689"},
+        {"from": "xpub.sig_type", "do": "click", "arg": "Multisig", "to": "xpub.script_type", "push": "xpub.sig_type", "set": {"sig_type": "multisig"}, "source": "src/seedsigner/views/seed_views.py:689"},
+        {"from": "xpub.script_type", "do": "auto", "when": "num_script_types == 1", "to": "xpub.qr_format", "source": "src/seedsigner/views/seed_views.py:713-721 (skip_current_view)"},
+        {"from": "xpub.script_type", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:740-744"},
+        {"from": "xpub.script_type", "do": "click", "arg": "{{script type}}", "when": "custom_derivation", "to": "xpub.custom_derivation", "push": "xpub.script_type", "source": "src/seedsigner/views/seed_views.py:749-750"},
+        {"from": "xpub.script_type", "do": "click", "arg": "{{script type}}", "when": "not custom_derivation", "to": "xpub.qr_format", "push": "xpub.script_type", "source": "src/seedsigner/views/seed_views.py:756"},
+        {"from": "xpub.custom_derivation", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:776-777"},
+        {"from": "xpub.custom_derivation", "do": "text", "arg": "{{derivation path}}", "to": "xpub.qr_format", "push": "xpub.custom_derivation", "set": {"custom_derivation": "$text"}, "source": "src/seedsigner/views/seed_views.py:786"},
+        {"from": "xpub.qr_format", "do": "auto", "when": "num_qr_formats == 1", "to": "xpub.warning", "source": "src/seedsigner/views/seed_views.py:814-817 (skip_current_view)"},
+        {"from": "xpub.qr_format", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:831-832"},
+        {"from": "xpub.qr_format", "do": "click", "arg": "{{qr format}}", "to": "xpub.warning", "push": "xpub.qr_format", "set": {"xpub_qr_format": "$value"}, "source": "src/seedsigner/views/seed_views.py:836"},
+        {"from": "xpub.warning", "do": "auto", "when": "not privacy_warnings", "to": "xpub.details", "source": "src/seedsigner/views/seed_views.py:851, 863-865"},
+        {"from": "xpub.warning", "do": "click", "arg": "I understand", "to": "xpub.details", "source": "src/seedsigner/views/seed_views.py:851, 873-875"},
+        {"from": "xpub.warning", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:877-878"},
+        {"from": "xpub.details", "do": "auto", "when": "xpub_details == false", "to": "xpub.qr_display", "source": "src/seedsigner/views/seed_views.py:911, 949-950"},
+        {"from": "xpub.details", "do": "click", "arg": "Export xpub", "to": "xpub.qr_display", "push": "xpub.details", "source": "src/seedsigner/views/seed_views.py:949-950"},
+        {"from": "xpub.details", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:959-960"},
+        {"from": "xpub.qr_display", "do": "key", "arg": "any", "to": "menu.main", "note": "the QR screen returns after its input wait (gui/screens/screen.py:885) and the view goes to the main menu", "source": "src/seedsigner/views/seed_views.py:990-995"}
+      ]
+    },
+    {
+      "$comment": "(e) Verify an address: scan, show whether it matches. Starts from menu.tools (its Verify address entry is in journey (a)). A worker thread derives addresses from the seed until one matches (seed_views.py:1871); a match opens the success screen, otherwise the only exit drafted from the search screen is the main menu.",
+      "id": "seed_signer_verify_address",
+      "states": {
+        "scan.address": {
+          "screen": "scan", "message": "Scan address QR",
+          "note": "ScanAddressView changes only the instruction text and the error text; the camera loop is ScanView's.",
+          "source": "src/seedsigner/views/scan_views.py:206 (ScanAddressView, base ScanView); text scan_views.py:207; error text scan_views.py:208"
+        },
+        "verify.start": {
+          "note": "No screen of its own: run() only picks the next view from the address's script type.",
+          "source": "src/seedsigner/views/seed_views.py:1728 (AddressVerificationStartView); redirects seed_views.py:1742-1768"
+        },
+        "verify.sig_type": {
+          "screen": "address_verification_sig_type", "title": "Verify Address",
+          "message": "Sig type can't be auto-detected from this address. Please specify:",
+          "buttons": ["Single Sig", "Multisig"],
+          "source": "src/seedsigner/views/seed_views.py:1783 (AddressVerificationSigTypeView); screen call seed_views.py:1791; options seed_views.py:1784-1785; literals seed_views.py:1793-1794"
+        },
+        "seed.select": {
+          "screen": "seed_select_seed", "title": "Verify Address",
+          "message": "Load the seed to verify",
+          "buttons": ["{{fingerprint}}", "Scan a seed", "Enter 12-word seed", "Enter 24-word seed", "Enter Electrum seed"],
+          "note": "The text is Select seed to verify when a seed is loaded (seed_views.py:95). The same view serves message signing with other texts (seed_views.py:98-102).",
+          "source": "src/seedsigner/views/seed_views.py:67 (SeedSelectSeedView); screen call seed_views.py:119; options seed_views.py:75-78; literals seed_views.py:91-93"
+        },
+        "verify.address": {
+          "screen": "seed_address_verification", "title": "Verify Address", "buttons": ["Skip 10", "Cancel"],
+          "note": "Skip 10 advances the search counter and stays on the screen (seed_views.py:1931-1932).",
+          "source": "src/seedsigner/views/seed_views.py:1827 (SeedAddressVerificationView); screen call seed_views.py:1906; options seed_views.py:1839-1840; title literal src/seedsigner/gui/screens/seed_screens.py:1437"
+        },
+        "verify.success": {
+          "screen": "seed_address_verification_success", "title": "Success!",
+          "message": "Address Verified. receive address, index {}",
+          "buttons": ["OK"],
+          "note": "The message says change address for a change address (src/seedsigner/gui/screens/seed_screens.py:1536 and 1539).",
+          "source": "src/seedsigner/views/seed_views.py:2009 (SeedAddressVerificationSuccessView); screen call seed_views.py:2011; literals src/seedsigner/gui/screens/seed_screens.py:1527-1553"
+        }
+      },
+      "transitions": [
+        {"from": "scan.address", "do": "scan", "arg": "$payload", "when": "qr_type == 'address'", "to": "verify.start", "set": {"address": "$payload"}, "source": "src/seedsigner/views/scan_views.py:136-141 (ScanView.run, skip_current_view)"},
+        {"from": "scan.address", "do": "scan", "arg": "$payload", "when": "qr_type != 'address'", "to": "error", "error": "Wrong QR Type", "note": "text under the headline: Expected an address QR (scan_views.py:208)", "source": "src/seedsigner/views/scan_views.py:57-64 (ScanView.run)"},
+        {"from": "scan.address", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/scan_views.py:66-69 (ScanView.run)"},
+        {"from": "verify.start", "do": "auto", "when": "script_type == 'p2pkh'", "to": "seed.select", "source": "src/seedsigner/views/seed_views.py:1742-1745 (skip_current_view)"},
+        {"from": "verify.start", "do": "auto", "when": "script_type == 'nested segwit'", "to": "verify.sig_type", "source": "src/seedsigner/views/seed_views.py:1747-1749 (skip_current_view)"},
+        {"from": "verify.start", "do": "auto", "when": "script_type == 'native segwit' and len(address) >= 62 and descriptor_loaded", "to": "verify.address", "source": "src/seedsigner/views/seed_views.py:1752-1757 (skip_current_view)"},
+        {"from": "verify.start", "do": "auto", "when": "script_type == 'native segwit' and len(address) < 62", "to": "seed.select", "source": "src/seedsigner/views/seed_views.py:1764 (skip_current_view)"},
+        {"from": "verify.start", "do": "auto", "when": "script_type == 'taproot'", "to": "seed.select", "source": "src/seedsigner/views/seed_views.py:1766-1768 (skip_current_view)"},
+        {"from": "verify.sig_type", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:1799-1801"},
+        {"from": "verify.sig_type", "do": "click", "arg": "Single Sig", "to": "seed.select", "push": "verify.sig_type", "source": "src/seedsigner/views/seed_views.py:1803-1805"},
+        {"from": "verify.sig_type", "do": "click", "arg": "Multisig", "when": "descriptor_loaded", "to": "verify.address", "push": "verify.sig_type", "source": "src/seedsigner/views/seed_views.py:1807-1810"},
+        {"from": "seed.select", "do": "key", "arg": "back", "to": "$pop", "source": "src/seedsigner/views/seed_views.py:127-128"},
+        {"from": "seed.select", "do": "click", "arg": "{{fingerprint}}", "to": "verify.address", "push": "seed.select", "set": {"seed": "$value"}, "source": "src/seedsigner/views/seed_views.py:130-134"},
+        {"from": "verify.address", "do": "click", "arg": "Skip 10", "to": "verify.address", "set": {"skipped": "$skipped + 10"}, "source": "src/seedsigner/views/seed_views.py:1931-1932"},
+        {"from": "verify.address", "do": "auto", "when": "address_found", "to": "verify.success", "source": "src/seedsigner/views/seed_views.py:1919, 1937-1941"},
+        {"from": "verify.address", "do": "click", "arg": "Cancel", "when": "address_found", "to": "verify.success", "source": "src/seedsigner/views/seed_views.py:1934-1941"},
+        {"from": "verify.address", "do": "click", "arg": "Cancel", "when": "not address_found", "to": "menu.main", "note": "the search thread is stopped first (seed_views.py:1946)", "source": "src/seedsigner/views/seed_views.py:1946-1952"},
+        {"from": "verify.success", "do": "click", "arg": "OK", "to": "menu.main", "source": "src/seedsigner/views/seed_views.py:2012-2018"}
+      ]
+    }
+  ]
+}

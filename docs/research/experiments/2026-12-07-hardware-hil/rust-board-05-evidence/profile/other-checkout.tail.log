@@ -1,0 +1,7 @@
+# the tail of other-checkout.log (145 lines)
+   Compiling specte-device v0.1.0 (/root/src/worktrees/specte-rs-mission/rust/board/device)
+   Compiling miniscript v13.2.0
+   Compiling specte-wallet v0.1.0 (/root/src/worktrees/specte-rs-mission/rust/wallet)
+   Compiling specte-crypto v0.1.0 (/root/src/worktrees/specte-rs-mission/rust/crypto)
+   Compiling specte-board v0.1.0 (/root/src/worktrees/specte-rs-mission/rust/board/firmware)
+    Finished `release` profile [optimized + debuginfo] target(s) in 32.48s

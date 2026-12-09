@@ -1,0 +1,8 @@
+# pairs3/run-sim-fidelity.log of the lane's scratch: the simulator with both knobs (SPECTER_LEGACY_SD=absent, SPECTER_LEGACY_BOOT=boot.py of the device) on the six stories, run before the gate's steps; the log has no times, the file was last written 2026-12-08 18:20:45 CET. Its captures against board S's: compare-screens-fidelity.json, compare-fidelity-vs-board-s.txt
+crawl.001 PASS 9/9 steps   12.1 s  
+crawl.006 PASS 8/8 steps   10.8 s  
+crawl.009 PASS 8/8 steps   99.4 s  
+crawl.033 PASS 4/4 steps    6.2 s  
+edge.018  PASS 5/5 steps    7.4 s  
+edge.008  PASS 6/6 steps    8.6 s  
+pairs rc=0

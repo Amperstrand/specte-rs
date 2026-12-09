@@ -1,0 +1,7 @@
+run 1: begin 2026-12-09T02:57:41Z
+run 1: exit 0 at 2026-12-09T03:04:52Z
+run 2: begin 2026-12-09T03:04:53Z
+run 2: exit 0 at 2026-12-09T03:12:05Z
+run 3: begin 2026-12-09T03:12:05Z
+run 3: exit 0 at 2026-12-09T03:19:17Z
+SOAK_DONE
