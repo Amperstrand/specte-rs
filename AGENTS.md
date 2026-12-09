@@ -18,6 +18,9 @@ simulator and the Rust model (`rust/`) replay them, and generated Robot suites
    loop work together. `docs/research/experiment-backlog.json`: the improvement backlog, one
    entry per bounded change, each with evidence and a baseline.
 5. `docs/playbook/README.md`: the owner's playbook: parts, decisions D01-D17, task files.
+6. `docs/coordination/DECISIONS.md` and `docs/coordination/MILESTONES.md`: the owner's
+   decisions in force, the milestone in course, and how a lane claims an issue. Claim before
+   you start: a comment on the issue. Two lanes never work on one issue.
 
 ## An implementation unit
 
@@ -28,9 +31,11 @@ otherwise in that session. An improvement session uses `docs/prompts/process-imp
 
 ## Rules that hold for every session
 
-- Nothing is committed, pushed, merged or scheduled without the owner's word for that
-  action. An unattended window grants what its note in `docs/windows/` says, for its
-  duration only.
+- A lane commits and pushes to its own branch at each stop. A pull request merges when the
+  full gate passes and its evidence is on it (`docs/coordination/DECISIONS.md`, D1); no
+  word is asked for that. The owner's word is still needed for what the rules below keep to
+  the owner: a change to what judges the work, and anything at the bench. An unattended
+  window grants what its note in `docs/windows/` says, for its duration only.
 - No agent changes what judges its own work (`tools/gate.sh`, `tools/supervisor.py`,
   `tools/validate_spec.py`, `tools/compile_spec.py`, `tools/gen_robot.py`,
   `python/specter_harness/`). Such a change is proposed and tested in a separate
