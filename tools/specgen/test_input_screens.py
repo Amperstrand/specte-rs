@@ -99,15 +99,21 @@ class AnInputScreenStartsEmptyAtEveryEntry(unittest.TestCase):
         self.assertEqual(model.vars["new wallet name"], "Savings")
 
     def test_the_name_of_a_seed_by_the_row_of_the_medium(self):
-        # typed, and left with Back: entered again, the entry is empty
-        for _ in range(2):
-            model = SpecModel(self.spec, start="storage.media")
-            model.vars["seed name"] = "Earlier"
-            model.act(click("Internal flash"))
-            self.assertEqual((model.state, model.vars["seed name"]), ("storage.name", ""))
-            model.act(text("first"))
-            self.assertEqual(model.vars["seed name"], "first")
-            self.assertNotEqual(model.act(click("Back"))["state"], "storage.name")
+        model = SpecModel(self.spec, start="storage.media")
+        model.vars["seed name"] = "Earlier"
+        model.act(click("Internal flash"))
+        self.assertEqual((model.state, model.vars["seed name"]), ("storage.name", ""))
+        model.act(text("first"))
+        self.assertEqual(model.vars["seed name"], "first")
+        self.assertNotEqual(model.act(click("Back"))["state"], "storage.name")
+
+    def test_the_name_of_a_seed_by_the_row_of_the_storage_on_flash(self):
+        # the storage on flash offers "Save key" once a mnemonic is loaded and it is the storage
+        model = SpecModel(self.spec, start="storage.flash", variables={"mnemonic_loaded": True})
+        model.vars["keystore.storage_button"] = "Flash storage"
+        model.vars["seed name"] = "Earlier"
+        model.act(click("Save key"))
+        self.assertEqual((model.state, model.vars["seed name"]), ("storage.name", ""))
 
     def test_the_name_of_a_wallet_by_the_row_a_tap_on_its_name_takes(self):
         # a tap on the name of the wallet, at the top of its screen: the row whose argument is

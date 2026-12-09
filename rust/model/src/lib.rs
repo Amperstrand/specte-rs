@@ -3264,11 +3264,19 @@ mod view_model_tests {
     /// points 2 and 3), so what was typed on an earlier visit is neither shown nor used; and the
     /// rows that leave the passphrase screen empty it, as the screen of the legacy does at Done
     /// and at Back (`InputScreen.cb`, :178-188).
+    ///
+    /// Every entry row is taken with a stale entry behind it, as an earlier visit leaves it: a
+    /// fresh model holds every variable empty, and an assertion on a fresh model cannot fail
+    /// for want of the row. Five of the six entry rows are taken here; the sixth is the `title`
+    /// row, which this model does not take. Five of the ten rows that leave the four screens
+    /// are taken: both of the passphrase screen, Back and the Done that renames nothing on the
+    /// name of a wallet, and Back on the name of a seed.
     #[test]
     fn an_input_screen_starts_empty_when_it_is_entered_again() {
         // the passphrase: typed, then Done, then typed again and left with Back. What was typed
         // does not outlive the screen, and entered again the screen is empty
         let (mut model, _) = vm_of("settings");
+        model.set("passphrase", Var::Str("Earlier".into()));
         for leaving in ["\u{F00C} Done", "\u{F053} Back"] {
             model.act(&Action::Click("Enter passphrase".into())).expect("the passphrase screen");
             assert_eq!(areas_of(&model), [(String::new(), false)]);
@@ -3301,6 +3309,7 @@ mod view_model_tests {
         // empty, and keeps what is typed. (The Done of that screen is a row no model takes today,
         // its guard being cut at the first space of the name of the variable: #124.)
         let (mut model, _) = vm_of("xpubs.create_wallet");
+        model.set("new wallet name", Var::Str("Earlier".into()));
         model.act(&Action::Click("Native Segwit".into())).expect("the type of the wallet");
         assert_eq!((model.state.as_str(), model.str_var("new wallet name").as_str()), ("wallet.name_input", ""));
         model.act(&Action::Text("Savings".into())).expect("typed");
@@ -3308,18 +3317,22 @@ mod view_model_tests {
         // the name of a seed: entered by the row that takes the medium, it starts empty; typed, and
         // left with Back, it is empty when it is entered again
         let (mut model, _) = vm_of("storage.media");
+        model.set("seed name", Var::Str("Earlier".into()));
         model.act(&Action::Click("Internal flash".into())).expect("the medium");
         assert_eq!((model.state.as_str(), model.str_var("seed name").as_str()), ("storage.name", ""));
         model.act(&Action::Text("first".into())).expect("typed");
         assert_eq!(areas_of(&model), [("first".into(), false)]);
         assert_ne!(model.act(&Action::Click("\u{F053} Back".into())).expect("Back").state, "storage.name");
+        // entered again, with what the visit before typed still in the variable: the screen is empty
         let (mut model, _) = vm_of("storage.media");
+        model.set("seed name", Var::Str("first".into()));
         model.act(&Action::Click("Internal flash".into())).expect("the medium, again");
         assert_eq!((model.state.as_str(), areas_of(&model)[0].0.as_str()), ("storage.name", ""));
         // and entered by the row of the storage on flash
         let (mut model, _) = vm_of("storage.flash");
         model.set("mnemonic_loaded", Var::Bool(true));
         model.set("keystore.storage_button", Var::Str("Flash storage".into()));
+        model.set("seed name", Var::Str("Earlier".into()));
         model.act(&Action::Click("Save key".into())).expect("the row of the storage on flash");
         assert_eq!((model.state.as_str(), model.str_var("seed name").as_str()), ("storage.name", ""));
     }
