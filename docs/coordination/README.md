@@ -12,12 +12,15 @@ sits uncommitted in a worktree, and that two lanes do not do the same thing.
 - **Workers** are the opencode sessions (each in its own worktree, one owner per branch),
   the Hermes research wake, and the supervisor (`tools/supervisor.py`), which dispatches
   units and runs under the coordinator.
-- **The coordinator** merges, banks and records. It is the only lane that merges pull
-  requests.
+- **The coordinator** merges, banks and records. Since 2026-12-09 (`DECISIONS.md`, D1) any
+  lane may run the merge procedure for a pull request whose full gate passes and whose
+  evidence is on it; the coordinator stays the one that banks, records and looks across.
 - **The owner** gates what the playbook already gates: bench sessions and hardware,
   publishing, the story catalogue, every change to a file that judges or reports the
   work (`tools/gate.sh`, `tools/status.py`, `tools/supervisor.py`, the map and spec
-  generators), the cargo build directory.
+  generators), the cargo build directory. For merges, since 2026-12-09, the word is needed
+  for the files of D1 only (`DECISIONS.md`); the story catalogue and the spec merge on a
+  green gate like anything else.
 
 ## Rules
 
@@ -38,8 +41,10 @@ sits uncommitted in a worktree, and that two lanes do not do the same thing.
 
 For a pull request whose head is `H`:
 
-1. Read the diff. A change to a judging or reporting file, to `spec/`, or to a story
-   gets the owner's word first unless the owner gave it for that change.
+1. Read the diff. A change to `tools/gate.sh`, `tools/supervisor.py`, `tools/status.py`,
+   `tools/validate_spec.py`, `tools/compile_spec.py` or `tools/gen_robot.py` gets the
+   owner's word first (`DECISIONS.md`, D1, of 2026-12-09). Anything else merges when the
+   gate passes and the evidence is on the pull request.
 2. In the coordinator's worktree (detached at `origin/main`): `git merge --no-ff H`.
 3. `tools/gate.sh all` there, with a build directory of its own
    (`CARGO_TARGET_DIR=/root/.cargo-target-specte-coordinator`): the shared
