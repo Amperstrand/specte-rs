@@ -233,3 +233,17 @@ of 2026-12-09, and the window is closed, with the six headings, by 09:30 UTC.
     `/tmp/opencode/mission/w2-soak2.pid`); it ends by itself. **Next**: when the last run is
     over, the report gets the table of every run in one more commit (gated again, its
     evidence on #48); the seats board and this ledger are closed by 09:30Z.
+- 2026-12-09T07:30Z, checkpoint 4 (7 h 54 min in). **Nothing new. Pull request #48 is open
+  (head `2fa801d`, the gate PASS), not merged. The board is on the image of `main`
+  (`0x67608587`). Fifteen runs of the journeys on this image from 00:18Z to 07:07Z: each
+  time eleven PASS, `passphrase` KNOWN FAIL, nothing else failing; the last run begins at
+  07:40Z, and nothing is opened after it.**
+  - **The runs**: six after a write, three one after the other, six one every 40 minutes
+    (03:40Z to 07:00Z). To recover a key 35.6 to 36.9 s, 24 words 42.2 to 42.4 s, to make a
+    key 66 to 70 s. The wallet's figures the same in each.
+  - **The seat**: the entry of 03:40Z of the seats board covers the holds of the spaced
+    soak; it is released when the last run is over.
+  - **Left running**: the script of the spaced soak alone; it ends by itself at about 07:50Z.
+    **Next**: the close of the window by 09:30Z: the report gets the table of every run in
+    one more commit (gated again, its evidence on #48), the scratch of the experiments is
+    removed, the seats board and this ledger get their last entries.
