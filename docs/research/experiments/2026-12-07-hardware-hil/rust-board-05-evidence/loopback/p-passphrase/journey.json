@@ -1,0 +1,181 @@
+{
+  "began": "2026-12-09T00:02:25Z",
+  "target": "loopback",
+  "journeys": [
+    {
+      "name": "identity",
+      "checks": {
+        "board": true,
+        "wallet": true,
+        "crypto": true,
+        "entropy": true,
+        "renderer": true,
+        "has_the_real_wallet": true
+      },
+      "seconds": 0,
+      "said": {
+        "board": "loopback",
+        "crypto": "specte-wallet",
+        "entropy": "host-urandom",
+        "event": "identity",
+        "renderer": "embedded-graphics",
+        "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": true
+    },
+    {
+      "name": "recover",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true,
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "funded": {
+        "wallet": "device1",
+        "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+        "btc": "0.50000000"
+      },
+      "confirmation": {
+        "buttons": [
+          {
+            "text": "Cancel",
+            "value": null
+          },
+          {
+            "text": "Confirm",
+            "value": null
+          }
+        ],
+        "event": "screen",
+        "labels": [],
+        "message": "",
+        "note": "",
+        "popup": true,
+        "screen": "TransactionScreen",
+        "seq": 7,
+        "template": "transaction",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\""
+      },
+      "confirmation_picture": "/tmp/opencode/mission/w2-loopback/p-passphrase/01-confirmation.png",
+      "taps": 2,
+      "signed_bytes": 592,
+      "signed": {
+        "complete": true,
+        "mempool": true,
+        "txid": "d5b29d8a7bdabb55eff5b35bc092c8f35bd0c8e4eb23e2905d672c43cb1ced3a",
+        "confirmations": 1
+      },
+      "seconds": 0.828,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 2,
+            "last_us": 96,
+            "total_us": 97,
+            "worst_us": 96
+          },
+          "cancel": {
+            "calls": 1,
+            "last_us": 0,
+            "total_us": 0,
+            "worst_us": 0
+          },
+          "is_locked": {
+            "calls": 3,
+            "last_us": 1,
+            "total_us": 1,
+            "worst_us": 1
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 1393,
+            "total_us": 1393,
+            "worst_us": 1393
+          },
+          "phrase": {
+            "calls": 3,
+            "last_us": 1,
+            "total_us": 5,
+            "worst_us": 4
+          },
+          "review": {
+            "calls": 1,
+            "last_us": 13323,
+            "total_us": 13323,
+            "worst_us": 13323
+          },
+          "sign": {
+            "calls": 1,
+            "last_us": 13726,
+            "total_us": 13726,
+            "worst_us": 13726
+          }
+        },
+        "event": "status",
+        "screen": "Menu",
+        "sd": false,
+        "seq": 8,
+        "template": "menu"
+      },
+      "ok": true
+    },
+    {
+      "name": "passphrase",
+      "checks": {
+        "the_key_is_the_one_of_the_words_and_the_passphrase": false,
+        "nothing_of_the_words_alone_is_answered": false
+      },
+      "before": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "after": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "derived": {
+        "fingerprint": "6090b661",
+        "xpub": "tpubDDGvosuctbQjWPd2aqe1a3yR1C2LvbeUBni5DyG2mAGmJfkUdYza5RAChEruy6SoxX1V1S2DF24TanufVYPpQo8So9RsDmM1StdhrRJWxdt"
+      },
+      "seconds": 0.008,
+      "ok": false,
+      "known": "A passphrase entered in Settings does not change the key: the legacy derives the key again from its words with it (src/specter.py, settingsmenu); the port goes on answering the key of the words alone (report 5)"
+    }
+  ],
+  "probes": [],
+  "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "status_at_start": {
+    "crypto": {
+      "phrase": {
+        "calls": 1,
+        "last_us": 4,
+        "total_us": 4,
+        "worst_us": 4
+      }
+    },
+    "event": "status",
+    "screen": "PinScreen",
+    "sd": false,
+    "seq": 1,
+    "template": "pin"
+  },
+  "ok": true
+}

@@ -1,0 +1,10 @@
+> !identity
+< {"board":"STM32F469I-DISCO","chip":"1E0036000D50315239353020","crypto":"specte-wallet","entropy":"stm32-rng","event":"identity","image":{"bytes":1341476,"crc32":"0xa00e2008"},"image_ms":32,"image_unit":"PASS","profile":"release","renderer":"embedded-graphics","spec":"8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf","version":"0.1.0","wallet":true}
+> !identity
+< {"board":"STM32F469I-DISCO","chip":"1E0036000D50315239353020","crypto":"specte-wallet","entropy":"stm32-rng","event":"identity","image":{"bytes":1962516,"crc32":"0xb34af61f"},"image_ms":37,"image_unit":"FAIL","profile":"release","renderer":"embedded-graphics","spec":"8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf","version":"0.1.0","wallet":true}
+> !identity
+< {"board":"STM32F469I-DISCO","chip":"1E0036000D50315239353020","crypto":"specte-wallet","entropy":"stm32-rng","event":"identity","image":{"bytes":1962516,"crc32":"0xb34af61f"},"image_ms":37,"image_unit":"FAIL","profile":"release","renderer":"embedded-graphics","spec":"8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf","version":"0.1.0","wallet":true}
+> !identity
+< {"board":"STM32F469I-DISCO","chip":"1E0036000D50315239353020","crypto":"specte-wallet","entropy":"stm32-rng","event":"identity","image":{"bytes":1962516,"crc32":"0xb34af61f"},"image_ms":37,"image_unit":"FAIL","profile":"release","renderer":"embedded-graphics","spec":"8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf","version":"0.1.0","wallet":true}
+> !status
+< {"crypto":{"phrase":{"calls":1,"last_us":22,"total_us":22,"worst_us":22}},"draws":1,"event":"status","heap_bytes":15241216,"heap_free":12215192,"last_draw_ms":173,"last_present_ms":143,"rx_errors":0,"screen":"PinScreen","sd":false,"seq":1,"template":"pin","tx_errors":0,"uptime_ms":8242,"worst_draw_ms":173}

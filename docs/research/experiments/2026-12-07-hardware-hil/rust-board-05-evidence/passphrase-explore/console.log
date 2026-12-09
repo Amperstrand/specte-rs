@@ -1,0 +1,45 @@
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Enter recovery phrase"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":4,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":6}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "click", "text": "Settings"}
+< {"buttons":[{"text":"Switch network (Regtest)","value":5},{"text":"Flash & SD card storage","value":1},{"text":"Enter passphrase","value":2},{"text":"Show recovery phrase","value":3},{"text":"Device settings","value":4},{"text":"About this device","value":6},{"text":" Back","value":255}],"event":"screen","labels":["NETWORK","KEY MANAGEMENT","SECURITY","ABOUT"],"message":"","note":"Firmware version 1.10.5","popup":false,"screen":"Menu","seq":7,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "click", "text": "Enter passphrase"}
+< {"buttons":[{"text":" Back","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!","popup":false,"screen":"InputScreen","seq":8,"template":"input","title":"Enter your passphrase:"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":8}
+> {"cmd": "type", "value": "correct horse"}
+< {"buttons":[{"text":" Back","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!","popup":false,"screen":"InputScreen","seq":9,"template":"input","title":"Enter your passphrase:"}
+< {"cmd":"type","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Switch network (Regtest)","value":5},{"text":"Flash & SD card storage","value":1},{"text":"Enter passphrase","value":2},{"text":"Show recovery phrase","value":3},{"text":"Device settings","value":4},{"text":"About this device","value":6},{"text":" Back","value":255}],"event":"screen","labels":["NETWORK","KEY MANAGEMENT","SECURITY","ABOUT"],"message":"","note":"Firmware version 1.10.5","popup":false,"screen":"Menu","seq":10,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":10}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":10}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Switch network (Regtest)","value":5},{"text":"Flash & SD card storage","value":1},{"text":"Enter passphrase","value":2},{"text":"Show recovery phrase","value":3},{"text":"Device settings","value":4},{"text":"About this device","value":6},{"text":" Back","value":255}],"event":"screen","labels":["NETWORK","KEY MANAGEMENT","SECURITY","ABOUT"],"message":"","note":"Firmware version 1.10.5","popup":false,"screen":"Menu","seq":11,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":11}
+> {"cmd": "click", "text": "\uf053 Back"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":12,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":12}
+> {"cmd": "host", "request": "listwallets"}
+< {"event":"host","result":"[\"Default\"]","seq":12}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":12}

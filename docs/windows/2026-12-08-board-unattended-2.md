@@ -247,3 +247,52 @@ of 2026-12-09, and the window is closed, with the six headings, by 09:30 UTC.
     **Next**: the close of the window by 09:30Z: the report gets the table of every run in
     one more commit (gated again, its evidence on #48), the scratch of the experiments is
     removed, the seats board and this ledger get their last entries.
+- 2026-12-09T08:10Z, closeout (the window ends 09:36Z; nothing was opened after 07:40Z, the
+  last run of the journeys). **The work of the window is on pull request #48
+  (`board/main-on-the-board`, five commits on `66d823a`, head `ec7843a`; the gate says PASS
+  on its heads), not merged: the owner's word. The board is on the image of `main`
+  (`0x67608587`), booted on its own reset; the seat is free and every hold of the window is
+  released on the seats board.**
+  - **Outcome**. The tree of the evening's merges, on the board: written by OpenOCD fifteen
+    times (`DEMCR` as it was before each; `DBGMCU_CR` set by OpenOCD's configuration of the
+    target), the twelve journeys of a run sixteen times over the window (00:18Z to 07:47Z),
+    the host's table (23 requests, 32 checks, none false), the two story suites (35 of 38
+    and 57 of 59 pass; five stop as skipped at a step that needs an SD card, and no card
+    goes into the slot). The tools are the regression harness the
+    window asked for (the lock, the export on the panel, the `backup` request, the custom
+    derivation, 24 words), and a run says `KNOWN FAIL` for the passphrase (defect 5, the
+    wallet-stack lane's). The evidence for #45 is on #45: six builds of one commit, their
+    size, what the text is, and what each costs in time. **A fault of the chip was found,
+    measured and fixed**: the CRC unit loses a word written just after its reset; the image
+    at `opt-level = 2` refused itself at boot through it; `image.rs` now puts a barrier
+    after each reset, and the image at `2` and at `"s"` pass on the board with it. Report 5
+    has all of it, with its evidence.
+  - **State**. The board on the image of `main` (`0x67608587`), at the screen the last
+    journey left, healthy. Pull request #48 open, its gate's evidence on it; #45 untouched
+    but for the comment. Nothing of this window runs on the board, on the bench host or on
+    this host. The image of `main` is kept at `/tmp/opencode/mission/specte-board-wallet-main.bin`
+    for the next write.
+  - **Validation**. `tools/gate.sh all` on the merge of the branch onto `main`: PASS on
+    `adf170c`, on `2fa801d` and on `ec7843a` (integrity errors 0, stories 120 of 120 in the
+    model, Robot 61 of 61 on each of the three executors, the Rust model's 2,512 tests).
+    `cargo host-test` in `rust/board` passes; `ruff` on the two tools names what it named
+    before. On the board: sixteen runs of the journeys on the image of `main`, the same
+    verdicts each time; the image at `2` without the fix refused at three boots; with it,
+    `image_unit: PASS` at seven readings at `2` and at `"s"`.
+  - **Blockers**. None for this lane. Two decisions are the owner's: the word on #48 (and
+    whether the fix of the CRC unit rides in it or is split out), and #45.
+  - **Next**. The owner's word on #48 and on #45. For the research lane: `run_stories.py`
+    crashes on `--image` with a raw image where a refusal is due. For the wallet-stack lane:
+    defect 5 (the passphrase), `match_templated` true for any clicked label, and where the
+    flash goes (`Descriptor::read_with` 32,672 bytes, `Descriptor::from_tree` 18,974,
+    `Descriptor::parse_descriptor` 14,760).
+  - **Cleanup**. `/root/src/worktrees/specte-rs-mission-hw` (branch pushed): `kept` until
+    #48 is merged or closed. `/tmp/opencode/mission` (logs, consoles, images): `kept` until
+    #48 is merged, then `gc-ready`. The scratch worktree of the experiments
+    (`/tmp/opencode/mission/w2-exp-tree`): `gc-ready`, removed at the close (its whole diff
+    is in the evidence). This lane's six target directories
+    (`/root/.cargo-target-specte-mission-*`, 6.4 GB): `gc-ready`, removed at the close.
+    The coordinator's target directory: not this lane's, untouched. On the bench host,
+    fifteen whole reads of the flash under `/opt/bench/backups/` (2 MiB each): `kept` until
+    the image of `main` with the barrier is on the board in a later window; the owner may
+    delete them after.

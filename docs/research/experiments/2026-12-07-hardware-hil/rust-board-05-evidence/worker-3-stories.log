@@ -1,0 +1,35 @@
+- seat f469-specter-film taken as specte-rs#mission-20261209~est=25m~main-stories
+- console rfc2217://ai-legion-small:36871
+- the board runs the image (0x67608587), and is reset over the console
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":1}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 269 ms, 1488464 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 49 ms to draw, 141 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- and it comes up on its own reset
+== stories recorded 00:40:10Z
+crawl.038 PASS 3/3 steps    3.8 s
+crawl.039 PASS 3/3 steps    3.8 s
+{"target": "serial", "suite": "recorded", "stories": {"crawl.001": {"ok": true, "steps_total": 9, "seconds": 10.8, "steps_passed": 9}, "crawl.002": {"ok": true, "steps_total": 11, "seconds": 12.8, "steps_passed": 11}, "crawl.003":
+== stories edges 00:54:17Z
+edge.059  PASS 8/8 steps    9.8 s
+edge.060  PASS 7/7 steps    8.8 s
+{"target": "serial", "suite": "edges", "stories": {"edge.001": {"ok": true, "steps_total": 4, "seconds": 4.8, "steps_passed": 4}, "edge.002": {"ok": true, "steps_total": 7, "seconds": 7.8, "steps_passed": 7}, "edge.003": {"ok": tr
+image per the tool's own identity read of the board: 0x67608587 | the file: 0x67608587 | same: True
+== the board reset 01:15:49Z
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":9}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 269 ms, 1488464 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 49 ms to draw, 141 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+reset sent; booted: True
+W2_STORIES_DONE rc=0 01:16:08Z
+- seat f469-specter-film released
