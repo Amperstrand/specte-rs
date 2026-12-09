@@ -8,7 +8,8 @@ host would. Nothing is sent over ssh and no board is touched. So these are the w
 to the bench host, in their order, and what the worker makes of the answer: not whether
 `st-util` and `gdb-multiarch` answer so on a board. On the board, in the window of
 2026-12-09, the batches that read DEMCR and the one that resets the board did answer as the
-answers here say (report 5); the writing of `DBGMCU_CR` has not run on a board.
+answers here say (report 5), the batch that puts `DBGMCU_CR` back did too (#100), and the
+first contact under reset reached a board at `0x0` (#113).
 """
 
 from __future__ import annotations
@@ -34,6 +35,17 @@ OPEN = (
 )
 REGISTER = f"*(unsigned int*){hw_worker.DBGMCU_CR}"
 PUT_BACK = f" -ex 'p/x {REGISTER}' -ex 'set {REGISTER} = 0x0' -ex 'p/x {REGISTER}'"
+REACH = (
+    "openocd -f interface/stlink.cfg -c 'transport select hla_swd' -f target/stm32f4x.cfg"
+    " -c 'reset_config srst_only srst_nogate connect_assert_srst'"
+    " -c 'init; reset halt; resume; shutdown' 2>&1"
+)
+DETECTED = "Info : [stm32f4x.cpu] Cortex-M4 r0p1 processor detected"
+REACHED = "- OpenOCD reached the board under reset, reset it and let it run"
+NOT_REACHED = (
+    "- OpenOCD did not reach the board under reset: Open On-Chip Debugger 0.12.0"
+    " | Warn : target stm32f4x.cpu examination failed | Error: Target not examined yet"
+)
 DEMCR_READ = "- the debugger read DEMCR 0x1000000 with the core at 0x800d3c1"
 
 
@@ -145,6 +157,68 @@ class TheRegisterPutBack(unittest.TestCase):
         ):
             hw_worker.read_demcr_and_restore_dbgmcu_cr()
         self.assertEqual(sent, [START, batch(PUT_BACK), KILL])
+
+
+class BeforeStFlashReads(unittest.TestCase):
+    """The board reached under reset by OpenOCD before `st-flash` reads the flash."""
+    YES = f"Open On-Chip Debugger 0.12.0\n{DETECTED}\nshutdown command invoked\n"
+    NO = (
+        "Open On-Chip Debugger 0.12.0\nWarn : target stm32f4x.cpu examination failed\n"
+        "Error: Target not examined yet\n"
+    )
+    SHA = "0" * 64
+    NAME = "/opt/bench/backups/specte-before-20261209-194716.bin"
+    READ = (
+        f"sudo -n st-flash --serial {hw_worker.STLINK} read {NAME} {hw_worker.FLASH} {hw_worker.FLASH_BYTES} 2>&1"
+        " | tail -3"
+    )
+
+    def reached(self, answer: str) -> tuple[Bench, list[str], bool]:
+        bench = Bench([answer])
+        said: list[str] = []
+        with mock.patch.object(hw_worker, "on_bench", bench), mock.patch.object(hw_worker, "say", said.append):
+            reached = hw_worker.reach_the_board()
+        return bench, said, reached
+
+    def test_the_words_sent_reach_under_reset_and_let_it_run(self) -> None:
+        bench, said, reached = self.reached(self.YES)
+        self.assertTrue(reached)
+        self.assertEqual(bench.commands, [REACH])
+        self.assertEqual(said, [REACHED])
+        self.assertNotIn("program", REACH)
+
+    def test_a_board_that_is_not_reached_is_said(self) -> None:
+        bench, said, reached = self.reached(self.NO)
+        self.assertFalse(reached)
+        self.assertEqual(bench.commands, [REACH])
+        self.assertEqual(said, [NOT_REACHED])
+
+    def read_the_flash(self, answer: str) -> tuple[Bench, list[str], dict]:
+        bench = Bench([answer, "st-flash 1.8.0\n", f"{self.SHA}  {self.NAME}\n", "2097152\n"])
+        said: list[str] = []
+        with mock.patch.object(hw_worker, "on_bench", bench), mock.patch.object(hw_worker, "say", said.append):
+            read = hw_worker.backup_flash("20261209-194716")
+        return bench, said, read
+
+    def test_the_flash_is_read_after_the_board_was_reached(self) -> None:
+        bench, said, read = self.read_the_flash(self.YES)
+        self.assertEqual(
+            bench.commands,
+            [
+                REACH,
+                self.READ,
+                f"sudo -n sha256sum {self.NAME} 2>/dev/null",
+                f"sudo -n stat -c %s {self.NAME} 2>/dev/null",
+            ],
+        )
+        self.assertEqual(read, {"file": f"{hw_worker.BENCH}:{self.NAME}", "bytes": 2097152, "sha256": self.SHA})
+        self.assertEqual(said, [REACHED])
+
+    def test_when_the_board_is_not_reached_the_flash_is_read_all_the_same(self) -> None:
+        bench, said, read = self.read_the_flash(self.NO)
+        self.assertEqual(bench.commands[1], self.READ)
+        self.assertEqual(said, [NOT_REACHED])
+        self.assertEqual(read["bytes"], 2097152)
 
 
 class AfterAWrite(unittest.TestCase):
