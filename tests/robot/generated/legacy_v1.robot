@@ -251,6 +251,19 @@ host.setlabel
     Host Request And Confirm    setlabel Bar    Cancel    response=error\: User cancelled
     Host Request Should Return    getlabel    Foo
 
+host.backup
+    [Documentation]    bip39: asks on a prompt that lists the words; Cancel answers the cancellation, Confirm loads them
+    [Tags]    host    usb
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/host.backup.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Generate new key
+    Click Button    <DONE>
+    Host Request And Confirm    bip39\: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about    Cancel    screen=prompt    title=Load this mnemonic to memory?    message=Mnemonic\:    response=error\: User cancelled
+    Host Request And Confirm    bip39\: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about    Confirm    screen=prompt    title=Load this mnemonic to memory?    message=Mnemonic\:    response=success
+
 host.signmessage
     [Documentation]    signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error
     [Tags]    host    usb
