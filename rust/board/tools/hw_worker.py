@@ -10,17 +10,18 @@ given back on every exit path:
    runs (`!identity`). A board that does not answer is reset by the debugger first
    (`reset_by_debugger` below) and asked again. A board that runs the image is reset over the
    console and read as it boots. Any other board is read whole first (the 2 MiB of the flash
-   to a dated file under `/opt/bench/backups/` on the bench host; the three low-power bits of
-   `DBGMCU_CR` are set through the debugger before `st-flash` reads, `keep_the_clocks_on`
-   below: it cannot halt a core that sleeps with its clocks off), then flashed. After a
-   write that was verified the board is reset by the debugger too: `st-flash` leaves the
-   vector catches of DEMCR set and what ran before running at an address of the new image,
-   and that board is silent. The image is written a second time only when the board does not
-   come up then, and twice is the most; two writes that do not bring it up leave the board
-   alone, with what it ran before written back if that can be done, and the run says so.
+   to a dated file under `/opt/bench/backups/` on the bench host), then flashed. Before
+   `st-flash` reads, OpenOCD reaches the board under reset (`reach_the_board` below): with
+   `DBGMCU_CR` at its reset value the core sleeps with its clocks off, and no debugger reaches
+   it plainly; OpenOCD's connect keeps the clocks on, and the board is reset there and boots.
+   After a write that was verified the board is reset by the debugger too: `st-flash` leaves
+   the vector catches of DEMCR set and what ran before running at an address of the new
+   image, and that board is silent. The image is written a second time only when the board
+   does not come up then, and twice is the most; two writes that do not bring it up leave the
+   board alone, with what ran before written back if that can be done, and the run says so.
    Every boot report is held against the image: a report of the image that was on the board
-    before the write does not count. Last, the board is reset over the console once more and
-    must come up on its own: so it is left.
+   before the write does not count. Last, the board is reset over the console once more and
+   must come up on its own: so it is left.
     The write is made by `st-flash`, or by OpenOCD (`--writer openocd`: `program <file>
     0x08000000 verify reset exit`), which verifies what it wrote and resets the board itself.
     Once the board is up after it, the debugger reads DEMCR (saying what it reads, and writing
@@ -73,7 +74,6 @@ AIRCR = "0xE000ED0C"  # the application interrupt and reset control register
 SYSRESETREQ = "0x05fa0004"  # its key and the request of a system reset
 DBGMCU_CR = "0xE0042004"  # the debug MCU configuration register: its low three bits keep the clocks on in low power
 DBGMCU_CR_RESET = "0x0"  # its reset value: what a power cycle leaves, and what a device runs with
-DBGMCU_CR_LOW_POWER = "0x7"  # its three low bits (DBG_SLEEP, DBG_STOP, DBG_STANDBY): the clocks stay on in sleep
 GDB_PORT = 42424
 
 
@@ -106,12 +106,37 @@ def on_bench(command: str) -> subprocess.CompletedProcess:
     return subprocess.run(["ssh", "-o", "ConnectTimeout=15", BENCH, command], capture_output=True, text=True)
 
 
+def reach_the_board() -> bool:
+    """The board reached under reset by OpenOCD, before `st-flash` reads the flash of a board
+    that is up. OpenOCD's target configuration sets the three low-power bits of `DBGMCU_CR` at
+    every connect, and they keep the clocks on when the core sleeps: from there `st-flash`,
+    OpenOCD and the gdb server of the ST-LINK reach the board while it idles. With the bits
+    clear (the reset value, to which the worker puts the register after a write) the clocks go
+    off when the core sleeps, and none of the three reaches it: measured on the board on
+    2026-12-09, `st-flash read` failed five times in about a second each while the board
+    idled (and read the whole flash in 21 s while the board was busy sending), OpenOCD's plain
+    connect said "target stm32f4x.cpu examination failed", and the gdb server got through once
+    in two. Under reset OpenOCD connected in half a second. The board is reset by it and boots.
+    False when OpenOCD did not reach it, and the reading is tried all the same."""
+    out = on_bench(
+        "openocd -f interface/stlink.cfg -c 'transport select hla_swd' -f target/stm32f4x.cfg"
+        " -c 'reset_config srst_only srst_nogate connect_assert_srst'"
+        " -c 'init; reset halt; resume; shutdown' 2>&1"
+    )
+    said = [line.strip() for line in out.stdout.strip().splitlines()]
+    if out.returncode or not any("processor detected" in line for line in said):
+        say(f"- OpenOCD did not reach the board under reset: {' | '.join(said[-3:])}")
+        return False
+    say("- OpenOCD reached the board under reset, reset it and let it run")
+    return True
+
+
 def backup_flash(stamp: str) -> dict:
-    """What the board runs now, read whole before anything is changed; the file stays on the
-    bench host, next to the other backups (the directory is root's there, as they are). The
-    three low-power bits of `DBGMCU_CR` are set first (`keep_the_clocks_on`): `st-flash` does
-    not reach a core that sleeps with its clocks off."""
-    keep_the_clocks_on()
+    """What the board runs now, read whole before anything of the flash is changed; the file
+    stays on the bench host, next to the other backups (the directory is root's there, as they
+    are). The board is reached under reset first (`reach_the_board`): `st-flash` does not
+    reach a core that sleeps with its clocks off."""
+    reach_the_board()
     name = f"{BACKUPS}/specte-before-{stamp}.bin"
     out = on_bench(f"sudo -n st-flash --serial {STLINK} read {name} {FLASH} {FLASH_BYTES} 2>&1 | tail -3")
     # the file is root's, as the others there are: it is read as root too
@@ -241,41 +266,6 @@ def read_demcr_and_restore_dbgmcu_cr() -> tuple[tuple[str, str] | None, dict | N
     said = "its reset value" if read["restored"] else "NOT its reset value"
     say(f"- DBGMCU_CR read {found[2]}; it now reads {found[3]}: {said}")
     return (found[0], found[1]), read
-
-
-def dbgmcu_low_power_batch() -> str:
-    """The commands of the debugger that set the three low-power bits of `DBGMCU_CR`: the
-    register is read, the bits are OR-ed into it and it is read again. They follow the two
-    readings a batch opens with (DEMCR, the program counter)."""
-    return (
-        f" -ex 'p/x *(unsigned int*){DBGMCU_CR}'"
-        f" -ex 'set *(unsigned int*){DBGMCU_CR} = *(unsigned int*){DBGMCU_CR} | {DBGMCU_CR_LOW_POWER}'"
-        f" -ex 'p/x *(unsigned int*){DBGMCU_CR}'"
-    )
-
-
-def keep_the_clocks_on() -> bool:
-    """The three low-power bits of `DBGMCU_CR` set, through `st-util` and `gdb-multiarch`,
-    before `st-flash` reads the flash of a board that is up. With the bits clear (the reset
-    value, to which the worker puts the register after a write) the clocks go off when the
-    core sleeps, and `st-flash` cannot halt it ("Failed to connect to target"): measured on
-    the board on 2026-12-09, four readings that failed in a second each while the board
-    idled, and one that read the whole flash in 21 s while the board was busy sending. The
-    gdb server of the ST-LINK gets through where `st-flash` does not. What the debugger read
-    is said. False when the debugger could not, and the reading is tried all the same."""
-    found, said = with_debugger(dbgmcu_low_power_batch())
-    if len(found) != 4:
-        say(f"- the debugger could not set the low-power bits of DBGMCU_CR: {said.strip()[-160:]}")
-        return False
-    say(f"- the debugger read DEMCR {found[0]} with the core at {found[1]}")
-    bits = int(DBGMCU_CR_LOW_POWER, 16)
-    if int(found[2], 16) & bits == bits:
-        say(f"- the debugger read DBGMCU_CR {found[2]}: its low-power bits were set already")
-        return True
-    kept = int(found[3], 16) & bits == bits
-    said = "set" if kept else "NOT set"
-    say(f"- DBGMCU_CR read {found[2]}; its low-power bits {said}: it now reads {found[3]}")
-    return kept
 
 
 def reset_by_debugger() -> bool:
