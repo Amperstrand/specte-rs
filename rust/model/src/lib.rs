@@ -844,18 +844,20 @@ impl Model {
         None
     }
 
+    /// The value a click on `label` carries: the value of the button of the screen it names.
     fn menu_value(&self, label: &str) -> Option<J> {
-        let st = &self.spec.states[&self.state];
-        if st.menu.is_some() {
-            for b in self.buttons_of(st) {
-                if normalize_label(&b.text) == label {
-                    return b.value;
-                }
-            }
-        }
-        None
+        self.button_named(label).and_then(|b| b.value)
     }
 
+    /// The button of the screen shown that a click on `label` names, both as `normalize_label`
+    /// has them: `None` when the screen shows no button of that name.
+    fn button_named(&self, label: &str) -> Option<Button> {
+        self.buttons_of(&self.spec.states[&self.state]).into_iter().find(|b| normalize_label(&b.text) == label)
+    }
+
+    /// Whether a click on a row whose label is a template is a click on a button the screen
+    /// shows: a tap lands on a button that is drawn, so a label the screen does not show is
+    /// refused, where a generic placeholder took any label as its first entry (#52).
     fn match_templated(&self, arg: &str, want: &str, flags: &mut BTreeMap<String, Val>, value: &mut Option<J>) -> bool {
         if arg == "{{keystore.load_button}}" {
             return want == normalize_label(&self.str_var("keystore.load_button"));
@@ -864,7 +866,7 @@ impl Model {
             return want == normalize_label(&self.str_var("keystore.storage_button"));
         }
         if arg.starts_with("Switch network") {
-            return want.starts_with("Switchnetwork");
+            return want == normalize_label(&template(arg, &self.vars, &self.spec));
         }
         if arg == "{{network item}}" {
             let names: Vec<(String, String)> = self.spec.network_names.clone().into_iter().collect();
@@ -875,8 +877,9 @@ impl Model {
             }
             return false;
         }
-        // generic placeholder ({{item}}, {{wallet name}}...): the clicked menu entry is the value
-        *value = self.menu_value(want);
+        // a generic placeholder ({{item}}, {{wallet name}}...): the clicked menu entry is the value
+        let Some(button) = self.button_named(want) else { return false };
+        *value = button.value;
         true
     }
 
@@ -2845,6 +2848,72 @@ mod view_model_tests {
             (model.state.as_str(), model.str_var("bytes").as_str(), model.str_var("account_input").as_str()),
             ("bip85.entropy", "32", "")
         );
+    }
+
+    /// A tap lands on a button that is drawn: a click that names no button of a templated menu
+    /// is refused with the line of the rows and changes nothing, where a generic placeholder
+    /// took any label as the first entry of the menu (#52); the row of the network switch takes
+    /// the label the screen shows, not any label that begins like it; and the rows that compare
+    /// with a variable or with the names of the networks are refused the same way.
+    #[test]
+    fn a_click_that_names_no_button_of_the_screen_is_refused() {
+        let line = "no transition for \"click\" in state ";
+        let (mut model, _) = vm_of("wallets.list");
+        model.set("wallets", Var::List(vec!["Default".into(), "Savings".into()]));
+        let name = model.str_var("wallet.name");
+        let err = model.act(&Action::Click("No such wallet".into())).expect_err("names no wallet");
+        assert_eq!(err, format!("{line}\"wallets.list\""));
+        assert_eq!((model.state.as_str(), model.str_var("wallet.name")), ("wallets.list", name));
+        let (mut model, _) = vm_of("bip85.menu");
+        let item = model.str_var("bip85.item");
+        let err = model.act(&Action::Click("No such entropy".into())).expect_err("names no entry of the menu");
+        assert_eq!(err, format!("{line}\"bip85.menu\""));
+        assert_eq!((model.state.as_str(), model.str_var("bip85.item")), ("bip85.menu", item));
+        let (mut model, _) = vm_of("menu.mnemonic_qr_format");
+        let err = model.act(&Action::Click("No such format".into())).expect_err("names no format");
+        assert_eq!(err, format!("{line}\"menu.mnemonic_qr_format\""));
+        assert_eq!(model.state, "menu.mnemonic_qr_format");
+        let (mut model, _) = vm_of("settings");
+        model.set("network", Var::Str("main".into()));
+        for label in ["Switch network (Nowhere)", "Switch network", "Switch network to Nowhere"] {
+            let err = model.act(&Action::Click(label.into())).expect_err("begins like the label of the screen");
+            assert_eq!(err, format!("{line}\"settings\""), "{label}");
+        }
+        assert_eq!((model.state.as_str(), model.stack.len()), ("settings", 0));
+        let (mut model, _) = vm_of("settings.network");
+        let err = model.act(&Action::Click("No such network".into())).expect_err("names no network");
+        assert_eq!(err, format!("{line}\"settings.network\""));
+        let (mut model, _) = vm_of("menu.init");
+        let err = model.act(&Action::Click("No such key button".into())).expect_err("names no button of the key menu");
+        assert_eq!(err, format!("{line}\"menu.init\""));
+    }
+
+    /// The click that names an entry of a templated menu is that entry: the wallet it names
+    /// (`spec/flows/core.json`, the `{{wallet name}}` row of `wallets.list`), the item and its
+    /// count of words (`{{item}}` of `bip85.menu`), the format (`{{format}}` of
+    /// `menu.mnemonic_qr_format`), the network switch by the label the screen shows
+    /// (`{{network_short}}` of `settings`) and a network by its name (`{{network item}}`).
+    #[test]
+    fn a_click_on_an_entry_of_a_templated_menu_is_that_entry() {
+        let (mut model, _) = vm_of("wallets.list");
+        model.set("wallets", Var::List(vec!["Default".into(), "Savings".into()]));
+        let shown = model.act(&Action::Click("Savings".into())).expect("the second wallet");
+        assert_eq!((shown.state.as_str(), model.str_var("wallet.name").as_str()), ("wallet.address", "Savings"));
+        let (mut model, _) = vm_of("bip85.menu");
+        let shown = model.act(&Action::Click("24-word mnemonic".into())).expect("the third entry");
+        assert_eq!(shown.state, "numeric.bip85_index");
+        assert_eq!((model.str_var("bip85.item").as_str(), model.str_var("n").as_str()), ("2", "24"));
+        let (mut model, _) = vm_of("menu.mnemonic_qr_format");
+        let shown = model.act(&Action::Click("Plaintext".into())).expect("the third format");
+        assert_eq!(shown.state, "qr.mnemonic");
+        let (mut model, _) = vm_of("menu.main");
+        model.act(&Action::Click("Settings".into())).expect("the settings of the menu");
+        model.act(&Action::Click("Switch network (Mainnet)".into())).expect("the label of the network by default");
+        assert_eq!(model.state, "settings.network");
+        let shown = model.act(&Action::Click("Testnet".into())).expect("a name of a network");
+        assert_eq!((shown.state.as_str(), model.str_var("network").as_str()), ("settings", "test"));
+        let shown = model.act(&Action::Click("Switch network (Testnet)".into())).expect("the label follows the network");
+        assert_eq!(shown.state, "settings.network");
     }
 
     /// The keypad of the derivation screen, the 16 keys of the legacy (`PATH_CHARSET`,
