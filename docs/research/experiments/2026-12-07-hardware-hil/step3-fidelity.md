@@ -101,6 +101,8 @@ A second thing the board says is not a fact: "Write protection: Enabled". The op
 
 `gen_port_map.py --check` came first and exited 1 (`gen_port_map-before.txt`): `port/map.json is not what the evidence gives`. It passed after `tools/gen_port_map.py` had written `port/map.json` again from the three Robot outputs of this run: the new stories prove rows of the map, and the map is generated output, never hand-written. The map written this way counts 124 stories, 65 of them proven on every executor, and carries `gate_run: unknown`: only the gate itself puts a time there. `port/map.json` is part of this change for that reason; the coordinator's next gate run writes it again from its own outputs.
 
+Read the `cargo test` row right: at `31e926c` the Rust model's story test did not read `buttons_exact` (IMP-016, as the body of #13 says), so its pass did not judge the menu step of the 4 stories. The merge of `main` on 2026-12-09 brought the rule that a step fails when nothing reads one of its expectations, and `cargo test` failed on the 4 stories; the test reads the key as the harness does since `2b61bef` (`merge-main-2026-12-09.md`).
+
 ## 7. The bench: what `st-flash erase` leaves, and the board as it was found
 
 The seat was refused while another lane held it, and free when this lane asked again at 18:34 (`bench.txt`; the refusal itself is not in the file). The whole flash was read before anything was written (`/opt/bench/backups/f469-specte-rs-rust-port-2026-12-08-1835.bin`, 2 MiB, sha256 `8187d28b…`): 2,090,244 bytes of content up to 0x081fe504, in every one of the 24 sectors of the board (`flash-readback.txt`, `flash_sectors.py`). The image is the Rust port's: the board answered with its identity once the image was written back (version 0.1.0, renderer `embedded-graphics`; `restore.txt`), and `specte-before-20261208-162003.bin`, `specte-before-20261208-164315.bin`, `specte-before-20261208-171832.bin`, `specte-before-20261208-175851.bin` of the 12 `specte-before-<time>.bin` backups taken on the board that day between 12:11 and 18:04 hold the same bytes (`bench-backups.txt`, `bench-backups-sha256.txt`).
@@ -133,10 +135,10 @@ The seat was refused while another lane held it, and free when this lane asked a
 
 ## Rollout
 
-- For the owner's word at merge: `spec/menus.json`, `spec/flows/keys.json`, `spec/stories/wallet_types_v1.json` (a new catalogue), `rust/model/src/lib.rs` and `rust/model/spec.json`, `tests/robot/generated/wallet_types_v1.robot`, `port/map.json` (written again from this run's Robot outputs, with `gate_run: unknown`). The harness knobs (`SPECTER_LEGACY_SD`), the skip sentence of `tools/run_stories.py` and `README.md` are this lane's.
+- For the owner's word at merge: `spec/menus.json`, `spec/flows/keys.json`, `spec/stories/wallet_types_v1.json` (a new catalogue), `rust/model/src/lib.rs` and `rust/model/spec.json`, `rust/model/tests/stories.rs` (since `2b61bef`: the story test reads `buttons_exact`), `tests/robot/generated/wallet_types_v1.robot`, `port/map.json` (written again from this run's Robot outputs, with `gate_run: unknown`). The harness knobs (`SPECTER_LEGACY_SD`), the skip sentence of `tools/run_stories.py` and `README.md` are this lane's.
 - Nothing changes for the gate: both knobs are opt-in, and the gate's commands are the same.
 - `rust/model/src/lib.rs` is edited by the model lanes too (`specte-rs-model-lock`, `specte-rs-wallet-core`, `specte-rs-wallet-stack`); the coordinator merges.
-- The default root's simulator is still the one without the patch (`step2-compiler-parity.md`, Rollout): the gate's `legacy_sim` step passes with `SPECTER_LEGACY_ROOT` set to this lane's worktree and refuses the default root's binary, as before.
+- The default root's simulator is still the one without the patch (`step2-compiler-parity.md`, Rollout): the gate's `legacy_sim` step passes with `SPECTER_LEGACY_ROOT` set to this lane's worktree and refuses the default root's binary, as before. Measured once more on the merged tree (`merge-main-2026-12-09.md`): the suite of the 4 stories ends with its 4 tests failed in their setup.
 
 ## Corrections to earlier records (2026-12-08)
 
@@ -148,7 +150,7 @@ The seat was refused while another lane held it, and free when this lane asked a
 
 ## Next
 
-1. The owner's word on the two defaults and on the erase before a flash (above), and on the 4 stories and the model change at merge.
+1. The owner's word on the two defaults and on the erase before a flash (above), and on the 4 stories, the model change and the story test at merge.
 2. A skip rule for the Robot keyword when a story's first step that needs a card is reached and the target reports none, if the card is to be absent by default.
 3. The Rust port's image runs to 0x081fe504, the second megabyte included. Three ways of flashing treat it differently: `st-flash write` only the sectors its image spans (section 7), `st-flash erase` the first megabyte, and a whole-flash erase (`openocd`, `stm32f4x mass_erase 0`) the board's content too. Every flash over that image needs a whole-flash read first and a write back after, or a word from the lane behind `specte-rs`.
 4. Upstream PR for the `OrderedDict` patch: draft shown, awaits approval (unchanged).
@@ -169,9 +171,9 @@ bash gate_steps.sh
 # the layout trace of the About screen with both knobs (traces/crawl.033.simulator-fidelity.layout.json is its crawl.033.legacy_sim.layout.json)
 SPECTER_LEGACY_SD=absent SPECTER_LEGACY_BOOT=<legacy root>/boot/main/boot.py SPECTER_LEGACY_ROOT=<worktree> tools/netns-exec \
   .venv/bin/python tools/run_stories.py --target legacy_sim --suite recorded crawl.033 --out build/stories-sim-fidelity
-# the four stories on the board (seat acquired), the identity checked against the image
+# the four stories on the board (seat acquired), the identity checked against the image; --wipe since the merge of main, which refuses a board run without it
 SPECTER_BOARD_CONSOLE=rfc2217://<bench>:<port>?ign_set_control .venv/bin/python tools/run_stories.py \
-  --target serial --suite wallet_types --image build-s.bin --against build/wallet-types/traces --out build/wallet-types-serial-s
-# this report
-.venv/bin/python step3_report.py . step3-template.md ../step3-fidelity.md
+  --target serial --suite wallet_types --image build-s.bin --wipe --against build/wallet-types/traces --out build/wallet-types-serial-s
+# this report, then the note of the merge of main from merge-main-2026-12-09-evidence/
+.venv/bin/python step3_report.py . step3-template.md ../step3-fidelity.md ../merge-main-2026-12-09-evidence ../merge-main-2026-12-09.md
 ```

@@ -1,0 +1,52 @@
+# the facts of the merge, read from git: the main that was merged is 6586e9a, the lane stood at 31e926c
+# 2026-12-09 08:44:20 CET
+# git rev-list --count 31e926c..6586e9a      commits of main the lane did not have
+46
+# git rev-list --count 6586e9a..31e926c      commits of the lane that main did not have
+19
+# git merge-base 31e926c 6586e9a
+8faf3175fb7eeef82096ddad7fba982df697e684
+# git log -1 --format='%h %ci %s' <merge-base>
+8faf317 2026-12-07 14:57:58 +0100 research: pull request #14 merged on the owner's word; the records say so
+# git merge-tree --write-tree --name-only 6586e9a 31e926c      the conflicts git names before the merge (the tree line first)
+docs/research/experiments/2026-12-07-hardware-hil/step1-evidence/tools/clean_run.sh
+docs/research/experiments/2026-12-07-hardware-hil/step2-board-stories.md
+python/specter_harness/device.py
+python/specter_harness/serial_board.py
+tools/legacy_sim/gen_trace_board.py
+tools/run_stories.py
+
+
+# git merge-tree --write-tree 6586e9a 31e926c 2>&1 | grep '^Auto-merging'      the files both sides changed and git merged by itself
+Auto-merging README.md
+Auto-merging docs/research/experiments/2026-12-07-hardware-hil/step1-evidence/tools/clean_run.sh
+Auto-merging docs/research/experiments/2026-12-07-hardware-hil/step2-board-stories.md
+Auto-merging python/specter_harness/device.py
+Auto-merging python/specter_harness/serial_board.py
+Auto-merging rust/model/spec.json
+Auto-merging rust/model/src/lib.rs
+Auto-merging spec/flows/keys.json
+Auto-merging tools/legacy_sim/gen_trace_board.py
+Auto-merging tools/run_stories.py
+
+# git log --format='%h %ci %s' --grep='steps 0 and 1' 6586e9a      the squash of #16 on main
+e64c407 2026-12-07 21:05:55 +0100 research: hardware spike on the STM32F469, steps 0 and 1; generator for the board-side trace console (#16)
+# for each file: the blob of the squash e64c407 against the blob of the lane's c18432a (SAME = one base for the three-way merge)
+docs/research/experiments/2026-12-07-hardware-hil/step1-evidence/tools/clean_run.sh SAME
+docs/research/experiments/2026-12-07-hardware-hil/step2-board-stories.md SAME
+python/specter_harness/device.py SAME
+python/specter_harness/serial_board.py SAME
+tools/legacy_sim/gen_trace_board.py SAME
+tools/run_stories.py SAME
+
+# three-way merge with that base, git merge-file -p <lane 31e926c> <base c18432a> <main 6586e9a>: conflict hunks left
+docs/research/experiments/2026-12-07-hardware-hil/step1-evidence/tools/clean_run.sh 0
+docs/research/experiments/2026-12-07-hardware-hil/step2-board-stories.md 0
+python/specter_harness/device.py 0
+python/specter_harness/serial_board.py 1
+tools/legacy_sim/gen_trace_board.py 0
+tools/run_stories.py 3
+
+# git log --format='%h %ci %s' -S'nothing reads the expectation' 6586e9a -- rust/model/tests/stories.rs      where the rule comes from
+9b4e8ad 2026-12-08 00:28:19 +0100 model: the wallet behind the device is a trait (Crypto) with the recorded answers as its default; wallet: the key is
+# git log --format='%h %ci %s' -S'buttons_exact' 6586e9a -- rust/model/tests/stories.rs      (nothing: the rule's file never read the key on main)

@@ -1,0 +1,15 @@
+# mutation: recommended_type answers legacy for a path with /86h/ (the story wallet_type.taproot_recommended expects Taproot first)
+# 2026-12-09 08:22:21 CET
+running 1 test
+stories_replay_in_the_model --- FAILED
+failures:
+---- stories_replay_in_the_model stdout ----
+thread 'stories_replay_in_the_model' (2869938) panicked at model/tests/stories.rs:251:5:
+1 story step(s) failed:
+  - wallet_type.taproot_recommended step 7: buttons: expected [String("Taproot"), String("Native Segwit"), String("Nested Segwit"), String("Legacy"), String("Back")], model shows ["Legacy", "Native Segwit", "Ne
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+failures:
+    stories_replay_in_the_model
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.67s
+error: test failed, to rerun pass `-p specte-model --test stories`
+# exit status: 101

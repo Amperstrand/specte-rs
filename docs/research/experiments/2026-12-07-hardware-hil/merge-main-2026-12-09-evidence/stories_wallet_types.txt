@@ -1,0 +1,10 @@
+# the merged tools/run_stories.py on the simulator, default target, the four stories
+# 2026-12-09 08:35:19 CET
+# SPECTER_LEGACY_ROOT=<lane's specter-diy tree> tools/netns-exec .venv/bin/python tools/run_stories.py --suite wallet_types --out <scratch>
+simulator: frozen application of commit df34917, tree df3491737182 (src/ modified, the tree's src/ current); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32
+wallet_type.taproot_recommended PASS 8/8 steps    6.8 s
+wallet_type.nested_segwit_recommended PASS 8/8 steps    6.8 s
+wallet_type.legacy_custom_derivation PASS 9/9 steps    9.9 s
+wallet_type.multisig_no_recommendation PASS 7/7 steps    6.0 s
+{"target": "legacy_sim", "suite": "wallet_types", "stories": {"wallet_type.taproot_recommended": {"ok": true, "steps_total": 8, "seconds": 6.8, "steps_passed": 8}, "wallet_type.nested_segwit_recommended": {"ok": true, "steps_total": 8, "seconds": 6.8, "steps_passed": 8}, "wallet_type.legacy_custom_derivation": {"ok": true, "steps_total": 9, "seconds": 9.9, "steps_passed": 9}, "wallet_type.multisig_no_recommendation": {"ok": true, "steps_total": 7, "seconds": 6.0, "steps_passed": 7}}, "simulator": {"code": "frozen", "specter": "specter.py", "application": {"commit": "df34917371821cc422ff568afcc1e69130ef7cfc"}, "boot": {}, "sd": "present", "tree": {"head": "df3491737182", "src": "modified", "frozen": "current"}, "binary": {"path": "/root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix", "bytes": 2592184, "sha256": "5c9701c2677b917208f461fd2fcc54e5a58a0a888df140e74032f25888b0bb2b", "built": "2026-12-08 06:32"}}, "passed": 4, "failed": 0, "skipped": 0, "not_judged": 0}
+# exit status: 0

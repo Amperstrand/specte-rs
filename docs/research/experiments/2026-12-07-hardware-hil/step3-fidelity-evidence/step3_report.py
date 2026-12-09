@@ -510,6 +510,15 @@ def main() -> None:
     for cls, label, name in KINDS:
         if name:
             values[name] = str(len(kinds[label]))
+    size = render(template, output, values)
+    print(f"{output}: {size[0]} lines, {size[1]} bytes; "
+          + ", ".join(f"{k}={v}" for k, v in values.items() if k in ("SHOTS_NONE", "SHOTS_CARD", "SHOTS_BOOT", "SHOTS_BOTH", "RESID_DIFF", "ABOUT_N",
+                                                                     "W_BEFORE_PY", "W_BEFORE_RUST", "ROBOT_TOTAL", "CMP_EQUAL", "T_TRACES", "T_SHOTS", "T_GATE", "T_BOARD")))
+    if len(sys.argv) == 6:
+        merge_note(Path(sys.argv[4]), Path(sys.argv[5]), len(ids), added)
+
+
+def render(template: Path, output: Path, values: dict) -> tuple[int, int]:
     text = template.read_text()
     values = {k: v for k, v in values.items() if "{{" + k + "}}" in text}
     left = sorted(set(re.findall(r"\{\{([A-Z_0-9]+)\}\}", text)) - set(values))
@@ -518,9 +527,79 @@ def main() -> None:
         text = text.replace("{{" + name + "}}", value)
     assert not re.search(r"\{\{[A-Z_0-9]+\}\}", text), "a placeholder is left"
     output.write_text(text)
-    print(f"{output}: {len(text.splitlines())} lines, {len(text.encode())} bytes; "
-          + ", ".join(f"{k}={v}" for k, v in values.items() if k in ("SHOTS_NONE", "SHOTS_CARD", "SHOTS_BOOT", "SHOTS_BOTH", "RESID_DIFF", "ABOUT_N",
-                                                                     "W_BEFORE_PY", "W_BEFORE_RUST", "ROBOT_TOTAL", "CMP_EQUAL", "T_TRACES", "T_SHOTS", "T_GATE", "T_BOARD")))
+    return len(text.splitlines()), len(text.encode())
+
+
+def merge_note(ev: Path, output: Path, w_count: int, added: str) -> None:
+    """The note of the merge of main (2026-12-09), from merge-main-2026-12-09-evidence/."""
+    read = lambda name: (ev / name).read_text()
+    git = read("merge.txt")
+    main_ahead = int(re.search(r"commits of main the lane did not have\n(\d+)\n", git)[1])
+    assert main_ahead > 0
+    conflicts = re.search(r"the conflicts git names before the merge \(the tree line first\)\n(.*?)\n\n", git, re.S)[1].splitlines()
+    assert len(conflicts) == 6 and all("/" in c for c in conflicts)
+    auto = re.findall(r"^Auto-merging (\S+)$", git, re.M)
+    assert set(conflicts) <= set(auto) and len(auto) == len(set(auto))
+    assert sorted(set(auto) - set(conflicts)) == ["README.md", "rust/model/spec.json", "rust/model/src/lib.rs", "spec/flows/keys.json"], auto
+    same = re.findall(r"^(\S+) SAME$", re.search(r"\(SAME = one base for the three-way merge\)\n(.*?)\n\n", git, re.S)[1], re.M)
+    assert sorted(same) == sorted(conflicts), "the base is not one for every file"
+    hunks = {p: int(n) for p, n in re.findall(r"^(\S+) (\d+)$", re.search(r"conflict hunks left\n(.*?)\n\n", git, re.S)[1], re.M)}
+    assert sorted(hunks) == sorted(conflicts), "a file without a merge"
+    hand = {p: n for p, n in hunks.items() if n}
+    assert hand == {"python/specter_harness/serial_board.py": 1, "tools/run_stories.py": 3}, hand
+    rule = re.search(r"-S'nothing reads the expectation' 6586e9a -- rust/model/tests/stories\.rs[^\n]*\n(\w{7}) ", git)
+    assert rule and rule[1] == "9b4e8ad", "the rule's commit on main"
+    tail = git.split("-S'buttons_exact' 6586e9a -- rust/model/tests/stories.rs", 1)[1]
+    assert "never read the key on main" in tail and tail.count("\n") == 1, "the file read the key on main"
+
+    progress = read("progress.log").splitlines()
+    assert len(progress) == 7 and all(l.endswith("# exit status: 0") for l in progress[:-1]) and progress[-1].endswith("all steps done")
+    rows = ["| Step | Exit status | What it said |", "|---|---|---|"]
+    for name, label, _ in GATE:
+        t = read(f"{name}.txt")
+        assert exit_status(t) == 0, name
+        if name == "cargo_test":
+            found = re.findall(r"^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed", t, re.M)
+            assert found and all(f[0] == "ok" and f[2] == "0" for f in found)
+            said = f"{len(found)} suites, {sum(int(f[1]) for f in found)} tests, 0 failed"
+        else:
+            said = result_line(name, t, added)
+        rows.append(f"| {label} | 0 | {said} |")
+
+    before = read("cargo_test-before-the-fix.txt")
+    assert len(re.findall(r'^\s+- wallet_type\.\S+ step \d+: nothing reads the expectation "buttons_exact"$', before, re.M)) == w_count
+    assert len(re.findall(r"^\s+- \S+ step \d+: ", before, re.M)) == w_count and "test result: FAILED" in before and exit_status(before) == 101
+    mutation = read("cargo_test-mutation.txt")
+    assert len(re.findall(r"^\s+- wallet_type\.\S+ step \d+: ", mutation, re.M)) == 1
+    assert re.search(r'^\s+- wallet_type\.taproot_recommended step 7: buttons: expected \[String\("Taproot"\)', mutation, re.M)
+    assert "test result: FAILED" in mutation and exit_status(mutation) == 101
+
+    refused = read("robot_default_root.txt")
+    assert tests_line(refused) == (4, 0, 4) and exit_status(refused) == 4
+    assert refused.count("newer than /root/src/specter-diy/bin/micropython_unix, so its frozen application is not what the tree builds") == 4
+    newer = read("default_root_newer_sources.txt")
+    n_newer = int(re.search(r"^(\d+) files of /root/src/specter-diy newer than the binary:$", newer, re.M)[1])
+    assert len(re.findall(r"^  src/\S+  \d{4}-\d\d-\d\d \d\d:\d\d$", newer, re.M)) == n_newer
+    built = re.search(r"^binary: /root/src/specter-diy/bin/micropython_unix, \d+ bytes, built (\d{4}-\d\d-\d\d \d\d:\d\d)$", newer, re.M)[1]
+
+    stories = read("stories_wallet_types.txt")
+    assert len(re.findall(r"^wallet_type\.\S+ PASS ", stories, re.M)) == w_count and exit_status(stories) == 0
+    nocard = json.loads(next(l for l in read("stories_recorded_nocard.txt").splitlines() if l.startswith("{")))
+    skipped = sorted(k for k, v in nocard["stories"].items() if v["ok"] == "skip")
+    assert skipped == ["crawl.013", "crawl.019", "crawl.020"] and nocard["failed"] == 0 and nocard["simulator"]["sd"] == "absent"
+    assert nocard["passed"] + nocard["skipped"] == len(nocard["stories"]) and nocard["skipped"] == len(skipped)
+    board = read("stories_board_refused.txt")
+    assert exit_status(board) == 2 and len(re.findall(r"^  - ", board, re.M)) == 3 and "nothing was sent to any board" in board
+
+    values = {
+        "MAIN_AHEAD": str(main_ahead), "CONFLICT_FILES": str(len(conflicts)), "HAND_FILES": str(len(hand)), "W_COUNT": str(w_count),
+        "DEFAULT_ROOT_NEWER": str(n_newer), "DEFAULT_ROOT_BUILT": built,
+        "MERGE_GATE_TABLE": "\n".join(rows),
+        "NOCARD_PASSED": str(nocard["passed"]), "NOCARD_SKIPPED": str(nocard["skipped"]),
+    }
+    size = render(ev / "merge-main-template.md", output, values)
+    print(f"{output}: {size[0]} lines, {size[1]} bytes; "
+          + ", ".join(f"{k}={v}" for k, v in values.items() if k not in ("MERGE_GATE_TABLE",)))
 
 
 def load_json_line(path: Path) -> dict:

@@ -1,0 +1,7 @@
+08:31:56 robot_spec: # exit status: 0
+08:32:09 cargo_test: # exit status: 0
+08:32:10 cargo_build: # exit status: 0
+08:32:16 robot_rust: # exit status: 0
+08:33:36 robot_legacy: # exit status: 0
+08:33:37 gen_port_map: # exit status: 0
+08:33:37 all steps done

@@ -1,0 +1,18 @@
+# the files the unix build freezes that are newer than the default root's binary (python/specter_harness/legacy_sim.py, newer_sources()), the reason of the refusal above
+# 2026-12-09 08:34:52 CET
+binary: /root/src/specter-diy/bin/micropython_unix, 2716664 bytes, built 2026-11-26 15:41
+14 files of /root/src/specter-diy newer than the binary:
+  src/platform.py  2026-11-26 15:53
+  src/specter.py  2026-11-26 15:53
+  src/config_default.py  2026-11-26 15:53
+  src/main.py  2026-11-26 15:53
+  src/gui/async_gui.py  2026-11-26 15:53
+  src/keystore/ram.py  2026-11-26 15:53
+  src/keystore/memorycard.py  2026-11-26 15:53
+  src/gui/screens/menu.py  2026-11-26 15:53
+  src/keystore/javacard/util.py  2026-11-26 15:53
+  src/apps/xpubs/xpubs.py  2026-11-26 15:53
+  src/apps/wallets/wallet.py  2026-11-26 15:53
+  src/apps/wallets/manager.py  2026-11-26 15:53
+  src/apps/bip85.py  2026-11-26 15:53
+  src/apps/signmessage/signmessage.py  2026-11-26 15:53
