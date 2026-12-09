@@ -1717,12 +1717,22 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
                 }
             }
             Some("prompt.setlabel") => {
-                let new_label = request.splitn(2, ' ').nth(1).unwrap_or("").to_string();
-                let old_label = self.str_var("label");
-                self.set("label_new", Var::Str(new_label.clone()));
-                self.set("current label", Var::Str(old_label));
-                self.set("label", Var::Str(new_label));
-                Some(self.open_host("prompt.setlabel"))
+                // the label is read after the prefix and stripped, and one that is nothing
+                // raises before the Prompt is made (src/apps/label.py:33-35); a request of the
+                // word alone is left at its end by `get_prefix` (src/app.py), so there is no
+                // label to read. The USB host answers "error: " and the message of the error
+                // alone (src/hosts/usb.py:169-170), as for the words of a backup
+                if request.splitn(2, ' ').nth(1).unwrap_or("").trim().is_empty() {
+                    self.host_result = Some(String::from("error: Device label cannot be empty"));
+                    None
+                } else {
+                    let new_label = request.splitn(2, ' ').nth(1).unwrap_or("").to_string();
+                    let old_label = self.str_var("label");
+                    self.set("label_new", Var::Str(new_label.clone()));
+                    self.set("current label", Var::Str(old_label));
+                    self.set("label", Var::Str(new_label));
+                    Some(self.open_host("prompt.setlabel"))
+                }
             }
             Some("wallet.confirm") => {
                 let (name, descriptor) = self.host_wallet();
@@ -2830,6 +2840,24 @@ mod view_model_tests {
             assert_eq!(model.host_result.as_deref(), Some("error: Invalid mnemonic!"), "{request}");
             assert_eq!(model.state, "menu.main", "{request}");
             assert!(model.stack.is_empty(), "{request}");
+        }
+    }
+
+    /// A label that is nothing, or only space, is refused before any screen, as the legacy
+    /// refuses it: the label is read after the prefix and stripped, and one that is nothing
+    /// raises before the Prompt is made (src/apps/label.py:33-35); the USB host answers
+    /// "error: " and the message of the error alone (src/hosts/usb.py:169-170). A request of
+    /// the word alone is left at its end by `get_prefix` (src/app.py): there is no label to read.
+    #[test]
+    fn a_label_that_is_nothing_is_refused_before_any_screen() {
+        for request in ["setlabel", "setlabel ", "setlabel    "] {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            let label_before = model.str_var("label");
+            assert!(model.host_begin(request).is_none(), "{request:?}: no screen opens");
+            assert_eq!(model.host_result.as_deref(), Some("error: Device label cannot be empty"), "{request:?}");
+            assert_eq!(model.state, "menu.main", "{request:?}");
+            assert!(model.stack.is_empty(), "{request:?}");
+            assert_eq!(model.str_var("label"), label_before, "{request:?}: the label is not touched");
         }
     }
 

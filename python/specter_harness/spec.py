@@ -764,6 +764,14 @@ class SpecModel:
             self.as_popup = False
             self.host_result = self.spec["commands"]["backup"]["errors"]["invalid"]
             return {"event": "host", "screen": None, "host_result": self.host_result}
+        if cmd_id == "setlabel" and not request.partition(" ")[2].strip():
+            # src/apps/label.py:33-35: the app reads the label after the prefix, strips it, and
+            # refuses one that is nothing before it makes a screen; a request of the word alone
+            # is left at its end by `get_prefix` (src/app.py), so there is no label to read;
+            # src/hosts/usb.py:169-170 answers the error as it prints itself
+            self.as_popup = False
+            self.host_result = self.spec["commands"]["setlabel"]["errors"]["empty"]
+            return {"event": "host", "screen": None, "host_result": self.host_result}
         cmd = self.spec["commands"].get(cmd_id, {})
         gui = cmd.get("gui", [])
         first_screen = None
