@@ -1,0 +1,7 @@
+# the tail of probe2-build.log (11 lines)
+    |             ^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `specte-board` (bin "specte-board") generated 1 warning (run `cargo fix --bin "specte-board" -p specte-board` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 17.32s

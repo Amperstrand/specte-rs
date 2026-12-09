@@ -1,0 +1,69 @@
+> !identity
+< specte-device loopback: a device that is all console; console up
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+< {"board":"loopback","crypto":"specte-wallet","entropy":"host-urandom","event":"identity","renderer":"embedded-graphics","spec":"8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf","version":"0.1.0","wallet":true}
+> !status
+< {"crypto":{"phrase":{"calls":1,"last_us":4,"total_us":4,"worst_us":4}},"event":"status","screen":"PinScreen","sd":false,"seq":1,"template":"pin"}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Enter recovery phrase"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":4,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":6}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":6}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "sign cHNidP8BAHECAAAAATmg98XOoR7ZLhVlUOOxOqekr4pOFIGknYuTDrz3BkLhAAAAAAD9////AnNZYgIAAAAAFgAUHpCFkXoZa1rwTy0uoFipchCeJreAlpgAAAAAABYAFKCszhwjjydRqTEJnahMbLSWeQs1AAAAAAABAHECAAAAAfTK8z/HWBQxZE6xsUn/6MwDqe9l1AL8WBKeRg0mPA4oAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFEUMrq8Q4jhpJQ/QPxYRCxB2qa+YZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":7,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":8,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"cHNidP8BAHECAAAAATmg98XOoR7ZLhVlUOOxOqekr4pOFIGknYuTDrz3BkLhAAAAAAD9////AnNZYgIAAAAAFgAUHpCFkXoZa1rwTy0uoFipchCeJreAlpgAAAAAABYAFKCszhwjjydRqTEJnahMbLSWeQs1AAAAAAABAHECAAAAAfTK8z/HWBQxZE6xsUn/6MwDqe9l1AL8WBKeRg0mPA4oAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFEUMrq8Q4jhpJQ/QPxYRCxB2qa+YZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhALIV/pJ/sWPsruhmjERoKXXUsIsGC1ZYG9kfnQgKcVC9AiBUN2PqVtvL+BZEfcovzTV7SceNZ07gRyVluKhcUCn60QEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=","seq":8}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":8}
+> !status
+< {"crypto":{"answer":{"calls":2,"last_us":93,"total_us":97,"worst_us":93},"cancel":{"calls":1,"last_us":0,"total_us":0,"worst_us":0},"is_locked":{"calls":3,"last_us":0,"total_us":0,"worst_us":0},"load_mnemonic":{"calls":1,"last_us":1468,"total_us":1468,"worst_us":1468},"phrase":{"calls":3,"last_us":0,"total_us":5,"worst_us":4},"review":{"calls":1,"last_us":11860,"total_us":11860,"worst_us":11860},"sign":{"calls":1,"last_us":11537,"total_us":11537,"worst_us":11537}},"event":"status","screen":"Menu","sd":false,"seq":8,"template":"menu"}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":8}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":8}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":8}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":8}
+> {"cmd": "click", "text": "Lock device"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":9,"template":"pin","title":"Enter your PIN code"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"error: Device is locked","seq":9}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"error: Device is locked","seq":9}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "host", "request": "sign cHNidP8BAHECAAAAAWn0F9MUJmNGvzBdC6MQP9jEY0civgn6Y2taukAK5surAQAAAAD9////AnNZYgIAAAAAFgAUI4IF+zrWFekfnd0kAqD7oNt5ZP2AlpgAAAAAABYAFAvqXlkyBSy3iss5VThh4Zd9BKiBAAAAAAABAHECAAAAATmg98XOoR7ZLhVlUOOxOqekr4pOFIGknYuTDrz3BkLhAQAAAAD9////AuYPECQBAAAAFgAU+g/1TiS09HBkbpRDofwkfhJvawaA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}
+< {"event":"host","result":"error: Device is locked","seq":9}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":10,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":10}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":10}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Choose your PIN code"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"error: Device is locked","seq":2}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}

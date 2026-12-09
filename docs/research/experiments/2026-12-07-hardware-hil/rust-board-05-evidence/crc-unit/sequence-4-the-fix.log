@@ -1,0 +1,43 @@
+== fix-o2-dsb 02:28:03Z
+== fix-o2-dsb rc=0 02:36:31Z
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-022816.bin (3d6bea899fb7)
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+- the debugger read DEMCR 0x1000000 with the core at 0x80016e6
+- booted after the 1. write
+- and it comes up on its own reset
+- identity: PASS in 0 s
+- recover: PASS in 37.19 s
+- passphrase: KNOWN FAIL in 15.205 s, 2 of 2 checks fail (a defect of the port): the_key_is_the_one_of_the_words_and_the_passphrase, nothing_of_the_words_alone_is_answered
+- generate: PASS in 68.269 s: 5b25a307
+- words24: PASS in 41.774 s
+<= image: {"image":{"bytes":1962516,"crc32":"0x705b49db"},"image_ms":40,"image_unit":"PASS"}
+== fix-s-dsb 02:36:31Z
+== fix-s-dsb rc=0 02:44:53Z
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-023643.bin (f10539324868)
+- the debugger read DEMCR 0x1000000 with the core at 0x80016e6
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- booted after the 1. write
+- and it comes up on its own reset
+- identity: PASS in 0 s
+- recover: PASS in 35.753 s
+- passphrase: KNOWN FAIL in 15.205 s, 2 of 2 checks fail (a defect of the port): the_key_is_the_one_of_the_words_and_the_passphrase, nothing_of_the_words_alone_is_answered
+- generate: PASS in 70.295 s: 7da6bc99
+- words24: PASS in 42.393 s
+<= image: {"image":{"bytes":1585932,"crc32":"0x6fa73a47"},"image_ms":41,"image_unit":"PASS"}
+== main-back-4 02:44:53Z
+== main-back-4 rc=0 02:53:11Z
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-024505.bin (d52034157d91)
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- booted after the 1. write
+- and it comes up on its own reset
+- identity: PASS in 0 s
+- recover: PASS in 35.749 s
+- passphrase: KNOWN FAIL in 15.286 s, 2 of 2 checks fail (a defect of the port): the_key_is_the_one_of_the_words_and_the_passphrase, nothing_of_the_words_alone_is_answered
+- generate: PASS in 67.218 s: fd4a7597
+- words24: PASS in 42.302 s
+<= image: {"image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS"}
+W2_FIX_DONE rc=0 02:53:11Z

@@ -1,0 +1,36 @@
+== crc-probe-3 02:08:47Z
+== crc-probe-3 rc=0 02:10:42Z
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-020900.bin (2e8774d144af)
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+- the debugger read DEMCR 0x1000000 with the core at 0x80016e6
+- booted after the 1. write
+- and it comes up on its own reset
+- seat f469-specter-film taken as specte-rs#mission-20261209~est=12m~crc-probe-3
+== fix-o2 02:10:42Z
+== fix-o2 rc=0 02:19:37Z
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-021054.bin (889fac27f772)
+- the debugger read DEMCR 0x1000000 with the core at 0x80016e6
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+- the debugger read DEMCR 0x1000000 with the core at 0x80016e6
+- booted after the 1. write
+- and it comes up on its own reset
+- identity: PASS in 0 s
+- recover: PASS in 40.496 s
+- passphrase: KNOWN FAIL in 15.28 s, 2 of 2 checks fail (a defect of the port): the_key_is_the_one_of_the_words_and_the_passphrase, nothing_of_the_words_alone_is_answered
+- generate: PASS in 69.859 s: 4262bf83
+- words24: PASS in 41.774 s
+== main-back-3 02:19:37Z
+== main-back-3 rc=0 02:28:01Z
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-021950.bin (85b83521ebd4)
+- the debugger read DEMCR 0x1000000 with the core at 0x80016e6
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- booted after the 1. write
+- and it comes up on its own reset
+- identity: PASS in 0 s
+- recover: PASS in 36.942 s
+- passphrase: KNOWN FAIL in 15.285 s, 2 of 2 checks fail (a defect of the port): the_key_is_the_one_of_the_words_and_the_passphrase, nothing_of_the_words_alone_is_answered
+- generate: PASS in 69.135 s: bad8e95d
+- words24: PASS in 42.25 s
+W2_PROBE3_DONE rc=0 02:28:01Z

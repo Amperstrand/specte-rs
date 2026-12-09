@@ -1,0 +1,4 @@
+VARIANT s rc=0 1585932 bytes: .vector_table=436 .text=889584 .rodata=695820 .data=84 .bss=8232  optlevels:  00:45:27Z
+VARIANT d3 rc=0 854544 bytes: .vector_table=436 .text=349480 .rodata=504508 .data=80 .bss=7760  optlevels:  00:45:44Z
+VARIANT ds rc=0 730448 bytes: .vector_table=436 .text=241112 .rodata=488816 .data=80 .bss=7768  optlevels:  00:45:59Z
+W2_PROFILE_DONE main 00:45:59Z

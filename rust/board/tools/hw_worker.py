@@ -17,12 +17,16 @@ given back on every exit path:
    come up then, and twice is the most; two writes that do not bring it up leave the board
    alone, with what it ran before written back if that can be done, and the run says so.
    Every boot report is held against the image: a report of the image that was on the board
-   before the write does not count. Last, the board is reset over the console once more and
-   must come up on its own: so it is left.
+    before the write does not count. Last, the board is reset over the console once more and
+    must come up on its own: so it is left.
+    The write is made by `st-flash`, or by OpenOCD (`--writer openocd`: `program <file>
+    0x08000000 verify reset exit`), which verifies what it wrote and resets the board itself;
+    what a write left in DEMCR is read by the debugger and said, writing nothing. A write that
+    OpenOCD does not make is made by `st-flash` in its place.
 3. The journeys of `journey.py` are driven on the console that is open, and what they saw
-   is written to `--out`.
+    is written to `--out`.
 4. `--then` runs a command once the console is closed, with `{console}` standing for the
-   console's URL (a run of the story suites, say).
+    console's URL (a run of the story suites, say).
 5. The place is released.
 
     python3 rust/board/tools/hw_worker.py --image specte-board.bin --out evidence \\
@@ -119,15 +123,36 @@ def write_flash(path_on_bench: str) -> bool:
     return True
 
 
-def flash(image: Path) -> bool:
+def write_with_openocd(path_on_bench: str) -> bool:
+    """The file written to the flash, verified, and the board reset by OpenOCD at the end of
+    it (`program <file> 0x08000000 verify reset exit`), with nothing of the debugger's left
+    set as far as this window has measured. False when OpenOCD did not write (its last words
+    are said)."""
+    out = on_bench(
+        "openocd -f interface/stlink.cfg -c 'transport select hla_swd' -f target/stm32f4x.cfg"
+        f" -c 'program {path_on_bench} {FLASH} verify reset exit' 2>&1"
+    )
+    said = out.stdout.strip().splitlines()
+    if out.returncode or not any("erified" in line for line in said):
+        say(f"- OpenOCD did not write: {' | '.join(said[-3:])}")
+        return False
+    shown = [line.strip() for line in said if re.search(r"wrote|erased|erified|Programming Finished|Resetting", line)]
+    say(f"- OpenOCD wrote, verified and reset: {' | '.join(shown[-5:])}")
+    return True
+
+
+def flash(image: Path, writer: str = "st-flash") -> bool:
     """The image on the board: copied to the bench host, its SHA-256 checked there, written to
-    the flash."""
+    the flash by `writer` (`st-flash`, or `openocd`). A write that OpenOCD did not make is made
+    by `st-flash` in its place: the board is not left without the image for a tool's sake."""
     there = f"/tmp/specte-{image.stem}-{int(time.time())}.bin"
     subprocess.run(["scp", "-q", str(image), f"{BENCH}:{there}"], check=True)
     got = on_bench(f"sha256sum {there}").stdout.split()[0]
     if got != image_identity(image)["sha256"]:
         raise RuntimeError("the image on the bench host is not the image here")
     try:
+        if writer == "openocd" and write_with_openocd(there):
+            return True
         return write_flash(there)
     finally:
         on_bench(f"rm -f {there}")
@@ -141,22 +166,47 @@ def asks_identity(device: journey.Device, seconds: float = 3.0) -> dict | None:
         return None
 
 
+def debugger_opens() -> str:
+    """The gdb server of the ST-LINK started on the bench host, and the batch of `gdb-multiarch`
+    that reads DEMCR and the core's program counter through it, writing nothing."""
+    return (
+        "gdb-multiarch -batch"
+        f" -ex 'target extended-remote localhost:{GDB_PORT}'"
+        f" -ex 'p/x *(unsigned int*){DEMCR}' -ex 'p/x $pc'"
+    )
+
+
+def read_demcr() -> tuple[str, str] | None:
+    """What the debugger reads of DEMCR and of the program counter, through `st-util` and
+    `gdb-multiarch` on the bench host, writing nothing: what a write left behind. `None` when
+    the debugger could not."""
+    try:
+        on_bench(f"nohup st-util --serial {STLINK} -n -p {GDB_PORT} >/dev/null 2>&1 </dev/null & sleep 2")
+        out = on_bench(f"{debugger_opens()} -ex 'detach' 2>&1; pkill -f 'st-util --serial {STLINK}' || true")
+    finally:
+        on_bench(f"pkill -f 'st-util --serial {STLINK}' || true")
+    found = re.findall(r"\$\d = (0x[0-9a-f]+)", out.stdout)
+    if len(found) != 2:
+        say(f"- the debugger could not read: {out.stdout.strip()[-160:]}")
+        return None
+    say(f"- the debugger read DEMCR {found[0]} with the core at {found[1]}")
+    return found[0], found[1]
+
+
 def reset_by_debugger() -> bool:
     """The board reset through the ST-LINK's gdb server (`st-util` and `gdb-multiarch`, on the
     bench host), the vector catches of DEMCR cleared first: `st-flash` leaves them set, and
     the board then halts on its own next reset. What the debugger read is said. False when the
     debugger could not."""
-    gdb = (
-        "gdb-multiarch -batch"
-        f" -ex 'target extended-remote localhost:{GDB_PORT}'"
-        f" -ex 'p/x *(unsigned int*){DEMCR}' -ex 'p/x $pc'"
-        f" -ex 'set *(unsigned int*){DEMCR} = *(unsigned int*){DEMCR} & ~{VECTOR_CATCHES}'"
-        f" -ex 'p/x *(unsigned int*){DEMCR}'"
-        f" -ex 'set *(unsigned int*){AIRCR} = {SYSRESETREQ}' -ex 'detach' 2>&1"
-    )
     try:
         on_bench(f"nohup st-util --serial {STLINK} -n -p {GDB_PORT} >/dev/null 2>&1 </dev/null & sleep 2")
-        out = on_bench(f"{gdb}; pkill -f 'st-util --serial {STLINK}' || true")
+        out = on_bench(
+            f"{debugger_opens()}"
+            f" -ex 'set *(unsigned int*){DEMCR} = *(unsigned int*){DEMCR} & ~{VECTOR_CATCHES}'"
+            f" -ex 'p/x *(unsigned int*){DEMCR}'"
+            f" -ex 'set *(unsigned int*){AIRCR} = {SYSRESETREQ}' -ex 'detach' 2>&1"
+            "; pkill -f 'st-util --serial " + STLINK + "' || true"
+        )
     finally:
         on_bench(f"pkill -f 'st-util --serial {STLINK}' || true")
     found = re.findall(r"\$\d = (0x[0-9a-f]+)", out.stdout)
@@ -191,6 +241,29 @@ def come_up_on_its_own(port, device: journey.Device, expected: dict) -> bool:
     return False
 
 
+def demcr_clean_for_the_measurement(port) -> None:
+    """DEMCR read before a write of OpenOCD, and the vector catches cleared by the debugger's
+    reset when a lane before this one left them set (`st-flash` does): what the write leaves
+    behind is measured from a register that was clean."""
+    read = read_demcr()
+    if read and int(read[0], 16) & int(VECTOR_CATCHES, 16):
+        say("- the vector catches were set before this run: cleared by the debugger's reset")
+        reset_by_debugger()
+        wait_for_boot(port, BOOT_AFTER_WRITE)
+
+
+def up_after_the_write(writer: str, port, device: journey.Device, expected: dict, report: dict) -> bool:
+    """The board up on the image after a write. `st-flash` leaves the vector catches set, so
+    its write is followed by the debugger's reset, as before. OpenOCD verifies what it wrote
+    and resets the board itself (`reset exit`): the boot report is waited for, and what the
+    write left in DEMCR is then read, said and put on the report, on a board that is up and
+    idle. A board that did not come up is reset by the debugger, whatever wrote it."""
+    if writer == "openocd" and boot_on(port, device, expected, BOOT_AFTER_WRITE):
+        report["demcr_after_write"] = read_demcr()
+        return True
+    return bool(reset_by_debugger() and boot_on(port, device, expected, BOOT_ON_OWN_RESET))
+
+
 def bring_up(args, expected: dict, port, device: journey.Device, report: dict) -> None:
     """The board on the image, its boot report read, and seen to come up on its own reset:
     reset over the console when it runs the image already, flashed otherwise."""
@@ -206,9 +279,11 @@ def bring_up(args, expected: dict, port, device: journey.Device, report: dict) -
         report["before"]["identity"] = running
         say(f"- the flash read whole to {report['before']['file']} ({report['before']['sha256'][:12]})")
         up = False
+        if args.writer == "openocd":
+            demcr_clean_for_the_measurement(port)
         for attempt in (1, 2):
-            written = flash(args.image)
-            if written and reset_by_debugger() and boot_on(port, device, expected, BOOT_ON_OWN_RESET):
+            written = flash(args.image, args.writer)
+            if written and up_after_the_write(args.writer, port, device, expected, report):
                 report["boots"] = attempt
                 say(f"- booted after the {attempt}. write")
                 up = True
@@ -234,6 +309,9 @@ def main() -> int:
     parser.add_argument("--as", dest="identity", required=True, help="the signed name of the hold")
     parser.add_argument("--no-core", action="store_true", help="no signature is judged by Bitcoin Core")
     parser.add_argument("--no-flash", action="store_true", help="leave the board alone if it does not run the image")
+    parser.add_argument(
+        "--writer", default="st-flash", choices=("st-flash", "openocd"), help="what writes the flash: st-flash, or OpenOCD"
+    )
     parser.add_argument("--no-journey", action="store_true", help="no journey: the board is brought up, and --then runs")
     parser.add_argument("--then", help="a command to run once the console is closed; {console} is its URL")
     parser.add_argument("--bitcoind", default="bitcoind")
@@ -258,8 +336,11 @@ def main() -> int:
             device.log.close()
         # what the journey runner reads of its own command line
         args.port, args.booted, args.loopback, args.real = report["console"], False, False, False
+        args.probe = None
         if args.no_journey:
             port.close()
+            # brought up, which is all that was asked: a run that succeeded says so
+            code = 0
         else:
             report["journey"] = journey.run(args, port)
             code = 0 if report["journey"]["ok"] else 1

@@ -1,0 +1,303 @@
+# What the disassembly shows of the use of the CRC unit (0x40023000), in five images: from the load
+# of that address, the long symbols of Rust cut out (`what-the-disassembly-shows.py <image>.dis moves 2`).
+# The store to [rX, #8] is the write of the reset bit of CR; a store to [rX] is a word to DR, a load from it
+# a read. The firmware's check failed on the first image (`image_unit: FAIL`) and passes on the others.
+
+## o2: opt-level = 2, the image that refused itself: two reset writes, then the first word one instruction after
+ 800a578:	movw	r9, #12288	@ 0x3000
+ 800a57c:	movw	r1, #13108	@ 0x3334
+ 800a580:	movt	r9, #16386	@ 0x4002
+ 800a584:	mov.w	sl, #1
+ 800a588:	movt	r1, #12594	@ 0x3132
+ 800a58c:	str.w	sl, [r9, #8]
+ 800a590:	str.w	sl, [r9, #8]
+ 800a594:	movw	lr, #0
+ 800a598:	str.w	r1, [r9]
+ 800a59c:	add.w	r1, r1, #67372036	@ 0x4040404
+ 800a5a0:	ldr.w	r2, [r9]
+ 800a5a4:	movw	r5, #84	@ 0x54
+ 800a5a8:	str.w	r1, [r9]
+ 800a5ac:	movw	r6, #61888	@ 0xf1c0
+ 800a5b0:	ldr.w	r1, [r9]
+ 800a5b4:	movt	lr, #8192	@ 0x2000
+ 800a5b8:	mov.w	r1, #956301312	@ 0x39000000
+ 800a5bc:	movt	r5, #8192	@ 0x2000
+ 800a5c0:	str.w	r1, [r9]
+ 800a5c4:	movt	r6, #2077	@ 0x81d
+ 800a5c8:	ldr.w	r1, [r9]
+ 800a5cc:	movw	r8, #29848	@ 0x7498
+ 800a5d0:	ldr.w	r0, [r9]
+ 800a5d4:	movt	r8, #2067	@ 0x813
+ 800a5d8:	str	r0, [sp, #176]	@ 0xb0
+ 800a5da:	movw	r0, #0
+ 800a5de:	movt	r0, #8192	@ 0x2000
+ 800a5e2:	mov.w	ip, #40	@ 0x28
+ 800a5e6:	ldr	r1, [r0, #16]
+ 800a5e8:	movw	r0, #6180	@ 0x1824
+ 800a5ec:	movt	r0, #16384	@ 0x4000
+ 800a5f0:	ldr	r2, [r0, #0]
+ 800a5f2:	and.w	r3, r1, #1
+ 800a5f6:	uxth	r2, r2
+ 800a5f8:	eor.w	r2, r2, r3, lsl #15
+ 800a5fc:	lsrs	r3, r1, #17
+ 800a5fe:	adds.w	fp, r2, r1, lsl #15
+ 800a602:	sub.w	r1, r5, lr
+ 800a606:	add.w	r2, r6, r1
+ 800a60a:	mvn.w	r1, #134217728	@ 0x8000000
+ 800a60e:	adc.w	r4, r3, #0
+ 800a612:	add	r1, r2
+ 800a614:	movs	r3, #0
+ 800a616:	cmp.w	r3, r1, lsr #21
+
+## s: opt-level = "s", the image of main: the first call to `feed` seventeen instructions after
+ 8007bbc:	movw	r6, #12288	@ 0x3000
+ 8007bc0:	movw	r1, #62236	@ 0xf31c
+ 8007bc4:	movt	r6, #16386	@ 0x4002
+ 8007bc8:	movs	r0, #1
+ 8007bca:	msr	PRIMASK, r4
+ 8007bce:	isb	sy
+ 8007bd2:	str	r0, [r6, #8]
+ 8007bd4:	movt	r1, #2061	@ 0x80d
+ 8007bd8:	str	r0, [r6, #8]
+ 8007bda:	movs	r0, #0
+ 8007bdc:	ldr	r2, [r1, r0]
+ 8007bde:	adds	r0, #4
+ 8007be0:	cmp	r0, #8
+ 8007be2:	rev	r2, r2
+ 8007be4:	str	r2, [r6, #0]
+ 8007be6:	ldr	r2, [r6, #0]
+ 8007be8:	bne.n	8007bdc 
+ 8007bea:	mov.w	r0, #956301312	@ 0x39000000
+ 8007bee:	mov.w	sl, #4294967295	@ 0xffffffff
+ 8007bf2:	str	r0, [r6, #0]
+ 8007bf4:	movs	r2, #0
+ 8007bf6:	ldr	r0, [r6, #0]
+ 8007bf8:	ldr	r0, [r6, #0]
+ 8007bfa:	str	r0, [sp, #328]	@ 0x148
+ 8007bfc:	movw	r0, #7607	@ 0x1db7
+ 8007c00:	movt	r0, #1217	@ 0x4c1
+ 8007c04:	ldrb	r3, [r1, r2]
+ 8007c06:	eor.w	r5, sl, r3, lsl #24
+ 8007c0a:	movs	r3, #8
+ 8007c0c:	mov.w	sl, r5, lsl #1
+ 8007c10:	cmp	r5, #0
+ 8007c12:	it	mi
+ 8007c14:	eormi.w	sl, r0, r5, lsl #1
+ 8007c18:	subs	r3, #1
+ 8007c1a:	mov	r5, sl
+ 8007c1c:	bne.n	8007c0c 
+ 8007c1e:	adds	r2, #1
+ 8007c20:	cmp	r2, #9
+ 8007c22:	bne.n	8007c04 
+ 8007c24:	movs	r1, #0
+ 8007c26:	movs	r2, #8
+ 8007c28:	mov	r3, sl
+ 8007c2a:	mov.w	sl, r3, lsl #1
+ 8007c2e:	cmp	r3, #0
+
+## fixo2: opt-level = 2 with the first form of the fix (the reset read back in DR): not kept
+ 800a578:	movw	r9, #12288	@ 0x3000
+ 800a57c:	mov.w	sl, #1
+ 800a580:	movt	r9, #16386	@ 0x4002
+ 800a584:	movw	lr, #0
+ 800a588:	str.w	sl, [r9, #8]
+ 800a58c:	movw	r6, #84	@ 0x54
+ 800a590:	str.w	sl, [r9, #8]
+ 800a594:	movw	r4, #61888	@ 0xf1c0
+ 800a598:	ldr.w	r1, [r9]
+ 800a59c:	movt	lr, #8192	@ 0x2000
+ 800a5a0:	movw	r1, #13108	@ 0x3334
+ 800a5a4:	movt	r6, #8192	@ 0x2000
+ 800a5a8:	movt	r1, #12594	@ 0x3132
+ 800a5ac:	movt	r4, #2077	@ 0x81d
+ 800a5b0:	str.w	r1, [r9]
+ 800a5b4:	add.w	r1, r1, #67372036	@ 0x4040404
+ 800a5b8:	ldr.w	r2, [r9]
+ 800a5bc:	movw	r8, #29844	@ 0x7494
+ 800a5c0:	str.w	r1, [r9]
+ 800a5c4:	movt	r8, #2067	@ 0x813
+ 800a5c8:	ldr.w	r1, [r9]
+ 800a5cc:	mov.w	ip, #40	@ 0x28
+ 800a5d0:	mov.w	r1, #956301312	@ 0x39000000
+ 800a5d4:	str.w	r1, [r9]
+ 800a5d8:	ldr.w	r1, [r9]
+ 800a5dc:	ldr.w	r0, [r9]
+ 800a5e0:	str	r0, [sp, #176]	@ 0xb0
+ 800a5e2:	movw	r0, #0
+ 800a5e6:	movt	r0, #8192	@ 0x2000
+ 800a5ea:	ldr	r1, [r0, #16]
+ 800a5ec:	movw	r0, #6180	@ 0x1824
+ 800a5f0:	movt	r0, #16384	@ 0x4000
+ 800a5f4:	ldr	r2, [r0, #0]
+ 800a5f6:	and.w	r3, r1, #1
+ 800a5fa:	uxth	r2, r2
+ 800a5fc:	eor.w	r2, r2, r3, lsl #15
+ 800a600:	lsrs	r3, r1, #17
+ 800a602:	adds.w	fp, r2, r1, lsl #15
+ 800a606:	sub.w	r1, r6, lr
+ 800a60a:	add.w	r2, r4, r1
+ 800a60e:	mvn.w	r1, #134217728	@ 0x8000000
+ 800a612:	adc.w	r5, r3, #0
+ 800a616:	add	r1, r2
+ 800a618:	movs	r3, #0
+
+## dsb-o2: opt-level = 2 with the barrier: the fix as it is kept
+ 800a578:	movw	r9, #12288	@ 0x3000
+ 800a57c:	movw	r1, #13108	@ 0x3334
+ 800a580:	movt	r9, #16386	@ 0x4002
+ 800a584:	mov.w	sl, #1
+ 800a588:	movt	r1, #12594	@ 0x3132
+ 800a58c:	str.w	sl, [r9, #8]
+ 800a590:	str.w	sl, [r9, #8]
+ 800a594:	dsb	sy
+ 800a598:	str.w	r1, [r9]
+ 800a59c:	ldr.w	r2, [r9]
+ 800a5a0:	add.w	r1, r1, #67372036	@ 0x4040404
+ 800a5a4:	str.w	r1, [r9]
+ 800a5a8:	movw	lr, #0
+ 800a5ac:	ldr.w	r1, [r9]
+ 800a5b0:	movw	r5, #84	@ 0x54
+ 800a5b4:	mov.w	r1, #956301312	@ 0x39000000
+ 800a5b8:	movw	r6, #61888	@ 0xf1c0
+ 800a5bc:	str.w	r1, [r9]
+ 800a5c0:	movt	lr, #8192	@ 0x2000
+ 800a5c4:	ldr.w	r1, [r9]
+ 800a5c8:	movt	r5, #8192	@ 0x2000
+ 800a5cc:	ldr.w	r0, [r9]
+ 800a5d0:	movt	r6, #2077	@ 0x81d
+ 800a5d4:	str	r0, [sp, #176]	@ 0xb0
+ 800a5d6:	movw	r0, #0
+ 800a5da:	movt	r0, #8192	@ 0x2000
+ 800a5de:	movw	r8, #29844	@ 0x7494
+ 800a5e2:	ldr	r1, [r0, #16]
+ 800a5e4:	movw	r0, #6180	@ 0x1824
+ 800a5e8:	movt	r0, #16384	@ 0x4000
+ 800a5ec:	ldr	r2, [r0, #0]
+ 800a5ee:	and.w	r3, r1, #1
+ 800a5f2:	movt	r8, #2067	@ 0x813
+ 800a5f6:	mov.w	ip, #40	@ 0x28
+ 800a5fa:	uxth	r2, r2
+ 800a5fc:	eor.w	r2, r2, r3, lsl #15
+ 800a600:	lsrs	r3, r1, #17
+ 800a602:	adds.w	fp, r2, r1, lsl #15
+ 800a606:	sub.w	r1, r5, lr
+ 800a60a:	add.w	r2, r6, r1
+ 800a60e:	mvn.w	r1, #134217728	@ 0x8000000
+ 800a612:	adc.w	r4, r3, #0
+ 800a616:	add	r1, r2
+ 800a618:	movs	r3, #0
+
+## dsb-s: opt-level = "s" with the barrier
+ 8007bbc:	movw	r6, #12288	@ 0x3000
+ 8007bc0:	movw	r1, #62244	@ 0xf324
+ 8007bc4:	movt	r6, #16386	@ 0x4002
+ 8007bc8:	movs	r0, #1
+ 8007bca:	msr	PRIMASK, r4
+ 8007bce:	isb	sy
+ 8007bd2:	str	r0, [r6, #8]
+ 8007bd4:	movt	r1, #2061	@ 0x80d
+ 8007bd8:	str	r0, [r6, #8]
+ 8007bda:	movs	r0, #0
+ 8007bdc:	dsb	sy
+ 8007be0:	ldr	r2, [r1, r0]
+ 8007be2:	adds	r0, #4
+ 8007be4:	cmp	r0, #8
+ 8007be6:	rev	r2, r2
+ 8007be8:	str	r2, [r6, #0]
+ 8007bea:	ldr	r2, [r6, #0]
+ 8007bec:	bne.n	8007be0 
+ 8007bee:	mov.w	r0, #956301312	@ 0x39000000
+ 8007bf2:	mov.w	sl, #4294967295	@ 0xffffffff
+ 8007bf6:	str	r0, [r6, #0]
+ 8007bf8:	movs	r2, #0
+ 8007bfa:	ldr	r0, [r6, #0]
+ 8007bfc:	ldr	r0, [r6, #0]
+ 8007bfe:	str	r0, [sp, #328]	@ 0x148
+ 8007c00:	movw	r0, #7607	@ 0x1db7
+ 8007c04:	movt	r0, #1217	@ 0x4c1
+ 8007c08:	ldrb	r3, [r1, r2]
+ 8007c0a:	eor.w	r4, sl, r3, lsl #24
+ 8007c0e:	movs	r3, #8
+ 8007c10:	mov.w	sl, r4, lsl #1
+ 8007c14:	cmp	r4, #0
+ 8007c16:	it	mi
+ 8007c18:	eormi.w	sl, r0, r4, lsl #1
+ 8007c1c:	subs	r3, #1
+ 8007c1e:	mov	r4, sl
+ 8007c20:	bne.n	8007c10 
+ 8007c22:	adds	r2, #1
+ 8007c24:	cmp	r2, #9
+ 8007c26:	bne.n	8007c08 
+ 8007c28:	movs	r1, #0
+ 8007c2a:	movs	r2, #8
+ 8007c2c:	mov	r3, sl
+ 8007c2e:	mov.w	sl, r3, lsl #1
+
+## probe 2: where the reset write and the word write fall in the functions of k no-ops
+function  first word at  reset write at (mod 4)  the word write at (mod 4)
+one_0    0x0800e34e    0x0800e37a (2)        0x0800e37e (2)
+one_1    0x0800e3a8    0x0800e3d4 (0)        0x0800e3da (2)
+one_2    0x0800e404    0x0800e430 (0)        0x0800e438 (0)
+one_3    0x0800e462    0x0800e48e (2)        0x0800e498 (0)
+one_4    0x0800e4c2    0x0800e4ee (2)        0x0800e4fa (2)
+one_5    0x0800e524    0x0800e550 (0)        0x0800e55e (2)
+one_6    0x0800e588    0x0800e5b4 (0)        0x0800e5c4 (0)
+one_7    0x0800e5ee    0x0800e61a (2)        0x0800e62c (0)
+one_8    0x0800e656    0x0800e682 (2)        0x0800e696 (2)
+one_9    0x0800e6c0    0x0800e6ec (0)        0x0800e702 (2)
+one_10   0x0800eb32    0x0800eb5e (2)        0x0800eb76 (2)
+one_11   0x0800eba0    0x0800ebcc (0)        0x0800ebe6 (2)
+one_12   0x0800ec10    0x0800ec3c (0)        0x0800ec58 (0)
+one_13   0x0800ec82    0x0800ecae (2)        0x0800eccc (0)
+one_14   0x0800ecf6    0x0800ed22 (2)        0x0800ed42 (2)
+one_15   0x0800ed6c    0x0800ed98 (0)        0x0800edba (2)
+one_16   0x0800ede4    0x0800ee10 (0)        0x0800ee34 (0)
+one_17   0x0800ee5e    0x0800ee8a (2)        0x0800eeb0 (0)
+one_18   0x0800eeda    0x0800ef06 (2)        0x0800ef2e (2)
+one_19   0x0800ef58    0x0800ef84 (0)        0x0800efae (2)
+one_20   0x0800efd8    0x0800f004 (0)        0x0800f030 (0)
+one_21   0x0800f05a    0x0800f086 (2)        0x0800f0b4 (0)
+one_22   0x0800f0de    0x0800f10a (2)        0x0800f13a (2)
+one_23   0x0800f164    0x0800f190 (0)        0x0800f1c2 (2)
+one_24   0x0800f1ec    0x0800f218 (0)        0x0800f24c (0)
+one_25   0x0800f276    0x0800f2a2 (2)        0x0800f2d8 (0)
+one_26   0x0800f302    0x0800f32e (2)        0x0800f366 (2)
+one_27   0x0800f390    0x0800f3bc (0)        0x0800f3f6 (2)
+one_28   0x0800f420    0x0800f44c (0)        0x0800f488 (0)
+one_29   0x0800f4b2    0x0800f4de (2)        0x0800f51c (0)
+one_30   0x0800f546    0x0800f572 (2)        0x0800f5b2 (2)
+one_31   0x0800f5dc    0x0800f608 (0)        0x0800f64a (2)
+one_32   0x0800f674    0x0800f6a0 (0)        0x0800f6e4 (0)
+two_0    0x0800e72c    0x0800e758 (0)        0x0800e760 (0)
+two_1    0x0800e78a    0x0800e7b6 (2)        0x0800e7c0 (0)
+two_2    0x0800e7ea    0x0800e816 (2)        0x0800e822 (2)
+two_3    0x0800e84c    0x0800e878 (0)        0x0800e886 (2)
+two_4    0x0800e8b0    0x0800e8dc (0)        0x0800e8ec (0)
+two_5    0x0800e916    0x0800e942 (2)        0x0800e954 (0)
+two_6    0x0800e97e    0x0800e9aa (2)        0x0800e9be (2)
+two_7    0x0800e9e8    0x0800ea14 (0)        0x0800ea2a (2)
+two_8    0x0800ea54    0x0800ea80 (0)        0x0800ea98 (0)
+two_9    0x0800eac2    0x0800eaee (2)        0x0800eb08 (0)
+two_10   0x0800f70e    0x0800f73a (2)        0x0800f756 (2)
+two_11   0x0800f780    0x0800f7ac (0)        0x0800f7ca (2)
+two_12   0x0800f7f4    0x0800f820 (0)        0x0800f840 (0)
+two_13   0x0800f86a    0x0800f896 (2)        0x0800f8b8 (0)
+two_14   0x0800f8e2    0x0800f90e (2)        0x0800f932 (2)
+two_15   0x0800f95c    0x0800f988 (0)        0x0800f9ae (2)
+two_16   0x0800f9d8    0x0800fa04 (0)        0x0800fa2c (0)
+two_17   0x0800fa56    0x0800fa82 (2)        0x0800faac (0)
+two_18   0x0800fad6    0x0800fb02 (2)        0x0800fb2e (2)
+two_19   0x0800fb58    0x0800fb84 (0)        0x0800fbb2 (2)
+two_20   0x0800fbdc    0x0800fc08 (0)        0x0800fc38 (0)
+two_21   0x0800fc62    0x0800fc8e (2)        0x0800fcc0 (0)
+two_22   0x0800fcea    0x0800fd16 (2)        0x0800fd4a (2)
+two_23   0x0800fd74    0x0800fda0 (0)        0x0800fdd6 (2)
+two_24   0x0800fe00    0x0800fe2c (0)        0x0800fe64 (0)
+two_25   0x0800fe8e    0x0800feba (2)        0x0800fef4 (0)
+two_26   0x0800ff1e    0x0800ff4a (2)        0x0800ff86 (2)
+two_27   0x0800ffb0    0x0800ffdc (0)        0x0801001a (2)
+two_28   0x08010044    0x08010070 (0)        0x080100b0 (0)
+two_29   0x080100da    0x08010106 (2)        0x08010148 (0)
+two_30   0x08010172    0x0801019e (2)        0x080101e2 (2)
+two_31   0x0801020c    0x08010238 (0)        0x0801027e (2)
+two_32   0x080102a8    0x080102d4 (0)        0x0801031c (0)
