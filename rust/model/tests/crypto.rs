@@ -45,6 +45,8 @@ struct Fake {
     address_request: Result<Option<ShownAddress>, String>,
     /// Whether the device is locked: as the real wallet, nothing is answered meanwhile.
     locked: Cell<bool>,
+    /// Whether a passphrase gives another key than the one loaded, as the real wallet says.
+    another_key: Cell<bool>,
     /// Whether every command of the host is refused, as a device without a key refuses.
     refuses_answer: bool,
 }
@@ -167,6 +169,11 @@ impl Crypto for Fake {
         self.log.push(format!("kept {from}"));
         Ok(())
     }
+    fn set_passphrase(&mut self, passphrase: &str) -> Result<bool, String> {
+        self.ready()?;
+        self.log.push(format!("passphrase {passphrase}"));
+        Ok(self.another_key.get())
+    }
 
     fn mnemonic_is_valid(&self, words: &str) -> bool {
         // no word list here: BIP-39's counts say whether there is anything to read
@@ -236,6 +243,7 @@ fn wallet(
         address_refused_at: None,
         address_request: Ok(None),
         locked: Cell::new(false),
+        another_key: Cell::new(true),
         refuses_answer: false,
     }
 }
@@ -279,6 +287,52 @@ fn recovered(wallet: Fake) -> (Model, Log) {
         .act(&Action::Mnemonic(WORDS.into()))
         .expect("the words");
     (model, log)
+}
+
+/// The passphrase entered in the settings reaches the wallet when the user is done with
+/// it, and only then: as the legacy derives the key again there (`set_mnemonic(password=pwd)`,
+/// src/specter.py:419-424). What is asked for is what the text area holds, so nothing typed
+/// is an empty passphrase. Where that gives another key the wallets are the default one,
+/// where it gives the key that is loaded they stay; Back asks nothing.
+#[test]
+fn the_passphrase_of_the_settings_derives_the_key_again() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    model.act(&Action::Click("Settings".into())).expect("the settings");
+    model.act(&Action::Click("Enter passphrase".into())).expect("the screen");
+    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
+    assert_eq!(log.so_far(), Vec::<String>::new(), "nothing before Done");
+    model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
+    assert_eq!(log.so_far(), ["passphrase correct horse battery staple".to_string()]);
+    assert_eq!((model.state.as_str(), model.str_var("passphrase_set").as_str()), ("settings", "true"));
+    assert_eq!(model.vars.get("wallets"), Some(&Var::List(vec!["Default".into()])));
+    // nothing typed the next time: the wallet is asked for an empty passphrase, as
+    // `get_input` gives it (src/specter.py:420), not for what was typed before
+    model.act(&Action::Click("\u{F053} Back".into())).expect("Back to the menu");
+    model.act(&Action::Click("Settings".into())).expect("the settings again");
+    model.act(&Action::Click("Enter passphrase".into())).expect("the screen again");
+    model.act(&Action::Click("\u{F00C} Done".into())).expect("Done with nothing typed");
+    assert_eq!(log.so_far(), ["passphrase correct horse battery staple".to_string(), "passphrase ".to_string()]);
+    assert_eq!(model.state, "settings");
+    // the key that is loaded again: the wallets of the device stay
+    let same = wallet(&log, Ok(true), one_input(), true);
+    same.another_key.set(false);
+    let (mut model, _) = model_at("input.passphrase", same);
+    let kept = Var::List(vec!["Default".into(), "Legacy".into()]);
+    model.vars.insert("wallets".to_string(), kept.clone());
+    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
+    model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
+    assert_eq!(model.vars.get("wallets"), Some(&kept));
+    // Back asks the wallet nothing
+    let other = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&other, Ok(true), one_input(), true));
+    model.act(&Action::Click("Settings".into())).expect("the settings");
+    model.act(&Action::Click("Enter passphrase".into())).expect("the screen");
+    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
+    model.act(&Action::Click("\u{F053} Back".into())).expect("Back");
+    assert_eq!(log.so_far(), Vec::<String>::new());
+    assert_eq!(model.state, "settings");
+    assert_ne!(model.str_var("passphrase_set"), "true", "nothing is set as done");
 }
 
 /// The model never says a key is loaded that the wallet could not make: the tap that

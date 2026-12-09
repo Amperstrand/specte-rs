@@ -291,6 +291,12 @@ pub trait Crypto: Send {
     /// Words the device cannot make a key of are an `Err`, and nothing changes. A key
     /// that is loaded ends a lock.
     fn load_mnemonic(&mut self, words: &str) -> Result<(), String>;
+    /// A passphrase was entered in the settings: the key of the device is derived again
+    /// from its words with it, as the legacy does (`set_mnemonic(password=pwd)`,
+    /// src/specter.py:419-424), and is that key until another one is loaded. The passphrase
+    /// is never stored. Says whether the key is another one than it was: then the wallets
+    /// are the default one. A device without a key, or that the user locked: an `Err`.
+    fn set_passphrase(&mut self, passphrase: &str) -> Result<bool, String>;
     /// Whether words make a key, as the legacy's `bip39.mnemonic_is_valid` says before it
     /// shows a prompt for them, or answers a request no app knows. Nothing is loaded.
     fn mnemonic_is_valid(&self, words: &str) -> bool;
@@ -434,6 +440,13 @@ impl Crypto for VectorCrypto {
     fn load_mnemonic(&mut self, _words: &str) -> Result<(), String> {
         Ok(())
     }
+
+    fn set_passphrase(&mut self, _passphrase: &str) -> Result<bool, String> {
+        // the recorded answers are those of one key, whatever is typed: the Python model
+        // has no rule for a passphrase either
+        Ok(false)
+    }
+
     fn mnemonic_is_valid(&self, words: &str) -> bool {
         // the recorded stories import phrases that are keys, and the wallet holds no
         // word list: BIP-39's counts say whether there is anything to read

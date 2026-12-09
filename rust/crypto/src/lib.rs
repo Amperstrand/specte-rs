@@ -108,8 +108,15 @@ pub struct Loaded {
 impl Loaded {
     /// The key of a mnemonic, with an empty passphrase as the legacy loads it.
     pub fn load(words: &str) -> Result<Self, String> {
-        let seed =
-            Zeroizing::new(mnemonic::to_seed(words, "").map_err(|_| refused("Invalid mnemonic"))?);
+        Loaded::load_with(words, "")
+    }
+
+    /// The key of a mnemonic and a passphrase: the passphrase salts the seed, so another
+    /// one is another key. The passphrase itself is not kept, only the words are.
+    pub fn load_with(words: &str, passphrase: &str) -> Result<Self, String> {
+        let seed = Zeroizing::new(
+            mnemonic::to_seed(words, passphrase).map_err(|_| refused("Invalid mnemonic"))?,
+        );
         let root = HdKey::from_seed(&seed[..]).map_err(|_| refused("Invalid mnemonic"))?;
         let fingerprint = root
             .my_fingerprint()
@@ -143,6 +150,12 @@ impl Loaded {
     /// work ([`Zeroizing`]).
     pub fn blinding(&self) -> Zeroizing<[u8; 32]> {
         Zeroizing::new(*self.blinding)
+    }
+
+    /// The words of the key, to derive it again with a passphrase. A copy of its own:
+    /// wiping it is the caller's work ([`Zeroizing`]).
+    pub fn words(&self) -> Zeroizing<String> {
+        Zeroizing::new(self.words.to_string())
     }
 }
 
@@ -230,6 +243,28 @@ impl RealCrypto {
         self.pending = None;
         self.locked = false;
         Ok(())
+    }
+
+    /// The key of the device derived again from its words with `passphrase`, as the legacy
+    /// does for a passphrase entered in its settings (`set_mnemonic(password=pwd)` and
+    /// `init_apps`, src/specter.py:419-424). The wallets of the legacy live under the
+    /// fingerprint of the key (`WalletManager.init`, src/apps/wallets/manager.py:83-99), so
+    /// they stay where the passphrase gives the key that is loaded, and are the default one
+    /// where it gives another key. The passphrase is not kept: a device that starts again
+    /// has the key of the words alone. Nothing is loaded, or the user locked the device:
+    /// the refusal of [`Self::key`]. Says whether the key is another one than it was.
+    pub fn with_passphrase(&mut self, passphrase: &str) -> Result<bool, String> {
+        let words = self.key()?.words();
+        let key = Loaded::load_with(&words, passphrase)?;
+        let before = self.key.as_ref().map(Loaded::fingerprint);
+        let another = before != Some(key.fingerprint());
+        if another {
+            self.wallets = vec![default_wallet(&key, self.network)?];
+        }
+        self.key = Some(key);
+        // what was read for the signature was read against the key as it was
+        self.pending = None;
+        Ok(another)
     }
 
     /// The loaded key, or the refusal of the legacy for a device without a key or that
@@ -751,6 +786,10 @@ impl Crypto for RealCrypto {
         self.load_words(words)
     }
 
+    fn set_passphrase(&mut self, passphrase: &str) -> Result<bool, String> {
+        self.with_passphrase(passphrase)
+    }
+
     fn mnemonic_is_valid(&self, words: &str) -> bool {
         specte_wallet::mnemonic::is_valid(words)
     }
@@ -886,6 +925,75 @@ mod tests {
             wallet.starts_with("wpkh([73c5da0a/84h/0h/0h]xpub"),
             "{wallet}"
         );
+    }
+
+    /// The passphrase of the `passphrase` journey of `rust/board/tools/journey.py`: test
+    /// material, not a secret.
+    const PASSPHRASE: &str = "correct horse battery staple";
+
+    /// The account key of the test mnemonic at `m/84h/1h/0h` with that passphrase: what the
+    /// journey derives (`account_of`), beside the fingerprint `6090b661` it checks against
+    /// the `mnemonic` and `bip32` libraries of Python.
+    const TPUB84_PHRASE: &str =
+        "tpubDDGvosuctbQjWPd2aqe1a3yR1C2LvbeUBni5DyG2mAGmJfkUdYza5RAChEruy6SoxX1V1S2DF24TanufVYPpQo8So9RsDmM1StdhrRJWxdt";
+
+    /// A passphrase derives the key again from the words of the key, as the legacy does for
+    /// one entered in its settings (`set_mnemonic(password=pwd)` and `init_apps`,
+    /// src/specter.py:419-424): the device answers the fingerprint and the account key of
+    /// the words and the passphrase, and nothing of the words alone; the words are still
+    /// those of the key; the wallets are the default one of the new key. The same key
+    /// again keeps the wallets, an empty passphrase is the key of the words alone, and a
+    /// device without a key or that the user locked is refused.
+    #[test]
+    fn a_passphrase_derives_the_key_again_from_the_words() {
+        let mut crypto = loaded(Network::Regtest);
+        let plain = said(crypto.answer("xpub", "m/84h/1h/0h", ""));
+        assert_eq!(said(crypto.answer("fingerprint", "", "")), ok("73c5da0a"));
+        crypto
+            .add_wallet("Legacy", &format!("wpkh([73c5da0a/44h/1h/0h]{TPUB44}/0/*)"))
+            .expect("a wallet of the key");
+        assert_eq!(crypto.wallets(), ["Default", "Legacy"]);
+        assert_eq!(crypto.with_passphrase(PASSPHRASE), Ok(true));
+        assert_eq!(crypto.wallets(), ["Default"]);
+        let wallet = crypto.wallets[0].descriptor.to_string();
+        assert!(
+            wallet.starts_with("wpkh([6090b661/84h/1h/0h]tpub"),
+            "{wallet}"
+        );
+        assert_eq!(said(crypto.answer("fingerprint", "", "")), ok("6090b661"));
+        assert_eq!(said(crypto.answer("xpub", "m/84h/1h/0h", "")), ok(TPUB84_PHRASE));
+        assert_eq!(said(crypto.phrase()), ok(WORDS));
+        // the wallet of the words alone is not the device's any more
+        assert_eq!(
+            said(crypto.check_wallet("Legacy", &format!("wpkh([73c5da0a/44h/1h/0h]{TPUB44}/0/*)"))),
+            ok("false")
+        );
+        crypto
+            .add_wallet("Legacy", &format!("wpkh([6090b661/84h/1h/0h]{TPUB84_PHRASE}/0/*)"))
+            .expect("a wallet of the new key");
+        // the same passphrase gives the key that is loaded: the wallets stay, as they live
+        // under the fingerprint of the key
+        assert_eq!(crypto.with_passphrase(PASSPHRASE), Ok(false));
+        assert_eq!(crypto.wallets(), ["Default", "Legacy"]);
+        assert_eq!(said(crypto.answer("fingerprint", "", "")), ok("6090b661"));
+        // an empty passphrase is the key of the words alone
+        assert_eq!(crypto.with_passphrase(""), Ok(true));
+        assert_eq!(crypto.wallets(), ["Default"]);
+        assert_eq!(said(crypto.answer("fingerprint", "", "")), ok("73c5da0a"));
+        assert_eq!(said(crypto.answer("xpub", "m/84h/1h/0h", "")), plain);
+        // no key, or the user locked the device: the refusal of the legacy
+        let mut bare = RealCrypto::new(Network::Regtest);
+        assert_eq!(
+            Crypto::set_passphrase(&mut bare, PASSPHRASE),
+            Err(refused("Device is locked"))
+        );
+        crypto.lock();
+        assert_eq!(
+            Crypto::set_passphrase(&mut crypto, PASSPHRASE),
+            Err(refused("Device is locked"))
+        );
+        crypto.unlock();
+        assert_eq!(said(crypto.answer("fingerprint", "", "")), ok("73c5da0a"));
     }
 
     /// Without a key everything that needs one is the refusal of the legacy for a device

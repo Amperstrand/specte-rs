@@ -463,6 +463,10 @@ pub struct Model {
     /// wrote the wallet of the request into them ([`Model::WALLET_VARS`]); put back when
     /// the request is over
     wallet_under: Option<[Option<Var>; Model::WALLET_VARS.len()]>,
+    /// the screen on which text was typed since it was shown: what an input screen holds when
+    /// its button is tapped is what was typed on it, as the text area of the legacy starts
+    /// empty at every showing (`InputScreen.__init__`, src/gui/screens/input.py:109-135)
+    typed_in: Option<String>,
 }
 
 impl Model {
@@ -518,6 +522,7 @@ impl Model {
             review_open: false,
             answer_signed: None,
             wallet_under: None,
+            typed_in: None,
         };
         m.enter(start, 1, "", None);
         m
@@ -1005,6 +1010,15 @@ impl Model {
             let buf = self.input_buffer(&prev_state);
             self.set(&buf, Var::Str(String::new()));
         }
+        // what an input screen holds is what was typed on it since it was shown: the text area
+        // of the legacy starts empty at every showing (`InputScreen.__init__`,
+        // src/gui/screens/input.py:134-135), and what the `text` row of the spec fills outlives
+        // the screen
+        if self.state != prev_state {
+            self.typed_in = None;
+        } else if matches!(action, Action::Text(_)) {
+            self.typed_in = Some(self.state.clone());
+        }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" {
             if let Action::Pin(p) = action {
                 self.set("pin", Var::Str(p.clone()));
@@ -1109,6 +1123,19 @@ impl Model {
         }
         // the user locks the device: the wallet keeps the key and refuses everything for
         // it until the PIN is entered again
+        // the passphrase of the settings derives the key again from the words that are
+        // loaded, as the legacy does (`set_mnemonic(password=pwd)` and `init_apps`,
+        // src/specter.py:419-424): what the screen holds is what was typed on it since it
+        // was shown, so nothing typed is the key of the words alone again. The wallets are
+        // those of the fingerprint that comes of it, the default one where the key is
+        // another one (src/apps/wallets/manager.py:83-99)
+        if t.from == "input.passphrase" && t.arg.as_deref() == Some("\u{F00C} Done") {
+            let typed = if self.typed_in.as_deref() == Some(t.from.as_str()) { self.str_var("passphrase") } else { String::new() };
+            let another = self.crypto.set_passphrase(&typed)?;
+            if another {
+                self.set("wallets", Var::List(vec![String::from("Default")]));
+            }
+        }
         if t.from == "menu.main" && t.arg.as_deref() == Some("Lock device") {
             self.crypto.lock();
         }
@@ -2527,6 +2554,9 @@ mod view_model_tests {
         }
         fn load_mnemonic(&mut self, _words: &str) -> Result<(), String> {
             Ok(())
+        }
+        fn set_passphrase(&mut self, _passphrase: &str) -> Result<bool, String> {
+            Ok(false)
         }
         fn mnemonic_is_valid(&self, _words: &str) -> bool {
             true
