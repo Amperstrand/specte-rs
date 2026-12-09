@@ -1,0 +1,11 @@
+$ python3 docs/research/experiments/probe_suffix.py --pristine . --stale-frame
+/root/src/worktrees/specte-rs-rust-anything/python/specter_harness/spec.py of the tree does not carry the stack fix
+the way there: the story divergence.storage_delete_cancel up to its first step in the settings menu
+  without the fix, in settings, no host request: Back -> menu.main (stack [])
+  without the fix, in settings, after host fingerprint: Back -> settings (stack ['menu.main'])
+  without the fix, in settings, after host listwallets: Back -> settings (stack ['menu.main'])
+  without the fix, in settings, after host getlabel: Back -> settings (stack ['menu.main'])
+  with the fix, in settings, no host request: Back -> menu.main (stack [])
+  with the fix, in settings, after host fingerprint: Back -> menu.main (stack [])
+  with the fix, in settings, after host listwallets: Back -> menu.main (stack [])
+  with the fix, in settings, after host getlabel: Back -> menu.main (stack [])

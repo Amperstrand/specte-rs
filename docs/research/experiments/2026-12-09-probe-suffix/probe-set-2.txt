@@ -1,0 +1,24 @@
+twins: 124 stories, 124 twins, 898 probe points, 888 with the exact buttons, 0 probes refused, 0 without a twin
+baseline: 2 failures of twins, 0 twins dropped; run again
+baseline green: 124 twins pass in both models (validate 0, cargo 0)
+disagreements: 2
+  host.setlabel.probed: step 34: title: expected "\n\nSet device label to: Bar\n", model shows "\n\nSet device label to: Foo\n"
+  host.setlabel.probed: step 34: message "Current device label: Foo" not found on screen; model message "Current device label: Specter-DIY"
+SD-04    10.8s  stories  0  the repository notices: nothing
+       the probes add: 95 twins, 53 of the gate tier
+       first: bip85.derive_mnemonic.probed (python): probe buttons_exact: buttons: expected ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Loc
+SD-05    10.9s  stories  0  the repository notices: nothing
+       the probes add: 95 twins, 53 of the gate tier
+       first: bip85.derive_mnemonic.probed (python): probe buttons_exact: buttons: expected ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Loc
+SD-12    11.1s  stories  0  the repository notices: nothing
+       the probes add: nothing
+SD-13    11.2s  stories  0  the repository notices: nothing
+       the probes add: nothing
+SD-21    11.0s  stories  0  the repository notices: nothing
+       the probes add: 2 twins, 1 of the gate tier
+       first: crawl.036.probed (python): probe the screen: message "This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.
+
+planted defects run: 5
+the regular gate lets through: 5 ['SD-04', 'SD-05', 'SD-12', 'SD-13', 'SD-21']
+of those, the probes notice:   3 ['SD-04', 'SD-05', 'SD-21']
+tree restored: True
