@@ -1,0 +1,55 @@
+- seat f469-specter-film taken as specte-rs#mission-20261209~est=10m~dbgmcu-cr-restore-on-the-board
+- before: {"!identity":{"image":{"bytes":1599820,"crc32":"0x8d1c2dbd"}},"!status":{"screen":"Menu","seq":39,"draws":39,"rx_errors":0,"tx_errors":0,"uptime_ms":25408119}}
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- DBGMCU_CR read 0x7; it now reads 0x0: its reset value
+- after: {"!identity":{"image":{"bytes":1599820,"crc32":"0x8d1c2dbd"}},"!status":{"screen":"Menu","seq":39,"draws":39,"rx_errors":0,"tx_errors":0,"uptime_ms":25424049}}
+- seat f469-specter-film released
+{
+  "began": "2026-12-09T18:15:38Z",
+  "place": "f469-specter-film",
+  "identity_of_the_hold": "specte-rs#mission-20261209~est=10m~dbgmcu-cr-restore-on-the-board",
+  "console": "rfc2217://ai-legion-small:54977",
+  "before": {
+    "!identity": {
+      "image": {
+        "bytes": 1599820,
+        "crc32": "0x8d1c2dbd"
+      }
+    },
+    "!status": {
+      "screen": "Menu",
+      "seq": 39,
+      "draws": 39,
+      "rx_errors": 0,
+      "tx_errors": 0,
+      "uptime_ms": 25408119
+    }
+  },
+  "demcr": [
+    "0x1000000",
+    "0x8000f74"
+  ],
+  "dbgmcu_cr": {
+    "before": "0x7",
+    "written": "0x0",
+    "after": "0x0",
+    "restored": true
+  },
+  "after": {
+    "!identity": {
+      "image": {
+        "bytes": 1599820,
+        "crc32": "0x8d1c2dbd"
+      }
+    },
+    "!status": {
+      "screen": "Menu",
+      "seq": 39,
+      "draws": 39,
+      "rx_errors": 0,
+      "tx_errors": 0,
+      "uptime_ms": 25424049
+    }
+  },
+  "ended": "2026-12-09T18:16:13Z"
+}
