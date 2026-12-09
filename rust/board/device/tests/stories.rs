@@ -63,8 +63,9 @@ fn line_for(step: &J) -> String {
 }
 
 /// Every expectation a story step can carry, and that the check below reads.
-const READ_KEYS: [&str; 11] = [
+const READ_KEYS: [&str; 12] = [
     "buttons",
+    "buttons_exact",
     "message",
     "note",
     "note_prefix",
@@ -234,6 +235,32 @@ fn check(
                     "{story} step {i}: button {b:?} missing; the wire says {have:?}"
                 ));
             }
+        }
+    }
+    if let Some(buttons) = expect["buttons_exact"].as_array() {
+        let have: Vec<String> = event["buttons"]
+            .as_array()
+            .map(|b| b.as_slice())
+            .unwrap_or(&[])
+            .iter()
+            .map(|b| normalize_label(&alias(b["text"].as_str().unwrap_or(""), spec)))
+            .collect();
+        let want: Vec<String> = buttons
+            .iter()
+            .map(|b| normalize_label(&alias(b.as_str().unwrap_or(""), spec)))
+            .collect();
+        if want != have {
+            let texts: Vec<&str> = event["buttons"]
+                .as_array()
+                .map(|b| b.as_slice())
+                .unwrap_or(&[])
+                .iter()
+                .filter_map(|b| b["text"].as_str())
+                .collect();
+            let want: Vec<&str> = buttons.iter().filter_map(|b| b.as_str()).collect();
+            failures.push(format!(
+                "{story} step {i}: buttons: expected {want:?}; the wire says {texts:?}"
+            ));
         }
     }
 }

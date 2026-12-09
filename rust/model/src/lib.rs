@@ -29,7 +29,7 @@
 extern crate alloc;
 
 use alloc::boxed::Box;
-use alloc::collections::BTreeMap;
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
@@ -41,7 +41,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
 
-pub use crypto::{Crypto, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_bytes, python_quoted, read_verify_address};
+pub use crypto::{Crypto, Fallback, FallbackKind, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_bytes, python_quoted, read_verify_address};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -511,6 +511,12 @@ pub struct Model {
     /// wrote the wallet of the request into them ([`Model::WALLET_VARS`]); put back when
     /// the request is over
     wallet_under: Option<[Option<Var>; Model::WALLET_VARS.len()]>,
+    /// the input screens on which text was typed since each was entered from another screen:
+    /// what such a screen holds when its button is tapped is what was typed on it. A screen of
+    /// the legacy starts with its suggestion (`InputScreen.__init__`,
+    /// src/gui/screens/input.py:109-135), which the passphrase screen has none of (`get_input`,
+    /// src/gui/async_gui.py:85-97)
+    typed_on: BTreeSet<String>,
 }
 
 impl Model {
@@ -566,6 +572,7 @@ impl Model {
             review_open: false,
             answer_signed: None,
             wallet_under: None,
+            typed_on: BTreeSet::new(),
         };
         m.enter(start, 1, "", None);
         m
@@ -580,6 +587,19 @@ impl Model {
     /// that already holds a key keeps nothing of what the model did before.
     pub fn set_crypto(&mut self, crypto: Box<dyn Crypto>) {
         self.crypto = crypto;
+    }
+
+    /// The answers so far that nothing computed, one line per stand-in (see [`Fallback`]);
+    /// empty behind a wallet. The journal of IMP-002: a story says what it passed through.
+    #[cfg(feature = "std")]
+    pub fn fallbacks(&self) -> Vec<Fallback> {
+        self.crypto.fallbacks()
+    }
+
+    /// How many answers so far nothing computed.
+    #[cfg(feature = "std")]
+    pub fn fallback_count(&self) -> usize {
+        self.crypto.fallback_count()
     }
 
     /// True while a host request is waiting for the user to answer a popup.
@@ -1058,6 +1078,17 @@ impl Model {
             let buf = self.input_buffer(&prev_state);
             self.set(&buf, Var::Str(String::new()));
         }
+        // what was typed on an input screen is what it holds while it is shown and under
+        // screens shown over it, one screen of its own for each: the legacy loads the same
+        // screen again when a popup closes (`close_popup`, src/gui/async_gui.py:62-65). It
+        // starts over where the screen is entered again from another screen, where the legacy
+        // makes a new one. What the `text` row of the spec fills outlives the screen
+        if self.state != prev_state && target != "$pop" {
+            self.typed_on.remove(&self.state);
+        }
+        if matches!(action, Action::Text(_)) {
+            self.typed_on.insert(self.state.clone());
+        }
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" {
             if let Action::Pin(p) = action {
                 self.set("pin", Var::Str(p.clone()));
@@ -1159,6 +1190,19 @@ impl Model {
             self.crypto.load_mnemonic(&self.str_var("payload"))?;
             self.set("mnemonic_loaded", Var::Bool(true));
             self.set("wallets", Var::List(vec![String::from("Default")]));
+        }
+        // the passphrase of the settings derives the key again from the words that are
+        // loaded, as the legacy does (`set_mnemonic(password=pwd)` and `init_apps`,
+        // src/specter.py:419-424): what the screen holds is what was typed on it since it
+        // was entered, so nothing typed is the key of the words alone again. The wallets are
+        // those of the fingerprint that comes of it, the default one where the key is
+        // another one (src/apps/wallets/manager.py:83-99, `create_default_wallet` :753-766)
+        if t.from == "input.passphrase" && t.arg.as_deref() == Some("\u{F00C} Done") {
+            let typed = if self.typed_on.contains(t.from.as_str()) { self.str_var("passphrase") } else { String::new() };
+            let another = self.crypto.set_passphrase(&typed)?;
+            if another {
+                self.set("wallets", Var::List(vec![String::from("Default")]));
+            }
         }
         // the user locks the device: the wallet keeps the key and refuses everything for
         // it until the PIN is entered again
@@ -2584,6 +2628,9 @@ mod view_model_tests {
         }
         fn load_mnemonic(&mut self, _words: &str) -> Result<(), String> {
             Ok(())
+        }
+        fn set_passphrase(&mut self, _passphrase: &str) -> Result<bool, String> {
+            Ok(false)
         }
         fn mnemonic_is_valid(&self, _words: &str) -> bool {
             true

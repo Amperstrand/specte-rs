@@ -1,0 +1,2 @@
+stand-ins: 95 of 124 stories pass through one
+stand-ins over the stories, by kind: recorded 127, shaped 1, placeholder 14, rule 2
