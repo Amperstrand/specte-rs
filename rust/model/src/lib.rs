@@ -1569,9 +1569,11 @@ fn names_an_index(request: &str) -> bool {
     head.windows(6).any(|window| window == b"index=")
 }
 
-/// The popup a host request showed first (later screens of the same request are not reported).
-fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot {
-    for s in &model.trace {
+/// The popup a host request showed first (later screens of the same request are not reported),
+/// looked for from `from`, where the request began in the trace: a request a story makes again
+/// is its own request, and reports its own popup (#93).
+fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize) -> Snapshot {
+    for s in &model.trace[from.min(model.trace.len())..] {
         if s.state == first_state && s.popup {
             return s.clone();
         }
@@ -1856,6 +1858,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
     /// A host request driven to its end by always tapping `confirm`, as the stories do.
     pub fn host(&mut self, request: &str, confirm: Option<&str>) -> Result<Snapshot, String> {
         let confirm = confirm.unwrap_or("Confirm").to_string();
+        let from = self.trace.len();
         let Some(first) = self.host_begin(request) else { return Ok(self.snapshot()) };
         let first_state = self.state.clone();
         let mut snap = first;
@@ -1876,7 +1879,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             self.signed();
             self.enter("$pop", 1, "", None);
         }
-        Ok(Self::first_popup(&snap, &first_state, self))
+        Ok(Self::first_popup(&snap, &first_state, self, from))
     }
 }
 
@@ -2780,6 +2783,22 @@ mod view_model_tests {
         assert_eq!(model.host_result, Some(Model::no_app_knows(request)));
         assert_eq!(model.state, "menu.main");
         assert!(model.stack.is_empty());
+    }
+
+    /// The snapshot a host request reports is the first popup of that request, not that of an
+    /// earlier request of the same kind in the story (#93). The story `host.setlabel` asks
+    /// `setlabel Foo` and confirms, then `setlabel Bar` and cancels; the title of the prompt
+    /// carries the requested label and its message the current one (`src/apps/label.py:36-39`).
+    #[test]
+    fn a_request_made_again_reports_its_own_popup() {
+        let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+        let first = model.host("setlabel Foo", Some("Confirm")).expect("answered");
+        assert!(first.title.contains("Foo"), "{:?}", first.title);
+        assert_eq!(model.host_result.as_deref(), Some("Foo"));
+        let second = model.host("setlabel Bar", Some("Cancel")).expect("answered");
+        assert!(second.title.contains("Bar"), "the popup reported is that of the second request: {:?}", second.title);
+        assert!(second.message.contains("Foo"), "its message names the label as it is: {:?}", second.message);
+        assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
     }
 
     /// The flags of a review go with the request they were read for, turned down or
