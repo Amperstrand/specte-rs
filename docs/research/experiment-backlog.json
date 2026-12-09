@@ -44,7 +44,8 @@
     "spec/legacy-map.json, 2026-12-06 at 76d2683: summary.transitions is 254 while the spec has 259; tools/legacy_map.py --check prints STALE and exits 1; tools/gate.sh has no mention of the map; tools/supervisor.py rewrites it at lines 489 and 592 only (found by the Hermes run of 2026-12-06)",
     "tools/status.py, 2026-12-06: the gate line is the checkout's own last full run, mode=all at 07:55 UTC, FAIL on gen_port_map --check, while the last five units passed 55 tests each in their worktrees",
     "three lists of files no agent may change: AGENTS.md names six, the rule of this file names four, the handover names seven and adds tools/coverage.py (found by the Hermes run)",
-    "2026-12-09-rust-anything.md, M2: its recording carries a SHA-256 per source file of the original and a hash of the cases, and a missing file, a changed file or a smaller recording is refused; its DECISIONS L16 keeps the mistake, 'let rm recorded-from.json switch off two checks', and the rule that closed it: a check that cannot run fails. Read on origin/main 4d74729: spec/legacy-map.json pins legacy 8eab8c3 and counts 120 stories where port/map.json counts 124, and the gate_run of port/map.json is 'unknown'; on the host the shared simulator root is seven commits past the pin (fa39eb7, six lines under src/)."
+    "2026-12-09-rust-anything.md, M2: its recording carries a SHA-256 per source file of the original and a hash of the cases, and a missing file, a changed file or a smaller recording is refused; its DECISIONS L16 keeps the mistake, 'let rm recorded-from.json switch off two checks', and the rule that closed it: a check that cannot run fails. Read on origin/main 4d74729: spec/legacy-map.json pins legacy 8eab8c3 and counts 120 stories where port/map.json counts 124, and the gate_run of port/map.json is 'unknown'; on the host the shared simulator root has diverged from the pin (fa39eb7: 7 commits on its side, 8 on the side of the pin; six lines under src/).",
+    "2026-12-09-oracle-fingerprints.md: of 11 inputs the gate trusts, 4 are checked and agree, 2 drift (the legacy tree and its frozen application name fa39eb7 where the spec names 8eab8c3), 1 is stale (the legacy map: 120 stories of 124), 3 are unpinned (the simulator binary, kept by no version control; the Python packages; the Rust compiler) and 1 is unknown (gate_run of the port map); the simulator computes its identity at every start and nothing reads it"
    ],
    "affected_components": [
     "tools/gate.sh",
@@ -52,7 +53,7 @@
     "tools/gen_port_map.py",
     "tools/status.py"
    ],
-   "experiment": "Seed defects, then make the gate stricter one rule at a time and re-run: expected test counts per suite, cargo exit status, gate on the rebased commit, validate_spec before any reconcile push, a rebase conflict retries instead of turning red. A rule from the rust-anything spike (2026-12-09-rust-anything.md, M2): every oracle input, the compiled spec, the stories, the vectors, the contracts, the two maps and the simulator build, carries the digest of the legacy tree and of the binary that produced it, and the gate refuses to judge when one is missing or different.",
+   "experiment": "Seed defects, then make the gate stricter one rule at a time and re-run: expected test counts per suite, cargo exit status, gate on the rebased commit, validate_spec before any reconcile push, a rebase conflict retries instead of turning red. A rule from the rust-anything spike (2026-12-09-rust-anything.md, M2): every oracle input, the compiled spec, the stories, the vectors, the contracts, the two maps and the simulator build, carries the digest of the legacy tree and of the binary that produced it, and the gate refuses to judge when one is missing or different. Measured on 2026-12-09 (docs/research/experiments/2026-12-09-oracle-fingerprints.md): 11 inputs, 4 agree, 2 drift, 1 stale, 3 unpinned, 1 unknown; docs/research/experiments/oracle_fingerprints.py prints them, and with --identity asks the running simulator. The rule proposed, four lines of tools/gate.sh that need the owner's word: the root is at the pin, the frozen application names the pin, the binary has the recorded digest, the identity is written into build/gate.log.",
    "baseline_metric": "seeded defects alive: 7 of 13; gate steps that can pass with a failing part: 2 (cargo grep, robot count); green units lost to a rebase conflict: 1 of 3 units that reached the gate today",
    "success_criteria": "Each suite must report exactly its expected number of tests; cargo exit status decides; the commit that lands is the commit that passed the full gate; nothing is pushed to main without validate_spec and the Rust story test; the seeded-defect script reports 0 alive",
    "dependencies": [
@@ -65,7 +66,9 @@
    "artifacts": [
     "docs/research/experiments/2026-12-06-seeded-defects.md",
     "docs/research/experiments/seeded_defects.py",
-    "docs/research/experiments/2026-12-09-rust-anything.md"
+    "docs/research/experiments/2026-12-09-rust-anything.md",
+    "docs/research/experiments/2026-12-09-oracle-fingerprints.md",
+    "docs/research/experiments/oracle_fingerprints.py"
    ],
    "related": [
     "docs/prompts/supervisor-brief.md",

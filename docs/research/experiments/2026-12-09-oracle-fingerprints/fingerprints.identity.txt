@@ -1,0 +1,35 @@
+[agrees] the commit the spec names as the legacy (spec/theme.json)
+            now:      8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf
+            expected: the compiled spec says the same
+[drift] the legacy tree the simulator runs
+            now:      fa39eb7f9787 on shared/simulator-root; 7 ahead of the pin, 8 behind; 1 file(s) under src/ differ from it
+            expected: 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf: the commit the spec names
+[agrees] the legacy tree, src/ without uncommitted changes
+            now:      clean
+            expected: clean
+[drift] the commit the frozen application names
+            now:      fa39eb7f9787 (the running binary says so)
+            expected: 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf: the commit the spec names
+[unpinned] the simulator binary (bin/micropython_unix)
+            now:      sha256 38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e, 2,588,088 bytes, built 2026-12-09 11:57; kept by no version control
+            expected: a digest kept somewhere
+[agrees] the frozen application is older than no file it freezes
+            now:      0 file(s) newer than the binary
+            expected: 0
+[stale] spec/legacy-map.json
+            now:      made from 8eab8c3db924; 120 stories
+            expected: 124 stories, as spec/stories has
+[unknown] port/map.json says which gate run proved its rows
+            now:      gate_run unknown
+            expected: the start of that run
+[unpinned] the Python packages the suites run on (requirements.txt)
+            now:      4 named, 4 without a version; in .venv: numpy-2.5.5, pillow-13.0.0, pyserial-3.5, robotframework-7.5.1
+            expected: a version for each
+[unpinned] the Rust compiler
+            now:      rustc 1.100.1 (20ddd0171 2026-11-25); no rust-toolchain file
+            expected: a rust-toolchain file
+[agrees] the Rust dependencies (rust/Cargo.lock)
+            now:      in the tree
+            expected: in the tree
+
+inputs: 11; agrees 4, drift 2, stale 1, unknown 1, unpinned 3
