@@ -20,6 +20,29 @@ arm-none-eabi-size target/thumbv7em-none-eabihf/release/specte-board
 
 On a shared build host set `CARGO_TARGET_DIR` to a directory of your own.
 
+The toolchain of this workspace is pinned (`rust-toolchain.toml` beside its `Cargo.toml`:
+1.100.1, with the sources of the standard library and the target): rustup installs it where
+`rust/board` is the directory.
+
+For the image of a commit, as the board's `!identity` names it, do not take the plain build,
+which carries the paths it was built at (the Traps below):
+
+```
+python3 rust/board/tools/build_image.py                      # build/board-image/specte-board.bin
+python3 rust/board/tools/build_image.py --expect <sha256>    # and say whether it is that image
+```
+
+It builds the wallet firmware at fixed paths in a box of its own: a mount namespace of
+bubblewrap, or with `--box docker` a container, for a user that may not make a namespace of
+its own. The toolchain is the one of the pin, the network is away, and the crates of the lock
+file have to be in the registry already (`cargo fetch --locked` once, with the network). What
+comes out is the ELF, `specte-board.bin`, `build.log` and `image.json` beside each other: the
+commit, the toolchain, the lock file, the features, and the length, the CRC of `!identity` and
+the SHA-256 of the image. The last line is `IMAGE <json>`. `--check` says whether a host can
+build it; `--checkout` names another checkout; the docstring of the tool says the rest. The
+container is built once on a host: `docker build -t specte-image-box:1 -f
+rust/board/tools/image-box.Dockerfile rust/board/tools`.
+
 `cargo host-test` also replays every story of the spec through the session, one line per
 step as the harness sends it, checks every expectation on the lines that come back (a step
 that asks the host something included: its request goes in as the `host` command, its screens
@@ -350,6 +373,16 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   three build directories and two homes of cargo gave the same bytes, the ELF and the image
   both. One host, and as root, so far. The first image built that way ran on the board the
   same evening: `9beb203`, twelve of twelve journeys (#113).
+  `rust/board/tools/build_image.py` is that build for any checkout, with the toolchain of
+  `rust-toolchain.toml`: on `4ed61c7` and on `9beb203` it gave the images of the record again,
+  `697304fd…` and `b2ec4c83…` (the one in the box). Two things of the record's box did not
+  survive it. Its home of cargo was reached through two links, and rustc names the directory
+  it runs in by the path behind a link: the ELF of that box carried `/root/.cargo/registry/…`
+  in 34 places (`DW_AT_comp_dir`), so it was the same on one host only. The tool binds the
+  home of cargo instead, and its ELF names `/cargo/registry/…` only. And a container without
+  the headers of newlib gave the same image and another ELF (the line tables of the C object
+  of secp256k1): the C compiler and its headers are inputs of the image too, and the container
+  names them. In the two boxes of the tool the image and the ELF are the same, byte for byte.
 - The CRC unit of the chip (`DR` at `0x40023000`, `CR` at `0x40023008`) loses a word written
   to `DR` in the first cycle or two after the write that resets it (`CR` bit 0): the unit
   then says the CRC of the words after the first. On this board at 180 MHz, with the clock of
