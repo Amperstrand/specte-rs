@@ -231,10 +231,13 @@ vector catches of `DEMCR` set, so that the board halts at its next reset, and th
 that ran resumed at the address where it was halted, an address of the new image now: that
 board is silent. The bench host's `st-util` and `gdb-multiarch` clear the catches and reset
 the core; nothing else is touched. With `--writer openocd`, OpenOCD writes, verifies and
-resets (`program <file> 0x08000000 verify reset exit`); the boot report is waited for, and
-what the write left in `DEMCR` is read after it, said and put on the report
-(`demcr_after_write`). A board that did not come up is reset by the debugger, whatever
-wrote it.
+resets (`program <file> 0x08000000 verify reset exit`); the boot report is waited for; what
+the write left in `DEMCR` is read after it, said and put on the report (`demcr_after_write`),
+and `DBGMCU_CR` is put back to its reset value in the same batch of the debugger, with what
+it read before and after on the report (`dbgmcu_cr`). The words the worker sends to the bench
+host, and what it makes of the answer, are checked against a bench host that is not there:
+`.venv/bin/python rust/board/tools/test_hw_worker.py`. A board that did not come up is reset
+by the debugger, whatever wrote it.
 
 `--no-journey` brings the board up and runs no journey; `--then` is a command that runs once
 the console is closed, with `{console}` replaced by the console's URL.
@@ -298,7 +301,10 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   target's configuration (`target/stm32f4x.cfg`, at every connect) sets the three low-power
   bits of `DBGMCU_CR` (`0xE0042004` reads `0x7`), which keep the clocks on in the low-power
   modes for a debugger and stay over a reset. The firmware only sleeps (`wfi`), it does not
-  stop or stand by, and the journeys pass as before.
+  stop or stand by, and the journeys pass as before. Since #86 the worker puts the register
+  back: after a write OpenOCD made and the boot, the debugger reads it, writes its reset
+  value (`0x0`, RM0090) and reads it again, and the report has the two readings
+  (`dbgmcu_cr`). That writing has not run on a board: it runs when the owner gives the word.
 - The image is not independent of where it is built. It carries absolute paths: 9 of the
   checkout (the files of `specte-crypto`, `specte-model` and `specte-wallet`, which the
   board's workspace names by a path outside its root, in the panic locations) and 1 of the
