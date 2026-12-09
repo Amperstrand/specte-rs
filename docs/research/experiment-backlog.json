@@ -1,7 +1,7 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Improvement backlog of the two loops around specte-rs. One entry per bounded change; 'measured' means an experiment produced numbers and nothing was changed; 'proposed' means nothing was run. Numbers in evidence are dated and must be re-measured before they are quoted. Field names follow the mission's suggested schema; JSON because every other machine-readable file of the repository is JSON.",
- "updated": "2026-12-07",
+ "updated": "2026-12-09",
  "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026",
  "status_values": {
   "proposed": "described from evidence, nothing run",
@@ -589,7 +589,9 @@
    "owner_approval_required": true,
    "artifacts": [],
    "related": [
-    "docs/windows/2026-12-06-unattended.md"
+    "docs/windows/2026-12-06-unattended.md",
+    "#50: the lanes' form of this question (the roadmap)",
+    "#55: the two writers to main take turns (D5)"
    ],
    "measured": "2026-12-06 10:18 CET: 41 ledger rows 06:54Z to 09:16Z: red 36 (infrastructure 32, supervisor or rebase 2, the work itself 2), green 4, parked 1; 7 agent runs with a result, 5 passed the gate, 4 landed; green on the first run that reached the gate: 2 of 4; 2026-12-06 15:30 UTC, 58 rows 06:54Z to 14:00Z: green 18, red 38 (31 the .venv worktree setup fault; 2 protected paths touched; 1 reconcile FileExistsError; 1 git add -A; 1 rebase conflict; 2 without a note), parked 2"
   },
@@ -655,13 +657,17 @@
    "estimated_effort": "small",
    "risk": "low",
    "owner_approval_required": true,
-   "artifacts": [],
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-llm-usage.md",
+    "docs/research/experiments/2026-12-08-llm-usage/llm_usage.py"
+   ],
    "related": [
     "IMP-006",
     "IMP-012",
-    "IMP-015"
+    "IMP-015",
+    "#58: tooling so that a new agent starts fast and lean (D7)"
    ],
-   "measured": "2026-12-06 10:18 CET: 0 of 41 ledger rows carry token usage, a model name or a cause; fields present: agent_rc, attempt, branch, changed, commit, duration_s, gate, lane, log, outcome, ts, unit; 2026-12-06 15:30 UTC: 0 of 58 rows carry usage, a model name or a cause; same fields as at 10:18 CET"
+   "measured": "2026-12-06 10:18 CET: 0 of 41 ledger rows carry token usage, a model name or a cause; fields present: agent_rc, attempt, branch, changed, commit, duration_s, gate, lane, log, outcome, ts, unit; 2026-12-06 15:30 UTC: 0 of 58 rows carry usage, a model name or a cause; same fields as at 10:18 CET; 2026-12-08 21:48 UTC (Hermes, read from the OpenCode session store, not the ledger): 88 sessions of 2026-12-05 to 12-08: output 7.43M, reasoning 12.91M, uncached input 111.35M, cache read 1,799.05M tokens, cost column 0 for all; 57 lane sessions hold 95% of the output and 92% of the cache reads, the largest three 3.46M output; 29 supervisor unit runs hold 0.24M output: per run, median 6,680 output and 2.17M cache read for a divergence unit (20 runs), 11,730 and 3.63M for a widget unit (9 runs); 18 green units of 2026-12-06 cost a sixth of the output of the largest lane session"
   },
   {
    "id": "IMP-018",

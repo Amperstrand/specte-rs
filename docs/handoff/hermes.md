@@ -1,6 +1,9 @@
 # Handover: overseeing the two loops of specte-rs
 
-Updated 2026-12-08 17:05 by the second improvement session (OpenCode), which closed its lane on the owner's word
+Updated 2026-12-09 10:40 UTC by the Hermes session that oversees the loops: section 8 replaced after the owner's
+interview of 2026-12-09 (the record is on `main` as `e47a9f7`, #64), one note under sections 5 and 7 where they still
+ask the owner's word for a commit or a merge, and the measurement of 12-08 banked (`IMP-017`).
+Before that 2026-12-08 17:05 by the second improvement session (OpenCode), which closed its lane on the owner's word
 of 15:33 UTC. Its audit of the night is in `docs/research/experiments/2026-12-08-unattended-audit/report.md`
 (`IMP-038` to `IMP-046`), merged as `c82a00d` (#36), by the procedure of `docs/coordination/README.md`, on the
 owner's word. In short: `main` at `9b4e8ad` passed the gate; the story tool's traces are clean and
@@ -160,6 +163,11 @@ Everything was measured; nothing in the firmware, the tools or the rules was cha
 | anything on hardware | not done, not allowed |
 
 ## 5. Next, in order
+
+Since 2026-12-09 (`docs/coordination/DECISIONS.md`, D1) a lane commits and pushes to its own branch, and a pull
+request merges when the full gate passes and its evidence is on it. The sentences below that ask the owner's word for a
+commit, a push or a merge are superseded by that; the word remains for the six files of D1 and for the bench. What is
+open is in section 8. The milestones in course are in `docs/coordination/MILESTONES.md`.
 
 Replaced 2026-12-06 15:55 UTC by the second session; item 1 and items 12 to 14 replaced or
 added 2026-12-06 22:15 UTC by the same session. "Needs a word" means the owner's word for that
@@ -336,6 +344,9 @@ The times of the first line are CET, of the second UTC.
 
 ## 7. What not to do
 
+Since 2026-12-09 (D1) the second bullet below reads: nothing goes to `main` outside the merge procedure;
+commit and push to your own branch at each stop. The other bullets stand.
+
 - Do not start, stop or re-arm `specte-supervisor.service`, and do not touch the worktrees
   `/root/src/worktrees/specte-rs-divergence-*`: a unit may be running there.
 - Do not commit, push or schedule. Do not add a cron job or a Hermes job: the draft in
@@ -353,41 +364,53 @@ The times of the first line are CET, of the second UTC.
 
 ## 8. Decisions open with the owner
 
-1. Commit the uncommitted files of section 2, or move them.
-2. Allow the rule changes of IMP-001 and IMP-018, in an infrastructure worktree; make the
-   list of files in `AGENTS.md` the one list.
-3. Allow the stories of IMP-008 and IMP-016. (IMP-020 is done and pushed.)
-4. Say whether the wallet crate is integrated behind the simulator (IMP-007).
-5. Say whether an improvement unit kind and a recurring improvement wake are wanted.
-6. Reconcile this checkout's `main`, and decide IMP-026. IMP-021 is landed (`ffd796d`,
-   `a9efa43`). The local `main` carries another lane's unpushed commit `6661081` and is behind
-   `origin/main`: nothing here can be fast-forwarded until it is rebased or merged, and until
-   then the supervisor in this checkout runs the old code. IMP-026: the queue is empty although
-   what is not proven needs hardware or new stories: 56 port-map rows without a test, 58 transitions that need hardware fixtures, 25 hardware-only states, 10 of 18 host commands never exercised; what is a unit for them (section 5).
-7. Older ones, unchanged: the go for Part 10b of the playbook (decision D17); the draft for
-   an upstream report of the embit finding; commits of the playbook and of the wallet branch;
-   three small patches of the legacy test-bed's node helper for Core 28 and later.
-8. The shared cargo build directory (found on the night of 2026-12-07). `~/.cargo/config.toml`
-   sends every checkout to `/root/.cargo-target`, and two worktrees of this repository were
-   seen writing `specte-model` into one and the same artifact slot, so the last checkout to
-   build decides what the others link against. At 00:10Z that failed the gate on `main` with
-   no Rust change on it (`no field arcs` on `ScreenWidgets`): an rlib built from sources
-   without the field was reported fresh. `touch rust/model/src/lib.rs` cured it and the gate
-   passed again. Which checkout wrote that rlib was not established. Until you decide, the
-   Hermes session runs the gate on `main` with `CARGO_TARGET_DIR=/root/.cargo-target-specte-main`
-   (2.2 GB; delete it when it is no longer wanted). The durable fix is yours to choose: a
-   target directory per checkout, or no global target directory. Other lanes still share it.
-   The backlog holds the other face of it as `IMP-022`: the `rust_sim` harness takes the first
-   `specte-sim` it finds in that directory, so a run can judge a simulator another lane built.
-9. Flash only as needed (decided 12:29 UTC). You decided that the bench board is flashed only when a
-   test needs a bundle the board does not already run; usually one project works on it at a time, and
-   there is no security concern about one project reaching another project's firmware (for now). So the
-   installer has no refusal and no force flag (`IMP-028`, `ready`). Still open in it: where the one
-   installer for every project lives, and the word on the exporter restart (section 5, item 4).
-10. The bench board and the repositories (12:47 UTC). You authorized changes to any Amperstrand
-    repository and set the day's priority: `specter-diy` and `specte-rs` fully tested on the
-    STM32F469. On your answers the ccid lane's campaign on the board was stopped (section 2), and a
-    data reset may erase QSPI as well as the internal flash filesystem.
+Replaced 2026-12-09 by the Hermes session, after the owner's interview of that day. The record is
+on `main` as `e47a9f7` (#64): `docs/coordination/DECISIONS.md` (D1 to D8) and
+`docs/coordination/MILESTONES.md`. Where a rule elsewhere contradicts an entry, the entry counts.
+Each item of the last version is closed here, with what closed it, or kept below in a shorter form.
+
+Closed by the record, or by work that landed:
+
+- The word for commits, pushes and merges (items 1 and 7 of the last version): D1. A pull request
+  merges when the full gate passes and its evidence is on it. The owner's word stays, each time,
+  for a change to `tools/gate.sh`, `tools/supervisor.py`, `tools/status.py`,
+  `tools/validate_spec.py`, `tools/compile_spec.py` or `tools/gen_robot.py`.
+- The stories of IMP-008 and IMP-016, and every change to `spec/` (item 3): D1. Offered a longer
+  list of protected files, the owner chose the six above; the story catalogue and the spec merge
+  on a green gate. IMP-020 was already on `main` (`d40c9ca`).
+- The one list of files (item 2): D8. `AGENTS.md` of #64 names the six files. IMP-018 changes
+  `tools/coverage.py`, which is not one of them: it merges on a green gate.
+- The wallet crate behind the simulator (item 4, IMP-007): #27, merged 2026-12-08, put the real
+  wallet behind the `Crypto` seam.
+- The unit for what is not proven (item 6, IMP-026): it is the first obstacle of milestone 3.
+  #56 is done when an unattended window lands green work and leaves few decisions.
+- The shared cargo build directory (item 8): D7 wants the tooling; a build directory per worktree
+  is the second piece of #58 (IMP-022). The directory this file named for the Hermes gates,
+  `/root/.cargo-target-specte-main`, no longer exists.
+- The board and the repositories (item 10): authorized on 2026-12-07. Not open. Each action at
+  the bench is still the owner's (`AGENTS.md`).
+
+Still open:
+
+1. **#55, the two writers** (D5). The rule that makes the supervisor's windows and the lanes take
+   turns on `main` changes `tools/supervisor.py`, so it needs the owner's word when it is
+   proposed. Until it exists the supervisor does not run while an integration point runs. Two
+   findings belong in that change: the supervisor cannot load a new version between units after
+   the first unit of a run, and a rebase conflict discards a green unit (`IMP-015`;
+   `docs/research/experiments/2026-12-08-llm-usage.md`).
+2. **IMP-001**, the stricter gate, in an infrastructure worktree: the word for `tools/gate.sh` and
+   `tools/validate_spec.py`, asked per change with the evidence on its pull request.
+3. **An improvement unit kind** (item 5, narrower): whether the improvement loop gets units of its
+   own in the supervisor. D7 names the tooling (#58), not a unit kind.
+4. **At the bench** (item 9): where the one installer for every project lives, and the word on
+   the exporter restart. D6 puts what needs a hand in one issue (#39), for the evening.
+5. **Older ones, unchanged**: the go for Part 10b of the playbook (D17); an upstream report of
+   the embit finding (publishing); three small patches of the legacy test-bed's node helper for
+   Core 28 and later.
+
+Not a decision: this checkout. Its `main` is at `ae89ad0`, 48 commits behind `origin/main` at
+10:35 UTC of 2026-12-09, and it holds uncommitted edits of several lanes. Banking them and
+fast-forwarding is the coordinator's work under the runbook, on no word (D1).
 
 ## 9. If you are Hermes
 
@@ -457,6 +480,17 @@ questions and follow-ups is `docs/research/registry.json`
 
 ## 10. History of this file
 
+- 2026-12-09, from 10:35 UTC: the Hermes session replaced section 8 after the owner's decisions of 2026-12-09 (`e47a9f7`, #64),
+  noted D1 under sections 5 and 7, banked its measurement of 12-08 (`docs/research/experiments/2026-12-08-llm-usage.md`,
+  `IMP-017`), brought the roadmap of #50 to its third version and said on #58 what should come first. Branch
+  `hermes/handoff-decisions`, merged on a green gate.
+- 2026-12-08 21:20 to 21:55 UTC: a Hermes session, on the owner's question about LLM usage, measured it from
+  the OpenCode session store (not the ledger): 88 sessions of 12-05 to 12-08, output 7.43M, cache read 1,799M
+  tokens; 57 lane sessions hold 95% of the output, the 29 supervisor unit runs 0.24M (about 10k output and 3M
+  cache read a run). `IMP-017` carries the numbers. It also read in `tools/supervisor.py` on `main` that the
+  reload between units cannot fire after the first unit of a run (`ACTIVE_SCOPES` is never emptied): untested,
+  not changed. Result: `docs/research/experiments/2026-12-08-llm-usage.md`. Nothing committed, the supervisor
+  not touched.
 - 2026-12-08 16:38 to 17:10 UTC: the lane closed on the owner's word of 15:33 UTC. The audit of the night merged
   as `c82a00d` (#36) by the runbook's merge procedure: the gate passed on the merged tree, the evidence is on the
   pull request, and the tree of `main` after the merge is the tree that was gated. The merged local branch
