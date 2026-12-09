@@ -50,6 +50,9 @@ def variable_of_the_text_row(spec, state):
 
 
 class AnInputScreenStartsEmptyAtEveryEntry(unittest.TestCase):
+    """A fresh model holds every variable empty, so each entry row is taken with a stale entry
+    behind it, as an earlier visit leaves it."""
+
     def setUp(self):
         self.spec = load_spec()
 
@@ -57,14 +60,14 @@ class AnInputScreenStartsEmptyAtEveryEntry(unittest.TestCase):
         # typed, then Done; typed again, and left with Back: what was typed does not outlive the
         # screen, and entered again the screen is empty
         model = SpecModel(self.spec, start="settings")
+        model.vars["passphrase"] = "Earlier"
         for leaving_by in ("Done", "Back"):
-            with self.subTest(leaving_by=leaving_by):
-                model.act(click("Enter passphrase"))
-                self.assertEqual((model.state, model.vars["passphrase"]), ("input.passphrase", ""))
-                model.act(text("correct horse"))
-                self.assertEqual(model.vars["passphrase"], "correct horse")
-                self.assertEqual(model.act(click(leaving_by))["state"], "settings")
-                self.assertEqual(model.vars["passphrase"], "")
+            model.act(click("Enter passphrase"))
+            self.assertEqual((model.state, model.vars["passphrase"]), ("input.passphrase", ""), leaving_by)
+            model.act(text("correct horse"))
+            self.assertEqual(model.vars["passphrase"], "correct horse")
+            self.assertEqual(model.act(click(leaving_by))["state"], "settings")
+            self.assertEqual(model.vars["passphrase"], "", leaving_by)
 
     def test_a_name_left_with_back_renames_nothing_later(self):
         def to_the_name_screen(model):
@@ -89,6 +92,7 @@ class AnInputScreenStartsEmptyAtEveryEntry(unittest.TestCase):
         # The Done of that screen is a row no model takes today: its guard names the variable with
         # its spaces (#124), so the name is not read past the screen here
         model = SpecModel(self.spec, start="xpubs.create_wallet")
+        model.vars["new wallet name"] = "Earlier"
         model.act(click("Native Segwit"))
         self.assertEqual((model.state, model.vars["new wallet name"]), ("wallet.name_input", ""))
         model.act(text("Savings"))
@@ -98,6 +102,7 @@ class AnInputScreenStartsEmptyAtEveryEntry(unittest.TestCase):
         # typed, and left with Back: entered again, the entry is empty
         for _ in range(2):
             model = SpecModel(self.spec, start="storage.media")
+            model.vars["seed name"] = "Earlier"
             model.act(click("Internal flash"))
             self.assertEqual((model.state, model.vars["seed name"]), ("storage.name", ""))
             model.act(text("first"))
@@ -110,6 +115,7 @@ class AnInputScreenStartsEmptyAtEveryEntry(unittest.TestCase):
         model = SpecModel(self.spec, start="wallets.list", variables={"wallets": ["Default"]})
         model.act(click("Default"))
         self.assertEqual(model.state, "wallet.address")
+        model.vars["rename_text"] = "Earlier"
         model.act(click("title"))
         self.assertEqual((model.state, model.vars["rename_text"]), ("wallet.rename", ""))
 
