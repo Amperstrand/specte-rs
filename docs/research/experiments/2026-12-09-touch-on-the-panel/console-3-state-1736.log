@@ -1,0 +1,6 @@
+=> !status
+<= {"crypto":{"answer":{"calls":5,"last_us":53603,"total_us":160912,"worst_us":53646},"is_locked":{"calls":3,"last_us":0,"total_us":2,"worst_us":1},"load_mnemonic":{"calls":1,"last_us":862376,"total_us":862376,"worst_us":862376},"phrase":{"calls":11,"last_us":28,"total_us":247,"worst_us":30}},"draws":24,"event":"status","heap_bytes":15241216,"heap_free":12156672,"last_draw_ms":217,"last_present_ms":139,"rx_errors":0,"screen":"Menu","sd":false,"seq":24,"template":"menu","tx_errors":0,"uptime_ms":23051827,"worst_draw_ms":229}
+=> {"cmd":"screen"}
+<= {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":25,"template":"menu","title":"What do you want to do?"}
+<= {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":25}
+== 2 of 2 lines answered

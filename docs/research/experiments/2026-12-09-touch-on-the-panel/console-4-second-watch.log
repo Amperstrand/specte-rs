@@ -1,0 +1,28 @@
+17:40:23 {"event":"pointer","phase":"move","x":223,"y":751,"tap":false,"n":42}
+17:41:02 {"event":"pointer","phase":"move","x":231,"y":748,"tap":false,"n":43}
+17:41:03 {"event":"pointer","phase":"move","x":242,"y":748,"tap":false,"n":44}
+17:41:04 {"event":"pointer","phase":"move","x":251,"y":748,"tap":false,"n":45}
+17:41:05 {"event":"pointer","phase":"move","x":260,"y":748,"tap":false,"n":46}
+17:41:06 {"event":"pointer","phase":"move","x":271,"y":748,"tap":false,"n":47}
+17:41:07 {"event":"pointer","phase":"move","x":279,"y":748,"tap":false,"n":48}
+17:41:08 {"event":"pointer","phase":"move","x":269,"y":748,"tap":false,"n":49}
+17:41:09 {"event":"pointer","phase":"move","x":258,"y":748,"tap":false,"n":50}
+17:41:10 {"event":"pointer","phase":"move","x":247,"y":749,"tap":false,"n":51}
+17:41:11 {"event":"pointer","phase":"move","x":239,"y":749,"tap":false,"n":52}
+17:41:12 {"event":"pointer","phase":"move","x":255,"y":748,"tap":false,"n":53}
+17:41:13 {"event":"pointer","phase":"move","x":266,"y":748,"tap":false,"n":54}
+17:41:14 {"event":"pointer","phase":"move","x":274,"y":748,"tap":false,"n":55}
+17:41:15 {"event":"pointer","phase":"move","x":266,"y":748,"tap":false,"n":56}
+17:41:16 {"event":"pointer","phase":"move","x":257,"y":749,"tap":false,"n":57}
+17:41:17 {"event":"pointer","phase":"move","x":248,"y":749,"tap":false,"n":58}
+17:41:18 {"event":"pointer","phase":"move","x":240,"y":748,"tap":false,"n":59}
+17:41:19 {"event":"pointer","phase":"move","x":232,"y":747,"tap":false,"n":60}
+17:41:20 {"event":"pointer","phase":"move","x":299,"y":229,"tap":false,"n":61}
+17:41:21 {"event":"pointer","phase":"up","x":299,"y":229,"tap":false,"n":62}
+17:41:22 {"event":"pointer","phase":"down","x":326,"y":146,"tap":false,"n":63}
+17:41:23 {"event":"pointer","phase":"up","x":326,"y":146,"tap":true,"n":64}
+17:41:24 {"buttons":[{"text":"Default","value":"wallet:Default"},{"text":" Back","value":255}],"event":"screen","labels":["YOUR WALLETS"],"message":"","note":"","popup":false,"screen":"Menu","seq":35,"template":"menu","title":"W
+17:41:25 {"cmd":"click","error":null,"event":"ack","ok":true,"seq":35}
+17:41:26 {"event":"pointer","phase":"down","x":322,"y":130,"tap":false,"n":65}
+17:41:27 {"event":"pointer","phase":"up","x":322,"y":130,"tap":true,"n":66}
+--- 27 lines in 180 s
