@@ -758,6 +758,12 @@ class SpecModel:
             self.as_popup = False
             self.host_result = "error: Can't find matching app for this request:\n\n %r" % request.encode()[:100]
             return {"event": "host", "screen": None, "host_result": self.host_result}
+        if cmd_id == "backup" and not host_request_is_mnemonic(request.partition(" ")[2]):
+            # src/apps/backup.py:23-25: the app judges the words, after the prefix, before it
+            # makes a screen; src/hosts/usb.py:169-170 answers the error as it prints itself
+            self.as_popup = False
+            self.host_result = self.spec["commands"]["backup"]["errors"]["invalid"]
+            return {"event": "host", "screen": None, "host_result": self.host_result}
         cmd = self.spec["commands"].get(cmd_id, {})
         gui = cmd.get("gui", [])
         first_screen = None

@@ -252,7 +252,7 @@ host.setlabel
     Host Request Should Return    getlabel    Foo
 
 host.backup
-    [Documentation]    bip39: asks on a prompt that lists the words; Cancel answers the cancellation, Confirm loads them
+    [Documentation]    bip39: words that make no key are refused before any screen; a prompt lists the words; Cancel answers the cancellation, Confirm loads them
     [Tags]    host    usb
     [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
     [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/host.backup.json
@@ -261,6 +261,7 @@ host.backup
     Enter PIN    1234
     Click Button    Generate new key
     Click Button    <DONE>
+    Host Request Should Return    bip39\: zebra    error\: Invalid mnemonic!
     Host Request And Confirm    bip39\: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about    Cancel    screen=prompt    title=Load this mnemonic to memory?    message=Mnemonic\:    response=error\: User cancelled
     Host Request And Confirm    bip39\: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about    Confirm    screen=prompt    title=Load this mnemonic to memory?    message=Mnemonic\:    response=success
 

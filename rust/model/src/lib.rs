@@ -1807,6 +1807,9 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
             Some("prompt.backup") => {
                 // the legacy's backup app shows the words of the request and loads them when
                 // the user confirms; words that make no key are refused before any screen
+                // (src/apps/backup.py:23-25), and the USB host answers "error: " and the message
+                // of the error alone: `self.respond(b"error: %s" % e)` (src/hosts/usb.py:169-170),
+                // and the error of an app prints no name of its own (src/errors.py)
                 let words = self.host_args.trim().to_string();
                 if !self.crypto.mnemonic_is_valid(&words) {
                     self.host_result = Some(String::from("error: Invalid mnemonic!"));
@@ -2813,6 +2816,21 @@ mod view_model_tests {
         assert_eq!(model.host_result, Some(Model::no_app_knows(request)));
         assert_eq!(model.state, "menu.main");
         assert!(model.stack.is_empty());
+    }
+
+    #[test]
+    fn words_that_make_no_key_are_refused_as_the_legacy_refuses_them() {
+        // src/apps/backup.py:23-25: the app judges the words before it makes a screen;
+        // src/hosts/usb.py:169-170 answers "error: " and the message of the error alone. The
+        // wallet the stories run with judges by the count of the words, so twelve with no
+        // checksum pass it: that is not asked of it here
+        for request in ["bip39: zebra", "bip39:"] {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            assert!(model.host_begin(request).is_none(), "{request}: no screen opens");
+            assert_eq!(model.host_result.as_deref(), Some("error: Invalid mnemonic!"), "{request}");
+            assert_eq!(model.state, "menu.main", "{request}");
+            assert!(model.stack.is_empty(), "{request}");
+        }
     }
 
     /// The snapshot a host request reports is the first popup of that request, not that of an
