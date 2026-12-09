@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 127,
+  "stories": 128,
   "states": 108,
-  "states_exercised": 71,
+  "states_exercised": 72,
   "transitions": 272,
-  "transitions_exercised": 119,
+  "transitions_exercised": 121,
   "renderer": {
    "templates": 23,
    "rendered_completely": 23,
@@ -70,8 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 91,
-   "no test": 56,
+   "done": 92,
+   "no test": 55,
    "no ui element": 1
   }
  },
@@ -206,7 +206,8 @@
       "edge.042",
       "edge.043",
       "edge.044",
-      "edge.045"
+      "edge.045",
+      "host.backup"
      ]
     },
     "new": {
@@ -228,14 +229,14 @@
       "states:bip85.xprv": "done",
       "states:numeric.bip85_bytes": "done",
       "states:numeric.bip85_index": "done",
-      "states:prompt.backup": "no test",
+      "states:prompt.backup": "done",
       "states:prompt.setlabel": "no test",
       "menus:bip85.menu": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 2 no test"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -759,6 +760,7 @@
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
+      "host.backup",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",
@@ -1008,6 +1010,7 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "host.backup",
       "host.setlabel",
       "onboarding.new_key",
       "onboarding.recover_wrong_pin",
@@ -1228,6 +1231,7 @@
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
+      "host.backup",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",
@@ -1334,6 +1338,7 @@
       "edge.020",
       "edge.048",
       "host.addwallet_foreign",
+      "host.backup",
       "host.signmessage",
       "wipe.cancel",
       "wipe.cancel_no_key"
@@ -2424,6 +2429,7 @@
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
+      "host.backup",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",
@@ -2576,6 +2582,7 @@
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
+      "host.backup",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",
