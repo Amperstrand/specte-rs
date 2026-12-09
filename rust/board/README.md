@@ -241,7 +241,8 @@ the core sleeps, and `st-flash`, OpenOCD and the gdb server cannot reach the boa
 The words the worker sends to the bench host, and what it makes of the answer, are checked
 against a bench host that is not there:
 `.venv/bin/python rust/board/tools/test_hw_worker.py`. A board that did not come up is reset
-by the debugger, whatever wrote it.
+by the debugger, whatever wrote it. Before a window, `test_requirements.py` beside it, run in
+the `.venv`, says whether that Python has what the tools need and `requirements.txt` names it.
 
 `--no-journey` brings the board up and runs no journey; `--then` is a command that runs once
 the console is closed, with `{console}` replaced by the console's URL.
@@ -325,11 +326,14 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   the board under reset before `st-flash` reads (`reach_the_board`), which resets the board,
   and the register reads `0x7` at the put-back whoever set it. Both files are next to the
   experiment of #86 under `docs/research/experiments/2026-12-09-dbgmcu-cr-on-the-board/`.
-- The journeys need `cryptography` and `mnemonic`, and `requirements.txt` lists neither. A
-  `.venv` made from it brings the board up and writes it, then stops in the first journey on
-  the host (`ModuleNotFoundError: No module named 'cryptography'`), after the seat is given
-  back. The system `python3` has both, and the worker's header says `python3`: that is what
-  the runs on the board use. Seen on 2026-12-09: the write was done and the journeys were not.
+- The journeys need `cryptography` and `mnemonic`, and `requirements.txt` named neither until
+  2026-12-09 (#121). A `.venv` made from it brought the board up and wrote it, then stopped in
+  the first journey on the host (`ModuleNotFoundError: No module named 'cryptography'`), after
+  the seat was given back: the write was done and the journeys were not. The file names both
+  now, and the worker stops before it takes the seat when its Python has no `cryptography`
+  (#113). `rust/board/tools/test_requirements.py` holds the file against what the tools
+  import. The runs on the board so far used the system `python3`, which has both; none has
+  used a `.venv` made from the file.
 - The image is not independent of where it is built. It carries absolute paths: 9 of the
   checkout (the files of `specte-crypto`, `specte-model` and `specte-wallet`, which the
   board's workspace names by a path outside its root, in the panic locations) and 1 of the
