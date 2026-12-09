@@ -1580,27 +1580,32 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
 }
 
     // ------------------------------------------------------------ host (USB)
-    /// Which row of the command table handles this request: a command is said by its
-    /// name, as the apps of the legacy know them, except the backup: its app knows
-    /// `bip39:` and a phrase (`src/apps/backup.py`), and the word `backup` alone is the
-    /// request of no app. A command the legacy detects by its payload has no prefix, and
-    /// goes by its name here.
+    /// Which row of the command table handles this request, as the host of the legacy names
+    /// it (`process_host_request`, src/specter.py): a command is said by its first word,
+    /// cut at the space, as each app compares it for equality; the backup is said by `bip39:`
+    /// (`src/apps/backup.py`), and the word `backup` alone is the request of no app.
+    /// `set_mnemonic` is a call between apps (`cross_app_communicate`, src/specter.py:224-237):
+    /// no app of the host has the prefix. A request that names no command is read by its
+    /// first 40 bytes, and by nothing else, as the wallets app reads it (`parse_stream`):
+    /// `UR:BYTES/` or the base64 prefix of a PSBT signs; a marker of a descriptor with no `?`
+    /// there adds a wallet; the scheme of an address, or `index=`, verifies an address. What
+    /// is left is tried as a mnemonic.
     fn cmd_of(&self, request: &str) -> String {
         let prefix = request.split(' ').next().unwrap_or("").to_string();
         if prefix == "bip39:" {
             return "backup".into();
         }
-        if prefix != "backup" && self.spec.commands.contains_key(&prefix) {
-            prefix
-        } else if request.starts_with("cHNi") || request.starts_with("UR:") {
+        if prefix != "backup" && prefix != "set_mnemonic" && self.spec.commands.contains_key(&prefix) {
+            return prefix;
+        }
+        let bytes = request.as_bytes();
+        let head = &bytes[..bytes.len().min(40)];
+        let says = |marker: &[u8]| head.windows(marker.len()).any(|window| window == marker);
+        if request.starts_with("cHNi") || request.starts_with("UR:BYTES/") {
             "sign".into()
-        } else if (request.contains('&') || request.contains("tr(") || request.contains("wsh(") || request.contains("sh(")) && !request.contains('?') || prefix.starts_with("addwallet") {
-            // the markers of a descriptor in the wallets app of the legacy (`parse_stream`),
-            // unless a `?` is in it: then it is an address to verify
+        } else if (says(b"&") || says(b"tr(") || says(b"wsh(") || says(b"sh(")) && !says(b"?") {
             "addwallet".into()
         } else if request.starts_with("bitcoin:") || request.starts_with("BITCOIN:") || Self::names_an_index(request) {
-            // the wallets app of the legacy claims a request that starts with the scheme of
-            // an address, or says `index=` in its first 40 bytes, before the import does
             "verify_address".into()
         } else {
             "import_mnemonic".into()
@@ -2723,6 +2728,58 @@ mod view_model_tests {
         assert_eq!((vm.switches[0].on, vm.switches[0].action.as_str()), (false, "toggle"));
         // the buttons of the state fill the two button boxes; the hidden bit keyboard draws nothing
         assert_eq!(vm.buttons.iter().map(|b| (b.x, b.text.as_str())).collect::<Vec<_>>(), vec![(20, "Back"), (250, "Done")]);
+    }
+
+    /// How a request of the host is named: as the host of the legacy names it (#88). The
+    /// wallets app reads a request that names no command by its first 40 bytes, and by
+    /// nothing else (`parse_stream`); `set_mnemonic` is a call between apps, and no app of
+    /// the host has the prefix (`cross_app_communicate`, src/specter.py:224-237).
+    #[test]
+    fn a_request_is_named_as_the_host_of_the_legacy_names_it() {
+        let model = model_with("menu.main", Box::new(Warned(false)));
+        let good = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+        let far = "x".repeat(45);
+        let cases: Vec<(String, &str)> = vec![
+            // said by its first word, as each app compares it: a longer word is no command
+            ("fingerprint".into(), "fingerprint"),
+            ("addwalletXYZ".into(), "import_mnemonic"),
+            ("bip39: x".into(), "backup"),
+            ("backup".into(), "import_mnemonic"),
+            // a call between apps: the request of no app
+            ("set_mnemonic".into(), "import_mnemonic"),
+            (format!("set_mnemonic {good}"), "import_mnemonic"),
+            // `UR:BYTES/`, or the base64 prefix of a PSBT: a request to sign
+            ("UR:BYTES/1/of_x".into(), "sign"),
+            ("UR:crypto-abc".into(), "import_mnemonic"),
+            ("cHNidP8BAAAAAAAA".into(), "sign"),
+            // a marker of a descriptor in the first 40 bytes, with no `?` there: a wallet to add
+            ("My wallet&wpkh(x)".into(), "addwallet"),
+            ("tr(x)#abc".into(), "addwallet"),
+            ("bc1q?x&y".into(), "import_mnemonic"),
+            (format!("{far}&wpkh(x)"), "import_mnemonic"),
+            (format!("{far}?index=3"), "import_mnemonic"),
+            // the scheme of an address, or `index=` in the first 40 bytes: an address to verify
+            ("bitcoin:bc1qxy".into(), "verify_address"),
+            ("BITCOIN:BC1Q".into(), "verify_address"),
+            ("name index=3".into(), "verify_address"),
+        ];
+        for (request, named) in cases {
+            assert_eq!(model.cmd_of(&request), named, "{request:?}");
+        }
+    }
+
+    /// `set_mnemonic` from a host: refused as the legacy refuses what no app knows, with no
+    /// screen and no frame (#88).
+    #[test]
+    fn a_host_set_mnemonic_is_refused_as_what_no_app_knows() {
+        // the wallet the stories run with: thirteen words make no key (`Warned` says yes to
+        // every text, which is what it is for)
+        let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+        let request = "set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+        assert!(model.host_begin(request).is_none());
+        assert_eq!(model.host_result, Some(Model::no_app_knows(request)));
+        assert_eq!(model.state, "menu.main");
+        assert!(model.stack.is_empty());
     }
 
     /// The flags of a review go with the request they were read for, turned down or
