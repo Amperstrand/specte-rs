@@ -19,6 +19,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+import string
 from pathlib import Path
 from typing import Any
 
@@ -171,6 +172,29 @@ def normalize_label(label: str | None) -> str:
         return ""
     stripped = re.sub(r"[\uf000-\uf0ff\s]+", " ", label).strip()
     return stripped if stripped else label
+
+
+def is_symbol(ch: str) -> bool:
+    """An LVGL symbol: a private-use glyph that has no font outside LVGL."""
+    return "\uf000" <= ch <= "\uf0ff"
+
+
+def plain(text: str) -> str:
+    """Display text, as the Rust model has it (`plain` in rust/model/src/lib.rs): the LVGL
+    symbols have no font outside LVGL, and a recolour mark ("#708092 " before a label, a
+    closing "#") is a directive to the theme, not text. The whitespace is collapsed."""
+    stripped = "".join(ch for ch in text if not is_symbol(ch))
+    out: list[str] = []
+    rest = stripped
+    while (at := rest.find("#")) != -1:
+        out.append(rest[:at])
+        mark = rest[at + 1:at + 7]
+        if len(mark) == 6 and all(ch in string.hexdigits for ch in mark):
+            rest = rest[at + 7:]
+        else:
+            rest = rest[at + 1:]
+    out.append(rest)
+    return " ".join("".join(out).split())
 
 
 def template(text: Any, variables: dict) -> Any:
@@ -568,32 +592,47 @@ class SpecModel:
             return t
         return None
 
+    def _button_named(self, label: str) -> dict | None:
+        """The button of the screen shown that a click on `label` names, as the Rust model has
+        it (`button_named`): both as `normalize_label` has them and as the screen shows them,
+        without the recolour markup of LVGL that a tap does not send either. `None` when the
+        screen shows no button of that name."""
+        want = normalize_label(alias(label))
+        for button in self._buttons_of(self.states[self.state]):
+            if normalize_label(plain(str(button["text"]))) == want:
+                return button
+        return None
+
     def _menu_value(self, label: str) -> Any:
-        st = self.states[self.state]
-        if st.get("menu"):
-            for b in menu_buttons(self.spec["menus"]["menus"][st["menu"]], self.vars):
-                if normalize_label(b["text"]) == normalize_label(alias(label)):
-                    return b.get("value")
-        return label
+        """The value a click on `label` carries: the value of the button of the screen it names,
+        `None` when there is no such button or it has none (`menu_value` of the Rust model)."""
+        button = self._button_named(label)
+        return button.get("value") if button is not None else None
 
     def _match_templated(self, arg: str, label: str, flags: dict) -> bool:
+        """Whether a click on `label` takes the row whose argument is the template `arg`, as
+        `match_templated` of the Rust model has it (#67): a tap lands on a button that is drawn,
+        so a label the screen does not show is refused."""
         want = normalize_label(alias(label))
         if arg == "{{keystore.load_button}}":
             return want == normalize_label(self.vars["keystore.load_button"])
         if arg == "{{keystore.storage_button}}":
             return want == normalize_label(self.vars["keystore.storage_button"])
         if arg.startswith("Switch network"):
-            return want.startswith("Switch network")
+            return want == normalize_label(template(arg, self.vars))
         if arg == "{{network item}}":
             for net, name in NETWORK_NAMES.items():
                 if want == normalize_label(name):
                     flags["$value"] = net
                     return True
             return False
-        if arg in ("{{wallet name}}", "{{item}}", "{{key}}", "{{type}}", "{{format}}", "{{media}}", "{{wallet.name}}"):
-            flags["$value"] = self._menu_value(label)
-            return True
-        return False
+        # any other placeholder ({{item}}, {{wallet name}}, {{key}}...): the clicked entry is the
+        # button it names, and the value of that button is the value of the click
+        button = self._button_named(label)
+        if button is None:
+            return False
+        flags["$value"] = button.get("value")
+        return True
 
     def act(self, action: dict) -> dict:
         """Apply one user action and return the screen snapshot that follows."""
