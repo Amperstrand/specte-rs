@@ -1,0 +1,47 @@
+{
+  "began": "2026-12-09T20:20:31Z",
+  "status": {
+    "screen": "PinScreen",
+    "seq": 1,
+    "uptime_ms": 443990,
+    "rx_errors": 0,
+    "tx_errors": 0
+  },
+  "put_back_1": {
+    "before": "0x7",
+    "written": "0x0",
+    "after": "0x0",
+    "restored": true
+  },
+  "reached": true,
+  "demcr_after": [
+    "0x1000000",
+    "0x8000f74"
+  ],
+  "dbgmcu_after": [
+    "0x1000000",
+    "0x8000f74",
+    "0x7"
+  ],
+  "status_after_reach": {
+    "screen": "PinScreen",
+    "seq": 1,
+    "uptime_ms": 18568,
+    "rx_errors": 0,
+    "tx_errors": 0
+  },
+  "put_back_2": {
+    "before": "0x7",
+    "written": "0x0",
+    "after": "0x0",
+    "restored": true
+  },
+  "status_end": {
+    "screen": "PinScreen",
+    "seq": 1,
+    "uptime_ms": 33601,
+    "rx_errors": 0,
+    "tx_errors": 0
+  },
+  "ended": "2026-12-09T20:21:36Z"
+}

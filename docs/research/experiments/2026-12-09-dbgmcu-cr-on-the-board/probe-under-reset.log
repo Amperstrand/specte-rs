@@ -1,0 +1,84 @@
+=== a-openocd-plain
+- before: {'screen': 'Menu', 'seq': 40, 'uptime_ms': 32298866, 'rx_errors': 0, 'tx_errors': 0}
+- the bench host: rc=1 in 0.7 s
+    Open On-Chip Debugger 0.12.0
+    Licensed under GNU GPL v2
+    For bug reports, read
+    http://openocd.org/doc/doxygen/bugs.html
+    hla_swd
+    Info : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD
+    Info : clock speed 2000 kHz
+    Info : STLINK V2J40M27 (API v2) VID:PID 0483:374B
+    Info : Target voltage: 3.246781
+    Warn : target stm32f4x.cpu examination failed
+    Info : starting gdb server for stm32f4x.cpu on 3333
+    Info : Listening on port 3333 for gdb connections
+    Error: Target not examined yet
+- after: {'screen': 'Menu', 'seq': 40, 'uptime_ms': 32314718, 'rx_errors': 0, 'tx_errors': 0}
+- seat released 20:11:25Z
+=== b-openocd-under-reset
+- before: {'screen': 'Menu', 'seq': 40, 'uptime_ms': 32363515, 'rx_errors': 0, 'tx_errors': 0}
+- the bench host: rc=0 in 0.4 s
+    Open On-Chip Debugger 0.12.0
+    Licensed under GNU GPL v2
+    For bug reports, read
+    http://openocd.org/doc/doxygen/bugs.html
+    hla_swd
+    Info : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD
+    srst_only separate srst_nogate srst_open_drain connect_assert_srst
+    
+    Info : clock speed 2000 kHz
+    Info : STLINK V2J40M27 (API v2) VID:PID 0483:374B
+    Info : Target voltage: 3.245204
+    Info : [stm32f4x.cpu] Cortex-M4 r0p1 processor detected
+    Info : [stm32f4x.cpu] target has 6 breakpoints, 4 watchpoints
+    Info : starting gdb server for stm32f4x.cpu on 3333
+    Info : Listening on port 3333 for gdb connections
+    Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+    Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+    [stm32f4x.cpu] halted due to debug-request, current mode: Thread
+    xPSR: 0x01000000 pc: 0x080001b8 msp: 0x20050000
+    shutdown command invoked
+- after: {'screen': 'PinScreen', 'seq': 1, 'uptime_ms': 11078, 'rx_errors': 0, 'tx_errors': 0}
+- seat released 20:12:29Z
+=== c-openocd-plain-after-b
+- before: {'screen': 'PinScreen', 'seq': 1, 'uptime_ms': 195629, 'rx_errors': 0, 'tx_errors': 0}
+- the bench host: rc=1 in 0.4 s
+    Open On-Chip Debugger 0.12.0
+    Licensed under GNU GPL v2
+    For bug reports, read
+    http://openocd.org/doc/doxygen/bugs.html
+    hla_swd
+    Info : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD
+    Info : clock speed 2000 kHz
+    Info : STLINK V2J40M27 (API v2) VID:PID 0483:374B
+    Info : Target voltage: 3.238896
+    Info : [stm32f4x.cpu] Cortex-M4 r0p1 processor detected
+    Info : [stm32f4x.cpu] target has 6 breakpoints, 4 watchpoints
+    Info : starting gdb server for stm32f4x.cpu on 3333
+    Info : Listening on port 3333 for gdb connections
+    [stm32f4x.cpu] halted due to debug-request, current mode: Thread
+    xPSR: 0x61000000 pc: 0x08000f74 msp: 0x2004ffd8
+- after: no answer
+- seat released 20:15:56Z
+=== d-openocd-resume
+- before: no answer
+- the bench host: rc=0 in 0.4 s
+    Open On-Chip Debugger 0.12.0
+    Licensed under GNU GPL v2
+    For bug reports, read
+    http://openocd.org/doc/doxygen/bugs.html
+    hla_swd
+    Info : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD
+    Info : clock speed 2000 kHz
+    Info : STLINK V2J40M27 (API v2) VID:PID 0483:374B
+    Info : Target voltage: 3.248358
+    Info : [stm32f4x.cpu] Cortex-M4 r0p1 processor detected
+    Info : [stm32f4x.cpu] target has 6 breakpoints, 4 watchpoints
+    Info : starting gdb server for stm32f4x.cpu on 3333
+    Info : Listening on port 3333 for gdb connections
+    [stm32f4x.cpu] halted due to breakpoint, current mode: Thread
+    xPSR: 0x61000000 pc: 0x08000f74 msp: 0x2004ffd8
+    shutdown command invoked
+- after: no answer
+- seat released 20:17:01Z

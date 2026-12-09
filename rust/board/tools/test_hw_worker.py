@@ -8,7 +8,8 @@ host would. Nothing is sent over ssh and no board is touched. So these are the w
 to the bench host, in their order, and what the worker makes of the answer: not whether
 `st-util` and `gdb-multiarch` answer so on a board. On the board, in the window of
 2026-12-09, the batches that read DEMCR and the one that resets the board did answer as the
-answers here say (report 5), and the batch that puts `DBGMCU_CR` back did too (#100).
+answers here say (report 5), the batch that puts `DBGMCU_CR` back did too (#100), and the
+first contact under reset reached a board at `0x0` (#113).
 """
 
 from __future__ import annotations

@@ -1,0 +1,43 @@
+{
+  "image": {
+    "bytes": 1608996,
+    "crc32": "0xafbdaa85",
+    "sha256": "b2ec4c833b3eff4bf29f2439b2a3d0da9c1a6f287344901421349d448e1c6d2e"
+  },
+  "began": "2026-12-09T20:22:33Z",
+  "console": "rfc2217://ai-legion-small:37365",
+  "before": {
+    "file": "ai-legion-small:/opt/bench/backups/specte-before-20261209-202246.bin",
+    "bytes": 2097152,
+    "sha256": "100ab920d66483acf7ef0146792d0e2d7789ae33ebbe5c58e6e28a4654ecf1f2",
+    "identity": {
+      "board": "STM32F469I-DISCO",
+      "chip": "1E0036000D50315239353020",
+      "crypto": "specte-wallet",
+      "entropy": "stm32-rng",
+      "event": "identity",
+      "image": {
+        "bytes": 1599820,
+        "crc32": "0x8d1c2dbd"
+      },
+      "image_ms": 41,
+      "image_unit": "PASS",
+      "profile": "release",
+      "renderer": "embedded-graphics",
+      "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+      "version": "0.1.0",
+      "wallet": true
+    }
+  },
+  "demcr_after_write": [
+    "0x1000000",
+    "0x8000f76"
+  ],
+  "dbgmcu_cr": {
+    "before": "0x7",
+    "written": "0x0",
+    "after": "0x0",
+    "restored": true
+  },
+  "boots": 1
+}

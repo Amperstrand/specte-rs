@@ -1,0 +1,15 @@
+- seat f469-specter-film taken as specte-rs#mission-20261209~est=4m~halt-probe
+- the board: {'crypto': {'answer': {'calls': 5, 'last_us': 53603, 'total_us': 160912, 'worst_us': 53646}, 'is_locked': {'calls': 3, 'last_us': 0, 'total_us': 2, 'worst_us': 1}, 'load_mnemonic': {'calls': 1, 'last_us': 862376, 'total_us': 862376, 'worst_us': 862376}, 'phrase': {'calls': 12, 'last_us': 28, 'total_us': 275, 'worst_us': 30}}, 'draws': 39, 'event': 'status', 'heap_bytes': 15241216, 'heap_free': 12147992, 'last_draw_ms': 218, 'last_present_ms': 140, 'rx_errors': 0, 'screen': 'Menu', 'sd': False, 'seq': 39, 'template': 'menu', 'tx_errors': 0, 'uptime_ms': 31533641, 'worst_draw_ms': 229}
+- st-flash read [idle-1]: rc=255 in 0.9 s, file not made bytes: st-flash 1.8.0 | Failed to parse flash type or unrecognized flash type | Failed to connect to target
+- st-flash read [idle-2]: rc=255 in 1.0 s, file not made bytes: st-flash 1.8.0 | Failed to parse flash type or unrecognized flash type | Failed to connect to target
+- st-flash read [idle-3]: rc=255 in 1.0 s, file not made bytes: st-flash 1.8.0 | Failed to parse flash type or unrecognized flash type | Failed to connect to target
+- the debugger (st-util and gdb-multiarch) read DEMCR, the program counter, DBGMCU_CR: ['0x1000000', '0x802d546', '0x0']
+    determining executable automatically.  Try using the "file" command.
+    0x0802d546 in ?? ()
+    $1 = 0x1000000
+    $2 = 0x802d546
+    $3 = 0x0
+    Remote doesn't know how to detach
+- st-flash read [after-gdb]: rc=255 in 1.0 s, file not made bytes: st-flash 1.8.0 | Failed to parse flash type or unrecognized flash type | Failed to connect to target
+- the board after: {'crypto': {'answer': {'calls': 5, 'last_us': 53603, 'total_us': 160912, 'worst_us': 53646}, 'is_locked': {'calls': 3, 'last_us': 0, 'total_us': 2, 'worst_us': 1}, 'load_mnemonic': {'calls': 1, 'last_us': 862376, 'total_us': 862376, 'worst_us': 862376}, 'phrase': {'calls': 12, 'last_us': 28, 'total_us': 275, 'worst_us': 30}}, 'draws': 39, 'event': 'status', 'heap_bytes': 15241216, 'heap_free': 12147992, 'last_draw_ms': 218, 'last_present_ms': 140, 'rx_errors': 0, 'screen': 'Menu', 'sd': False, 'seq': 39, 'template': 'menu', 'tx_errors': 0, 'uptime_ms': 31552696, 'worst_draw_ms': 229}
+- seat released 19:58:23Z

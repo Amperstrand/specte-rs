@@ -44,6 +44,7 @@ and the bench host from wherever this runs.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -395,6 +396,8 @@ def main() -> int:
     identity = args.identity
     del args.identity
 
+    if not args.no_journey and not importlib.util.find_spec("cryptography"):
+        sys.exit("the journeys need the package cryptography, which this Python has not got: rust/board/README.md")
     expected = image_identity(args.image)
     args.out.mkdir(parents=True, exist_ok=True)
     report = {"image": expected, "began": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}

@@ -1,0 +1,50 @@
+- seat f469-specter-film taken as specte-rs#mission-20261209~est=20m~dbgmcu-cr-with-the-journeys-on-the-board
+- console rfc2217://ai-legion-small:37365
+- the board runs something else: {'board': 'STM32F469I-DISCO', 'chip': '1E0036000D50315239353020', 'crypto': 'specte-wallet', 'entropy': 'stm32-rng', 'event': 'identity', 'image': {'bytes': 1599820, 'crc32': '0x8d1c2dbd'}, 'image_ms': 41, 'image_unit': 'PASS', 'profile': 'release', 'renderer': 'embedded-graphics', 'spec': '8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf', 'version': '0.1.0', 'wallet': True}
+- OpenOCD reached the board under reset, reset it and let it run
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-202246.bin (100ab920d664)
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 281 ms, 1534868 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1599820,"crc32":"0x8d1c2dbd"},"image_ms":41,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 33 ms to draw, 139 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f76
+- DBGMCU_CR read 0x7; it now reads 0x0: its reset value
+- booted after the 1. write
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":1}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 284 ms, 1561492 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1608996,"crc32":"0xafbdaa85"},"image_ms":40,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 52 ms to draw, 140 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- and it comes up on its own reset
+- identity: PASS in 0 s
+PASS: journey.json and console.log are in /tmp/opencode/mission/dbgmcu/run-20261209-box-3/evidence
+- seat f469-specter-film released
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-mission-hw/rust/board/tools/hw_worker.py", line 439, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/root/src/worktrees/specte-rs-mission-hw/rust/board/tools/hw_worker.py", line 421, in main
+    report["journey"] = journey.run(args, port)
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/src/worktrees/specte-rs-mission-hw/rust/board/tools/journey.py", line 1220, in run
+    record = journey_recover(device, core, args.out)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/src/worktrees/specte-rs-mission-hw/rust/board/tools/journey.py", line 762, in journey_recover
+    fingerprint, xpub = account_of(TEST_WORDS)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/src/worktrees/specte-rs-mission-hw/rust/board/tools/journey.py", line 290, in account_of
+    return hash160(compressed(master))[:4].hex(), base58(
+                   ^^^^^^^^^^^^^^^^^^
+  File "/root/src/worktrees/specte-rs-mission-hw/rust/board/tools/journey.py", line 139, in compressed
+    from cryptography.hazmat.primitives.asymmetric import ec
+ModuleNotFoundError: No module named 'cryptography'

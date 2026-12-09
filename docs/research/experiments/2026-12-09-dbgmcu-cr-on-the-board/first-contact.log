@@ -1,0 +1,11 @@
+- the board: {'screen': 'PinScreen', 'seq': 1, 'uptime_ms': 443990, 'rx_errors': 0, 'tx_errors': 0}
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- DBGMCU_CR read 0x7; it now reads 0x0: its reset value
+- OpenOCD reached the board under reset, reset it and let it run
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- the debugger read DEMCR, the program counter, DBGMCU_CR: ['0x1000000', '0x8000f74', '0x7']
+- the board after the reach: {'screen': 'PinScreen', 'seq': 1, 'uptime_ms': 18568, 'rx_errors': 0, 'tx_errors': 0}
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- DBGMCU_CR read 0x7; it now reads 0x0: its reset value
+- the board at the end: {'screen': 'PinScreen', 'seq': 1, 'uptime_ms': 33601, 'rx_errors': 0, 'tx_errors': 0}
+- seat released 20:21:36Z

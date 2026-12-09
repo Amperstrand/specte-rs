@@ -311,8 +311,10 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   (`dbgmcu_cr`). That writing ran on the board on 2026-12-09, at the owner's word, as the
   batch alone on a board that was up: the register read `0x7` (what the connect of OpenOCD at
   the write of 11:05 UTC set, kept over the reset that ended that run) and `0x0` after it, and
-  the board was as before, not reset (#86). A whole run with `--writer openocd` has not put
-  that key on a report yet.
+  the board was as before, not reset (#86). A whole run with `--writer openocd` put the key on
+  its report the same evening, on a board found at `0x0`: `0x7` before, `0x0` after, one write,
+  and the board up on its own reset (`write-run.board.json`). The twelve journeys then ran on
+  that board with the register at `0x0`: twelve of twelve (`journeys-run.journey.json`).
   With the bits clear, no debugger reaches the board while it idles: measured the same day
   with the register at `0x0` and the board up. `st-flash read` failed five times, in about a
   second each ("Failed to connect to target"; in a run of the worker it got as far as "Failed
@@ -321,7 +323,13 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   `st-util` and `gdb-multiarch` halted it once in two. Under reset (`reset_config srst_only
   srst_nogate connect_assert_srst`) OpenOCD connected in half a second. So the worker reaches
   the board under reset before `st-flash` reads (`reach_the_board`), which resets the board,
-  and the register reads `0x7` at the put-back whoever set it.
+  and the register reads `0x7` at the put-back whoever set it. Both files are next to the
+  experiment of #86 under `docs/research/experiments/2026-12-09-dbgmcu-cr-on-the-board/`.
+- The journeys need `cryptography` and `mnemonic`, and `requirements.txt` lists neither. A
+  `.venv` made from it brings the board up and writes it, then stops in the first journey on
+  the host (`ModuleNotFoundError: No module named 'cryptography'`), after the seat is given
+  back. The system `python3` has both, and the worker's header says `python3`: that is what
+  the runs on the board use. Seen on 2026-12-09: the write was done and the journeys were not.
 - The image is not independent of where it is built. It carries absolute paths: 9 of the
   checkout (the files of `specte-crypto`, `specte-model` and `specte-wallet`, which the
   board's workspace names by a path outside its root, in the panic locations) and 1 of the
