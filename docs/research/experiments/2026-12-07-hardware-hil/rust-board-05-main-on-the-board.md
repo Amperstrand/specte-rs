@@ -55,12 +55,34 @@ Everything below was taken on the image `main` builds at `66d823a` with `opt-lev
   | `again` | PASS, 20.8 s | after a reset, another key (`89d124b2`) |
   | `words24` | PASS, 42.3 s | a phrase of 24 words, the vector of BIP-39: fingerprint `5436d724` and the master public key as derived here, and the code on the panel is the key's |
 
-- **Nine runs of the journeys on this image, and no fault of its own.** 00:18Z, 01:36Z,
-  01:49Z, 01:59Z, 02:21Z and 02:46Z, each after a write, then 02:58Z, 03:05Z and 03:12Z, one
-  after the other with no write between (a soak of 22 minutes); each twelve journeys:
-  eleven pass every time, `passphrase` says `KNOWN FAIL` every time, nothing else fails. To
-  recover a key takes 35.6 to 36.9 s, 24 words 42.2 to 42.3 s, to make a key 67 to 69 s. On
-  this image the two story suites ran too (below).
+- **Sixteen runs of the journeys on this image, and no fault of its own.** Six
+  after a write (00:18Z to 02:46Z), three one after the other with no write between (02:58Z
+  to 03:19Z), and one every 40 minutes after that, to the end of the window (03:40Z to
+  07:47Z): each twelve journeys, eleven pass every time, `passphrase` says `KNOWN FAIL`
+  every time, nothing else fails, and every run begins with `image_unit: PASS`. To recover
+  a key takes 35.6 to 36.9 s, 24 words 42.2 to 42.4 s, to make a key 66 to 70 s
+  ([every run](rust-board-05-evidence/soak2.log) is in the evidence). On this image the two
+  story suites ran too (below).
+
+  | began | before it | recover a key | 24 words | make a key | verdict |
+  |---|---|---|---|---|---|
+  | 00:18Z | after the write | 35.7 s | 42.3 s | 69.3 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 01:36Z | after a write | 35.9 s | 42.3 s | 69.3 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 01:49Z | after a write | 35.7 s | 42.3 s | 68.2 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 01:59Z | after a write | 35.7 s | 42.2 s | 69.4 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 02:21Z | after a write | 36.9 s | 42.2 s | 69.1 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 02:46Z | after a write | 35.7 s | 42.3 s | 67.2 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 02:58Z | a reset alone, three in a row | 35.8 s | 42.3 s | 68.5 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 03:05Z | a reset alone, three in a row | 35.6 s | 42.3 s | 69.2 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 03:12Z | a reset alone, three in a row | 35.8 s | 42.2 s | 69.3 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 03:40Z | a reset alone, every 40 minutes | 36.9 s | 42.3 s | 70.2 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 04:20Z | a reset alone, every 40 minutes | 35.7 s | 42.4 s | 68.5 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 05:00Z | a reset alone, every 40 minutes | 35.6 s | 42.2 s | 67.6 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 05:40Z | a reset alone, every 40 minutes | 35.9 s | 42.3 s | 68.3 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 06:20Z | a reset alone, every 40 minutes | 36.7 s | 42.3 s | 66.1 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 07:00Z | a reset alone, every 40 minutes | 35.7 s | 42.2 s | 69.5 s | 11 PASS, `passphrase` KNOWN FAIL |
+  | 07:40Z | a reset alone, every 40 minutes | 35.6 s | 42.3 s | 67.4 s | 11 PASS, `passphrase` KNOWN FAIL |
+
 - **The story suites, through the harness.** The recorded suite: 38 stories, 35 pass, 3
   skipped on an SD card, 0 fail, 253 of 256 steps, in 312 s. The edges suite: 59 stories, 57
   pass, 2 skipped, 0 fail, 380 of 383 steps, in 471 s
@@ -107,7 +129,8 @@ Everything below was taken on the image `main` builds at `66d823a` with `opt-lev
   the compiler moved the writes), and the line of the experiment was left out by the
   console's short-line function, which holds 160 bytes. Nothing was learned: two faults of
   the experiment, both avoided after.
-- **Experiment 2** (01:56Z, [`the console`](rust-board-05-evidence/crc-unit/experiment-2-console.log)):
+- **Experiment 2** (01:56Z,
+  [`the console`](rust-board-05-evidence/crc-unit/experiment-2-console.log)):
   the register moves of the failing image in assembly, with `k` no-ops between the reset
   write and the word (`k` = 0..32), for one reset write and for two, each in a function of
   its own; and 256 tries of the firmware's own way, the clock reset included. The same on
@@ -120,10 +143,11 @@ Everything below was taken on the image `main` builds at `66d823a` with `opt-lev
   One of 66 gaps lost the word: `k` = 1 after a single reset write, and the same gap after
   the clock reset. The value said, `0x45d09418`, is the example without its first word (the
   model says the same): the word is not garbled, it is lost. The gap of one instruction
-  lost the word in one function and not in another: the phase of the clock of the bus
-  counts, which the address of the write decides.
-- **Experiment 3** (02:08Z, [`the console`](rust-board-05-evidence/crc-unit/experiment-3-console.log);
-  the chip: `DBGMCU_IDCODE` `0x10006434`, revision `0x1000`, a Cortex-M4 r0p1):
+  lost the word after one reset write and not after two: the phase of the clock of the bus
+  counts, and the next experiment made it a variable of its own.
+- **Experiment 3** (02:08Z,
+  [`the console`](rust-board-05-evidence/crc-unit/experiment-3-console.log); the chip:
+  `DBGMCU_IDCODE` `0x10006434`, revision `0x1000`, a Cortex-M4 r0p1):
   the phase made a variable. `p` no-ops before the reset write (`p` = 0..7; the clock of
   `APB1` is a quarter of the chip's), `g` after it (`g` = 0..3), 64 tries each, for four
   ways of the reset: one write, two writes, a write read back in `DR`, and a write followed
@@ -205,7 +229,7 @@ image at `2` refused itself until the barrier was in), and the sixth does not li
 
   | image | load a mnemonic | review a transaction | sign | parse the spec | recover a key (a journey's total) |
   |---|---|---|---|---|---|
-  | `"s"` (nine runs) | 871 ms | 5.65 s | 5.74 s | 269 ms | 35.6 to 36.9 s |
+  | `"s"` (sixteen runs) | 871 ms | 5.65 s | 5.74 s | 269 ms | 35.6 to 36.9 s |
   | `"z"` | 1,057 ms | 5.84 s | 5.93 s | 443 ms | 36.2 s |
   | `"s"` + the five crates at `3` | 611 ms | 6.32 s | 6.41 s | 275 ms | 37.1 s |
   | `opt-level = 2` (two images) | 604 ms | 6.32 s | 6.42 s | 246 to 248 ms | 37.2 s and 40.5 s |
@@ -290,26 +314,27 @@ image at `2` refused itself until the barrier was in), and the sixth does not li
   the ledger of seats (`/root/bench/SEATS.md`) has a released entry for every hold of the
   window.
 - **The branch** `board/main-on-the-board`, pushed: three commits on `66d823a` (the
-  tools, the fix of `image.rs`, the README and this report with its evidence) and the one
-  that wrote this line. Pull request #48 against `main`, open, not merged: the owner's
+  tools, the fix of `image.rs`, the README and this report with its evidence) and the ones
+  after them that wrote these lines. Pull request #48 against `main`, open, not merged: the owner's
   word merges it. `main` is not touched by this lane outside the ledger.
 - **The gate on the merge of the branch onto `main`** (`tools/gate.sh all` in the
   coordinator's worktree, the three commits merged onto `main` at `367f92f`, 03:29Z to
   03:30Z): PASS. The spec is whole (0 integrity errors) and its stories replay in the model
   (120 of 120); the Robot suites pass on the three executors (61 of 61 each); the Rust model
-  replays the stories (every crate `ok`); the port map has no dangling reference. The commit
-  after it changes this report only; the gate's evidence for each head is a comment on the
-  pull request.
-- **Left on disk**: the lane's worktree (`/root/src/worktrees/specte-rs-mission-hw`), its
-  target directories, the scratch of the window under `/tmp/opencode/mission`, and fifteen
-  whole reads of the flash under `/opt/bench/backups/` on the bench host (Cleanup).
+  replays the stories (every crate `ok`); the port map has no dangling reference. The two
+  commits after it change this report and the evidence of its last runs only, and the gate
+  said PASS on each head too; the evidence for each head is a comment on the pull request.
+- **Left on disk**: the lane's worktree (`/root/src/worktrees/specte-rs-mission-hw`), the
+  scratch of the window under `/tmp/opencode/mission`, and fifteen whole reads of the flash
+  under `/opt/bench/backups/` on the bench host (Cleanup). The scratch worktree of the
+  experiments and this lane's target directories were removed at the close of the window.
 - **Nothing is left running** that this window started: no worker, no console, no
   `st-util`, no Bitcoin Core of a journey (the tool starts one for a run and stops it after).
 
 ## Validation
 
-- `tools/journey.py` on the board through `tools/hw_worker.py`: nine times on the image of
-  `main` (00:18Z to 03:12Z), twelve journeys each, eleven PASS and `passphrase` KNOWN FAIL;
+- `tools/journey.py` on the board through `tools/hw_worker.py`: sixteen times on the image of
+  `main` (00:18Z to 07:40Z), twelve journeys each, eleven PASS and `passphrase` KNOWN FAIL;
   the same at `"z"`, at `"s"` with the five crates at `3`,
   at `2` with the read-back form of the fix and at `2` and at `"s"` with the barrier; at `2`
   without the fix refused at `identity` (three boots), no journey ran.
@@ -336,12 +361,13 @@ image at `2` refused itself until the barrier was in), and the sixth does not li
 - `/root/src/worktrees/specte-rs-mission-hw` (branch `board/main-on-the-board`): `kept` until
   pull request #48 is merged or closed.
 - `/tmp/opencode/mission/w2-exp-tree` (the scratch worktree of the experiments, at `66d823a`
-  with the generated probes, nothing of it for commit): `gc-ready` (it is removed and
-  unregistered when the window closes).
-- Target directories of this lane (`/root/.cargo-target-specte-mission-*`): `gc-ready`
-  (removed when the window closes).
-- `/tmp/opencode/mission` (logs, consoles, images): `kept` until pull request #48 is
-  merged, then `gc-ready`.
+  with the generated probes, nothing of it for commit): `gc-ready`, and removed at the close
+  of the window (`git worktree remove --force`; the generators and the diff of the probes
+  are in the evidence).
+- Target directories of this lane (`/root/.cargo-target-specte-mission-*`): `gc-ready`, and
+  removed at the close of the window.
+- `/tmp/opencode/mission` (logs, consoles, images): `kept` until pull request #48 is merged,
+  then `gc-ready`.
 - Evidence committed with this report: `rust-board-05-evidence/` (no image file in it; the
   digests are in `images.json`).
 - The reads of the flash on the bench host (`/opt/bench/backups/specte-before-20261209-*.bin`,

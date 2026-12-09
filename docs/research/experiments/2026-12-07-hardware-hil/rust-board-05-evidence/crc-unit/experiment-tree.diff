@@ -1,0 +1,3868 @@
+diff --git a/rust/board/firmware/src/image.rs b/rust/board/firmware/src/image.rs
+index c39ce59..92db77c 100644
+--- a/rust/board/firmware/src/image.rs
++++ b/rust/board/firmware/src/image.rs
+@@ -110,3 +110,3845 @@ pub fn digest(crc: &mut Crc<'_>) -> Digest {
+         unit_agrees,
+     }
+ }
++
++/// An experiment of 2026-12-09, not kept: what the unit says of the manual's example when the
++/// first word follows its reset by a few cycles, at every phase of the clock of the bus.
++pub mod probe {
++    use alloc::format;
++    use alloc::string::String;
++    use alloc::vec::Vec;
++
++    const EXPECTED: u32 = 0xae24_e09d;
++    const P: u32 = 8;
++    const G: u32 = 4;
++    const REPS: u32 = 64;
++
++    #[allow(dead_code)]
++    mod gaps {
++        use super::*;
++
++    #[inline(never)]
++    unsafe fn plain1_0_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_0_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_0_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_0_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_1_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_1_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_1_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_1_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_2_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_2_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_2_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_2_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_3_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_3_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_3_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_3_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_4_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_4_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_4_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_4_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_5_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_5_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_5_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_5_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_6_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_6_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_6_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_6_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_7_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_7_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_7_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain1_7_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_0_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_0_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_0_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_0_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_1_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_1_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_1_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_1_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_2_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_2_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_2_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_2_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_3_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_3_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_3_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_3_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_4_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_4_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_4_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_4_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_5_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_5_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_5_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_5_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_6_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_6_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_6_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_6_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_7_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_7_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_7_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn plain2_7_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]", "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_0_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_0_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_0_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_0_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_1_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_1_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_1_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_1_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_2_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_2_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_2_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_2_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_3_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_3_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_3_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_3_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_4_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_4_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_4_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_4_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_5_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_5_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_5_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_5_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_6_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_6_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_6_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_6_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_7_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_7_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_7_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn read_7_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","ldr.w r2, [r9]",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_0_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]","dsb sy",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_0_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_0_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_0_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_1_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_1_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_1_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_1_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_2_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_2_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_2_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_2_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_3_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_3_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_3_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_3_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_4_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_4_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_4_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_4_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_5_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_5_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_5_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_5_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_6_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_6_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_6_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_6_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_7_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_7_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_7_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn dsb_7_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "movw r1, #0x3334", "movt r1, #0x3132",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]","dsb sy",
++        "nop",  "nop",  "nop", 
++        "str.w r1, [r9]",
++        "add.w r1, r1, #0x04040404", "ldr.w r2, [r9]",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "mov.w r1, #0x39000000",
++        "str.w r1, [r9]",
++        "ldr.w r1, [r9]",
++        "ldr.w r0, [r9]",
++        lateout("r0") v, lateout("r1") _, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++        pub unsafe fn plain1(phase: u32, gap: u32) -> u32 {
++            match (phase, gap) {
++                (0, 0) => plain1_0_0(),
++                (0, 1) => plain1_0_1(),
++                (0, 2) => plain1_0_2(),
++                (0, 3) => plain1_0_3(),
++                (1, 0) => plain1_1_0(),
++                (1, 1) => plain1_1_1(),
++                (1, 2) => plain1_1_2(),
++                (1, 3) => plain1_1_3(),
++                (2, 0) => plain1_2_0(),
++                (2, 1) => plain1_2_1(),
++                (2, 2) => plain1_2_2(),
++                (2, 3) => plain1_2_3(),
++                (3, 0) => plain1_3_0(),
++                (3, 1) => plain1_3_1(),
++                (3, 2) => plain1_3_2(),
++                (3, 3) => plain1_3_3(),
++                (4, 0) => plain1_4_0(),
++                (4, 1) => plain1_4_1(),
++                (4, 2) => plain1_4_2(),
++                (4, 3) => plain1_4_3(),
++                (5, 0) => plain1_5_0(),
++                (5, 1) => plain1_5_1(),
++                (5, 2) => plain1_5_2(),
++                (5, 3) => plain1_5_3(),
++                (6, 0) => plain1_6_0(),
++                (6, 1) => plain1_6_1(),
++                (6, 2) => plain1_6_2(),
++                (6, 3) => plain1_6_3(),
++                (7, 0) => plain1_7_0(),
++                (7, 1) => plain1_7_1(),
++                (7, 2) => plain1_7_2(),
++                (7, 3) => plain1_7_3(),
++                _ => unreachable!(),
++            }
++        }
++
++        pub unsafe fn plain2(phase: u32, gap: u32) -> u32 {
++            match (phase, gap) {
++                (0, 0) => plain2_0_0(),
++                (0, 1) => plain2_0_1(),
++                (0, 2) => plain2_0_2(),
++                (0, 3) => plain2_0_3(),
++                (1, 0) => plain2_1_0(),
++                (1, 1) => plain2_1_1(),
++                (1, 2) => plain2_1_2(),
++                (1, 3) => plain2_1_3(),
++                (2, 0) => plain2_2_0(),
++                (2, 1) => plain2_2_1(),
++                (2, 2) => plain2_2_2(),
++                (2, 3) => plain2_2_3(),
++                (3, 0) => plain2_3_0(),
++                (3, 1) => plain2_3_1(),
++                (3, 2) => plain2_3_2(),
++                (3, 3) => plain2_3_3(),
++                (4, 0) => plain2_4_0(),
++                (4, 1) => plain2_4_1(),
++                (4, 2) => plain2_4_2(),
++                (4, 3) => plain2_4_3(),
++                (5, 0) => plain2_5_0(),
++                (5, 1) => plain2_5_1(),
++                (5, 2) => plain2_5_2(),
++                (5, 3) => plain2_5_3(),
++                (6, 0) => plain2_6_0(),
++                (6, 1) => plain2_6_1(),
++                (6, 2) => plain2_6_2(),
++                (6, 3) => plain2_6_3(),
++                (7, 0) => plain2_7_0(),
++                (7, 1) => plain2_7_1(),
++                (7, 2) => plain2_7_2(),
++                (7, 3) => plain2_7_3(),
++                _ => unreachable!(),
++            }
++        }
++
++        pub unsafe fn read(phase: u32, gap: u32) -> u32 {
++            match (phase, gap) {
++                (0, 0) => read_0_0(),
++                (0, 1) => read_0_1(),
++                (0, 2) => read_0_2(),
++                (0, 3) => read_0_3(),
++                (1, 0) => read_1_0(),
++                (1, 1) => read_1_1(),
++                (1, 2) => read_1_2(),
++                (1, 3) => read_1_3(),
++                (2, 0) => read_2_0(),
++                (2, 1) => read_2_1(),
++                (2, 2) => read_2_2(),
++                (2, 3) => read_2_3(),
++                (3, 0) => read_3_0(),
++                (3, 1) => read_3_1(),
++                (3, 2) => read_3_2(),
++                (3, 3) => read_3_3(),
++                (4, 0) => read_4_0(),
++                (4, 1) => read_4_1(),
++                (4, 2) => read_4_2(),
++                (4, 3) => read_4_3(),
++                (5, 0) => read_5_0(),
++                (5, 1) => read_5_1(),
++                (5, 2) => read_5_2(),
++                (5, 3) => read_5_3(),
++                (6, 0) => read_6_0(),
++                (6, 1) => read_6_1(),
++                (6, 2) => read_6_2(),
++                (6, 3) => read_6_3(),
++                (7, 0) => read_7_0(),
++                (7, 1) => read_7_1(),
++                (7, 2) => read_7_2(),
++                (7, 3) => read_7_3(),
++                _ => unreachable!(),
++            }
++        }
++
++        pub unsafe fn dsb(phase: u32, gap: u32) -> u32 {
++            match (phase, gap) {
++                (0, 0) => dsb_0_0(),
++                (0, 1) => dsb_0_1(),
++                (0, 2) => dsb_0_2(),
++                (0, 3) => dsb_0_3(),
++                (1, 0) => dsb_1_0(),
++                (1, 1) => dsb_1_1(),
++                (1, 2) => dsb_1_2(),
++                (1, 3) => dsb_1_3(),
++                (2, 0) => dsb_2_0(),
++                (2, 1) => dsb_2_1(),
++                (2, 2) => dsb_2_2(),
++                (2, 3) => dsb_2_3(),
++                (3, 0) => dsb_3_0(),
++                (3, 1) => dsb_3_1(),
++                (3, 2) => dsb_3_2(),
++                (3, 3) => dsb_3_3(),
++                (4, 0) => dsb_4_0(),
++                (4, 1) => dsb_4_1(),
++                (4, 2) => dsb_4_2(),
++                (4, 3) => dsb_4_3(),
++                (5, 0) => dsb_5_0(),
++                (5, 1) => dsb_5_1(),
++                (5, 2) => dsb_5_2(),
++                (5, 3) => dsb_5_3(),
++                (6, 0) => dsb_6_0(),
++                (6, 1) => dsb_6_1(),
++                (6, 2) => dsb_6_2(),
++                (6, 3) => dsb_6_3(),
++                (7, 0) => dsb_7_0(),
++                (7, 1) => dsb_7_1(),
++                (7, 2) => dsb_7_2(),
++                (7, 3) => dsb_7_3(),
++                _ => unreachable!(),
++            }
++        }
++
++    #[inline(never)]
++    unsafe fn peekcr_0_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_0_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_0_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_0_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_1_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_1_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_1_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_1_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_2_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_2_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_2_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_2_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_3_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_3_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_3_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_3_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_4_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_4_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_4_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_4_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_5_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_5_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_5_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_5_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_6_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_6_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_6_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_6_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_7_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_7_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_7_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekcr_7_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9, #8]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++        pub unsafe fn peekcr(phase: u32, gap: u32) -> u32 {
++            match (phase, gap) {
++                (0, 0) => peekcr_0_0(),
++                (0, 1) => peekcr_0_1(),
++                (0, 2) => peekcr_0_2(),
++                (0, 3) => peekcr_0_3(),
++                (1, 0) => peekcr_1_0(),
++                (1, 1) => peekcr_1_1(),
++                (1, 2) => peekcr_1_2(),
++                (1, 3) => peekcr_1_3(),
++                (2, 0) => peekcr_2_0(),
++                (2, 1) => peekcr_2_1(),
++                (2, 2) => peekcr_2_2(),
++                (2, 3) => peekcr_2_3(),
++                (3, 0) => peekcr_3_0(),
++                (3, 1) => peekcr_3_1(),
++                (3, 2) => peekcr_3_2(),
++                (3, 3) => peekcr_3_3(),
++                (4, 0) => peekcr_4_0(),
++                (4, 1) => peekcr_4_1(),
++                (4, 2) => peekcr_4_2(),
++                (4, 3) => peekcr_4_3(),
++                (5, 0) => peekcr_5_0(),
++                (5, 1) => peekcr_5_1(),
++                (5, 2) => peekcr_5_2(),
++                (5, 3) => peekcr_5_3(),
++                (6, 0) => peekcr_6_0(),
++                (6, 1) => peekcr_6_1(),
++                (6, 2) => peekcr_6_2(),
++                (6, 3) => peekcr_6_3(),
++                (7, 0) => peekcr_7_0(),
++                (7, 1) => peekcr_7_1(),
++                (7, 2) => peekcr_7_2(),
++                (7, 3) => peekcr_7_3(),
++                _ => unreachable!(),
++            }
++        }
++
++    #[inline(never)]
++    unsafe fn peekdr_0_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_0_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_0_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_0_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_1_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_1_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_1_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_1_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_2_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_2_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_2_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_2_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_3_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_3_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_3_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_3_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_4_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_4_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_4_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_4_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_5_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_5_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_5_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_5_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_6_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_6_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_6_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_6_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_7_0() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_7_1() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_7_2() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++    #[inline(never)]
++    unsafe fn peekdr_7_3() -> u32 {
++        let v;
++        core::arch::asm!(
++        "movw r9, #0x3000", "movt r9, #0x4002", "mov.w r12, #1",
++        "nop",  "nop",  "nop",  "nop",  "nop",  "nop",  "nop", 
++        "str.w r12, [r9, #8]",
++        "nop",  "nop",  "nop", 
++        "ldr.w r2, [r9]",
++        lateout("r0") v, lateout("r2") _, lateout("r9") _, lateout("r12") _, options(nostack),
++        );
++        v
++    }
++        pub unsafe fn peekdr(phase: u32, gap: u32) -> u32 {
++            match (phase, gap) {
++                (0, 0) => peekdr_0_0(),
++                (0, 1) => peekdr_0_1(),
++                (0, 2) => peekdr_0_2(),
++                (0, 3) => peekdr_0_3(),
++                (1, 0) => peekdr_1_0(),
++                (1, 1) => peekdr_1_1(),
++                (1, 2) => peekdr_1_2(),
++                (1, 3) => peekdr_1_3(),
++                (2, 0) => peekdr_2_0(),
++                (2, 1) => peekdr_2_1(),
++                (2, 2) => peekdr_2_2(),
++                (2, 3) => peekdr_2_3(),
++                (3, 0) => peekdr_3_0(),
++                (3, 1) => peekdr_3_1(),
++                (3, 2) => peekdr_3_2(),
++                (3, 3) => peekdr_3_3(),
++                (4, 0) => peekdr_4_0(),
++                (4, 1) => peekdr_4_1(),
++                (4, 2) => peekdr_4_2(),
++                (4, 3) => peekdr_4_3(),
++                (5, 0) => peekdr_5_0(),
++                (5, 1) => peekdr_5_1(),
++                (5, 2) => peekdr_5_2(),
++                (5, 3) => peekdr_5_3(),
++                (6, 0) => peekdr_6_0(),
++                (6, 1) => peekdr_6_1(),
++                (6, 2) => peekdr_6_2(),
++                (6, 3) => peekdr_6_3(),
++                (7, 0) => peekdr_7_0(),
++                (7, 1) => peekdr_7_1(),
++                (7, 2) => peekdr_7_2(),
++                (7, 3) => peekdr_7_3(),
++                _ => unreachable!(),
++            }
++        }
++
++    }
++
++    fn said(values: &[u32]) -> String {
++        let mut s = String::new();
++        for v in values {
++            s += &format!(" {v:#010x}");
++        }
++        s
++    }
++
++    /// For each way of the reset: a row per gap, a count per phase, of the reps that were wrong.
++    fn census(kind: unsafe fn(u32, u32) -> u32, values: &mut Vec<u32>) -> String {
++        // SAFETY: the caller holds the unit.
++        let mut rows: Vec<String> = Vec::new();
++        for gap in 0..G {
++            let mut row = String::new();
++            for phase in 0..P {
++                let mut wrong = 0;
++                for _ in 0..REPS {
++                    let v = unsafe { kind(phase, gap) };
++                    if v != EXPECTED {
++                        wrong += 1;
++                        if !values.contains(&v) {
++                            values.push(v);
++                        }
++                    }
++                }
++                row += &format!("{:x}", wrong.min(15));
++            }
++            rows.push(row);
++        }
++        rows.join("|")
++    }
++
++    /// One line for the console, after `digest` ran.
++    pub fn line() -> String {
++        use gaps::{dsb, peekcr, peekdr, plain1, plain2, read};
++        let mut values: Vec<u32> = Vec::new();
++        // what CR says after the reset (its bit 0), and whether DR says 0xffffffff (the reset applied);
++        // a computation comes first each time, so DR holds something else before the reset
++        let mut cr_rows: Vec<String> = Vec::new();
++        let mut dr_rows: Vec<String> = Vec::new();
++        for gap in 0..G {
++            let (mut cr_row, mut dr_row) = (String::new(), String::new());
++            for phase in 0..P {
++                let (mut cr_bits, mut dr_bits) = (0, 0);
++                for _ in 0..REPS {
++                    unsafe { plain1(7, 3) };
++                    cr_bits += unsafe { peekcr(phase, gap) } & 1;
++                    unsafe { plain1(7, 3) };
++                    dr_bits += u32::from(unsafe { peekdr(phase, gap) } == 0xffff_ffff);
++                }
++                cr_row += &format!("{:x}", cr_bits.min(15));
++                dr_row += &format!("{:x}", dr_bits.min(15));
++            }
++            cr_rows.push(cr_row);
++            dr_rows.push(dr_row);
++        }
++        let plain1 = census(plain1, &mut values);
++        let plain2 = census(plain2, &mut values);
++        let read = census(read, &mut values);
++        let dsb = census(dsb, &mut values);
++        format!(
++            "crc-probe3: p0..{} g0..{} reps {} plain1=[{}] plain2=[{}] read=[{}] dsb=[{}] cr1=[{}] drreset=[{}] values=[{}]",
++            P - 1,
++            G - 1,
++            REPS,
++            plain1,
++            plain2,
++            read,
++            dsb,
++            cr_rows.join("|"),
++            dr_rows.join("|"),
++            said(&values),
++        )
++    }
++}
+diff --git a/rust/board/firmware/src/main.rs b/rust/board/firmware/src/main.rs
+index bf28f48..376302d 100644
+--- a/rust/board/firmware/src/main.rs
++++ b/rust/board/firmware/src/main.rs
+@@ -500,10 +500,12 @@ async fn main(_spawner: Spawner) {
+ 
+     // What the chip says of the image it runs, for `!identity`: a host that computes the same
+     // CRC over an image file knows that the board runs that file, and need not flash it.
+-    let image = image::digest(&mut Crc::new(p.CRC));
++    let mut crc = Crc::new(p.CRC);
++    let image = image::digest(&mut crc);
+     let mut said = LineBuf::<192>::new();
+     let _ = write!(said, "{}", image.json());
+     console.line(format_args!("image: {}", said.as_str())).await;
++    console.text(&image::probe::line()).await;
+ 
+     // The renderer draws into pixels of its own; the whole frame goes to the panel in one go.
+     let mut pixels = vec![Rgb888::BLACK; FB_WIDTH as usize * FB_HEIGHT as usize];

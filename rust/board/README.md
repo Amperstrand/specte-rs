@@ -63,7 +63,7 @@ proves on the board was built at `db17eaf`, before both, and was 2,090,244 bytes
 where `miniscript` takes 225,836 (25 % of it: descriptor code the wallet compiles for each
 of its key types). The profile of the board is not changed (`opt-level = 3`): which profile
 the board runs is the owner's decision (#45). On the board, each built at `66d823a` and run
-with the journeys (once each; the image of `main` nine times; the image at `2` only with the
+with the journeys (once each; the image of `main` sixteen times; the image at `2` only with the
 fix of the CRC unit, Traps): a key is recovered in 35 to
 37 s at `"s"` and at `"z"` (36 to 38 s on the image built at `3`, report 4), and the wallet's
 calls to review a transaction and to sign are 11 % shorter than on that image (5.65 s and
@@ -338,7 +338,7 @@ wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, f
   probes pass, and every check of the table passes.
 - On the image of the merged `main` (`66d823a`, `opt-level = "s"`, 1,585,924 bytes, written
   by OpenOCD): report 5, `rust-board-05-main-on-the-board.md`. The twelve journeys of
-  `tools/journey.py` in one run, nine times: eleven pass (`identity` included: 24 words
+  `tools/journey.py` in one run, sixteen times: eleven pass (`identity` included: 24 words
   recovered, a custom derivation judged, the device locked and refusing), and `passphrase`
   says `KNOWN FAIL` every time (defect 5 below); the recorded suite is 38 stories, 35 pass,
   3 skipped, 0 fail, and the edges suite 59 stories, 57 pass, 2 skipped, 0 fail; every check
