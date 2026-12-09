@@ -1,0 +1,14 @@
+$ git merge-tree --write-tree --name-only origin/main origin/amperstrand/test-quality
+# origin/main at 48d6a76, the parked branch at 9a00b70; exit status 1: conflicts; nothing is written
+python/specter_harness/spec.py
+rust/model/src/lib.rs
+rust/model/tests/stories.rs
+Auto-merging python/specter_harness/device.py
+Auto-merging python/specter_harness/legacy_sim.py
+Auto-merging python/specter_harness/spec.py
+CONFLICT (content): Merge conflict in python/specter_harness/spec.py
+Auto-merging rust/model/spec.json
+Auto-merging rust/model/src/lib.rs
+CONFLICT (content): Merge conflict in rust/model/src/lib.rs
+Auto-merging rust/model/tests/stories.rs
+CONFLICT (content): Merge conflict in rust/model/tests/stories.rs
