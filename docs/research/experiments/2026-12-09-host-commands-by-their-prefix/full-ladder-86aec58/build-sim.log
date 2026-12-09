@@ -1,0 +1,51 @@
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: warning: The server looks like it shut down unexpectedly, compiling locally instead
+sccache: error: failed to execute compile
+sccache: error: failed to execute compile
+sccache: error: failed to execute compile
+sccache: error: failed to execute compile
+sccache: caused by: Failed to send data to or receive data from server
+sccache: caused by: Failed to send data to or receive data from server
+sccache: caused by: Failed to send data to or receive data from server
+sccache: caused by: Failed to read response header
+sccache: caused by: Failed to read response header
+sccache: caused by: Failed to send data to or receive data from server
+sccache: caused by: failed to fill whole buffer
+sccache: caused by: failed to fill whole buffer
+sccache: caused by: Failed to read response header
+sccache: caused by: failed to fill whole buffer
+sccache: caused by: Failed to read response header
+sccache: caused by: failed to fill whole buffer
+error: could not compile `zerovec` (lib)
+
+Caused by:
+  process didn't exit successfully: `sccache /root/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name zerovec --edition=2021 /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zerovec-0.11.9/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no --cfg 'feature="alloc"' --cfg 'feature="derive"' --cfg 'feature="yoke"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("alloc", "databake", "derive", "hashmap", "schemars", "serde", "std", "yoke"))' -C metadata=27c23295d26788c7 -C extra-filename=-4a16ef0426124625 --out-dir /root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/zerovec/4a16ef0426124625/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/stable_deref_trait/9d2955498d30dade/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/yoke-derive/571eea508e66fac5/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/zerofrom-derive/c4e3bcd5d5db6699/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/zerofrom/819010835e12c206/out --extern yoke=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/yoke/751ea951dcc04dda/out/libyoke-751ea951dcc04dda.rmeta --extern zerofrom=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/zerofrom/819010835e12c206/out/libzerofrom-819010835e12c206.rmeta --extern zerovec_derive=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/zerovec-derive/e05f3f1634bff2f4/out/libzerovec_derive-e05f3f1634bff2f4.so --cap-lints allow --force-warn=unused_crate_dependencies` (exit status: 2)
+error: could not compile `zerotrie` (lib)
+
+Caused by:
+  process didn't exit successfully: `sccache /root/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name zerotrie --edition=2021 /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zerotrie-0.2.5/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no --cfg 'feature="yoke"' --cfg 'feature="zerofrom"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("alloc", "databake", "default", "dense", "litemap", "serde", "yoke", "zerofrom", "zerovec"))' -C metadata=dd4e71fb60b39c35 -C extra-filename=-0c7297f8d080c754 --out-dir /root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/zerotrie/0c7297f8d080c754/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/stable_deref_trait/9d2955498d30dade/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/yoke-derive/571eea508e66fac5/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/zerofrom-derive/c4e3bcd5d5db6699/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/zerofrom/819010835e12c206/out --extern displaydoc=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/displaydoc/8f612fb2a3b94b2e/out/libdisplaydoc-8f612fb2a3b94b2e.so --extern yoke=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/yoke/751ea951dcc04dda/out/libyoke-751ea951dcc04dda.rmeta --extern zerofrom=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/zerofrom/819010835e12c206/out/libzerofrom-819010835e12c206.rmeta --cap-lints allow --force-warn=unused_crate_dependencies` (exit status: 2)
+error: could not compile `pulldown-cmark` (lib)
+
+Caused by:
+  process didn't exit successfully: `sccache /root/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name pulldown_cmark --edition=2021 /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pulldown-cmark-0.13.6/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --cfg 'feature="default"' --cfg 'feature="getopts"' --cfg 'feature="html"' --cfg 'feature="pulldown-cmark-escape"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "gen-tests", "getopts", "html", "pulldown-cmark-escape", "serde", "simd"))' -C metadata=193297e94f835611 -C extra-filename=-c0fdd380c4315340 --out-dir /root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/pulldown-cmark/c0fdd380c4315340/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/unicode-width/7e20e40e50d7c2fc/out --extern bitflags=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/bitflags/11082cdb9d6adb0b/out/libbitflags-11082cdb9d6adb0b.rmeta --extern getopts=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/getopts/9a25d13c5a18c82c/out/libgetopts-9a25d13c5a18c82c.rmeta --extern memchr=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/memchr/81c78713de1a1340/out/libmemchr-81c78713de1a1340.rmeta --extern pulldown_cmark_escape=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/pulldown-cmark-escape/7e0861b6c9b0f290/out/libpulldown_cmark_escape-7e0861b6c9b0f290.rmeta --extern unicase=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/unicase/da6e41699d976f3b/out/libunicase-da6e41699d976f3b.rmeta --cap-lints allow --force-warn=unused_crate_dependencies` (exit status: 2)
+error: could not compile `read-fonts` (lib)
+
+Caused by:
+  process didn't exit successfully: `sccache /root/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name read_fonts --edition=2021 /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/read-fonts-0.35.0/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --cfg 'feature="experimental_traverse"' --cfg 'feature="libm"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("codegen_test", "default", "experimental_traverse", "ift", "libm", "scaler_test", "serde", "spec_next", "std"))' -C metadata=db68645b6952fa83 -C extra-filename=-17c32b7b9d526201 --out-dir /root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/read-fonts/17c32b7b9d526201/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/bytemuck/106ff47a99cd80e6/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/bytemuck_derive/ba2be1a3a4be11d0/out -L dependency=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/libm/693e58ad33cd04e9/out --extern bytemuck=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/bytemuck/106ff47a99cd80e6/out/libbytemuck-106ff47a99cd80e6.rmeta --extern core_maths=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/core_maths/e947385771710e1e/out/libcore_maths-e947385771710e1e.rmeta --extern font_types=/root/src/worktrees/specte-rs-gen030/build/cargo-target/debug/build/font-types/41c48891da1f200a/out/libfont_types-41c48891da1f200a.rmeta --cap-lints allow --force-warn=unused_crate_dependencies` (exit status: 2)

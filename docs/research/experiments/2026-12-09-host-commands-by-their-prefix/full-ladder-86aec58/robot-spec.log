@@ -1,0 +1,82 @@
+==============================================================================
+Generated :: Generated from spec/stories/generated.json by tools/gen_robot....
+==============================================================================
+gen.001 :: Generated from divergence.bip85_bytes_refused: story 1     | PASS |
+------------------------------------------------------------------------------
+gen.002 :: Generated from divergence.bip85_bytes_refused: story 2     | PASS |
+------------------------------------------------------------------------------
+gen.003 :: Generated from divergence.bip85_bytes_refused: story 3     | PASS |
+------------------------------------------------------------------------------
+gen.004 :: Generated from divergence.bip85_bytes_refused: story 4     | PASS |
+------------------------------------------------------------------------------
+gen.005 :: Generated from divergence.bip85_bytes_refused: story 5     | PASS |
+------------------------------------------------------------------------------
+gen.006 :: Generated from divergence.bip85_bytes_refused: story 6     | PASS |
+------------------------------------------------------------------------------
+gen.007 :: Generated from divergence.bip85_bytes_refused: story 7     | PASS |
+------------------------------------------------------------------------------
+gen.008 :: Generated from divergence.bip85_bytes_refused: story 8     | PASS |
+------------------------------------------------------------------------------
+gen.009 :: Generated from divergence.bip85_bytes_refused: story 9     | PASS |
+------------------------------------------------------------------------------
+gen.010 :: Generated from divergence.bip85_bytes_refused: story 10    | PASS |
+------------------------------------------------------------------------------
+gen.011 :: Generated from divergence.bip85_bytes_refused: story 11    | PASS |
+------------------------------------------------------------------------------
+gen.012 :: Generated from divergence.bip85_bytes_refused: story 12    | PASS |
+------------------------------------------------------------------------------
+gen.013 :: Generated from divergence.bip85_bytes_refused: story 13    | PASS |
+------------------------------------------------------------------------------
+gen.014 :: Generated from divergence.bip85_bytes_refused: story 14    | PASS |
+------------------------------------------------------------------------------
+gen.015 :: Generated from divergence.bip85_bytes_refused: story 15    | PASS |
+------------------------------------------------------------------------------
+gen.016 :: Generated from divergence.bip85_bytes_refused: story 16    | PASS |
+------------------------------------------------------------------------------
+gen.017 :: Generated from divergence.bip85_bytes_refused: story 17    | PASS |
+------------------------------------------------------------------------------
+gen.018 :: Generated from divergence.bip85_bytes_refused: story 18    | PASS |
+------------------------------------------------------------------------------
+gen.019 :: Generated from divergence.bip85_bytes_refused: story 19    | PASS |
+------------------------------------------------------------------------------
+gen.020 :: Generated from divergence.bip85_bytes_refused: story 20    | PASS |
+------------------------------------------------------------------------------
+gen.021 :: Generated from divergence.bip85_bytes_refused: story 21    | PASS |
+------------------------------------------------------------------------------
+gen.022 :: Generated from divergence.bip85_bytes_refused: story 22    | PASS |
+------------------------------------------------------------------------------
+gen.023 :: Generated from divergence.bip85_bytes_refused: story 23    | PASS |
+------------------------------------------------------------------------------
+gen.024 :: Generated from divergence.bip85_bytes_refused: story 24    | PASS |
+------------------------------------------------------------------------------
+gen.025 :: Generated from divergence.bip85_bytes_refused: story 25    | PASS |
+------------------------------------------------------------------------------
+gen.026 :: Generated from divergence.bip85_bytes_refused: story 26    | PASS |
+------------------------------------------------------------------------------
+gen.027 :: Generated from divergence.bip85_bytes_refused: story 27    | PASS |
+------------------------------------------------------------------------------
+gen.028 :: Generated from divergence.bip85_bytes_refused: story 28    | PASS |
+------------------------------------------------------------------------------
+gen.029 :: Generated from divergence.bip85_bytes_refused: story 29    | FAIL |
+host request 'addwallet Foreign&wpkh([73c5da0a/84h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)': expected 'success', got ''
+------------------------------------------------------------------------------
+gen.030 :: Generated from divergence.bip85_bytes_refused: story 30    | PASS |
+------------------------------------------------------------------------------
+gen.031 :: Generated from divergence.bip85_bytes_refused: story 31    | PASS |
+------------------------------------------------------------------------------
+gen.032 :: Generated from divergence.bip85_bytes_refused: story 32    | PASS |
+------------------------------------------------------------------------------
+gen.033 :: Generated from divergence.bip85_bytes_refused: story 33    | PASS |
+------------------------------------------------------------------------------
+gen.034 :: Generated from divergence.bip85_bytes_refused: story 34    | PASS |
+------------------------------------------------------------------------------
+gen.035 :: Generated from divergence.bip85_bytes_refused: story 35    | PASS |
+------------------------------------------------------------------------------
+gen.036 :: Generated from divergence.bip85_bytes_refused: story 36    | PASS |
+------------------------------------------------------------------------------
+gen.037 :: Generated from divergence.bip85_bytes_refused: story 37    | PASS |
+------------------------------------------------------------------------------
+Generated :: Generated from spec/stories/generated.json by tools/g... | FAIL |
+37 tests, 36 passed, 1 failed
+==============================================================================
+Output:  /root/src/worktrees/specte-rs-gen030/build/specgen/verify-after-full/robot-spec/output.xml

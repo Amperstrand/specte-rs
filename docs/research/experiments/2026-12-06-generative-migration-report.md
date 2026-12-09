@@ -542,3 +542,32 @@ decision on files that judge, in the defect of the custom derivation that is the
 (#31's third decision): GEN-032, with the pictures. Not seen: the board's own panel (its flash was not
 written tonight).
 
+## Addendum, 2026-12-09: a request of the host named as the legacy names it (GEN-030, its first half); the derivation screen on the board's own panel
+
+**11:53 UTC: the derivation screen seen on the board's own panel, through its console.** The seat
+taken twice for a few minutes and released; nothing written, nothing reset. Three reads of the
+framebuffer: the entry empty, `1h/34` after five keys, `1h/3` after the left arrow. The keypad of #41
+is drawn on the panel and the keys of #42 act; the three pictures are the same files as the
+loopback's of the night before (sha256 equal, byte for byte). So the label `m/` is not drawn on the
+board either, and the entry stands centred: the finding of #72 holds for the panel, and no
+instrument but the panel could say so. The board was left at its main menu, the picture as found
+and the picture as left one file. The record, with the six pictures:
+`2026-12-09-derivation-screen-on-the-board.md`.
+
+**17:31 UTC: #91 merged (`549e920`): the spec model of Python names a request of the host as the
+legacy's apps do, and refuses what is no mnemonic.** The first half of GEN-030. Three rules: a
+command is said by the first word of the request being the prefix its row gives; what the legacy
+detects by its payload goes by the legacy's reading of it; and what no app takes is tried as a
+mnemonic by the bip39 of the firmware, else refused with the legacy's error and no screen. Ten known
+answers, each citing its line. Measured on four tiers: the fifteen differing steps of the Rust
+model, all `bip39:`, are none on the branch, on the `main` of the morning as on that of the
+evening; the 45 differing snapshots taken during a host request are none; the 52 fields that
+remain are the same fifty-two before and after, which is GEN-013. The full ladder on the branch
+found two things and left them as issues: #88, four places where a model departs from the legacy's
+host loop, and #89, the spec names a mnemonic prompt where the legacy's backup app shows a prompt
+with the table of the mnemonic in it. The gate ran twice, `main` moving under the first; the
+second, on `da0e19c`, is the one the merge rests on, its thirteen suites read by hand. And the
+entry's second half is found open: a host's `set_mnemonic` is answered `success` by both models
+where the legacy refuses it, the command living only in the calls between apps. The record, with
+the four runs, the full ladder and both gates beside it:
+`2026-12-09-host-commands-by-their-prefix.md`.
