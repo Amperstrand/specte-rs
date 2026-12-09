@@ -154,10 +154,15 @@ class ALabelTheScreenDoesNotShowIsRefused(unittest.TestCase):
         # `{{keystore.load_button}}` and `{{keystore.storage_button}}` of menu.init
         self.refused("menu.init", "No such key button")
 
-    def test_a_button_whose_variable_is_missing_names_nothing(self):
-        # the Rust model reads a variable it has not as "" (`str_var`): no KeyError, no button
+    def test_a_button_whose_variable_is_missing_or_not_text_names_nothing(self):
+        # the Rust model reads a variable it has not as "" (`str_var`), and one that is not a
+        # string the same way: no KeyError, no TypeError, no button
         model = SpecModel(self.spec, start="menu.init")
         del model.vars["keystore.load_button"]
+        with self.assertRaises(SpecError):
+            model.act(click("No such key button"))
+        self.assertEqual(model.state, "menu.init")
+        model.vars["keystore.load_button"] = 5
         with self.assertRaises(SpecError):
             model.act(click("No such key button"))
         self.assertEqual(model.state, "menu.init")
@@ -189,6 +194,7 @@ class TwoLabelsThatDifferInWhitespaceAloneAreTheSameLabel(unittest.TestCase):
             ("  two   lines\n ", "twolines"),
             ("#708092 12-word mnemonic #", "#70809212-wordmnemonic#"),
             ("\uf053\uf054", "\uf053\uf054"),  # symbols only: the label stays, so left and right stay apart
+            (" \x1c ", "\x1c"),  # U+001C to U+001F are whitespace for Python, not for the Rust model
             (None, ""),
         ]
         for label, wanted in cases:
@@ -209,6 +215,7 @@ class PlainText(unittest.TestCase):
             ("#12 Wallet #1", "12 Wallet 1"),  # every # goes, with the six hex digits behind it when there are six
             ("C-#", "C-"),
             ("\uf053\uf054", ""),  # symbols only: nothing to show
+            ("\x1c a\x1fb ", "\x1c a\x1fb"),  # the whitespace is the whitespace of the Rust model here too
         ]
         for text, wanted in cases:
             with self.subTest(text=text):
