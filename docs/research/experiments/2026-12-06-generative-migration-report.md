@@ -609,3 +609,30 @@ the three executors. The record, with the three ladders and the three gates besi
 
 Still open from the day: #89 (the screen of the backup prompt), three lines of #88, and
 GEN-032, which waits on the shape the spec should give a screen's fixed text.
+
+## Addendum, 2026-12-09, night: the backup prompt and its refusal (#115, #117, #118)
+
+Three pull requests of the research lane were merged between 20:27 and 21:05 UTC. The record,
+with the gates and the ladders in its directory, is
+`docs/research/experiments/2026-12-09-the-backup-prompt-and-its-refusal.md`.
+
+#115 (the issue #89): the spec said the backup prompt was the screen `mnemonic_prompt`; the
+backup app of the legacy makes a `Prompt` and adds the table of the words to it. The state
+`prompt.backup` now names the screen `prompt`, which gains an optional widget of the role
+`table`, drawn by the Rust view model on that state only. A committed story, `host.backup`,
+sends `bip39: <phrase>` twice, Cancel and Confirm, and passes on the spec model, on the Rust
+simulator and on the legacy simulator. Merged as `86b15b2`.
+
+#117: the legacy map, a fourth generated file the gate does not check, written again after
+#115 merged with a review unread that had named it. Merged as `14f8732`.
+
+#118: the spec model refused the words of no request but an import; it opened the backup
+prompt for words that make no key. It refuses them now before any screen, with the line the
+firmware answers, `error: Invalid mnemonic!`, which its story asks of the legacy simulator in
+every gate. The row of the command had the line wrong; a first commit trusted the row and was
+corrected on the branch before the request was opened. Merged as `6cbeeca`.
+
+With them the third of the "three answers" of GEN-030's criterion is the spec model's; the
+backlog's entry says since when. Two lines found on the way are on #88: five error lines of
+the command table written in the same wrong shape and not measured, and the Rust model judging
+the words of a `bip39:` request by their count.
