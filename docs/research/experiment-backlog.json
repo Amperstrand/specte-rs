@@ -2,7 +2,7 @@
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Improvement backlog of the two loops around specte-rs. One entry per bounded change; 'measured' means an experiment produced numbers and nothing was changed; 'proposed' means nothing was run. Numbers in evidence are dated and must be re-measured before they are quoted. Field names follow the mission's suggested schema; JSON because every other machine-readable file of the repository is JSON.",
  "updated": "2026-12-09",
- "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026; the board lane of 2026-12-09 (the window of #48) added IMP-047",
+ "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026; the board lane of 2026-12-09 (the window of #48) added IMP-047; the session of the owner of 2026-12-09 (lane rust-anything, worktree specte-rs-rust-anything) added the evidence of the rust-anything spike to IMP-001, IMP-002, IMP-008, IMP-009, IMP-016 and IMP-026",
  "status_values": {
   "proposed": "described from evidence, nothing run",
   "measured": "an experiment produced numbers; no change to the product or the process yet",
@@ -43,7 +43,8 @@
     "build/supervisor/ledger.jsonl, 2026-12-06: two green units (6a4a8f8 09:05Z, c525e7b 11:06Z) for a story that fails on the firmware; at 76d2683 the story is on the work list again with the same errors (IMP-021)",
     "spec/legacy-map.json, 2026-12-06 at 76d2683: summary.transitions is 254 while the spec has 259; tools/legacy_map.py --check prints STALE and exits 1; tools/gate.sh has no mention of the map; tools/supervisor.py rewrites it at lines 489 and 592 only (found by the Hermes run of 2026-12-06)",
     "tools/status.py, 2026-12-06: the gate line is the checkout's own last full run, mode=all at 07:55 UTC, FAIL on gen_port_map --check, while the last five units passed 55 tests each in their worktrees",
-    "three lists of files no agent may change: AGENTS.md names six, the rule of this file names four, the handover names seven and adds tools/coverage.py (found by the Hermes run)"
+    "three lists of files no agent may change: AGENTS.md names six, the rule of this file names four, the handover names seven and adds tools/coverage.py (found by the Hermes run)",
+    "2026-12-09-rust-anything.md, M2: its recording carries a SHA-256 per source file of the original and a hash of the cases, and a missing file, a changed file or a smaller recording is refused; its DECISIONS L16 keeps the mistake, 'let rm recorded-from.json switch off two checks', and the rule that closed it: a check that cannot run fails. Read on origin/main 4d74729: spec/legacy-map.json pins legacy 8eab8c3 and counts 120 stories where port/map.json counts 124, and the gate_run of port/map.json is 'unknown'; on the host the shared simulator root is seven commits past the pin (fa39eb7, six lines under src/)."
    ],
    "affected_components": [
     "tools/gate.sh",
@@ -51,7 +52,7 @@
     "tools/gen_port_map.py",
     "tools/status.py"
    ],
-   "experiment": "Seed defects, then make the gate stricter one rule at a time and re-run: expected test counts per suite, cargo exit status, gate on the rebased commit, validate_spec before any reconcile push, a rebase conflict retries instead of turning red.",
+   "experiment": "Seed defects, then make the gate stricter one rule at a time and re-run: expected test counts per suite, cargo exit status, gate on the rebased commit, validate_spec before any reconcile push, a rebase conflict retries instead of turning red. A rule from the rust-anything spike (2026-12-09-rust-anything.md, M2): every oracle input, the compiled spec, the stories, the vectors, the contracts, the two maps and the simulator build, carries the digest of the legacy tree and of the binary that produced it, and the gate refuses to judge when one is missing or different.",
    "baseline_metric": "seeded defects alive: 7 of 13; gate steps that can pass with a failing part: 2 (cargo grep, robot count); green units lost to a rebase conflict: 1 of 3 units that reached the gate today",
    "success_criteria": "Each suite must report exactly its expected number of tests; cargo exit status decides; the commit that lands is the commit that passed the full gate; nothing is pushed to main without validate_spec and the Rust story test; the seeded-defect script reports 0 alive",
    "dependencies": [
@@ -63,7 +64,8 @@
    "owner_approval_required": true,
    "artifacts": [
     "docs/research/experiments/2026-12-06-seeded-defects.md",
-    "docs/research/experiments/seeded_defects.py"
+    "docs/research/experiments/seeded_defects.py",
+    "docs/research/experiments/2026-12-09-rust-anything.md"
    ],
    "related": [
     "docs/prompts/supervisor-brief.md",
@@ -89,7 +91,8 @@
     "spec/legacy-map.json: of 47 legacy UX items 1 is ported, 33 stubbed, 6 specified, 1 hardware-only, 6 missing",
     "rust/sim/src/main.rs:62-69: the snapshot the suites check is built from the model, not from the renderer; SPECTER_RENDER=0 runs the suites without any window",
     "tools/status.py:119 (read 2026-12-06 at 76d2683): RENDERED_WIDGET_TYPES = {'label', 'btn', 'page'}, comment 'what rust/sim draws today'; the renderer (rust/model/src/lib.rs) has an arm for 8 widget types since 3009a11: three units of the day added switch and table, button matrix and text area, QR code",
-    "rust/model/src/lib.rs, table_answer (read 2026-12-06 at 3009a11): xpub is answered with the xpub of m/44h/1h/0h for every path; on the firmware's answers to 9 requests that is wrong for 7 (story mnemonic) and for 9 (another valid mnemonic)"
+    "rust/model/src/lib.rs, table_answer (read 2026-12-06 at 3009a11): xpub is answered with the xpub of m/44h/1h/0h for every path; on the firmware's answers to 9 requests that is wrong for 7 (story mnemonic) and for 9 (another valid mnemonic)",
+    "2026-12-09-rust-anything.md, M1: rust-anything keeps a fallback journal in its whole-app mode, one line for each call the original still answers; the rate only goes down, and its lift refuses while a fallback is unexplained. Here a stand-in is listed in this entry and in the legacy map, but no story says that it passed through one, so a row can be done on the strength of a story that a constant answered."
    ],
    "affected_components": [
     "tools/status.py",
@@ -98,9 +101,9 @@
     "python/specter_harness/spec.py",
     "rust/model"
    ],
-   "experiment": "Classify each host command answer and each screen variable as computed, state-derived, table constant or placeholder; print the four counts in tools/status.py next to the existing numbers.",
+   "experiment": "Classify each host command answer and each screen variable as computed, state-derived, table constant or placeholder; print the four counts in tools/status.py next to the existing numbers. Next step, from the rust-anything spike (2026-12-09-rust-anything.md, M1): a fallback journal. Each stand-in answer writes one line with the story, the step and the command or the variable; each story's verdict says how many stand-ins it passed through; the count of a story only goes down; a row is done only when the story that proves it passed through none.",
    "baseline_metric": "host commands with an answer that is computed from the request: 0 of 18 (2 of 18 are derived from state: listwallets, getlabel); crypto operations computed in the tree on main: 0",
-   "success_criteria": "status.py prints 'functional' and 'fixture' per dimension; a row counts as done only when its answer is computed",
+   "success_criteria": "status.py prints 'functional' and 'fixture' per dimension; a row counts as done only when its answer is computed A story that passes through a stand-in says so, and no such story proves a row.",
    "dependencies": [
     "IMP-007 for the first computed answers"
    ],
@@ -109,7 +112,8 @@
    "owner_approval_required": true,
    "artifacts": [
     "docs/research/experiments/2026-12-06-experiment-c-atlas.md",
-    "docs/research/experiments/2026-12-06-experiment-d-wallet-core.md"
+    "docs/research/experiments/2026-12-06-experiment-d-wallet-core.md",
+    "docs/research/experiments/2026-12-09-rust-anything.md"
    ],
    "related": [
     "playbook Part 09",
@@ -317,25 +321,28 @@
    "evidence": [
     "2026-12-06-seeded-defects.md: 13 seeded defects, 6 noticed, 7 alive; the alive ones are a missing confirm button, a cancel that wipes, guards removed, the wipe threshold removed, an extra button",
     "python/specter_harness/expectations.py:60-69: 'buttons' means 'these are present'; 0 of 99 stories use buttons_exact, and the Rust test has no buttons_exact",
-    "the 82 recorded stories killed no defect by an assertion on their own; four security defects were each noticed by exactly one hand-written story"
+    "the 82 recorded stories killed no defect by an assertion on their own; four security defects were each noticed by exactly one hand-written story",
+    "2026-12-09-rust-anything.md, M3 and M6: its selftest plants 16 wrong ports and one correct port, each must be refused by the check meant for it, a catch by another check fails the run, and a known gap is a row with its reason (34 rows, 30 caught, 2 known gaps, its docs/how-it-works.md:646-649); its state exploration records each transition followed by the calls that tell the state it reaches from every other state found, after one recorded call per transition let a port that kept the wrong state pass all 356 cases (its DECISIONS L22)"
    ],
    "affected_components": [
     "spec/stories/legacy_v1.json",
     "rust/model/tests/stories.rs",
     "docs/research/experiments/seeded_defects.py"
    ],
-   "experiment": "Write the stories that kill SD-01 to SD-05, SD-12 and SD-13, confirm each on the legacy simulator, re-run seeded_defects.py.",
+   "experiment": "Write the stories that kill SD-01 to SD-05, SD-12 and SD-13, confirm each on the legacy simulator, re-run seeded_defects.py. Two rules from the rust-anything spike (2026-12-09-rust-anything.md, M3 and M6): the seven stories are one suffix added to stories, the host fingerprint, listwallets and the exact buttons of the screen reached after the last step, compared on every executor; and each planted defect names the story and the assertion meant to notice it, a notice by another one being reported as unexpected.",
    "baseline_metric": "seeded defects alive: 7 of 13 (run 2026-12-06 10:09 CET, commit 2e0ddf8)",
    "success_criteria": "seeded_defects.py reports 13 of 13 noticed, with every kill by an assertion, and the script runs in under a minute in the gate's nightly tier",
    "dependencies": [
-    "story files are regenerated by the crawler: new hand-written stories go to spec/stories/legacy_v1.json, which the lane owns"
+    "story files are regenerated by the crawler: new hand-written stories go to spec/stories/legacy_v1.json, which the lane owns",
+    "a suffix added to every story changes the story files or tools/gen_robot.py: lane-owned or owner-gated, so the first form is a research tool that appends the suffix to a copy"
    ],
    "estimated_effort": "small",
    "risk": "low",
    "owner_approval_required": true,
    "artifacts": [
     "docs/research/experiments/2026-12-06-seeded-defects.md",
-    "docs/research/experiments/seeded_defects.py"
+    "docs/research/experiments/seeded_defects.py",
+    "docs/research/experiments/2026-12-09-rust-anything.md"
    ],
    "related": [
     "playbook Part 03",
@@ -353,7 +360,8 @@
    "hypothesis": "The next unit can be chosen from the backlog and the status by rule, with a task text generated from evidence, instead of from a fixed list of divergences.",
    "evidence": [
     "tools/supervisor.py: two kinds of work exist, divergence:<id> and widget:<id>; the task text is hard-coded in task_text()",
-    "docs/research/experiment-backlog.json: this list"
+    "docs/research/experiment-backlog.json: this list",
+    "2026-12-09-rust-anything.md, M4: its obligations ledger is a work list built from the source and the recorded files alone, one item per obligation, and --check names what blocks done"
    ],
    "affected_components": [
     "tools/supervisor.py"
@@ -369,10 +377,12 @@
    "risk": "medium: an agent must never change what judges it",
    "owner_approval_required": true,
    "artifacts": [
-    "docs/prompts/process-improvement.md"
+    "docs/prompts/process-improvement.md",
+    "docs/research/experiments/2026-12-09-rust-anything.md"
    ],
    "related": [
-    "docs/prompts/supervisor-brief.md"
+    "docs/prompts/supervisor-brief.md",
+    "IMP-026"
    ]
   },
   {
@@ -607,14 +617,15 @@
     "2026-12-06-seeded-defects.md, probes: of 8 requests 2 give different answers (addwallet with a foreign key of path /49h/1h/0h; an unknown command) and 3 malformed requests are accepted by both",
     "rust/model/src/lib.rs:905 warns about a foreign key only for '/84h/1h/0h'; python/specter_harness/spec.py:734-738 warns for every path but '/44h/1h/0h'; the legacy firmware warns whenever the key is not ours (src/apps/wallets/manager.py:679)",
     "python/specter_harness/expectations.py:57-59 against rust/model/tests/stories.rs: 'message' is exact membership in Python and a substring of the message in Rust",
-    "2026-12-06, legacy simulator, fingerprint and xpub for 8 paths after a typed phrase (docs/research/experiments/2026-12-06-experiment-d-wallet-core.md): the firmware answers 9 of 9 for a valid mnemonic and refuses the crawler's phrase (wrong checksum) with the alert 'Keystore error'; the table answers in every case"
+    "2026-12-06, legacy simulator, fingerprint and xpub for 8 paths after a typed phrase (docs/research/experiments/2026-12-06-experiment-d-wallet-core.md): the firmware answers 9 of 9 for a valid mnemonic and refuses the crawler's phrase (wrong checksum) with the alert 'Keystore error'; the table answers in every case",
+    "2026-12-09-rust-anything.md, M5: its recorder generates 200 cases per function from the types and pools of edge values, each export that fails on purpose needs a recorded failing case, and every gate run sends fresh inputs from a new seed and one-change perturbations through the original and the port"
    ],
    "affected_components": [
     "rust/model/src/lib.rs",
     "python/specter_harness/spec.py",
     "spec/stories/legacy_v1.json"
    ],
-   "experiment": "A nightly differential run: generate host requests (valid, malformed, unknown, foreign keys, each confirm and cancel) and require the same first popup and the same answer from both models; record the legacy answer on the simulator for the generated set.",
+   "experiment": "A nightly differential run: generate host requests (valid, malformed, unknown, foreign keys, each confirm and cancel) and require the same first popup and the same answer from both models; record the legacy answer on the simulator for the generated set. From the rust-anything spike (2026-12-09-rust-anything.md, M5): a grammar per command gives the cases (empty, malformed, wrong type, huge, unicode); each command that refuses on purpose gets a case that it refuses; and each recorded request is replayed with one change, a character, a sign or an item swapped, added or removed, that both models must answer the same way.",
    "baseline_metric": "probes run: 8; divergent: 2; malformed requests refused by the models: 0 of 3",
    "success_criteria": "the generated set of one night gives 0 divergences between the models and 0 malformed requests accepted; the legacy answers are recorded",
    "dependencies": [
@@ -624,7 +635,8 @@
    "risk": "low",
    "owner_approval_required": true,
    "artifacts": [
-    "docs/research/experiments/2026-12-06-seeded-defects.md"
+    "docs/research/experiments/2026-12-06-seeded-defects.md",
+    "docs/research/experiments/2026-12-09-rust-anything.md"
    ],
    "related": [
     "IMP-001",
@@ -1017,13 +1029,14 @@
     "2026-12-07 08:06 UTC: tools/supervisor.py --check-worklist on the landed tree (origin/main a9efa43): 0 of 2 work-list stories replay, queue (empty)",
     "tools/status.py on the same tree: templates fully rendered by the Slint window: 23/23; pending widget types: none; port map: 91 done, 56 no test, 1 no ui element; transitions 118/272 fired, 58 need hardware fixtures; states 74/108 seen, 25 hardware-only; host commands 8/18 exercised",
     "owner's direction of 2026-12-07: test on hardware (flash the legacy firmware, run the stories on the device, screenshots, then the Rust port, then both devices in parallel); brief in docs/research/experiments/2026-12-07-hardware-hil/spike-brief.md",
-    "2026-12-07 08:50 UTC, hardware spike step 0 (lane specte-hil-spike): the hardware route is inventoried and nothing was changed on the bench (docs/research/experiments/2026-12-07-hardware-hil/step0-inventory.md in the worktree specte-rs-hil-spike). One story on the board needs four things before it can be queued: the owner's word to flash, after a backup of the board's present image; the seat place made acquirable; a trace console in the firmware (IMP-027); and target=serial (IMP-013). The queue stays empty until then."
+    "2026-12-07 08:50 UTC, hardware spike step 0 (lane specte-hil-spike): the hardware route is inventoried and nothing was changed on the bench (docs/research/experiments/2026-12-07-hardware-hil/step0-inventory.md in the worktree specte-rs-hil-spike). One story on the board needs four things before it can be queued: the owner's word to flash, after a backup of the board's present image; the seat place made acquirable; a trace console in the firmware (IMP-027); and target=serial (IMP-013). The queue stays empty until then.",
+    "2026-12-09-rust-anything.md, M4: its obligations ledger lists, per family, what the original offers as complete, partial or unknown, with each site it could not enumerate and why; each item is linked to the cases that exercise it; --check names what blocks done; a waiver writes an ADR and an attestation carries a fingerprint and goes stale (its DECISIONS.md:156). Read on origin/main 4d74729: 10 of 18 host commands are exercised by no story (addasset, backup, coldcard / specter / bluewallet exports, dumpassets, getrandom, import_mnemonic, set_mnemonic, showaddr, slip77, verify_address); 71 of 108 states and 118 of 272 transitions are."
    ],
    "affected_components": [
     "tools/supervisor.py",
     "tools/status.py"
    ],
-   "experiment": "Decide and build the next unit source for what is left: more stories (each port-map row without a test, each unexercised host command), hardware fixtures (IMP-013: one story on the board), or both. Measure the queue after each.",
+   "experiment": "Decide and build the next unit source for what is left: more stories (each port-map row without a test, each unexercised host command), hardware fixtures (IMP-013: one story on the board), or both. Measure the queue after each. A shape for that source, from the rust-anything spike (2026-12-09-rust-anything.md, M4): one ledger built from the data that exists, one row per port-map row without a test, legacy item stubbed, host command never exercised and transition never fired; each row exercised, uncovered, waived with a reason, or in need of hardware; the uncovered rows that need no hardware are the units.",
    "baseline_metric": "queue empty on origin/main a9efa43; 23 of 23 templates fully rendered; 56 port-map rows without a test; 58 transitions need hardware fixtures",
    "success_criteria": "defined by the owner: which gap makes a template a unit, and what proves it closed",
    "dependencies": [
@@ -1035,11 +1048,13 @@
    "owner_approval_required": true,
    "artifacts": [
     "docs/research/experiments/2026-12-07-imp-021-replay-before-dispatch.md",
-    "docs/research/experiments/2026-12-07-hardware-hil/spike-brief.md"
+    "docs/research/experiments/2026-12-07-hardware-hil/spike-brief.md",
+    "docs/research/experiments/2026-12-09-rust-anything.md"
    ],
    "related": [
     "IMP-013",
-    "IMP-021"
+    "IMP-021",
+    "IMP-009"
    ]
   },
   {
