@@ -454,7 +454,9 @@ mod tests {
             branch: u32,
             network: &str,
         ) -> Result<Option<ShownAddress>, String> {
-            self.told(format!("wallet_address {wallet:?} {index} {branch} {network:?}"));
+            self.told(format!(
+                "wallet_address {wallet:?} {index} {branch} {network:?}"
+            ));
             Ok(None)
         }
         fn show_address(
@@ -547,99 +549,105 @@ mod tests {
     /// come back as. The arguments differ from one another, so that two of them swapped
     /// in a forward are seen. The list is as long as `Method::ALL`: a method added there
     /// does not compile without a row here.
-    const ASKED: [(&str, fn(&mut TimedCrypto)); Method::ALL.len()] = [
-        (
-            r#"answer "fingerprint" "the args" "regtest""#,
-            |wallet| ok(wallet.answer("fingerprint", "the args", "regtest"), "answer".into()),
-        ),
-        (
-            r#"sign_message "m/0 sign me" "main""#,
-            |wallet| ok(wallet.sign_message("m/0 sign me", "main"), "sign_message".into()),
-        ),
-        (
-            r#"show_message "m/84h/0h sign this" "testnet""#,
-            |wallet| no(wallet.show_message("m/84h/0h sign this", "testnet"), "refused"),
-        ),
-        (
-            r#"wallet_address "Registered" 3 1 "signet""#,
-            |wallet| ok(wallet.wallet_address("Registered", 3, 1, "signet"), None),
-        ),
+    type Asked = (&'static str, fn(&mut TimedCrypto));
+
+    const ASKED: [Asked; Method::ALL.len()] = [
+        (r#"answer "fingerprint" "the args" "regtest""#, |wallet| {
+            ok(
+                wallet.answer("fingerprint", "the args", "regtest"),
+                "answer".into(),
+            )
+        }),
+        (r#"sign_message "m/0 sign me" "main""#, |wallet| {
+            ok(
+                wallet.sign_message("m/0 sign me", "main"),
+                "sign_message".into(),
+            )
+        }),
+        (r#"show_message "m/84h/0h sign this" "testnet""#, |wallet| {
+            no(
+                wallet.show_message("m/84h/0h sign this", "testnet"),
+                "refused",
+            )
+        }),
+        (r#"wallet_address "Registered" 3 1 "signet""#, |wallet| {
+            ok(wallet.wallet_address("Registered", 3, 1, "signet"), None)
+        }),
         (
             r#"show_address "showaddr" "wpkh m/84h/1h/0h/0/0" "regtest""#,
-            |wallet| ok(wallet.show_address("showaddr", "wpkh m/84h/1h/0h/0/0", "regtest"), None),
+            |wallet| {
+                ok(
+                    wallet.show_address("showaddr", "wpkh m/84h/1h/0h/0/0", "regtest"),
+                    None,
+                )
+            },
         ),
-        (
-            r#"slip77"#,
-            |wallet| ok(wallet.slip77(), "slip77".into()),
-        ),
+        (r#"slip77"#, |wallet| ok(wallet.slip77(), "slip77".into())),
         (
             r#"check_wallet "Cold storage" "wpkh([73c5da0a/84h/1h/0h])""#,
-            |wallet| ok(wallet.check_wallet("Cold storage", "wpkh([73c5da0a/84h/1h/0h])"), true),
+            |wallet| {
+                ok(
+                    wallet.check_wallet("Cold storage", "wpkh([73c5da0a/84h/1h/0h])"),
+                    true,
+                )
+            },
         ),
         (
             r#"add_wallet "Savings" "wpkh([73c5da0a/84h/0h/0h])""#,
-            |wallet| ok(wallet.add_wallet("Savings", "wpkh([73c5da0a/84h/0h/0h])"), ()),
+            |wallet| {
+                ok(
+                    wallet.add_wallet("Savings", "wpkh([73c5da0a/84h/0h/0h])"),
+                    (),
+                )
+            },
         ),
-        (
-            r#"rename_wallet "Savings" "Spending""#,
-            |wallet| wallet.rename_wallet("Savings", "Spending"),
-        ),
-        (
-            r#"remove_wallet "Spending""#,
-            |wallet| wallet.remove_wallet("Spending"),
-        ),
-        (
-            r#"generate 24"#,
-            |wallet| no(wallet.generate(24), "no entropy"),
-        ),
-        (
-            r#"phrase"#,
-            |wallet| ok(wallet.phrase(), "phrase".into()),
-        ),
+        (r#"rename_wallet "Savings" "Spending""#, |wallet| {
+            wallet.rename_wallet("Savings", "Spending")
+        }),
+        (r#"remove_wallet "Spending""#, |wallet| {
+            wallet.remove_wallet("Spending")
+        }),
+        (r#"generate 24"#, |wallet| {
+            no(wallet.generate(24), "no entropy")
+        }),
+        (r#"phrase"#, |wallet| ok(wallet.phrase(), "phrase".into())),
         (
             r#"load_mnemonic "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about""#,
-            |wallet| ok(wallet.load_mnemonic("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"), ()),
+            |wallet| {
+                ok(wallet.load_mnemonic("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"), ())
+            },
         ),
         (
             r#"set_passphrase "correct horse battery staple""#,
-            |wallet| no(wallet.set_passphrase("correct horse battery staple"), "correct horse battery staple"),
+            |wallet| {
+                no(
+                    wallet.set_passphrase("correct horse battery staple"),
+                    "correct horse battery staple",
+                )
+            },
         ),
         (
             r#"mnemonic_is_valid "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong""#,
-            |wallet| assert!(wallet.mnemonic_is_valid("zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong")),
+            |wallet| {
+                assert!(
+                    wallet.mnemonic_is_valid("zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong")
+                )
+            },
         ),
-        (
-            r#"load_kept "wallets/default.json""#,
-            |wallet| ok(wallet.load_kept("wallets/default.json"), ()),
-        ),
-        (
-            r#"unload"#,
-            |wallet| wallet.unload(),
-        ),
-        (
-            r#"lock"#,
-            |wallet| wallet.lock(),
-        ),
-        (
-            r#"unlock"#,
-            |wallet| wallet.unlock(),
-        ),
-        (
-            r#"is_locked"#,
-            |wallet| assert!(!wallet.is_locked()),
-        ),
-        (
-            r#"review "cHNidP8BAAA=" "regtest""#,
-            |wallet| ok(wallet.review("cHNidP8BAAA=", "regtest"), Review::default()),
-        ),
-        (
-            r#"sign Provided"#,
-            |wallet| ok(wallet.sign(Sighash::Provided), "sign".into()),
-        ),
-        (
-            r#"cancel"#,
-            |wallet| wallet.cancel(),
-        ),
+        (r#"load_kept "wallets/default.json""#, |wallet| {
+            ok(wallet.load_kept("wallets/default.json"), ())
+        }),
+        (r#"unload"#, |wallet| wallet.unload()),
+        (r#"lock"#, |wallet| wallet.lock()),
+        (r#"unlock"#, |wallet| wallet.unlock()),
+        (r#"is_locked"#, |wallet| assert!(!wallet.is_locked())),
+        (r#"review "cHNidP8BAAA=" "regtest""#, |wallet| {
+            ok(wallet.review("cHNidP8BAAA=", "regtest"), Review::default())
+        }),
+        (r#"sign Provided"#, |wallet| {
+            ok(wallet.sign(Sighash::Provided), "sign".into())
+        }),
+        (r#"cancel"#, |wallet| wallet.cancel()),
     ];
 
     /// A clock a test moves: every reading is the last one plus the next step of its list.
@@ -777,11 +785,25 @@ mod tests {
             assert_eq!(said, wanted, "the call {}, from zero", at);
         }
         for (method, (said, _)) in Method::ALL.iter().zip(ASKED) {
-            assert_eq!(stats.get(*method).calls, 1, "the figures of {}", method.name());
-            assert!(said.starts_with(method.name()), "{said} is not a call of {}", method.name());
+            assert_eq!(
+                stats.get(*method).calls,
+                1,
+                "the figures of {}",
+                method.name()
+            );
+            assert!(
+                said.starts_with(method.name()),
+                "{said} is not a call of {}",
+                method.name()
+            );
         }
         let said = stats.json();
-        let mut names: Vec<&str> = said.as_object().unwrap().keys().map(String::as_str).collect();
+        let mut names: Vec<&str> = said
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
         names.sort_unstable();
         let mut wanted: Vec<&str> = Method::ALL.iter().map(|method| method.name()).collect();
         wanted.sort_unstable();
