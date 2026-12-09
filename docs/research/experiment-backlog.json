@@ -328,12 +328,19 @@
     "2026-12-06-seeded-defects.md: 13 seeded defects, 6 noticed, 7 alive; the alive ones are a missing confirm button, a cancel that wipes, guards removed, the wipe threshold removed, an extra button",
     "python/specter_harness/expectations.py:60-69: 'buttons' means 'these are present'; 0 of 99 stories use buttons_exact, and the Rust test has no buttons_exact",
     "the 82 recorded stories killed no defect by an assertion on their own; four security defects were each noticed by exactly one hand-written story",
-    "2026-12-09-rust-anything.md, M3 and M6: its selftest plants 16 wrong ports and one correct port, each must be refused by the check meant for it, a catch by another check fails the run, and a known gap is a row with its reason (34 rows, 30 caught, 2 known gaps, its docs/how-it-works.md:646-649); its state exploration records each transition followed by the calls that tell the state it reaches from every other state found, after one recorded call per transition let a port that kept the wrong state pass all 356 cases (its DECISIONS L22)"
+    "2026-12-09-rust-anything.md, M3 and M6: its selftest plants 16 wrong ports and one correct port, each must be refused by the check meant for it, a catch by another check fails the run, and a known gap is a row with its reason (34 rows, 30 caught, 2 known gaps, its docs/how-it-works.md:646-649); its state exploration records each transition followed by the calls that tell the state it reaches from every other state found, after one recorded call per transition let a port that kept the wrong state pass all 356 cases (its DECISIONS L22)",
+    "2026-12-09-probe-suffix.md, at 549e920 (the same numbers at 0dadbef): 23 planted defects, 14 apply to main and 9 edit code main does not have; the repository notices 9 (6 by stories, 3 by Rust tests of the wallet lane) and lets 5 through: SD-04, SD-05, SD-12, SD-13, SD-21",
+    "docs/research/experiments/probe_suffix.py: twins of the 124 stories with probes after each step notice 2 of the 5 (SD-04, SD-05: 95 twins each, 53 of the gate tier); with the whole screen read, 3 (adds SD-21)",
+    "SD-12 and SD-13 are out of reach, not under-read: 0 of 124 stories stand in the settings menu without a key or on the PIN screen when the wipe is due (probe_suffix.py --reach)",
+    "both models agree at all 898 probe points on the pristine copy; the experiment found #92 (the Python model keeps the frame of a host command without a screen) and #93 (the Rust story replay reports the popup of an earlier request)",
+    "SD-01, SD-02 and SD-03, alive on 2026-12-06, are noticed now by rust/model/tests/crypto.rs: the_wipe_ends_the_lock, a_wipe_unloads_the_wallet, a_key_reaches_the_wallet_by_where_it_comes_from"
    ],
    "affected_components": [
     "spec/stories/legacy_v1.json",
     "rust/model/tests/stories.rs",
-    "docs/research/experiments/seeded_defects.py"
+    "docs/research/experiments/seeded_defects.py",
+    "python/specter_harness/spec.py",
+    "rust/model/src/lib.rs"
    ],
    "experiment": "Write the stories that kill SD-01 to SD-05, SD-12 and SD-13, confirm each on the legacy simulator, re-run seeded_defects.py. Two rules from the rust-anything spike (2026-12-09-rust-anything.md, M3 and M6): the seven stories are one suffix added to stories, the host fingerprint, listwallets and the exact buttons of the screen reached after the last step, compared on every executor; and each planted defect names the story and the assertion meant to notice it, a notice by another one being reported as unexpected.",
    "baseline_metric": "seeded defects alive: 7 of 13 (run 2026-12-06 10:09 CET, commit 2e0ddf8)",
@@ -348,13 +355,16 @@
    "artifacts": [
     "docs/research/experiments/2026-12-06-seeded-defects.md",
     "docs/research/experiments/seeded_defects.py",
-    "docs/research/experiments/2026-12-09-rust-anything.md"
+    "docs/research/experiments/2026-12-09-rust-anything.md",
+    "docs/research/experiments/probe_suffix.py",
+    "docs/research/experiments/2026-12-09-probe-suffix.md",
+    "docs/research/experiments/2026-12-09-probe-suffix/"
    ],
    "related": [
     "playbook Part 03",
     "docs/research/statechart-spec-codegen.md"
    ],
-   "measured": "2026-12-06 10:09 CET, commit 2e0ddf8: 13 defects seeded, 6 noticed, 7 alive; 0 noticed only by the nightly stories; 5 noticed by exactly one hand-written story each, 1 by the integrity check"
+   "measured": "2026-12-06 10:09 CET, commit 2e0ddf8: 13 defects seeded, 6 noticed, 7 alive; 0 noticed only by the nightly stories; 5 noticed by exactly one hand-written story each, 1 by the integrity check; 2026-12-09 17:10 CET, commit 549e920 (the same numbers at 0dadbef): 23 planted defects, 14 apply, 9 edit code main does not have; 9 noticed (6 by stories, 3 by Rust tests of the wallet lane), 5 let through; twins with probes after each step notice 2 of the 5 (SD-04, SD-05), 3 with the whole screen (SD-21); SD-12 and SD-13 are out of reach of any probe: 0 of 124 stories stand where they show"
   },
   {
    "id": "IMP-009",

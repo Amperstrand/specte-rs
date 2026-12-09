@@ -1,0 +1,8 @@
+$ python3 docs/research/experiments/probe_suffix.py --pristine . --reach
+where the stories stand, 124 stories, model of /root/src/worktrees/specte-rs-rust-anything
+  95 stories stand on the home menu  {'nightly': 42, 'recorded': 27, 'hand-written': 26}
+  28 stories stand in the settings menu, the recovery phrase offered  {'recorded': 9, 'hand-written': 5, 'nightly': 14}
+   0 stories stand in the settings menu, the recovery phrase not offered  {}
+   5 stories stand on the PIN screen, attempts left  {'recorded': 1, 'nightly': 2, 'hand-written': 2}
+   0 stories stand on the PIN screen, the wipe due  {}
+   2 stories stand on the wipe prompt  {'recorded': 1, 'nightly': 1}

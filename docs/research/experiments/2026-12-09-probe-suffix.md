@@ -1,0 +1,159 @@
+# IMP-008, probes after each step: the gate lets 5 of 14 planted defects through, and the probes notice 2 of them (3 with the whole screen)
+
+Experiment of 2026-12-09, from 17:10 CET, on host ai-legion, by the session of the owner (Herdr
+pane `w16:p3W`, worktree `specte-rs-rust-anything`, branch `imp-008/probe-suffix`). On
+`origin/main` at `549e920`. A first run at `0dadbef`, before `549e920` changed how the spec model
+of Python names a request of the host (#71), gave the same numbers. From
+`2026-12-09-rust-anything.md`, M3. The raw outputs are in the directory beside this file. The unit
+is #94; what was found on the way is #92 and #93.
+
+## Question
+
+IMP-008: on 2026-12-06 seven planted defects were alive, and nothing said whether a change to the
+stories helped. rust-anything follows every transition with calls that read the state it reaches.
+If every story read the state after each of its steps, would the suites notice what they let
+through? And where they would not: because the probes read too little, or because no story goes
+there?
+
+## Method
+
+1. `docs/research/experiments/probe_suffix.py` gives every story a twin, `<id>.probed`, with
+   probes before each of its steps that acts and at its end: one step that expects the exact list
+   of the buttons on the screen, then the host commands `fingerprint`, `listwallets` and
+   `getlabel`, each with the answer it gives there. The answers are recorded once, from the spec
+   model of Python on the pristine copy. 124 twins, 898 probe points.
+2. The twins live in `spec/stories/zz_probes.json` of a copy, never of a checkout. Both replays
+   run stories and twins together: `tools/validate_spec.py` in the Python model, the Rust story
+   test in the Rust model. Each planted defect of `seeded_defects.py` is applied to the copy, the
+   spec is compiled, both replays run, and the tool prints two columns: what the repository
+   notices, and what the probes add (twins that fail while their story passes).
+3. Probe set 1 reads the buttons and the three host answers. Probe set 2 (`--whole-screen`) also
+   expects the title, the note and the message of the screen, exact. The stories expect a message
+   in 4 of their 792 screen expectations.
+4. A twin that fails on the pristine copy is no defect: it is a place where a model does not
+   answer as the recording says. Its probe step is blanked and the place is listed.
+5. `--reach` counts, on the Python model, the stories that stand in each state where a surviving
+   defect would show.
+
+The copy carries one line that `main` does not have (#92): the spec model of Python keeps the
+frame a host command pushed although no screen opened, and the probes are such commands. Without
+the line no twin could run. `--stale-frame` shows it on any checkout.
+
+## Result
+
+23 planted defects; 14 apply to `main`. The other 9 (SD-07, SD-15 to SD-20, SD-23, SD-24) edit
+code that `main` does not have: `seeded_defects.py` was written against the tree of the
+test-quality lane. One of the nine, SD-19, plants the defect of #92 by removing its fix; on `main`
+there is nothing to remove. The column "what it plants" quotes the script.
+
+| defect | what it plants | what the repository notices | set 1 | set 2 |
+|---|---|---|---|---|
+| SD-01 | missing confirmation button | 3 Rust tests of the wallet lane | nothing | not run |
+| SD-02 | cancellation that incorrectly performs the action | 2 Rust tests, one nightly story | nothing | not run |
+| SD-03 | incorrect state after an action (wipe keeps secrets) | 2 Rust tests of the wallet lane | nothing | not run |
+| SD-04 | guard removed (menu item shown when it must not be) | nothing | 95 twins, 53 of the gate tier | the same 95 |
+| SD-05 | extra dangerous button | nothing | 95 twins, 53 of the gate tier | the same 95 |
+| SD-06 | confirmation check bypassed (PIN mismatch accepted) | a hand-written story | nothing | not run |
+| SD-08 | cancellation that incorrectly produces a signature (PSBT) | a hand-written story | nothing | not run |
+| SD-09 | cancellation that incorrectly produces a signature (message) | a hand-written story | nothing | not run |
+| SD-11 | wrong text on a main screen | 80 stories of the three tiers | nothing | not run |
+| SD-12 | guard removed (recovery phrase offered without a key) | nothing | nothing | nothing |
+| SD-13 | security threshold removed (no wipe after wrong PINs) | nothing | nothing | nothing |
+| SD-14 | button without function | one recorded and one nightly story | nothing | not run |
+| SD-21 | wrong text on a confirmation prompt (wipe) | nothing | nothing | 2 twins, 1 of the gate tier |
+| SD-22 | wrong number on an alert (PIN attempts left) | a hand-written story | nothing | not run |
+
+- The regular gate lets 5 of the 14 through: SD-04, SD-05, SD-12, SD-13, SD-21. Probe set 1
+  notices 2 of them, probe set 2 notices 3.
+- SD-04 and SD-05 are noticed at once by every twin that stands on the home menu. The first is
+  `bip85.derive_mnemonic.probed`, through the buttons of the menu. The gate tier is the
+  hand-written and the recorded stories.
+- SD-21 lived in the message of the wipe prompt. Two stories stand there, one of the gate tier
+  (`crawl.036.probed`); with the whole screen read, both notice.
+- SD-12 and SD-13 are out of reach of any probe, because no story goes where they show
+  (`reach.txt`):
+
+      95 stories stand on the home menu
+      28 stories stand in the settings menu, the recovery phrase offered
+       0 stories stand in the settings menu, the recovery phrase not offered
+       5 stories stand on the PIN screen, attempts left
+       0 stories stand on the PIN screen, the wipe due
+       2 stories stand on the wipe prompt
+
+- On the pristine copy both models agree at every probe point of set 1: 124 twins pass in the
+  Python model and in the Rust model, 0 disagreements. With the whole screen there is one place,
+  `host.setlabel.probed`, and it is the one of #93.
+
+SD-01, SD-02 and SD-03 were alive on 2026-12-06. The Rust tests that notice them now are in
+`rust/model/tests/crypto.rs`: `the_wipe_ends_the_lock`, `a_wipe_unloads_the_wallet`, and for
+SD-01 `a_key_reaches_the_wallet_by_where_it_comes_from`.
+
+Set 1 ran in 2 min 53 s and set 2 in 1 min 18 s, with a warm build directory and 4 jobs; the
+lowest MemAvailable was 8,624 MiB. The 124 twins have 4,546 steps.
+
+## What this says
+
+1. A probe reads more of each state a story reaches; it does not reach a state no story reaches.
+   898 reads were added, and they noticed the two survivors that live on the home menu, where 95
+   stories stand. The two others need a story that walks there.
+2. The text of a screen is the least read thing in the stories: a message in 4 of 792 screen
+   expectations. One survivor lived only in a message, and the buttons of its screen were right.
+3. Both models answer the same at every state the stories reach, for what was asked here: 898
+   points, in one run of each replay.
+4. A planted-defect script goes stale in two ways: its plants stop applying when the code they
+   edit is not there (9 of 23), and its record stops being true when another lane lands the tests
+   (3 of the 7 that were alive).
+
+## Limits
+
+- The planted defects are defects of menus and flows. Nothing here measures the crypto.
+- The twins follow the steps of their stories. They explore nothing.
+- The expected answers are recorded from the spec model of Python. A twin says: the Rust model
+  answers as the Python model does on the pristine copy. Wrong alike, a twin passes.
+- `fingerprint` is an answer from a table in both models (`python/specter_harness/spec.py:877`:
+  the fingerprint of the test mnemonic whenever the story sets `test_mnemonic`), so it says in no
+  story whether a key is on the device. SD-03 is noticed by the wallet tests, not by a probe.
+- The twins ran in the two models. No executor was asked; the board reads `buttons_exact` since
+  #78, and nothing here ran on it.
+- The numbers hold for the copy with the line of #92. Without it, a story that pressed Back after
+  a host command without a screen would read one screen in the Python model and another in the
+  Rust model.
+
+## Next
+
+The asks are in #94.
+
+1. The line of #92 on `main`. It exists on `origin/amperstrand/test-quality` (`9a00b70`, banked on
+   2026-12-09): `main` does not have it, and that branch carries no story or test that keeps it.
+2. Whether the twins become a generated suite. A set costs one run of `validate_spec.py` and one
+   of `cargo test`. A standing form changes `spec/stories` or `tools/gen_robot.py`, which are
+   owner-gated.
+3. Two stories that walk where nobody walks: the settings menu of a device without a key (SD-12),
+   the PIN screen when the wipe is due (SD-13). The story files are lane-owned.
+4. Re-anchoring the nine plants of `seeded_defects.py`, with the sixth rule of the record: each
+   plant names the check meant to notice it. A research tool; this lane can take it.
+5. #93: the popup the Rust replay reports for a repeated request.
+
+## Reproduce
+
+On any checkout, read-only:
+
+    python3 docs/research/experiments/probe_suffix.py --pristine . --reach
+    python3 docs/research/experiments/probe_suffix.py --pristine . --stale-frame
+
+On two copies of `549e920` (the tool refuses a checkout):
+
+    mkdir -p /tmp/x/tree /tmp/x/pristine
+    git archive 549e920 | tar -x -C /tmp/x/tree
+    git archive 549e920 | tar -x -C /tmp/x/pristine
+    .venv/bin/python docs/research/experiments/probe_suffix.py --tree /tmp/x/tree \
+        --pristine /tmp/x/pristine --python .venv/bin/python --out /tmp/x/set1.json --jobs 4
+    .venv/bin/python docs/research/experiments/probe_suffix.py --tree /tmp/x/tree \
+        --pristine /tmp/x/pristine --python .venv/bin/python --out /tmp/x/set2.json --jobs 4 \
+        --whole-screen --only SD-04 SD-05 SD-12 SD-13 SD-21
+
+Without `--target` cargo builds beside the copies, a cold build of the model crate; pass a warm
+build directory to keep the run short.
+
+The files beside this record: `probe-set-1.txt` and `probe-set-1.json` (probe set 1, 23 defects),
+`probe-set-2.txt` and `probe-set-2.json` (probe set 2, the five), `reach.txt`, `stale-frame.txt`.

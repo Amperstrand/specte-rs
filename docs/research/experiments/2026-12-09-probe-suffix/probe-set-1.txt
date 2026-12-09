@@ -1,0 +1,48 @@
+twins: 124 stories, 124 twins, 898 probe points, 888 with the exact buttons, 0 probes refused, 0 without a twin
+baseline: 124 twins entered into the ratchet; run again
+baseline green: 124 twins pass in both models (validate 0, cargo 0)
+disagreements: 0
+SD-01    10.6s  stories  0  the repository notices: a Rust test: a_key_reaches_the_wallet_by_where_it_comes_from, a_wipe_unloads_the_wallet, the_wipe_ends_the_lock
+       the probes add: 0 twins, 0 of the gate tier
+SD-02    10.5s  stories  1  the repository notices: a Rust test: a_wipe_unloads_the_wallet, the_wipe_ends_the_lock, stories_replay_in_the_model
+       the probes add: 0 twins, 0 of the gate tier
+SD-03    10.5s  stories  0  the repository notices: a Rust test: a_wipe_unloads_the_wallet, the_wipe_ends_the_lock
+       the probes add: 0 twins, 0 of the gate tier
+SD-04    10.7s  stories  0  the repository notices: nothing
+       the probes add: 95 twins, 53 of the gate tier
+       first: bip85.derive_mnemonic.probed (python): probe buttons_exact: buttons: expected ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Loc
+SD-05    10.6s  stories  0  the repository notices: nothing
+       the probes add: 95 twins, 53 of the gate tier
+       first: bip85.derive_mnemonic.probed (python): probe buttons_exact: buttons: expected ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Loc
+SD-06    10.7s  stories  1  the repository notices: a story (hand-written)
+       the probes add: 0 twins, 0 of the gate tier
+SD-07  not applicable      rust fingerprint anchor found 0 times
+SD-08    10.3s  stories  1  the repository notices: a story (hand-written)
+       the probes add: 0 twins, 0 of the gate tier
+SD-09    10.4s  stories  1  the repository notices: a story (hand-written)
+       the probes add: 0 twins, 0 of the gate tier
+SD-11    11.0s  stories 80  the repository notices: a story (hand-written, nightly, recorded)
+       the probes add: 0 twins, 0 of the gate tier
+SD-12    10.7s  stories  0  the repository notices: nothing
+       the probes add: nothing
+SD-13    10.7s  stories  0  the repository notices: nothing
+       the probes add: nothing
+SD-14    10.7s  stories  2  the repository notices: a story (nightly, recorded)
+       the probes add: 0 twins, 0 of the gate tier
+SD-15  not applicable      anchor not found once in spec.py: 'self.host_result = xpub_path_error(request)'
+SD-16  not applicable      anchor not found once in spec.py: '    return None if carrier else "error: Can\'t find'
+SD-17  not applicable      anchor not found once in spec.py: '        meta = self.spec["story_meta"].get("test_m'
+SD-18  not applicable      anchor not found once in spec.py: '        meta = self.spec["story_meta"].get("test_m'
+SD-19  not applicable      anchor not found once in spec.py: '        # no popup was opened: the frame pushed ab'
+SD-20  not applicable      anchor not found once in spec.py: '        if was_in_host and target == "$pop" and se'
+SD-21    10.7s  stories  0  the repository notices: nothing
+       the probes add: nothing
+SD-22    10.9s  stories  1  the repository notices: a story (hand-written)
+       the probes add: 0 twins, 0 of the gate tier
+SD-23  not applicable      anchor not found once in spec.py: 'any(m in request[:40] for m in ("&", "tr(", "wsh("'
+SD-24  not applicable      anchor not found once in spec.py: '    return "&".join(parts[:-1]) if len(parts) > 1 '
+
+planted defects run: 23
+the regular gate lets through: 5 ['SD-04', 'SD-05', 'SD-12', 'SD-13', 'SD-21']
+of those, the probes notice:   2 ['SD-04', 'SD-05']
+tree restored: True
