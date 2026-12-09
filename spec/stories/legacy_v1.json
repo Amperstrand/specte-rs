@@ -1339,6 +1339,55 @@
       ]
     },
     {
+      "id": "host.getrandom",
+      "title": "getrandom with a negative count, or one over a thousand, is refused before any screen; the line of a negative count carries the count",
+      "tags": [
+        "host",
+        "usb"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true,
+          "usb_pre_enabled": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "action": "host",
+          "request": "getrandom -1",
+          "expect": {
+            "response": "error: Seriously? -1 bytes? No..."
+          }
+        },
+        {
+          "action": "host",
+          "request": "getrandom 1001",
+          "expect": {
+            "response": "error: Sorry, 1k bytes max."
+          }
+        }
+      ]
+    },
+    {
       "id": "host.addwallet",
       "title": "addwallet asks for confirmation; decline is 'error: User cancelled', accept lists the wallet",
       "tags": [

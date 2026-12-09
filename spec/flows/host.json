@@ -159,9 +159,10 @@
       "response": "<hex entropy, 32 bytes by default, max 1000>",
       "gui": [],
       "errors": {
-        "negative": "error: Application error: Seriously? -1 bytes? No...",
-        "too many": "error: Application error: Sorry, 1k bytes max."
+        "negative": "error: Seriously? -1 bytes? No...",
+        "too many": "error: Sorry, 1k bytes max."
       },
+      "note": "the app reads the count after the prefix: one that is no number leaves the default of 32 bytes, and a negative count, or one over 1000, is refused before any screen, the line of a negative count carrying the count (src/apps/getrandom.py:31-40); the USB host answers \"error: \" and the message of the error alone (src/hosts/usb.py:169-170: the error has no way to print its name, src/errors.py)",
       "source": "src/apps/getrandom.py:18"
     },
     {
