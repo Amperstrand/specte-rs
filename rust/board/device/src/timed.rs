@@ -105,6 +105,7 @@ pub enum Method {
     Generate,
     Phrase,
     LoadMnemonic,
+    SetPassphrase,
     MnemonicIsValid,
     LoadKept,
     Unload,
@@ -133,6 +134,7 @@ impl Method {
             Method::Generate => "generate",
             Method::Phrase => "phrase",
             Method::LoadMnemonic => "load_mnemonic",
+            Method::SetPassphrase => "set_passphrase",
             Method::MnemonicIsValid => "mnemonic_is_valid",
             Method::LoadKept => "load_kept",
             Method::Unload => "unload",
@@ -145,7 +147,7 @@ impl Method {
         }
     }
 
-    const ALL: [Method; 22] = [
+    const ALL: [Method; 23] = [
         Method::Answer,
         Method::SignMessage,
         Method::ShowMessage,
@@ -159,6 +161,7 @@ impl Method {
         Method::Generate,
         Method::Phrase,
         Method::LoadMnemonic,
+        Method::SetPassphrase,
         Method::MnemonicIsValid,
         Method::LoadKept,
         Method::Unload,
@@ -187,6 +190,7 @@ pub struct Stats {
     generate: Stat,
     phrase: Stat,
     load_mnemonic: Stat,
+    set_passphrase: Stat,
     mnemonic_is_valid: Stat,
     load_kept: Stat,
     unload: Stat,
@@ -232,6 +236,7 @@ impl Stats {
             Method::Generate => &self.generate,
             Method::Phrase => &self.phrase,
             Method::LoadMnemonic => &self.load_mnemonic,
+            Method::SetPassphrase => &self.set_passphrase,
             Method::MnemonicIsValid => &self.mnemonic_is_valid,
             Method::LoadKept => &self.load_kept,
             Method::Unload => &self.unload,
@@ -364,6 +369,12 @@ impl Crypto for TimedCrypto {
         })
     }
 
+    fn set_passphrase(&mut self, passphrase: &str) -> Result<bool, String> {
+        self.timed_mut(Method::SetPassphrase, |wallet| {
+            wallet.set_passphrase(passphrase)
+        })
+    }
+
     fn load_kept(&mut self, from: &str) -> Result<(), String> {
         self.timed_mut(Method::LoadKept, |wallet| wallet.load_kept(from))
     }
@@ -478,6 +489,11 @@ mod tests {
             self.says("load_mnemonic");
             Ok(())
         }
+        fn set_passphrase(&mut self, p: &str) -> Result<bool, String> {
+            self.says("set_passphrase");
+            // what came with the call goes back in the refusal: the test reads it there
+            Err(p.to_string())
+        }
         fn mnemonic_is_valid(&self, _w: &str) -> bool {
             self.says("mnemonic_is_valid");
             true
@@ -545,6 +561,7 @@ mod tests {
         let (mut wallet, stats) = harness(&[
             7, 5, // answer: began 7, ended 12: 5
             1, 30, // load_mnemonic: 30
+            9, 40, // set_passphrase: 40
             2, 3, // show_message: 3
             6, 11, // show_address: 11
             8, 9, // wallet_address: 9
@@ -555,6 +572,10 @@ mod tests {
             Ok("answer".into())
         );
         assert!(wallet.load_mnemonic("abandon abandon about").is_ok());
+        assert_eq!(
+            wallet.set_passphrase("correct horse battery staple"),
+            Err("correct horse battery staple".to_string())
+        );
         assert_eq!(
             wallet.show_message("m/0 sign me", "regtest"),
             Err("refused".to_string())
@@ -589,6 +610,7 @@ mod tests {
             }
         );
         assert_eq!(stats.get(Method::Sign).worst_us, 100);
+        assert_eq!(stats.get(Method::SetPassphrase).last_us, 40);
         // a method never called keeps its zeroes, and is not said
         assert_eq!(stats.get(Method::Review), Figures::default());
         let said = stats.json();
@@ -604,6 +626,7 @@ mod tests {
             [
                 "answer",
                 "load_mnemonic",
+                "set_passphrase",
                 "show_address",
                 "show_message",
                 "sign",

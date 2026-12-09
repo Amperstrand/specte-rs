@@ -946,7 +946,9 @@ def journey_passphrase(device: Device, words: str) -> dict:
     """A passphrase is entered in Settings. The legacy derives the key again from its words
     with it (`src/specter.py`, `settingsmenu`: `self.keystore.set_mnemonic(password=pwd)`),
     so from then on the device has to answer the key of the words and the passphrase, and
-    nothing of the words alone."""
+    nothing of the words alone. With no passphrase typed the key of the words alone is
+    answered again, as the legacy answers it: the input screen starts empty at every showing
+    (`get_input`, `src/gui/async_gui.py`). The journeys that follow need that key."""
     record = {"name": "passphrase", "checks": {}}
     began = time.monotonic()
     record["before"] = key_of(device)
@@ -955,11 +957,16 @@ def journey_passphrase(device: Device, words: str) -> dict:
     device.command(json.dumps({"cmd": "type", "value": PASSPHRASE}))
     device.command(json.dumps({"cmd": "click", "text": DONE}))
     record["after"] = key_of(device)
+    # nothing typed: the screen starts empty, and an empty passphrase gives the words' key
+    device.command(json.dumps({"cmd": "click", "text": "Enter passphrase"}))
+    device.command(json.dumps({"cmd": "click", "text": DONE}))
+    record["taken_back"] = key_of(device)
     device.command(json.dumps({"cmd": "click", "text": BACK}))
     record["derived"] = {"fingerprint": fingerprint_of(words, PASSPHRASE), "xpub": account_of(words, ACCOUNT, PASSPHRASE)[1]}
     record["checks"] = {
         "the_key_is_the_one_of_the_words_and_the_passphrase": record["after"] == record["derived"],
         "nothing_of_the_words_alone_is_answered": record["after"] != record["before"],
+        "the_key_of_the_words_is_answered_again_with_no_passphrase": record["taken_back"] == record["before"],
     }
     record["seconds"] = round(time.monotonic() - began, 3)
     return record
@@ -1129,12 +1136,8 @@ PROBES = {
     "derivation": lambda device, core: journey_derivation(device, TEST_WORDS),
     "passphrase": lambda device, core: journey_passphrase(device, TEST_WORDS),
 }
-KNOWN = {
-    "passphrase": "A passphrase entered in Settings does not change the key: the legacy derives "
-    "the key again from its words with it (src/specter.py, settingsmenu); the port goes on "
-    "answering the key of the words alone (report 5)",
-}
-FIXED = {"session": "#40", "export-more": "#40", "derivation": "#42"}
+KNOWN = {}
+FIXED = {"session": "#40", "export-more": "#40", "derivation": "#42", "passphrase": "#51"}
 
 
 def run(args, port) -> dict:
