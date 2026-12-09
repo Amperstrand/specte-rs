@@ -293,8 +293,8 @@ pub trait Crypto: Send {
     fn load_mnemonic(&mut self, words: &str) -> Result<(), String>;
     /// A passphrase was entered in the settings: the key of the device is derived again
     /// from its words with it, as the legacy does (`set_mnemonic(password=pwd)`,
-    /// src/specter.py:419-424), and is that key until another one is loaded. The passphrase
-    /// is never stored. Says whether the key is another one than it was: then the wallets
+    /// src/specter.py:419-424), and is that key until another one is loaded. The wallet
+    /// keeps no passphrase. Says whether the key is another one than it was: then the wallets
     /// are the default one. A device without a key, or that the user locked: an `Err`.
     fn set_passphrase(&mut self, passphrase: &str) -> Result<bool, String>;
     /// Whether words make a key, as the legacy's `bip39.mnemonic_is_valid` says before it

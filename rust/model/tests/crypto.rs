@@ -291,9 +291,7 @@ fn recovered(wallet: Fake) -> (Model, Log) {
 
 /// The passphrase entered in the settings reaches the wallet when the user is done with
 /// it, and only then: as the legacy derives the key again there (`set_mnemonic(password=pwd)`,
-/// src/specter.py:419-424). What is asked for is what the text area holds, so nothing typed
-/// is an empty passphrase. Where that gives another key the wallets are the default one,
-/// where it gives the key that is loaded they stay; Back asks nothing.
+/// src/specter.py:419-424). Where that gives another key the wallets are the default one.
 #[test]
 fn the_passphrase_of_the_settings_derives_the_key_again() {
     let log = Log::default();
@@ -306,15 +304,37 @@ fn the_passphrase_of_the_settings_derives_the_key_again() {
     assert_eq!(log.so_far(), ["passphrase correct horse battery staple".to_string()]);
     assert_eq!((model.state.as_str(), model.str_var("passphrase_set").as_str()), ("settings", "true"));
     assert_eq!(model.vars.get("wallets"), Some(&Var::List(vec!["Default".into()])));
-    // nothing typed the next time: the wallet is asked for an empty passphrase, as
-    // `get_input` gives it (src/specter.py:420), not for what was typed before
-    model.act(&Action::Click("\u{F053} Back".into())).expect("Back to the menu");
-    model.act(&Action::Click("Settings".into())).expect("the settings again");
-    model.act(&Action::Click("Enter passphrase".into())).expect("the screen again");
-    model.act(&Action::Click("\u{F00C} Done".into())).expect("Done with nothing typed");
-    assert_eq!(log.so_far(), ["passphrase correct horse battery staple".to_string(), "passphrase ".to_string()]);
-    assert_eq!(model.state, "settings");
-    // the key that is loaded again: the wallets of the device stay
+}
+
+/// Nothing typed is an empty passphrase, the key of the words alone again: the screen starts
+/// over where it is entered again (`get_input`, src/gui/async_gui.py:85-97, and
+/// `InputScreen.__init__`, src/gui/screens/input.py:134-135), and the wallet is asked for
+/// what it holds, not for what was typed on it before.
+#[test]
+fn nothing_typed_is_the_key_of_the_words_alone_again() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    for said in ["correct horse battery staple", ""] {
+        model.act(&Action::Click("Settings".into())).expect("the settings");
+        model.act(&Action::Click("Enter passphrase".into())).expect("the screen");
+        if !said.is_empty() {
+            model.act(&Action::Text(said.into())).expect("typing");
+        }
+        model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
+        model.act(&Action::Click("\u{F053} Back".into())).expect("Back to the menu");
+    }
+    assert_eq!(
+        log.so_far(),
+        ["passphrase correct horse battery staple".to_string(), "passphrase ".to_string()]
+    );
+    assert_eq!(model.state, "menu.main");
+}
+
+/// Where the passphrase gives the key that is loaded the wallets stay, as they live under
+/// the fingerprint of the key in the legacy (src/apps/wallets/manager.py:83-99).
+#[test]
+fn the_same_key_again_keeps_the_wallets() {
+    let log = Log::default();
     let same = wallet(&log, Ok(true), one_input(), true);
     same.another_key.set(false);
     let (mut model, _) = model_at("input.passphrase", same);
@@ -323,9 +343,28 @@ fn the_passphrase_of_the_settings_derives_the_key_again() {
     model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
     model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
     assert_eq!(model.vars.get("wallets"), Some(&kept));
-    // Back asks the wallet nothing
-    let other = Log::default();
-    let (mut model, log) = model_at("menu.main", wallet(&other, Ok(true), one_input(), true));
+}
+
+/// A request of the host shown over the passphrase screen does not lose what was typed: the
+/// legacy loads the same screen again when a popup closes (`close_popup`,
+/// src/gui/async_gui.py:62-65), and its text area keeps its text.
+#[test]
+fn a_request_over_the_passphrase_screen_keeps_what_was_typed() {
+    let log = Log::default();
+    let (mut model, log) = model_at("input.passphrase", wallet(&log, Ok(true), one_input(), true));
+    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
+    assert_eq!(model.host_begin(REQUEST).expect("a screen").state, "wallet.confirm");
+    let back = model.act(&Action::Click("Confirm".into())).expect("the request is answered");
+    assert_eq!(back.state, "input.passphrase");
+    model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
+    assert_eq!(log.so_far().pop(), Some("passphrase correct horse battery staple".to_string()));
+}
+
+/// Back asks the wallet for no passphrase, typed or not.
+#[test]
+fn back_on_the_passphrase_screen_asks_for_nothing() {
+    let log = Log::default();
+    let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
     model.act(&Action::Click("Settings".into())).expect("the settings");
     model.act(&Action::Click("Enter passphrase".into())).expect("the screen");
     model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
@@ -333,6 +372,25 @@ fn the_passphrase_of_the_settings_derives_the_key_again() {
     assert_eq!(log.so_far(), Vec::<String>::new());
     assert_eq!(model.state, "settings");
     assert_ne!(model.str_var("passphrase_set"), "true", "nothing is set as done");
+}
+
+/// A wallet that refuses, as one that the user locked does, refuses the tap: the screen
+/// stays and nothing is set as done.
+#[test]
+fn a_passphrase_the_wallet_refuses_is_refused() {
+    let log = Log::default();
+    let locked = wallet(&log, Ok(true), one_input(), true);
+    locked.locked.set(true);
+    let (mut model, _) = model_at("input.passphrase", locked);
+    let wallets = model.vars.get("wallets").cloned();
+    model.act(&Action::Text("correct horse battery staple".into())).expect("typing");
+    assert_eq!(
+        model.act(&Action::Click("\u{F00C} Done".into())),
+        Err("error: Device is locked".to_string())
+    );
+    assert_eq!(model.state, "input.passphrase", "the screen stays");
+    assert_ne!(model.str_var("passphrase_set"), "true");
+    assert_eq!(model.vars.get("wallets"), wallets.as_ref());
 }
 
 /// The model never says a key is loaded that the wallet could not make: the tap that

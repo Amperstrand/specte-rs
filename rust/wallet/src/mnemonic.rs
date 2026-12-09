@@ -18,9 +18,9 @@ pub fn is_valid(mnemonic: &str) -> bool {
 }
 
 /// 64 bytes of PBKDF2-HMAC-SHA512 over the mnemonic, salted with `mnemonic` and the
-/// passphrase, as the legacy takes both (`mnemonic_to_seed` of its embit,
-/// libs/common/embit/src/embit/bip39.py:75-87): the passphrase salts the seed as it was
-/// typed, not in the form NFKD gives it. An invalid mnemonic is a `KeyStoreError`.
+/// passphrase, as the legacy takes both (`mnemonic_to_seed` of the embit vendored in the
+/// firmware, libs/common/embit/src/embit/bip39.py:75-87): the passphrase salts the seed as it
+/// was typed, not in the form NFKD gives it. An invalid mnemonic is a `KeyStoreError`.
 ///
 /// The seed is returned as it is: wiping it is the caller's work. A caller that only
 /// wants the key of it calls [`root_key`].
@@ -34,9 +34,7 @@ pub fn to_seed(mnemonic: &str, passphrase: &str) -> Result<[u8; 64], Error> {
 /// once. The seed is wiped when the key is built, and the key wipes itself when it is
 /// dropped. An invalid mnemonic is a `KeyStoreError`.
 pub fn root_key(mnemonic: &str, passphrase: &str) -> Result<HdKey, Error> {
-    let parsed =
-        Mnemonic::parse_in(Language::English, mnemonic).map_err(|_| Error::KeyStoreError)?;
-    let seed = Zeroizing::new(parsed.to_seed(passphrase));
+    let seed = Zeroizing::new(to_seed(mnemonic, passphrase)?);
     HdKey::from_seed(&seed[..])
 }
 

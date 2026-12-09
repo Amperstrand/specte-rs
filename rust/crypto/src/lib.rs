@@ -250,9 +250,12 @@ impl RealCrypto {
     /// `init_apps`, src/specter.py:419-424). The wallets of the legacy live under the
     /// fingerprint of the key (`WalletManager.init`, src/apps/wallets/manager.py:83-99), so
     /// they stay where the passphrase gives the key that is loaded, and are the default one
-    /// where it gives another key. The passphrase is not kept: a device that starts again
-    /// has the key of the words alone. Nothing is loaded, or the user locked the device:
-    /// the refusal of [`Self::key`]. Says whether the key is another one than it was.
+    /// (`create_default_wallet`, :753-766) where it gives another key. The legacy finds the
+    /// wallets of a key again when the user comes back to it; nothing is kept here of a key
+    /// that was left. The passphrase is not kept, and the words are all the device keeps: the
+    /// legacy reads them from its card when it starts again and has the key of the words
+    /// alone, and here no key survives a start. Nothing is loaded, or the user locked the
+    /// device: the refusal of [`Self::key`]. Says whether the key is another one than it was.
     pub fn with_passphrase(&mut self, passphrase: &str) -> Result<bool, String> {
         let words = self.key()?.words();
         let key = Loaded::load_with(&words, passphrase)?;
