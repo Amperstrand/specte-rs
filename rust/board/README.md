@@ -304,7 +304,11 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   stop or stand by, and the journeys pass as before. Since #86 the worker puts the register
   back: after a write OpenOCD made and the boot, the debugger reads it, writes its reset
   value (`0x0`, RM0090) and reads it again, and the report has the two readings
-  (`dbgmcu_cr`). That writing has not run on a board: it runs when the owner gives the word.
+  (`dbgmcu_cr`). That writing ran on the board on 2026-12-09, at the owner's word, as the
+  batch alone on a board that was up: the register read `0x7` (what the connect of OpenOCD at
+  the write of 11:05 UTC set, kept over the reset that ended that run) and `0x0` after it, and
+  the board was as before, not reset (#86). A whole run with `--writer openocd` has not put
+  that key on a report yet.
 - The image is not independent of where it is built. It carries absolute paths: 9 of the
   checkout (the files of `specte-crypto`, `specte-model` and `specte-wallet`, which the
   board's workspace names by a path outside its root, in the panic locations) and 1 of the
