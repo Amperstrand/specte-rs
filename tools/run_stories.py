@@ -208,6 +208,13 @@ def board_refusals(target: str, wipe: bool, image: Path | None, console: str | N
     if image is None and not spec:
         why.append("--image or --spec is missing: the board's identity is compared with it before anything else "
                    "(--image: the legacy bundle the board has to run; --spec: the legacy commit a port compiled in)")
+    if image is not None:
+        import bundle_identity
+
+        try:
+            bundle_identity.firmware_identity(image.read_bytes())
+        except (OSError, ValueError) as e:
+            why.append(f"--image {image} gives no identity to compare with: {e}")
     if not wipe:
         why.append("--wipe is missing: every story starts on a fresh device, which on a board means "
                    "erasing the device's data and rebooting it")
@@ -288,8 +295,13 @@ def main() -> int:
             need = (want["firmware"], want["head_end"], want["tail_end"])
             if got != need:
                 summary["verdict"] = "the board does not run the image given: nothing ran"
-                print(f"identity: board {got[0][:16]} ends at {got[2]}; image {need[0][:16]} ends at {need[2]}: "
-                      f"the board does not run this bundle, nothing ran", flush=True)
+                if got[0] is None:
+                    print(f"identity: the board names no firmware digest in its identity (it says spec "
+                          f"{ident.get('spec')!r}): it runs no legacy bundle that --image could name; a port of "
+                          f"the legacy firmware is driven with --spec; nothing ran", flush=True)
+                else:
+                    print(f"identity: board {got[0][:16]} ends at {got[2]}; image {need[0][:16]} ends at {need[2]}: "
+                          f"the board does not run this bundle, nothing ran", flush=True)
                 print(json.dumps(summary, ensure_ascii=False), flush=True)
                 return 2
         elif args.spec:
