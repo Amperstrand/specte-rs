@@ -183,8 +183,9 @@
         "prompt.setlabel"
       ],
       "errors": {
-        "empty": "error: Application error: Device label cannot be empty"
+        "empty": "error: Device label cannot be empty"
       },
+      "note": "the app reads the label after the prefix, strips it, and refuses one that is nothing before any screen (src/apps/label.py:33-35); the USB host answers \"error: \" and the message of the error alone (src/hosts/usb.py:169-170: the error has no way to print its name, src/errors.py)",
       "source": "src/apps/label.py:32"
     },
     {

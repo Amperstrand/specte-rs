@@ -5125,6 +5125,13 @@
     {
      "action": "host",
      "expect": {
+      "response": "error: Device label cannot be empty"
+     },
+     "request": "setlabel"
+    },
+    {
+     "action": "host",
+     "expect": {
       "response": "Specter-DIY"
      },
      "request": "getlabel"
@@ -5167,7 +5174,7 @@
     "host",
     "usb"
    ],
-   "title": "setlabel asks for confirmation on the device, getlabel returns the new label"
+   "title": "setlabel with no label is refused before any screen; setlabel asks for confirmation on the device, getlabel returns the new label"
   },
   {
    "id": "host.backup",

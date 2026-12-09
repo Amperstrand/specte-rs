@@ -11,7 +11,9 @@ turns it into something executable:
     spec itself (target=spec) before any implementation exists, and against the
     legacy simulator or the Rust build afterwards with no change.
 
-Nothing here knows LVGL or the legacy code: only the JSON.
+Nothing here knows LVGL or the legacy code, beyond what a label looks like on the
+screen: a glyph of the private-use area is a symbol, and a `#` with six hex digits behind
+it recolours what follows (`plain`), as the Rust model has it. The rest is the JSON.
 """
 
 from __future__ import annotations
@@ -162,15 +164,36 @@ def alias(label: str) -> str:
     return SYMBOL_ALIASES.get(label, label)
 
 
-def normalize_label(label: str | None) -> str:
-    """Comparable form of a button label: LVGL symbols and layout whitespace removed.
+# A run of whitespace as the Rust model counts it (`char::is_whitespace`): the whitespace of
+# Unicode, without the four separators U+001C to U+001F, which Python counts as whitespace.
+_WS_RUN = r"(?:(?![\x1c-\x1f])\s)+"
 
-    A label that consists only of symbols (the bare arrow buttons of the
-    address browser) is kept verbatim so left and right stay distinguishable."""
+
+def normalize_label(label: str | None) -> str:
+    """Comparable form of a button label: LVGL symbols and whitespace removed.
+
+    Two labels that differ in whitespace alone are the same label, as in the Rust model
+    (`normalize_label`, rust/model/src/lib.rs). A label that consists only of symbols (the
+    bare arrow buttons of the address browser) is kept verbatim so left and right stay
+    distinguishable."""
     if label is None:
         return ""
-    stripped = re.sub(r"[\uf000-\uf0ff\s]+", " ", label).strip()
+    stripped = re.sub(r"[\uf000-\uf0ff]+|" + _WS_RUN, "", label)
     return stripped if stripped else label
+
+
+def is_symbol(ch: str) -> bool:
+    """An LVGL symbol (one character): a private-use glyph that has no font outside LVGL."""
+    return len(ch) == 1 and "\uf000" <= ch <= "\uf0ff"
+
+
+def plain(text: str) -> str:
+    """Display text, as the Rust model has it (`plain` in rust/model/src/lib.rs): the LVGL
+    symbols have no font outside LVGL, and a recolour mark ("#708092 " before a label, a
+    closing "#") is a directive to the theme, not text. Every `#` goes, with the six
+    characters behind it when they are hex digits. The whitespace is collapsed."""
+    stripped = "".join(ch for ch in text if not is_symbol(ch))
+    return " ".join(part for part in re.split(_WS_RUN, re.sub(r"#[0-9a-fA-F]{6}|#", "", stripped)) if part)
 
 
 def template(text: Any, variables: dict) -> Any:
@@ -568,32 +591,55 @@ class SpecModel:
             return t
         return None
 
-    def _menu_value(self, label: str) -> Any:
-        st = self.states[self.state]
-        if st.get("menu"):
-            for b in menu_buttons(self.spec["menus"]["menus"][st["menu"]], self.vars):
-                if normalize_label(b["text"]) == normalize_label(alias(label)):
-                    return b.get("value")
-        return label
+    def _variable_text(self, name: str) -> str:
+        """A variable as the Rust model reads it (`str_var`): its text, "" when it is not set or
+        is not a string."""
+        value = self.vars.get(name)
+        return value if isinstance(value, str) else ""
 
-    def _match_templated(self, arg: str, label: str, flags: dict) -> bool:
+    def _button_named(self, label: str | None) -> dict | None:
+        """The button of the screen shown that a click on `label` names, as the Rust model has
+        it (`button_named`): both as `normalize_label` has them and as the screen shows them,
+        without the recolour markup of LVGL that a tap does not send either. `None` when the
+        screen shows no button of that name (a button whose `text` is not a string has no
+        name: the Rust model could not load such a button)."""
+        want = normalize_label(alias(label))
+        for button in self._buttons_of(self.states[self.state]):
+            text = button.get("text")
+            if isinstance(text, str) and normalize_label(plain(text)) == want:
+                return button
+        return None
+
+    def _menu_value(self, label: str | None) -> Any:
+        """The value a click on `label` carries: the value of the button of the screen it names,
+        `None` when there is no such button or it has none (`menu_value` of the Rust model)."""
+        button = self._button_named(label)
+        return button.get("value") if button is not None else None
+
+    def _match_templated(self, arg: str, label: str | None, flags: dict) -> bool:
+        """Whether a click on `label` takes the row whose argument is the template `arg`, as
+        `match_templated` of the Rust model has it (#67): a tap lands on a button that is drawn,
+        so a label the screen does not show is refused."""
         want = normalize_label(alias(label))
         if arg == "{{keystore.load_button}}":
-            return want == normalize_label(self.vars["keystore.load_button"])
+            return want == normalize_label(self._variable_text("keystore.load_button"))
         if arg == "{{keystore.storage_button}}":
-            return want == normalize_label(self.vars["keystore.storage_button"])
+            return want == normalize_label(self._variable_text("keystore.storage_button"))
         if arg.startswith("Switch network"):
-            return want.startswith("Switch network")
+            return want == normalize_label(template(arg, self.vars))
         if arg == "{{network item}}":
             for net, name in NETWORK_NAMES.items():
                 if want == normalize_label(name):
                     flags["$value"] = net
                     return True
             return False
-        if arg in ("{{wallet name}}", "{{item}}", "{{key}}", "{{type}}", "{{format}}", "{{media}}", "{{wallet.name}}"):
-            flags["$value"] = self._menu_value(label)
-            return True
-        return False
+        # any other placeholder ({{item}}, {{wallet name}}, {{key}}...): the clicked entry is the
+        # button it names, and the value of that button is the value of the click
+        button = self._button_named(label)
+        if button is None:
+            return False
+        flags["$value"] = button.get("value")
+        return True
 
     def act(self, action: dict) -> dict:
         """Apply one user action and return the screen snapshot that follows."""
@@ -763,6 +809,14 @@ class SpecModel:
             # makes a screen; src/hosts/usb.py:169-170 answers the error as it prints itself
             self.as_popup = False
             self.host_result = self.spec["commands"]["backup"]["errors"]["invalid"]
+            return {"event": "host", "screen": None, "host_result": self.host_result}
+        if cmd_id == "setlabel" and not request.partition(" ")[2].strip():
+            # src/apps/label.py:33-35: the app reads the label after the prefix, strips it, and
+            # refuses one that is nothing before it makes a screen; a request of the word alone
+            # is left at its end by `get_prefix` (src/app.py), so there is no label to read;
+            # src/hosts/usb.py:169-170 answers the error as it prints itself
+            self.as_popup = False
+            self.host_result = self.spec["commands"]["setlabel"]["errors"]["empty"]
             return {"event": "host", "screen": None, "host_result": self.host_result}
         cmd = self.spec["commands"].get(cmd_id, {})
         gui = cmd.get("gui", [])

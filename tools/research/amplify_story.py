@@ -165,8 +165,9 @@ def replay_repair(spec: dict, story: dict, steps: list[dict], cut: int) -> dict:
         st = copy.deepcopy(st)
         a = st.get("action")
         if a == "click" and i >= cut and st.get("_orig") is not None and snapshot_buttons(last):
-            # the spec model accepts any label on a templated menu row (spec.py, _match_templated);
-            # a button the screen does not show is repaired before the model is asked
+            # the spec model refuses a label the screen does not show on a templated menu row
+            # (spec.py, _match_templated; #67): a button the screen does not show is repaired
+            # before the model is asked
             if norm(st["label"]) not in [norm(b) for b in snapshot_buttons(last)]:
                 by_position(i, st, "is not on the screen")
         if a:

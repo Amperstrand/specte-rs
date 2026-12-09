@@ -236,7 +236,7 @@ bip85.derive_mnemonic
     Device Should Show    screen=menu    buttons=["Wallets", "Settings"]
 
 host.setlabel
-    [Documentation]    setlabel asks for confirmation on the device, getlabel returns the new label
+    [Documentation]    setlabel with no label is refused before any screen; setlabel asks for confirmation on the device, getlabel returns the new label
     [Tags]    host    usb
     [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
     [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/host.setlabel.json
@@ -245,6 +245,7 @@ host.setlabel
     Enter PIN    1234
     Click Button    Generate new key
     Click Button    <DONE>
+    Host Request Should Return    setlabel    error\: Device label cannot be empty
     Host Request Should Return    getlabel    Specter-DIY
     Host Request And Confirm    setlabel Foo    Confirm    screen=prompt    title=\n\nSet device label to\: Foo\n    message=Current device label\: Specter-DIY    response=Foo
     Host Request Should Return    getlabel    Foo
