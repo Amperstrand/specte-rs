@@ -2,9 +2,11 @@
 //! reports a mnemonic with unknown words, a wrong word count or a bad checksum as
 //! `KeyStoreError`, a class no crate returns.
 //!
-//! A device calls [`root_key`]: the seed never leaves the function, and its bytes are
-//! wiped the moment the key is built. The parsed mnemonic, which is the words in another
-//! form, wipes itself when it is dropped (the `zeroize` feature of `bip39`).
+//! A caller that wants the key of the words alone calls [`root_key`]: the seed never
+//! leaves that function, and its bytes are wiped the moment the key is built. One that
+//! needs the seed itself calls [`to_seed`] and wipes it when it is done, as the loader of a
+//! key in `rust/crypto` does. The parsed mnemonic, which is the words in another form, wipes
+//! itself when it is dropped (the `zeroize` feature of `bip39`).
 
 use bip39::{Language, Mnemonic};
 use zeroize::Zeroizing;
