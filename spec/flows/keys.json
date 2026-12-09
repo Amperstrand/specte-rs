@@ -963,7 +963,7 @@
         "seed name": ""
       },
       "source": "src/keystore/flash.py:223 (FlashKeyStore.save_mnemonic -> get_input); keystore told apart by storage_button: flash.py:33 'Flash storage', sdcard.py:25 'Flash & SD card storage'",
-      "note": "the screen of the legacy is a new one at every entry (`InputScreen.__init__`, src/gui/screens/input.py:109-135) and starts from its suggestion, which this screen has none of (src/keystore/flash.py:308, `get_input`): its entry starts empty, whatever was typed on an earlier visit (#84)"
+      "note": "the screen of the legacy is a new one at every entry (`InputScreen.__init__`, src/gui/screens/input.py:109-135) and starts from its suggestion, the first word of the mnemonic (src/keystore/flash.py:223), which the model has not: its entry starts empty, whatever was typed on an earlier visit (#84)"
     },
     {
       "from": "storage.flash",
@@ -991,7 +991,7 @@
         "seed name": ""
       },
       "source": "src/keystore/sdcard.py:66",
-      "note": "the screen of the legacy is a new one at every entry (`InputScreen.__init__`, src/gui/screens/input.py:109-135) and starts from its suggestion, which this screen has none of (src/keystore/flash.py:308, `get_input`): its entry starts empty, whatever was typed on an earlier visit (#84)"
+      "note": "the screen of the legacy is a new one at every entry (`InputScreen.__init__`, src/gui/screens/input.py:109-135) and starts from its suggestion, the first word of the mnemonic (src/keystore/sdcard.py:66), which the model has not: its entry starts empty, whatever was typed on an earlier visit (#84)"
     },
     {
       "from": "storage.name",

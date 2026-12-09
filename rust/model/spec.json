@@ -20031,6 +20031,11 @@
      "key": "settings.is_current",
      "op": "set",
      "value": true
+    },
+    {
+     "key": "passphrase",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
@@ -20051,6 +20056,11 @@
      "key": "settings.is_current",
      "op": "set",
      "value": true
+    },
+    {
+     "key": "passphrase",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/specter.py:421 (pwd None -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",

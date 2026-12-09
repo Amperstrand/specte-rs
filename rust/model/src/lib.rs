@@ -620,8 +620,10 @@ impl Model {
         self.vars.get(key).map(|v| v.as_str()).unwrap_or_default()
     }
 
-    /// What was typed on the current screen, before any masking: the entry of its text area as
-    /// the model holds it. A device shows only the dots of a PIN; the digits are still here.
+    /// What was typed on the current screen into the text area a keypad fills, before any
+    /// masking: the entry as the model holds it. A device shows only the dots of a PIN; the
+    /// digits are still here. Not what is typed on an `input` screen, whose `text` row fills
+    /// the variable of that screen (`text_row_buffer`).
     pub fn typed(&self) -> String {
         self.str_var(&self.input_buffer(&self.state))
     }
@@ -763,8 +765,9 @@ impl Model {
         &self.spec.theme["layout"]["text_areas"][self.template_of(state).unwrap_or("")]
     }
 
-    /// The model variable a text area of this state shows and that the keypad and the
-    /// `digits` command fill (the spec names it; numeric screens use "account_input").
+    /// The model variable of the text area that the keypad and the `digits` command fill of
+    /// this state (the spec names it; numeric screens use "account_input"). Not the variable
+    /// of an `input` screen, which its `text` row fills (`text_row_buffer`).
     fn input_buffer(&self, state: &str) -> String {
         self.text_area(state)["buffer"].as_str().unwrap_or("account_input").to_string()
     }
@@ -3254,20 +3257,26 @@ mod view_model_tests {
 
     /// An input screen of the legacy is a new one every time it is entered from another
     /// screen, and starts from its suggestion (`InputScreen.__init__`,
-    /// src/gui/screens/input.py:109-135): the passphrase screen and the one for the name of a
-    /// key have none, and the model has none to show for the others. The rows that enter them
-    /// start the entry empty (#84, points 2 and 3), so what was typed on an earlier visit is
-    /// neither shown nor used.
+    /// src/gui/screens/input.py:109-135): the new name of a wallet from the wallet's own name,
+    /// the name of a new wallet from one the app suggests, the name of a seed from the first
+    /// word of the mnemonic. Only the passphrase screen has none. The model has no suggestion
+    /// to show for any of them. The rows that enter these screens start the entry empty (#84,
+    /// points 2 and 3), so what was typed on an earlier visit is neither shown nor used; and the
+    /// rows that leave the passphrase screen empty it, as the screen of the legacy does at Done
+    /// and at Back (`InputScreen.cb`, :178-188).
     #[test]
     fn an_input_screen_starts_empty_when_it_is_entered_again() {
-        // the passphrase: typed, and Done; entered again, the screen is empty and so is what it holds
+        // the passphrase: typed, then Done, then typed again and left with Back. What was typed
+        // does not outlive the screen, and entered again the screen is empty
         let (mut model, _) = vm_of("settings");
-        model.act(&Action::Click("Enter passphrase".into())).expect("the passphrase screen");
-        model.act(&Action::Text("correct horse".into())).expect("typed");
-        assert_eq!(areas_of(&model), [("correct horse".into(), false)]);
-        assert_eq!(model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state, "settings");
-        model.act(&Action::Click("Enter passphrase".into())).expect("the passphrase screen, again");
-        assert_eq!((areas_of(&model)[0].0.as_str(), model.str_var("passphrase").as_str()), ("", ""));
+        for leaving in ["\u{F00C} Done", "\u{F053} Back"] {
+            model.act(&Action::Click("Enter passphrase".into())).expect("the passphrase screen");
+            assert_eq!(areas_of(&model), [(String::new(), false)]);
+            model.act(&Action::Text("correct horse".into())).expect("typed");
+            assert_eq!(areas_of(&model), [("correct horse".into(), false)]);
+            assert_eq!(model.act(&Action::Click(leaving.into())).expect("Done or Back").state, "settings");
+            assert_eq!(model.str_var("passphrase"), "");
+        }
         // the name of a wallet: typed, and left with Back; entered again, the screen is empty, and
         // Done tapped with nothing typed leaves the wallet its name
         let (mut model, _) = vm_of("wallets.list");
@@ -3288,13 +3297,31 @@ mod view_model_tests {
         assert_eq!(areas_of(&model), [(String::new(), false)]);
         assert_eq!(model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state, "wallets.list");
         assert_eq!(model.str_var("wallet.name"), "Default");
-        // the name of a new wallet is read by the screen that follows it: its row starts the entry
-        // and nothing else writes the variable. (The Done of that screen is a row no model takes
-        // today, its guard being cut at the first space of the variable's name: #124.)
-        let (mut model, _) = vm_of("wallet.name_input");
-        assert_eq!(model.str_var("new wallet name"), "");
+        // the name of a new wallet: entered by the row that takes the type of the wallet, it starts
+        // empty, and keeps what is typed. (The Done of that screen is a row no model takes today,
+        // its guard being cut at the first space of the name of the variable: #124.)
+        let (mut model, _) = vm_of("xpubs.create_wallet");
+        model.act(&Action::Click("Native Segwit".into())).expect("the type of the wallet");
+        assert_eq!((model.state.as_str(), model.str_var("new wallet name").as_str()), ("wallet.name_input", ""));
         model.act(&Action::Text("Savings".into())).expect("typed");
         assert_eq!((areas_of(&model)[0].0.as_str(), model.str_var("new wallet name").as_str()), ("Savings", "Savings"));
+        // the name of a seed: entered by the row that takes the medium, it starts empty; typed, and
+        // left with Back, it is empty when it is entered again
+        let (mut model, _) = vm_of("storage.media");
+        model.act(&Action::Click("Internal flash".into())).expect("the medium");
+        assert_eq!((model.state.as_str(), model.str_var("seed name").as_str()), ("storage.name", ""));
+        model.act(&Action::Text("first".into())).expect("typed");
+        assert_eq!(areas_of(&model), [("first".into(), false)]);
+        assert_ne!(model.act(&Action::Click("\u{F053} Back".into())).expect("Back").state, "storage.name");
+        let (mut model, _) = vm_of("storage.media");
+        model.act(&Action::Click("Internal flash".into())).expect("the medium, again");
+        assert_eq!((model.state.as_str(), areas_of(&model)[0].0.as_str()), ("storage.name", ""));
+        // and entered by the row of the storage on flash
+        let (mut model, _) = vm_of("storage.flash");
+        model.set("mnemonic_loaded", Var::Bool(true));
+        model.set("keystore.storage_button", Var::Str("Flash storage".into()));
+        model.act(&Action::Click("Save key".into())).expect("the row of the storage on flash");
+        assert_eq!((model.state.as_str(), model.str_var("seed name").as_str()), ("storage.name", ""));
     }
 
     /// The keypad of the derivation screen, the 16 keys of the legacy (`PATH_CHARSET`,

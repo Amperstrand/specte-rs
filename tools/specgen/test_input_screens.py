@@ -4,10 +4,13 @@
   .venv/bin/python tools/specgen/test_input_screens.py
 
 An input screen of the legacy is a new one every time it is entered from another screen, and
-starts from its suggestion (`InputScreen.__init__`, src/gui/screens/input.py:109-135). The
-passphrase screen and the one for the name of a key have none. The rows that enter the screens
-start the entry empty (#84, points 2 and 3): what was typed on an earlier visit is neither shown
-nor used, as it is not in the legacy (`InputScreen.cb`, :177-187).
+starts from its suggestion (`InputScreen.__init__`, src/gui/screens/input.py:109-135): the new
+name of a wallet from the wallet's own name, the name of a new wallet from one the app suggests,
+the name of a seed from the first word of the mnemonic; only the passphrase screen has none. The
+model has no suggestion to show for any of them. The rows that enter the screens start the entry
+empty (#84, points 2 and 3), so what was typed on an earlier visit is neither shown nor used; and
+the rows that leave the passphrase screen empty it, as the legacy does at Done and at Back
+(`InputScreen.cb`, :178-188).
 """
 from __future__ import annotations
 
@@ -18,6 +21,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
 from specter_harness.spec import SpecModel, load_spec  # noqa: E402
+
+INPUT_SCREENS = ("input.passphrase", "storage.name", "wallet.rename", "wallet.name_input")
 
 
 def click(label):
@@ -32,10 +37,16 @@ def entered_by(spec, state):
     return [t for t in spec["transitions"] if t.get("to") == state]
 
 
+def leaving(spec, state):
+    return [t for t in spec["transitions"] if t["from"] == state and t.get("to") != "$self"]
+
+
 def variable_of_the_text_row(spec, state):
+    """The variable the `text` row of a state fills: the one it sets to `$text`."""
     rows = [t for t in spec["transitions"] if t["from"] == state and t.get("do") == "text"]
     assert len(rows) == 1, (state, rows)
-    return next(iter(rows[0]["set"]))
+    (variable,) = [k for k, v in rows[0]["set"].items() if v == "$text"]
+    return variable
 
 
 class AnInputScreenStartsEmptyAtEveryEntry(unittest.TestCase):
@@ -43,14 +54,17 @@ class AnInputScreenStartsEmptyAtEveryEntry(unittest.TestCase):
         self.spec = load_spec()
 
     def test_the_passphrase_screen(self):
+        # typed, then Done; typed again, and left with Back: what was typed does not outlive the
+        # screen, and entered again the screen is empty
         model = SpecModel(self.spec, start="settings")
-        model.act(click("Enter passphrase"))
-        self.assertEqual((model.state, model.vars["passphrase"]), ("input.passphrase", ""))
-        model.act(text("correct horse"))
-        self.assertEqual(model.vars["passphrase"], "correct horse")
-        self.assertEqual(model.act(click("Done"))["state"], "settings")
-        model.act(click("Enter passphrase"))
-        self.assertEqual((model.state, model.vars["passphrase"]), ("input.passphrase", ""))
+        for leaving_by in ("Done", "Back"):
+            with self.subTest(leaving_by=leaving_by):
+                model.act(click("Enter passphrase"))
+                self.assertEqual((model.state, model.vars["passphrase"]), ("input.passphrase", ""))
+                model.act(text("correct horse"))
+                self.assertEqual(model.vars["passphrase"], "correct horse")
+                self.assertEqual(model.act(click(leaving_by))["state"], "settings")
+                self.assertEqual(model.vars["passphrase"], "")
 
     def test_a_name_left_with_back_renames_nothing_later(self):
         def to_the_name_screen(model):
@@ -71,25 +85,41 @@ class AnInputScreenStartsEmptyAtEveryEntry(unittest.TestCase):
         self.assertEqual(model.act(click("Done"))["state"], "wallets.list")
         self.assertEqual(model.vars["wallet.name"], "Default")
 
-    def test_the_name_of_a_new_wallet_is_read_after_the_screen_is_left(self):
-        # the variable is the name the confirm screen shows: it starts empty and is not touched again
+    def test_the_name_of_a_new_wallet_starts_empty_and_keeps_what_is_typed(self):
+        # The Done of that screen is a row no model takes today: its guard names the variable with
+        # its spaces (#124), so the name is not read past the screen here
         model = SpecModel(self.spec, start="xpubs.create_wallet")
         model.act(click("Native Segwit"))
         self.assertEqual((model.state, model.vars["new wallet name"]), ("wallet.name_input", ""))
         model.act(text("Savings"))
         self.assertEqual(model.vars["new wallet name"], "Savings")
-        # The Done of that screen is a row no model takes today: its guard names the variable with
-        # its spaces (#124)
+
+    def test_the_name_of_a_seed_by_the_row_of_the_medium(self):
+        # typed, and left with Back: entered again, the entry is empty
+        for _ in range(2):
+            model = SpecModel(self.spec, start="storage.media")
+            model.act(click("Internal flash"))
+            self.assertEqual((model.state, model.vars["seed name"]), ("storage.name", ""))
+            model.act(text("first"))
+            self.assertEqual(model.vars["seed name"], "first")
+            self.assertNotEqual(model.act(click("Back"))["state"], "storage.name")
+
+    def test_the_name_of_a_wallet_by_the_row_a_tap_on_its_name_takes(self):
+        # a tap on the name of the wallet, at the top of its screen: the row whose argument is
+        # `title`. This model takes it, the Rust one does not
+        model = SpecModel(self.spec, start="wallets.list", variables={"wallets": ["Default"]})
+        model.act(click("Default"))
+        self.assertEqual(model.state, "wallet.address")
+        model.act(click("title"))
+        self.assertEqual((model.state, model.vars["rename_text"]), ("wallet.rename", ""))
 
 
-class EveryRowThatEntersAnInputScreenStartsItsEntryEmpty(unittest.TestCase):
+class TheRowsOfTheFlowTables(unittest.TestCase):
     """The rule, read from the flow tables: a row added later is judged with the others."""
 
-    def test_the_screens_entered_from_another_screen(self):
+    def test_every_row_that_enters_an_input_screen_starts_the_entry_empty(self):
         spec = load_spec()
-        # mnemonic.recover is an input screen too: its two ways out that leave it empty are its
-        # Done and the "Yes, leave" of the modal over it, which both set `recover_text` to ""
-        for state in ("input.passphrase", "storage.name", "wallet.rename", "wallet.name_input"):
+        for state in INPUT_SCREENS:
             self.assertEqual(spec["states"][state].get("screen"), "input", state)
             variable = variable_of_the_text_row(spec, state)
             rows = entered_by(spec, state)
@@ -97,9 +127,26 @@ class EveryRowThatEntersAnInputScreenStartsItsEntryEmpty(unittest.TestCase):
             for row in rows:
                 with self.subTest(state=state, row=[row.get(k) for k in ("from", "do", "arg")]):
                     self.assertEqual(row.get("set", {}).get(variable), "", "the entry does not start empty")
-        leaving = {(t["from"], t.get("arg")): t for t in spec["transitions"] if t["from"] in ("mnemonic.recover", "modal.mnemonic_exit")}
-        for at in (("mnemonic.recover", "\uf00c Done"), ("modal.mnemonic_exit", "Yes, leave")):
-            self.assertEqual(leaving[at].get("set", {}).get("recover_text"), "", at)
+
+    def test_the_passphrase_does_not_outlive_its_screen(self):
+        spec = load_spec()
+        rows = leaving(spec, "input.passphrase")
+        self.assertEqual(sorted(r["arg"] for r in rows), ["\uf00c Done", "\uf053 Back"])
+        for row in rows:
+            with self.subTest(arg=row["arg"]):
+                self.assertEqual(row["set"].get("passphrase"), "", "the passphrase is kept after the screen")
+
+
+class TheMnemonicScreenIsLeftEmptyByBothOfItsWaysOut(unittest.TestCase):
+    """`mnemonic.recover` is another screen (`mnemonic_recover`), shown over by a modal: "No, stay
+    here" must keep what was typed, so the entry is emptied where the screen is left."""
+
+    def test_done_and_yes_leave(self):
+        spec = load_spec()
+        for state, arg in (("mnemonic.recover", "\uf00c Done"), ("modal.mnemonic_exit", "Yes, leave")):
+            with self.subTest(state=state):
+                (row,) = [t for t in spec["transitions"] if t["from"] == state and t.get("arg") == arg]
+                self.assertEqual(row["set"].get("recover_text"), "")
 
 
 if __name__ == "__main__":

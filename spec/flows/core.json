@@ -892,9 +892,11 @@
       "to": "$pop",
       "set": {
         "passphrase_set": true,
-        "settings.is_current": true
+        "settings.is_current": true,
+        "passphrase": ""
       },
-      "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
+      "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
+      "note": "the screen of the legacy reads its entry at Done and empties it there (`InputScreen.cb`, src/gui/screens/input.py:178-185): what was typed as the passphrase does not outlive the screen (#84, point 2)"
     },
     {
       "from": "input.passphrase",
@@ -902,9 +904,11 @@
       "arg": " Back",
       "to": "$pop",
       "set": {
-        "settings.is_current": true
+        "settings.is_current": true,
+        "passphrase": ""
       },
-      "source": "src/specter.py:421 (pwd None -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
+      "source": "src/specter.py:421 (pwd None -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
+      "note": "the screen of the legacy empties its entry at Back (`InputScreen.cb`, src/gui/screens/input.py:186-188): what was typed as the passphrase does not outlive the screen (#84, point 2)"
     },
     {
       "from": "prompt.mnemonic_warning",
