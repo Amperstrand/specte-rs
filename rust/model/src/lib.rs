@@ -769,6 +769,18 @@ impl Model {
         self.text_area(state)["buffer"].as_str().unwrap_or("account_input").to_string()
     }
 
+    /// The variable the `text` row of a state fills: what the text area of an input screen
+    /// holds, where the theme names no buffer for its template. `None` for a state without
+    /// such a row. The compiled spec writes `{"var": "$text"}` as an operation of its own
+    /// (`tools/compile_spec.py`): `{"op": "set_from", "from": "text", "key": "var"}`.
+    fn text_row_buffer(&self, state: &str) -> Option<String> {
+        self.spec.transitions.iter()
+            .find(|t| t.from == state && t.do_.as_deref() == Some("text"))
+            .and_then(|t| {
+                t.set.iter().find(|s| s["op"] == "set_from" && s["from"] == "text").and_then(|s| s["key"].as_str().map(str::to_string))
+            })
+    }
+
     /// The template of a state's screen, or nothing for a state without one.
     fn template_of(&self, state: &str) -> Option<&str> {
         self.spec.states.get(state).and_then(|st| st.screen.as_deref())
@@ -2486,7 +2498,13 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                 // character typed, with the letter space the spec gives it
                 let ta = &layout["text_areas"][tpl.as_str()];
                 let (_, color, _) = style_of("body");
-                let typed = model.str_var(ta["buffer"].as_str().unwrap_or("account_input"));
+                // the buffer the theme names for this template; where it names none, the variable the
+                // `text` row of the state fills, which is what is typed on an input screen (#68); and
+                // the one variable of the numeric screens where the state has no such row
+                let buffer = ta["buffer"].as_str().map(str::to_string)
+                    .or_else(|| model.text_row_buffer(&snap.state))
+                    .unwrap_or_else(|| "account_input".to_string());
+                let typed = model.str_var(&buffer);
                 let text = match ta["mask"].as_str() {
                     Some(mask) => typed.chars().map(|_| mask).collect::<String>(),
                     None => typed,
@@ -2698,6 +2716,11 @@ mod view_model_tests {
         let model = Model::new(spec, state, BTreeMap::new());
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         (model, vm)
+    }
+
+    /// What the text areas of the screen show, and whether each is masked.
+    fn areas_of(model: &Model) -> Vec<(String, bool)> {
+        snapshot_widgets(&model.spec, model, &model.snapshot()).areas.iter().map(|a| (a.text.clone(), a.masked)).collect()
     }
 
     fn cells(vm: &ScreenWidgets, y: i64) -> Vec<(i64, i64, &str)> {
@@ -3203,6 +3226,75 @@ mod view_model_tests {
         let mut model = Model::new(spec, "bip85.menu", BTreeMap::new());
         let shown = model.act(&Action::Click("12-word mnemonic".into())).expect("the entry as the screen shows it");
         assert_eq!((shown.state.as_str(), model.str_var("n").as_str()), ("numeric.bip85_index", "12"));
+    }
+
+    /// What is typed on an input screen is in its text area (#68): the text area reads the
+    /// variable the `text` row of the state fills, where the theme names no buffer for the
+    /// template. The probe of the issue, on `main` at `12c35ed`: `[("", false)]` after the text.
+    #[test]
+    fn what_is_typed_on_an_input_screen_is_shown_in_its_text_area() {
+        let (mut model, _) = vm_of("input.passphrase");
+        assert_eq!(areas_of(&model), [(String::new(), false)]);
+        model.act(&Action::Text("correct horse".into())).expect("typed on the passphrase screen");
+        assert_eq!(areas_of(&model), [("correct horse".into(), false)]);
+        assert_eq!(model.state, "input.passphrase");
+        let (mut model, _) = vm_of("wallet.name_input");
+        model.act(&Action::Text("Savings".into())).expect("typed on the name screen");
+        assert_eq!(areas_of(&model), [("Savings".into(), false)]);
+        // the account number is in the variable of the `text` row of the state, the one the keypad
+        // fills, as before
+        let (mut model, _) = vm_of("numeric.account");
+        model.act(&Action::Digits("12".into())).expect("digits on the numeric screen");
+        assert_eq!(areas_of(&model), [("12".into(), false)]);
+        // and the PIN is masked, as before
+        let (model, vm) = vm_of("pin.setup.choose");
+        assert!(vm.areas[0].masked);
+        assert_eq!(areas_of(&model), [("".to_string(), true)]);
+    }
+
+    /// An input screen of the legacy is a new one every time it is entered from another
+    /// screen, and starts from its suggestion (`InputScreen.__init__`,
+    /// src/gui/screens/input.py:109-135): the passphrase screen and the one for the name of a
+    /// key have none, and the model has none to show for the others. The rows that enter them
+    /// start the entry empty (#84, points 2 and 3), so what was typed on an earlier visit is
+    /// neither shown nor used.
+    #[test]
+    fn an_input_screen_starts_empty_when_it_is_entered_again() {
+        // the passphrase: typed, and Done; entered again, the screen is empty and so is what it holds
+        let (mut model, _) = vm_of("settings");
+        model.act(&Action::Click("Enter passphrase".into())).expect("the passphrase screen");
+        model.act(&Action::Text("correct horse".into())).expect("typed");
+        assert_eq!(areas_of(&model), [("correct horse".into(), false)]);
+        assert_eq!(model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state, "settings");
+        model.act(&Action::Click("Enter passphrase".into())).expect("the passphrase screen, again");
+        assert_eq!((areas_of(&model)[0].0.as_str(), model.str_var("passphrase").as_str()), ("", ""));
+        // the name of a wallet: typed, and left with Back; entered again, the screen is empty, and
+        // Done tapped with nothing typed leaves the wallet its name
+        let (mut model, _) = vm_of("wallets.list");
+        model.set("wallets", Var::List(vec!["Default".into()]));
+        let to_rename = |model: &mut Model| {
+            model.act(&Action::Click("Default".into())).expect("the wallet");
+            assert_eq!(model.state, "wallet.address");
+            model.act(&Action::Click("Settings".into())).expect("the menu of the wallet");
+            model.act(&Action::Click("Change the name".into())).expect("the name of the wallet");
+            assert_eq!(model.state, "wallet.rename");
+        };
+        to_rename(&mut model);
+        assert_eq!(model.str_var("wallet.name"), "Default");
+        model.act(&Action::Text("First".into())).expect("typed");
+        assert_eq!(areas_of(&model), [("First".into(), false)]);
+        assert_eq!(model.act(&Action::Click("\u{F053} Back".into())).expect("Back").state, "wallets.list");
+        to_rename(&mut model);
+        assert_eq!(areas_of(&model), [(String::new(), false)]);
+        assert_eq!(model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state, "wallets.list");
+        assert_eq!(model.str_var("wallet.name"), "Default");
+        // the name of a new wallet is read by the screen that follows it: its row starts the entry
+        // and nothing else writes the variable. (The Done of that screen is a row no model takes
+        // today, its guard being cut at the first space of the variable's name: #124.)
+        let (mut model, _) = vm_of("wallet.name_input");
+        assert_eq!(model.str_var("new wallet name"), "");
+        model.act(&Action::Text("Savings".into())).expect("typed");
+        assert_eq!((areas_of(&model)[0].0.as_str(), model.str_var("new wallet name").as_str()), ("Savings", "Savings"));
     }
 
     /// The keypad of the derivation screen, the 16 keys of the legacy (`PATH_CHARSET`,

@@ -821,7 +821,11 @@
       "arg": "Enter passphrase",
       "to": "input.passphrase",
       "push": "settings",
-      "source": "src/specter.py:420 (get_input)"
+      "set": {
+        "passphrase": ""
+      },
+      "source": "src/specter.py:420 (get_input)",
+      "note": "the screen of the legacy is a new one at every entry (`InputScreen.__init__`, src/gui/screens/input.py:109-135) and starts from its suggestion, which this screen has none of (src/gui/async_gui.py:85-97): its entry starts empty, whatever was typed on an earlier visit (#84)"
     },
     {
       "from": "settings",

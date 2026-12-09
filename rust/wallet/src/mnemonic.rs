@@ -21,7 +21,7 @@ pub fn is_valid(mnemonic: &str) -> bool {
 
 /// 64 bytes of PBKDF2-HMAC-SHA512 over the mnemonic, salted with `mnemonic` and the
 /// passphrase, as the legacy takes both (`mnemonic_to_seed` of the embit vendored in the
-/// firmware, libs/common/embit/src/embit/bip39.py:75-87): the passphrase salts the seed as it
+/// firmware, f469-disco/libs/common/embit/src/embit/bip39.py:75-87): the passphrase salts the seed as it
 /// was typed, not in the form NFKD gives it. An invalid mnemonic is a `KeyStoreError`.
 ///
 /// The seed is returned as it is: wiping it is the caller's work. A caller that only
@@ -84,7 +84,7 @@ mod tests {
     }
 
     /// The passphrase salts the seed as it was typed, as the legacy's embit does
-    /// (`mnemonic_to_seed`, libs/common/embit/src/embit/bip39.py:75-87): not in the form
+    /// (`mnemonic_to_seed`, f469-disco/libs/common/embit/src/embit/bip39.py:75-87): not in the form
     /// NFKD gives it, which BIP-39 asks for and the device does not do. The seed is what
     /// `hashlib.pbkdf2_hmac` of Python derives for the same bytes.
     #[test]

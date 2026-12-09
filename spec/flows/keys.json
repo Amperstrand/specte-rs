@@ -689,9 +689,11 @@
       "to": "wallet.name_input",
       "push": "xpubs.menu",
       "set": {
-        "wallet.type": "$label"
+        "wallet.type": "$label",
+        "new wallet name": ""
       },
-      "source": "src/apps/xpubs/xpubs.py:353-377"
+      "source": "src/apps/xpubs/xpubs.py:353-377",
+      "note": "the screen of the legacy is a new one at every entry (`InputScreen.__init__`, src/gui/screens/input.py:109-135) and starts from its suggestion (src/apps/xpubs/xpubs.py:373), which the model has not: its entry starts empty, whatever was typed on an earlier visit (#84)"
     },
     {
       "from": "wallet.name_input",
@@ -957,7 +959,11 @@
       "when": "mnemonic_loaded and keystore.storage_button == 'Flash storage'",
       "to": "storage.name",
       "push": "storage.flash",
-      "source": "src/keystore/flash.py:223 (FlashKeyStore.save_mnemonic -> get_input); keystore told apart by storage_button: flash.py:33 'Flash storage', sdcard.py:25 'Flash & SD card storage'"
+      "set": {
+        "seed name": ""
+      },
+      "source": "src/keystore/flash.py:223 (FlashKeyStore.save_mnemonic -> get_input); keystore told apart by storage_button: flash.py:33 'Flash storage', sdcard.py:25 'Flash & SD card storage'",
+      "note": "the screen of the legacy is a new one at every entry (`InputScreen.__init__`, src/gui/screens/input.py:109-135) and starts from its suggestion, which this screen has none of (src/keystore/flash.py:308, `get_input`): its entry starts empty, whatever was typed on an earlier visit (#84)"
     },
     {
       "from": "storage.flash",
@@ -981,9 +987,11 @@
       "arg": "{{media}}",
       "to": "storage.name",
       "set": {
-        "media": "$value"
+        "media": "$value",
+        "seed name": ""
       },
-      "source": "src/keystore/sdcard.py:66"
+      "source": "src/keystore/sdcard.py:66",
+      "note": "the screen of the legacy is a new one at every entry (`InputScreen.__init__`, src/gui/screens/input.py:109-135) and starts from its suggestion, which this screen has none of (src/keystore/flash.py:308, `get_input`): its entry starts empty, whatever was typed on an earlier visit (#84)"
     },
     {
       "from": "storage.name",

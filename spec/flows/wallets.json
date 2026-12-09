@@ -213,7 +213,11 @@
       "arg": "title",
       "to": "wallet.rename",
       "push": "wallets.list",
-      "source": "src/apps/wallets/screens.py:79 (rename -> EDIT)"
+      "set": {
+        "rename_text": ""
+      },
+      "source": "src/apps/wallets/screens.py:79 (rename -> EDIT)",
+      "note": "the screen of the legacy starts from the wallet's own name (src/apps/wallets/manager.py:137-146) and the model has no suggestion to show: its entry starts empty, so Done with nothing typed renames nothing, whatever was typed on an earlier visit (#84)"
     },
     {
       "from": "wallet.menu",
@@ -255,7 +259,11 @@
       "arg": " Change the name",
       "to": "wallet.rename",
       "push": "wallets.list",
-      "source": "src/apps/wallets/wallet.py:51 (EDIT)"
+      "set": {
+        "rename_text": ""
+      },
+      "source": "src/apps/wallets/wallet.py:51 (EDIT)",
+      "note": "the screen of the legacy starts from the wallet's own name (src/apps/wallets/manager.py:137-146) and the model has no suggestion to show: its entry starts empty, so Done with nothing typed renames nothing, whatever was typed on an earlier visit (#84)"
     },
     {
       "from": "wallet.menu",

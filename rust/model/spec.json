@@ -19888,7 +19888,13 @@
    "host_result": null,
    "pipeline": null,
    "push": "settings",
-   "set": [],
+   "set": [
+    {
+     "key": "passphrase",
+     "op": "set",
+     "value": ""
+    }
+   ],
    "source": "src/specter.py:420 (get_input)",
    "to": "input.passphrase",
    "when": true
@@ -22034,6 +22040,11 @@
      "from": "label",
      "key": "wallet.type",
      "op": "set_from"
+    },
+    {
+     "key": "new wallet name",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/apps/xpubs/xpubs.py:353-377",
@@ -22614,7 +22625,13 @@
    "host_result": null,
    "pipeline": null,
    "push": "storage.flash",
-   "set": [],
+   "set": [
+    {
+     "key": "seed name",
+     "op": "set",
+     "value": ""
+    }
+   ],
    "source": "src/keystore/flash.py:223 (FlashKeyStore.save_mnemonic -> get_input); keystore told apart by storage_button: flash.py:33 'Flash storage', sdcard.py:25 'Flash & SD card storage'",
    "to": "storage.name",
    "when": [
@@ -22695,6 +22712,11 @@
      "from": "value",
      "key": "media",
      "op": "set_from"
+    },
+    {
+     "key": "seed name",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/keystore/sdcard.py:66",
@@ -23396,7 +23418,13 @@
    "host_result": null,
    "pipeline": null,
    "push": "wallets.list",
-   "set": [],
+   "set": [
+    {
+     "key": "rename_text",
+     "op": "set",
+     "value": ""
+    }
+   ],
    "source": "src/apps/wallets/screens.py:79 (rename -> EDIT)",
    "to": "wallet.rename",
    "when": true
@@ -23478,7 +23506,13 @@
    "host_result": null,
    "pipeline": null,
    "push": "wallets.list",
-   "set": [],
+   "set": [
+    {
+     "key": "rename_text",
+     "op": "set",
+     "value": ""
+    }
+   ],
    "source": "src/apps/wallets/wallet.py:51 (EDIT)",
    "to": "wallet.rename",
    "when": true
