@@ -1,0 +1,103 @@
+port/map.json at 211fe46: 148 rows, 91 done by its own rule (rust, ui and a story that passed on every executor); the map counts: {'done': 91, 'no test': 56, 'no ui element': 1}
+done, proved only by stories that pass through no stand-in: 24
+done, proved only by stories that pass through a stand-in: 67
+   of those, only through stories that pass through an ANSWER stand-in: 28  ({'states': 18, 'commands': 6, 'menus': 4})
+   of those, only through the key fixture (generate shows the recorded words): 39
+the 35 stories that pass through an answer: 35; 22 in the gate tier, 13 tagged edge
+
+rows done only through a story that passes through an answer stand-in:
+  commands	addwallet	host.addwallet, host.addwallet_foreign
+  commands	fingerprint	onboarding.recover
+  commands	listwallets	host.addwallet, host.addwallet_foreign, onboarding.recover, wallets.rename
+  commands	sign	host.sign_cancel, host.sign_confirm
+  commands	signmessage	host.signmessage
+  commands	xpub	onboarding.recover
+  menus	wallet.export	crawl.001, crawl.013, wallets.browse_default
+  menus	wallet.menu	crawl.001, crawl.008, crawl.013, crawl.014, crawl.015, divergence.wallet_address_after_info, wallets.browse_default, wallets.rename
+  menus	wallets.list	crawl.001, crawl.008, crawl.009, crawl.013, crawl.014, crawl.015, divergence.wallet_address_after_info, host.addwallet, wallets.browse_default, wallets.rename
+  menus	xpubs.create_wallet	crawl.006, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended
+  states	alert.tx_signed	host.sign_confirm
+  states	alert.wallet_exported	crawl.013
+  states	alert.xpub_saved_single	crawl.020
+  states	prompt.signmessage	host.signmessage
+  states	prompt.wallet_delete	crawl.008
+  states	prompt.wallet_nokey	host.addwallet_foreign
+  states	tx.confirm	host.sign_cancel, host.sign_confirm
+  states	wallet.address	crawl.001, crawl.008, crawl.009, crawl.013, crawl.014, crawl.015, divergence.wallet_address_after_info, wallets.browse_default, wallets.rename
+  states	wallet.confirm	host.addwallet
+  states	wallet.export	crawl.001, crawl.013, wallets.browse_default
+  states	wallet.export.qr	crawl.001
+  states	wallet.info	crawl.014, divergence.wallet_address_after_info, wallets.browse_default
+  states	wallet.menu	crawl.001, crawl.008, crawl.013, crawl.014, crawl.015, divergence.wallet_address_after_info, wallets.browse_default, wallets.rename
+  states	wallet.name_input	crawl.006
+  states	wallet.rename	crawl.015, wallets.rename
+  states	wallets.list	crawl.001, crawl.008, crawl.009, crawl.013, crawl.014, crawl.015, divergence.wallet_address_after_info, host.addwallet, wallets.browse_default, wallets.rename
+  states	xpub.show	crawl.006, crawl.020, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended, xpubs.single_key
+  states	xpubs.create_wallet	crawl.006, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended
+
+rows done only through the key fixture:
+  commands	getlabel	host.setlabel
+  commands	setlabel	host.setlabel
+  menus	bip85.menu	bip85.derive_mnemonic, crawl.003, crawl.018, crawl.019, divergence.bip85_bytes_refused, divergence.bip85_wif_title, divergence.bip85_xprv_title
+  menus	home.main	bip85.derive_mnemonic, crawl.001, crawl.002, crawl.003, crawl.004, crawl.006, crawl.007, crawl.008, crawl.009, crawl.011, crawl.013, crawl.014, crawl.015, crawl.016, crawl.017, crawl.018, crawl.019, crawl.020, crawl.021, crawl.022, crawl.023, crawl.024, crawl.025, crawl.026, crawl.027, crawl.028, crawl.029, crawl.032, divergence.bip85_bytes_refused, divergence.bip85_wif_title, divergence.bip85_xprv_title, divergence.settings_usb_error_with_key, divergence.storage_delete_cancel, divergence.wallet_address_after_info, host.addwallet, host.addwallet_foreign, host.setlabel, host.sign_cancel, host.sign_confirm, host.signmessage, onboarding.new_key, onboarding.recover, onboarding.recover_wrong_pin, settings.change_pin, settings.navigate, settings.network_label, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended, wallets.browse_default, wallets.rename, xpubs.single_key
+  menus	settings	crawl.004, crawl.007, crawl.021, crawl.022, crawl.023, crawl.024, crawl.025, crawl.028, crawl.029, divergence.settings_usb_error_with_key, divergence.storage_delete_cancel, divergence.wallet_address_after_info, settings.navigate, settings.network_label
+  menus	settings.network	crawl.004, crawl.021, crawl.022, crawl.023, crawl.024, crawl.025, divergence.settings_usb_error_with_key, divergence.wallet_address_after_info, settings.navigate, settings.network_label
+  menus	storage.flash	crawl.007, divergence.storage_delete_cancel
+  menus	storage.media	crawl.007
+  menus	xpubs.menu	crawl.002, crawl.006, crawl.011, crawl.016, crawl.017, crawl.020, crawl.026, crawl.027, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended, xpubs.single_key
+  menus	xpubs.menu_more	crawl.016, crawl.026, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended
+  states	alert.bip85_bytes	divergence.bip85_bytes_refused
+  states	alert.bip85_saved	crawl.019, divergence.bip85_wif_title, divergence.bip85_xprv_title
+  states	alert.pin_changed	settings.change_pin
+  states	alert.pin_error	onboarding.recover_wrong_pin
+  states	bip85.entropy	divergence.bip85_bytes_refused
+  states	bip85.menu	bip85.derive_mnemonic, crawl.003, crawl.018, crawl.019, divergence.bip85_bytes_refused, divergence.bip85_wif_title, divergence.bip85_xprv_title
+  states	bip85.mnemonic	bip85.derive_mnemonic, crawl.003, crawl.018, crawl.019
+  states	bip85.qr	crawl.018
+  states	bip85.wif	divergence.bip85_wif_title
+  states	bip85.xprv	divergence.bip85_xprv_title
+  states	derivation.input	crawl.027, wallet_type.legacy_custom_derivation
+  states	input.passphrase	crawl.028
+  states	menu.main	bip85.derive_mnemonic, crawl.001, crawl.002, crawl.003, crawl.004, crawl.006, crawl.007, crawl.008, crawl.009, crawl.011, crawl.013, crawl.014, crawl.015, crawl.016, crawl.017, crawl.018, crawl.019, crawl.020, crawl.021, crawl.022, crawl.023, crawl.024, crawl.025, crawl.026, crawl.027, crawl.028, crawl.029, crawl.032, divergence.bip85_bytes_refused, divergence.bip85_wif_title, divergence.bip85_xprv_title, divergence.settings_usb_error_with_key, divergence.storage_delete_cancel, divergence.wallet_address_after_info, host.addwallet, host.addwallet_foreign, host.setlabel, host.sign_cancel, host.sign_confirm, host.signmessage, onboarding.new_key, onboarding.recover, onboarding.recover_wrong_pin, settings.change_pin, settings.navigate, settings.network_label, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended, wallets.browse_default, wallets.rename, xpubs.single_key
+  states	mnemonic.new	bip85.derive_mnemonic, crawl.001, crawl.002, crawl.003, crawl.004, crawl.006, crawl.007, crawl.008, crawl.009, crawl.011, crawl.013, crawl.014, crawl.015, crawl.016, crawl.017, crawl.018, crawl.019, crawl.020, crawl.021, crawl.022, crawl.023, crawl.024, crawl.025, crawl.026, crawl.027, crawl.028, crawl.029, crawl.032, divergence.bip85_bytes_refused, divergence.bip85_wif_title, divergence.bip85_xprv_title, divergence.settings_usb_error_with_key, divergence.storage_delete_cancel, divergence.wallet_address_after_info, host.setlabel, onboarding.new_key, onboarding.recover_wrong_pin, settings.change_pin, settings.navigate, settings.network_label, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended, wallets.browse_default, wallets.rename, xpubs.single_key
+  states	numeric.account	crawl.002, crawl.016, crawl.017, xpubs.single_key
+  states	numeric.account_end	crawl.002, crawl.011
+  states	numeric.account_start	crawl.002, crawl.011
+  states	numeric.bip85_bytes	divergence.bip85_bytes_refused
+  states	numeric.bip85_index	bip85.derive_mnemonic, crawl.003, crawl.018, crawl.019, divergence.bip85_bytes_refused, divergence.bip85_wif_title, divergence.bip85_xprv_title
+  states	pin.enter	crawl.032, onboarding.recover_wrong_pin, settings.change_pin
+  states	prompt.mnemonic_warning	crawl.029
+  states	prompt.set_mnemonic	crawl.003
+  states	settings	crawl.004, crawl.007, crawl.021, crawl.022, crawl.023, crawl.024, crawl.025, crawl.028, crawl.029, divergence.settings_usb_error_with_key, divergence.storage_delete_cancel, divergence.wallet_address_after_info, settings.navigate, settings.network_label
+  states	settings.network	crawl.004, crawl.021, crawl.022, crawl.023, crawl.024, crawl.025, divergence.settings_usb_error_with_key, divergence.wallet_address_after_info, settings.navigate, settings.network_label
+  states	storage.flash	crawl.007, divergence.storage_delete_cancel
+  states	storage.media	crawl.007
+  states	storage.name	crawl.007
+  states	xpubs.menu	crawl.002, crawl.006, crawl.011, crawl.016, crawl.017, crawl.020, crawl.026, crawl.027, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended, xpubs.single_key
+  states	xpubs.menu_more	crawl.016, crawl.026, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended
+
+rows done through a story that passes through no stand-in:
+  menus	home.init	bip85.derive_mnemonic, crawl.001, crawl.002, crawl.003, crawl.004, crawl.005, crawl.006, crawl.007, crawl.008, crawl.009, crawl.011, crawl.012, crawl.013, crawl.014, crawl.015, crawl.016, crawl.017, crawl.018, crawl.019, crawl.020, crawl.021, crawl.022, crawl.023, crawl.024, crawl.025, crawl.026, crawl.027, crawl.028, crawl.029, crawl.030, crawl.031, crawl.032, crawl.033, crawl.034, crawl.035, crawl.036, crawl.037, crawl.038, crawl.039, divergence.bip85_bytes_refused, divergence.bip85_wif_title, divergence.bip85_xprv_title, divergence.settings_usb_error_with_key, divergence.storage_delete_cancel, divergence.wallet_address_after_info, host.addwallet, host.addwallet_foreign, host.setlabel, host.sign_cancel, host.sign_confirm, host.signmessage, onboarding.new_key, onboarding.recover, onboarding.recover_wrong_pin, settings.change_pin, settings.navigate, settings.network_label, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended, wallets.browse_default, wallets.rename, xpubs.single_key
+  menus	import.source	crawl.012, crawl.037
+  menus	settings.communication	crawl.005, crawl.030, crawl.031, divergence.settings_usb_error_with_key
+  menus	settings.device	crawl.005, crawl.030, crawl.031, crawl.033, crawl.034, crawl.035, crawl.036, divergence.settings_usb_error_with_key, settings.change_pin, settings.navigate, settings.network_label
+  menus	storage.select_file	crawl.038, divergence.storage_delete_cancel
+  states	alert.about	crawl.033, settings.navigate, settings.network_label
+  states	alert.pin_mismatch	onboarding.pin_mismatch
+  states	alert.sd_no_files	crawl.037
+  states	alert.settings_confirm_error	crawl.005, divergence.settings_usb_error_with_key
+  states	host.settings.qr	crawl.030
+  states	host.settings.sd	crawl.031
+  states	host.settings.usb	crawl.005, divergence.settings_usb_error_with_key
+  states	import.source	crawl.012, crawl.037
+  states	menu.init	bip85.derive_mnemonic, crawl.001, crawl.002, crawl.003, crawl.004, crawl.005, crawl.006, crawl.007, crawl.008, crawl.009, crawl.011, crawl.012, crawl.013, crawl.014, crawl.015, crawl.016, crawl.017, crawl.018, crawl.019, crawl.020, crawl.021, crawl.022, crawl.023, crawl.024, crawl.025, crawl.026, crawl.027, crawl.028, crawl.029, crawl.030, crawl.031, crawl.032, crawl.033, crawl.034, crawl.035, crawl.036, crawl.037, crawl.038, crawl.039, divergence.bip85_bytes_refused, divergence.bip85_wif_title, divergence.bip85_xprv_title, divergence.settings_usb_error_with_key, divergence.storage_delete_cancel, divergence.wallet_address_after_info, host.addwallet, host.addwallet_foreign, host.setlabel, host.sign_cancel, host.sign_confirm, host.signmessage, onboarding.new_key, onboarding.recover, onboarding.recover_wrong_pin, settings.change_pin, settings.navigate, settings.network_label, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended, wallets.browse_default, wallets.rename, xpubs.single_key
+  states	mnemonic.recover	crawl.039, host.addwallet, host.addwallet_foreign, host.sign_cancel, host.sign_confirm, host.signmessage, onboarding.recover
+  states	pin.change.old	crawl.034, settings.change_pin
+  states	pin.setup.choose	bip85.derive_mnemonic, crawl.001, crawl.002, crawl.003, crawl.004, crawl.005, crawl.006, crawl.007, crawl.008, crawl.009, crawl.011, crawl.012, crawl.013, crawl.014, crawl.015, crawl.016, crawl.017, crawl.018, crawl.019, crawl.020, crawl.021, crawl.022, crawl.023, crawl.024, crawl.025, crawl.026, crawl.027, crawl.028, crawl.029, crawl.030, crawl.031, crawl.032, crawl.033, crawl.034, crawl.035, crawl.036, crawl.037, crawl.038, crawl.039, divergence.bip85_bytes_refused, divergence.bip85_wif_title, divergence.bip85_xprv_title, divergence.settings_usb_error_with_key, divergence.storage_delete_cancel, divergence.wallet_address_after_info, host.addwallet, host.addwallet_foreign, host.setlabel, host.sign_cancel, host.sign_confirm, host.signmessage, onboarding.new_key, onboarding.pin_mismatch, onboarding.recover, onboarding.recover_wrong_pin, settings.change_pin, settings.navigate, settings.network_label, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended, wallets.browse_default, wallets.rename, xpubs.single_key
+  states	pin.setup.confirm	bip85.derive_mnemonic, crawl.001, crawl.002, crawl.003, crawl.004, crawl.005, crawl.006, crawl.007, crawl.008, crawl.009, crawl.011, crawl.012, crawl.013, crawl.014, crawl.015, crawl.016, crawl.017, crawl.018, crawl.019, crawl.020, crawl.021, crawl.022, crawl.023, crawl.024, crawl.025, crawl.026, crawl.027, crawl.028, crawl.029, crawl.030, crawl.031, crawl.032, crawl.033, crawl.034, crawl.035, crawl.036, crawl.037, crawl.038, crawl.039, divergence.bip85_bytes_refused, divergence.bip85_wif_title, divergence.bip85_xprv_title, divergence.settings_usb_error_with_key, divergence.storage_delete_cancel, divergence.wallet_address_after_info, host.addwallet, host.addwallet_foreign, host.setlabel, host.sign_cancel, host.sign_confirm, host.signmessage, onboarding.new_key, onboarding.pin_mismatch, onboarding.recover, onboarding.recover_wrong_pin, settings.change_pin, settings.navigate, settings.network_label, wallet_type.legacy_custom_derivation, wallet_type.multisig_no_recommendation, wallet_type.nested_segwit_recommended, wallet_type.taproot_recommended, wallets.browse_default, wallets.rename, xpubs.single_key
+  states	prompt.reboot	crawl.035
+  states	prompt.wipe	crawl.036
+  states	qr.scan	crawl.012
+  states	settings.communication	crawl.005, crawl.030, crawl.031, divergence.settings_usb_error_with_key
+  states	settings.device	crawl.005, crawl.030, crawl.031, crawl.033, crawl.034, crawl.035, crawl.036, divergence.settings_usb_error_with_key, settings.change_pin, settings.navigate, settings.network_label
+  states	storage.select_file	crawl.038, divergence.storage_delete_cancel
