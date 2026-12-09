@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 128,
+  "stories": 130,
   "states": 108,
-  "states_exercised": 72,
+  "states_exercised": 73,
   "transitions": 272,
-  "transitions_exercised": 121,
+  "transitions_exercised": 123,
   "renderer": {
    "templates": 23,
    "rendered_completely": 23,
@@ -70,8 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 92,
-   "no test": 55,
+   "done": 93,
+   "no test": 54,
    "no ui element": 1
   }
  },
@@ -118,6 +118,7 @@
       "edge.047",
       "onboarding.pin_mismatch",
       "onboarding.recover_wrong_pin",
+      "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label"
@@ -768,6 +769,7 @@
       "onboarding.new_key",
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
+      "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -779,6 +781,7 @@
       "wallets.rename",
       "wipe.cancel",
       "wipe.cancel_no_key",
+      "wipe.confirm",
       "xpubs.single_key"
      ]
     },
@@ -1240,6 +1243,7 @@
       "onboarding.pin_mismatch",
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
+      "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -1251,6 +1255,7 @@
       "wallets.rename",
       "wipe.cancel",
       "wipe.cancel_no_key",
+      "wipe.confirm",
       "xpubs.single_key"
      ]
     },
@@ -1341,7 +1346,8 @@
       "host.backup",
       "host.signmessage",
       "wipe.cancel",
-      "wipe.cancel_no_key"
+      "wipe.cancel_no_key",
+      "wipe.confirm"
      ]
     },
     "new": {
@@ -1478,7 +1484,9 @@
       "host.sign_confirm",
       "host.signmessage",
       "onboarding.recover",
-      "wipe.cancel"
+      "pin.wrong_until_wipe",
+      "wipe.cancel",
+      "wipe.confirm"
      ]
     },
     "new": {
@@ -2437,6 +2445,7 @@
       "onboarding.new_key",
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
+      "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -2448,6 +2457,7 @@
       "wallets.rename",
       "wipe.cancel",
       "wipe.cancel_no_key",
+      "wipe.confirm",
       "xpubs.single_key"
      ]
     },
@@ -2590,6 +2600,7 @@
       "onboarding.new_key",
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
+      "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -2600,6 +2611,7 @@
       "wallets.browse_default",
       "wallets.rename",
       "wipe.cancel",
+      "wipe.confirm",
       "xpubs.single_key"
      ]
     },
@@ -2682,7 +2694,8 @@
       "home.menus_exact",
       "settings.navigate",
       "settings.network_label",
-      "wipe.cancel"
+      "wipe.cancel",
+      "wipe.confirm"
      ]
     },
     "new": {

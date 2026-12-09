@@ -3,12 +3,12 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-09T21:12:00+01:00",
-  "stories": 128,
-  "proven_stories": 69,
+  "gate_run": "2026-12-09T22:33:48+01:00",
+  "stories": 130,
+  "proven_stories": 71,
   "rows_by_status": {
-   "done": 92,
-   "no test": 55,
+   "done": 93,
+   "no test": 54,
    "no ui element": 1
   },
   "done_not_rendered": 0
@@ -119,8 +119,12 @@
   "alert.critical_wipe": {
    "rust": "rust/model",
    "ui": "screen:alert",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "pin.wrong_until_wipe"
+   ],
+   "exercised_by": [
+    "pin.wrong_until_wipe"
+   ],
    "source": "src/specter.py:133 (Specter.handle_exception) (shown via gui.alert/gui.error: button_text='OK')",
    "rendered": true
   },
@@ -188,10 +192,12 @@
    "rust": "rust/model",
    "ui": "screen:alert",
    "tests": [
-    "onboarding.recover_wrong_pin"
+    "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe"
    ],
    "exercised_by": [
-    "onboarding.recover_wrong_pin"
+    "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe"
    ],
    "source": "src/keystore/flash.py:131 (FlashKeyStore._unlock) (shown via gui.alert/gui.error: button_text='OK')",
    "rendered": true
@@ -478,6 +484,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -489,6 +496,7 @@
     "wallets.rename",
     "wipe.cancel",
     "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -608,6 +616,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -619,6 +628,7 @@
     "wallets.rename",
     "wipe.cancel",
     "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:174 (Specter.setup)"
@@ -770,6 +780,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -781,6 +792,7 @@
     "wallets.rename",
     "wipe.cancel",
     "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -899,6 +911,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -910,6 +923,7 @@
     "wallets.rename",
     "wipe.cancel",
     "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:243 (Specter.initmenu)",
@@ -964,6 +978,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -974,6 +989,7 @@
     "wallets.browse_default",
     "wallets.rename",
     "wipe.cancel",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1064,6 +1080,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1074,6 +1091,7 @@
     "wallets.browse_default",
     "wallets.rename",
     "wipe.cancel",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:334 (Specter.mainmenu)",
@@ -1273,7 +1291,9 @@
     "host.sign_confirm",
     "host.signmessage",
     "onboarding.recover",
-    "wipe.cancel"
+    "pin.wrong_until_wipe",
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.039",
@@ -1285,7 +1305,9 @@
     "host.sign_confirm",
     "host.signmessage",
     "onboarding.recover",
-    "wipe.cancel"
+    "pin.wrong_until_wipe",
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "source": "src/gui/screens/mnemonic.py:167 (RecoverMnemonicScreen)",
    "rendered": true
@@ -1410,6 +1432,7 @@
    "tests": [
     "crawl.032",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin"
    ],
    "exercised_by": [
@@ -1417,6 +1440,7 @@
     "edge.030",
     "edge.048",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin"
    ],
    "source": "src/keystore/ram.py:302 (RAMKeyStore.get_pin)",
@@ -1483,6 +1507,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1494,6 +1519,7 @@
     "wallets.rename",
     "wipe.cancel",
     "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1613,6 +1639,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1624,6 +1651,7 @@
     "wallets.rename",
     "wipe.cancel",
     "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/keystore/ram.py:322 (RAMKeyStore.setup_pin)",
@@ -1690,6 +1718,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1701,6 +1730,7 @@
     "wallets.rename",
     "wipe.cancel",
     "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1820,6 +1850,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1831,6 +1862,7 @@
     "wallets.rename",
     "wipe.cancel",
     "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/keystore/ram.py:336",
@@ -2040,13 +2072,15 @@
    "tests": [
     "crawl.036",
     "wipe.cancel",
-    "wipe.cancel_no_key"
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.036",
     "edge.020",
     "wipe.cancel",
-    "wipe.cancel_no_key"
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "source": "src/specter.py:600",
    "rendered": true
@@ -2100,7 +2134,8 @@
     "home.menus_exact",
     "settings.navigate",
     "settings.network_label",
-    "wipe.cancel"
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.004",
@@ -2132,7 +2167,8 @@
     "home.menus_exact",
     "settings.navigate",
     "settings.network_label",
-    "wipe.cancel"
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "source": "src/specter.py:392 (Specter.settingsmenu)",
    "rendered": true
@@ -2178,7 +2214,8 @@
     "settings.navigate",
     "settings.network_label",
     "wipe.cancel",
-    "wipe.cancel_no_key"
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.005",
@@ -2206,7 +2243,8 @@
     "settings.navigate",
     "settings.network_label",
     "wipe.cancel",
-    "wipe.cancel_no_key"
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "source": "src/specter.py:564 (Specter.update_devsettings)",
    "rendered": true
@@ -2907,6 +2945,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -2918,6 +2957,7 @@
     "wallets.rename",
     "wipe.cancel",
     "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -3036,6 +3076,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -3047,6 +3088,7 @@
     "wallets.rename",
     "wipe.cancel",
     "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:243 (Specter.initmenu)",
@@ -3101,6 +3143,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -3111,6 +3154,7 @@
     "wallets.browse_default",
     "wallets.rename",
     "wipe.cancel",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -3201,6 +3245,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -3211,6 +3256,7 @@
     "wallets.browse_default",
     "wallets.rename",
     "wipe.cancel",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:334 (Specter.mainmenu)",
@@ -3276,7 +3322,8 @@
     "home.menus_exact",
     "settings.navigate",
     "settings.network_label",
-    "wipe.cancel"
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.004",
@@ -3308,7 +3355,8 @@
     "home.menus_exact",
     "settings.navigate",
     "settings.network_label",
-    "wipe.cancel"
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "source": "src/specter.py:392 (Specter.settingsmenu)",
    "rendered": true
@@ -3354,7 +3402,8 @@
     "settings.navigate",
     "settings.network_label",
     "wipe.cancel",
-    "wipe.cancel_no_key"
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.005",
@@ -3382,7 +3431,8 @@
     "settings.navigate",
     "settings.network_label",
     "wipe.cancel",
-    "wipe.cancel_no_key"
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "source": "src/specter.py:564 (Specter.update_devsettings)",
    "rendered": true
