@@ -1569,16 +1569,6 @@ fn names_an_index(request: &str) -> bool {
     head.windows(6).any(|window| window == b"index=")
 }
 
-/// The popup a host request showed first (later screens of the same request are not reported).
-fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot {
-    for s in &model.trace {
-        if s.state == first_state && s.popup {
-            return s.clone();
-        }
-    }
-    latest.clone()
-}
-
     // ------------------------------------------------------------ host (USB)
     /// Which row of the command table handles this request: a command is said by its
     /// name, as the apps of the legacy know them, except the backup: its app knows
@@ -1853,14 +1843,12 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         let confirm = confirm.unwrap_or("Confirm").to_string();
         let Some(first) = self.host_begin(request) else { return Ok(self.snapshot()) };
         let first_state = self.state.clone();
-        let mut snap = first;
         let screens = self.command_screens(self.host_cmd.as_deref().unwrap_or(""));
         for _ in 0..16 {
             if !self.in_host_request || self.host_result.is_some() || self.state == "alert.tx_signed" || !screens.iter().any(|g| *g == self.state) {
                 break;
             }
             self.act(&Action::Click(confirm.clone()))?;
-            snap = self.trace.last().unwrap().clone();
         }
         if first_state == "prompt.setlabel" && self.host_result.as_deref() == Some("error: User cancelled") {
             let old = self.str_var("current label");
@@ -1871,7 +1859,10 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             self.signed();
             self.enter("$pop", 1, "", None);
         }
-        Ok(Self::first_popup(&snap, &first_state, self))
+        // the popup this request opened, as `host_begin` returned it: an earlier request may
+        // have shown the same screen, and the first popup of that screen in the trace is not
+        // this request's (#93)
+        Ok(first)
     }
 }
 
@@ -2723,6 +2714,35 @@ mod view_model_tests {
         assert_eq!((vm.switches[0].on, vm.switches[0].action.as_str()), (false, "toggle"));
         // the buttons of the state fill the two button boxes; the hidden bit keyboard draws nothing
         assert_eq!(vm.buttons.iter().map(|b| (b.x, b.text.as_str())).collect::<Vec<_>>(), vec![(20, "Back"), (250, "Done")]);
+    }
+
+    /// A request of the host reports the popup that this request opened, and not the first
+    /// popup of that screen in the trace: two `setlabel` requests, and the second one shows
+    /// the label it was asked for over the label the first one set, where the replay of the
+    /// stories answered with the popup of the first (#93).
+    #[test]
+    fn a_repeated_request_of_the_host_reports_its_own_popup() {
+        let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+        let before = model.str_var("label");
+        let first = model.host("setlabel First", None).expect("the first request");
+        assert_eq!(first.state, "prompt.setlabel");
+        assert!(first.popup);
+        assert_eq!(
+            (first.title.trim().to_string(), first.message.as_str()),
+            ("Set device label to: First".to_string(), format!("Current device label: {before}").as_str())
+        );
+        assert_eq!((model.state.as_str(), model.host_result.as_deref()), ("menu.main", Some("First")));
+        let second = model.host("setlabel Second", None).expect("the second request, of the same kind");
+        assert_eq!(second.state, "prompt.setlabel");
+        assert!(second.popup);
+        assert_eq!(
+            (second.title.trim().to_string(), second.message.as_str()),
+            ("Set device label to: Second".to_string(), "Current device label: First")
+        );
+        assert_eq!(model.host_result.as_deref(), Some("Second"));
+        // both popups are in the trace as they were shown
+        let titles: Vec<String> = model.trace.iter().filter(|s| s.state == "prompt.setlabel").map(|s| s.title.trim().to_string()).collect();
+        assert_eq!(titles, ["Set device label to: First", "Set device label to: Second"]);
     }
 
     /// The flags of a review go with the request they were read for, turned down or
