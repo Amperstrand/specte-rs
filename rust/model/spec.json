@@ -5677,6 +5677,294 @@
    "title": "Settings names the network by its short name: Mainnet and Liquid after the picker, Regtest restored"
   },
   {
+   "id": "wipe.cancel",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "label": "Device settings"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "Device settings"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Wipe the device"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ],
+      "message": "This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?",
+      "screen": "prompt",
+      "title": "Wiping the device will erase everything in the internal storage!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Cancel"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "73c5da0a"
+     },
+     "request": "fingerprint"
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Wallets",
+       "Master public keys",
+       "Deterministic derivation (BIP-85)",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "settings",
+    "wipe",
+    "test-quality"
+   ],
+   "title": "Wipe the device: Cancel returns to the Settings menu and keeps the key"
+  },
+  {
+   "id": "wipe.cancel_no_key",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Device settings"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "Device settings"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Wipe the device"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ],
+      "message": "This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?",
+      "screen": "prompt",
+      "title": "Wiping the device will erase everything in the internal storage!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Cancel"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "settings",
+    "wipe",
+    "test-quality"
+   ],
+   "title": "Wipe the device from the first-boot menu: Cancel returns to that menu"
+  },
+  {
+   "id": "home.menus_exact",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Wallets",
+       "Master public keys",
+       "Deterministic derivation (BIP-85)",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Switch network (Regtest)",
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "screen": "menu"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Wallets",
+       "Master public keys",
+       "Deterministic derivation (BIP-85)",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "settings",
+    "smoke",
+    "test-quality"
+   ],
+   "title": "Main menu and Settings menu on regtest: exactly these entries, no Blinding key and nothing else"
+  },
+  {
    "id": "crawl.001",
    "setup": {
     "state": "boot",
