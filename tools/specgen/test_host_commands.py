@@ -13,7 +13,8 @@ The legacy: `process_host_request` asks every app whether it takes the request
 request, cut at the space, with its name; the wallets app reads a request without
 a name by its payload (`parse_stream`); what no app takes is tried as a mnemonic
 (`maybe_import_mnemonic`), and a text that is no mnemonic raises, which the loop
-answers with "Can't find matching app for this request".
+answers with "Can't find matching app for this request". A command the table gives to
+the calls between apps only (`set_mnemonic`) is the request of no app.
 """
 from __future__ import annotations
 
@@ -31,10 +32,15 @@ REFUSAL = "error: Can't find matching app for this request:\n\n %r"
 PSBT = "cHNidP8B" + "A" * 40
 
 
+def cross_app_only(spec):
+    """The commands the table gives to the calls between apps only: the request of no app."""
+    return [cid for cid, c in spec["commands"].items() if "cross-app only" in str(c.get("app", ""))]
+
+
 def named(spec):
     """The commands whose row gives a prefix: what the request says to reach them."""
     return [(cid, c["prefix"]) for cid, c in spec["commands"].items()
-            if c.get("prefix") and not c["prefix"].startswith("(")]
+            if c.get("prefix") and not c["prefix"].startswith("(") and cid not in cross_app_only(spec)]
 
 
 class TheNameOfARequest(unittest.TestCase):
@@ -63,6 +69,14 @@ class TheNameOfARequest(unittest.TestCase):
         # `prefix == b"addwallet"`: a longer word is no command
         self.assertEqual(self.command("addwalletXYZ"), "import_mnemonic")
         self.assertEqual(self.command("signmessage hello"), "signmessage")
+
+    def test_a_command_of_the_calls_between_apps_is_not_a_request_of_the_host(self):
+        # the table says of `set_mnemonic`: (root, cross-app only). No app of the legacy has the
+        # prefix (the `prefixes` of src/apps/*); the command lives in `cross_app_communicate`
+        # (src/specter.py:224-237), where an app asks the root
+        self.assertEqual(cross_app_only(self.spec), ["set_mnemonic"])
+        self.assertEqual(self.command("set_mnemonic " + GOOD), "import_mnemonic")
+        self.assertEqual(self.command("set_mnemonic"), "import_mnemonic")
 
     def test_a_psbt_without_a_name_is_a_signing_request(self):
         # src/apps/wallets/manager.py, parse_stream: `UR:BYTES/` or the base64 prefix of a PSBT
@@ -95,7 +109,7 @@ class WhatTheModelAnswers(unittest.TestCase):
 
     def test_a_request_no_app_knows_is_refused_and_no_screen_opens(self):
         # src/specter.py, process_host_request: HostError with the request as its first 100 bytes
-        for request in ("backup", WRONG_CHECKSUM, "backup " + GOOD, "wpkh(x)#abc"):
+        for request in ("backup", WRONG_CHECKSUM, "backup " + GOOD, "wpkh(x)#abc", "set_mnemonic", "set_mnemonic " + GOOD):
             with self.subTest(request[:20]):
                 out = self.act(request)
                 self.assertIsNone(out["screen"])
