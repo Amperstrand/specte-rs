@@ -1,0 +1,96 @@
+{
+  "specte-board-wallet-m1.bin": {
+    "bytes": 1584852,
+    "crc32": "0x577de0e7",
+    "sha256": "12be3b67b32e96063816f6dd9269d657dc4d59af43fc0af7f4cdd07b3a44722f"
+  },
+  "specte-board-wallet-main.bin": {
+    "bytes": 1585924,
+    "crc32": "0x67608587",
+    "sha256": "09a0d087e367d73af68a6a930a8bc052f97b0be591c93531fb2d3763c0c38e4a"
+  },
+  "specte-board-wallet-o3.bin": {
+    "bytes": 2082228,
+    "crc32": "0xdb15b900",
+    "sha256": "851b3e10c6513ec90ceedff669ca9b46ff981f829586142b4ee51a77ba0c9c2f"
+  },
+  "specte-board-wallet-s.bin": {
+    "bytes": 1581124,
+    "crc32": "0xa4ee673e",
+    "sha256": "c8bd463d17ba4f43a2b3d116be37f00d72d7a0520cb84c64c9aee524fd18e742"
+  },
+  "specte-board-wallet-v6.bin": {
+    "bytes": 2090244,
+    "crc32": "0x2707073d",
+    "sha256": "0a0ebce30c47787474dc121c2341321eb3b44bc27b71800e2e16fafa3b4f032a"
+  },
+  "w2-profile/specte-board-dsb-o2.bin": {
+    "bytes": 1962516,
+    "crc32": "0x705b49db",
+    "sha256": "e9e42aad26b3aa299710aba8d2a288d1589977b6ecd88d36cd11950365c356a2"
+  },
+  "w2-profile/specte-board-dsb-s.bin": {
+    "bytes": 1585932,
+    "crc32": "0x6fa73a47",
+    "sha256": "886aaa96bc7583095c3a1a7e0ad44c0166f34bf40385c8aca3f7cccf467a0860"
+  },
+  "w2-profile/specte-board-fix-o2.bin": {
+    "bytes": 1962516,
+    "crc32": "0x09420f3f",
+    "sha256": "c5c1e4d4640566da956efa9dae521fc43f5d6acdb84f3222964ccd2e5cca4d65"
+  },
+  "w2-profile/specte-board-probe-o2.bin": {
+    "bytes": 1966484,
+    "crc32": "0x7ab55e14",
+    "sha256": "d14bc7af80640b53469abc36b33a893dfa4ac1c82f0fdfa5f18107eabd7c2d7d"
+  },
+  "w2-profile/specte-board-probe2-o2.bin": {
+    "bytes": 1973012,
+    "crc32": "0x5499ec83",
+    "sha256": "aa432cde024d18f438452085f9e9383ac482dba6b0e5594122c5b0c79bf81dc3"
+  },
+  "w2-profile/specte-board-probe3-o2.bin": {
+    "bytes": 1981140,
+    "crc32": "0x628eaa69",
+    "sha256": "5c9491b8d1fd2cd9fd2c06a17ecb7ae73e4f20649cb746a55e4049b3a47d3f31"
+  },
+  "w2-profile/specte-board-wallet-main-d3.bin": {
+    "bytes": 854544,
+    "crc32": "0xe4b6ae96",
+    "sha256": "06e87b19927ec9b43d441052105d64820864b05508bd18393387c179284deb39"
+  },
+  "w2-profile/specte-board-wallet-main-ds.bin": {
+    "bytes": 730448,
+    "crc32": "0x0d360ad4",
+    "sha256": "ebaaba03a95d5f24c4110b485c60968857dbed767b468d41a33622edd0285e43"
+  },
+  "w2-profile/specte-board-wallet-main-o2.bin": {
+    "bytes": 1962516,
+    "crc32": "0xb34af61f",
+    "sha256": "3894a290bb372f5f3cd088a595638b9875d3263645f72c61798536a89481828b"
+  },
+  "w2-profile/specte-board-wallet-main-s.bin": {
+    "bytes": 1585932,
+    "crc32": "0x64325ad8",
+    "sha256": "884f82456505cebf7b651706134951b57c962a3cfb87dab9ca7c58dd97a30c59"
+  },
+  "w2-profile/specte-board-wallet-main-sc.bin": {
+    "bytes": 1691796,
+    "crc32": "0x4d4a0d6b",
+    "sha256": "cd1c75a41706a05e4cc97a1974f0c32aead0226040f8bbcbc415de71077bc1a6"
+  },
+  "w2-profile/specte-board-wallet-main-z.bin": {
+    "bytes": 1341476,
+    "crc32": "0xa00e2008",
+    "sha256": "ad4a7ae1a6e82f0f6e27909360b5ba5dbe42fde942fdcb006aa96812952f495e"
+  },
+  "w2-profile/specte-board-wallet-other-x.bin": {
+    "bytes": 1585844,
+    "crc32": "0x796cdad4",
+    "sha256": "77e36244f593768bb76a560507f330071a4dcd214f555a8d925f7c7f95d180e4"
+  },
+  "/opt/bench/backups/specte-before-20261209-001252.bin (on ai-legion-small)": {
+    "bytes": 2097152,
+    "sha256": "ddf2f8be205646604fbff3deb61951dfdbcef7540780dd15eb45b191853870b8"
+  }
+}

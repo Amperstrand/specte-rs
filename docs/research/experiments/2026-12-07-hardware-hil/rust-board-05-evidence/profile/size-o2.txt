@@ -1,0 +1,55 @@
+sections: .vector_table=436, .text=1251552, .rodata=710400, .data=84, .bss=8232, .uninit=0, .comment=178
+text attributed: 1251264 bytes (5265 samples, 3391 symbols); not attributed: 274677
+--- text by crate:
+   358778  28.7 %  miniscript-13.2.0 (crates.io)
+   103525   8.3 %  model (this tree)
+    85023   6.8 %  wallet (this tree)
+    73368   5.9 %  crypto (this tree)
+    71582   5.7 %  bitcoin-0.32.102 (crates.io)
+    44890   3.6 %  serde_json-1.0.157 (crates.io)
+    43569   3.5 %  bitcoin_hashes-0.14.101 (crates.io)
+    42420   3.4 %  secp256k1-sys-0.10.1 (crates.io)
+    33676   2.7 %  firmware (this tree)
+    31762   2.5 %  serde_core-1.0.229 (crates.io)
+    22364   1.8 %  device (this tree)
+    12500   1.0 %  render (this tree)
+--- the generic code of core and alloc whose caller is not named (274677), by function:
+    56954  core::slice::sort::stable::quicksort::quicksort::
+    48762  core::slice::sort::stable::drift::sort::
+    42324  core::ptr::drop_glue::
+     4191  <alloc::collections::btree::map::BTreeMap<alloc::string::String, serde_json::value::Value>>::insert
+     3544  core::slice::sort::stable::driftsort_main::
+     2913  <alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree
+     2773  <alloc::collections::btree::map::BTreeMap<alloc::string::String, specte_model::Var>>::insert
+     2628  <&[u8; 20] as core::fmt::Debug>::fmt
+     2468  <miniscript::miniscript::private::Miniscript<miniscript::descriptor::key::DescriptorPublicKey, miniscript::miniscript::context::Legacy>>::translate_pk
+     2460  <core::str::pattern::StrSearcher as core::str::pattern::Searcher>::next_match
+     2214  <alloc::collections::btree::map::entry::VacantEntry<bitcoin::psbt::raw::ProprietaryKey, alloc::vec::Vec<u8>>>::insert
+     2184  <alloc::collections::btree::map::BTreeMap<alloc::string::String, specte_model::State>>::insert
+     2158  <alloc::collections::btree::map::entry::VacantEntry<alloc::string::String, specte_model::Var>>::insert
+     2124  <alloc::collections::btree::map::entry::VacantEntry<bitcoin::taproot::ControlBlock, (bitcoin::blockdata::script::owned::ScriptBuf, bitcoin::taproot::L
+     2054  <specte_wallet::signing::Request>::parse_with
+     2048  <alloc::collections::btree::map::entry::VacantEntry<bitcoin::psbt::raw::Key, alloc::vec::Vec<u8>>>::insert
+     1960  <alloc::collections::btree::map::entry::VacantEntry<secp256k1::key::XOnlyPublicKey, (alloc::vec::Vec<bitcoin::taproot::TapLeafHash>, (bitcoin::bip32::
+     1814  <alloc::collections::btree::map::entry::VacantEntry<(secp256k1::key::XOnlyPublicKey, bitcoin::taproot::TapLeafHash), bitcoin::crypto::taproot::Signatu
+--- text by function (nearest frame that is not core's):
+    28046  <bitcoin_hashes::sha512::HashEngine as bitcoin_hashes::HashEngine>::input
+    26016  specte_model::snapshot_widgets
+    20288  specte_crypto::sign::review
+    18308  specte_board::____embassy_main_task::____embassy_main_task_inner_function::{closure#0}
+    18056  <<miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::parse_descriptor::KeyMapWrapper<secp256k1::context::alloc_onl
+    17342  <specte_model::Model>::act
+    16208  specte_wallet::descriptor::parse_miniscript_with::<secp256k1::context::alloc_only::SignOnly>
+    14522  <bitcoin::psbt::Psbt>::decode_global::<&[u8]>
+    14064  specte_crypto::sign::sign
+    13116  <miniscript::descriptor::sh::Sh<miniscript::descriptor::key::DefiniteDescriptorKey>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscript::d
+    13080  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::BareCtx>>::translate_pk_ctx::<miniscript::miniscr
+    13078  <specte_wallet::descriptor::Descriptor>::derive_with::<secp256k1::context::alloc_only::All>
+--- read-only data by crate of the symbol:
+    32768  rustsecp256k1_v0_10_0_ecmult_gen_prec_table
+      372  __INTERRUPTS
+      256  rustsecp256k1_v0_10_0_pre_g
+      256  rustsecp256k1_v0_10_0_pre_g_128
+       56  __EXCEPTIONS
+        4  __RESET_VECTOR
+        4  rustsecp256k1_v0_10_0_nonce_function_rfc6979

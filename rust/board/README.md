@@ -34,10 +34,9 @@ and takes one from the words the `mnemonic` command sends.
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
-hash functions (`low-memory` of `specte-crypto`). At this head that build does not link at
-`opt-level = 3` (5,580 bytes over the flash, the linker's figure for `.data`; 3,532 on
-`main` at `9bd08b0`: this change costs it 2,048); it links with `opt-level = "s"`, set for
-one build:
+hash functions (`low-memory` of `specte-crypto`). At `main` (`66d823a`) that build does not
+link at `opt-level = 3` (5,816 bytes over the flash in `.rodata` and 5,900 in `.data`, the
+linker's figures); it links with `opt-level = "s"`, set for one build, and with `2`:
 
 ```
 cargo build --release -p specte-board   # the recorded answers
@@ -46,25 +45,36 @@ CARGO_PROFILE_RELEASE_OPT_LEVEL=s cargo build --release -p specte-board --featur
 
 | firmware, release | text | data | bss | left in the flash |
 |---|---|---|---|---|
-| the recorded answers (default), `opt-level = 3` | 854,104 | 80 | 7,760 | 1,242,928 |
-| the real wallet, small tables (`wallet`), `opt-level = "s"` | 1,585,480 | 84 | 8,232 | 511,580 |
-| the same, `opt-level = 3` | does not link | | | 5,580 over |
+| the recorded answers (default), `opt-level = 3` | 854,424 | 80 | 7,760 | 1,242,608 |
+| the recorded answers (default), `opt-level = "s"` | 730,364 | 80 | 7,768 | 1,366,704 |
+| the real wallet, small tables (`wallet`), `opt-level = "z"` | 1,341,384 | 84 | 8,224 | 755,676 |
+| the same, `opt-level = "s"` | 1,585,832 | 84 | 8,232 | 511,228 |
+| the same, `"s"` and the five crates of the crypto stack at `3` | 1,691,704 | 84 | 8,232 | 405,356 |
+| the same, `opt-level = 2` | 1,962,388 | 84 | 8,232 | 134,636 |
+| the same, `opt-level = 3` | does not link | | | 5,900 over |
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
 the text and data that `size` counts. The wallet build at `opt-level = 3` linked until
 `main` took the addresses of the wallets and the lock (#30, #40): the image report 4
 proves on the board was built at `db17eaf`, before both, and was 2,090,244 bytes with
-6,908 left. At `main` of 2026-12-08 20:33Z it links with 5,680 left, and what this branch
-adds to it (the identity of the image, the figures of the wallet's calls, the entropy of
-the chip: 7,992 bytes at `db17eaf`) is more than that. With `opt-level = "s"` the build is
-1,585,572 bytes. The profile of the board is not changed for it (`opt-level = 3`):
-whether `"s"` becomes the board's is the owner's decision, and on the board it costs
-nothing that shows: the journeys take the same time (35 to 37 s to recover a key, against
-36 to 38), the wallet's calls to review a transaction and to sign are 11 % shorter (5.59 s
-and 5.67 s, against 6.30 s and 6.38 s), and the loading of a mnemonic is 44 % longer
-(860 ms, against 598 ms); three runs on an image with `"s"` and four on one without, both
-built at `db17eaf`.
+6,908 left. The five crates of the crypto stack are `specte-crypto`, `secp256k1-sys`,
+`secp256k1`, `bitcoin_hashes` and `bip39`; at `"s"` they take 98,732 bytes of the text,
+where `miniscript` takes 225,836 (25 % of it: descriptor code the wallet compiles for each
+of its key types). The profile of the board is not changed (`opt-level = 3`): which profile
+the board runs is the owner's decision (#45). On the board, each built at `66d823a` and run
+with the journeys (once each; the image of `main` nine times; the image at `2` only with the
+fix of the CRC unit, Traps): a key is recovered in 35 to
+37 s at `"s"` and at `"z"` (36 to 38 s on the image built at `3`, report 4), and the wallet's
+calls to review a transaction and to sign are 11 % shorter than on that image (5.65 s and
+5.74 s, against 6.30 s and 6.38 s); the loading of a mnemonic is 46 % longer (871 ms, against
+598 ms) and 21 % longer again at `"z"` (1,057 ms), where the spec takes 443 ms to parse
+(269 at `"s"`). The five crates at `3` on top of `"s"` cost
+105,872 bytes of the flash, make the loading of a mnemonic 30 % shorter (611 ms) and the
+review and the signing 12 % longer (6.32 s and 6.41 s). At `2` the spec is parsed in 246 to
+248 ms (269 at `"s"`) and the wallet's calls to review and to sign take what they take with
+the five crates at `3`, for 134,636 bytes left in the flash; and the image of `66d823a` at
+`2` fails its own check of the CRC unit (Traps).
 The line of the console is 4,096 bytes long in the memory of the board (`bss`), not in
 the flash: it costs the flash 16 bytes.
 With the full tables of secp256k1 the wallet does not link: at `main` of 2026-12-08
@@ -94,7 +104,8 @@ not turn on.
   the device stays up to say so.
 - Image: the CRC unit of the chip reads the image it is part of at boot
   (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
-  values of `.data`.
+  values of `.data`. The unit is started over before each of its two computations (the
+  example of the manual, then the image), and a barrier follows each start (Traps).
 
 ## The console line
 
@@ -160,14 +171,24 @@ this file (BIP-39, BIP-32, BIP-173, held against published vectors), a signature
 private node of Bitcoin Core, the code on the panel (read from `!fb` with `zbarimg`) against
 the key's master public key, and a key made on the device against the words the panel shows
 (read from `!fb` with `tesseract`). A journey that fails goes on record and the run goes on.
-Two probes, `--probe session` and `--probe export-more`, are journeys the port fails on a
-defect; each says `KNOWN FAIL` until it is fixed. It writes every line, the pictures and
-`journey.json` to `--out`:
+In one run it recovers the 12 words of the vector of BIP-84 and signs with the key, exports
+the master public key of the standard account and of two other purposes, types a custom
+derivation (`84h/1h/5h/7h`) and judges the key the panel shows, enters a passphrase in the
+settings and judges the key after it, registers a wallet from the host and signs for it,
+locks the device and sees it refuse, resets, makes a key from the entropy of the chip and
+exports it again, and recovers 24 words. Four of these are probes, and each runs alone with
+`--probe`:
+`session`, `export-more` and `derivation` are journeys the port failed on a defect that `main`
+has fixed (#40, #42), kept as their regression journeys; `passphrase` is a journey the port
+fails on a defect it still has, and says `KNOWN FAIL` until the port derives the key again
+from its words with it. A `click` whose text names no button the screen shows is refused by
+the tool, not sent. It writes every line, the pictures and `journey.json` to `--out`:
 
 ```
 python3 rust/board/tools/journey.py --loopback --real --out /tmp/journey
 python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --image specte-board.bin --out evidence
-python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --image specte-board.bin --probe session --out evidence
+python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --image specte-board.bin --probe derivation --out evidence
+python3 rust/board/tools/journey.py --port 'rfc2217://host:port' --booted --image specte-board.bin --probe passphrase --out evidence
 ```
 
 `tools/commands.py` sends the device every request of the legacy host's table (`commands` of
@@ -186,19 +207,32 @@ python3 rust/board/tools/commands.py --port 'rfc2217://host:port' --image specte
 `tools/firmware.py` computes from an image file what the firmware says of it in
 `!identity` (`image_identity`), and writes the manifest of a build (`manifest`).
 `tools/hw_worker.py` is the board window in one command: it takes the place on the bench
-under a signed name, opens the console, reads the flash whole and writes the image if the
-board does not run it (twice at the most: two writes that do not bring the board up leave
-it alone), resets the board by the debugger after a write, drives the journeys, runs the
-`--then` command if there is one, and gives the place back on every exit path, after it has
-seen the board come up on a reset of its own. The reset by the debugger is there because
-`st-flash` (1.8.0) leaves two things behind: the vector catches of `DEMCR` set, so that the
-board halts at its next reset, and the firmware that ran resumed at the address where it was
-halted, an address of the new image now: that board is silent. The bench host's `st-util`
-and `gdb-multiarch` clear the catches and reset the core; nothing else is touched.
+under a signed name, opens the console, reads the flash whole (to `/opt/bench/backups/` of
+the bench host) and writes the image if the board does not run it (twice at the most: two
+writes that do not bring the board up leave it alone, with what ran before written back),
+sees the board come up on a reset of its own, drives the journeys, runs the `--then` command
+if there is one, and gives the place back on every exit path. Its exit code is 0 when what
+was asked was done.
+
+What writes is `--writer`: `st-flash` (the default) or `openocd`. The reset by the debugger
+after an `st-flash` write is there because `st-flash` (1.8.0) leaves two things behind: the
+vector catches of `DEMCR` set, so that the board halts at its next reset, and the firmware
+that ran resumed at the address where it was halted, an address of the new image now: that
+board is silent. The bench host's `st-util` and `gdb-multiarch` clear the catches and reset
+the core; nothing else is touched. With `--writer openocd`, OpenOCD writes, verifies and
+resets (`program <file> 0x08000000 verify reset exit`); the boot report is waited for, and
+what the write left in `DEMCR` is read after it, said and put on the report
+(`demcr_after_write`). A board that did not come up is reset by the debugger, whatever
+wrote it.
+
+`--no-journey` brings the board up and runs no journey; `--then` is a command that runs once
+the console is closed, with `{console}` replaced by the console's URL.
 
 ```
 python3 rust/board/tools/hw_worker.py --image specte-board.bin --out evidence \
     --as 'specte-rs#mission~est=1h~wallet-on-board'
+python3 rust/board/tools/hw_worker.py --image specte-board.bin --out evidence --writer openocd \
+    --as 'specte-rs#mission~est=15m~bring-up' --no-journey --then "tools/console.py --port {console} '!status'"
 ```
 
 Open the port before the board is reset: the boot report and the first screen come once, at
@@ -220,8 +254,9 @@ python3 tools/fb.py --port 'rfc2217://host:port' --out board.png --against host.
 Memory, as measured on the host with a counting allocator: the parsed spec with the model
 built on it takes about 2.1 MiB of the heap, the canvas the renderer draws into 1.1 MiB,
 of 14.5 MiB. On the board 1,488,068 bytes of the heap are in use after the model is built
-(the boot report says so). The image is about 830 KiB of the 2 MiB flash, most of it the
-compiled spec and the fonts.
+(the boot report says so; 1,488,464 on the image with the wallet). The firmware with the recorded
+answers is 834 KiB of the 2 MiB flash, most of it the compiled spec and the fonts; with the
+wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the text is).
 
 ## Traps
 
@@ -244,6 +279,37 @@ compiled spec and the fonts.
   binary`, then `st-flash write image.bin 0x08000000`. And once OpenOCD has been used,
   `st-flash` can leave the core parked at the reset vector: `reset run` from OpenOCD starts
   it.
+- OpenOCD's write leaves `DEMCR` as it found it: `openocd -f interface/stlink.cfg
+  -c 'transport select hla_swd' -f target/stm32f4x.cfg -c 'program image.bin 0x08000000
+  verify reset exit'` wrote, verified and reset, `DEMCR` read `0x01000000` before it and
+  after it, and the board came up on its own reset with no reset by the debugger: fifteen
+  writes of 2026-12-09, one after the other, on the bench host. One thing it does set: the
+  target's configuration (`target/stm32f4x.cfg`, at every connect) sets the three low-power
+  bits of `DBGMCU_CR` (`0xE0042004` reads `0x7`), which keep the clocks on in the low-power
+  modes for a debugger and stay over a reset. The firmware only sleeps (`wfi`), it does not
+  stop or stand by, and the journeys pass as before.
+- The image is not independent of where it is built. It carries absolute paths: 9 of the
+  checkout (the files of `specte-crypto`, `specte-model` and `specte-wallet`, which the
+  board's workspace names by a path outside its root, in the panic locations) and 1 of the
+  target directory (`embassy-stm32`'s generated code). The same commit (`66d823a`,
+  `opt-level = "s"`) built three times on one host: 1,585,924 bytes in the checkout
+  `specte-rs-mission-hw`, 1,585,844 in `specte-rs-mission` (a shorter path), and 1,585,932
+  in a target directory with a longer name. So the `image.crc32` of `!identity` names a
+  build, not a commit: a manifest (`tools/firmware.py`) is good for the file it was made
+  from, and the figures of the flash are a build's.
+- The CRC unit of the chip (`DR` at `0x40023000`, `CR` at `0x40023008`) loses a word written
+  to `DR` in the first cycle or two after the write that resets it (`CR` bit 0): the unit
+  then says the CRC of the words after the first. On this board at 180 MHz, with the clock of
+  `APB1` at a quarter of it, the word is lost at most phases of that clock when it follows
+  the reset write at once or after one instruction, and kept when two or more instructions
+  separate the two; a read of `DR` between the reset and the word does not help; a `dsb`
+  after the reset does (the experiment of 2026-12-09, report 5). Which it is is decided by
+  the code the compiler makes: the wallet firmware of `66d823a` built at `opt-level = 2`
+  fails the check of the unit at every boot (`image_unit: FAIL`) where the same source at
+  `"s"` passes. So `digest` puts a barrier after every reset (`start_over`), and the check
+  stays in the boot report. The forum of the vendor has the same for an STM32F407 ("CRC data
+  ignored after CRC reset", 2017: one `nop` is not enough, two are, and the reference manual
+  names no time to wait). It is seen on the board only: the loopback has no unit.
 
 ## Status
 
@@ -270,6 +336,15 @@ wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, f
   On the board, with the image of the merged head (`opt-level = "s"`, 1,584,852 bytes,
   written once): the six journeys of the brief pass whole, `generate` included, the two
   probes pass, and every check of the table passes.
+- On the image of the merged `main` (`66d823a`, `opt-level = "s"`, 1,585,924 bytes, written
+  by OpenOCD): report 5, `rust-board-05-main-on-the-board.md`. The twelve journeys of
+  `tools/journey.py` in one run, nine times: eleven pass (`identity` included: 24 words
+  recovered, a custom derivation judged, the device locked and refusing), and `passphrase`
+  says `KNOWN FAIL` every time (defect 5 below); the recorded suite is 38 stories, 35 pass,
+  3 skipped, 0 fail, and the edges suite 59 stories, 57 pass, 2 skipped, 0 fail; every check
+  of the host's table passes. The same journeys pass on the same source built at `"z"`, and
+  at `opt-level = 2` and at `"s"` with the fix of the CRC unit; at `2` without it the board
+  refuses itself at boot (Traps).
 - Defects of the port, seen on the board and on the loopback, for the wallet stack lane:
   `Lock device` did not lock (the key was answered and a transaction was signed after one
   tap); the export on the panel showed the test vector's key, whatever the key and the
@@ -278,9 +353,15 @@ wallet. The record is in `docs/research/experiments/2026-12-07-hardware-hil/`, f
   refuses, showed the test mnemonic whatever the key held. #40 on `main` took the first, the
   second and the fourth: `tools/journey.py --probe session`, `--probe export-more`, the
   `generate` journey and the `backup` rows of `tools/commands.py` say PASS where they said
-  FAIL; the two probes stay as the regression journeys of what was fixed.
+  FAIL; the two probes stay as the regression journeys of what was fixed. #42 took the
+  third (`--probe derivation`). The fifth is still there: a passphrase entered in the
+  settings does not change the key (the legacy derives the key again from its words with
+  the passphrase, `set_mnemonic(password=..)`), so the fingerprint stays that of the words
+  alone: `--probe passphrase` says `KNOWN FAIL`.
 
-Not done on the board: a tap on the panel by a hand, a photograph of it, the SD card, a
-phrase of 24 words, a passphrase, mainnet. The device keeps nothing over a power cycle: every
-boot is a fresh device. With `main` merged in, the wallet firmware of this branch links only
-with `opt-level = "s"` (Build and test): which profile the board runs is the owner's decision.
+Not done on the board: a tap on the panel by a hand, a photograph of it, the SD card,
+mainnet. A phrase of 24 words is recovered (`words24`), and a passphrase is entered and
+judged: the key does not change (defect 5). The device keeps nothing over a power cycle:
+every boot is a fresh device. The wallet firmware of `main` links at `opt-level = "s"` and
+at `2`, not at `3` (Build and test): which profile the board runs is the owner's decision
+(#45).

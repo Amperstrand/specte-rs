@@ -1,0 +1,55 @@
+sections: .vector_table=436, .text=996000, .rodata=695268, .data=84, .bss=8232, .uninit=0, .comment=178
+text attributed: 995744 bytes (5896 samples, 3687 symbols); not attributed: 210937
+--- text by crate:
+   250770  25.2 %  miniscript-13.2.0 (crates.io)
+    84245   8.5 %  wallet (this tree)
+    71358   7.2 %  bitcoin-0.32.102 (crates.io)
+    65464   6.6 %  crypto (this tree)
+    61886   6.2 %  model (this tree)
+    46926   4.7 %  secp256k1-sys-0.10.1 (crates.io)
+    42446   4.3 %  bitcoin_hashes-0.14.101 (crates.io)
+    40932   4.1 %  serde_json-1.0.157 (crates.io)
+    28958   2.9 %  embassy-executor-0.10.0 (crates.io)
+    18896   1.9 %  device (this tree)
+    11583   1.2 %  firmware (this tree)
+     9580   1.0 %  render (this tree)
+--- the generic code of core and alloc whose caller is not named (210937), by function:
+    48393  core::slice::sort::stable::quicksort::quicksort::
+    31207  core::ptr::drop_glue::
+    21385  core::slice::sort::stable::drift::sort::
+     4743  <miniscript::descriptor::Descriptor<alloc::string::String> as miniscript::expression::FromTree>::from_tree
+     3253  core::slice::sort::stable::driftsort_main::
+     2193  <specte_model::Model>::act
+     1776  <i128 as core::fmt::Display>::fmt
+     1675  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::BareCtx>>::translate_pk_ctx
+     1655  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Segwitv0>>::translate_pk_ctx
+     1649  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Legacy>>::translate_pk_ctx
+     1640  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Tap>>::translate_pk_ctx
+     1586  <alloc::collections::btree::map::entry::VacantEntry<bitcoin::psbt::raw::ProprietaryKey, alloc::vec::Vec<u8>>>::insert_entry
+     1462  <alloc::collections::btree::map::entry::VacantEntry<bitcoin::psbt::raw::Key, alloc::vec::Vec<u8>>>::insert_entry
+     1442  <core::str::pattern::StrSearcher as core::str::pattern::Searcher>::next_match
+     1418  <alloc::collections::btree::map::BTreeMap<alloc::string::String, serde_json::value::Value>>::insert
+     1404  <alloc::collections::btree::map::BTreeMap<alloc::string::String, specte_model::State>>::insert
+     1343  <alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree
+     1262  <alloc::collections::btree::map::BTreeMap<alloc::string::String, specte_model::Val>>::insert
+--- text by function (nearest frame that is not core's):
+    32672  <specte_wallet::descriptor::Descriptor>::read_with::<secp256k1::context::alloc_only::SignOnly>
+    28530  <embassy_executor::raw::TaskStorage<specte_board::____embassy_main_task::____embassy_main_task_inner_function::{closure#0}>>::poll
+    28046  <bitcoin_hashes::sha512::HashEngine as bitcoin_hashes::HashEngine>::input
+    23496  <specte_wallet::descriptor::Descriptor>::derive_with::<secp256k1::context::alloc_only::All>
+    18974  <miniscript::descriptor::Descriptor<alloc::string::String> as miniscript::expression::FromTree>::from_tree
+    18166  specte_model::snapshot_widgets
+    17772  specte_crypto::sign::review
+    17226  <bitcoin::psbt::map::input::Input>::decode::<&[u8]>
+    15356  <miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::parse_descriptor::parse_key::<secp256k1::context::alloc_only::
+    12900  specte_crypto::sign::sign
+    12582  <bitcoin::psbt::Psbt>::deserialize_from_reader::<&[u8]>
+    11838  <miniscript::descriptor::Descriptor<miniscript::descriptor::key::DefiniteDescriptorKey>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscrip
+--- read-only data by crate of the symbol:
+    32768  rustsecp256k1_v0_10_0_ecmult_gen_prec_table
+      372  __INTERRUPTS
+      256  rustsecp256k1_v0_10_0_pre_g
+      256  rustsecp256k1_v0_10_0_pre_g_128
+       56  __EXCEPTIONS
+        4  __RESET_VECTOR
+        4  rustsecp256k1_v0_10_0_nonce_function_rfc6979

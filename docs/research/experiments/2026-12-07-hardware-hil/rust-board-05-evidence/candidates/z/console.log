@@ -1,0 +1,342 @@
+> !identity
+< {"board":"STM32F469I-DISCO","chip":"1E0036000D50315239353020","crypto":"specte-wallet","entropy":"stm32-rng","event":"identity","image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS","profile":"release","renderer":"embedded-graphics","spec":"8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf","version":"0.1.0","wallet":true}
+> !identity
+< {"board":"STM32F469I-DISCO","chip":"1E0036000D50315239353020","crypto":"specte-wallet","entropy":"stm32-rng","event":"identity","image":{"bytes":1341476,"crc32":"0xa00e2008"},"image_ms":32,"image_unit":"PASS","profile":"release","renderer":"embedded-graphics","spec":"8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf","version":"0.1.0","wallet":true}
+> !identity
+< {"board":"STM32F469I-DISCO","chip":"1E0036000D50315239353020","crypto":"specte-wallet","entropy":"stm32-rng","event":"identity","image":{"bytes":1341476,"crc32":"0xa00e2008"},"image_ms":32,"image_unit":"PASS","profile":"release","renderer":"embedded-graphics","spec":"8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf","version":"0.1.0","wallet":true}
+> !identity
+< {"board":"STM32F469I-DISCO","chip":"1E0036000D50315239353020","crypto":"specte-wallet","entropy":"stm32-rng","event":"identity","image":{"bytes":1341476,"crc32":"0xa00e2008"},"image_ms":32,"image_unit":"PASS","profile":"release","renderer":"embedded-graphics","spec":"8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf","version":"0.1.0","wallet":true}
+> !status
+< {"crypto":{"phrase":{"calls":1,"last_us":24,"total_us":24,"worst_us":24}},"draws":1,"event":"status","heap_bytes":15241216,"heap_free":12215192,"last_draw_ms":273,"last_present_ms":151,"rx_errors":0,"screen":"PinScreen","sd":false,"seq":1,"template":"pin","tx_errors":0,"uptime_ms":8308,"worst_draw_ms":273}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Enter recovery phrase"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":4,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":6}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":6}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "sign cHNidP8BAHECAAAAARP6AJltI6fC9Qd+mtWkH//UAvsKjJyNG0/bhwnV02zmAAAAAAD9////AoCWmAAAAAAAFgAUwuQKCOSfQ5ZD2Ox2qSijFv1ydc1zWWICAAAAABYAFGYa4UBJpLHOEL48AryAl+4aZyRRAAAAAAABAHECAAAAAc0GOBvaMGPvUdCQHGdfrZ6wcvuqZlSUOkN73142k8EZAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFHQyJcIBiyM0UfcyKeuWA8kbwMBDZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":7,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":8,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"cHNidP8BAHECAAAAARP6AJltI6fC9Qd+mtWkH//UAvsKjJyNG0/bhwnV02zmAAAAAAD9////AoCWmAAAAAAAFgAUwuQKCOSfQ5ZD2Ox2qSijFv1ydc1zWWICAAAAABYAFGYa4UBJpLHOEL48AryAl+4aZyRRAAAAAAABAHECAAAAAc0GOBvaMGPvUdCQHGdfrZ6wcvuqZlSUOkN73142k8EZAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFHQyJcIBiyM0UfcyKeuWA8kbwMBDZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhAJy8mNOTtadJszVaoJaA3j3LBSO2Q20XpBsj2HTK/ZZtAiB0bG8EeOSioPvJfsFzu0GhUcm0O66OtpW1eZSf25HtgwEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=","seq":8}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":8}
+> !status
+< {"crypto":{"answer":{"calls":2,"last_us":55650,"total_us":55674,"worst_us":55650},"cancel":{"calls":1,"last_us":1,"total_us":1,"worst_us":1},"is_locked":{"calls":3,"last_us":1,"total_us":3,"worst_us":1},"load_mnemonic":{"calls":1,"last_us":1057255,"total_us":1057255,"worst_us":1057255},"phrase":{"calls":3,"last_us":12,"total_us":62,"worst_us":26},"review":{"calls":1,"last_us":5837506,"total_us":5837506,"worst_us":5837506},"sign":{"calls":1,"last_us":5924780,"total_us":5924780,"worst_us":5924780}},"draws":8,"event":"status","heap_bytes":15241216,"heap_free":12209044,"last_draw_ms":522,"last_present_ms":152,"rx_errors":0,"screen":"Menu","sd":false,"seq":8,"template":"menu","tx_errors":0,"uptime_ms":50011,"worst_draw_ms":523}
+> {"cmd": "click", "text": "Master public keys"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":9,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "click", "text": "Single key"}
+< {"buttons":[{"text":" Save to SD","value":null},{"text":" Create wallet","value":null},{"text":"Close","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"XPubScreen","seq":10,"template":"xpub","title":"Your master public key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "click", "text": "Close"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":11,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":11}
+> {"cmd": "click", "text": "\uf053 Back"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":12,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":12}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":12}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":12}
+> {"cmd": "click", "text": "Master public keys"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":13,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":13}
+> {"cmd": "click", "text": "Show more keys"}
+< {"buttons":[{"text":"Single Native Segwit\nm/84h/1h/0h","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig Native Segwit\nm/48h/1h/0h/2h","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Single Taproot\nm/86h/1h/0h","value":"m/86h/{{coin}}h/{{account}}h"},{"text":"Single Nested Segwit\nm/49h/1h/0h","value":"m/49h/{{coin}}h/{{account}}h"},{"text":"Multisig Nested Segwit\nm/48h/1h/0h/1h","value":"m/48h/{{coin}}h/{{account}}h/1h"},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":14,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":14}
+> {"cmd": "click", "text": "Single Native Segwit\nm/84h/1h/0h"}
+< {"buttons":[{"text":" Save to SD","value":null},{"text":" Create wallet","value":null},{"text":"Close","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"XPubScreen","seq":15,"template":"xpub","title":"Your master public key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":15}
+> {"cmd": "click", "text": "Close"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":16,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":16}
+> {"cmd": "click", "text": "\uf053 Back"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":17,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":17}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":17}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":17}
+> {"cmd": "click", "text": "Master public keys"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":18,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":18}
+> {"cmd": "click", "text": "Show more keys"}
+< {"buttons":[{"text":"Single Native Segwit\nm/84h/1h/0h","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig Native Segwit\nm/48h/1h/0h/2h","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Single Taproot\nm/86h/1h/0h","value":"m/86h/{{coin}}h/{{account}}h"},{"text":"Single Nested Segwit\nm/49h/1h/0h","value":"m/49h/{{coin}}h/{{account}}h"},{"text":"Multisig Nested Segwit\nm/48h/1h/0h/1h","value":"m/48h/{{coin}}h/{{account}}h/1h"},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":19,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":19}
+> {"cmd": "click", "text": "Single Taproot\nm/86h/1h/0h"}
+< {"buttons":[{"text":" Save to SD","value":null},{"text":" Create wallet","value":null},{"text":"Close","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"XPubScreen","seq":20,"template":"xpub","title":"Your master public key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":20}
+> {"cmd": "click", "text": "Close"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":21,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":21}
+> {"cmd": "click", "text": "\uf053 Back"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":22,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":22}
+> {"cmd": "host", "request": "xpub m/86h/1h/0h"}
+< {"event":"host","result":"tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX","seq":22}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":22}
+> {"cmd": "click", "text": "Master public keys"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":23,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":23}
+> {"cmd": "click", "text": "Show more keys"}
+< {"buttons":[{"text":"Single Native Segwit\nm/84h/1h/0h","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig Native Segwit\nm/48h/1h/0h/2h","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Single Taproot\nm/86h/1h/0h","value":"m/86h/{{coin}}h/{{account}}h"},{"text":"Single Nested Segwit\nm/49h/1h/0h","value":"m/49h/{{coin}}h/{{account}}h"},{"text":"Multisig Nested Segwit\nm/48h/1h/0h/1h","value":"m/48h/{{coin}}h/{{account}}h/1h"},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":24,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":24}
+> {"cmd": "click", "text": "Single Nested Segwit\nm/49h/1h/0h"}
+< {"buttons":[{"text":" Save to SD","value":null},{"text":" Create wallet","value":null},{"text":"Close","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"XPubScreen","seq":25,"template":"xpub","title":"Your master public key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":25}
+> {"cmd": "click", "text": "Close"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":26,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":26}
+> {"cmd": "click", "text": "\uf053 Back"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":27,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":27}
+> {"cmd": "host", "request": "xpub m/49h/1h/0h"}
+< {"event":"host","result":"tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2","seq":27}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":27}
+> {"cmd": "click", "text": "Master public keys"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":28,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":28}
+> {"cmd": "click", "text": "Enter custom derivation"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":29,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":29}
+> {"cmd": "key", "value": "9"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":30,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":30}
+> {"cmd": "key", "value": "\uf053"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":31,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":31}
+> {"cmd": "key", "value": "8"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":32,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":32}
+> {"cmd": "key", "value": "4"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":33,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":33}
+> {"cmd": "key", "value": "h"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":34,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":34}
+> {"cmd": "key", "value": "1"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":35,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":35}
+> {"cmd": "key", "value": "h"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":36,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":36}
+> {"cmd": "key", "value": "5"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":37,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":37}
+> {"cmd": "key", "value": "h"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":38,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":38}
+> {"cmd": "key", "value": "7"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":39,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":39}
+> {"cmd": "key", "value": "h"}
+< {"buttons":[],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"DerivationScreen","seq":40,"template":"derivation_input","title":"Enter derivation path"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":40}
+> {"cmd": "key", "value": "\uf00c"}
+< {"buttons":[{"text":" Save to SD","value":null},{"text":" Create wallet","value":null},{"text":"Close","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"XPubScreen","seq":41,"template":"xpub","title":"Your master public key"}
+< {"cmd":"key","error":null,"event":"ack","ok":true,"seq":41}
+> {"cmd": "click", "text": "Close"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":42,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":42}
+> {"cmd": "click", "text": "\uf053 Back"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":43,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":43}
+> {"cmd": "host", "request": "xpub m/84h/1h/5h/7h"}
+< {"event":"host","result":"tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM","seq":43}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":43}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":43}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":43}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":43}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":43}
+> {"cmd": "click", "text": "Settings"}
+< {"buttons":[{"text":"Switch network (Regtest)","value":5},{"text":"Flash & SD card storage","value":1},{"text":"Enter passphrase","value":2},{"text":"Show recovery phrase","value":3},{"text":"Device settings","value":4},{"text":"About this device","value":6},{"text":" Back","value":255}],"event":"screen","labels":["NETWORK","KEY MANAGEMENT","SECURITY","ABOUT"],"message":"","note":"Firmware version 1.10.5","popup":false,"screen":"Menu","seq":44,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":44}
+> {"cmd": "click", "text": "Enter passphrase"}
+< {"buttons":[{"text":" Back","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!","popup":false,"screen":"InputScreen","seq":45,"template":"input","title":"Enter your passphrase:"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":45}
+> {"cmd": "type", "value": "correct horse battery staple"}
+< {"buttons":[{"text":" Back","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!","popup":false,"screen":"InputScreen","seq":46,"template":"input","title":"Enter your passphrase:"}
+< {"cmd":"type","error":null,"event":"ack","ok":true,"seq":46}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Switch network (Regtest)","value":5},{"text":"Flash & SD card storage","value":1},{"text":"Enter passphrase","value":2},{"text":"Show recovery phrase","value":3},{"text":"Device settings","value":4},{"text":"About this device","value":6},{"text":" Back","value":255}],"event":"screen","labels":["NETWORK","KEY MANAGEMENT","SECURITY","ABOUT"],"message":"","note":"Firmware version 1.10.5","popup":false,"screen":"Menu","seq":47,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":47}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":47}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":47}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":47}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":47}
+> {"cmd": "click", "text": "\uf053 Back"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":48,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":48}
+> {"cmd": "host", "request": "xpub m/44h/1h/0h"}
+< {"event":"host","result":"tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba","seq":48}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":48}
+> {"cmd": "host", "request": "addwallet Registered&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/{0,1}/*)"}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"ConfirmWalletScreen","seq":49,"template":"wallet_confirm","title":"Add wallet \"Registered\"?"}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":49}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":50,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"success","seq":50}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":50}
+> {"cmd": "host", "request": "listwallets"}
+< {"event":"host","result":"[\"Default\", \"Registered\"]","seq":50}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":50}
+> {"cmd": "host", "request": "sign cHNidP8BAHECAAAAAby7kaEVv4YeXAPWhnwTcsxm9Sg0BPBdzzz2+b90jUVrAQAAAAD9////AnNZYgIAAAAAFgAUEUCwVAc1AsW59ViHOduRrkc+NTyAlpgAAAAAABYAFHd5zL4CFkHoy2JxKv+B+f40NmtCAAAAAAABAHECAAAAARP6AJltI6fC9Qd+mtWkH//UAvsKjJyNG0/bhwnV02zmAQAAAAD9////AuYPECQBAAAAFgAU1ZlEIs06AfBVJu3LPfYupVdlT/GA8PoCAAAAABYAFDotQUWk8JhSOz6BJ/Hah8/FW455ZwAAAAEBH4Dw+gIAAAAAFgAUOi1BRaTwmFI7PoEn8dqHz8VbjnkiBgKnRROVc1Np8uzfyCnA93TojvEwPf5bLwTbqrMKU1391hhzxdoKLAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":51,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Registered\""}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":51}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":52,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"cHNidP8BAHECAAAAAby7kaEVv4YeXAPWhnwTcsxm9Sg0BPBdzzz2+b90jUVrAQAAAAD9////AnNZYgIAAAAAFgAUEUCwVAc1AsW59ViHOduRrkc+NTyAlpgAAAAAABYAFHd5zL4CFkHoy2JxKv+B+f40NmtCAAAAAAABAHECAAAAARP6AJltI6fC9Qd+mtWkH//UAvsKjJyNG0/bhwnV02zmAQAAAAD9////AuYPECQBAAAAFgAU1ZlEIs06AfBVJu3LPfYupVdlT/GA8PoCAAAAABYAFDotQUWk8JhSOz6BJ/Hah8/FW455ZwAAAAEBH4Dw+gIAAAAAFgAUOi1BRaTwmFI7PoEn8dqHz8VbjnkiAgKnRROVc1Np8uzfyCnA93TojvEwPf5bLwTbqrMKU1391kgwRQIhANE6M4aiorrEez2MJJRltTqoYOUDH9wSBsBGpO5e+ONHAiAzMpwjyGyUycW1AgJ+R7i5zgq4M36hUBmEH0xbJOjGNwEiBgKnRROVc1Np8uzfyCnA93TojvEwPf5bLwTbqrMKU1391hhzxdoKLAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=","seq":52}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":52}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":52}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":52}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":52}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":52}
+> {"cmd": "click", "text": "Lock device"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Do you recognize these words?","popup":false,"screen":"PinScreen","seq":53,"template":"pin","title":"Enter your PIN code"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":53}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"error: Device is locked","seq":53}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":53}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"error: Device is locked","seq":53}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":53}
+> {"cmd": "host", "request": "sign cHNidP8BAHECAAAAARh0ZZCiyo0z+/hWcXBJVahDIYaBrkH+qePbHZf51YSlAAAAAAD9////AnNZYgIAAAAAFgAUIU+pg9pq/Rxb3a+47r670Ua9yymAlpgAAAAAABYAFAnkvIco8A7hV+lN5tYV9Vq81hh/AAAAAAABAHECAAAAAby7kaEVv4YeXAPWhnwTcsxm9Sg0BPBdzzz2+b90jUVrAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHZHhUhAQAAABYAFOMpKP2ZQPbnR5jdwkog82WOvljraQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}
+< {"event":"host","result":"error: Device is locked","seq":53}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":53}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":54,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":54}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"73c5da0a","seq":54}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":54}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M","seq":54}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":54}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Choose your PIN code"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"error: Device is locked","seq":2}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "screen"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Choose your PIN code"}
+< {"cmd":"screen","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"error: Device is locked","seq":2}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Generate new key"}
+< {"buttons":[{"text":" Back","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"Write it down and never show it to anybody.","popup":false,"screen":"NewMnemonicScreen","seq":4,"template":"mnemonic_new","title":"Your recovery phrase:"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":5,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"1ee91031","seq":5}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDCFL9sXwhA2Ns2jZCcpCHZiuKQ6cnDwmrUnn1M1q5N6UxVch6qyPuoWn4GHtFAr976KkQ8iPiQEC1Vrg8wLtkJdMvnWu3KpfLagK5SuasPk","seq":5}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "click", "text": "Master public keys"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "click", "text": "Single key"}
+< {"buttons":[{"text":" Save to SD","value":null},{"text":" Create wallet","value":null},{"text":"Close","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"XPubScreen","seq":7,"template":"xpub","title":"Your master public key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "click", "text": "Close"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":8,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":8}
+> {"cmd": "click", "text": "\uf053 Back"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":9,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDCFL9sXwhA2Ns2jZCcpCHZiuKQ6cnDwmrUnn1M1q5N6UxVch6qyPuoWn4GHtFAr976KkQ8iPiQEC1Vrg8wLtkJdMvnWu3KpfLagK5SuasPk","seq":9}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "host", "request": "sign cHNidP8BAHECAAAAAViVGehD/7Wc3rP8de0HbFGs+RYhBp/5frnOxJMU6MJrAQAAAAD9////AoCWmAAAAAAAFgAUiArmEVm2nUgF6EmAoQePiEGLyGZzWWICAAAAABYAFIvEA0JzpUdTw413lSp7UPyPGZ+UAAAAAAABAHECAAAAARh0ZZCiyo0z+/hWcXBJVahDIYaBrkH+qePbHZf51YSlAQAAAAD9////AswtGh4BAAAAFgAUf4a46uiW/GQP2DlimJoDD1VDbYeA8PoCAAAAABYAFBa03HusupQhzHryyQRq9d8MgeezagAAAAEBH4Dw+gIAAAAAFgAUFrTce6y6lCHMevLJBGr13wyB57MiBgOH70IJRPAIIN2a/x2ZgLHCp9wPESJ6e9SB1Ihnglh3Hhge6RAxVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="}
+< {"buttons":[{"text":"Cancel","value":null},{"text":"Confirm","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":true,"screen":"TransactionScreen","seq":10,"template":"transaction","title":"Inputs:\n0.50000000 tBTC\nfrom \"Default\""}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "click", "text": "Confirm"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":11,"template":"menu","title":"What do you want to do?"}
+< {"event":"host","result":"cHNidP8BAHECAAAAAViVGehD/7Wc3rP8de0HbFGs+RYhBp/5frnOxJMU6MJrAQAAAAD9////AoCWmAAAAAAAFgAUiArmEVm2nUgF6EmAoQePiEGLyGZzWWICAAAAABYAFIvEA0JzpUdTw413lSp7UPyPGZ+UAAAAAAABAHECAAAAARh0ZZCiyo0z+/hWcXBJVahDIYaBrkH+qePbHZf51YSlAQAAAAD9////AswtGh4BAAAAFgAUf4a46uiW/GQP2DlimJoDD1VDbYeA8PoCAAAAABYAFBa03HusupQhzHryyQRq9d8MgeezagAAAAEBH4Dw+gIAAAAAFgAUFrTce6y6lCHMevLJBGr13wyB57MiAgOH70IJRPAIIN2a/x2ZgLHCp9wPESJ6e9SB1Ihnglh3HkcwRAIgObQf53KV0HTEKJXfDRP0RLlx3Vo/Lo+XPe8ieynxz4ACIC6RQ46UgJYiCl5dO/YV4MWZ5kRC7UwYQtvWiJdiJkS6ASIGA4fvQglE8Agg3Zr/HZmAscKn3A8RInp71IHUiGeCWHceGB7pEDFUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==","seq":11}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":11}
+> !status
+< {"crypto":{"answer":{"calls":5,"last_us":55704,"total_us":167105,"worst_us":55704},"cancel":{"calls":1,"last_us":1,"total_us":1,"worst_us":1},"generate":{"calls":1,"last_us":324,"total_us":324,"worst_us":324},"is_locked":{"calls":4,"last_us":1,"total_us":4,"worst_us":1},"load_mnemonic":{"calls":1,"last_us":1057673,"total_us":1057673,"worst_us":1057673},"phrase":{"calls":4,"last_us":23,"total_us":79,"worst_us":25},"review":{"calls":1,"last_us":5848134,"total_us":5848134,"worst_us":5848134},"sign":{"calls":1,"last_us":5936642,"total_us":5936642,"worst_us":5936642}},"draws":11,"event":"status","heap_bytes":15241216,"heap_free":12206136,"last_draw_ms":520,"last_present_ms":151,"rx_errors":0,"screen":"Menu","sd":false,"seq":11,"template":"menu","tx_errors":0,"uptime_ms":66676,"worst_draw_ms":575}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Generate new key"}
+< {"buttons":[{"text":" Back","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"Write it down and never show it to anybody.","popup":false,"screen":"NewMnemonicScreen","seq":4,"template":"mnemonic_new","title":"Your recovery phrase:"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":5,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"ea43d117","seq":5}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDDAVdTxUvzPkNdn8D8vR9B6LKENjXtKUmkwMXJpCvMEuMxnb4fwvNdfkUu9EX2DRD4SbgzueLVteKPE2Ztg44viah1iUhnX5RbNSNn2AiS7","seq":5}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":2,"template":"pin","title":"Confirm your PIN code"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":2}
+> {"cmd": "pin", "value": "1234"}
+< {"buttons":[{"text":"Generate new key","value":0},{"text":"Enter recovery phrase","value":1},{"text":"Import recovery phrase","value":777},{"text":"Load key","value":2},{"text":"Device settings","value":3}],"event":"screen","labels":["KEY MANAGEMENT","SETTINGS"],"message":"","note":"","popup":false,"screen":"Menu","seq":3,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"pin","error":null,"event":"ack","ok":true,"seq":3}
+> {"cmd": "click", "text": "Enter recovery phrase"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":4,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":4}
+> {"cmd": "mnemonic", "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art"}
+< {"buttons":[{"text":"fix","value":null},{"text":" Back","value":null},{"text":"Next word","value":null},{"text":" Done","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"RecoverMnemonicScreen","seq":5,"template":"mnemonic_recover","title":"Enter your recovery phrase"}
+< {"cmd":"mnemonic","error":null,"event":"ack","ok":true,"seq":5}
+> {"cmd": "click", "text": "\uf00c Done"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":6,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "fingerprint"}
+< {"event":"host","result":"5436d724","seq":6}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB","seq":6}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":6}
+> {"cmd": "click", "text": "Master public keys"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":7,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":7}
+> {"cmd": "click", "text": "Single key"}
+< {"buttons":[{"text":" Save to SD","value":null},{"text":" Create wallet","value":null},{"text":"Close","value":null}],"event":"screen","labels":[],"message":"","note":"","popup":false,"screen":"XPubScreen","seq":8,"template":"xpub","title":"Your master public key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":8}
+> {"cmd": "click", "text": "Close"}
+< {"buttons":[{"text":"Single key","value":"m/84h/{{coin}}h/{{account}}h"},{"text":"Multisig","value":"m/48h/{{coin}}h/{{account}}h/2h"},{"text":"Show more keys","value":0},{"text":"Change account number","value":2},{"text":"Enter custom derivation","value":1},{"text":"Export all keys for this account","value":3},{"text":"Export multiple accounts","value":4},{"text":" Back","value":255}],"event":"screen","labels":["RECOMMENDED","OTHER KEYS"],"message":"","note":"Current account number: 0","popup":false,"screen":"Menu","seq":9,"template":"menu","title":"Select the key"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":9}
+> {"cmd": "click", "text": "\uf053 Back"}
+< {"buttons":[{"text":"Wallets","value":"app:wallets"},{"text":"Master public keys","value":"app:xpub"},{"text":"Deterministic derivation (BIP-85)","value":"app:bip85"},{"text":"Scan QR code","value":"host:qr"},{"text":"Open SD card file","value":"host:sd"},{"text":"Lock device","value":2},{"text":"Settings","value":3}],"event":"screen","labels":["APPLICATIONS","COMMUNICATION","MORE"],"message":"","note":"","popup":false,"screen":"Menu","seq":10,"template":"menu","title":"What do you want to do?"}
+< {"cmd":"click","error":null,"event":"ack","ok":true,"seq":10}
+> {"cmd": "host", "request": "xpub m/84h/1h/0h"}
+< {"event":"host","result":"tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB","seq":10}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":10}

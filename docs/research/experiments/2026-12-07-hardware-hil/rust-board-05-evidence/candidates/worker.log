@@ -1,0 +1,124 @@
+== candidate z 01:16:16Z
+== candidate z rc=0 01:24:33Z
+- the board runs something else: {'board': 'STM32F469I-DISCO', 'chip': '1E0036000D50315239353020', 'crypto': 'specte-wallet', 'entropy': 'stm32-rng', 'event': 'identity', 'image': {'bytes': 1585924, '
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-011628.bin (e23050efe06d)
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1341476,"crc32":"0xa00e2008"},"image_ms":32,"image_unit":"PASS"}
+- the debugger read DEMCR 0x1000000 with the core at 0x8000e38
+- booted after the 1. write
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1341476,"crc32":"0xa00e2008"},"image_ms":32,"image_unit":"PASS"}
+- and it comes up on its own reset
+- identity: PASS in 0 s
+- recover: PASS in 36.182 s
+- export: PASS in 20.797 s
+- export-more: PASS in 65.232 s (a defect the port had, taken by #40)
+- derivation: PASS in 43.505 s (a defect the port had, taken by #42)
+- passphrase: KNOWN FAIL in 15.203 s, 2 of 2 checks fail (a defect of the port): the_key_is_the_one_of_the_words_and_the_passphrase, nothing_of_the_words_alone_is_answered
+- register: PASS in 34.327 s: bcrt1q8gk5z3dy…
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1341476,"crc32":"0xa00e2008"},"image_ms":32,"image_unit":"PASS"}
+- session: PASS in 30.003 s (a defect the port had, taken by #40)
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1341476,"crc32":"0xa00e2008"},"image_ms":32,"image_unit":"PASS"}
+- reset: PASS in 12.936 s
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1341476,"crc32":"0xa00e2008"},"image_ms":32,"image_unit":"PASS"}
+- generate: PASS in 69.3 s: 1ee91031
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1341476,"crc32":"0xa00e2008"},"image_ms":32,"image_unit":"PASS"}
+- again: PASS in 21.061 s
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1341476,"crc32":"0xa00e2008"},"image_ms":32,"image_unit":"PASS"}
+- words24: PASS in 42.652 s
+PASS: journey.json and console.log are in /tmp/opencode/mission/w2-cand-z
+== candidate o2 01:24:33Z
+== candidate o2 rc=1 01:26:24Z
+- the board runs something else: {'board': 'STM32F469I-DISCO', 'chip': '1E0036000D50315239353020', 'crypto': 'specte-wallet', 'entropy': 'stm32-rng', 'event': 'identity', 'image': {'bytes': 1341476, '
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-012445.bin (09d487759156)
+- the debugger read DEMCR 0x1000000 with the core at 0x8000e38
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1962516,"crc32":"0xb34af61f"},"image_ms":37,"image_unit":"FAIL"}
+- the debugger read DEMCR 0x1000000 with the core at 0x80016e6
+- booted after the 1. write
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1962516,"crc32":"0xb34af61f"},"image_ms":37,"image_unit":"FAIL"}
+- and it comes up on its own reset
+- identity: FAIL in 0 s
+FAIL: journey.json and console.log are in /tmp/opencode/mission/w2-cand-o2
+== candidate sc 01:26:24Z
+== candidate sc rc=0 01:34:49Z
+- the board runs something else: {'board': 'STM32F469I-DISCO', 'chip': '1E0036000D50315239353020', 'crypto': 'specte-wallet', 'entropy': 'stm32-rng', 'event': 'identity', 'image': {'bytes': 1962516, '
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-012637.bin (338e3efa0529)
+- the debugger read DEMCR 0x1000000 with the core at 0x80016e6
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1691796,"crc32":"0x4d4a0d6b"},"image_ms":45,"image_unit":"PASS"}
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- booted after the 1. write
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1691796,"crc32":"0x4d4a0d6b"},"image_ms":45,"image_unit":"PASS"}
+- and it comes up on its own reset
+- identity: PASS in 0 s
+- recover: PASS in 37.137 s
+- export: PASS in 20.672 s
+- export-more: PASS in 64.854 s (a defect the port had, taken by #40)
+- derivation: PASS in 43.386 s (a defect the port had, taken by #42)
+- passphrase: KNOWN FAIL in 15.2 s, 2 of 2 checks fail (a defect of the port): the_key_is_the_one_of_the_words_and_the_passphrase, nothing_of_the_words_alone_is_answered
+- register: PASS in 36.272 s: bcrt1q8gk5z3dy…
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1691796,"crc32":"0x4d4a0d6b"},"image_ms":45,"image_unit":"PASS"}
+- session: PASS in 29.926 s (a defect the port had, taken by #40)
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1691796,"crc32":"0x4d4a0d6b"},"image_ms":45,"image_unit":"PASS"}
+- reset: PASS in 12.898 s
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1691796,"crc32":"0x4d4a0d6b"},"image_ms":45,"image_unit":"PASS"}
+- generate: PASS in 70.379 s: 9965712c
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1691796,"crc32":"0x4d4a0d6b"},"image_ms":45,"image_unit":"PASS"}
+- again: PASS in 20.531 s
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1691796,"crc32":"0x4d4a0d6b"},"image_ms":45,"image_unit":"PASS"}
+- words24: PASS in 42.0 s
+PASS: journey.json and console.log are in /tmp/opencode/mission/w2-cand-sc
+== candidate main 01:34:49Z
+== candidate main rc=0 01:43:10Z
+- the board runs something else: {'board': 'STM32F469I-DISCO', 'chip': '1E0036000D50315239353020', 'crypto': 'specte-wallet', 'entropy': 'stm32-rng', 'event': 'identity', 'image': {'bytes': 1691796, '
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261209-013502.bin (1b94c66b19cb)
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS"}
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f74
+- booted after the 1. write
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS"}
+- and it comes up on its own reset
+- identity: PASS in 0 s
+- recover: PASS in 35.926 s
+- export: PASS in 20.631 s
+- export-more: PASS in 64.806 s (a defect the port had, taken by #40)
+- derivation: PASS in 43.36 s (a defect the port had, taken by #42)
+- passphrase: KNOWN FAIL in 15.195 s, 2 of 2 checks fail (a defect of the port): the_key_is_the_one_of_the_words_and_the_passphrase, nothing_of_the_words_alone_is_answered
+- register: PASS in 32.401 s: bcrt1q8gk5z3dy…
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS"}
+- session: PASS in 29.902 s (a defect the port had, taken by #40)
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS"}
+- reset: PASS in 12.838 s
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS"}
+- generate: PASS in 69.284 s: e857d228
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS"}
+- again: PASS in 20.774 s
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= image: {"image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS"}
+- words24: PASS in 42.252 s
+PASS: journey.json and console.log are in /tmp/opencode/mission/w2-cand-main
+W2_CANDIDATES_DONE rc=1 01:43:10Z

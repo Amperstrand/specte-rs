@@ -1,0 +1,7 @@
+# the tail of o3.log (154 lines)
+  = note: rust-lld: error: section '.rodata' will not fit in region 'FLASH': overflowed by 5816 bytes
+          rust-lld: error: section '.data' will not fit in region 'FLASH': overflowed by 5900 bytes
+          rust-lld: error: section '.gnu.sgstubs' will not fit in region 'FLASH': overflowed by 5920 bytes
+          
+
+error: could not compile `specte-board` (bin "specte-board") due to 1 previous error

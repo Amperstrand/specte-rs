@@ -1,0 +1,18 @@
+diff --git a/rust/board/firmware/src/main.rs b/rust/board/firmware/src/main.rs
+index bf28f48..376302d 100644
+--- a/rust/board/firmware/src/main.rs
++++ b/rust/board/firmware/src/main.rs
+@@ -500,10 +500,12 @@ async fn main(_spawner: Spawner) {
+ 
+     // What the chip says of the image it runs, for `!identity`: a host that computes the same
+     // CRC over an image file knows that the board runs that file, and need not flash it.
+-    let image = image::digest(&mut Crc::new(p.CRC));
++    let mut crc = Crc::new(p.CRC);
++    let image = image::digest(&mut crc);
+     let mut said = LineBuf::<192>::new();
+     let _ = write!(said, "{}", image.json());
+     console.line(format_args!("image: {}", said.as_str())).await;
++    console.text(&image::probe::line()).await;
+ 
+     // The renderer draws into pixels of its own; the whole frame goes to the panel in one go.
+     let mut pixels = vec![Rgb888::BLACK; FB_WIDTH as usize * FB_HEIGHT as usize];

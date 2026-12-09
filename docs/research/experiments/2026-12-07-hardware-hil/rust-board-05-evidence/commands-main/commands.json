@@ -1,0 +1,473 @@
+{
+  "began": "2026-12-09T00:25:52Z",
+  "target": "rfc2217://ai-legion-small:49101",
+  "target_kind": "board",
+  "identity": {
+    "board": "STM32F469I-DISCO",
+    "chip": "1E0036000D50315239353020",
+    "crypto": "specte-wallet",
+    "entropy": "stm32-rng",
+    "event": "identity",
+    "image": {
+      "bytes": 1585924,
+      "crc32": "0x67608587"
+    },
+    "image_ms": 37,
+    "image_unit": "PASS",
+    "profile": "release",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "image": {
+    "bytes": 1585924,
+    "crc32": "0x67608587"
+  },
+  "requests": [
+    {
+      "name": "fingerprint",
+      "request": "fingerprint",
+      "taps": 0,
+      "answer": "73c5da0a",
+      "kind": "answered",
+      "seconds": 2.0,
+      "checks": {
+        "is_the_vectors": true
+      }
+    },
+    {
+      "name": "xpub",
+      "request": "xpub m/44h/1h/0h",
+      "taps": 0,
+      "answer": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+      "kind": "answered",
+      "seconds": 2.0,
+      "checks": {
+        "is_derived_here": true
+      }
+    },
+    {
+      "name": "xpub-84h",
+      "request": "xpub m/84h/1h/0h",
+      "taps": 0,
+      "answer": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+      "kind": "answered",
+      "seconds": 2.0,
+      "checks": {
+        "is_derived_here": true
+      }
+    },
+    {
+      "name": "getrandom",
+      "request": "getrandom 8",
+      "taps": 0,
+      "answer": "c103a59d236d58ff",
+      "kind": "answered",
+      "seconds": 2.0,
+      "answer_again": "4c33d61ea3713a0e",
+      "checks": {
+        "is_8_bytes": true,
+        "differs_from_the_call_before": true
+      }
+    },
+    {
+      "name": "listwallets",
+      "request": "listwallets",
+      "taps": 0,
+      "answer": "[\"Default\"]",
+      "kind": "answered",
+      "seconds": 2.0,
+      "checks": {
+        "lists_the_default_wallet": true
+      }
+    },
+    {
+      "name": "addwallet",
+      "request": "addwallet Probed&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)",
+      "taps": 1,
+      "panel": {
+        "screen": "ConfirmWalletScreen",
+        "title": "Add wallet \"Probed\"?",
+        "message": "",
+        "popup": true
+      },
+      "picture": "01-addwallet.png",
+      "tapped": "Confirm",
+      "answer": "success",
+      "kind": "answered",
+      "seconds": 10.32,
+      "checks": {
+        "the_device_says_success": true,
+        "the_device_lists_it": true
+      }
+    },
+    {
+      "name": "sign",
+      "request": "sign cHNidP8BAHECAAAAATdxZ75kZUyBjAWPp+YbMxphAid9TeENghmD2zTIrQ4bAQAAAAD9////AnNZYgIAAAAAFgAUaUBp9l2MUE6N9yIp5K2ZhB3Qc/2AlpgAAAAAABYAFI52wZX6tuY28h+DNeJoGLdPw1s5AAAAAAABAHECAAAAAVDWjDqpLeWCShE9v5QdUyeCD438NAKqNn346CZ8ZNt7AAAAAAD9////AvMACycBAAAAFgAUxLk9Gqzqc6YKdxfk0NCvyXwo16CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+      "taps": 1,
+      "panel": {
+        "screen": "TransactionScreen",
+        "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\"",
+        "message": "",
+        "popup": true
+      },
+      "picture": "02-sign.png",
+      "tapped": "Confirm",
+      "answer": "cHNidP8BAHECAAAAATdxZ75kZUyBjAWPp+YbMxphAid9TeENghmD2zTIrQ4bAQAAAAD9////AnNZYgIAAAAAFgAUaUBp9l2MUE6N9yIp5K2ZhB3Qc/2AlpgAAAAAABYAFI52wZX6tuY28h+DNeJoGLdPw1s5AAAAAAABAHECAAAAAVDWjDqpLeWCShE9v5QdUyeCD438NAKqNn346CZ8ZNt7AAAAAAD9////AvMACycBAAAAFgAUxLk9Gqzqc6YKdxfk0NCvyXwo16CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhAKP/0g6imTId3aM+dslgbaj7p57XTXY7fnUqWQHQhBbvAiA7MuIsJozX6vtwVmnFuJdhQYaZz/It1BrBprKyT57z4gEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+      "kind": "answered",
+      "seconds": 22.066,
+      "core": {
+        "complete": true,
+        "mempool": true,
+        "txid": "a4b69c7daf0d7d31d240b0feafe6dad7131063d1b2807ee45d38c11d85f808e1",
+        "confirmations": 1
+      },
+      "checks": {
+        "core_finalized": true,
+        "core_mempool": true,
+        "core_mined": true
+      }
+    },
+    {
+      "name": "signmessage",
+      "request": "signmessage m/84h/1h/0h/0/0 ascii:hello from the host",
+      "taps": 1,
+      "panel": {
+        "screen": "Prompt",
+        "title": "Sign message with private key at m/84h/1h/0h/0/0?",
+        "message": "Message:\n\n__________________________________\nhello from the host\n__________________________________  (or 'Hex message:\\n\\n<hex>' when not ascii)",
+        "popup": true
+      },
+      "picture": "03-signmessage.png",
+      "tapped": "Confirm",
+      "answer": "IDDQk7oUXOI7UL2eER2O9uzEBXd6dd5YaCOg5WlyZYTLaxhyhVwAI3BlFdGYOC/jEBn0DAEbP8GPa9IEIC0+WGk=",
+      "kind": "answered",
+      "seconds": 10.682,
+      "checks": {
+        "the_signature_recovers_the_key_at_the_path": true
+      }
+    },
+    {
+      "name": "backup",
+      "request": "bip39: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "taps": 1,
+      "panel": {
+        "screen": "MnemonicPrompt",
+        "title": "Load this mnemonic to memory?",
+        "message": "Mnemonic:",
+        "popup": true
+      },
+      "picture": "04-backup.png",
+      "tapped": "Confirm",
+      "answer": "success",
+      "kind": "answered",
+      "seconds": 12.004,
+      "the_words_on_the_panel": [
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "about"
+      ],
+      "the_lines_as_read": [
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "about"
+      ],
+      "checks": {
+        "the_panel_lists_the_request_s_words": true,
+        "the_tap_is_taken": true
+      }
+    },
+    {
+      "name": "backup-bare",
+      "request": "backup",
+      "taps": 0,
+      "answer": "error: Can't find matching app for this request:\n\n b'backup'",
+      "kind": "refused",
+      "seconds": 2.0,
+      "checks": {
+        "the_bare_word_is_refused": true
+      }
+    },
+    {
+      "name": "slip77",
+      "request": "slip77",
+      "taps": 1,
+      "panel": {
+        "screen": "Prompt",
+        "title": "Confirm the action",
+        "message": "Send master blinding private key\nto the host?\n\nHost is requesting your\nSLIP-77 blinding key.\n\nIt will be able to watch your funds and unblind transactions.",
+        "popup": true
+      },
+      "picture": "05-slip77.png",
+      "tapped": "Confirm",
+      "answer": "cSq2TBBY9qHJ5p7uS1H4QHe6icWiDyvjt9vpdeyQtVjN2ZKiyGYP",
+      "kind": "answered",
+      "seconds": 11.415,
+      "checks": {
+        "is_derived_from_the_words": true
+      }
+    },
+    {
+      "name": "set_mnemonic",
+      "request": "set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "taps": 0,
+      "answer": "error: not in this build",
+      "kind": "not in this build",
+      "seconds": 2.0,
+      "checks": {
+        "the_key_is_unchanged": true
+      }
+    },
+    {
+      "name": "import_mnemonic",
+      "kind": "a scan",
+      "note": "a phrase, scanned: driven here as the recovery screen takes it",
+      "checks": {
+        "the_key_of_the_phrase_is_answered": true
+      }
+    },
+    {
+      "name": "showaddr",
+      "request": "showaddr wpkh m/84h/1h/0h/0/0",
+      "taps": 1,
+      "panel": {
+        "screen": "WalletScreen",
+        "title": "    Default  #708092 \uf040",
+        "message": "",
+        "popup": true
+      },
+      "picture": "06-showaddr.png",
+      "tapped": "Close",
+      "answer": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+      "kind": "answered",
+      "seconds": 12.609,
+      "checks": {
+        "the_panel_of_the_wallet_is_shown": true,
+        "the_legacy_s_answer": true
+      }
+    },
+    {
+      "name": "verify_address",
+      "request": "verify_address bitcoin:bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk?index=0",
+      "taps": 1,
+      "panel": {
+        "screen": "WalletScreen",
+        "title": "    Default  #708092 \uf040",
+        "message": "",
+        "popup": true
+      },
+      "picture": "07-verify_address.png",
+      "tapped": "Close",
+      "answer": "success",
+      "kind": "answered",
+      "seconds": 12.607,
+      "checks": {
+        "the_panel_of_the_wallet_is_shown": true,
+        "the_legacy_s_answer": true
+      }
+    },
+    {
+      "name": "addasset",
+      "request": "addasset 0000000000000000000000000000000000000000000000000000000000000000 Test asset",
+      "taps": 0,
+      "answer": "error: not in this build",
+      "kind": "not in this build",
+      "seconds": 2.0,
+      "checks": {
+        "not_in_this_build": true
+      }
+    },
+    {
+      "name": "dumpassets",
+      "request": "dumpassets",
+      "taps": 0,
+      "answer": "error: not in this build",
+      "kind": "not in this build",
+      "seconds": 2.0,
+      "checks": {
+        "not_in_this_build": true
+      }
+    },
+    {
+      "name": "getlabel",
+      "request": "getlabel",
+      "taps": 0,
+      "answer": "Specter-DIY",
+      "kind": "answered",
+      "seconds": 2.0,
+      "checks": {
+        "has_a_label": true
+      }
+    },
+    {
+      "name": "setlabel",
+      "request": "setlabel Mission",
+      "taps": 1,
+      "panel": {
+        "screen": "Prompt",
+        "title": "\n\nSet device label to: Mission\n",
+        "message": "Current device label: Specter-DIY",
+        "popup": true
+      },
+      "picture": "08-setlabel.png",
+      "tapped": "Confirm",
+      "answer": "Mission",
+      "kind": "answered",
+      "seconds": 9.745,
+      "checks": {
+        "the_label_is_set": true
+      }
+    },
+    {
+      "name": "coldcard / specter / bluewallet exports",
+      "kind": "a scan",
+      "note": "a file of wallet software, scanned: the console has no scan"
+    },
+    {
+      "name": "backup-bare after a key made on the device",
+      "key": {
+        "fingerprint": "921b69fe",
+        "words": [
+          "scheme",
+          "live",
+          "unique",
+          "lobster",
+          "demand",
+          "logic",
+          "found",
+          "segment",
+          "balcony",
+          "flavor",
+          "artwork",
+          "neck"
+        ]
+      },
+      "the_words_on_the_panel": [],
+      "the_lines_as_read": [],
+      "checks": {
+        "the_bare_word_is_refused": true,
+        "the_fingerprint_is_derived_from_the_words": true,
+        "the_key_stays": true
+      },
+      "request": "backup",
+      "taps": 0,
+      "answer": "error: Can't find matching app for this request:\n\n b'backup'",
+      "kind": "refused",
+      "seconds": 2.0
+    },
+    {
+      "name": "slip77 after a key made on the device",
+      "key": {
+        "fingerprint": "921b69fe",
+        "words": [
+          "scheme",
+          "live",
+          "unique",
+          "lobster",
+          "demand",
+          "logic",
+          "found",
+          "segment",
+          "balcony",
+          "flavor",
+          "artwork",
+          "neck"
+        ]
+      },
+      "checks": {
+        "is_derived_from_the_words": true
+      },
+      "request": "slip77",
+      "panel": {
+        "screen": "Prompt",
+        "title": "Confirm the action",
+        "message": "Send master blinding private key\nto the host?\n\nHost is requesting your\nSLIP-77 blinding key.\n\nIt will be able to watch your funds and unblind transactions.",
+        "popup": true
+      },
+      "picture": "10-slip77-made-key.png",
+      "taps": 1,
+      "tapped": "Confirm",
+      "answer": "cVyAevVL4eJVTZ1s8FWH4VVk5SqxRZDktAVP5Gvdtn6h9Bop1aap",
+      "kind": "answered",
+      "seconds": 11.347
+    },
+    {
+      "name": "backup after a key made on the device",
+      "key": {
+        "fingerprint": "921b69fe",
+        "words": [
+          "scheme",
+          "live",
+          "unique",
+          "lobster",
+          "demand",
+          "logic",
+          "found",
+          "segment",
+          "balcony",
+          "flavor",
+          "artwork",
+          "neck"
+        ]
+      },
+      "the_words_on_the_panel": [
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "abandon",
+        "about"
+      ],
+      "fingerprint_after": "73c5da0a",
+      "checks": {
+        "the_words_of_the_request_are_loaded": true,
+        "the_tap_is_taken": true
+      },
+      "request": "bip39: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "panel": {
+        "screen": "MnemonicPrompt",
+        "title": "Load this mnemonic to memory?",
+        "message": "Mnemonic:",
+        "popup": true
+      },
+      "picture": "11-backup-made-key.png",
+      "taps": 1,
+      "tapped": "Confirm",
+      "answer": "success",
+      "kind": "answered",
+      "seconds": 11.996
+    }
+  ],
+  "image_expected": {
+    "bytes": 1585924,
+    "crc32": "0x67608587",
+    "sha256": "09a0d087e367d73af68a6a930a8bc052f97b0be591c93531fb2d3763c0c38e4a"
+  },
+  "image_is_the_file": true,
+  "ok": true
+}
