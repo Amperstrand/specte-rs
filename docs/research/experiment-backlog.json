@@ -2,7 +2,7 @@
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Improvement backlog of the two loops around specte-rs. One entry per bounded change; 'measured' means an experiment produced numbers and nothing was changed; 'proposed' means nothing was run. Numbers in evidence are dated and must be re-measured before they are quoted. Field names follow the mission's suggested schema; JSON because every other machine-readable file of the repository is JSON.",
  "updated": "2026-12-09",
- "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026",
+ "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026; the board lane of 2026-12-09 (the window of #48) added IMP-047",
  "status_values": {
   "proposed": "described from evidence, nothing run",
   "measured": "an experiment produced numbers; no change to the product or the process yet",
@@ -1790,6 +1790,41 @@
    "related": [
     "IMP-040"
    ]
+  },
+  {
+   "id": "IMP-047",
+   "title": "The profile of the board is opt-level = \"s\"; \"z\" is the next lever for the size of the image",
+   "kind": "production",
+   "category": "hardware",
+   "priority": "P2",
+   "status": "measured",
+   "hypothesis": "An image with the wallet built at opt-level = \"z\" is 244,448 bytes smaller than at \"s\" and the journeys end on it on the board as they do at \"s\"; the loading of a mnemonic takes 21 % longer. The owner kept \"s\" on the table of six builds and named \"z\" the next lever: for the day an image comes within 150 KB of the 2 MiB of the flash, and only after a run of the journeys on the board with it (DECISIONS.md, D4).",
+   "evidence": [
+    "rust/board/README.md, Build and test: six builds of 66d823a; the wallet firmware is 1,585,832 bytes of text at \"s\" (511,228 left in the flash) and 1,341,384 at \"z\" (755,676 left); on the board a mnemonic loads in 871 ms at \"s\" and 1,057 ms at \"z\"",
+    "2026-12-09, report 5 (rust-board-05-main-on-the-board.md): on the same source built at \"z\" the journeys end as at \"s\": eleven pass and passphrase fails as known (its fix is #66)",
+    "2026-12-09: the owner's answer in the interview of the board lane, the session of the window of #48 (DECISIONS.md, D4)"
+   ],
+   "affected_components": [
+    "rust/board/Cargo.toml: opt-level of the profile",
+    "the image the board runs"
+   ],
+   "experiment": "When an image with the wallet comes within 150 KB of the flash: build the same tree at opt-level = \"z\", write it to the board at the owner's word and run the twelve journeys on it more than once, as the image at \"s\" ran sixteen times. Take \"z\" if they pass, and write the times the boot report gives next to those at \"s\".",
+   "baseline_metric": "2026-12-09, on 66d823a: 1,585,832 bytes of text at \"s\" with 511,228 left in the flash; 1,341,384 at \"z\" with 755,676 left (rust/board/README.md, Build and test)",
+   "success_criteria": [
+    "an image with the wallet links with room to spare",
+    "the twelve journeys pass on the board on the image at the profile taken"
+   ],
+   "dependencies": [
+    "the owner's word for a write to the board"
+   ],
+   "estimated_effort": "small",
+   "risk": "low: a flag of the manifest, moved only with a run of the journeys on the board",
+   "owner_approval_required": true,
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md",
+    "docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md"
+   ],
+   "related": []
   }
  ]
 }

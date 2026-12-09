@@ -71,7 +71,9 @@ proves on the board was built at `db17eaf`, before both, and was 2,090,244 bytes
 `secp256k1`, `bitcoin_hashes` and `bip39`; at `"s"` they take 98,732 bytes of the text,
 where `miniscript` takes 225,836 (25 % of it: descriptor code the wallet compiles for each
 of its key types). The profile of the board is `opt-level = "s"` since 2026-12-09: the owner's
-decision, taken on this table (#45). On the board, each built at `66d823a` and run
+decision, taken on this table (#45). `"z"` is the next lever, for the day an image comes within
+150 KB of the flash, and after a run of the journeys on the board with it (IMP-047). On the
+board, each built at `66d823a` and run
 with the journeys (once each; the image of `main` sixteen times; the image at `2` only with the
 fix of the CRC unit, Traps): a key is recovered in 35 to
 37 s at `"s"` and at `"z"` (36 to 38 s on the image built at `3`, report 4), and the wallet's

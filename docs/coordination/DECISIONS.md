@@ -35,6 +35,11 @@ merged, and new agents start from the new `main` with a fresh context and one mi
 The board's firmware is built at `opt-level = "s"` (#45, which closes #38). The owner
 decided on the table of six builds measured on the board, in the comments of #45.
 
+In a second interview the same day, in the session of the board lane (the window of #48),
+the owner confirmed `"s"` and named the next lever: `opt-level = "z"`, for the day an image
+comes within 150 KB of the 2 MiB of the flash, and only after a run of the journeys on the
+board with it (`docs/research/experiment-backlog.json`, IMP-047).
+
 ## D5. The supervisor
 
 The supervisor's unattended windows run beside the lanes, with a rule that makes the two
