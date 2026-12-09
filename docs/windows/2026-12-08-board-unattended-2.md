@@ -77,3 +77,69 @@ of 2026-12-09, and the window is closed, with the six headings, by 09:30 UTC.
 
 - 2026-12-08T23:36Z open. The state above read; the first window's closeout stands
   (`2026-12-08-mission-unattended.md`, checkpoint 5 and the session's closeout). This note.
+
+- 2026-12-09T01:20Z, checkpoint 1 (1 h 44 min in). **`main` at `66d823a` is on the board
+  (`opt-level = "s"`, 1,585,924 bytes, `image.crc32 0x67608587`), written once with OpenOCD.
+  On it the journeys pass with the three defects #40 and #42 took seen fixed, every check of
+  the host's table passes, and the two story suites pass as before the merges (35 of 38 and
+  57 of 59, the rest skipped where a story needs an SD card). A passphrase entered in the
+  settings does not change the key: a defect the port still has.**
+  - **The write by OpenOCD** (00:13Z; the whole flash read before it to
+    `/opt/bench/backups/specte-before-20261209-001252.bin`): `program <image> 0x08000000
+    verify reset exit` wrote, verified and reset. `DEMCR` read `0x01000000` before it and
+    `0x01000000` after it (after `st-flash` it reads `0x01000501` in window 1), and the
+    board came up with no reset by the debugger, and again on its own reset. One write, and
+    three more in flight below.
+  - **The journeys on the image of `main`** (00:18Z to 00:25Z): identity PASS; recover 35.7 s
+    (the vector of BIP-84, `73c5da0a`; the transaction is mined); export 20.6 s;
+    export-more 65.0 s (`m/84h/1h/0h`, `m/86h/1h/0h`, `m/49h/1h/0h`); derivation PASS in
+    43.4 s (typed `84h/1h/5h/7h/`, the key shown is the key of that path: #42);
+    passphrase KNOWN FAIL in 15.2 s; register 33.2 s; session PASS in 29.9 s (a locked device
+    refuses, #40); reset 12.8 s; generate 69.3 s (key `ce0c284f`, the words on the panel are
+    the key's); again 20.8 s; 24 words PASS in 42.3 s (the vector `abandon`
+    twenty-three times, then `art`: fingerprint `5436d724`, the master public key derived
+    here).
+    The wallet's calls: `load_mnemonic` 871 ms, `review` 5.65 s, `sign` 5.74 s.
+  - **The passphrase.** In the legacy, "Enter passphrase" derives the key again from its
+    words with what was entered (`src/specter.py`, `settingsmenu`). In the port the
+    fingerprint is `73c5da0a` before and after; the key of the words and "correct horse
+    battery staple" is `6090b661` (derived here and checked against the `mnemonic` and
+    `bip32` libraries of Python). The same on the loopback. It is the wallet stack lane's
+    file to change (`rust/model/`); this lane records it as `--probe passphrase`.
+  - **The host command table** (00:25Z to 00:29Z): `ok`, no FAIL, on the image of `main`.
+  - **The story suites** (00:40Z to 01:16Z; the tool's own identity read of the board says
+    `image.crc32 0x67608587`): recorded 38 stories, 35 pass, 3 skipped, 0 fail (253 of 256
+    steps); edges 59 stories, 57 pass, 2 skipped, 0 fail (380 of 383 steps). The first two
+    attempts ran nothing: this lane gave the tool `--image` with a raw image, where the tool
+    wants `--spec` for a port; the tool stopped at its check, by a crash (`TypeError`, line
+    277) where a refusal was due. A finding for the research lane, the tool's owner.
+  - **The profile, what links** (this tree at `66d823a`, one toolchain, private target
+    directories): `opt-level = 3` does not link (5,900 over; 3,680 at `9bd08b0` before #40 and
+    #42); `"s"` 1,585,924 bytes (511,228 left); `"s"` with the five crypto crates at `3`
+    (`secp256k1-sys`, `secp256k1`, `bitcoin_hashes`, `bip39`, `specte-crypto`) 1,691,796
+    (405,356 left); `2` 1,962,516 (134,636 left); `"z"` 1,341,476 (755,676 left). The
+    firmware without the wallet: `3` 854,544, `"s"` 730,448. Of the text of `"s"` (889,584
+    bytes) `miniscript` is a quarter and `bitcoin` (the PSBT) a twelfth: the descriptor code,
+    compiled once for each of its four contexts. The candidates' cost in time on the board is
+    being measured: four writes with OpenOCD, `z`, `2`, the split, and the image of `main`
+    written back (01:16Z on).
+  - **The image depends on where it is built.** It carries nine absolute paths of the
+    checkout and one of the target directory. The same commit built three times on this host:
+    1,585,924, 1,585,844 and 1,585,932 bytes. The 80 bytes #45 found between two lanes' images
+    are of this kind (not checked to the byte).
+  - **The seat**: 00:12Z to 00:18Z (the write; the worker stopped on a fault of its own, a
+    missing argument, fixed), 00:18Z to 00:30Z (the journeys and the table), 00:31Z to
+    00:32Z (nothing ran), 00:40Z to 01:16Z (the stories: 36 minutes for an estimate of 25),
+    01:16Z on (the candidates). The seats board says each.
+  - **A fault of this lane's, on the host**: two builds of the profile went to the shared
+    target directory `/root/.cargo-target` (no `CARGO_TARGET_DIR` in the script). They wrote
+    `thumbv7em-none-eabihf/release/specte-board` and build-script output directories of their
+    own hashes; no file of another lane's was overwritten (`ccid-firmware` there is untouched).
+    The later builds use private directories.
+  - **The branch** `board/main-on-the-board` (from `66d823a`): the tools are edited and not
+    committed yet. `journey.py`: the derivation, the passphrase and the 24 words, four probes
+    (`session`, `export-more`, `derivation`, `passphrase`), and a guard that refuses a click
+    naming a button the screen does not show (the device took such a click as the first
+    entry of the menu). `hw_worker.py`: `--writer openocd`, the read of `DEMCR` after a write,
+    `--no-journey` and `--then`. On the loopback with the real wallet every journey passes
+    except the passphrase (KNOWN FAIL). Report 5 follows with the candidates and the soak.
