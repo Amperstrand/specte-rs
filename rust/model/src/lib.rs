@@ -3103,7 +3103,7 @@ mod view_model_tests {
     }
 
     /// The click that names an entry of a templated menu is that entry: the wallet it names
-    /// (`spec/flows/core.json`, the `{{wallet name}}` row of `wallets.list`), also in the
+    /// (`spec/flows/wallets.json`, the `{{wallet name}}` row of `wallets.list`), also in the
     /// section of the wallets that are watched only, the item and its count of words
     /// (`{{item}}` of `bip85.menu`), the formats (`{{format}}` of `menu.mnemonic_qr_format`
     /// and of `menu.sd_qr_format`), the type of a wallet (`{{type}}` of `xpubs.create_wallet`),

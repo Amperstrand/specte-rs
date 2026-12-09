@@ -11,7 +11,9 @@ turns it into something executable:
     spec itself (target=spec) before any implementation exists, and against the
     legacy simulator or the Rust build afterwards with no change.
 
-Nothing here knows LVGL or the legacy code: only the JSON.
+Nothing here knows LVGL or the legacy code, beyond what a label looks like on the
+screen: a glyph of the private-use area is a symbol, and a `#` with six hex digits behind
+it recolours what follows (`plain`), as the Rust model has it. The rest is the JSON.
 """
 
 from __future__ import annotations
@@ -164,37 +166,30 @@ def alias(label: str) -> str:
 
 
 def normalize_label(label: str | None) -> str:
-    """Comparable form of a button label: LVGL symbols and layout whitespace removed.
+    """Comparable form of a button label: LVGL symbols and whitespace removed.
 
-    A label that consists only of symbols (the bare arrow buttons of the
-    address browser) is kept verbatim so left and right stay distinguishable."""
+    Two labels that differ in whitespace alone are the same label, as in the Rust model
+    (`normalize_label`, rust/model/src/lib.rs). A label that consists only of symbols (the
+    bare arrow buttons of the address browser) is kept verbatim so left and right stay
+    distinguishable."""
     if label is None:
         return ""
-    stripped = re.sub(r"[\uf000-\uf0ff\s]+", " ", label).strip()
+    stripped = re.sub(r"[\uf000-\uf0ff\s]+", "", label)
     return stripped if stripped else label
 
 
 def is_symbol(ch: str) -> bool:
-    """An LVGL symbol: a private-use glyph that has no font outside LVGL."""
-    return "\uf000" <= ch <= "\uf0ff"
+    """An LVGL symbol (one character): a private-use glyph that has no font outside LVGL."""
+    return len(ch) == 1 and "\uf000" <= ch <= "\uf0ff"
 
 
 def plain(text: str) -> str:
     """Display text, as the Rust model has it (`plain` in rust/model/src/lib.rs): the LVGL
     symbols have no font outside LVGL, and a recolour mark ("#708092 " before a label, a
-    closing "#") is a directive to the theme, not text. The whitespace is collapsed."""
+    closing "#") is a directive to the theme, not text. Every `#` goes, with the six
+    characters behind it when they are hex digits. The whitespace is collapsed."""
     stripped = "".join(ch for ch in text if not is_symbol(ch))
-    out: list[str] = []
-    rest = stripped
-    while (at := rest.find("#")) != -1:
-        out.append(rest[:at])
-        mark = rest[at + 1:at + 7]
-        if len(mark) == 6 and all(ch in string.hexdigits for ch in mark):
-            rest = rest[at + 7:]
-        else:
-            rest = rest[at + 1:]
-    out.append(rest)
-    return " ".join("".join(out).split())
+    return " ".join(re.sub(r"#[0-9a-fA-F]{6}|#", "", stripped).split())
 
 
 def template(text: Any, variables: dict) -> Any:
@@ -592,7 +587,7 @@ class SpecModel:
             return t
         return None
 
-    def _button_named(self, label: str) -> dict | None:
+    def _button_named(self, label: str | None) -> dict | None:
         """The button of the screen shown that a click on `label` names, as the Rust model has
         it (`button_named`): both as `normalize_label` has them and as the screen shows them,
         without the recolour markup of LVGL that a tap does not send either. `None` when the
@@ -615,9 +610,9 @@ class SpecModel:
         so a label the screen does not show is refused."""
         want = normalize_label(alias(label))
         if arg == "{{keystore.load_button}}":
-            return want == normalize_label(self.vars["keystore.load_button"])
+            return want == normalize_label(self.vars.get("keystore.load_button"))
         if arg == "{{keystore.storage_button}}":
-            return want == normalize_label(self.vars["keystore.storage_button"])
+            return want == normalize_label(self.vars.get("keystore.storage_button"))
         if arg.startswith("Switch network"):
             return want == normalize_label(template(arg, self.vars))
         if arg == "{{network item}}":
