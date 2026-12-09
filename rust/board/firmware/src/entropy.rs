@@ -6,8 +6,8 @@
 //! `specte_crypto::Entropy`: a wallet that gets none from it refuses to make a key, rather
 //! than make one that is not random.
 //!
-//! Everything here waits a bounded time. A generator without a clock, or one that reports an
-//! error, is refused and the device stays up to say so.
+//! Everything here waits a bounded time. A generator without a clock, one that reports an
+//! error, or one that gives a word of zeroes, is refused and the device stays up to say so.
 
 use core::cell::RefCell;
 
@@ -46,8 +46,8 @@ impl ChipEntropy {
         Self::word().map(|_| ())
     }
 
-    /// One word of random data, or why none came: an error the generator reports, or no word
-    /// in time.
+    /// One word of random data, or why none came: an error the generator reports, no word
+    /// in time, or a word of zeroes.
     fn word() -> Result<u32, &'static str> {
         let deadline = Instant::now() + WORD_WAIT;
         loop {
@@ -56,7 +56,15 @@ impl ChipEntropy {
                 return Err("the generator reports an error");
             }
             if status.drdy() {
-                return Ok(RNG.dr().read());
+                let word = RNG.dr().read();
+                // a word of zeroes is a seed error that came between the reading of the
+                // status and that of the data: 32 bits that nobody needs a generator for.
+                // The manual says to check for it, and the HAL does the same (embassy-stm32
+                // 0.6.0, src/rng.rs)
+                if word == 0 {
+                    return Err("the generator gives a word of zeroes");
+                }
+                return Ok(word);
             }
             if Instant::now() >= deadline {
                 return Err("the generator gives no word");
