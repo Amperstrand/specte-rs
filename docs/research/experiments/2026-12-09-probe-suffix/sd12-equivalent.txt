@@ -1,0 +1,104 @@
+SD-12 is equivalent to the tree it is planted in: the guard it removes is never false.
+Read on main at 9beb203 and in the firmware at fa39eb7; measured below on copies of 9beb203.
+
+== the plant, docs/research/experiments/seeded_defects.py
+348:    ("SD-12", "guard removed (recovery phrase offered without a key)", sd12_show_mnemonic_guard),
+It takes `when` off the item "Show recovery phrase" of the settings menu, spec/menus.json.
+
+== the flag is documented, and it guards one item: spec/menus.json at 9beb203
+spec/menus.json:7:    "has_show_mnemonic": "keystore implements show_mnemonic()",
+spec/menus.json:161:          "when": "has_show_mnemonic"
+
+== every other line of the tree that names the flag, the records left out (git grep, 9beb203)
+python/specter_harness/spec.py:81:    "mnemonic_loaded": False, "key_saved": False, "has_lock": True, "has_show_mnemonic": True,
+rust/model/spec.json:148:  "has_show_mnemonic": true,
+rust/model/spec.json:660:      "has_show_mnemonic"
+tools/render_wireframes.py:404:                 "has_lock": True, "has_show_mnemonic": True, "has_storage_button": True, "sd_present": False}
+tools/render_wireframes.py: a fixed set of variables the wireframes are drawn with; no story, no model.
+
+== nothing gives the flag a value (spec/flows/*.json, spec/stories/*.json at 9beb203)
+spec/flows/core.json: 105 transitions, 38 with a set
+spec/flows/host.json: 24 transitions, 5 with a set
+spec/flows/keys.json: 101 transitions, 44 with a set
+spec/flows/wallets.json: 42 transitions, 13 with a set
+transitions 272, giving the flag a value 0
+stories 127 in 5 files, setting the flag up 0
+
+== the Rust model reads the same guard: rust/model/spec.json at 9beb203
+rust/model/spec.json:148:  "has_show_mnemonic": true,
+rust/model/spec.json:660:      "has_show_mnemonic"
+      "var",
+      "has_show_mnemonic"
+     ]
+148 is in default_variables; 659-661 is the guard of the item, made by compile_guard (tools/compile_spec.py:55)
+
+== the firmware at fa39eb7: the guard is true whenever the menu is built
+commit fa39eb7
+src/specter.py:50:        self.keystore = None
+src/specter.py:53:            self.keystore = keystores[0]()
+src/specter.py:159:            self.keystore = self.keystores[0]()
+src/specter.py:172:        self.keystore = keystore_cls()
+src/specter.py:400:        if self.keystore.storage_button is not None:
+src/specter.py:403:        if hasattr(self.keystore, "show_mnemonic"):
+src/specter.py:426:            await self.keystore.show_mnemonic()
+src/main.py:57:        keystores = [keystore_cls]
+src/main.py:59:        keystores = [
+src/main.py:60:            MemoryCard,
+src/main.py:61:            SDKeyStore,
+src/keystore/core.py:13:class KeyStore:
+src/keystore/flash.py:18:class FlashKeyStore(RAMKeyStore):
+src/keystore/memorycard.py:17:class MemoryCard(RAMKeyStore):
+src/keystore/ram.py:15:class RAMKeyStore(KeyStore):
+src/keystore/ram.py:367:    async def show_mnemonic(self):
+src/keystore/sdcard.py:10:class SDKeyStore(FlashKeyStore):
+src/specter.py:400 reads an attribute of the keystore with no check: the menu assumes there is one.
+
+== where the stories stand (probe_suffix.py --reach, the model of 9beb203)
+where the stories stand, 127 stories, model of a copy of 9beb203
+  97 stories stand on the home menu  {'hand-written': 28, 'nightly': 42, 'recorded': 27}
+  30 stories stand in the settings menu, the recovery phrase offered  {'nightly': 14, 'hand-written': 7, 'recorded': 9}
+   0 stories stand in the settings menu, the recovery phrase not offered  {}
+   5 stories stand on the PIN screen, attempts left  {'hand-written': 2, 'nightly': 2, 'recorded': 1}
+   0 stories stand on the PIN screen, the wipe due  {}
+   4 stories stand on the wipe prompt  {'hand-written': 2, 'nightly': 1, 'recorded': 1}
+
+== measured with the script as it was (the tree of #111 before it merged; run of 2026-12-09 20:43:37, 46 s)
+12:SD-12  alive            0 stories  cargo rc 0     3.1s  guard removed (recovery phrase offered without a key)
+26:seeded defects: 23, alive 2 ['SD-12', 'SD-13'], nightly only 0 [], tree restored: True
+Nothing notices it there: validate rc 0, integrity errors 0, no story failed, cargo rc 0. That is why it stood as alive.
+
+== measured with the script as this commit changes it: a copy of 9beb203
+12:SD-12  equivalent       0 stories  cargo rc None     0.0s  guard removed (recovery phrase offered without a key)
+13:SD-13  alive            0 stories  cargo rc 0     3.1s  security threshold removed (no wipe after wrong PINs)
+26:seeded defects: 23, alive 1 ['SD-13'], nightly only 0 [], equivalent 1 ['SD-12'], tree restored: True
+run from 2026-12-09T21:16:43+0100 to 2026-12-09T21:17:22+0100; tree restored: True
+SD-12: verdict 'equivalent'; run: no; change:
+  the guard 'has_show_mnemonic' is never false: nothing gives it a value and both models start it
+  at True, so the item is offered without the guard exactly as with it
+killed          12 ['SD-01', 'SD-02', 'SD-03', 'SD-04', 'SD-05', 'SD-06', 'SD-08', 'SD-09', 'SD-11', 'SD-14', 'SD-21', 'SD-22']
+alive            1 ['SD-13']
+nightly only     0 []
+equivalent       1 ['SD-12']
+not applicable   9 ['SD-07', 'SD-15', 'SD-16', 'SD-17', 'SD-18', 'SD-19', 'SD-20', 'SD-23', 'SD-24']
+
+== the tool of the twins on the one plant (--only SD-12): a copy of 9beb203
+1:twins: 127 stories, 127 twins, 921 probe points, 910 with the exact buttons, 0 probes refused, 0 without a twin
+2:baseline: 127 twins entered into the ratchet; run again
+3:baseline green: 127 twins pass in both models (validate 0, cargo 0)
+4:disagreements: 0
+5:SD-12  equivalent          the guard 'has_show_mnemonic' is never false: nothing gives it a value and both models start it at True, so the item is offered without the guard exac
+7:planted defects run: 0 of 1 selected (1 not applicable or equivalent)
+8:the regular gate lets through: 0 []
+9:of those, the probes notice:   0 []
+10:tree restored: True
+
+== a control: the third verdict is read from the tree, not fixed for SD-12
+The plant asked for on copies of spec, python/specter_harness and rust/model of 9beb203, each changed in one way.
+  unchanged                                        constant_true True  -> Equivalent; the item keeps its guard: True
+  a story sets the flag false in its setup         constant_true False -> planted, and run; the item keeps its guard: False
+  a transition gives the flag a value              constant_true False -> planted, and run; the item keeps its guard: False
+  the Python model starts the flag at False        constant_true False -> planted, and run; the item keeps its guard: False
+  the Rust model names the flag in its source      constant_true False -> planted, and run; the item keeps its guard: False
+
+== memory during the two runs (mem-watch.sh stops a run under 3 GiB for three samples ten seconds apart)
+== mem-watch: exit 0 at 2026-12-09T21:17:58+01:00; lowest MemAvailable seen: 7761 MiB
