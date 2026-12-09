@@ -20,9 +20,11 @@ given back on every exit path:
     before the write does not count. Last, the board is reset over the console once more and
     must come up on its own: so it is left.
     The write is made by `st-flash`, or by OpenOCD (`--writer openocd`: `program <file>
-    0x08000000 verify reset exit`), which verifies what it wrote and resets the board itself;
-    what a write left in DEMCR is read by the debugger and said, writing nothing. A write that
-    OpenOCD does not make is made by `st-flash` in its place.
+    0x08000000 verify reset exit`), which verifies what it wrote and resets the board itself.
+    Once the board is up after it, the debugger reads DEMCR (saying what it reads, and writing
+    nothing there) and puts `DBGMCU_CR` back to its reset value: the target's configuration
+    sets its three low-power bits at every connect. A write that OpenOCD does not make is made
+    by `st-flash` in its place.
 3. The journeys of `journey.py` are driven on the console that is open, and what they saw
     is written to `--out`.
 4. `--then` runs a command once the console is closed, with `{console}` standing for the
@@ -67,6 +69,8 @@ DEMCR = "0xE000EDFC"  # the debug exception and monitor control register
 VECTOR_CATCHES = "0xf31"  # its bits 0, 4, 5 and 8 to 11: while they are set, a reset or a fault halts the core
 AIRCR = "0xE000ED0C"  # the application interrupt and reset control register
 SYSRESETREQ = "0x05fa0004"  # its key and the request of a system reset
+DBGMCU_CR = "0xE0042004"  # the debug MCU configuration register: its low three bits keep the clocks on in low power
+DBGMCU_CR_RESET = "0x0"  # its reset value: what a power cycle leaves, and what a device runs with
 GDB_PORT = 42424
 
 
@@ -193,6 +197,43 @@ def read_demcr() -> tuple[str, str] | None:
     return found[0], found[1]
 
 
+def dbgmcu_restore_batch() -> str:
+    """The commands of the debugger that read `DBGMCU_CR`, write its reset value into it and
+    read it again. They follow the two readings a batch opens with (DEMCR, the program counter)."""
+    return (
+        f" -ex 'p/x *(unsigned int*){DBGMCU_CR}'"
+        f" -ex 'set *(unsigned int*){DBGMCU_CR} = {DBGMCU_CR_RESET}'"
+        f" -ex 'p/x *(unsigned int*){DBGMCU_CR}'"
+    )
+
+
+def read_demcr_and_restore_dbgmcu_cr() -> tuple[tuple[str, str] | None, dict | None]:
+    """What `read_demcr` reads, and `DBGMCU_CR` put back to its reset value, in one batch of the
+    debugger on a board that is up after a write of OpenOCD: its target configuration sets the
+    three low-power bits of the register at every connect (`0x7`), which keep the clocks on in
+    the low-power modes for a debugger, and they stay over a reset. The register is read, its
+    reset value is written into it and it is read again; the two readings are the dict. `None`
+    is what the debugger could not read; what it read is said."""
+    try:
+        on_bench(f"nohup st-util --serial {STLINK} -n -p {GDB_PORT} >/dev/null 2>&1 </dev/null & sleep 2")
+        out = on_bench(f"{debugger_opens()}{dbgmcu_restore_batch()} -ex 'detach' 2>&1; pkill -f 'st-util --serial {STLINK}' || true")
+    finally:
+        on_bench(f"pkill -f 'st-util --serial {STLINK}' || true")
+    found = re.findall(r"\$\d = (0x[0-9a-f]+)", out.stdout)
+    if len(found) < 2:
+        say(f"- the debugger could not read: {out.stdout.strip()[-160:]}")
+        return None, None
+    say(f"- the debugger read DEMCR {found[0]} with the core at {found[1]}")
+    if len(found) != 4:
+        say(f"- the debugger could not read DBGMCU_CR: {out.stdout.strip()[-160:]}")
+        return (found[0], found[1]), None
+    read = {"before": found[2], "written": DBGMCU_CR_RESET, "after": found[3]}
+    read["restored"] = int(found[3], 16) == int(DBGMCU_CR_RESET, 16)
+    said = "its reset value" if read["restored"] else "NOT its reset value"
+    say(f"- DBGMCU_CR read {found[2]}; it now reads {found[3]}: {said}")
+    return (found[0], found[1]), read
+
+
 def reset_by_debugger() -> bool:
     """The board reset through the ST-LINK's gdb server (`st-util` and `gdb-multiarch`, on the
     bench host), the vector catches of DEMCR cleared first: `st-flash` leaves them set, and
@@ -255,11 +296,12 @@ def demcr_clean_for_the_measurement(port) -> None:
 def up_after_the_write(writer: str, port, device: journey.Device, expected: dict, report: dict) -> bool:
     """The board up on the image after a write. `st-flash` leaves the vector catches set, so
     its write is followed by the debugger's reset, as before. OpenOCD verifies what it wrote
-    and resets the board itself (`reset exit`): the boot report is waited for, and what the
-    write left in DEMCR is then read, said and put on the report, on a board that is up and
-    idle. A board that did not come up is reset by the debugger, whatever wrote it."""
+    and resets the board itself (`reset exit`): the boot report is waited for; what the write
+    left in DEMCR is then read, said and put on the report, on a board that is up and idle,
+    and `DBGMCU_CR` is put back to its reset value in the same batch (`dbgmcu_cr` on the
+    report). A board that did not come up is reset by the debugger, whatever wrote it."""
     if writer == "openocd" and boot_on(port, device, expected, BOOT_AFTER_WRITE):
-        report["demcr_after_write"] = read_demcr()
+        report["demcr_after_write"], report["dbgmcu_cr"] = read_demcr_and_restore_dbgmcu_cr()
         return True
     return bool(reset_by_debugger() and boot_on(port, device, expected, BOOT_ON_OWN_RESET))
 
