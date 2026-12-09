@@ -21,6 +21,7 @@ simulator and the Rust model (`rust/`) replay them, and generated Robot suites
 6. `docs/coordination/DECISIONS.md` and `docs/coordination/MILESTONES.md`: the owner's
    decisions in force, the milestone in course, and how a lane claims an issue. Claim before
    you start: a comment on the issue. Two lanes never work on one issue.
+7. `README.md`, "What this is, and what it is not": the direction of the project.
 
 ## An implementation unit
 
@@ -49,5 +50,16 @@ otherwise in that session. An improvement session uses `docs/prompts/process-imp
 - Test material is synthetic (the test mnemonic of the stories). No real secret, key or seed
   is typed, pasted, committed or sent to a model provider.
 - `build/` is not committed. A finding keeps its evidence under `docs/research/experiments/`.
+- What this is: a mirror of existing wallets on a Rust backend (README, "What this
+  is, and what it is not"), an experiment in agentic porting and in auditing by
+  reimplementing. It is not a wallet for mainnet, and it is not a fork of the wallets
+  it mirrors: their repositories are read, never changed.
+- Prefer a crate in use to code of our own for crypto and primitives: keys, signatures,
+  hashes, seeds, scripts, descriptors, the encodings of the wire and of the QR codes. The
+  crates the Rust wallet ecosystem builds on are listed in
+  `docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md`. This is advice, not a
+  gate. To write one of these ourselves, open an issue on this repository that says why,
+  and name it in the module. Mocks and stand-ins in tests (the recorded answers, a fake
+  device) are fine and need no issue.
 - Report in English. A session ends with six headings: Outcome, State, Validation, Blockers,
   Next, Cleanup.
