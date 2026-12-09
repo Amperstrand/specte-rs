@@ -156,4 +156,13 @@ group of docker and nothing else, built in the container; `--check` says which b
 use. And on ai-legion the container is built with `--network host`: the resolvers of its daemon
 do not answer from containers.
 
+A third, from the second host with the committed tool (23:36 to 23:41 UTC). rustup installs
+what a pin names where the pin applies, in a toolchain that is there already as in one it
+installs itself: three components came with the first `rustc` called in `rust/board` of a
+checkout that has the pin. Where no pin applies it gives the toolchain by default and installs
+nothing. The tool looked for the toolchain in the directory of the checkout, and `9beb203` has
+no pin: on the second host it found a 1.100.1 without rustfmt and refused, with the line that
+adds it. Since then it asks where the pin applies that it builds with, which for a commit of
+before the pin is the one of the checkout of the tool.
+
 What is still not done is the third point of "Not done", and what a release is to name.

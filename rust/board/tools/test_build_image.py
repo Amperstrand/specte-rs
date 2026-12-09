@@ -105,16 +105,52 @@ class ThePin(unittest.TestCase):
 
     def test_the_checkout_is_built_with_the_toolchain_it_names(self):
         with tempfile.TemporaryDirectory() as directory:
-            board = Path(directory) / "rust" / "board"
+            checkout = Path(directory)
+            board = checkout / "rust" / "board"
             board.mkdir(parents=True)
             (board / "rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.99.0"\n')
-            self.assertEqual(build_image.the_pin(Path(directory)), {"channel": "1.99.0", "components": [],
-                                                                    "targets": []})
+            self.assertEqual(build_image.the_dir_of_the_pin(checkout), checkout)
+            self.assertEqual(build_image.the_pin(checkout), {"channel": "1.99.0", "components": [],
+                                                             "targets": []})
+            (board / "rust-toolchain.toml").unlink()
+            with mock.patch.object(build_image, "ROOT", checkout):
+                self.assertIsNone(build_image.the_dir_of_the_pin(checkout))
+                self.assertIsNone(build_image.the_pin(checkout))
 
     def test_a_checkout_of_before_the_pin_is_built_with_the_one_of_this_tool(self):
         with tempfile.TemporaryDirectory() as directory:
+            self.assertEqual(build_image.the_dir_of_the_pin(Path(directory)), build_image.ROOT)
             self.assertEqual(build_image.the_pin(Path(directory)), build_image.the_pin(build_image.ROOT))
         self.assertEqual(build_image.the_pin(build_image.ROOT), THE_PIN)
+
+    def test_rustup_is_asked_for_the_toolchain_where_the_pin_that_counts_applies(self):
+        """Where a pin applies, rustup gives its channel and installs what it names, the
+        components and the targets too, in a toolchain that is there already (2026-12-09,
+        ai-legion-small, rustup 1.29.3: three components came with the first call in that
+        directory); where none applies, it gives the toolchain by default and installs nothing.
+        So a commit of before the pin (`9beb203`) is asked for in the directory of the pin of
+        this tool, which it is built with. Asked where no pin applied, the tool found a 1.100.1
+        without rustfmt there and refused; a host whose toolchain by default is another one
+        would have been told to install the channel, and told so again after it did."""
+        asked = []
+
+        def run(command, cwd, **_):
+            asked.append(cwd)
+            return mock.Mock(returncode=0, stdout="/a/sysroot\n", stderr="")
+
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(build_image.subprocess, "run", run), \
+                mock.patch.object(build_image.shutil, "which", lambda program: "/usr/bin/rustc"):
+            checkout = Path(directory)
+            self.assertEqual(build_image.the_sysroot(checkout, None), (Path("/a/sysroot"), ""))
+            self.assertEqual(asked, [build_image.ROOT / "rust" / "board"])
+            board = checkout / "rust" / "board"
+            board.mkdir(parents=True)
+            (board / "rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.99.0"\n')
+            self.assertEqual(build_image.the_sysroot(checkout, None), (Path("/a/sysroot"), ""))
+            self.assertEqual(asked, [build_image.ROOT / "rust" / "board", board])
+            self.assertEqual(build_image.the_sysroot(checkout, Path("/a/given")), (Path("/a/given"), ""))
+            self.assertEqual(len(asked), 2)
 
     def test_the_pin_names_what_the_image_needs_besides_the_compiler(self):
         """Two components of the toolchain are inputs of the image (2026-12-09, on 9beb203):

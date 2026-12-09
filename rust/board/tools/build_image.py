@@ -17,7 +17,10 @@ in the record of 2026-12-09 (`docs/research/experiments/2026-12-09-reproducible-
 checkout at `/src`, the home of cargo at `/cargo` (its registry and its git checkouts), the build
 directory at `/target` and the toolchain at `/rustc`. The environment in the box is what is set
 here and nothing else, the network is away, and the build is `--locked --offline`: nothing in the
-box can fetch. The toolchain is the one that `rust/board/rust-toolchain.toml` names.
+box can fetch. The toolchain is the one that `rust/board/rust-toolchain.toml` names: that of
+the checkout, or for a commit of before the pin that of the checkout of this tool (`9beb203`
+has none). rustup is asked for it where that pin applies, and installs the channel with the
+components and the targets it names.
 
 The box is a mount namespace of bubblewrap (`--box bwrap`, the default: as root, or where a
 user may make a namespace of its own), or a container of docker (`--box docker`: for a user of
@@ -98,16 +101,26 @@ def first_line(*command: str) -> str:
     return said[0] if said else "?"
 
 
+def the_dir_of_the_pin(checkout: Path) -> Path | None:
+    """The root of the checkout whose `rust/board/rust-toolchain.toml` the tool builds with: that
+    of the checkout, or that of the checkout of this tool when the checkout has none (a commit of
+    before the pin); neither, where the two have none."""
+    for board in (checkout, ROOT):
+        if (board / TOOLCHAIN_FILE).exists():
+            return board
+    return None
+
+
 def the_pin(checkout: Path) -> dict | None:
     """What `rust-toolchain.toml` names for the checkout: the channel, the components and the
     targets; or what the one of the checkout of this tool names when the checkout has none (a
     commit of before the pin)."""
-    for board in (checkout, ROOT):
-        if (board / TOOLCHAIN_FILE).exists():
-            table = tomllib.loads((board / TOOLCHAIN_FILE).read_text())["toolchain"]
-            return {"channel": table["channel"], "components": table.get("components", []),
-                    "targets": table.get("targets", [])}
-    return None
+    board = the_dir_of_the_pin(checkout)
+    if board is None:
+        return None
+    table = tomllib.loads((board / TOOLCHAIN_FILE).read_text())["toolchain"]
+    return {"channel": table["channel"], "components": table.get("components", []),
+            "targets": table.get("targets", [])}
 
 
 WHERE_A_COMPONENT_IS = {
@@ -139,12 +152,15 @@ def what_the_toolchain_lacks(sysroot: Path, pin: dict) -> list[str]:
 
 def the_sysroot(checkout: Path, given: Path | None) -> tuple[Path | None, str]:
     """Where the toolchain of the pin is, and what went wrong if it is not. Without a path it is
-    what rustc says where the pin of the checkout applies."""
+    what rustc says where the pin applies that the tool builds with: in the directory of that
+    pin, rustup gives the channel of it and installs what it names; where no pin applies, it
+    gives the toolchain of the host by default and installs nothing."""
     if given is not None:
         return given.resolve(), ""
     if not shutil.which("rustc"):
         return None, "no rustc is on the host"
-    done = subprocess.run(["rustc", "--print", "sysroot"], cwd=checkout / "rust" / "board",
+    board = the_dir_of_the_pin(checkout) or checkout
+    done = subprocess.run(["rustc", "--print", "sysroot"], cwd=board / "rust" / "board",
                           capture_output=True, text=True)
     if done.returncode != 0:
         return None, f"rustc --print sysroot failed: {done.stderr.strip()}"
