@@ -20,6 +20,32 @@ arm-none-eabi-size target/thumbv7em-none-eabihf/release/specte-board
 
 On a shared build host set `CARGO_TARGET_DIR` to a directory of your own.
 
+The toolchain of this workspace is pinned (`rust-toolchain.toml` beside its `Cargo.toml`:
+1.100.1, with the sources of the standard library, `rustfmt` and the target): rustup installs
+it where `rust/board` is the directory. Both components are there on purpose: the image
+depends on them (the Traps below).
+
+For the image of a commit, as the board's `!identity` names it, do not take the plain build,
+which carries the paths it was built at (the Traps below):
+
+```
+python3 rust/board/tools/build_image.py                      # build/board-image/specte-board.bin
+python3 rust/board/tools/build_image.py --expect <sha256>    # and say whether it is that image
+```
+
+It builds the wallet firmware at fixed paths in a box of its own: a mount namespace of
+bubblewrap, or with `--box docker` a container, for a user that may not make a namespace of
+its own (on both hosts of the lab a plain user may not). The toolchain is the one of the pin,
+of which the box sees `cargo`, `rustc` and what the pin names; the network is away; and the
+crates of the lock file have to be in the registry already (`cargo fetch --locked` once, with
+the network). What comes out is the ELF, `specte-board.bin`, `build.log` and `image.json`
+beside each other: the commit, the toolchain, the lock file, the features, and the length, the
+CRC of `!identity` and the SHA-256 of the image. The last line is `IMAGE <json>`. `--check`
+says whether a host can build it, and with which box; `--checkout` names another checkout; the
+docstring of the tool says the rest. The container is built once on a host: `docker build -t
+specte-image-box:1 -f rust/board/tools/image-box.Dockerfile rust/board/tools` (on ai-legion
+with `--network host`: the resolvers of its daemon do not answer from containers).
+
 `cargo host-test` also replays every story of the spec through the session, one line per
 step as the harness sends it, checks every expectation on the lines that come back (a step
 that asks the host something included: its request goes in as the `host` command, its screens
@@ -350,6 +376,25 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   three build directories and two homes of cargo gave the same bytes, the ELF and the image
   both. One host, and as root, so far. The first image built that way ran on the board the
   same evening: `9beb203`, twelve of twelve journeys (#113).
+  `rust/board/tools/build_image.py` is that build for any checkout, with the toolchain of
+  `rust-toolchain.toml`. On `9beb203` (the image in the box) it gave `b2ec4c83…` from both
+  hosts of the lab on 2026-12-09: ai-legion as root, in the namespace and in the container,
+  and ai-legion-small as a user without privileges, in the container; the ELF was the same
+  everywhere (`1453d80a…`, 13,251,644 bytes). Four things were learnt on the way. (1) The
+  home of cargo of the record's box was reached through two links, and rustc names the
+  directory it runs in by the path behind a link: its ELF carried `/root/.cargo/registry/…`
+  in 34 places (`DW_AT_comp_dir`), so it was the same on one host only; the tool binds it.
+  (2) The sources of the standard library (`rust-src`) are an input of the image: with them
+  the panic locations of code of the standard library name the files on disk, without them
+  the path of the build of the toolchain, and the image of `9beb203` is another one
+  (`0d99727b…`, 160 bytes more). (3) The build script of embassy-stm32 runs `rustfmt` on the
+  code it generates when it finds it: a toolchain without rustfmt gives another image of
+  `9beb203` (`4165034c…`, 59 bytes apart, panic locations). For (2) and (3) the pin names
+  the components, the box sees of the toolchain only what the pin names, and the tool refuses
+  a toolchain that lacks one. (4) The container carries the headers of newlib
+  (`libnewlib-arm-none-eabi`): without them the image of `9beb203` was the same and the ELF
+  another (the line tables of the C object of secp256k1). The record has the four in a note
+  at its end.
 - The CRC unit of the chip (`DR` at `0x40023000`, `CR` at `0x40023008`) loses a word written
   to `DR` in the first cycle or two after the write that resets it (`CR` bit 0): the unit
   then says the CRC of the words after the first. On this board at 180 MHz, with the clock of
