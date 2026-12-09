@@ -59,6 +59,9 @@ branch named with it.
 | 12-09 12:04 to 12:17 | GEN-030 (#71): two ladders side by side (`main` and the branch: 15 differing steps, then 0), the change committed (`86aec58`), its full ladder started detached; the session killed by the host's lack of memory | 13 min |
 | 12-09 13:44 | the full ladder ended by itself: 0 differing steps; the build of the simulator lost to the same lack of memory | 87 min, unattended |
 | 12-09 16:53 to 17:31 | resumed from a handoff: `main` had moved twice (gated on `a00e14e`, then on `da0e19c`); #88 and #89 filed; #91 opened, gated and merged (`549e920`); the second half of GEN-030 found open (lessons 2.29 to 2.31) | 38 min |
+| 12-09 18:08 to 18:40 | #92 claimed: the frame the spec model kept under a request that opens no screen; three known answers, one line, the instrument corrected, a ladder and a gate; #99 opened and merged (`33ae3ed`) (lessons 2.34, 2.35) | 32 min |
+| 12-09 18:41 to 18:59 | GEN-030's second half, with two smaller lines of #88: a host's `set_mnemonic` refused by both models, the Rust model's naming read by the first 40 bytes; a formatter run undone before anything was committed, a failing test found to be its stand-in's; #106 opened and merged (`2d6ace0`); the success criteria of GEN-030 met (lessons 2.32, 2.33) | 19 min |
+| 12-09 19:00 to 19:31 | #93: the Rust model reports a request's own first popup; the ladder read as showing no regression and not the change; the gate waited 18 min while another lane's gate sat behind a ladder started under `heavy`; #107 opened and merged (`253947a`) | 31 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
 
@@ -558,6 +561,62 @@ Changed: a run longer than a tool call is started detached, with its log and its
 handoff quotes a rule with its file and its entry.
 
 Rule: the session is not the keeper of a run; the disk is.
+
+### 2.32 The formatter runs where the tree is already in its shape
+
+`cargo fmt -p specte-model` was run to tidy a few lines of the request in a file of 3,400. The
+crate is not in the formatter's shape on `main` (`cargo fmt --check` fails there too), and the
+formatter rewrote some two thousand lines in four files, nearly all of them other lanes' code. It was
+undone from git before anything was committed, and the three edits of the request were put
+back by hand: its diff stayed at three files.
+
+Changed: before a formatter runs, `--check` is run on the unchanged tree; where it fails, the
+formatter is not run at all.
+
+Rule: a formatter is a change like any other. It runs where the tree already agrees with it,
+never as a step on the way to something else.
+
+### 2.33 A test that fails may be asking its stand-in
+
+A test of the Rust model failed where the model was right. The wallet the unit tests are
+built with, `Warned`, answers yes to every text asked whether it is a mnemonic, so under it any
+request without a name opened the import prompt. Given the wallet the stories run with, which
+judges by the count of the words, the test passed and said what it was written to say.
+
+Changed: a known answer about what makes a key is asked of the wallet the stories run with,
+not of a stand-in that says yes.
+
+Rule: when a test fails, what the stand-in answers is read before the model is changed.
+
+### 2.34 A ladder says that nothing regressed; a known answer says that the change works
+
+Three ladders were run on the three merges, one tier each time, and all gave the same figures.
+None of them exercised the change it was run for. No story of the tier sends `set_mnemonic` to
+the host: the ten lines of the run that carry the word are a screen reached by pressing "Use
+now". And the tier's tests drive the model through `act`, never through `Model::host`, the
+only caller of the function #107 changed. For a minute the word's being in the files of the run
+was taken for the request's being in the tier.
+
+Changed: the evidence on a request says which of the two its ladder gives, and rests the proof
+of the change on the known answer that fails without it; whether the tier sends the changed
+request is read from the run's files, by what the steps do, before the ladder is called
+evidence.
+
+Rule: a ladder proves the absence of a regression. Only a known answer that fails without the
+change proves the change.
+
+### 2.35 A run is started when the process table says so
+
+The first ladder of #99 was aimed at a log in a directory that did not exist. The redirect
+failed, no log was written, and for a minute the run existed only in the line that said it had
+started. The second was read back from the process table before it was relied on: its process,
+its working directory, the time of its own log.
+
+Changed: the directory is made before a log is redirected into it, and every start is read back
+from the process table.
+
+Rule: a run is started when the process table says so, not when the command that meant to
+start it has returned.
 
 ## 3. What is repeatable now
 
