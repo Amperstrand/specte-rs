@@ -83,11 +83,20 @@ fn feed(crc: &mut Crc<'_>, bytes: &[u8]) {
     }
 }
 
+/// Start the unit over, and wait until it has. A word written to `DR` in the first cycle or two
+/// after the write that resets the unit is lost by it, at most phases of the clock of the bus,
+/// and a read of the unit in that time does not help. The barrier waits for the write without
+/// touching the unit (the experiment of 2026-12-09, in the evidence of report 5).
+fn start_over(crc: &mut Crc<'_>) {
+    crc.reset();
+    cortex_m::asm::dsb();
+}
+
 /// The image, read with the chip's CRC unit: the unit is checked against the software model
 /// first, then it reads the whole image.
 pub fn digest(crc: &mut Crc<'_>) -> Digest {
     let example = b"123456789";
-    crc.reset();
+    start_over(crc);
     feed(crc, example);
     // the example is 9 bytes: as every group short of four, it is made up with zero bytes
     let unit_agrees = crc.read() == crc32_of_flash(example);
@@ -97,7 +106,7 @@ pub fn digest(crc: &mut Crc<'_>) -> Digest {
         // SAFETY: the flash is memory-mapped at `FLASH`, read-only, and holds the running
         // image: the range was just shown to lie inside it.
         let image = unsafe { core::slice::from_raw_parts(FLASH as *const u8, bytes) };
-        crc.reset();
+        start_over(crc);
         feed(crc, image);
         ImageIdentity {
             bytes,

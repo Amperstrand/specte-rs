@@ -1,0 +1,4 @@
+VARIANT z rc=0 1341476 bytes: .vector_table=436 .text=640024 .rodata=700924 .data=84 .bss=8224  optlevels:  00:40:06Z
+VARIANT o2 rc=0 1962516 bytes: .vector_table=436 .text=1251552 .rodata=710400 .data=84 .bss=8232  optlevels:  00:40:53Z
+VARIANT sc rc=0 1691796 bytes: .vector_table=436 .text=996000 .rodata=695268 .data=84 .bss=8232  optlevels:  00:41:28Z
+W2_PROFILE_DONE main 00:41:29Z

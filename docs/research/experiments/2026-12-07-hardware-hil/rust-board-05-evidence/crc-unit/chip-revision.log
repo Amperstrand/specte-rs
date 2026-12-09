@@ -1,0 +1,16 @@
+acquired place f469-specter-film
+console rfc2217://ai-legion-small:45417
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0x08000f74 in ?? ()
+$1 = 0x10006434
+$2 = 0x7
+$3 = 0x410fc241
+Remote doesn't know how to detach
+
+console.py rc 0
+=> !identity
+<= {"board":"STM32F469I-DISCO","chip":"1E0036000D50315239353020","crypto":"specte-wallet","entropy":"stm32-rng","event":"identity","image":{"bytes":1585924,"crc32":"0x67608587"},"image_ms":37,"image_unit":"PASS","profile":"release","renderer":"embedded-graphics","spec":"8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf","version":"0.1.0","wallet":true}
+== 1 of 1 lines answered
+
+released place f469-specter-film

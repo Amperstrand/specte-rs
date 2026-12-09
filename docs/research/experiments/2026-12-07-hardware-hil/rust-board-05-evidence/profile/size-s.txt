@@ -1,0 +1,111 @@
+sections: .vector_table=436, .text=889584, .rodata=695812, .data=84, .bss=8232, .uninit=0, .comment=178
+text attributed: 889330 bytes (5978 samples, 3739 symbols); not attributed: 214816
+--- text by crate:
+   225836  25.4 %  miniscript-13.2.0 (crates.io)
+    71870   8.1 %  wallet (this tree)
+    68690   7.7 %  bitcoin-0.32.102 (crates.io)
+    61492   6.9 %  model (this tree)
+    40932   4.6 %  serde_json-1.0.157 (crates.io)
+    34507   3.9 %  crypto (this tree)
+    29466   3.3 %  secp256k1-sys-0.10.1 (crates.io)
+    28958   3.3 %  embassy-executor-0.10.0 (crates.io)
+    24880   2.8 %  bitcoin_hashes-0.14.101 (crates.io)
+    18782   2.1 %  device (this tree)
+    10787   1.2 %  firmware (this tree)
+     9580   1.1 %  render (this tree)
+     8333   0.9 %  embedded-graphics-0.8.2 (crates.io)
+     7677   0.9 %  bip39-3.0.0 (crates.io)
+     7669   0.9 %  compiler_builtins
+     5458   0.6 %  hex-conservative-0.2.3 (crates.io)
+     3347   0.4 %  embassy-stm32-0.6.0 (crates.io)
+     2412   0.3 %  zmij-1.0.23 (crates.io)
+     2202   0.2 %  secp256k1-0.29.100 (crates.io)
+     2072   0.2 %  base58ck-0.1.101 (crates.io)
+     1812   0.2 %  serde_core-1.0.229 (crates.io)
+     1745   0.2 %  bech32-0.11.1 (crates.io)
+     1010   0.1 %  unicode-normalization-0.1.26 (crates.io)
+     1009   0.1 %  embassy-stm32f469i-disco (git)
+      858   0.1 %  linked_list_allocator-0.10.6 (crates.io)
+      604   0.1 %  bitcoin-io-0.1.101 (crates.io)
+      466   0.1 %  arrayvec-0.7.9 (crates.io)
+      446   0.1 %  embedded-graphics-core-0.4.1 (crates.io)
+      238   0.0 %  tinyvec-1.13.3 (crates.io)
+      232   0.0 %  embassy-time-0.5.2 (crates.io)
+      212   0.0 %  itoa-1.0.19 (crates.io)
+      198   0.0 %  embassy_stm32
+      192   0.0 %  embassy-time-driver-0.2.3 (crates.io)
+      168   0.0 %  embassy-time-queue-utils-0.3.2 (crates.io)
+      142   0.0 %  embassy-sync-0.8.0 (crates.io)
+      100   0.0 %  zeroize-1.9.2 (crates.io)
+       56   0.0 %  embassy-hal-internal-0.5.0 (crates.io)
+       40   0.0 %  cortex-m-0.7.10 (crates.io)
+       18   0.0 %  cortex-m-rt-0.7.7 (crates.io)
+        8   0.0 %  __rustc
+--- the generic code of core and alloc whose caller is not named (214816), by function:
+    53816  core::slice::sort::stable::quicksort::quicksort::
+    27828  core::ptr::drop_glue::
+    21770  core::slice::sort::stable::drift::sort::
+     4743  <miniscript::descriptor::Descriptor<alloc::string::String> as miniscript::expression::FromTree>::from_tree
+     3290  core::slice::sort::stable::driftsort_main::
+     2193  <specte_model::Model>::act
+     1776  <i128 as core::fmt::Display>::fmt
+     1761  <miniscript::descriptor::sh::Sh<miniscript::descriptor::key::DescriptorPublicKey>>::translate_pk
+     1750  <miniscript::descriptor::segwitv0::Wsh<miniscript::descriptor::key::DescriptorPublicKey>>::translate_pk
+     1725  <miniscript::descriptor::sh::Sh<miniscript::descriptor::key::DefiniteDescriptorKey>>::translate_pk
+     1658  <miniscript::descriptor::segwitv0::Wsh<miniscript::descriptor::key::DefiniteDescriptorKey>>::translate_pk
+     1640  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Tap>>::translate_pk_ctx
+     1586  <alloc::collections::btree::map::entry::VacantEntry<bitcoin::psbt::raw::ProprietaryKey, alloc::vec::Vec<u8>>>::insert_entry
+     1462  <alloc::collections::btree::map::entry::VacantEntry<bitcoin::psbt::raw::Key, alloc::vec::Vec<u8>>>::insert_entry
+     1442  <core::str::pattern::StrSearcher as core::str::pattern::Searcher>::next_match
+     1423  core::slice::sort::shared::smallsort::sort4_stable::
+     1418  <alloc::collections::btree::map::BTreeMap<alloc::string::String, serde_json::value::Value>>::insert
+     1404  <alloc::collections::btree::map::BTreeMap<alloc::string::String, specte_model::State>>::insert
+--- text by function (nearest frame that is not core's):
+    32672  <specte_wallet::descriptor::Descriptor>::read_with::<secp256k1::context::alloc_only::SignOnly>
+    28530  <embassy_executor::raw::TaskStorage<specte_board::____embassy_main_task::____embassy_main_task_inner_function::{closure#0}>>::poll
+    18974  <miniscript::descriptor::Descriptor<alloc::string::String> as miniscript::expression::FromTree>::from_tree
+    18166  specte_model::snapshot_widgets
+    16050  <bitcoin::psbt::map::input::Input>::decode::<&[u8]>
+    14760  <miniscript::descriptor::Descriptor<miniscript::descriptor::key::DescriptorPublicKey>>::parse_descriptor::parse_key::<secp256k1::context::alloc_only::
+    12848  <bitcoin::psbt::Psbt>::deserialize_from_reader::<&[u8]>
+    12084  <bitcoin_hashes::sha512::HashEngine as bitcoin_hashes::HashEngine>::input
+    10830  <specte_wallet::descriptor::Descriptor>::derived::<secp256k1::context::alloc_only::All>
+     9446  specte_crypto::sign::review
+     9048  <bitcoin::psbt::Psbt>::serialize_to_writer::<alloc::vec::Vec<u8>>
+     8772  <specte_model::Model>::act
+     8484  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::BareCtx>>::translate_pk_ctx::<miniscript::miniscr
+     8360  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Segwitv0>>::translate_pk_ctx::<miniscript::minisc
+     8344  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Legacy>>::translate_pk_ctx::<miniscript::miniscri
+     8100  <miniscript::miniscript::private::Miniscript<miniscript::descriptor::key::DescriptorPublicKey, miniscript::miniscript::context::BareCtx>>::translate_p
+     8060  <miniscript::descriptor::bare::Bare<miniscript::descriptor::key::DefiniteDescriptorKey>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscrip
+     7956  <miniscript::miniscript::private::Miniscript<miniscript::descriptor::key::DescriptorPublicKey, miniscript::miniscript::context::Tap>>::translate_pk_ct
+     7768  <miniscript::descriptor::tr::taptree::TapTree<miniscript::descriptor::key::DefiniteDescriptorKey>>::translate_pk::<<miniscript::descriptor::Descriptor
+     7264  rustsecp256k1_v0_10_0_sha256_write
+     7054  <specte_wallet::signing::Request>::parse_with::<secp256k1::context::alloc_only::All>
+     7044  <miniscript::descriptor::sh::Sh<miniscript::descriptor::key::DescriptorPublicKey>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscript::des
+     7000  <miniscript::descriptor::segwitv0::Wsh<miniscript::descriptor::key::DescriptorPublicKey>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscri
+     6928  <miniscript::descriptor::segwitv0::Wsh<alloc::string::String> as miniscript::expression::FromTree>::from_tree
+     6900  <miniscript::descriptor::sh::Sh<miniscript::descriptor::key::DefiniteDescriptorKey>>::translate_pk::<<miniscript::descriptor::Descriptor<miniscript::d
+     6826  <bip39::Mnemonic>::normalize_utf8_cow
+     6635  <miniscript::descriptor::segwitv0::Wsh<miniscript::descriptor::key::DefiniteDescriptorKey>>::translate_pk::<<miniscript::descriptor::Descriptor<minisc
+     6561  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Tap>>::translate_pk_ctx::<miniscript::miniscript:
+     6456  <specte_device::session::Session>::command
+     5584  <specte_wallet::signing::Authorization>::sign::<secp256k1::context::alloc_only::All>
+     5100  <specte_crypto::RealCrypto as specte_model::crypto::Crypto>::show_address
+     4740  <bitcoin_hashes::ripemd160::HashEngine as bitcoin_hashes::HashEngine>::input
+     4692  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Segwitv0>>::from_ast
+     4688  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::BareCtx>>::from_ast
+     4686  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Legacy>>::from_ast
+     4686  <miniscript::miniscript::private::Miniscript<alloc::string::String, miniscript::miniscript::context::Tap>>::from_ast
+     4604  <bitcoin_hashes::sha256::HashEngine as bitcoin_hashes::HashEngine>::input
+     4414  <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_seq::<<alloc::vec::Vec<_> as serde_core::d
+     4097  <specte_model::Model>::host_begin
+     3718  <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_map::<<alloc::collections::btree::map::BTr
+--- read-only data by crate of the symbol:
+    32768  rustsecp256k1_v0_10_0_ecmult_gen_prec_table
+      372  __INTERRUPTS
+      256  rustsecp256k1_v0_10_0_pre_g
+      256  rustsecp256k1_v0_10_0_pre_g_128
+       56  __EXCEPTIONS
+        4  __RESET_VECTOR
+        4  rustsecp256k1_v0_10_0_nonce_function_rfc6979

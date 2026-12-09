@@ -1,0 +1,89 @@
+{
+  "began": "2026-12-09T01:26:21Z",
+  "target": "rfc2217://ai-legion-small:46771",
+  "journeys": [
+    {
+      "name": "identity",
+      "checks": {
+        "board": true,
+        "wallet": true,
+        "crypto": true,
+        "entropy": true,
+        "renderer": true,
+        "unit_agrees_with_the_model": false,
+        "image_is_the_file": true,
+        "has_the_real_wallet": true
+      },
+      "seconds": 0,
+      "said": {
+        "board": "STM32F469I-DISCO",
+        "chip": "1E0036000D50315239353020",
+        "crypto": "specte-wallet",
+        "entropy": "stm32-rng",
+        "event": "identity",
+        "image": {
+          "bytes": 1962516,
+          "crc32": "0xb34af61f"
+        },
+        "image_ms": 37,
+        "image_unit": "FAIL",
+        "profile": "release",
+        "renderer": "embedded-graphics",
+        "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": false
+    }
+  ],
+  "probes": [],
+  "identity": {
+    "board": "STM32F469I-DISCO",
+    "chip": "1E0036000D50315239353020",
+    "crypto": "specte-wallet",
+    "entropy": "stm32-rng",
+    "event": "identity",
+    "image": {
+      "bytes": 1962516,
+      "crc32": "0xb34af61f"
+    },
+    "image_ms": 37,
+    "image_unit": "FAIL",
+    "profile": "release",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "status_at_start": {
+    "crypto": {
+      "phrase": {
+        "calls": 1,
+        "last_us": 22,
+        "total_us": 22,
+        "worst_us": 22
+      }
+    },
+    "draws": 1,
+    "event": "status",
+    "heap_bytes": 15241216,
+    "heap_free": 12215192,
+    "last_draw_ms": 173,
+    "last_present_ms": 143,
+    "rx_errors": 0,
+    "screen": "PinScreen",
+    "sd": false,
+    "seq": 1,
+    "template": "pin",
+    "tx_errors": 0,
+    "uptime_ms": 8242,
+    "worst_draw_ms": 173
+  },
+  "image_expected": {
+    "bytes": 1962516,
+    "crc32": "0xb34af61f",
+    "sha256": "3894a290bb372f5f3cd088a595638b9875d3263645f72c61798536a89481828b"
+  },
+  "error": "JourneyError: the device is not the one this run is for",
+  "ok": false
+}

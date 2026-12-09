@@ -36,9 +36,9 @@ static_cell = "2.1.1"
 stm32-metapac = { version = "21", default-features = false, features = ["stm32f469ni"] }
 
 # The board's profile is `opt-level = "s"`: the wallet firmware does not link at
-# `opt-level = 3` with what main carries since #30, #40 and #31 (3,680 bytes over the
-# flash), and on the board "s" costs nothing that shows (the README of the board has the
-# measurements of both).
+# `opt-level = 3` with what main carries since #30, #40 and #31 (5,856 bytes over the
+# flash on `main` of 2026-12-09), and on the board "s" costs nothing that shows (the
+# README of the board has the measurements of both).
 [profile.release]
 opt-level = "s"
 lto = true
