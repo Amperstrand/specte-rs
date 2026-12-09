@@ -873,6 +873,7 @@ class SpecModel:
             return snap
         # no GUI: answer from the command examples / simple derivations
         self.as_popup = False   # no screen was opened, so nothing is a popup
+        self.stack.pop()        # and none was opened: the frame pushed above must not keep Back here
         example = cmd.get("example", {})
         if cmd_id == "fingerprint":
             self.host_result = self.spec["story_meta"]["test_mnemonic"]["fingerprint"] if self.vars.get("test_mnemonic") else "73c5da0a"

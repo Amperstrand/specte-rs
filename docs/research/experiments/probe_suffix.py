@@ -70,7 +70,7 @@ ROUNDS = 4
 STORIES_TEST = "stories_replay_in_the_model"
 FIX_OLD = ("        # no GUI: answer from the command examples / simple derivations\n"
            "        self.as_popup = False   # no screen was opened, so nothing is a popup\n")
-FIX_NEW = FIX_OLD + "        self.stack.pop()   # experiment: the frame pushed above is of a screen that never opened\n"
+FIX_NEW = FIX_OLD + '        self.stack.pop()        # and none was opened: the frame pushed above must not keep Back here\n'   # the line as #92 landed it on main
 
 
 def stack_fix(root: Path) -> None:
