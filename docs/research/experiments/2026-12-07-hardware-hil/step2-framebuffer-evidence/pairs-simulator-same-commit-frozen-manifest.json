@@ -1,0 +1,509 @@
+{
+ "target": "legacy_sim",
+ "stories": {
+  "crawl.001": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 10.2,
+   "steps_passed": 9,
+   "seconds_with_captures": 11.8
+  },
+  "crawl.006": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 9.1,
+   "steps_passed": 8,
+   "seconds_with_captures": 10.7
+  },
+  "crawl.009": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 97.6,
+   "steps_passed": 8,
+   "seconds_with_captures": 99.1
+  },
+  "crawl.033": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 4.6,
+   "steps_passed": 4,
+   "seconds_with_captures": 6.2
+  },
+  "edge.018": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 5.7,
+   "steps_passed": 5,
+   "seconds_with_captures": 7.2
+  },
+  "edge.008": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 6.8,
+   "steps_passed": 6,
+   "seconds_with_captures": 8.4
+  }
+ },
+ "shots": [
+  {
+   "story": "crawl.001",
+   "n": 1,
+   "label": "start",
+   "screen": "PinScreen",
+   "title": "Choose your PIN code",
+   "seq": 2,
+   "file": "artifacts/screens/crawl.001.01.start.PinScreen.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.001",
+   "n": 2,
+   "label": "step",
+   "screen": "PinScreen",
+   "title": "Confirm your PIN code",
+   "seq": 4,
+   "file": "artifacts/screens/crawl.001.02.step.PinScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.001",
+   "n": 3,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 5,
+   "file": "artifacts/screens/crawl.001.03.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.001",
+   "n": 4,
+   "label": "step",
+   "screen": "NewMnemonicScreen",
+   "title": "Your recovery phrase:",
+   "seq": 6,
+   "file": "artifacts/screens/crawl.001.04.step.NewMnemonicScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.001",
+   "n": 5,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 7,
+   "file": "artifacts/screens/crawl.001.05.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.001",
+   "n": 6,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 8,
+   "file": "artifacts/screens/crawl.001.06.step.Menu.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.001",
+   "n": 7,
+   "label": "step",
+   "screen": "WalletScreen",
+   "title": "    Default  #708092 ",
+   "seq": 9,
+   "file": "artifacts/screens/crawl.001.07.step.WalletScreen.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.001",
+   "n": 8,
+   "label": "step",
+   "screen": "Menu",
+   "title": "Default",
+   "seq": 10,
+   "file": "artifacts/screens/crawl.001.08.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.001",
+   "n": 9,
+   "label": "step",
+   "screen": "Menu",
+   "title": "Export wallet Default",
+   "seq": 11,
+   "file": "artifacts/screens/crawl.001.09.step.Menu.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.001",
+   "n": 10,
+   "label": "step",
+   "screen": "QRAlert",
+   "title": "Export wallet Default",
+   "seq": 12,
+   "file": "artifacts/screens/crawl.001.10.step.QRAlert.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.006",
+   "n": 1,
+   "label": "start",
+   "screen": "PinScreen",
+   "title": "Choose your PIN code",
+   "seq": 2,
+   "file": "artifacts/screens/crawl.006.01.start.PinScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.006",
+   "n": 2,
+   "label": "step",
+   "screen": "PinScreen",
+   "title": "Confirm your PIN code",
+   "seq": 4,
+   "file": "artifacts/screens/crawl.006.02.step.PinScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.006",
+   "n": 3,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 5,
+   "file": "artifacts/screens/crawl.006.03.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.006",
+   "n": 4,
+   "label": "step",
+   "screen": "NewMnemonicScreen",
+   "title": "Your recovery phrase:",
+   "seq": 6,
+   "file": "artifacts/screens/crawl.006.04.step.NewMnemonicScreen.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.006",
+   "n": 5,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 7,
+   "file": "artifacts/screens/crawl.006.05.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.006",
+   "n": 6,
+   "label": "step",
+   "screen": "Menu",
+   "title": "Select the key",
+   "seq": 8,
+   "file": "artifacts/screens/crawl.006.06.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.006",
+   "n": 7,
+   "label": "step",
+   "screen": "XPubScreen",
+   "title": "Your master public key",
+   "seq": 9,
+   "file": "artifacts/screens/crawl.006.07.step.XPubScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.006",
+   "n": 8,
+   "label": "step",
+   "screen": "Menu",
+   "title": "Select wallet type to create",
+   "seq": 10,
+   "file": "artifacts/screens/crawl.006.08.step.Menu.png",
+   "wall_s": 0.32
+  },
+  {
+   "story": "crawl.006",
+   "n": 9,
+   "label": "step",
+   "screen": "InputScreen",
+   "title": "Name your wallet",
+   "seq": 11,
+   "file": "artifacts/screens/crawl.006.09.step.InputScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.009",
+   "n": 1,
+   "label": "start",
+   "screen": "PinScreen",
+   "title": "Choose your PIN code",
+   "seq": 2,
+   "file": "artifacts/screens/crawl.009.01.start.PinScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.009",
+   "n": 2,
+   "label": "step",
+   "screen": "PinScreen",
+   "title": "Confirm your PIN code",
+   "seq": 4,
+   "file": "artifacts/screens/crawl.009.02.step.PinScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.009",
+   "n": 3,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 5,
+   "file": "artifacts/screens/crawl.009.03.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.009",
+   "n": 4,
+   "label": "step",
+   "screen": "NewMnemonicScreen",
+   "title": "Your recovery phrase:",
+   "seq": 6,
+   "file": "artifacts/screens/crawl.009.04.step.NewMnemonicScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.009",
+   "n": 5,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 7,
+   "file": "artifacts/screens/crawl.009.05.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.009",
+   "n": 6,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 8,
+   "file": "artifacts/screens/crawl.009.06.step.Menu.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.009",
+   "n": 7,
+   "label": "step",
+   "screen": "WalletScreen",
+   "title": "    Default  #708092 ",
+   "seq": 9,
+   "file": "artifacts/screens/crawl.009.07.step.WalletScreen.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.009",
+   "n": 8,
+   "label": "step",
+   "screen": "WalletScreen",
+   "title": "    Default  #708092 ",
+   "seq": 10,
+   "file": "artifacts/screens/crawl.009.08.step.WalletScreen.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.009",
+   "n": 9,
+   "label": "step",
+   "screen": "WalletScreen",
+   "title": "    Default  #708092 ",
+   "seq": 11,
+   "file": "artifacts/screens/crawl.009.09.step.WalletScreen.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.033",
+   "n": 1,
+   "label": "start",
+   "screen": "PinScreen",
+   "title": "Choose your PIN code",
+   "seq": 2,
+   "file": "artifacts/screens/crawl.033.01.start.PinScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.033",
+   "n": 2,
+   "label": "step",
+   "screen": "PinScreen",
+   "title": "Confirm your PIN code",
+   "seq": 4,
+   "file": "artifacts/screens/crawl.033.02.step.PinScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "crawl.033",
+   "n": 3,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 5,
+   "file": "artifacts/screens/crawl.033.03.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "crawl.033",
+   "n": 4,
+   "label": "step",
+   "screen": "Menu",
+   "title": "Device settings",
+   "seq": 6,
+   "file": "artifacts/screens/crawl.033.04.step.Menu.png",
+   "wall_s": 0.31
+  },
+  {
+   "story": "crawl.033",
+   "n": 5,
+   "label": "step",
+   "screen": "Alert",
+   "title": "About this device",
+   "seq": 7,
+   "file": "artifacts/screens/crawl.033.05.step.Alert.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "edge.018",
+   "n": 1,
+   "label": "start",
+   "screen": "PinScreen",
+   "title": "Choose your PIN code",
+   "seq": 2,
+   "file": "artifacts/screens/edge.018.01.start.PinScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "edge.018",
+   "n": 2,
+   "label": "step",
+   "screen": "PinScreen",
+   "title": "Confirm your PIN code",
+   "seq": 4,
+   "file": "artifacts/screens/edge.018.02.step.PinScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "edge.018",
+   "n": 3,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 5,
+   "file": "artifacts/screens/edge.018.03.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "edge.018",
+   "n": 4,
+   "label": "step",
+   "screen": "Menu",
+   "title": "Device settings",
+   "seq": 6,
+   "file": "artifacts/screens/edge.018.04.step.Menu.png",
+   "wall_s": 0.3
+  },
+  {
+   "story": "edge.018",
+   "n": 5,
+   "label": "step",
+   "screen": "Menu",
+   "title": "Communication settings",
+   "seq": 7,
+   "file": "artifacts/screens/edge.018.05.step.Menu.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "edge.018",
+   "n": 6,
+   "label": "step",
+   "screen": "Menu",
+   "title": "Device settings",
+   "seq": 8,
+   "file": "artifacts/screens/edge.018.06.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "edge.008",
+   "n": 1,
+   "label": "start",
+   "screen": "PinScreen",
+   "title": "Choose your PIN code",
+   "seq": 2,
+   "file": "artifacts/screens/edge.008.01.start.PinScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "edge.008",
+   "n": 2,
+   "label": "step",
+   "screen": "PinScreen",
+   "title": "Confirm your PIN code",
+   "seq": 4,
+   "file": "artifacts/screens/edge.008.02.step.PinScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "edge.008",
+   "n": 3,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 5,
+   "file": "artifacts/screens/edge.008.03.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "edge.008",
+   "n": 4,
+   "label": "step",
+   "screen": "NewMnemonicScreen",
+   "title": "Your recovery phrase:",
+   "seq": 6,
+   "file": "artifacts/screens/edge.008.04.step.NewMnemonicScreen.png",
+   "wall_s": 0.28
+  },
+  {
+   "story": "edge.008",
+   "n": 5,
+   "label": "step",
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "seq": 7,
+   "file": "artifacts/screens/edge.008.05.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "edge.008",
+   "n": 6,
+   "label": "step",
+   "screen": "Menu",
+   "title": "Select the key",
+   "seq": 8,
+   "file": "artifacts/screens/edge.008.06.step.Menu.png",
+   "wall_s": 0.29
+  },
+  {
+   "story": "edge.008",
+   "n": 7,
+   "label": "step",
+   "screen": "XPubScreen",
+   "title": "Your master public key",
+   "seq": 9,
+   "file": "artifacts/screens/edge.008.07.step.XPubScreen.png",
+   "wall_s": 0.28
+  }
+ ]
+}

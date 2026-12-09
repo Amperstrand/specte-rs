@@ -1,0 +1,10 @@
+# 2026-12-08 19:28:13 CET: the whole flash as read back on the morning of 2026-12-08 at 06:35, before build S was flashed the first time (/opt/bench/backups/f469-specte-rs-rust-port-2026-12-08.bin; a copy in the scratch of the lane), against build R (specter-hil-3380443c.bin, the image this lane flashed on 2026-12-07 at 22:44): whose bytes does the readback hold above which image
+# leftover.py rust-port-morning.bin build-r.bin
+readback: 2097152 bytes, sha256 dd1a812a3215f6c93e7e415f9c9838b28afccfe674a4bfb5daf0bb57ee251965
+image: 1517396 bytes (0x08000000..0x08172754), sha256 3380443c512cedd8
+the readback equals the image, byte for byte, from 0x080e0000 to the image's end: 599892 bytes
+before that, 917504 bytes in which the readback differs from the image in 900388
+strings with 'cargo/registry': readback 20, image 0
+strings with '.rs': readback 49, image 0
+the last of them in the readback ends at 0x080551b2: stry/src/index.crates.io-1949cf8c6b5b557f/static_cell-2.1.1/src/lib.rs
+content of the readback before that (runs of 1024-byte blocks that are not all 0xFF): 0x08000000..0x080d0400

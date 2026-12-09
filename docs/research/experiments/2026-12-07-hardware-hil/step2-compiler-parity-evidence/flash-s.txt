@@ -1,0 +1,10 @@
+-rwxr-xr-x 1 root root 1517396 Dec  8 06:32 /tmp/opencode/hil-spike/build-s.bin
+86e36c1b64be7e9dfa5a5b4185f5abae828f16dfefe88c47834b761c94d0c526  /tmp/opencode/hil-spike/build-s.bin
+remote sha: 86e36c1b64be7e9dfa5a5b4185f5abae828f16dfefe88c47834b761c94d0c526
+st-flash 1.8.0
+Mass erasing.................
+Mass erase completed successfully.
+2026-12-08T06:37:11 INFO common.c: STM32F46x_F47x: 256 KiB SRAM, 21543 KiB flash in at least 16 KiB pages.
+2026-12-08T06:37:11 INFO common.c: Go to Thumb mode
+saved: /opt/bench/backups/specter-hil-86e36c1b.bin
+flashed 2026-12-08T05:37:11Z

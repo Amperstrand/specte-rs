@@ -1,0 +1,6 @@
+# 2026-12-08 16:16 CET: the gate's legacy_sim step by hand, with the default root (/root/src/specter-diy): its binary is of another lineage than its tree, and the harness refuses it. Every test fails in its setup; one message per suite:
+newer than /root/src/specter-diy/bin/micropython_unix, so its frozen application is not what the tree builds: src/platform.py, src/specter.py, src/config_default.py and 11 more. Rebuild the simulator (make unix), or run it on the source tre
+6 tests, 0 passed, 6 failed
+17 tests, 0 passed, 17 failed
+38 tests, 0 passed, 38 failed
+61 tests, 0 passed, 61 failed

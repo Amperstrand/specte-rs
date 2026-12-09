@@ -1,0 +1,68 @@
+{
+ "note": "the acks of the last story (edge.008) of the build R pass, in order",
+ "acks": [
+  {
+   "parts": 68,
+   "runs": 8061,
+   "bytes": 40535,
+   "part_bytes": 600,
+   "ms": 9409,
+   "write_ms": 5559,
+   "gc_mem_free": 57440
+  },
+  {
+   "parts": 68,
+   "runs": 8093,
+   "bytes": 40705,
+   "part_bytes": 600,
+   "ms": 9448,
+   "write_ms": 5586,
+   "gc_mem_free": 56320
+  },
+  {
+   "parts": 92,
+   "runs": 10858,
+   "bytes": 54874,
+   "part_bytes": 600,
+   "ms": 11594,
+   "write_ms": 7523,
+   "gc_mem_free": 52416
+  },
+  {
+   "parts": 138,
+   "runs": 16447,
+   "bytes": 82453,
+   "part_bytes": 600,
+   "ms": 15868,
+   "write_ms": 11313,
+   "gc_mem_free": 48912
+  },
+  {
+   "parts": 118,
+   "runs": 13966,
+   "bytes": 70652,
+   "part_bytes": 600,
+   "ms": 14054,
+   "write_ms": 9687,
+   "gc_mem_free": 41904
+  },
+  {
+   "parts": 128,
+   "runs": 15125,
+   "bytes": 76691,
+   "part_bytes": 600,
+   "ms": 15177,
+   "write_ms": 10533,
+   "gc_mem_free": 35712
+  },
+  {
+   "parts": 192,
+   "runs": 22901,
+   "bytes": 114837,
+   "part_bytes": 600,
+   "ms": 22686,
+   "write_ms": 15780,
+   "gc_mem_free": 29104
+  }
+ ]
+}

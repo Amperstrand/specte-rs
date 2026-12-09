@@ -1,0 +1,13 @@
+shot                                     screen                 >32 %   any % bands (y0-y1 x0-x1)                                ms  bytes
+only in board-s: crawl.001.01 crawl.001.02 crawl.001.03 crawl.001.04 crawl.001.05 crawl.001.06 crawl.001.07 crawl.001.08 crawl.001.09 crawl.001.10 crawl.006.01 crawl.006.02 crawl.006.03 crawl.006.04 crawl.006.05 crawl.006.06 crawl.006.07 crawl.006.08 crawl.006.09 crawl.009.01 crawl.009.02 crawl.009.03 crawl.009.04 crawl.009.05 crawl.009.06 crawl.009.07 crawl.009.08 crawl.009.09 edge.008.01 edge.008.02 edge.008.03 edge.008.04 edge.008.05 edge.008.06 edge.008.07
+crawl.033.01.start.PinScreen                                    0.457   0.530 173-190 206-264 269-290 74-403 388-409 74-403 507-528 74-403   9554  41420
+crawl.033.02.step.PinScreen                                     0.415   0.477 173-190 206-264 269-290 231-403 388-409 74-244 507-528 74-403 +1   9577  41574
+crawl.033.03.step.Menu                                          0.000   0.000                                                 11588  54874
+crawl.033.04.step.Menu                                          0.000   0.000                                                 11676  55422
+crawl.033.05.step.Alert                                         2.014   2.211 229-250 109-370 281-302 83-395 333-354 82-396   14377  73330
+edge.018.01.start.PinScreen                                     0.472   0.543 173-190 218-261 269-290 74-403 388-409 74-403 507-528 74-403 +1   9397  40290
+edge.018.02.step.PinScreen                                      0.440   0.496 173-190 218-261 269-290 74-403 388-409 74-403 507-528 231-403   9430  40444
+edge.018.03.step.Menu                                           0.000   0.000                                                 11580  54874
+edge.018.04.step.Menu                                           0.000   0.000                                                 11692  55422
+edge.018.05.step.Menu                                           0.000   0.000                                                 10033  44891
+edge.018.06.step.Menu                                           0.000   0.000                                                 11729  55422

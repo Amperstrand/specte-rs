@@ -1,0 +1,6 @@
+# rust_sim with the model of this change (/root/.cargo-target-specte-hil-spike/debug/specte-sim, built by gate_steps.sh), the Robot run of gate-robot_rust.txt on all generated suites; the four wallet-type tests and the count:
+wallet_type.taproot_recommended                      PASS
+wallet_type.nested_segwit_recommended                PASS
+wallet_type.legacy_custom_derivation                 PASS
+wallet_type.multisig_no_recommendation               PASS
+65 passed, 0 failed, of 65 tests

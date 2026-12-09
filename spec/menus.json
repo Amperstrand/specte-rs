@@ -448,37 +448,55 @@
       "title": "Select wallet type to create",
       "note": null,
       "source": "src/apps/xpubs/xpubs.py:311 (XpubApp.create_wallet)",
-      "items_comment": "The item matching the derivation's version (zpub/ypub/taproot/legacy) is listed first under 'Recommended', the remaining ones follow under 'Other'. Labels: Native Segwit (zpub), Nested Segwit (ypub), Legacy, Taproot.",
+      "items_comment": "The type the application recommends for the derivation comes first under 'Recommended', the remaining ones follow under 'Other' in the order of the source. Nested Segwit (ypub) for a path that starts with 49h, Native Segwit (zpub) for one that starts with 84h, else Taproot when the path holds /86h/, Legacy when it holds /44h/; for any other path (multisig) there is no recommended type and no section, and all four follow. The transitions that show the key set xpubs.recommended to it ($recommended type).",
       "items": [
         {
-          "section": "Recommended"
-        },
-        {
-          "value": "desc:recommended",
-          "label": "{{recommended script}}"
-        },
-        {
-          "section": "Other"
-        },
-        {
-          "value": "desc:zpub",
-          "label": "Native Segwit",
-          "when": "not recommended"
+          "section": "Recommended",
+          "when": "xpubs.recommended"
         },
         {
           "value": "desc:ypub",
           "label": "Nested Segwit",
-          "when": "not recommended"
+          "when": "xpubs.recommended == 'ypub'"
         },
         {
-          "value": "desc:legacy",
-          "label": "Legacy",
-          "when": "not recommended"
+          "value": "desc:zpub",
+          "label": "Native Segwit",
+          "when": "xpubs.recommended == 'zpub'"
         },
         {
           "value": "desc:taproot",
           "label": "Taproot",
-          "when": "not recommended"
+          "when": "xpubs.recommended == 'taproot'"
+        },
+        {
+          "value": "desc:legacy",
+          "label": "Legacy",
+          "when": "xpubs.recommended == 'legacy'"
+        },
+        {
+          "section": "Other",
+          "when": "xpubs.recommended"
+        },
+        {
+          "value": "desc:zpub",
+          "label": "Native Segwit",
+          "when": "xpubs.recommended != 'zpub'"
+        },
+        {
+          "value": "desc:ypub",
+          "label": "Nested Segwit",
+          "when": "xpubs.recommended != 'ypub'"
+        },
+        {
+          "value": "desc:legacy",
+          "label": "Legacy",
+          "when": "xpubs.recommended != 'legacy'"
+        },
+        {
+          "value": "desc:taproot",
+          "label": "Taproot",
+          "when": "xpubs.recommended != 'taproot'"
         }
       ],
       "back": {

@@ -1,0 +1,8 @@
+# CI's 'python3 -m compileall ../src ../test' (.github/workflows/test.yml), done in memory under Python 3.12.3; 2026-12-08
+/tmp/opencode/hil-spike/integ/head-tree/src/keystore/flash.py:287: SyntaxWarning: "is" with 'str' literal. Did you mean "=="?
+  if displayname is "":
+/root/src/worktrees/specter-diy-hil-spike/src/keystore/flash.py:287: SyntaxWarning: "is" with 'str' literal. Did you mean "=="?
+  if displayname is "":
+/tmp/opencode/hil-spike/integ/head-tree: 105 files under src and test, 0 failed
+/root/src/worktrees/specter-diy-hil-spike: 106 files under src and test, 0 failed
+exit status: 0

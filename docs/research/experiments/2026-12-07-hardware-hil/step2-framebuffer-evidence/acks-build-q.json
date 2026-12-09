@@ -1,0 +1,68 @@
+{
+ "note": "the acks of the last story (edge.008) of the build Q pass, in order",
+ "acks": [
+  {
+   "parts": 69,
+   "runs": 8175,
+   "bytes": 41119,
+   "part_bytes": 600,
+   "ms": 9487,
+   "write_ms": 5648,
+   "gc_mem_free": 21296
+  },
+  {
+   "parts": 69,
+   "runs": 8207,
+   "bytes": 41283,
+   "part_bytes": 600,
+   "ms": 9531,
+   "write_ms": 5659,
+   "gc_mem_free": 10720
+  },
+  {
+   "parts": 92,
+   "runs": 10858,
+   "bytes": 54874,
+   "part_bytes": 600,
+   "ms": 11578,
+   "write_ms": 7530,
+   "gc_mem_free": 31264
+  },
+  {
+   "parts": 142,
+   "runs": 16909,
+   "bytes": 84755,
+   "part_bytes": 600,
+   "ms": 16194,
+   "write_ms": 11629,
+   "gc_mem_free": 32304
+  },
+  {
+   "parts": 118,
+   "runs": 13966,
+   "bytes": 70652,
+   "part_bytes": 600,
+   "ms": 14025,
+   "write_ms": 9720,
+   "gc_mem_free": 4544
+  },
+  {
+   "parts": 128,
+   "runs": 15125,
+   "bytes": 76691,
+   "part_bytes": 600,
+   "ms": 15186,
+   "write_ms": 10543,
+   "gc_mem_free": 18960
+  },
+  {
+   "parts": 190,
+   "runs": 22648,
+   "bytes": 113568,
+   "part_bytes": 600,
+   "ms": 22512,
+   "write_ms": 15615,
+   "gc_mem_free": 2560
+  }
+ ]
+}

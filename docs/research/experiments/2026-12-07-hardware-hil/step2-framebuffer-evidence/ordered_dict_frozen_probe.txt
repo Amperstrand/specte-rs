@@ -1,0 +1,51 @@
+# 2026-12-08 00:55 CET: ordered_dict_frozen_probe.sh /root/src/worktrees/specter-diy-hil-spike/bin/mpy-cross /root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix /root/src/specter-diy/bin/micropython_unix
+mpy-cross: /root/src/worktrees/specter-diy-hil-spike/bin/mpy-cross
+feature byte of the .mpy made with -mcache-lookup-bc: 03
+feature byte of the .mpy made without it:               02
+
+== /root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix: od_probe compiled by this interpreter at run time
+module file                             : /tmp/tmp.OXFmhhErOG/src/od_probe.py
+plain dict literal, 4 keys              : ['zpub', 'legacy', 'taproot', 'ypub']
+OrderedDict(literal), nothing popped    : ['zpub', 'ypub', 'legacy', 'taproot']
+OrderedDict(literal), zpub popped       : ['ypub', 'legacy', 'taproot']
+OrderedDict(dict(k=v)), zpub popped     : ['legacy', 'taproot', 'ypub']
+OrderedDict(3 keys)+taproot, zpub popped: ['ypub', 'legacy', 'taproot']
+hash() of the keys                      : {'zpub': 10104, 'legacy': 21456, 'taproot': 11526, 'ypub': 29083}
+
+== /root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix: od_probe as .mpy made by mpy-cross with -mcache-lookup-bc
+module file                             : /tmp/tmp.OXFmhhErOG/mpy/od_probe.mpy
+plain dict literal, 4 keys              : ['zpub', 'legacy', 'taproot', 'ypub']
+OrderedDict(literal), nothing popped    : ['zpub', 'legacy', 'taproot', 'ypub']
+OrderedDict(literal), zpub popped       : ['legacy', 'taproot', 'ypub']
+OrderedDict(dict(k=v)), zpub popped     : ['legacy', 'taproot', 'ypub']
+OrderedDict(3 keys)+taproot, zpub popped: ['ypub', 'legacy', 'taproot']
+hash() of the keys                      : {'zpub': 10104, 'legacy': 21456, 'taproot': 11526, 'ypub': 29083}
+
+== /root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix: od_probe as .mpy made by mpy-cross without the flag
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-hil-spike/docs/research/experiments/2026-12-07-hardware-hil/step2-framebuffer-evidence/od_probe_run.py", line 8, in <module>
+ValueError: incompatible .mpy file
+
+== /root/src/specter-diy/bin/micropython_unix: od_probe compiled by this interpreter at run time
+module file                             : /tmp/tmp.OXFmhhErOG/src/od_probe.py
+plain dict literal, 4 keys              : ['zpub', 'legacy', 'taproot', 'ypub']
+OrderedDict(literal), nothing popped    : ['zpub', 'ypub', 'legacy', 'taproot']
+OrderedDict(literal), zpub popped       : ['ypub', 'legacy', 'taproot']
+OrderedDict(dict(k=v)), zpub popped     : ['legacy', 'taproot', 'ypub']
+OrderedDict(3 keys)+taproot, zpub popped: ['ypub', 'legacy', 'taproot']
+hash() of the keys                      : {'zpub': 10104, 'legacy': 21456, 'taproot': 11526, 'ypub': 29083}
+
+== /root/src/specter-diy/bin/micropython_unix: od_probe as .mpy made by mpy-cross with -mcache-lookup-bc
+module file                             : /tmp/tmp.OXFmhhErOG/mpy/od_probe.mpy
+plain dict literal, 4 keys              : ['zpub', 'legacy', 'taproot', 'ypub']
+OrderedDict(literal), nothing popped    : ['zpub', 'legacy', 'taproot', 'ypub']
+OrderedDict(literal), zpub popped       : ['legacy', 'taproot', 'ypub']
+OrderedDict(dict(k=v)), zpub popped     : ['legacy', 'taproot', 'ypub']
+OrderedDict(3 keys)+taproot, zpub popped: ['ypub', 'legacy', 'taproot']
+hash() of the keys                      : {'zpub': 10104, 'legacy': 21456, 'taproot': 11526, 'ypub': 29083}
+
+== /root/src/specter-diy/bin/micropython_unix: od_probe as .mpy made by mpy-cross without the flag
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-hil-spike/docs/research/experiments/2026-12-07-hardware-hil/step2-framebuffer-evidence/od_probe_run.py", line 8, in <module>
+ValueError: incompatible .mpy file
+exit status: 0

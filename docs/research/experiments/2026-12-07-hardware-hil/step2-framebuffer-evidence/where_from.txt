@@ -1,0 +1,29 @@
+# where_from.py: which code does the simulator's application come from?
+# run as the harness runs it (a script, cwd an empty directory):
+#   SDL_VIDEODRIVER=dummy <root>/bin/micropython_unix where_from.py <root>            -> the launcher's sys.path
+#   MICROPYPATH=: SDL_VIDEODRIVER=dummy <root>/bin/micropython_unix where_from.py <root>  -> the same with an empty sys.path entry
+# 2026-12-08 00:52 CET
+
+== specter-diy, MICROPYPATH=''
+sys.path: ['/root/src/worktrees/specte-rs-hil-spike/docs/research/experiments/2026-12-07-hardware-hil/step2-framebuffer-evidence', '/root/.micropython/lib', '/usr/lib/micropython', '/root/src/specter-diy/src', '/root/src/specter-diy/f469-disco/libs/common/embit/src', '/root/src/specter-diy/f469-disco/libs/common', '/root/src/specter-diy/f469-disco/libs/unix', '/root/src/specter-diy/f469-disco/usermods/udisplay_f469/display_unixport']
+specter   : /root/src/specter-diy/src/specter.py
+xpubs     : /root/src/specter-diy/src/apps/xpubs/xpubs.py
+taproot method present: False
+
+== specter-diy, MICROPYPATH=':'
+sys.path: ['/root/src/worktrees/specte-rs-hil-spike/docs/research/experiments/2026-12-07-hardware-hil/step2-framebuffer-evidence', '', '', '/root/src/specter-diy/src', '/root/src/specter-diy/f469-disco/libs/common/embit/src', '/root/src/specter-diy/f469-disco/libs/common', '/root/src/specter-diy/f469-disco/libs/unix', '/root/src/specter-diy/f469-disco/usermods/udisplay_f469/display_unixport']
+specter   : specter.py
+xpubs     : apps/xpubs/xpubs.py
+taproot method present: True
+
+== specter-diy-hil-spike, MICROPYPATH=''
+sys.path: ['/root/src/worktrees/specte-rs-hil-spike/docs/research/experiments/2026-12-07-hardware-hil/step2-framebuffer-evidence', '/root/.micropython/lib', '/usr/lib/micropython', '/root/src/worktrees/specter-diy-hil-spike/src', '/root/src/worktrees/specter-diy-hil-spike/f469-disco/libs/common/embit/src', '/root/src/worktrees/specter-diy-hil-spike/f469-disco/libs/common', '/root/src/worktrees/specter-diy-hil-spike/f469-disco/libs/unix', '/root/src/worktrees/specter-diy-hil-spike/f469-disco/usermods/udisplay_f469/display_unixport']
+specter   : /root/src/worktrees/specter-diy-hil-spike/src/specter.py
+xpubs     : /root/src/worktrees/specter-diy-hil-spike/src/apps/xpubs/xpubs.py
+taproot method present: False
+
+== specter-diy-hil-spike, MICROPYPATH=':'
+sys.path: ['/root/src/worktrees/specte-rs-hil-spike/docs/research/experiments/2026-12-07-hardware-hil/step2-framebuffer-evidence', '', '', '/root/src/worktrees/specter-diy-hil-spike/src', '/root/src/worktrees/specter-diy-hil-spike/f469-disco/libs/common/embit/src', '/root/src/worktrees/specter-diy-hil-spike/f469-disco/libs/common', '/root/src/worktrees/specter-diy-hil-spike/f469-disco/libs/unix', '/root/src/worktrees/specter-diy-hil-spike/f469-disco/usermods/udisplay_f469/display_unixport']
+specter   : specter.py
+xpubs     : apps/xpubs/xpubs.py
+taproot method present: False

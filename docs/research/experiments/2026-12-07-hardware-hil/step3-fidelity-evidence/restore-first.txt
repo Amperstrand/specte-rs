@@ -1,0 +1,5 @@
+sha256sum: /tmp/hil-spike/rust-port-2026-12-08-1835.bin: Permission denied
+** Verified OK **
+openocd rc=0
+8187d28b6b7edf2ed1b929bb6c9f4fb3a2cee8ee074d522ecaeb66118fec8ec6
+17:54:40

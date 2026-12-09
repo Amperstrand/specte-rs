@@ -1,0 +1,161 @@
+# env SPECTER_RUST_SIM=/root/.cargo-target-specte-hil-spike/debug/specte-sim tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-rust --variable SPECTER_TARGET:rust_sim tests/robot/generated
+# 2026-12-09 09:26:13 CET
+==============================================================================
+Generated                                                                     
+==============================================================================
+Generated.Divergences V1 :: Generated from spec/stories/divergences_v1.json...
+==============================================================================
+divergence.bip85_bytes_refused :: BIP-85 raw entropy: one byte is ... | PASS |
+------------------------------------------------------------------------------
+divergence.bip85_wif_title :: BIP-85 WIF key: the result screen is... | PASS |
+------------------------------------------------------------------------------
+divergence.bip85_xprv_title :: BIP-85 master private key: the resu... | PASS |
+------------------------------------------------------------------------------
+divergence.storage_delete_cancel :: Storage menu: Delete key, then... | PASS |
+------------------------------------------------------------------------------
+divergence.settings_usb_error_with_key :: Device settings, Communi... | PASS |
+------------------------------------------------------------------------------
+divergence.wallet_address_after_info :: Wallet: after Show detaile... | PASS |
+------------------------------------------------------------------------------
+Generated.Divergences V1 :: Generated from spec/stories/divergence... | PASS |
+6 tests, 6 passed, 0 failed
+==============================================================================
+Generated.Legacy V1 :: Generated from spec/stories/legacy_v1.json by tools/...
+==============================================================================
+onboarding.new_key :: First boot: choose a PIN, generate a new key... | PASS |
+------------------------------------------------------------------------------
+onboarding.pin_mismatch :: PIN confirmation that does not match re... | PASS |
+------------------------------------------------------------------------------
+onboarding.recover :: First boot: recover the test mnemonic, host ... | PASS |
+------------------------------------------------------------------------------
+onboarding.recover_wrong_pin :: After locking, a wrong PIN costs o... | PASS |
+------------------------------------------------------------------------------
+settings.navigate :: Settings, network picker, device settings and... | PASS |
+------------------------------------------------------------------------------
+settings.change_pin :: Change PIN code asks for the old PIN, then ... | PASS |
+------------------------------------------------------------------------------
+wallets.browse_default :: The Default wallet shows receiving addre... | PASS |
+------------------------------------------------------------------------------
+wallets.rename :: Rename a wallet from its menu and see the new na... | PASS |
+------------------------------------------------------------------------------
+xpubs.single_key :: Master public keys: recommended single-key xpu... | PASS |
+------------------------------------------------------------------------------
+bip85.derive_mnemonic :: BIP-85: derive a 12-word mnemonic at inde... | PASS |
+------------------------------------------------------------------------------
+host.setlabel :: setlabel asks for confirmation on the device, get... | PASS |
+------------------------------------------------------------------------------
+host.signmessage :: signmessage shows the text and path, confirm r... | PASS |
+------------------------------------------------------------------------------
+host.addwallet :: addwallet asks for confirmation; decline is 'err... | PASS |
+------------------------------------------------------------------------------
+host.sign_cancel :: sign: the transaction confirmation appears; Ca... | PASS |
+------------------------------------------------------------------------------
+host.sign_confirm :: sign: Confirm returns a PSBT carrying the sam... [ WARN ] spec model cannot sign: PSBT signature comparison skipped
+| PASS |
+------------------------------------------------------------------------------
+host.addwallet_foreign :: addwallet with a key that is not ours as... | PASS |
+------------------------------------------------------------------------------
+settings.network_label :: Settings names the network by its short ... | PASS |
+------------------------------------------------------------------------------
+Generated.Legacy V1 :: Generated from spec/stories/legacy_v1.json ... | PASS |
+17 tests, 17 passed, 0 failed
+==============================================================================
+Generated.Recorded :: Generated from spec/stories/recorded.json by tools/ge...
+==============================================================================
+crawl.001 :: Recorded: Export wallet Default                          | PASS |
+------------------------------------------------------------------------------
+crawl.002 :: Recorded: Enter END account number                       | PASS |
+------------------------------------------------------------------------------
+crawl.003 :: Recorded: Load new mnemonic?                             | PASS |
+------------------------------------------------------------------------------
+crawl.004 :: Recorded: What do you want to do?                        | PASS |
+------------------------------------------------------------------------------
+crawl.005 :: Recorded: Error!                                         | PASS |
+------------------------------------------------------------------------------
+crawl.006 :: Recorded: Name your wallet                               | PASS |
+------------------------------------------------------------------------------
+crawl.007 :: Recorded: Enter a name for this seed                     | PASS |
+------------------------------------------------------------------------------
+crawl.008 :: Recorded: What do you want to do?                        | PASS |
+------------------------------------------------------------------------------
+crawl.009 :: Recorded:     Default                                    | PASS |
+------------------------------------------------------------------------------
+crawl.011 :: Recorded: Enter END account number                       | PASS |
+------------------------------------------------------------------------------
+crawl.012 :: Recorded: Scanning...                                    | PASS |
+------------------------------------------------------------------------------
+crawl.013 :: Recorded: Success!                                       | PASS |
+------------------------------------------------------------------------------
+crawl.014 :: Recorded: Default                                        | PASS |
+------------------------------------------------------------------------------
+crawl.015 :: Recorded: Enter new wallet name                          | PASS |
+------------------------------------------------------------------------------
+crawl.016 :: Recorded: Select the key                                 | PASS |
+------------------------------------------------------------------------------
+crawl.017 :: Recorded: Enter account number                           | PASS |
+------------------------------------------------------------------------------
+crawl.018 :: Recorded: Derived 12-word mnemonic                       | PASS |
+------------------------------------------------------------------------------
+crawl.019 :: Recorded: Success                                        | PASS |
+------------------------------------------------------------------------------
+crawl.020 :: Recorded: Saved!                                         | PASS |
+------------------------------------------------------------------------------
+crawl.021 :: Recorded: What do you want to do?                        | PASS |
+------------------------------------------------------------------------------
+crawl.022 :: Recorded: What do you want to do?                        | PASS |
+------------------------------------------------------------------------------
+crawl.023 :: Recorded: What do you want to do?                        | PASS |
+------------------------------------------------------------------------------
+crawl.024 :: Recorded: What do you want to do?                        | PASS |
+------------------------------------------------------------------------------
+crawl.025 :: Recorded: What do you want to do?                        | PASS |
+------------------------------------------------------------------------------
+crawl.026 :: Recorded: Select the key                                 | PASS |
+------------------------------------------------------------------------------
+crawl.027 :: Recorded: Enter derivation path                          | PASS |
+------------------------------------------------------------------------------
+crawl.028 :: Recorded: Enter your passphrase:                         | PASS |
+------------------------------------------------------------------------------
+crawl.029 :: Recorded: Warning                                        | PASS |
+------------------------------------------------------------------------------
+crawl.030 :: Recorded: QR scanner                                     | PASS |
+------------------------------------------------------------------------------
+crawl.031 :: Recorded: SD card                                        | PASS |
+------------------------------------------------------------------------------
+crawl.032 :: Recorded: Enter your PIN code                            | PASS |
+------------------------------------------------------------------------------
+crawl.033 :: Recorded: About this device                              | PASS |
+------------------------------------------------------------------------------
+crawl.034 :: Recorded: First enter your old PIN code                  | PASS |
+------------------------------------------------------------------------------
+crawl.035 :: Recorded: Reboot the device?                             | PASS |
+------------------------------------------------------------------------------
+crawl.036 :: Recorded: Wiping the device will erase everything in ... | PASS |
+------------------------------------------------------------------------------
+crawl.037 :: Recorded: Host error                                     | PASS |
+------------------------------------------------------------------------------
+crawl.038 :: Recorded: Select a file                                  | PASS |
+------------------------------------------------------------------------------
+crawl.039 :: Recorded: Enter your recovery phrase                     | PASS |
+------------------------------------------------------------------------------
+Generated.Recorded :: Generated from spec/stories/recorded.json by... | PASS |
+38 tests, 38 passed, 0 failed
+==============================================================================
+Generated.Wallet Types V1 :: Generated from spec/stories/wallet_types_v1.js...
+==============================================================================
+wallet_type.taproot_recommended :: Wallet type menu: with a Taproo... | PASS |
+------------------------------------------------------------------------------
+wallet_type.nested_segwit_recommended :: Wallet type menu: with a ... | PASS |
+------------------------------------------------------------------------------
+wallet_type.legacy_custom_derivation :: Wallet type menu: with a L... | PASS |
+------------------------------------------------------------------------------
+wallet_type.multisig_no_recommendation :: Wallet type menu: with a... | PASS |
+------------------------------------------------------------------------------
+Generated.Wallet Types V1 :: Generated from spec/stories/wallet_ty... | PASS |
+4 tests, 4 passed, 0 failed
+==============================================================================
+Generated                                                             | PASS |
+65 tests, 65 passed, 0 failed
+==============================================================================
+Output:  /root/src/worktrees/specte-rs-hil-spike/build/robot-rust/output.xml
+# exit status: 0

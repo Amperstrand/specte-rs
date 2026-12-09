@@ -1,0 +1,4 @@
+# .venv/bin/python tools/compile_spec.py --check   (tree bfd4b76)
+# 2026-12-09 09:28:09 CET
+rust/model/spec.json up to date
+# exit status: 0

@@ -1269,36 +1269,9 @@
      "label": null,
      "section": "Recommended",
      "value": null,
-     "when": true
-    },
-    {
-     "color": null,
-     "enabled_when": true,
-     "label": "{{recommended script}}",
-     "section": null,
-     "value": "desc:recommended",
-     "when": true
-    },
-    {
-     "color": null,
-     "enabled_when": true,
-     "label": null,
-     "section": "Other",
-     "value": null,
-     "when": true
-    },
-    {
-     "color": null,
-     "enabled_when": true,
-     "label": "Native Segwit",
-     "section": null,
-     "value": "desc:zpub",
      "when": [
-      "not",
-      [
-       "var",
-       "recommended"
-      ]
+      "var",
+      "xpubs.recommended"
      ]
     },
     {
@@ -1308,24 +1281,32 @@
      "section": null,
      "value": "desc:ypub",
      "when": [
-      "not",
+      "==",
       [
        "var",
-       "recommended"
+       "xpubs.recommended"
+      ],
+      [
+       "lit",
+       "ypub"
       ]
      ]
     },
     {
      "color": null,
      "enabled_when": true,
-     "label": "Legacy",
+     "label": "Native Segwit",
      "section": null,
-     "value": "desc:legacy",
+     "value": "desc:zpub",
      "when": [
-      "not",
+      "==",
       [
        "var",
-       "recommended"
+       "xpubs.recommended"
+      ],
+      [
+       "lit",
+       "zpub"
       ]
      ]
     },
@@ -1336,10 +1317,115 @@
      "section": null,
      "value": "desc:taproot",
      "when": [
-      "not",
+      "==",
       [
        "var",
-       "recommended"
+       "xpubs.recommended"
+      ],
+      [
+       "lit",
+       "taproot"
+      ]
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Legacy",
+     "section": null,
+     "value": "desc:legacy",
+     "when": [
+      "==",
+      [
+       "var",
+       "xpubs.recommended"
+      ],
+      [
+       "lit",
+       "legacy"
+      ]
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": null,
+     "section": "Other",
+     "value": null,
+     "when": [
+      "var",
+      "xpubs.recommended"
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Native Segwit",
+     "section": null,
+     "value": "desc:zpub",
+     "when": [
+      "!=",
+      [
+       "var",
+       "xpubs.recommended"
+      ],
+      [
+       "lit",
+       "zpub"
+      ]
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Nested Segwit",
+     "section": null,
+     "value": "desc:ypub",
+     "when": [
+      "!=",
+      [
+       "var",
+       "xpubs.recommended"
+      ],
+      [
+       "lit",
+       "ypub"
+      ]
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Legacy",
+     "section": null,
+     "value": "desc:legacy",
+     "when": [
+      "!=",
+      [
+       "var",
+       "xpubs.recommended"
+      ],
+      [
+       "lit",
+       "legacy"
+      ]
+     ]
+    },
+    {
+     "color": null,
+     "enabled_when": true,
+     "label": "Taproot",
+     "section": null,
+     "value": "desc:taproot",
+     "when": [
+      "!=",
+      [
+       "var",
+       "xpubs.recommended"
+      ],
+      [
+       "lit",
+       "taproot"
       ]
      ]
     }
@@ -16003,6 +16089,515 @@
     "edge"
    ],
    "title": "Recorded: Select a file"
+  },
+  {
+   "id": "wallet_type.taproot_recommended",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single Taproot\nm/86h/1h/0h"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons_exact": [
+       "Taproot",
+       "Native Segwit",
+       "Nested Segwit",
+       "Legacy",
+       "Back"
+      ],
+      "screen": "menu",
+      "title": "Select wallet type to create"
+     },
+     "label": " Create wallet"
+    }
+   ],
+   "tags": [
+    "xpubs",
+    "wallet_type"
+   ],
+   "title": "Wallet type menu: with a Taproot key (m/86h) Taproot is listed first, then Native Segwit, Nested Segwit, Legacy"
+  },
+  {
+   "id": "wallet_type.nested_segwit_recommended",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Show more keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single Nested Segwit\nm/49h/1h/0h"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons_exact": [
+       "Nested Segwit",
+       "Native Segwit",
+       "Legacy",
+       "Taproot",
+       "Back"
+      ],
+      "screen": "menu",
+      "title": "Select wallet type to create"
+     },
+     "label": " Create wallet"
+    }
+   ],
+   "tags": [
+    "xpubs",
+    "wallet_type"
+   ],
+   "title": "Wallet type menu: with a Nested Segwit key (m/49h) Nested Segwit is listed first, then Native Segwit, Legacy, Taproot"
+  },
+  {
+   "id": "wallet_type.legacy_custom_derivation",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "screen": "derivation_input",
+      "title": "Enter derivation path"
+     },
+     "label": "Enter custom derivation"
+    },
+    {
+     "action": "digits",
+     "expect": {
+      "screen": "derivation_input",
+      "title": "Enter derivation path"
+     },
+     "value": "44h1h0h"
+    },
+    {
+     "action": "key",
+     "expect": {
+      "buttons": [
+       "Close",
+       "Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "value": ""
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons_exact": [
+       "Legacy",
+       "Native Segwit",
+       "Nested Segwit",
+       "Taproot",
+       "Back"
+      ],
+      "screen": "menu",
+      "title": "Select wallet type to create"
+     },
+     "label": " Create wallet"
+    }
+   ],
+   "tags": [
+    "xpubs",
+    "wallet_type"
+   ],
+   "title": "Wallet type menu: with a Legacy key typed on the custom derivation screen (m/44h/1h/0h) Legacy is listed first, then Native Segwit, Nested Segwit, Taproot"
+  },
+  {
+   "id": "wallet_type.multisig_no_recommendation",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Multisig"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons_exact": [
+       "Native Segwit",
+       "Nested Segwit",
+       "Legacy",
+       "Taproot",
+       "Back"
+      ],
+      "screen": "menu",
+      "title": "Select wallet type to create"
+     },
+     "label": " Create wallet"
+    }
+   ],
+   "tags": [
+    "xpubs",
+    "wallet_type"
+   ],
+   "title": "Wallet type menu: with a Multisig key (m/48h) no type is recommended and no section is shown, the four types follow in the order of the source"
   }
  ],
  "symbol_aliases": {
@@ -20312,6 +20907,11 @@
      "key": "derivation",
      "op": "set",
      "value": "m/84h/{{coin}}h/{{account}}h"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
+     "op": "set_from"
     }
    ],
    "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True)",
@@ -20332,6 +20932,11 @@
      "key": "derivation",
      "op": "set",
      "value": "m/48h/{{coin}}h/{{account}}h/2h"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
+     "op": "set_from"
     }
    ],
    "source": "src/apps/xpubs/xpubs.py:137",
@@ -20446,6 +21051,11 @@
      "from": "value",
      "key": "derivation",
      "op": "set_from"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
+     "op": "set_from"
     }
    ],
    "source": "src/apps/xpubs/xpubs.py:137",
@@ -20550,6 +21160,11 @@
     {
      "from": "m/$text",
      "key": "derivation",
+     "op": "set_from"
+    },
+    {
+     "from": "recommended type",
+     "key": "xpubs.recommended",
      "op": "set_from"
     }
    ],

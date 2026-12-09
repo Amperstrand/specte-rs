@@ -1,0 +1,32 @@
+# 2026-12-08 07:00 CET: wallet_type_order_probe.sh /root/src/worktrees/specter-diy-hil-spike/bin/mpy-cross /root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix /root/src/specter-diy/bin/micropython_unix
+mpy-cross: /root/src/worktrees/specter-diy-hil-spike/bin/mpy-cross
+feature byte of the .mpy: 03
+
+== /root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix: the probe compiled by this interpreter at run time
+module file : /tmp/tmp.kQIsEnBtGK/src/wallet_type_order_probe.py
+zpub    popped: list of pairs ['ypub', 'legacy', 'taproot'], v1.10.5 form ['ypub', 'legacy', 'taproot'], dict literal ['ypub', 'legacy', 'taproot']
+ypub    popped: list of pairs ['zpub', 'legacy', 'taproot'], v1.10.5 form ['zpub', 'legacy', 'taproot'], dict literal ['zpub', 'legacy', 'taproot']
+legacy  popped: list of pairs ['zpub', 'ypub', 'taproot'], v1.10.5 form ['zpub', 'ypub', 'taproot'], dict literal ['zpub', 'ypub', 'taproot']
+taproot popped: list of pairs ['zpub', 'ypub', 'legacy'], v1.10.5 form ['zpub', 'ypub', 'legacy'], dict literal ['zpub', 'ypub', 'legacy']
+
+== /root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix: the probe as .mpy made by mpy-cross with -mcache-lookup-bc
+module file : /tmp/tmp.kQIsEnBtGK/mpy/wallet_type_order_probe.mpy
+zpub    popped: list of pairs ['ypub', 'legacy', 'taproot'], v1.10.5 form ['ypub', 'legacy', 'taproot'], dict literal ['legacy', 'taproot', 'ypub']
+ypub    popped: list of pairs ['zpub', 'legacy', 'taproot'], v1.10.5 form ['zpub', 'legacy', 'taproot'], dict literal ['zpub', 'legacy', 'taproot']
+legacy  popped: list of pairs ['zpub', 'ypub', 'taproot'], v1.10.5 form ['zpub', 'ypub', 'taproot'], dict literal ['zpub', 'taproot', 'ypub']
+taproot popped: list of pairs ['zpub', 'ypub', 'legacy'], v1.10.5 form ['zpub', 'ypub', 'legacy'], dict literal ['zpub', 'legacy', 'ypub']
+
+== /root/src/specter-diy/bin/micropython_unix: the probe compiled by this interpreter at run time
+module file : /tmp/tmp.kQIsEnBtGK/src/wallet_type_order_probe.py
+zpub    popped: list of pairs ['ypub', 'legacy', 'taproot'], v1.10.5 form ['ypub', 'legacy', 'taproot'], dict literal ['ypub', 'legacy', 'taproot']
+ypub    popped: list of pairs ['zpub', 'legacy', 'taproot'], v1.10.5 form ['zpub', 'legacy', 'taproot'], dict literal ['zpub', 'legacy', 'taproot']
+legacy  popped: list of pairs ['zpub', 'ypub', 'taproot'], v1.10.5 form ['zpub', 'ypub', 'taproot'], dict literal ['zpub', 'ypub', 'taproot']
+taproot popped: list of pairs ['zpub', 'ypub', 'legacy'], v1.10.5 form ['zpub', 'ypub', 'legacy'], dict literal ['zpub', 'ypub', 'legacy']
+
+== /root/src/specter-diy/bin/micropython_unix: the probe as .mpy made by mpy-cross with -mcache-lookup-bc
+module file : /tmp/tmp.kQIsEnBtGK/mpy/wallet_type_order_probe.mpy
+zpub    popped: list of pairs ['ypub', 'legacy', 'taproot'], v1.10.5 form ['ypub', 'legacy', 'taproot'], dict literal ['legacy', 'taproot', 'ypub']
+ypub    popped: list of pairs ['zpub', 'legacy', 'taproot'], v1.10.5 form ['zpub', 'legacy', 'taproot'], dict literal ['zpub', 'legacy', 'taproot']
+legacy  popped: list of pairs ['zpub', 'ypub', 'taproot'], v1.10.5 form ['zpub', 'ypub', 'taproot'], dict literal ['zpub', 'taproot', 'ypub']
+taproot popped: list of pairs ['zpub', 'ypub', 'legacy'], v1.10.5 form ['zpub', 'ypub', 'legacy'], dict literal ['zpub', 'legacy', 'ypub']
+exit status: 0

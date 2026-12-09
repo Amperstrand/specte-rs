@@ -1,0 +1,10 @@
+# rust_sim with the simulator of the shared cargo target (/root/.cargo-target/debug/specte-sim, built 2026-12-07 16:54 from a commit before this change), run on 2026-12-08 on the four wallet-type tests; one line per test and the count:
+wallet_type.taproot_recommended                      FAIL
+    - buttons: expected ['Taproot', 'Native Segwit', 'Nested Segwit', 'Legacy', 'Back'], device shows ['{{recommended script}}', 'Native Segwit', 'Nested Segwit', 'Legacy', 'Taproot', '\uf053 Back']
+wallet_type.nested_segwit_recommended                FAIL
+    - buttons: expected ['Nested Segwit', 'Native Segwit', 'Legacy', 'Taproot', 'Back'], device shows ['{{recommended script}}', 'Native Segwit', 'Nested Segwit', 'Legacy', 'Taproot', '\uf053 Back']
+wallet_type.legacy_custom_derivation                 FAIL
+    - buttons: expected ['Legacy', 'Native Segwit', 'Nested Segwit', 'Taproot', 'Back'], device shows ['{{recommended script}}', 'Native Segwit', 'Nested Segwit', 'Legacy', 'Taproot', '\uf053 Back']
+wallet_type.multisig_no_recommendation               FAIL
+    - buttons: expected ['Native Segwit', 'Nested Segwit', 'Legacy', 'Taproot', 'Back'], device shows ['{{recommended script}}', 'Native Segwit', 'Nested Segwit', 'Legacy', 'Taproot', '\uf053 Back']
+0 passed, 4 failed, of 4 tests

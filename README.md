@@ -25,16 +25,33 @@ Everything is data in `spec/`. The same generated Robot suites run against every
 | executor | what it is | judged by |
 |---|---|---|
 | `spec` | pure-Python interpreter of the spec (`python/specter_harness/spec.py`) | the generated suites replay in the model |
-| `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation: the oracle | the same suites, on a private network namespace |
+| `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation, run from the bytecode frozen into its unix build: the oracle | the same suites, on a private network namespace |
 | `rust_sim` | `rust/sim`: Rust navigation core (`rust/model`) + Slint renderer, same snapshot protocol | the same suites |
 | `serial` | the STM32F469I-DISCO board over a test console (playbook parts 06, 07 and 11) | planned |
+
+The legacy simulator runs the application from the bytecode that `mpy-cross` froze into its unix
+build, the compiler of the device's image, so that nothing depends on which compiler the two targets
+got. A binary whose frozen bytecode is not what its source tree builds is refused (rebuild it with
+`make unix`); `SPECTER_LEGACY_CODE=source` compiles the tree at run time instead, as every run did
+before 2026-12-08 (the two compilers order a menu differently where the application builds an
+`OrderedDict` from a dict literal, IMP-034). `SPECTER_LEGACY_BOOT=<boot.py of the device>` gives
+the simulator the version, the bootloader lock and the build type that file injects on the device;
+without it the simulator reports `unknown`, `unix` and unlocked, as the project's own simulator does.
+`SPECTER_LEGACY_SD=absent` takes the card out of the simulator, as the bench board has none: a
+story then ends as skipped before its first step that needs a card, as it does on the board
+(IMP-035); without it the simulator always has a card, as the project's own simulator does.
 
 `tools/gate.sh` runs the first three and refuses a stale spec, suite or map (`quick` leaves out
 the legacy simulator). `tools/status.py` prints the current numbers of each executor and each
 map; the counts in this file are dated and go stale, that tool does not. On 2026-12-07 the three
 simulators pass the 61 generated stories: 17 hand-written (`legacy_v1`), 38 recorded, 6
 divergence stories. The 59 edge stories of `spec/stories/recorded_edges.json` make
-`tests/robot/nightly/recorded_edges.robot`, which is not part of the gate.
+`tests/robot/nightly/recorded_edges.robot`, which is not part of the gate. On 2026-12-08 four
+hand-written stories join the gate (`spec/stories/wallet_types_v1.json`): the wallet-type menu
+with a Taproot, a Nested Segwit, a Legacy and a Multisig key. The type the application recommends
+for the key comes first, and with a Multisig key none does; the model computes it from the
+derivation (`xpubs.recommended`, set where the key is shown), and the stories list the whole menu,
+in its order.
 
 The unit of parity is the **snapshot** (template, title, note, message, labels, buttons). The
 legacy firmware emits it, the spec model produces it, the port renders it. `port/map.json` links

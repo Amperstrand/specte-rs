@@ -13,6 +13,11 @@ needs its TCP ports):
 
   tools/netns-exec .venv/bin/python tools/run_stories.py --suite recorded
 
+The simulator runs the application from the bytecode frozen into its binary, the board's
+compiler (--legacy-code source compiles the tree at run time instead), and the run's summary
+records what it ran: the binary's digest, the commit its frozen application names, and whether
+the source tree still builds that.
+
 A story runs from a fresh device through the same steps on every target: the
 two PIN entries of the boot, then every recorded step, each one checked against
 what the story expects, with the semantics of the Robot keywords. On a board a
@@ -41,6 +46,10 @@ against. --stories FILE runs the stories of a file in the format of a suite
 port's own loopback stands in for it: rust/board/tools/loopback_console.py
 prints a console URL for it.
 
+A target that reports no SD card (a board without one, the simulator with
+SPECTER_LEGACY_SD=absent) ends a story as skipped before its first step that
+needs a card.
+
 A run saves the trace of every story (actions and the screens observed after
 them, volatile text masked) under --out/traces. A board and the simulator are
 not reachable from one process, the simulator needs a network namespace and the
@@ -68,6 +77,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 SUITES = {
     "recorded": ROOT / "spec" / "stories" / "recorded.json",
     "edges": ROOT / "spec" / "stories" / "recorded_edges.json",
+    "wallet_types": ROOT / "spec" / "stories" / "wallet_types_v1.json",
 }
 FIRST_WAIT = 3.0
 LOAD_WAIT = 45.0
@@ -148,7 +158,7 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
             expect = step.get("expect") or {}
             text = " ".join(str(v) for k, v in step.items() if k not in ("action", "expect"))
             if "sd" in (absent or []) and SD_STEP.search(text):
-                res.update(ok="skip", skipped_at=i, reason="needs an SD card; the board reports none")
+                res.update(ok="skip", skipped_at=i, reason="needs an SD card; the target reports none")
                 break
             pending = bool(check_expectation(cur, expect))
             resp = None
@@ -198,17 +208,25 @@ def board_refusals(target: str, wipe: bool, image: Path | None, console: str | N
     if image is None and not spec:
         why.append("--image or --spec is missing: the board's identity is compared with it before anything else "
                    "(--image: the legacy bundle the board has to run; --spec: the legacy commit a port compiled in)")
+    if image is not None:
+        import bundle_identity
+
+        try:
+            bundle_identity.firmware_identity(image.read_bytes())
+        except (OSError, ValueError) as e:
+            why.append(f"--image {image} gives no identity to compare with: {e}")
     if not wipe:
         why.append("--wipe is missing: every story starts on a fresh device, which on a board means "
                    "erasing the device's data and rebooting it")
     return why
 
 
-def new_session(target: str, out: Path, wipe: bool):
+def new_session(target: str, out: Path, wipe: bool, legacy_code: str | None = None):
     from specter_harness.device import DeviceSession
 
     # the simulator is reset before every story; a board only when --wipe says so
-    return DeviceSession(target=target, fresh=target != "serial" or wipe, artifacts=str(out / "artifacts"))
+    return DeviceSession(target=target, fresh=target != "serial" or wipe, artifacts=str(out / "artifacts"),
+                         legacy_code=legacy_code)
 
 
 def main() -> int:
@@ -230,6 +248,9 @@ def main() -> int:
     ap.add_argument("--against", type=Path,
                     help="traces directory of a run on another target; every story's trace is compared with its file there")
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "stories")
+    ap.add_argument("--legacy-code", choices=["frozen", "source"],
+                    help="what the simulator runs: the bytecode frozen into its binary (default, the board's "
+                         "compiler) or the source tree compiled at run time (default: SPECTER_LEGACY_CODE, frozen)")
     args = ap.parse_args()
     refused = board_refusals(args.target, args.wipe, args.image, args.console or os.environ.get("SPECTER_BOARD_CONSOLE"),
                              args.spec)
@@ -274,8 +295,13 @@ def main() -> int:
             need = (want["firmware"], want["head_end"], want["tail_end"])
             if got != need:
                 summary["verdict"] = "the board does not run the image given: nothing ran"
-                print(f"identity: board {got[0][:16]} ends at {got[2]}; image {need[0][:16]} ends at {need[2]}: "
-                      f"the board does not run this bundle, nothing ran", flush=True)
+                if got[0] is None:
+                    print(f"identity: the board names no firmware digest in its identity (it says spec "
+                          f"{ident.get('spec')!r}): it runs no legacy bundle that --image could name; a port of "
+                          f"the legacy firmware is driven with --spec; nothing ran", flush=True)
+                else:
+                    print(f"identity: board {got[0][:16]} ends at {got[2]}; image {need[0][:16]} ends at {need[2]}: "
+                          f"the board does not run this bundle, nothing ran", flush=True)
                 print(json.dumps(summary, ensure_ascii=False), flush=True)
                 return 2
         elif args.spec:
@@ -291,7 +317,21 @@ def main() -> int:
         sid = story["id"]
         d = None
         try:
-            d = new_session(args.target, out, args.wipe)
+            d = new_session(args.target, out, args.wipe, args.legacy_code)
+            if args.target == "legacy_sim" and "simulator" not in summary:
+                summary["simulator"] = d._backend.identity_info
+                sim = summary["simulator"]
+                tree = sim["tree"]
+                frozen = (f", the tree's src/ {tree['frozen']}" if "frozen" in tree else "")
+                boot = f"; what boot.py gives the device: {', '.join(sorted(sim['boot']))}" if sim.get("boot") else ""
+                card = sim.get("sd", "present")
+                no_card = "; no SD card" if card == "absent" else ""
+                print(f"simulator: {sim['code']} application of commit {sim['application']['commit'][:7]}, "
+                      f"tree {tree['head']} (src/ {tree['src']}{frozen}); binary {sim['binary']['sha256'][:8]} of "
+                      f"{sim['binary']['bytes']} bytes, built {sim['binary']['built']}{boot}{no_card}", flush=True)
+                if card == "absent":
+                    absent = ["sd"]
+                    print("simulator: no SD card; a story stops as skipped at its first step that needs one", flush=True)
             r = run_story(d, story, absent)
             path = out / "traces" / f"{sid}.{args.target}.json"
             path.parent.mkdir(parents=True, exist_ok=True)

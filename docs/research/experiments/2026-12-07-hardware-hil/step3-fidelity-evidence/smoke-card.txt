@@ -1,0 +1,42 @@
+
+# 2026-12-08 19:08:25 CET SPECTER_LEGACY_SD=present: run_stories.py --target legacy_sim --suite recorded crawl.013
+simulator: frozen application of commit df34917, tree df3491737182 (src/ modified, the tree's src/ current); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32
+crawl.013 PASS 9/9 steps    7.6 s
+# exit status: 0
+
+# 2026-12-08 19:08:33 CET SPECTER_LEGACY_SD=absent: run_stories.py --target legacy_sim --suite recorded crawl.013
+simulator: frozen application of commit df34917, tree df3491737182 (src/ modified, the tree's src/ current); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32; no SD card
+simulator: no SD card; a story stops as skipped at its first step that needs one
+crawl.013 SKIP 7/9 steps    6.8 s  step 8 needs an SD card; the target reports none
+# exit status: 0
+
+# 2026-12-08 19:08:40 CET SPECTER_LEGACY_SD=absent: run_stories.py --target legacy_sim --suite recorded crawl.006
+simulator: frozen application of commit df34917, tree df3491737182 (src/ modified, the tree's src/ current); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32; no SD card
+simulator: no SD card; a story stops as skipped at its first step that needs one
+crawl.006 PASS 8/8 steps    6.8 s
+# exit status: 0
+
+# 2026-12-08 19:08:48 CET SPECTER_LEGACY_SD=none: run_stories.py --target legacy_sim --suite recorded crawl.006
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-hil-spike/tools/run_stories.py", line 292, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/root/src/worktrees/specte-rs-hil-spike/tools/run_stories.py", line 231, in main
+    d = new_session(args.target, out, args.legacy_code)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/src/worktrees/specte-rs-hil-spike/tools/run_stories.py", line 173, in new_session
+    return DeviceSession(target=target, fresh=True, artifacts=str(out / "artifacts"), legacy_code=legacy_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/src/worktrees/specte-rs-hil-spike/python/specter_harness/device.py", line 174, in __init__
+    sim.start()
+  File "/root/src/worktrees/specte-rs-hil-spike/python/specter_harness/legacy_sim.py", line 422, in start
+    self._wait_port(self.gui_port)
+  File "/root/src/worktrees/specte-rs-hil-spike/python/specter_harness/legacy_sim.py", line 493, in _wait_port
+    raise RuntimeError(f"legacy simulator exited with code {self.proc.returncode}\n{tail}")
+RuntimeError: legacy simulator exited with code 1
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-hil-spike/tools/legacy_sim/trace_sim.py", line 855, in <module>
+  File "/root/src/worktrees/specte-rs-hil-spike/tools/legacy_sim/trace_sim.py", line 833, in _mirror_card
+RuntimeError: SPECTER_LEGACY_SD must be present or absent, not 'none'
+
+# exit status: 1

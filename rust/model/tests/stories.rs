@@ -22,8 +22,9 @@ fn b64_88(r: &str) -> bool {
 }
 
 /// Every expectation a story step can carry, and that `check_step` reads.
-const READ_KEYS: [&str; 11] = [
+const READ_KEYS: [&str; 12] = [
     "buttons",
+    "buttons_exact",
     "message",
     "note",
     "note_prefix",
@@ -133,6 +134,21 @@ fn check_step(
                 let texts: Vec<String> = last.buttons.iter().map(|x| x.text.clone()).collect();
                 fail!("button {:?} missing; model buttons {:?}", b, texts);
             }
+        }
+    }
+    if let Some(buttons) = expect.get("buttons_exact").and_then(|b| b.as_array()) {
+        let have: Vec<String> = last
+            .buttons
+            .iter()
+            .map(|b| normalize_label(&b.text))
+            .collect();
+        let want: Vec<String> = buttons
+            .iter()
+            .map(|b| normalize_label(&alias(b.as_str().unwrap_or(""), spec)))
+            .collect();
+        if want != have {
+            let texts: Vec<String> = last.buttons.iter().map(|x| x.text.clone()).collect();
+            fail!("buttons: expected {:?}, model shows {:?}", buttons, texts);
         }
     }
     if let Some(resp) = expect.get("response").and_then(|v| v.as_str()) {

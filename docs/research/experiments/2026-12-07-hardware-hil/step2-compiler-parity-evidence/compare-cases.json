@@ -1,0 +1,20 @@
+{
+ "a": "/root/src/worktrees/specte-rs-hil-spike/build/cases-sim-fixed/traces",
+ "b": "/root/src/worktrees/specte-rs-hil-spike/build/cases-serial-s/traces",
+ "equal": [
+  "case.taproot",
+  "case.ypub",
+  "case.zpub"
+ ],
+ "differ": {},
+ "shorter_in_b": {},
+ "only_in_a": [],
+ "only_in_b": [],
+ "counts": {
+  "equal": 3,
+  "differ": 0,
+  "shorter_in_b": 0,
+  "only_in_a": 0,
+  "only_in_b": 0
+ }
+}

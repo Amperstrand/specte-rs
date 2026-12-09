@@ -1,0 +1,33 @@
+[
+ {
+  "build": "unix-unfixed-frozen",
+  "sha256": "a2df2d06930dc44f6602bf34ba9d26e333b01fdfc351348d2d683bcf740e1569",
+  "bytes": 2592184,
+  "built": "2026-12-08 00:27"
+ },
+ {
+  "build": "unix-fixed-frozen",
+  "sha256": "5c9701c2677b917208f461fd2fcc54e5a58a0a888df140e74032f25888b0bb2b",
+  "bytes": 2592184,
+  "built": "2026-12-08 06:32"
+ },
+ {
+  "build": "S",
+  "sha256": "86e36c1b64be7e9dfa5a5b4185f5abae828f16dfefe88c47834b761c94d0c526",
+  "bytes": 1517396,
+  "firmware": "72dd2c0974be2709b18af1f0fef8971c1fed89c9b8eb3c92597e29fe87989e0d",
+  "head_end": "0x8003b0a",
+  "tail_end": "0x817274d",
+  "image_end": "0x8172754",
+  "file": "bin/specter-diy.bin of the worktree, make disco"
+ },
+ {
+  "build": "R",
+  "sha256": "3380443c512cedd87663451d6edb5979b39f159705b3ad6278c6916188053250",
+  "bytes": 1517396,
+  "firmware": "b7ad4663d74e512310f47526e0003d9161b3c341f16fbd05cd3731e259ddcecf",
+  "head_end": "0x8003b0a",
+  "tail_end": "0x817274d",
+  "image_end": "0x8172754"
+ }
+]

@@ -59,6 +59,12 @@ for p in (LEGACY_ROOT + "/src",
     if p not in sys.path:
         sys.path.append(p)
 
+CODE = _env("SPECTER_LEGACY_CODE", "frozen")
+if CODE not in ("frozen", "source"):
+    raise SystemExit("SPECTER_LEGACY_CODE must be frozen or source, not %r" % CODE)
+if CODE == "frozen":
+    sys.path.insert(0, "")
+
 # make sure USB is enabled (same as the legacy integration simulator.py)
 from specter import Specter
 Specter.usb = True
@@ -780,6 +786,88 @@ class TraceGUI(TCPGUI):
 
 # main.py imports TCPGUI lazily from gui.tcp_gui -> swap the class there
 gui.tcp_gui.TCPGUI = TraceGUI
+
+
+def _mirror_boot():
+    """What boot.py injects into the platform module on the device, when SPECTER_LEGACY_BOOT names
+    that file: the version, whether the bootloader is locked, the build type. The simulator has no
+    boot.py, so it reports a version of its own ("unknown", build type unix, unlocked); with the
+    file it reports what the device reports."""
+    path = _env("SPECTER_LEGACY_BOOT", "")
+    mirrored = {}
+    if not path:
+        return mirrored
+    import platform
+    with open(path) as f:
+        for raw in f.read().split("\n"):
+            line = raw.strip()
+            if line.startswith('version = "') and line.endswith('"'):
+                platform.version = line[len('version = "'):-1]
+                mirrored["version"] = True
+            elif line.startswith("platform.bootloader_locked = "):
+                platform.bootloader_locked = line.endswith("True")
+                mirrored["bootloader_locked"] = platform.bootloader_locked
+            elif line.startswith('platform.build_type = "') and line.endswith('"'):
+                platform.build_type = line[len('platform.build_type = "'):-1]
+                mirrored["build_type"] = platform.build_type
+    return mirrored
+
+
+class _NoCard:
+    """What pyb.SDCard() is on a board with no card inserted: never present."""
+
+    def present(self):
+        return False
+
+    def power(self, on):
+        pass
+
+
+def _mirror_card():
+    """Whether the simulator has a card, when SPECTER_LEGACY_SD names it. It has one by default: the
+    simulator's platform module reports a card as present without asking any, and its files are a
+    folder of the host. With "absent" the card object of a board with no card inserted stands in,
+    and the application sees what that board sees."""
+    want = _env("SPECTER_LEGACY_SD", "present")
+    if want not in ("present", "absent"):
+        raise RuntimeError("SPECTER_LEGACY_SD must be present or absent, not %r" % want)
+    if want == "absent":
+        import platform
+        platform.sdcard._sd = _NoCard()
+    return want
+
+
+def _code_identity():
+    """Where the application was loaded from, the commit git_info names (unknown without it), what
+    a boot.py gave the platform module, and whether a card is in the simulator."""
+    import specter
+    frozen = not specter.__file__.startswith("/")
+    try:
+        import git_info
+        commit = getattr(git_info, "COMMIT", None) or "unknown"
+    except ImportError:
+        commit = "unknown"
+    return {"code": "frozen" if frozen else "source", "specter": specter.__file__, "commit": commit,
+            "boot": BOOT, "sd": CARD}
+
+
+BOOT = _mirror_boot()
+CARD = _mirror_card()
+
+
+_trace_dispatch = TraceGUI._dispatch
+
+
+async def _dispatch_with_identity(self, name, cmd):
+    if name == "identity":
+        answer = {"event": "identity"}
+        answer.update(_code_identity())
+        self._write(answer)
+        return None
+    return await _trace_dispatch(self, name, cmd)
+
+
+TraceGUI._dispatch = _dispatch_with_identity
 
 import main
 main.main(network=NETWORK)

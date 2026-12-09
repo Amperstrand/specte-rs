@@ -1,0 +1,4 @@
+# 2026-12-08 00:56 CET: decode_all.py <board frozen_mpy> <same-commit unix frozen_mpy> <old simulator binary frozen_mpy>
+/root/src/worktrees/specter-diy-hil-spike/f469-disco/micropython/ports/stm32/build-STM32F469DISC/frozen_mpy: 142 ok, 0 failed, 142 total
+/root/src/worktrees/specter-diy-hil-spike/f469-disco/micropython/ports/unix/build/frozen_mpy: 143 ok, 0 failed, 143 total
+/root/src/specter-diy/f469-disco/micropython/ports/unix/build/frozen_mpy: 152 ok, 0 failed, 152 total

@@ -1,0 +1,515 @@
+{
+  "$comment": "Hand-written stories (2026-12-08) for the wallet-type menu with a key other than the single Native Segwit one, a path on which the spec model and the firmware differed: the model listed a placeholder for the recommended type and all four types for every key. Every expectation is the legacy firmware's own output, on the simulator with the bytecode of the board's compiler: the Taproot and Nested Segwit stories are the recorded stories edge.051 and edge.052 up to the key, the Legacy story types 44h1h0h on the keyboard of the custom derivation screen (m/44h/1h/0h); the Multisig story is the recorded path to the Multisig key, for which the application recommends no type and shows no section; each ends with the step of crawl.006 and lists the whole menu, in its order. The evidence is in docs/research/experiments/2026-12-07-hardware-hil/step3-fidelity-evidence/.",
+  "description": "The wallet-type menu: the type the legacy application recommends for the key comes first, the other three follow in the order of the source.",
+  "stories": [
+    {
+      "id": "wallet_type.taproot_recommended",
+      "title": "Wallet type menu: with a Taproot key (m/86h) Taproot is listed first, then Native Segwit, Nested Segwit, Legacy",
+      "tags": [
+        "xpubs",
+        "wallet_type"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              "Change account number",
+              "Enter custom derivation",
+              "Export multiple accounts",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show more keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Single Taproot\nm/86h/1h/0h",
+          "expect": {
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              "Close",
+              " Save to SD",
+              " Create wallet",
+              " Save to SD",
+              " Create wallet"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Create wallet",
+          "expect": {
+            "screen": "menu",
+            "title": "Select wallet type to create",
+            "buttons_exact": [
+              "Taproot",
+              "Native Segwit",
+              "Nested Segwit",
+              "Legacy",
+              "Back"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wallet_type.nested_segwit_recommended",
+      "title": "Wallet type menu: with a Nested Segwit key (m/49h) Nested Segwit is listed first, then Native Segwit, Legacy, Taproot",
+      "tags": [
+        "xpubs",
+        "wallet_type"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              "Change account number",
+              "Enter custom derivation",
+              "Export multiple accounts",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show more keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Single Nested Segwit\nm/49h/1h/0h",
+          "expect": {
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              "Close",
+              " Save to SD",
+              " Create wallet",
+              " Save to SD",
+              " Create wallet"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Create wallet",
+          "expect": {
+            "screen": "menu",
+            "title": "Select wallet type to create",
+            "buttons_exact": [
+              "Nested Segwit",
+              "Native Segwit",
+              "Legacy",
+              "Taproot",
+              "Back"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wallet_type.legacy_custom_derivation",
+      "title": "Wallet type menu: with a Legacy key typed on the custom derivation screen (m/44h/1h/0h) Legacy is listed first, then Native Segwit, Nested Segwit, Taproot",
+      "tags": [
+        "xpubs",
+        "wallet_type"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              "Change account number",
+              "Enter custom derivation",
+              "Export multiple accounts",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Enter custom derivation",
+          "expect": {
+            "screen": "derivation_input",
+            "title": "Enter derivation path"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "44h1h0h",
+          "expect": {
+            "screen": "derivation_input",
+            "title": "Enter derivation path"
+          }
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              "Close",
+              "Create wallet"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Create wallet",
+          "expect": {
+            "screen": "menu",
+            "title": "Select wallet type to create",
+            "buttons_exact": [
+              "Legacy",
+              "Native Segwit",
+              "Nested Segwit",
+              "Taproot",
+              "Back"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wallet_type.multisig_no_recommendation",
+      "title": "Wallet type menu: with a Multisig key (m/48h) no type is recommended and no section is shown, the four types follow in the order of the source",
+      "tags": [
+        "xpubs",
+        "wallet_type"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master public keys",
+          "expect": {
+            "screen": "menu",
+            "title": "Select the key",
+            "note": "Current account number: 0",
+            "buttons": [
+              "Single key",
+              "Multisig",
+              "Show more keys",
+              "Change account number",
+              "Enter custom derivation",
+              "Export multiple accounts",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Multisig",
+          "expect": {
+            "screen": "xpub",
+            "title": "Your master public key",
+            "buttons": [
+              "Close",
+              " Save to SD",
+              " Create wallet",
+              " Save to SD",
+              " Create wallet"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Create wallet",
+          "expect": {
+            "screen": "menu",
+            "title": "Select wallet type to create",
+            "buttons_exact": [
+              "Native Segwit",
+              "Nested Segwit",
+              "Legacy",
+              "Taproot",
+              "Back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

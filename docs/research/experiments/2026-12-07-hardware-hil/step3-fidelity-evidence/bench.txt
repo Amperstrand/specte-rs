@@ -1,0 +1,9 @@
+# 2026-12-08, CET: the bench seat of this lane in this step. An earlier call, while another lane held the seat, was refused (not kept: its text was only seen in this lane's session)
+acquired place f469-specter-film
+# exit status: 0
+# labgrid-client who
+User  Host       Place              Changed                   
+root  ai-legion  android-emulator   2026-12-08 17:31:37.366079
+root  ai-legion  f469-specter-film  2026-12-08 18:34:03.543165
+root  ai-legion  t7670-wanderer     2026-11-30 22:26:40.281396
+root  ai-legion  ws3915i-79b1       2026-11-29 21:57:41.520350

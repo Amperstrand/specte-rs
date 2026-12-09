@@ -1,0 +1,103 @@
+06:40:39 recorded start (console port 53387)
+board: no SD card; a story stops as skipped at its first step that needs one
+crawl.001 PASS 9/9 steps   45.3 s  | trace = legacy_sim
+crawl.002 PASS 11/11 steps   51.8 s  | trace = legacy_sim
+crawl.003 PASS 9/9 steps   50.3 s  | trace = legacy_sim
+crawl.004 PASS 8/8 steps   43.3 s  | trace = legacy_sim
+crawl.005 PASS 6/6 steps   30.3 s  | trace = legacy_sim
+crawl.006 PASS 8/8 steps   42.8 s  | trace = legacy_sim
+crawl.007 PASS 8/8 steps   40.3 s  | trace = legacy_sim
+crawl.008 PASS 9/9 steps   43.3 s  | trace = legacy_sim
+crawl.009 PASS 8/8 steps  135.0 s  | trace = legacy_sim
+crawl.011 PASS 8/8 steps   41.8 s  | trace = legacy_sim
+crawl.012 PASS 4/4 steps   25.3 s  | trace = legacy_sim
+crawl.013 SKIP 7/9 steps   44.8 s  step 8 needs an SD card; the board reports none
+crawl.014 PASS 8/8 steps   42.8 s  | trace = legacy_sim
+crawl.015 PASS 8/8 steps   42.8 s  | trace = legacy_sim
+crawl.016 PASS 9/9 steps   46.3 s  | trace = legacy_sim
+crawl.017 PASS 9/9 steps   47.3 s  | trace = legacy_sim
+crawl.018 PASS 9/9 steps   46.3 s  | trace = legacy_sim
+crawl.019 SKIP 7/9 steps   42.3 s  step 8 needs an SD card; the board reports none
+crawl.020 SKIP 5/7 steps   36.3 s  step 6 needs an SD card; the board reports none
+crawl.021 PASS 7/7 steps   40.3 s  | trace = legacy_sim
+crawl.022 PASS 7/7 steps   40.3 s  | trace = legacy_sim
+crawl.023 PASS 7/7 steps   39.3 s  | trace = legacy_sim
+crawl.024 PASS 7/7 steps   39.8 s  | trace = legacy_sim
+crawl.025 PASS 7/7 steps   40.8 s  | trace = legacy_sim
+crawl.026 PASS 6/6 steps   38.0 s  | trace = legacy_sim
+crawl.027 PASS 6/6 steps   34.3 s  | trace = legacy_sim
+crawl.028 PASS 6/6 steps   36.3 s  | trace = legacy_sim
+crawl.029 PASS 6/6 steps   35.3 s  | trace = legacy_sim
+crawl.030 PASS 5/5 steps   28.8 s  | trace = legacy_sim
+crawl.031 PASS 5/5 steps   28.8 s  | trace = legacy_sim
+crawl.032 PASS 5/5 steps   33.3 s  | trace = legacy_sim
+crawl.033 PASS 4/4 steps   25.8 s  | trace = legacy_sim
+crawl.034 PASS 4/4 steps   26.3 s  | trace = legacy_sim
+crawl.035 PASS 4/4 steps   26.3 s  | trace = legacy_sim
+crawl.036 PASS 4/4 steps   24.8 s  | trace = legacy_sim
+crawl.037 PASS 4/4 steps   24.8 s  | trace = legacy_sim
+crawl.038 PASS 3/3 steps   21.8 s  | trace = legacy_sim
+crawl.039 PASS 3/3 steps   22.8 s  | trace = legacy_sim
+07:20:00 recorded rc=0
+07:37:46 edges start (console port 53387)
+board: no SD card; a story stops as skipped at its first step that needs one
+edge.001  PASS 4/4 steps   24.8 s  | trace = legacy_sim
+edge.002  PASS 7/7 steps   33.3 s  | trace = legacy_sim
+edge.003  PASS 8/8 steps   93.5 s  | trace = legacy_sim
+edge.004  PASS 9/9 steps   47.3 s  | trace = legacy_sim
+edge.005  PASS 7/7 steps   39.8 s  | trace = legacy_sim
+edge.006  PASS 6/6 steps   35.3 s  | trace = legacy_sim
+edge.007  SKIP 5/8 steps   37.3 s  step 6 needs an SD card; the board reports none
+edge.008  PASS 6/6 steps   37.3 s  | trace = legacy_sim
+edge.009  PASS 4/4 steps   28.0 s  | trace = legacy_sim
+edge.010  PASS 5/5 steps   29.0 s  | trace = legacy_sim
+edge.011  PASS 5/5 steps   29.3 s  | trace = legacy_sim
+edge.012  PASS 5/5 steps   32.0 s  | trace = legacy_sim
+edge.013  PASS 4/4 steps   25.8 s  | trace = legacy_sim
+edge.014  PASS 5/5 steps   29.3 s  | trace = legacy_sim
+edge.015  PASS 4/4 steps   24.8 s  | trace = legacy_sim
+edge.016  PASS 6/6 steps   31.3 s  | trace = legacy_sim
+edge.017  PASS 6/6 steps   32.3 s  | trace = legacy_sim
+edge.018  PASS 5/5 steps   28.8 s  | trace = legacy_sim
+edge.019  PASS 5/5 steps   27.8 s  | trace = legacy_sim
+edge.020  PASS 5/5 steps   28.3 s  | trace = legacy_sim
+edge.021  PASS 9/9 steps   50.8 s  | trace = legacy_sim
+edge.022  PASS 6/6 steps   34.8 s  | trace = legacy_sim
+edge.023  PASS 5/5 steps   31.8 s  | trace = legacy_sim
+edge.024  PASS 5/5 steps   33.3 s  | trace = legacy_sim
+edge.025  PASS 8/8 steps   43.3 s  | trace = legacy_sim
+edge.026  PASS 8/8 steps   43.3 s  | trace = legacy_sim
+edge.027  PASS 8/8 steps   42.8 s  | trace = legacy_sim
+edge.028  PASS 8/8 steps   43.8 s  | trace = legacy_sim
+edge.029  PASS 7/7 steps   40.3 s  | trace = legacy_sim
+edge.030  PASS 6/6 steps   38.0 s  | trace = legacy_sim
+edge.031  PASS 6/6 steps   30.8 s  | trace = legacy_sim
+edge.032  PASS 6/6 steps   31.3 s  | trace = legacy_sim
+edge.033  PASS 6/6 steps   30.3 s  | trace = legacy_sim
+edge.034  PASS 7/7 steps   39.3 s  | trace = legacy_sim
+edge.035  PASS 7/7 steps   40.3 s  | trace = legacy_sim
+edge.036  SKIP 5/7 steps   40.3 s  step 6 needs an SD card; the board reports none
+edge.037  PASS 10/10 steps   48.8 s  | trace = legacy_sim
+edge.039  PASS 9/9 steps   47.8 s  | trace = legacy_sim
+edge.040  PASS 6/6 steps   35.8 s  | trace = legacy_sim
+edge.041  PASS 6/6 steps   34.3 s  | trace = legacy_sim
+edge.042  PASS 6/6 steps   35.8 s  | trace = legacy_sim
+edge.043  PASS 6/6 steps   35.8 s  | trace = legacy_sim
+edge.044  PASS 6/6 steps   34.3 s  | trace = legacy_sim
+edge.045  PASS 6/6 steps   34.8 s  | trace = legacy_sim
+edge.046  PASS 6/6 steps   36.8 s  | trace = legacy_sim
+edge.047  PASS 6/6 steps   35.3 s  | trace = legacy_sim
+edge.048  PASS 7/7 steps   40.3 s  | trace = legacy_sim
+edge.049  PASS 6/6 steps   35.8 s  | trace = legacy_sim
+edge.050  PASS 7/7 steps   39.3 s  | trace = legacy_sim
+edge.051  PASS 7/7 steps   40.3 s  | trace = legacy_sim
+edge.052  PASS 7/7 steps   39.3 s  | trace = legacy_sim
+edge.053  PASS 7/7 steps   39.3 s  | trace = legacy_sim
+edge.054  PASS 7/7 steps   37.8 s  | trace = legacy_sim
+edge.055  PASS 7/7 steps   37.8 s  | trace = legacy_sim
+edge.056  PASS 8/8 steps   43.3 s  | trace = legacy_sim
+edge.057  PASS 8/8 steps   43.8 s  | trace = legacy_sim
+edge.058  PASS 7/7 steps   40.3 s  | trace = legacy_sim
+edge.059  PASS 8/8 steps   43.8 s  | trace = legacy_sim
+edge.060  PASS 7/7 steps   36.8 s  | trace = legacy_sim
+08:37:00 edges rc=0

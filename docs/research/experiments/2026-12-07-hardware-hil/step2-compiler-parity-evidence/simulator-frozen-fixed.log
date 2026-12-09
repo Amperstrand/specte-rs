@@ -1,0 +1,103 @@
+06:33:27 recorded start
+simulator: frozen application of commit df34917, tree df3491737182 (src/ modified, the tree's src/ current); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32
+crawl.001 PASS 9/9 steps    7.6 s  | trace = serial
+crawl.002 PASS 11/11 steps   13.8 s  | trace = serial
+crawl.003 PASS 9/9 steps    9.8 s  | trace = serial
+crawl.004 PASS 8/8 steps    6.8 s  | trace = serial
+crawl.005 PASS 6/6 steps    5.1 s  | trace = serial
+crawl.006 PASS 8/8 steps    6.8 s  | trace vs serial: 1 differences
+crawl.007 PASS 8/8 steps    6.8 s  | trace = serial
+crawl.008 PASS 9/9 steps    7.6 s  | trace = serial
+crawl.009 PASS 8/8 steps   95.3 s  | trace = serial
+crawl.011 PASS 8/8 steps    9.1 s  | trace = serial
+crawl.012 PASS 4/4 steps    3.4 s  | trace = serial
+crawl.013 PASS 9/9 steps    7.7 s  | trace vs serial: 2 differences
+crawl.014 PASS 8/8 steps    6.8 s  | trace = serial
+crawl.015 PASS 8/8 steps    6.8 s  | trace = serial
+crawl.016 PASS 9/9 steps    9.9 s  | trace = serial
+crawl.017 PASS 9/9 steps    9.8 s  | trace = serial
+crawl.018 PASS 9/9 steps    9.9 s  | trace = serial
+crawl.019 PASS 9/9 steps    9.9 s  | trace vs serial: 2 differences
+crawl.020 PASS 7/7 steps    6.0 s  | trace vs serial: 2 differences
+crawl.021 PASS 7/7 steps    6.0 s  | trace = serial
+crawl.022 PASS 7/7 steps    6.0 s  | trace = serial
+crawl.023 PASS 7/7 steps    6.0 s  | trace = serial
+crawl.024 PASS 7/7 steps    6.0 s  | trace = serial
+crawl.025 PASS 7/7 steps    6.0 s  | trace = serial
+crawl.026 PASS 6/6 steps    5.1 s  | trace = serial
+crawl.027 PASS 6/6 steps    5.1 s  | trace = serial
+crawl.028 PASS 6/6 steps    5.1 s  | trace = serial
+crawl.029 PASS 6/6 steps    5.1 s  | trace = serial
+crawl.030 PASS 5/5 steps    4.2 s  | trace = serial
+crawl.031 PASS 5/5 steps    4.2 s  | trace = serial
+crawl.032 PASS 5/5 steps    4.3 s  | trace = serial
+crawl.033 PASS 4/4 steps    3.4 s  | trace = serial
+crawl.034 PASS 4/4 steps    3.4 s  | trace = serial
+crawl.035 PASS 4/4 steps    3.4 s  | trace = serial
+crawl.036 PASS 4/4 steps    3.4 s  | trace = serial
+crawl.037 PASS 4/4 steps    3.4 s  | trace = serial
+crawl.038 PASS 3/3 steps    2.6 s  | trace = serial
+crawl.039 PASS 3/3 steps    2.6 s  | trace = serial
+06:39:09 recorded rc=0
+06:39:09 edges start
+simulator: frozen application of commit df34917, tree df3491737182 (src/ modified, the tree's src/ current); binary 5c9701c2 of 2592184 bytes, built 2026-12-08 06:32
+edge.001  PASS 4/4 steps    3.4 s  | trace = serial
+edge.002  PASS 7/7 steps    5.9 s  | trace = serial
+edge.003  PASS 8/8 steps   53.3 s  | trace = serial
+edge.004  PASS 9/9 steps    7.7 s  | trace = serial
+edge.005  PASS 7/7 steps    6.0 s  | trace = serial
+edge.006  PASS 6/6 steps    5.1 s  | trace = serial
+edge.007  PASS 8/8 steps    6.8 s  | trace vs serial: 4 differences
+edge.008  PASS 6/6 steps    5.2 s  | trace = serial
+edge.009  PASS 4/4 steps    5.7 s  | trace = serial
+edge.010  PASS 5/5 steps    4.4 s  | trace = serial
+edge.011  PASS 5/5 steps    4.3 s  | trace = serial
+edge.012  PASS 5/5 steps    6.5 s  | trace = serial
+edge.013  PASS 4/4 steps    3.4 s  | trace = serial
+edge.014  PASS 5/5 steps    4.3 s  | trace = serial
+edge.015  PASS 4/4 steps    3.4 s  | trace = serial
+edge.016  PASS 6/6 steps    5.1 s  | trace = serial
+edge.017  PASS 6/6 steps    5.1 s  | trace = serial
+edge.018  PASS 5/5 steps    4.2 s  | trace = serial
+edge.019  PASS 5/5 steps    4.3 s  | trace = serial
+edge.020  PASS 5/5 steps    4.2 s  | trace = serial
+edge.021  PASS 9/9 steps    9.8 s  | trace = serial
+edge.022  PASS 6/6 steps    5.1 s  | trace = serial
+edge.023  PASS 5/5 steps    4.3 s  | trace = serial
+edge.024  PASS 5/5 steps    4.3 s  | trace = serial
+edge.025  PASS 8/8 steps    6.8 s  | trace = serial
+edge.026  PASS 8/8 steps    6.8 s  | trace = serial
+edge.027  PASS 8/8 steps    6.8 s  | trace = serial
+edge.028  PASS 8/8 steps    6.8 s  | trace = serial
+edge.029  PASS 7/7 steps    6.0 s  | trace = serial
+edge.030  PASS 6/6 steps    7.4 s  | trace = serial
+edge.031  PASS 6/6 steps    5.0 s  | trace = serial
+edge.032  PASS 6/6 steps    5.1 s  | trace = serial
+edge.033  PASS 6/6 steps    5.1 s  | trace = serial
+edge.034  PASS 7/7 steps    6.0 s  | trace = serial
+edge.035  PASS 7/7 steps    6.0 s  | trace = serial
+edge.036  PASS 7/7 steps    6.0 s  | trace vs serial: 2 differences
+edge.037  PASS 10/10 steps   12.9 s  | trace = serial
+edge.039  PASS 9/9 steps    9.9 s  | trace = serial
+edge.040  PASS 6/6 steps    5.1 s  | trace = serial
+edge.041  PASS 6/6 steps    5.1 s  | trace = serial
+edge.042  PASS 6/6 steps    5.2 s  | trace = serial
+edge.043  PASS 6/6 steps    5.1 s  | trace = serial
+edge.044  PASS 6/6 steps    5.1 s  | trace = serial
+edge.045  PASS 6/6 steps    5.1 s  | trace = serial
+edge.046  PASS 6/6 steps    5.1 s  | trace = serial
+edge.047  PASS 6/6 steps    5.1 s  | trace = serial
+edge.048  PASS 7/7 steps    6.0 s  | trace = serial
+edge.049  PASS 6/6 steps    5.1 s  | trace = serial
+edge.050  PASS 7/7 steps    5.9 s  | trace = serial
+edge.051  PASS 7/7 steps    6.0 s  | trace = serial
+edge.052  PASS 7/7 steps    6.0 s  | trace = serial
+edge.053  PASS 7/7 steps    6.0 s  | trace = serial
+edge.054  PASS 7/7 steps    6.0 s  | trace = serial
+edge.055  PASS 7/7 steps    5.9 s  | trace = serial
+edge.056  PASS 8/8 steps    6.8 s  | trace = serial
+edge.057  PASS 8/8 steps    6.8 s  | trace = serial
+edge.058  PASS 7/7 steps    6.0 s  | trace = serial
+edge.059  PASS 8/8 steps    6.8 s  | trace = serial
+edge.060  PASS 7/7 steps    6.0 s  | trace = serial
+06:46:05 edges rc=0

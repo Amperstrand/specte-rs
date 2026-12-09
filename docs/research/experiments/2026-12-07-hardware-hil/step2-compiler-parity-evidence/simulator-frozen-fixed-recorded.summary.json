@@ -1,0 +1,305 @@
+{
+ "target": "legacy_sim",
+ "suite": "recorded",
+ "stories": {
+  "crawl.001": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 7.6,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.002": {
+   "ok": true,
+   "steps_total": 11,
+   "seconds": 13.8,
+   "steps_passed": 11,
+   "trace_diffs": []
+  },
+  "crawl.003": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 9.8,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.004": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.005": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "crawl.006": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": [
+    "step 14: buttons: baseline ['Native Segwit', 'Legacy', 'Taproot', 'Nested Segwit', '\\uf053 Back'] != device ['Native Segwit', 'Nested Segwit', 'Legacy', 'Taproot', '\\uf053 Back']"
+   ]
+  },
+  "crawl.007": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.008": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 7.6,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.009": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 95.3,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.011": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 9.1,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.012": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 3.4,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.013": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 7.7,
+   "steps_passed": 9,
+   "trace_diffs": [
+    "step 17: device has {'step': 'action', 'kind': 'click', 'text': 'Save to SD card'} but the baseline ended",
+    "step 18: device has {'screen': 'Alert', 'popup': False, 'title': 'Success!', 'note': None, 'buttons': ['\\uf053 Back']} but the baseline ended"
+   ]
+  },
+  "crawl.014": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.015": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 6.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "crawl.016": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 9.9,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.017": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 9.8,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.018": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 9.9,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "crawl.019": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 9.9,
+   "steps_passed": 9,
+   "trace_diffs": [
+    "step 17: device has {'step': 'action', 'kind': 'click', 'text': 'Save to SD card'} but the baseline ended",
+    "step 18: device has {'screen': 'Alert', 'popup': False, 'title': 'Success', 'note': None, 'buttons': ['Close']} but the baseline ended"
+   ]
+  },
+  "crawl.020": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": [
+    "step 13: device has {'step': 'action', 'kind': 'click', 'text': '\\uf0c7 Save to SD'} but the baseline ended",
+    "step 14: device has {'screen': 'Alert', 'popup': False, 'title': 'Saved!', 'note': None, 'buttons': ['Close']} but the baseline ended"
+   ]
+  },
+  "crawl.021": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "crawl.022": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "crawl.023": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "crawl.024": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "crawl.025": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 6.0,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "crawl.026": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "crawl.027": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "crawl.028": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "crawl.029": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 5.1,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "crawl.030": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 4.2,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "crawl.031": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 4.2,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "crawl.032": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 4.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "crawl.033": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 3.4,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.034": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 3.4,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.035": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 3.4,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.036": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 3.4,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.037": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 3.4,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "crawl.038": {
+   "ok": true,
+   "steps_total": 3,
+   "seconds": 2.6,
+   "steps_passed": 3,
+   "trace_diffs": []
+  },
+  "crawl.039": {
+   "ok": true,
+   "steps_total": 3,
+   "seconds": 2.6,
+   "steps_passed": 3,
+   "trace_diffs": []
+  }
+ },
+ "simulator": {
+  "code": "frozen",
+  "specter": "specter.py",
+  "application": {
+   "commit": "df34917371821cc422ff568afcc1e69130ef7cfc"
+  },
+  "tree": {
+   "head": "df3491737182",
+   "src": "modified",
+   "frozen": "current"
+  },
+  "binary": {
+   "path": "/root/src/worktrees/specter-diy-hil-spike/bin/micropython_unix",
+   "bytes": 2592184,
+   "sha256": "5c9701c2677b917208f461fd2fcc54e5a58a0a888df140e74032f25888b0bb2b",
+   "built": "2026-12-08 06:32"
+  }
+ },
+ "passed": 38,
+ "failed": 0,
+ "skipped": 0,
+ "not_judged": 0
+}

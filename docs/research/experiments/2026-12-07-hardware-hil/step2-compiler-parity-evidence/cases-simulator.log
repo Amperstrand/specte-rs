@@ -1,0 +1,4 @@
+# wallet_type_cases.py legacy_sim on 2026-12-08 at 07:00 CET: the simulator 5c9701c2 with the patch
+case.zpub     PASS  Select wallet type to create   ['Native Segwit', 'Nested Segwit', 'Legacy', 'Taproot']
+case.taproot  PASS  Select wallet type to create   ['Taproot', 'Native Segwit', 'Nested Segwit', 'Legacy']
+case.ypub     PASS  Select wallet type to create   ['Nested Segwit', 'Native Segwit', 'Legacy', 'Taproot']

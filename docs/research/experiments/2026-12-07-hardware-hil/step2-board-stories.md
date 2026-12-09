@@ -4,6 +4,8 @@ What this is: every story of the two suites on the STM32F469 board of the bench,
 
 Where this stands in the brief's suggested order: it closes step 1 (the legacy firmware with its test console on the board) for every story instead of one, and adds what the owner asked for in between: an executor the harness can address as a target (`target=serial`), the identity of what is installed, and a factory-fresh reset per story. The brief's step 2, screenshots by camera and from the framebuffer, is not started.
 
+Follow-up of 2026-12-08: finding 3 (the order of the wallet types, IMP-034) is resolved, and the comparison this report makes is on one compiler since `step2-compiler-parity.md`. The application builds its `OrderedDict` from a list of pairs (a change to the specter-diy tree, committed on a branch of the fork, not merged), the harness runs the simulator on the bytecode of the board's compiler by default (IMP-037), and on the board's next image every story that ran to its end on both had the trace of the simulator's. The five stories that end early on the board still do (finding 2, the SD card, IMP-035). The counts are in that report; this one keeps the state it describes.
+
 ## What ran
 
 | | |

@@ -373,7 +373,8 @@
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
-        "derivation": "m/84h/{{coin}}h/{{account}}h"
+        "derivation": "m/84h/{{coin}}h/{{account}}h",
+        "xpubs.recommended": "$recommended type"
       },
       "source": "src/apps/xpubs/xpubs.py:137 (show_xpub, return True)"
     },
@@ -384,7 +385,8 @@
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
-        "derivation": "m/48h/{{coin}}h/{{account}}h/2h"
+        "derivation": "m/48h/{{coin}}h/{{account}}h/2h",
+        "xpubs.recommended": "$recommended type"
       },
       "source": "src/apps/xpubs/xpubs.py:137"
     },
@@ -446,7 +448,8 @@
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
-        "derivation": "$value"
+        "derivation": "$value",
+        "xpubs.recommended": "$recommended type"
       },
       "source": "src/apps/xpubs/xpubs.py:137"
     },
@@ -498,7 +501,8 @@
       "to": "xpub.show",
       "push": "xpubs.menu",
       "set": {
-        "derivation": "m/$text"
+        "derivation": "m/$text",
+        "xpubs.recommended": "$recommended type"
       },
       "source": "src/apps/xpubs/xpubs.py:89 (return True -> xpubs menu afterwards)"
     },

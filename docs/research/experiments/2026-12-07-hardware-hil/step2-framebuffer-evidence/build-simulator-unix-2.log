@@ -1,0 +1,176 @@
+./tools/embed_git_info.py src/git_info.py
+Building cross-compiler
+make -C f469-disco/micropython/mpy-cross \
+        DEBUG=0 \
+        CFLAGS_EXTRA="-Wno-dangling-pointer -Wno-enum-int-mismatch" && \
+cp f469-disco/micropython/mpy-cross/mpy-cross bin
+make[1]: warning: jobserver unavailable: using -j1.  Add '+' to parent make rule.
+make[1]: Entering directory '/root/src/worktrees/specter-diy-hil-spike/f469-disco/micropython/mpy-cross'
+Use make V=1 or set BUILD_VERBOSE in your environment to increase build verbosity.
+make[1]: Leaving directory '/root/src/worktrees/specter-diy-hil-spike/f469-disco/micropython/mpy-cross'
+Building binary with frozen files
+make -C f469-disco/micropython/ports/unix \
+        USER_C_MODULES=../../../usermods \
+        FROZEN_MANIFEST=../../../../manifests/unix.py \
+        CFLAGS_EXTRA="-Wno-dangling-pointer -Wno-enum-int-mismatch -DMICROPY_NLR_SETJMP=1" && \
+cp f469-disco/micropython/ports/unix/micropython bin/micropython_unix
+make[1]: warning: jobserver unavailable: using -j1.  Add '+' to parent make rule.
+make[1]: Entering directory '/root/src/worktrees/specter-diy-hil-spike/f469-disco/micropython/ports/unix'
+Use make V=1 or set BUILD_VERBOSE in your environment to increase build verbosity.
+Including User C Module from ../../../usermods/qrcode
+Including User C Module from ../../../usermods/scard
+Including User C Module from ../../../usermods/sdram
+Including User C Module from ../../../usermods/secp256k1
+Including User C Module from ../../../usermods/udisplay_f469
+Including User C Module from ../../../usermods/uebmit
+Including User C Module from ../../../usermods/uhashlib
+MPY display.py
+MPY bcur.py
+MPY lvqr.py
+MPY asyncio/__init__.py
+MPY asyncio/core.py
+MPY asyncio/event.py
+MPY asyncio/funcs.py
+MPY asyncio/lock.py
+MPY asyncio/stream.py
+MPY asyncio/task.py
+MPY microur/__init__.py
+MPY microur/decoder.py
+MPY microur/encoder.py
+MPY microur/util/__init__.py
+MPY microur/util/bytewords.py
+MPY microur/util/cbor.py
+MPY microur/util/fountain.py
+MPY microur/util/random_sampler.py
+MPY microur/util/ur.py
+MPY microur/util/xoshiro256.py
+MPY embit/__init__.py
+MPY embit/base.py
+MPY embit/base58.py
+MPY embit/bech32.py
+MPY embit/bip32.py
+MPY embit/bip39.py
+MPY embit/bip85.py
+MPY embit/compact.py
+MPY embit/ec.py
+MPY embit/finalizer.py
+MPY embit/hashes.py
+MPY embit/misc.py
+MPY embit/networks.py
+MPY embit/psbt.py
+MPY embit/psbtview.py
+MPY embit/script.py
+MPY embit/slip39.py
+MPY embit/transaction.py
+MPY embit/descriptor/__init__.py
+MPY embit/descriptor/arguments.py
+MPY embit/descriptor/base.py
+MPY embit/descriptor/checksum.py
+MPY embit/descriptor/descriptor.py
+MPY embit/descriptor/errors.py
+MPY embit/descriptor/miniscript.py
+MPY embit/descriptor/taptree.py
+MPY embit/liquid/__init__.py
+MPY embit/liquid/addresses.py
+MPY embit/liquid/blech32.py
+MPY embit/liquid/blip32.py
+MPY embit/liquid/descriptor.py
+MPY embit/liquid/finalizer.py
+MPY embit/liquid/networks.py
+MPY embit/liquid/pset.py
+MPY embit/liquid/psetview.py
+MPY embit/liquid/slip77.py
+MPY embit/liquid/transaction.py
+MPY embit/wordlists/__init__.py
+MPY embit/wordlists/base.py
+MPY embit/wordlists/bip39.py
+MPY embit/wordlists/slip39.py
+MPY embit/wordlists/ubip39.py
+MPY embit/wordlists/uslip39.py
+MPY pyb.py
+MPY tcphost.py
+MPY uscard.py
+MPY app.py
+MPY config_default.py
+MPY errors.py
+MPY git_info.py
+MPY helpers.py
+MPY main.py
+MPY platform.py
+MPY qrencoder.py
+MPY rng.py
+MPY specter.py
+MPY apps/__init__.py
+MPY apps/backup.py
+MPY apps/bip85.py
+MPY apps/compatibility.py
+MPY apps/getrandom.py
+MPY apps/label.py
+MPY apps/blindingkeys/__init__.py
+MPY apps/blindingkeys/app.py
+MPY apps/signmessage/__init__.py
+MPY apps/signmessage/signmessage.py
+MPY apps/wallets/__init__.py
+MPY apps/wallets/app.py
+MPY apps/wallets/commands.py
+MPY apps/wallets/embit_compat.py
+MPY apps/wallets/manager.py
+MPY apps/wallets/screens.py
+MPY apps/wallets/wallet.py
+MPY apps/wallets/liquid/__init__.py
+MPY apps/wallets/liquid/manager.py
+MPY apps/wallets/liquid/wallet.py
+MPY apps/xpubs/__init__.py
+MPY apps/xpubs/screens.py
+MPY apps/xpubs/xpubs.py
+MPY gui/__init__.py
+MPY gui/async_gui.py
+MPY gui/common.py
+MPY gui/core.py
+MPY gui/decorators.py
+MPY gui/specter.py
+MPY gui/tcp_gui.py
+MPY gui/components/__init__.py
+MPY gui/components/battery.py
+MPY gui/components/keyboard.py
+MPY gui/components/mnemonic.py
+MPY gui/components/modal.py
+MPY gui/components/qrcode.py
+MPY gui/components/theme.py
+MPY gui/screens/__init__.py
+MPY gui/screens/alert.py
+MPY gui/screens/input.py
+MPY gui/screens/menu.py
+MPY gui/screens/mnemonic.py
+MPY gui/screens/progress.py
+MPY gui/screens/prompt.py
+MPY gui/screens/qralert.py
+MPY gui/screens/screen.py
+MPY gui/screens/settings.py
+MPY gui/screens/transaction.py
+MPY hosts/__init__.py
+MPY hosts/core.py
+MPY hosts/qr.py
+MPY hosts/sd.py
+MPY hosts/usb.py
+MPY keystore/__init__.py
+MPY keystore/core.py
+MPY keystore/flash.py
+MPY keystore/memorycard.py
+MPY keystore/ram.py
+MPY keystore/sdcard.py
+MPY keystore/javacard/__init__.py
+MPY keystore/javacard/util.py
+MPY keystore/javacard/applets/__init__.py
+MPY keystore/javacard/applets/applet.py
+MPY keystore/javacard/applets/blindoracle.py
+MPY keystore/javacard/applets/memorycard.py
+MPY keystore/javacard/applets/secureapplet.py
+MPY keystore/javacard/applets/securechannel.py
+GEN build/frozen_content.c
+CC build/frozen_content.c
+LINK micropython
+   text	   data	    bss	    dec	    hex	filename
+ 100208	 436406	      0	 536614	  83026	build/build/frozen_content.o
+1001171	 534984	   2384	1538539	 1779eb	micropython
+make[1]: Leaving directory '/root/src/worktrees/specter-diy-hil-spike/f469-disco/micropython/ports/unix'

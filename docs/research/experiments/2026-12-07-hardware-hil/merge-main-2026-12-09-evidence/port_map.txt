@@ -1,0 +1,7 @@
+# .venv/bin/python tools/port_map.py --check   (tree bfd4b76)
+# 2026-12-09 09:28:09 CET
+states: 66/108 done
+menus: 17/22 done
+commands: 8/18 done
+port map: 91/148 rows done
+# exit status: 0

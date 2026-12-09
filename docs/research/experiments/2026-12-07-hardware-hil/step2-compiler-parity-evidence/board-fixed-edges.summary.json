@@ -1,0 +1,446 @@
+{
+ "target": "serial",
+ "suite": "edges",
+ "stories": {
+  "edge.001": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 24.8,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "edge.002": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 33.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.003": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 93.5,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.004": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 47.3,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "edge.005": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 39.8,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.006": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 35.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.007": {
+   "ok": "skip",
+   "steps_total": 8,
+   "seconds": 37.3,
+   "steps_passed": 5,
+   "skipped_at": 6,
+   "reason": "needs an SD card; the board reports none"
+  },
+  "edge.008": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 37.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.009": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 28.0,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "edge.010": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 29.0,
+   "steps_passed": 5,
+   "late_screens": 2,
+   "trace_diffs": []
+  },
+  "edge.011": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 29.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.012": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 32.0,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.013": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 25.8,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "edge.014": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 29.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.015": {
+   "ok": true,
+   "steps_total": 4,
+   "seconds": 24.8,
+   "steps_passed": 4,
+   "trace_diffs": []
+  },
+  "edge.016": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 31.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.017": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 32.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.018": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 28.8,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.019": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 27.8,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.020": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 28.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.021": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 50.8,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "edge.022": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 34.8,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.023": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 31.8,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.024": {
+   "ok": true,
+   "steps_total": 5,
+   "seconds": 33.3,
+   "steps_passed": 5,
+   "trace_diffs": []
+  },
+  "edge.025": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 43.3,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.026": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 43.3,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.027": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 42.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.028": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 43.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.029": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 40.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.030": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 38.0,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.031": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 30.8,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.032": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 31.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.033": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 30.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.034": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 39.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.035": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 40.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.036": {
+   "ok": "skip",
+   "steps_total": 7,
+   "seconds": 40.3,
+   "steps_passed": 5,
+   "skipped_at": 6,
+   "reason": "needs an SD card; the board reports none"
+  },
+  "edge.037": {
+   "ok": true,
+   "steps_total": 10,
+   "seconds": 48.8,
+   "steps_passed": 10,
+   "trace_diffs": []
+  },
+  "edge.039": {
+   "ok": true,
+   "steps_total": 9,
+   "seconds": 47.8,
+   "steps_passed": 9,
+   "trace_diffs": []
+  },
+  "edge.040": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 35.8,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.041": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 34.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.042": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 35.8,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.043": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 35.8,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.044": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 34.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.045": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 34.8,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.046": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 36.8,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.047": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 35.3,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.048": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 40.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.049": {
+   "ok": true,
+   "steps_total": 6,
+   "seconds": 35.8,
+   "steps_passed": 6,
+   "trace_diffs": []
+  },
+  "edge.050": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 39.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.051": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 40.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.052": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 39.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.053": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 39.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.054": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 37.8,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.055": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 37.8,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.056": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 43.3,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.057": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 43.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.058": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 40.3,
+   "steps_passed": 7,
+   "trace_diffs": []
+  },
+  "edge.059": {
+   "ok": true,
+   "steps_total": 8,
+   "seconds": 43.8,
+   "steps_passed": 8,
+   "trace_diffs": []
+  },
+  "edge.060": {
+   "ok": true,
+   "steps_total": 7,
+   "seconds": 36.8,
+   "steps_passed": 7,
+   "trace_diffs": []
+  }
+ },
+ "board": {
+  "sd": false
+ },
+ "identity": {
+  "firmware": "72dd2c0974be2709b18af1f0fef8971c1fed89c9b8eb3c92597e29fe87989e0d",
+  "head_end": "0x8003b0a",
+  "tail_end": "0x817274d",
+  "device": "1e0036000d50315239353020",
+  "git": [
+   "unknown",
+   "unknown",
+   "df34917371821cc422ff568afcc1e69130ef7cfc"
+  ]
+ },
+ "image": {
+  "file": "/tmp/opencode/hil-spike/build-s.bin",
+  "firmware": "72dd2c0974be2709b18af1f0fef8971c1fed89c9b8eb3c92597e29fe87989e0d",
+  "head_end": "0x8003b0a",
+  "tail_end": "0x817274d"
+ },
+ "passed": 57,
+ "failed": 0,
+ "skipped": 2,
+ "not_judged": 0
+}
