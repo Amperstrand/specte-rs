@@ -24,6 +24,35 @@ from typing import Any
 
 SPEC_ROOT = Path(__file__).resolve().parents[2] / "spec"
 
+_BIP39 = None
+
+
+def _legacy_bip39():
+    """The bip39 of the legacy's tree: embit, whose form in the firmware is its user module
+    uebmit. Reached as keywords.py reaches embit for the signatures of a PSBT."""
+    global _BIP39
+    if _BIP39 is None:
+        import os
+        import sys
+
+        root = Path(os.environ.get("SPECTER_LEGACY_ROOT", "/root/src/specter-diy"))
+        src = root / "f469-disco" / "libs" / "common" / "embit" / "src"
+        if not src.is_dir():
+            raise RuntimeError(f"the legacy's tree is not at {root}: its bip39 judges a request no app knows")
+        sys.path.append(str(src))
+        from embit import bip39  # type: ignore
+
+        _BIP39 = bip39
+    return _BIP39
+
+
+def host_request_is_mnemonic(request: str) -> bool:
+    """Whether a request no app takes is a mnemonic, as `maybe_import_mnemonic` of the legacy
+    (src/specter.py) judges its text form: the first line of the request must be a mnemonic
+    the firmware's bip39 accepts. The digital and binary forms of that function are not read."""
+    first = request.split("\r")[0].split("\n")[0]
+    return bool(_legacy_bip39().mnemonic_is_valid(first))
+
 TEMPLATE_TO_LEGACY_CLASS = {
     "menu": "Menu", "alert": "Alert", "prompt": "Prompt", "qr_alert": "QRAlert",
     "progress": "Progress", "host_settings": "HostSettings", "input": "InputScreen",
@@ -695,21 +724,36 @@ class SpecModel:
             return val
         return val
 
+    def _host_command(self, request: str) -> str:
+        """Which row of the command table takes this request, as the apps of the legacy know
+        it (`process_host_request`, src/specter.py): a command whose row gives a prefix is
+        said by the first word of the request, cut at the space, being that prefix (each
+        app compares it for equality); a command the legacy detects by its payload has no
+        prefix and goes by its name here, as its wallets app reads a stream without one
+        (`parse_stream`); what no app takes is tried as a mnemonic (`maybe_import_mnemonic`)."""
+        first = request.split(" ", 1)[0]
+        for cmd_id, cmd in self.spec["commands"].items():
+            prefix = cmd.get("prefix") or ""
+            if prefix and not prefix.startswith("(") and first == prefix:
+                return cmd_id
+        if first.startswith("cHNi") or request.startswith("UR:BYTES/"):
+            return "sign"
+        head = request.encode()[:40].decode(errors="ignore")
+        if any(marker in head for marker in ("&", "tr(", "wsh(", "sh(")) and "?" not in head:
+            return "addwallet"
+        if head.startswith(("bitcoin:", "BITCOIN:")) or "index=" in head:
+            return "verify_address"
+        return "import_mnemonic"
+
     def _host(self, action: dict) -> dict:
         request = action.get("request", "")
-        prefix = request.split(" ", 1)[0]
         self.vars["mnemonic"] = self.vars.get("mnemonic")
-        payload_is_mnemonic = False
-        cmd_id = prefix if prefix in self.spec["commands"] else None
-        if cmd_id is None:
-            # sniffed payloads: PSBT base64, descriptor, bip39 text
-            if prefix.startswith("cHNi") or prefix.startswith("UR:"):
-                cmd_id = "sign"
-            elif "&" in request or prefix.startswith(("wpkh(", "wsh(", "sh(", "tr(")) or prefix.startswith("addwallet"):
-                cmd_id = "addwallet"
-            else:
-                cmd_id = "import_mnemonic"
-                payload_is_mnemonic = True
+        cmd_id = self._host_command(request)
+        if cmd_id == "import_mnemonic" and not host_request_is_mnemonic(request):
+            # `maybe_import_mnemonic` raised: no app knows the request, no screen opens
+            self.as_popup = False
+            self.host_result = "error: Can't find matching app for this request:\n\n %r" % request.encode()[:100]
+            return {"event": "host", "screen": None, "host_result": self.host_result}
         cmd = self.spec["commands"].get(cmd_id, {})
         gui = cmd.get("gui", [])
         first_screen = None
