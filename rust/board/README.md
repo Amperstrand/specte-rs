@@ -234,8 +234,11 @@ the core; nothing else is touched. With `--writer openocd`, OpenOCD writes, veri
 resets (`program <file> 0x08000000 verify reset exit`); the boot report is waited for; what
 the write left in `DEMCR` is read after it, said and put on the report (`demcr_after_write`),
 and `DBGMCU_CR` is put back to its reset value in the same batch of the debugger, with what
-it read before and after on the report (`dbgmcu_cr`). The words the worker sends to the bench
-host, and what it makes of the answer, are checked against a bench host that is not there:
+it read before and after on the report (`dbgmcu_cr`). Before `st-flash` reads the flash, the
+worker sets the three low-power bits of that register through the same debugger
+(`keep_the_clocks_on`): with them clear the clocks go off when the core sleeps, and
+`st-flash` cannot halt the board. The words the worker sends to the bench host, and what it
+makes of the answer, are checked against a bench host that is not there:
 `.venv/bin/python rust/board/tools/test_hw_worker.py`. A board that did not come up is reset
 by the debugger, whatever wrote it.
 
@@ -309,6 +312,13 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   the write of 11:05 UTC set, kept over the reset that ended that run) and `0x0` after it, and
   the board was as before, not reset (#86). A whole run with `--writer openocd` has not put
   that key on a report yet.
+  With the bits clear, `st-flash` 1.8.0 cannot reach the board while it idles: measured the
+  same day with the register at `0x0` and the board on the menu, `st-flash read` failed four
+  times in a second each ("Failed to connect to target"; in a run of the worker it got as far
+  as "Failed to halt the core"), and read the whole flash in 21 s while the board was busy
+  sending a dump of its panel. `st-util` and `gdb-multiarch` halted it as usual. So the worker
+  sets the bits before `st-flash` reads (`keep_the_clocks_on`), and the register reads `0x7`
+  at the put-back whoever set them.
 - The image is not independent of where it is built. It carries absolute paths: 9 of the
   checkout (the files of `specte-crypto`, `specte-model` and `specte-wallet`, which the
   board's workspace names by a path outside its root, in the panic locations) and 1 of the
