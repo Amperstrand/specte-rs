@@ -3,9 +3,9 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "unknown",
-  "stories": 124,
-  "proven_stories": 65,
+  "gate_run": "2026-12-09T20:06:03+01:00",
+  "stories": 127,
+  "proven_stories": 68,
   "rows_by_status": {
    "done": 91,
    "no test": 56,
@@ -466,6 +466,7 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -485,6 +486,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -592,6 +595,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -611,6 +615,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:174 (Specter.setup)"
@@ -751,6 +757,7 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -769,6 +776,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -876,6 +885,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -894,6 +904,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:243 (Specter.initmenu)",
@@ -937,6 +949,7 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -955,6 +968,7 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1034,6 +1048,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -1052,6 +1067,7 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:334 (Specter.mainmenu)",
@@ -1242,22 +1258,26 @@
    "ui": "screen:mnemonic_recover",
    "tests": [
     "crawl.039",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.sign_cancel",
     "host.sign_confirm",
     "host.signmessage",
-    "onboarding.recover"
+    "onboarding.recover",
+    "wipe.cancel"
    ],
    "exercised_by": [
     "crawl.039",
     "edge.009",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.sign_cancel",
     "host.sign_confirm",
     "host.signmessage",
-    "onboarding.recover"
+    "onboarding.recover",
+    "wipe.cancel"
    ],
    "source": "src/gui/screens/mnemonic.py:167 (RecoverMnemonicScreen)",
    "rendered": true
@@ -1443,6 +1463,7 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -1462,6 +1483,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1569,6 +1592,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -1588,6 +1612,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
     "xpubs.single_key"
    ],
    "source": "src/keystore/ram.py:322 (RAMKeyStore.setup_pin)",
@@ -1642,6 +1668,7 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -1661,6 +1688,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1768,6 +1797,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -1787,6 +1817,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
     "xpubs.single_key"
    ],
    "source": "src/keystore/ram.py:336",
@@ -1990,11 +2022,15 @@
    "rust": "rust/model",
    "ui": "screen:prompt",
    "tests": [
-    "crawl.036"
+    "crawl.036",
+    "wipe.cancel",
+    "wipe.cancel_no_key"
    ],
    "exercised_by": [
     "crawl.036",
-    "edge.020"
+    "edge.020",
+    "wipe.cancel",
+    "wipe.cancel_no_key"
    ],
    "source": "src/specter.py:600",
    "rendered": true
@@ -2045,8 +2081,10 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel"
    ],
    "exercised_by": [
     "crawl.004",
@@ -2075,8 +2113,10 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "home.menus_exact",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel"
    ],
    "source": "src/specter.py:392 (Specter.settingsmenu)",
    "rendered": true
@@ -2120,7 +2160,9 @@
     "divergence.settings_usb_error_with_key",
     "settings.change_pin",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.cancel_no_key"
    ],
    "exercised_by": [
     "crawl.005",
@@ -2146,7 +2188,9 @@
     "edge.046",
     "settings.change_pin",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.cancel_no_key"
    ],
    "source": "src/specter.py:564 (Specter.update_devsettings)",
    "rendered": true
@@ -2629,10 +2673,12 @@
    "rust": "rust/model",
    "ui": "host-session",
    "tests": [
-    "onboarding.recover"
+    "onboarding.recover",
+    "wipe.cancel"
    ],
    "exercised_by": [
-    "onboarding.recover"
+    "onboarding.recover",
+    "wipe.cancel"
    ],
    "source": "src/apps/xpubs/xpubs.py:263"
   },
@@ -2834,6 +2880,7 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -2852,6 +2899,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -2959,6 +3008,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -2977,6 +3027,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:243 (Specter.initmenu)",
@@ -3020,6 +3072,7 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -3038,6 +3091,7 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -3117,6 +3171,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.setlabel",
@@ -3135,6 +3190,7 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:334 (Specter.mainmenu)",
@@ -3197,8 +3253,10 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel"
    ],
    "exercised_by": [
     "crawl.004",
@@ -3227,8 +3285,10 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "home.menus_exact",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel"
    ],
    "source": "src/specter.py:392 (Specter.settingsmenu)",
    "rendered": true
@@ -3272,7 +3332,9 @@
     "divergence.settings_usb_error_with_key",
     "settings.change_pin",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.cancel_no_key"
    ],
    "exercised_by": [
     "crawl.005",
@@ -3298,7 +3360,9 @@
     "edge.046",
     "settings.change_pin",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.cancel_no_key"
    ],
    "source": "src/specter.py:564 (Specter.update_devsettings)",
    "rendered": true
