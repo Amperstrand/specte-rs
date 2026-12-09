@@ -14,10 +14,8 @@ import json
 import signal
 import sys
 import time
-from pathlib import Path
 
-# the worker as the checkout has it: four levels up from this file is the root of the checkout
-sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "rust" / "board" / "tools"))
+sys.path.insert(0, "/root/src/worktrees/specte-rs-mission-hw/rust/board/tools")
 import hw_worker  # noqa: E402
 from console import SerialPort, event_of  # noqa: E402
 
