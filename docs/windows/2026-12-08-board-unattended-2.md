@@ -214,3 +214,22 @@ of 2026-12-09, and the window is closed, with the six headings, by 09:30 UTC.
     the window closes), `/tmp/opencode/mission` (kept until #48 is merged).
   - **Next**: the owner's word on #48 and on #45. Checkpoint 3 at 05:30Z, the last at 07:30Z;
     the window closes by 09:30Z.
+- 2026-12-09T05:10Z, checkpoint 3 (5 h 34 min in). **Nothing new since checkpoint 2. Pull
+  request #48 is open (head `2fa801d`, the gate PASS), not merged: the owner's word. The
+  board is on the image of `main` (`0x67608587`). The behavior over hours is being watched:
+  twelve runs of the journeys on this image from 00:18Z to 05:07Z, and each time eleven
+  PASS, `passphrase` KNOWN FAIL, nothing else failing.**
+  - **The runs so far**: the six after a write (00:18Z to 02:46Z), three one after the other
+    (02:58Z to 03:19Z), and one every 40 minutes since (03:40Z, 04:20Z, 05:00Z). To recover
+    a key 35.6 to 36.9 s, 24 words 42.2 to 42.4 s, to make a key 67 to 70 s; the wallet's
+    figures the same in each. Four more runs are planned (05:40Z, 06:20Z, 07:00Z, 07:40Z),
+    and no run begins after 08:00Z.
+  - **The seat**: each run holds the place for seven minutes under the entry of 03:40Z of the
+    seats board (`…~est=15m~soak2-<n>-of-7`), which is released when the last run is over.
+    Between the runs the place is free.
+  - **Since checkpoint 2**: the comment with the evidence for #45 is on #45; the gate's
+    evidence is on #48. The findings for other lanes are as checkpoint 2 has them.
+  - **Left running**: the script of the spaced soak alone (`w2-soak2.sh`, pid in
+    `/tmp/opencode/mission/w2-soak2.pid`); it ends by itself. **Next**: when the last run is
+    over, the report gets the table of every run in one more commit (gated again, its
+    evidence on #48); the seats board and this ledger are closed by 09:30Z.
