@@ -18,6 +18,38 @@ Two documents say where the work is going: `docs/playbook/README.md` is the prog
 parts, what each owns, what done means, and a status log); `docs/research/mission.md` is the
 standing research mission, with its registry in `docs/research/registry.json`.
 
+## What this is, and what it is not
+
+An experiment in agentic porting, and in auditing a project by reimplementing it: an agent reads a
+wallet firmware that exists and rebuilds it on a Rust backend, and the rebuild is the audit. The
+question is whether the behaviour of a shipped wallet can be captured as data, mirrored on another
+stack and held equal to the original, and whether tooling can keep the mirror in step as the
+upstream project moves.
+
+- **A mirror, not a fork.** The upstream repository is read and never changed; nothing of it is
+  carried into this tree. What is mirrored is the user's experience of the original: the screens,
+  the texts, the flows and the host protocol, as closely as the Rust stack allows. Pixel identity
+  is not a goal.
+- **One backend, several faces.** The intent is that a feature flag chooses which wallet a build
+  mirrors (`specter-diy` first; `krux` and `seedsigner` next), so that a build boots into the one
+  it was made for.
+- **Nothing of our own where the ecosystem has it.** Crypto and primitives come from the crates the
+  Rust wallet ecosystem uses in production;
+  `docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md` says who uses what. What is
+  written here is the behaviour of the wallets mirrored, their screens, flows, checks and answers;
+  a cipher, a signature, a hash or a codec is taken from a crate, and when it is not, an issue on
+  this repository says why. Mocks and stand-ins in tests are fine.
+- **In step with upstream.** A change upstream is followed through what generates the maps and the
+  stories, with a prompt, a skill or an agent where that is the cheaper way, and never by hand on
+  a generated file.
+- **Proven where it runs, and where it is quick.** The same build runs on a computer, in the
+  simulator or a virtual machine, so that iteration is fast; and on real hardware in the loop, with
+  the camera and the QR codes, the screen and a card reader (PC/SC), so that what passed on the
+  computer is shown on the device too.
+
+**This is not a wallet to use on mainnet.** It is research: no secret of value belongs on any
+build of it.
+
 ## Method
 
 Everything is data in `spec/`. The same generated Robot suites run against every executor:
