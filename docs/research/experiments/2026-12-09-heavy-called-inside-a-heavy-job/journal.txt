@@ -1,0 +1,30 @@
+# journalctl -t heavy --utc -o short-iso; the incident, 19:09 to 19:39 UTC (the --since/--until of the
+# command are read in the host's own zone, Europe/Oslo, UTC+1 in December)
+2026-12-09T19:09:25+00:00 heavy[2210886]: queue: [2210883] root: heavy .venv/bin/python tools/specgen/verify_tier.py --out build/specgen/verify-main-2d6ace0 --skip robot-spec,robot-rust_sim,robot-legacy_sim
+2026-12-09T19:09:25+00:00 heavy[2210889]: start: [2210883] root: heavy .venv/bin/python tools/specgen/verify_tier.py --out build/specgen/verify-main-2d6ace0 --skip robot-spec,robot-rust_sim,robot-legacy_sim
+2026-12-09T19:09:25+00:00 heavy[2210892]: queue: [2210890] root: .venv/bin/python tools/specgen/verify_tier.py --out build/specgen/verify-main-2d6ace0 --skip robot-spec,robot-rust_sim,robot-legacy_sim
+2026-12-09T19:12:53+00:00 heavy[2226464]: queue: [2226461] root: --help
+2026-12-09T19:13:40+00:00 heavy[2230877]: queue: [2230875] root: bwrap --bind / / --dev /dev --proc /proc --die-with-all --new-session --unshare-net --clearenv --bind /root/src/worktrees/specte-rs-mission-hw /src --bind /tmp/opencode/mission/repro/box/cargo /cargo --bind /root/.cargo-target-specte-mission-hw/x /target --bind /root/.rustup/toolchains/stable-x86_64-unknown-linux-gnu /rustc --setenv PATH /rustc/bin:/usr/bin:/bin --setenv CARGO_HOME /cargo --setenv CARGO_TARGET_DIR /target --setenv HOME /tmp --setenv TMPDIR /tmp --setenv CARGO_BUILD_JOBS 4 --chdir /src/rust/board -- /rustc/bin/cargo build --release -p specte-board --features wallet --locked --offline
+2026-12-09T19:13:50+00:00 heavy[2234547]: queue: [2234545] root: cargo test --locked -q -p specte-model --no-fail-fast
+2026-12-09T19:18:40+00:00 heavy[2262674]: queue: [2262667] root: tools/gate.sh all
+2026-12-09T19:24:46+00:00 heavy[2291493]: queue: [2291488] root: cargo test --locked -q -p specte-model --no-fail-fast
+2026-12-09T19:36:56+00:00 heavy[2364159]: done : [2210883] rc=143: heavy .venv/bin/python tools/specgen/verify_tier.py --out build/specgen/verify-main-2d6ace0 --skip robot-spec,robot-rust_sim,robot-legacy_sim
+2026-12-09T19:36:56+00:00 heavy[2364161]: start: [2262667] root: tools/gate.sh all
+2026-12-09T19:38:39+00:00 heavy[2376102]: done : [2262667] rc=0: tools/gate.sh all
+2026-12-09T19:38:39+00:00 heavy[2376104]: start: [2291488] root: cargo test --locked -q -p specte-model --no-fail-fast
+2026-12-09T19:38:47+00:00 heavy[2378931]: done : [2291488] rc=0: cargo test --locked -q -p specte-model --no-fail-fast
+2026-12-09T19:38:47+00:00 heavy[2379761]: queue: [2379748] root: cargo host-test --locked
+2026-12-09T19:38:47+00:00 heavy[2379770]: start: [2379748] root: cargo host-test --locked
+2026-12-09T19:39:15+00:00 heavy[2403540]: queue: [2403538] root: bwrap --bind / / --dev /dev --proc /proc --die-with-parent --new-session --unshare-net --clearenv --bind /root/src/worktrees/specte-rs-mission-hw /src --bind /tmp/opencode/mission/repro/box/cargo /cargo --bind /root/.cargo-target-specte-mission-hw/x /target --bind /root/.rustup/toolchains/stable-x86_64-unknown-linux-gnu /rustc --setenv PATH /rustc/bin:/usr/bin:/bin --setenv CARGO_HOME /cargo --setenv CARGO_TARGET_DIR /target --setenv HOME /tmp --setenv TMPDIR /tmp --setenv CARGO_BUILD_JOBS 4 --chdir /src/rust/board -- /rustc/bin/cargo build --release -p specte-board --features wallet --locked --offline
+2026-12-09T19:39:16+00:00 heavy[2403613]: done : [2379748] rc=0: cargo host-test --locked
+2026-12-09T19:39:16+00:00 heavy[2403615]: start: [2403538] root: bwrap --bind / / --dev /dev --proc /proc --die-with-parent --new-session --unshare-net --clearenv --bind /root/src/worktrees/specte-rs-mission-hw /src --bind /tmp/opencode/mission/repro/box/cargo /cargo --bind /root/.cargo-target-specte-mission-hw/x /target --bind /root/.rustup/toolchains/stable-x86_64-unknown-linux-gnu /rustc --setenv PATH /rustc/bin:/usr/bin:/bin --setenv CARGO_HOME /cargo --setenv CARGO_TARGET_DIR /target --setenv HOME /tmp --setenv TMPDIR /tmp --setenv CARGO_BUILD_JOBS 4 --chdir /src/rust/board -- /rustc/bin/cargo build --release -p specte-board --features wallet --locked --offline
+
+# the same, after the new script was installed: the plain job, then the nested call
+2026-12-09T21:24:13+00:00 heavy[3379952]: queue: [3379948] root: sh -c echo "inside: HEAVY_JOB=$HEAVY_JOB"
+2026-12-09T21:24:13+00:00 heavy[3379955]: start: [3379948] root: sh -c echo "inside: HEAVY_JOB=$HEAVY_JOB"
+2026-12-09T21:24:13+00:00 heavy[3379957]: done : [3379948] rc=0: sh -c echo "inside: HEAVY_JOB=$HEAVY_JOB"
+2026-12-09T21:24:13+00:00 heavy[3379962]: queue: [3379958] root: heavy echo nested-on-the-host
+2026-12-09T21:24:13+00:00 heavy[3379965]: start: [3379958] root: heavy echo nested-on-the-host
+2026-12-09T21:24:13+00:00 heavy[3379974]: start: [3379966] root: echo nested-on-the-host (nested in 3379958: no queue)
+2026-12-09T21:24:13+00:00 heavy[3379975]: done : [3379966] rc=0: echo nested-on-the-host
+2026-12-09T21:24:13+00:00 heavy[3379977]: done : [3379958] rc=0: heavy echo nested-on-the-host

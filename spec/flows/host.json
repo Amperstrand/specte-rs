@@ -208,8 +208,9 @@
         "prompt.backup (mnemonic table)"
       ],
       "errors": {
-        "invalid": "error: Application error: Invalid mnemonic!"
+        "invalid": "error: Invalid mnemonic!"
       },
+      "note": "the app refuses words that make no key before any screen (src/apps/backup.py:23-25); the USB host answers \"error: \" and the message of the error alone (src/hosts/usb.py:169-170: the error has no way to print its name, src/errors.py)",
       "source": "src/apps/backup.py:17"
     },
     {

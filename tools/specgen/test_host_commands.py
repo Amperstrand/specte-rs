@@ -131,6 +131,17 @@ class WhatTheModelAnswers(unittest.TestCase):
         self.assertEqual((out["screen"], out["template"]), ("Prompt", "prompt"))
         self.assertEqual((out["title"], out["message"]), ("Load this mnemonic to memory?", "Mnemonic:"))
 
+    def test_words_that_make_no_key_are_refused_before_any_screen(self):
+        # src/apps/backup.py:23-25: the app judges the words before it makes a screen, and
+        # src/hosts/usb.py:169-170 answers "error: " and the message of the error alone
+        for words in ("zebra", "", WRONG_CHECKSUM):
+            with self.subTest(words[:12]):
+                out = self.act("bip39: " + words)
+                self.assertIsNone(out["screen"])
+                self.assertEqual(self.model.host_result, "error: Invalid mnemonic!")
+                self.assertEqual(self.model.state, "menu.main")
+                self.assertFalse(self.model.stack)
+
     def test_the_refusal_keeps_the_first_hundred_bytes_of_the_request(self):
         request = "x" * 150
         self.act(request)

@@ -76,10 +76,17 @@ impl ImageIdentity {
 /// before the initial values of the writable data in the flash (`load`, where the linker
 /// has them), and those values themselves (`end` less `begin`). `Err` when the marks of the
 /// linker are outside the flash or say an image of nothing: then no length is published.
-pub fn image_bytes(flash: usize, load: usize, begin: usize, end: usize, flash_bytes: usize) -> Result<usize, &'static str> {
-    let bytes = load
-        .checked_sub(flash)
-        .and_then(|code| end.checked_sub(begin).and_then(|data| code.checked_add(data)));
+pub fn image_bytes(
+    flash: usize,
+    load: usize,
+    begin: usize,
+    end: usize,
+    flash_bytes: usize,
+) -> Result<usize, &'static str> {
+    let bytes = load.checked_sub(flash).and_then(|code| {
+        end.checked_sub(begin)
+            .and_then(|data| code.checked_add(data))
+    });
     match bytes {
         Some(bytes) if bytes > 0 && bytes <= flash_bytes => Ok(bytes),
         _ => Err("the linker's marks are outside the flash"),
@@ -128,15 +135,23 @@ mod tests {
         const FLASH: usize = 0x0800_0000;
         const RAM: usize = 0x2000_0000;
         const FLASH_BYTES: usize = 2 * 1024 * 1024;
-        let bytes = |load: usize, begin: usize, end: usize| image_bytes(FLASH, load, begin, end, FLASH_BYTES);
+        let bytes = |load: usize, begin: usize, end: usize| {
+            image_bytes(FLASH, load, begin, end, FLASH_BYTES)
+        };
         assert_eq!(bytes(FLASH + 700_000, RAM, RAM + 84), Ok(700_084));
         assert_eq!(bytes(FLASH + 700_000, RAM, RAM), Ok(700_000));
-        assert_eq!(bytes(FLASH + FLASH_BYTES - 84, RAM, RAM + 84), Ok(FLASH_BYTES));
+        assert_eq!(
+            bytes(FLASH + FLASH_BYTES - 84, RAM, RAM + 84),
+            Ok(FLASH_BYTES)
+        );
         let outside = Err("the linker's marks are outside the flash");
         assert_eq!(bytes(FLASH, RAM, RAM), outside);
         assert_eq!(bytes(FLASH - 1, RAM, RAM + 84), outside);
         assert_eq!(bytes(FLASH + FLASH_BYTES, RAM, RAM + 1), outside);
         assert_eq!(bytes(FLASH + 700_000, RAM + 84, RAM), outside);
-        assert_eq!(image_bytes(0, usize::MAX, 0, usize::MAX, usize::MAX), outside);
+        assert_eq!(
+            image_bytes(0, usize::MAX, 0, usize::MAX, usize::MAX),
+            outside
+        );
     }
 }

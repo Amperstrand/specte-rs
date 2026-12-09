@@ -1,0 +1,80 @@
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.82s
+
+
+running 1 test
+generated_stories_every_snapshot --- FAILED
+
+failures:
+
+---- generated_stories_every_snapshot stdout ----
+
+thread 'generated_stories_every_snapshot' (2901320) panicked at model/tests/snapshot_parity.rs:195:5:
+generated stories, whole snapshots: 202 stories, 2681 snapshots, 0 refused actions, 52 differing fields in 11 stories
+  by field: popup 37, response 15
+  during host requests: 66 frames, 0 differing fields in 0 stories; by field: 
+  - gen.002 snapshot 6 [popup]: Python true / Rust false
+  - gen.002 snapshot 6 [response]: Python null / Rust "success"
+  - gen.002 snapshot 7 [popup]: Python true / Rust false
+  - gen.002 snapshot 11 [response]: Python null / Rust "error: User cancelled"
+  - gen.039 snapshot 5 [popup]: Python true / Rust false
+  - gen.039 snapshot 5 [response]: Python null / Rust "success"
+  - gen.039 snapshot 6 [popup]: Python true / Rust false
+  - gen.039 snapshot 10 [response]: Python null / Rust "error: User cancelled"
+  - gen.083 snapshot 4 [popup]: Python true / Rust false
+  - gen.083 snapshot 4 [response]: Python null / Rust "success"
+  - gen.083 snapshot 5 [popup]: Python true / Rust false
+  - gen.083 snapshot 9 [response]: Python null / Rust "error: User cancelled"
+  - gen.119 snapshot 4 [popup]: Python true / Rust false
+  - gen.119 snapshot 4 [response]: Python null / Rust "success"
+  - gen.119 snapshot 5 [popup]: Python true / Rust false
+  - gen.119 snapshot 9 [response]: Python null / Rust "error: User cancelled"
+  - gen.174 snapshot 3 [popup]: Python true / Rust false
+  - gen.174 snapshot 3 [response]: Python null / Rust "success"
+  - gen.174 snapshot 4 [popup]: Python true / Rust false
+  - gen.174 snapshot 5 [popup]: Python true / Rust false
+  - gen.174 snapshot 6 [popup]: Python true / Rust false
+  - gen.174 snapshot 7 [popup]: Python true / Rust false
+  - gen.174 snapshot 8 [popup]: Python true / Rust false
+  - gen.174 snapshot 9 [popup]: Python true / Rust false
+  - gen.175 snapshot 3 [popup]: Python true / Rust false
+  - gen.175 snapshot 3 [response]: Python null / Rust "success"
+  - gen.175 snapshot 4 [popup]: Python true / Rust false
+  - gen.175 snapshot 5 [popup]: Python true / Rust false
+  - gen.176 snapshot 3 [popup]: Python true / Rust false
+  - gen.176 snapshot 3 [response]: Python null / Rust "success"
+  - gen.176 snapshot 4 [popup]: Python true / Rust false
+  - gen.176 snapshot 5 [popup]: Python true / Rust false
+  - gen.176 snapshot 6 [popup]: Python true / Rust false
+  - gen.177 snapshot 3 [popup]: Python true / Rust false
+  - gen.177 snapshot 3 [response]: Python null / Rust "success"
+  - gen.177 snapshot 4 [popup]: Python true / Rust false
+  - gen.177 snapshot 5 [popup]: Python true / Rust false
+  - gen.177 snapshot 6 [popup]: Python true / Rust false
+  - gen.177 snapshot 7 [popup]: Python true / Rust false
+  - gen.177 snapshot 8 [popup]: Python true / Rust false
+  - gen.178 snapshot 3 [popup]: Python true / Rust false
+  - gen.178 snapshot 3 [response]: Python null / Rust "success"
+  - gen.178 snapshot 4 [popup]: Python true / Rust false
+  - gen.178 snapshot 5 [popup]: Python true / Rust false
+  - gen.178 snapshot 6 [popup]: Python true / Rust false
+  - gen.178 snapshot 7 [popup]: Python true / Rust false
+  - gen.178 snapshot 8 [popup]: Python true / Rust false
+  - gen.179 snapshot 3 [popup]: Python true / Rust false
+  - gen.179 snapshot 3 [response]: Python null / Rust "success"
+  - gen.179 snapshot 4 [popup]: Python true / Rust false
+  - gen.179 snapshot 5 [popup]: Python true / Rust false
+  - gen.180 snapshot 3 [response]: Python null / Rust "error: User cancelled"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    generated_stories_every_snapshot
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.84s
+
+error: test failed, to rerun pass `--test snapshot_parity`
+error: 1 target failed:
+    `--test snapshot_parity`
