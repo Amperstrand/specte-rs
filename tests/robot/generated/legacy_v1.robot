@@ -423,3 +423,69 @@ home.menus_exact
     Device Should Show    screen=menu    buttons_exact=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
     Click Button    <BACK>
     Device Should Show    screen=menu    buttons_exact=["Wallets", "Master public keys", "Deterministic derivation (BIP-85)", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+
+wipe.confirm
+    [Documentation]    Wipe the device: Confirm erases the storage; the device boots into the PIN setup and has no key
+    [Tags]    settings    wipe    test-quality
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/wipe.confirm.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Enter recovery phrase
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    <DONE>
+    Click Button    Settings
+    Click Button    Device settings
+    Click Button    Wipe the device
+    Device Should Show    screen=prompt    title=Wiping the device will erase everything in the internal storage!    message=This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?    buttons=["Cancel", "Confirm"]
+    Click Button    Confirm
+    Device Should Show    screen=pin    title=Choose your PIN code    note=Remember these words,they will stay the same on this device.
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code
+    Enter PIN    1234
+    Device Should Show    screen=menu    buttons_exact=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+
+pin.wrong_until_wipe
+    [Documentation]    Ten wrong PINs wipe the device: the alerts count down from 9, the tenth wipes and reboots into the PIN setup
+    [Tags]    pin    wipe    test-quality
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/pin.wrong_until_wipe.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Enter recovery phrase
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    <DONE>
+    Click Button    Lock device
+    Device Should Show    screen=pin    title=Enter your PIN code
+    Enter PIN    0000
+    Device Should Show    screen=alert    title=PIN error    message=Invalid PIN!\n9 of 10 attempts left...    buttons_exact=["OK"]
+    Click Button    OK
+    Device Should Show    screen=pin    title=Enter your PIN code
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Device Should Show    screen=alert    title=PIN error    message=Invalid PIN!\n1 of 10 attempts left...
+    Click Button    OK
+    Device Should Show    screen=pin    title=Enter your PIN code
+    Enter PIN    0000
+    Device Should Show    screen=alert    title=Error!    message=Critical error, the device will be wiped.\n\nNo more PIN attempts!\nWipe!    buttons_exact=["OK"]
+    Click Button    OK
+    Device Should Show    screen=pin    title=Choose your PIN code    note=Remember these words,they will stay the same on this device.
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code
+    Enter PIN    1234
+    Device Should Show    screen=menu    buttons_exact=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]

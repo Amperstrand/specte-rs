@@ -6022,6 +6022,308 @@
    "title": "Main menu and Settings menu on regtest: exactly these entries, no Blinding key and nothing else"
   },
   {
+   "id": "wipe.confirm",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "label": "Wipe the device"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ],
+      "message": "This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?",
+      "screen": "prompt",
+      "title": "Wiping the device will erase everything in the internal storage!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Confirm"
+    },
+    {
+     "expect": {
+      "note": "Remember these words,they will stay the same on this device.",
+      "screen": "pin",
+      "title": "Choose your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "settings",
+    "wipe",
+    "test-quality"
+   ],
+   "title": "Wipe the device: Confirm erases the storage; the device boots into the PIN setup and has no key"
+  },
+  {
+   "id": "pin.wrong_until_wipe",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Lock device"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "OK"
+      ],
+      "message": "Invalid PIN!\n9 of 10 attempts left...",
+      "screen": "alert",
+      "title": "PIN error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "expect": {
+      "message": "Invalid PIN!\n1 of 10 attempts left...",
+      "screen": "alert",
+      "title": "PIN error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "OK"
+      ],
+      "message": "Critical error, the device will be wiped.\n\nNo more PIN attempts!\nWipe!",
+      "screen": "alert",
+      "title": "Error!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "note": "Remember these words,they will stay the same on this device.",
+      "screen": "pin",
+      "title": "Choose your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "pin",
+    "wipe",
+    "test-quality"
+   ],
+   "title": "Ten wrong PINs wipe the device: the alerts count down from 9, the tenth wipes and reboots into the PIN setup"
+  },
+  {
    "id": "crawl.001",
    "setup": {
     "state": "boot",

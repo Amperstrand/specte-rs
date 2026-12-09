@@ -213,7 +213,13 @@ class DeviceSession:
         is retried until the new screen is loaded, like a user waiting for it."""
         deadline = time.monotonic() + timeout
         while True:
-            ack = self.gui.command(cmd)
+            try:
+                ack = self.gui.command(cmd)
+            except (TimeoutError, OSError):
+                # a command that makes the firmware reboot (wipe) is delivered, but its ack is lost
+                if not self._rebooted():
+                    raise
+                return {"ok": True, "cmd": cmd.get("cmd"), "rebooted": True}
             if ack.get("ok"):
                 return ack
             err = str(ack.get("error"))
@@ -241,6 +247,17 @@ class DeviceSession:
         marker = getattr(self, "_action_marker", None)
         self._action_marker = None
         return self._marker() if marker is None else marker
+
+    def _rebooted(self) -> bool:
+        """A reboot ends the legacy simulator process (platform.reboot is sys.exit there), so a
+        wipe looks like a dead device. Boot the same storage again, as the firmware does."""
+        sim = self._backend
+        if self.target == "legacy_sim" and sim is not None and sim.exited():
+            sim.restart()
+            self.gui, self.usb = sim.gui, sim.usb
+            self._action_marker = None
+            return True
+        return False
 
     def click(self, text: str, value: Any = None) -> None:
         self._mark()
@@ -306,7 +323,16 @@ class DeviceSession:
                 return False
             return True
 
-        ev = self.gui.wait_screen(pred, timeout=timeout, after_seq=marker)
+        # short slices: a reboot (wipe) ends the process, the wait then continues on the new boot
+        deadline = time.monotonic() + timeout
+        ev = None
+        while ev is None:
+            ev = self.gui.wait_screen(pred, timeout=max(0.0, min(0.5, deadline - time.monotonic())),
+                                      after_seq=marker)
+            if ev is None and self._rebooted():
+                marker, deadline = self._marker(), time.monotonic() + timeout
+            if ev is None and time.monotonic() > deadline:
+                break
         if ev is None:
             last = self._last_screen()
             raise AssertionError(
@@ -331,10 +357,11 @@ class DeviceSession:
         """
         deadline = time.monotonic() + timeout
         while True:
+            self._rebooted()
             marker = self._marker()
             try:
                 ack = self.gui.command({"cmd": "screen"}, timeout=5)
-            except TimeoutError:
+            except (TimeoutError, OSError):
                 ack = None
             if ack is not None and ack.get("ok"):
                 # only the snapshot answer counts: a re-emitted screen left in the
