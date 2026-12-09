@@ -1,0 +1,31 @@
+[20:17:24] coverage-committed: /root/src/worktrees/specte-rs-gen030-b/.venv/bin/python tools/coverage.py --json
+[20:17:24] coverage-committed: rc=0 in 0 s
+[20:17:24] generate: /root/src/worktrees/specte-rs-gen030-b/.venv/bin/python tools/specgen/explore.py --cache build/specgen/explore-cache.json --stories /root/src/worktrees/specte-rs-gen030-b/spec/stories/generated.json …
+[20:25:36] generate: rc=0 in 492 s
+[20:25:36] validate: /root/src/worktrees/specte-rs-gen030-b/.venv/bin/python tools/validate_spec.py
+[20:25:37] validate: rc=0 in 0 s
+[20:25:37] compile: /root/src/worktrees/specte-rs-gen030-b/.venv/bin/python tools/compile_spec.py
+[20:25:37] compile: rc=0 in 0 s
+[20:25:37] rust: cargo test -q --offline --no-fail-fast --test …
+[20:25:54] rust: rc=101 in 17 s
+[20:25:54] gen_robot: /root/src/worktrees/specte-rs-gen030-b/.venv/bin/python tools/gen_robot.py
+[20:25:54] gen_robot: rc=0 in 0 s
+[20:25:54] coverage-tier: /root/src/worktrees/specte-rs-gen030-b/.venv/bin/python tools/coverage.py --json
+[20:25:54] coverage-tier: rc=0 in 0 s
+
+# Generated tier on 040df57 (20:17:24 to 20:25:54 UTC)
+
+Tier: 202 stories, 2479 steps, buttons as subset; 37 replayable on the firmware, 38 model-only, 127 spec-only.
+
+| check | result |
+|---|---|
+| Python model, every story replays | 0 integrity errors, 0 of 330 stories failed |
+| Rust model, the stories' expectations | {'stories': 202, 'steps': 2479, 'refused': 0, 'differing': 0} |
+| Rust model, whole snapshots against the Python model | {'stories': 202, 'snapshots': 2681, 'refused': 0, 'differing': 52, 'stories_differing': 11}; by field: popup 37, response 15; during host requests: {'frames': 66, 'differing': 0, 'stories_differing': 0} |
+| What the stories fire (`tools/coverage.py`) | committed stories: 121 of 272 transitions (105 of 177 simulator-testable), 75 of 108 states; with the tier: 178 of 272 transitions (152 of 177 simulator-testable), 87 of 109 states |
+
+simulator: specte-sim binary not found: run `cargo build` in rust/ (or set SPECTER_RUST_SIM), built ?
+
+Verdict: the models disagree.
+
+report: /root/src/worktrees/specte-rs-gen030-b/build/specgen/verify-89-after/report.md

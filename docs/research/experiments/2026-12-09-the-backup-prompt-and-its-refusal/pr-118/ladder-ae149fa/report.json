@@ -1,0 +1,99 @@
+{
+ "commit": "ae149fa",
+ "started": "20:50:56",
+ "out": "build/specgen/verify-118",
+ "steps": {
+  "coverage-committed": {
+   "rc": 0,
+   "seconds": 0,
+   "log": "build/specgen/verify-118/coverage-committed.log"
+  },
+  "generate": {
+   "rc": 0,
+   "seconds": 487,
+   "log": "build/specgen/verify-118/generate.log"
+  },
+  "validate": {
+   "rc": 0,
+   "seconds": 0,
+   "log": "build/specgen/verify-118/validate.log"
+  },
+  "compile": {
+   "rc": 0,
+   "seconds": 0,
+   "log": "build/specgen/verify-118/compile.log"
+  },
+  "rust": {
+   "rc": 101,
+   "seconds": 15,
+   "log": "build/specgen/verify-118/rust.log"
+  },
+  "gen_robot": {
+   "rc": 0,
+   "seconds": 0,
+   "log": "build/specgen/verify-118/gen_robot.log"
+  },
+  "coverage-tier": {
+   "rc": 0,
+   "seconds": 0,
+   "log": "build/specgen/verify-118/coverage-tier.log"
+  }
+ },
+ "sim": {
+  "error": "specte-sim binary not found: run `cargo build` in rust/ (or set SPECTER_RUST_SIM)"
+ },
+ "coverage": {
+  "committed": {
+   "transitions_fired": 121,
+   "transitions_total": 272,
+   "transitions_simulator_fired": 105,
+   "transitions_simulator_testable": 177,
+   "states_seen": 75,
+   "states_total": 108
+  },
+  "tier": {
+   "transitions_fired": 178,
+   "transitions_total": 272,
+   "transitions_simulator_fired": 152,
+   "transitions_simulator_testable": 177,
+   "states_seen": 87,
+   "states_total": 109
+  }
+ },
+ "tier": {
+  "stories": 202,
+  "steps": 2479,
+  "buttons": "subset",
+  "firmware-replayable": 37,
+  "model-only": 38,
+  "spec-only": 127
+ },
+ "validate": {
+  "integrity_errors": "0",
+  "stories_failed": "0",
+  "stories": "330"
+ },
+ "rust": {
+  "expectations": {
+   "stories": 202,
+   "steps": 2479,
+   "refused": 0,
+   "differing": 0
+  },
+  "snapshots": {
+   "stories": 202,
+   "snapshots": 2681,
+   "refused": 0,
+   "differing": 52,
+   "stories_differing": 11
+  },
+  "by_field": "by field: popup 37, response 15",
+  "during": {
+   "frames": 66,
+   "differing": 0,
+   "stories_differing": 0
+  }
+ },
+ "verdict": "the models disagree",
+ "finished": "20:59:19"
+}

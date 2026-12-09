@@ -62,6 +62,7 @@ branch named with it.
 | 12-09 18:08 to 18:40 | #92 claimed: the frame the spec model kept under a request that opens no screen; three known answers, one line, the instrument corrected, a ladder and a gate; #99 opened and merged (`33ae3ed`) (lessons 2.34, 2.35) | 32 min |
 | 12-09 18:41 to 18:59 | GEN-030's second half, with two smaller lines of #88: a host's `set_mnemonic` refused by both models, the Rust model's naming read by the first 40 bytes; a formatter run undone before anything was committed, a failing test found to be its stand-in's; #106 opened and merged (`2d6ace0`); the success criteria of GEN-030 met (lessons 2.32, 2.33) | 19 min |
 | 12-09 19:00 to 19:31 | #93: the Rust model reports a request's own first popup; the ladder read as showing no regression and not the change; the gate waited 18 min while another lane's gate sat behind a ladder started under `heavy`; #107 opened and merged (`253947a`) | 31 min |
+| 12-09 20:08 to 21:05 | #89: the backup prompt on the screen `prompt` with the table under its message (#115), merged with a review unread that named a stale legacy map, written again (#117); the spec model refuses words that make no key with the firmware's line (#118), after a first commit that trusted a row of the spec over the firmware; two gates for #118, `main` moving between them; the guard gained its fifth test | 57 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
 
@@ -617,6 +618,45 @@ from the process table.
 
 Rule: a run is started when the process table says so, not when the command that meant to
 start it has returned.
+
+### 2.36 A row of the spec is a document to check, not a measurement
+
+The row of the backup command wrote its error as `error: Application error: Invalid
+mnemonic!`. The first commit of #118 took that line into both models, the story and two
+answers. An answer of another lane, written against the console of the device crate, failed;
+and the legacy's host answers `error: ` and the message of the error alone. The device crate
+had measured the firmware's line a day earlier. It stood in the text of the backlog.
+
+Changed: the row is corrected, with a note that says where its line comes from; the spec
+model reads its row; and the story asks the firmware in every gate.
+
+Rule: before a line of the spec is written into a model, find where the legacy says it, and
+where the firmware was heard to say it.
+
+### 2.37 The guard asks whether every comment was read
+
+#115 merged at 20:27 UTC with a review on it that had not been read. The look made for
+objections filtered the comments by a name that every lane posts under; the guard compared the
+last comment with the evidence file, and the evidence was last because it was posted after the
+review. The review named a generated map that the request left stale, and it landed stale.
+
+Changed: the guard lists every comment on a request with its time, and has a fifth test: the
+number of the comments equals the number read. It stopped on #117, and on #118, each time for a
+comment that had arrived and was not yet read.
+
+Rule: on a request of several lanes the last comment is whoever wrote last. Read the list, not
+the end of it.
+
+### 2.38 A step joined with a semicolon does not wait for the test before it
+
+The first commit of #118 was made and pushed while the run of the whole crate beside it was
+red: the test and the commit were joined with `;`, so the second ran whatever the first said.
+The red was the answer of another lane that the commit had broken.
+
+Changed: a step that follows a test is joined to its result (`&&`, or the code read into a
+variable and tested), and a run's line is read before the next step starts.
+
+Rule: a command that must wait for a test says so in its own text.
 
 ## 3. What is repeatable now
 
