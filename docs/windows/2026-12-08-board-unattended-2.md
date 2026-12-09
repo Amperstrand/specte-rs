@@ -143,3 +143,74 @@ of 2026-12-09, and the window is closed, with the six headings, by 09:30 UTC.
     entry of the menu). `hw_worker.py`: `--writer openocd`, the read of `DEMCR` after a write,
     `--no-journey` and `--then`. On the loopback with the real wallet every journey passes
     except the passphrase (KNOWN FAIL). Report 5 follows with the candidates and the soak.
+- 2026-12-09T03:36Z, checkpoint 2 (4 h 0 min in). **The work of the window is on pull request
+  #48 (`board/main-on-the-board`, four commits on `66d823a`; the gate says PASS on its head,
+  `2fa801d`), not merged: the owner's word merges it. The board is on the image of `main`
+  (`0x67608587`, booted on its own reset); the seat is free and every hold of the window is
+  released on the seats board.**
+  - **The journeys, nine times on the image of `main`** (00:18Z to 03:19Z; the last three one
+    after the other with no write between, a soak of 22 minutes): each time twelve journeys,
+    eleven PASS and `passphrase` KNOWN FAIL (a defect of the port, below), nothing else
+    failing. To recover a key 35.6 to 36.9 s, 24 words 42.2 to 42.3 s. The wallet's own
+    figures the same to the millisecond in all nine: `load_mnemonic` 871 ms, `review` 5.65 s,
+    `sign` 5.74 s.
+  - **The write by OpenOCD, fifteen times** (the first at 00:12Z, the last at 02:45Z): each
+    verified on the first write and no other, `DEMCR` `0x01000000` before and after each (58
+    readings, all the same), the board up on its own reset after each, no reset by the
+    debugger. Each came after a whole read of the flash (fifteen files of 2 MiB under
+    `/opt/bench/backups/` on the bench host). One thing OpenOCD does set: its configuration of
+    the target sets the three low-power bits of `DBGMCU_CR` at every connect (`0xE0042004`
+    reads `0x7`, and stays so over a reset). The firmware only sleeps; the journeys pass as
+    before.
+  - **The CRC unit of the chip loses a word written just after its reset.** Seen first at
+    01:24Z: the image of `66d823a` at `opt-level = 2` refused itself at every boot
+    (`image_unit: FAIL`; the compiler stored the first word of the manual's example one
+    instruction after the reset write). Measured in two experiments on the board (the same on
+    two boots each): the word is lost at 6 phases of the 8 of the clock of the bus with
+    nothing between the reset write and it, at all 8 with one instruction, at none with two
+    or more; a read of `DR` between the two does not help (4 phases of 8); a `dsb` after the
+    reset write loses none at any of the 32 pairs. The vendor's forum has it since 2017 for an
+    F407 ("CRC data ignored after CRC reset"); the reference manual names no time. **The fix**:
+    `firmware/src/image.rs` starts the unit over with a barrier after each reset. Verified on
+    the board: at `2` (1,962,516 bytes, `0x705b49db`) and at `"s"` (1,585,932, `0x6fa73a47`)
+    `image_unit: PASS` at all seven readings of each window and the journeys pass. It rides in
+    #48 as its own commit; the owner may ask for it to be split out.
+  - **The chip**: `DBGMCU_IDCODE` `0x10006434` (a revision `0x1000`, the F469), `CPUID`
+    `0x410fc241` (a Cortex-M4 r0p1), read through the debugger at 02:56Z, writing nothing.
+  - **The profile, in time (for #45; a comment with the table is on #45).** The firmware's own
+    figures, one image each at `66d823a`: `load_mnemonic` 871 ms at `"s"`, 1,057 at `"z"`
+    (+21 %), 611 with the five crypto crates at `3` (−30 %), 604 at `2`; `review` and `sign`
+    5.65 s and 5.74 s at `"s"`, 5.84 and 5.93 at `"z"`, 6.32 and 6.41 with the crates at `3`
+    and at `2` (+12 %); the spec parsed in 269 ms at `"s"`, 443 at `"z"`, 275 with the crates
+    at `3`, 246 to 248 at `2`. The journeys' totals move from run to run and separate nothing.
+  - **The tools on the branch**: `hw_worker.py` (`--writer openocd`, the read of `DEMCR`,
+    `--no-journey`, `--then`, the exit code) and `journey.py` (the derivation, the passphrase,
+    24 words, the lock; four probes; KNOWN FAIL; a click that names no button on the screen is
+    refused). `cargo host-test` in `rust/board` passes; `ruff` names what it named before.
+  - **Findings for other lanes.** For the research lane: `tools/run_stories.py` stops on a
+    `TypeError` (line 277) when `--image` names a raw image, where a refusal is due; the Rust
+    port is driven with `--spec`. For the wallet-stack lane: `match_templated`
+    (`rust/model/src/lib.rs:859`) is true for any clicked label, so a click naming no button
+    on the screen acts as the first entry of a templated menu (the tools refuse such a click
+    now; the model does not); a passphrase entered in the settings does not change the key
+    (`--probe passphrase`: the fingerprint stays `73c5da0a` where the passphrase gives
+    `6090b661`); and where the flash goes: `Descriptor::read_with` (32,672 bytes at `"s"`),
+    `Descriptor::from_tree` (18,974), `Descriptor::parse_descriptor` (14,760), and
+    `Miniscript::translate_pk_ctx` compiled seven times over.
+  - **The seat**: 01:16Z to 01:43Z (the candidates), 01:46Z to 01:56Z (the first experiment
+    and `main` back), 01:56Z to 02:06Z (the second), 02:08Z to 02:28Z (the third, the first
+    form of the fix, `main` back), 02:28Z to 02:53Z (the fix at `2` and at `"s"`, `main`
+    back), 02:54Z to 02:57Z (the revision of the chip read), 02:57Z to 03:19Z (the soak). The
+    seats board has a released entry for each.
+  - **Faults of this lane's**: the first experiment said nothing (its line was longer than the
+    console's short-line function keeps: 160 bytes) and a window was spent on it; a `pkill -f`
+    with a pattern that matched this lane's own shell (02:03Z; nothing lost); the first form
+    of the fix (the reset read back in `DR`) was on the board for one window before the
+    barrier replaced it, as the seats board says; the two builds in the shared target
+    directory (checkpoint 1).
+  - **Left running**: nothing of this lane's (no worker, no console, no `st-util`, no Bitcoin
+    Core of a journey). **On disk**: the lane's worktree (kept until #48 is merged or closed),
+    the scratch worktree of the experiments and this lane's target directories (removed when
+    the window closes), `/tmp/opencode/mission` (kept until #48 is merged).
+  - **Next**: the owner's word on #48 and on #45. Checkpoint 3 at 05:30Z, the last at 07:30Z;
+    the window closes by 09:30Z.
