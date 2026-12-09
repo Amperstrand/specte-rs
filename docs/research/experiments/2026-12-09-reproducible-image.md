@@ -120,3 +120,40 @@ The evidence is next to this record, in `2026-12-09-reproducible-image/`: the th
 ran (`build.sh`, `rustc-remap`, `in-the-box.sh`), one `result.json` per build, the sizes of `x` and
 `h`, and the paths and the log of `x`. `/root/bench/SEATS.md` has the holds of the seat for the run
 that put the image on the board. #113 has that run.
+
+## Later the same night: the tool, and the second host (from 22:29 UTC)
+
+`rust/board/tools/build_image.py` runs the box build from any checkout, with the toolchain that
+`rust/board/rust-toolchain.toml` pins (1.100.1). On `4ed61c7` it gave the image of this record
+again, `697304fd…`, and on `9beb203`, the image that went on the board, `b2ec4c83…`. It did so
+on ai-legion as root (a namespace of bubblewrap, and a container) and on ai-legion-small as a
+user without privileges (a container), and the ELF was the same everywhere, `1453d80a…`.
+
+Four things came out of moving the box onto another host and into a container, and the tool
+differs from `in-the-box.sh` for them:
+
+- The home of cargo was two links here (`/cargo/registry` to `/root/.cargo/registry`). rustc
+  names the directory it runs in by the path behind the link, and cargo runs it in the directory
+  of the crate: the ELF of this record carries `/root/.cargo/registry/…` in 34 places
+  (`DW_AT_comp_dir`), so it was the same on one host only. The tool binds the home of cargo.
+- The sources of the standard library are an input of the image. With them on disk the panic
+  locations of code of the standard library name the files on disk
+  (`/rustc/lib/rustlib/src/rust/library/…`); without them, the path of the build of the
+  toolchain (`/rustc/<commit>/library/…`), 20 bytes longer each. A toolchain installed without
+  `rust-src` gave another image of `9beb203`, `0d99727b…`, 160 bytes more (eight files).
+- The build script of embassy-stm32 runs `rustfmt` on the code it generates when `rustfmt` is on
+  the path, and goes on when it is not. A toolchain installed without rustfmt gave another image
+  of `9beb203`, `4165034c…`, 59 bytes apart (the panic locations of the generated code). For
+  this and for the sources the pin names the component, the box sees of the toolchain `cargo`,
+  `rustc` and what the pin names, and the tool refuses a toolchain that lacks one.
+- A container with `gcc-arm-none-eabi` and not `libnewlib-arm-none-eabi` gave the same image and
+  another ELF (the line tables of the C object of secp256k1). `image-box.Dockerfile` carries
+  both.
+
+Two things of the hosts. On both a plain user cannot make a namespace
+(`kernel.apparmor_restrict_unprivileged_userns=1`), so the second host, as `ubuntu` with the
+group of docker and nothing else, built in the container; `--check` says which box a host can
+use. And on ai-legion the container is built with `--network host`: the resolvers of its daemon
+do not answer from containers.
+
+What is still not done is the third point of "Not done", and what a release is to name.

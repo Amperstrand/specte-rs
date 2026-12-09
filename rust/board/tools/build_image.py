@@ -21,7 +21,9 @@ box can fetch. The toolchain is the one that `rust/board/rust-toolchain.toml` na
 
 The box is a mount namespace of bubblewrap (`--box bwrap`, the default: as root, or where a
 user may make a namespace of its own), or a container of docker (`--box docker`: for a user of
-the group of docker, on a host where the kernel does not let a user make a namespace). The
+the group of docker, on a host where the kernel does not let a user make a namespace, as on the
+two hosts of the lab, `kernel.apparmor_restrict_unprivileged_userns=1`). `--check` says which.
+The
 container is built from `rust/board/tools/image-box.Dockerfile` once on a host
 (`docker build -t specte-image-box:1 -f rust/board/tools/image-box.Dockerfile rust/board/tools`)
 and carries the C compiler and `arm-none-eabi-objcopy` of Ubuntu 24.04; the toolchain, the
@@ -33,9 +35,17 @@ file, the features) with the figures of the image: its length, the CRC the board
 `!identity`, and its SHA-256. The last line is `IMAGE <json>`: those three figures, the commit,
 and how many files of the checkout differ from it.
 
-The host needs the toolchain of the pin with the standard library of the target and its
-sources, and the crates of the lock file in the registry already. The build goes through `heavy`
-where there is one, as every `cargo build --release` does (`--no-queue` leaves it out).
+Two components of the toolchain are inputs of the image besides the compiler, and the pin names
+both. With the sources of the standard library (`rust-src`) on disk, the panic locations of
+code of the standard library name the files on disk (`/rustc/lib/rustlib/src/rust/library/…`);
+without them, the path of the build of the toolchain (`/rustc/<commit>/library/…`), 20 bytes
+longer each: the image of 9beb203 is another one without them, 160 bytes more. And the build
+script of embassy-stm32 runs `rustfmt` on the code it generates when it finds it, and goes on
+when it does not: without rustfmt the image of 9beb203 is another one, 59 bytes apart. So the
+tool asks for what the pin names, and the box sees of the toolchain `cargo`, `rustc` and what
+the pin names, whatever else the host has in it. The host needs the crates of the lock file in
+the registry already. The build goes through `heavy` where there is one, as every
+`cargo build --release` does (`--no-queue` leaves it out).
 
 Exit codes: 0 the image is built; 2 the host cannot build it, or the build failed; 3 the
 toolchain is not the one of the pin; 4 the image is not the one `--expect` names.
@@ -69,7 +79,7 @@ DOCKERFILE = HERE / "image-box.Dockerfile"
 IMAGE = "specte-image-box:1"
 ELF_IN_TARGET = Path(TARGET) / "release" / CRATE
 IN_THE_BOX = {
-    "PATH": "/rustc/bin:/usr/bin:/bin",
+    "PATH": "/box/bin:/usr/bin:/bin",
     "CARGO_HOME": "/cargo",
     "CARGO_TARGET_DIR": "/target",
     "HOME": "/tmp",
@@ -88,13 +98,43 @@ def first_line(*command: str) -> str:
     return said[0] if said else "?"
 
 
-def pinned(checkout: Path) -> str | None:
-    """The toolchain the checkout names, or the one of the checkout of this tool when it names
-    none (a commit of before the pin)."""
+def the_pin(checkout: Path) -> dict | None:
+    """What `rust-toolchain.toml` names for the checkout: the channel, the components and the
+    targets; or what the one of the checkout of this tool names when the checkout has none (a
+    commit of before the pin)."""
     for board in (checkout, ROOT):
         if (board / TOOLCHAIN_FILE).exists():
-            return tomllib.loads((board / TOOLCHAIN_FILE).read_text())["toolchain"]["channel"]
+            table = tomllib.loads((board / TOOLCHAIN_FILE).read_text())["toolchain"]
+            return {"channel": table["channel"], "components": table.get("components", []),
+                    "targets": table.get("targets", [])}
     return None
+
+
+WHERE_A_COMPONENT_IS = {
+    "rustfmt": (Path("bin") / "rustfmt", "the build script of embassy-stm32 formats the code it generates with it"),
+    "rust-src": (Path("lib") / "rustlib" / "src", "the panic locations of the standard library name its files"),
+    "clippy": (Path("bin") / "cargo-clippy", ""),
+}
+
+
+def what_the_toolchain_lacks(sysroot: Path, pin: dict) -> list[str]:
+    """What the toolchain has to have for the image: the programs of the build, the standard
+    library of the target, and what the pin names besides the channel. A component of which
+    this does not know where it is in the toolchain is not asked for."""
+    lacking = []
+    for program in ("cargo", "rustc"):
+        if not (sysroot / "bin" / program).exists():
+            lacking.append(f"the toolchain has no {program}")
+    for target in {TARGET, *pin["targets"]}:
+        if not (sysroot / "lib" / "rustlib" / target / "lib").is_dir():
+            lacking.append(f"the toolchain has no standard library for {target} "
+                           f"(rustup target add {target} --toolchain {pin['channel']})")
+    for component in pin["components"]:
+        where, why = WHERE_A_COMPONENT_IS.get(component, (None, ""))
+        if where is not None and not (sysroot / where).exists():
+            lacking.append(f"the toolchain has no {component}, which the pin names{f', and {why}' if why else ''} "
+                           f"(rustup component add {component} --toolchain {pin['channel']})")
+    return lacking
 
 
 def the_sysroot(checkout: Path, given: Path | None) -> tuple[Path | None, str]:
@@ -118,14 +158,20 @@ def rustc_verbose(sysroot: Path) -> dict[str, str]:
 
 
 @contextlib.contextmanager
-def the_links() -> Iterator[Path]:
-    """A directory of the user that is the home of cargo in the container, for as long as the
-    build lasts: the registry and the git checkouts of the host are bound in it."""
-    links = Path(tempfile.mkdtemp(prefix="cargo-of-the-box-"))
+def the_dir_of_the_box(sysroot: Path, pin: dict) -> Iterator[Path]:
+    """A directory of the user, for as long as the build lasts. Its `bin` is what the box is to
+    see of the toolchain: `cargo`, `rustc`, and a component only where the pin names it. The
+    links name the toolchain where the box has it, `/rustc`, not where the host has it. In the
+    container the directory is the home of cargo as well."""
+    del sysroot
+    box = Path(tempfile.mkdtemp(prefix="box-of-the-image-"))
     try:
-        yield links
+        (box / "bin").mkdir()
+        for program in ("cargo", "rustc", *(["rustfmt"] if "rustfmt" in pin["components"] else [])):
+            (box / "bin" / program).symlink_to(Path("/rustc") / "bin" / program)
+        yield box
     finally:
-        shutil.rmtree(links)
+        shutil.rmtree(box)
 
 
 def the_home_of_cargo() -> list[tuple[Path, str]]:
@@ -153,18 +199,19 @@ def docker(image: str, jobs: int, bound: list[tuple], workdir: str | None = None
     ]
 
 
-def the_build(box: str, image: str, checkout: Path, sysroot: Path, target_dir: Path, links: Path, features: list[str],
-              jobs: int) -> list[str]:
+def the_build(box: str, image: str, checkout: Path, sysroot: Path, target_dir: Path, private: Path,
+              features: list[str], jobs: int) -> list[str]:
     """The command of the build. No flag is given to the compiler: every path it is told, and
     every path cargo hashes, is the same whatever the real ones are."""
-    cargo = ["/rustc/bin/cargo", "build", "--release", "-p", CRATE,
+    cargo = ["/box/bin/cargo", "build", "--release", "-p", CRATE,
              *(["--features", ",".join(features)] if features else []), "--locked", "--offline"]
     if box == "docker":
-        bound = [(links, "/cargo"), *the_home_of_cargo(), (checkout, "/src"), (target_dir, "/target"),
-                 (sysroot, "/rustc", "readonly")]
+        bound = [(private, "/cargo"), *the_home_of_cargo(), (checkout, "/src"), (target_dir, "/target"),
+                 (sysroot, "/rustc", "readonly"), (private / "bin", "/box/bin", "readonly")]
         return [*docker(image, jobs, bound, "/src/rust/board"), *cargo]
     return [
         "bwrap",
+        "--unshare-user",
         "--bind", "/", "/",
         "--dev", "/dev",
         "--proc", "/proc",
@@ -176,7 +223,8 @@ def the_build(box: str, image: str, checkout: Path, sysroot: Path, target_dir: P
         "--dir", "/cargo",
         *(part for source, at in the_home_of_cargo() for part in ("--bind", str(source), at)),
         "--bind", str(target_dir), "/target",
-        "--bind", str(sysroot), "/rustc",
+        "--ro-bind", str(sysroot), "/rustc",
+        "--ro-bind", str(private / "bin"), "/box/bin",
         *[part for name, value in IN_THE_BOX.items() for part in ("--setenv", name, value)],
         "--setenv", "CARGO_BUILD_JOBS", str(jobs),
         "--chdir", "/src/rust/board",
@@ -196,12 +244,12 @@ def said(command: list[str], log: Path) -> bool:
     return True
 
 
-def build(box: str, image: str, checkout: Path, sysroot: Path, target_dir: Path, out: Path, links: Path,
+def build(box: str, image: str, checkout: Path, sysroot: Path, target_dir: Path, out: Path, private: Path,
           features: list[str], jobs: int, queue: bool) -> float | None:
     """The build in the box, and how long it took; None when it failed. The ELF and the image
     are in `out` after it, and what cargo said in `<out>/build.log`."""
     target_dir.mkdir(parents=True, exist_ok=True)
-    command = the_build(box, image, checkout, sysroot, target_dir, links, features, jobs)
+    command = the_build(box, image, checkout, sysroot, target_dir, private, features, jobs)
     began = time.monotonic()
     (out / "build.log").write_text(f"{' '.join(command)}\n")
     if not said([*(["heavy"] if queue and shutil.which("heavy") else []), *command], out / "build.log"):
@@ -244,12 +292,14 @@ def main() -> int:
     if not (checkout / "rust" / "board" / "Cargo.toml").exists():
         print(f"2 {checkout} is not a checkout of the repository")
         return 2
-    channel = pinned(checkout)
-    if channel is None:
+    pin = the_pin(checkout)
+    if pin is None:
         print("2 no rust/board/rust-toolchain.toml names the toolchain")
         return 2
+    channel = pin["channel"]
     print(f"- checkout {checkout}")
-    print(f"- toolchain of the pin: {channel}")
+    print(f"- toolchain of the pin: {channel}; components {', '.join(pin['components']) or 'none'}; "
+          f"targets {', '.join(pin['targets']) or 'none'}")
     sysroot, wrong = the_sysroot(checkout, args.sysroot)
     if sysroot is None:
         print(f"2 {wrong}")
@@ -266,15 +316,19 @@ def main() -> int:
         for program, package in (("bwrap", "bubblewrap"), ("arm-none-eabi-objcopy", "binutils-arm-none-eabi")):
             if not shutil.which(program):
                 missing.append(f"{program} is not on the host (the package {package})")
+        namespace = subprocess.run(["bwrap", "--unshare-user", "--unshare-net", "--ro-bind", "/", "/", "--dev", "/dev",
+                                    "--proc", "/proc", "true"], capture_output=True, text=True)
+        if namespace.returncode != 0:
+            missing.append("this user cannot make a mount namespace here, and the build needs one: "
+                           f"{(namespace.stderr.strip() or namespace.stdout.strip()).splitlines()[0][:160]} "
+                           "(--box docker needs none)")
     elif not shutil.which("docker"):
         missing.append("docker is not on the host")
     elif subprocess.run(["docker", "image", "inspect", args.image], capture_output=True).returncode != 0:
         missing.append(f"the image {args.image} is not built on the host: docker build -t {args.image} -f {DOCKERFILE} {HERE}")
-    if not (sysroot / "lib" / "rustlib" / TARGET / "lib").is_dir():
-        missing.append(f"the toolchain has no standard library for {TARGET} (rustup target add {TARGET})")
-    if not (sysroot / "lib" / "rustlib" / "src").is_dir():
-        missing.append("the toolchain has no sources (rustup component add rust-src)")
-    if not (cargo_home() / "registry" / "src").is_dir():
+    missing.extend(what_the_toolchain_lacks(sysroot, pin))
+    registry = cargo_home() / "registry"
+    if not any((registry / part).is_dir() for part in ("cache", "src")):
         missing.append(f"the registry at {cargo_home()} has no crate (cargo fetch --locked in rust/board)")
     if missing:
         print("2 the host cannot build the image:")
@@ -296,10 +350,10 @@ def main() -> int:
     else:
         print(f"- box: bubblewrap {first_line('bwrap', '--version')}")
     print(f"- in the box: /src={checkout}, /cargo=registry and git of {cargo_home()}, /target={target_dir}, "
-          f"/rustc={sysroot}")
+          f"/rustc={sysroot}, /box/bin=cargo, rustc{', rustfmt' if 'rustfmt' in pin['components'] else ''}")
     print(f"- features {','.join(features) or 'none'}; {args.jobs} jobs")
-    with the_links() as links:
-        seconds = build(args.box, args.image, checkout, sysroot, target_dir, out, links, features, args.jobs,
+    with the_dir_of_the_box(sysroot, pin) as private:
+        seconds = build(args.box, args.image, checkout, sysroot, target_dir, out, private, features, args.jobs,
                         not args.no_queue)
     if seconds is None:
         return 2
@@ -317,6 +371,7 @@ def main() -> int:
         "elf": {"bytes": len(elf_bytes), "sha256": hashlib.sha256(elf_bytes).hexdigest()},
         "box": args.box,
         "container": container,
+        "pin": pin,
         "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "seconds": round(seconds, 1),
     }
