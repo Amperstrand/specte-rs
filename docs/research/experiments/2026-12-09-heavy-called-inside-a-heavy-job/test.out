@@ -1,0 +1,64 @@
+     plain: heavy echo: 0.01s
+ok   plain: heavy echo
+ok   plain: start is in the journal
+     nested: heavy heavy echo: 0.02s
+ok   nested: heavy heavy echo runs at once
+ok   nested: the journal says nested
+     nested through python: 0.04s
+ok   nested through python (close_fds): runs at once
+     nested with the environment cleared: 0.01s
+ok   nested with env -i: runs at once
+     a nested call that drops both: waited the 4.00s of the limit
+ok   a nested call that drops both waits, as before (the limit of the guard)
+     second of two: 2.51s
+     the second waited 2.51s
+ok   the queue still holds (second waited for the first)
+     stale HEAVY_JOB: 0.03s
+ok   a stale HEAVY_JOB queues like any call
+     HEAVY_JOB of an ancestor: 0.01s
+ok   HEAVY_JOB naming a live ancestor is believed (it is heavy's own word)
+ok   the exit code is the command's
+ok   cargo: sccache, and HEAVY_JOB for the children (RUSTC_WRAPPER=sccache SCCACHE_DIR=/var/cache/sccache HEAVY_JOB=3409084)
+ok   cargo, nested: the same environment
+ok   no cargo: no sccache environment
+passed 14, failed 0
+done : [3408325] rc=0: echo inner
+done : [3408317] rc=0: HEAVY echo inner
+queue: [3408341] root: python3 -c import subprocess, sys; sys.exit(subprocess.run(['HEAVY', 'echo', 'via-python']).returncode)
+start: [3408341] root: python3 -c import subprocess, sys; sys.exit(subprocess.run(['HEAVY', 'echo', 'via-python']).returncode)
+start: [3408350] root: echo via-python (nested in 3408341: no queue)
+done : [3408350] rc=0: echo via-python
+done : [3408341] rc=0: python3 -c import subprocess, sys; sys.exit(subprocess.run(['HEAVY', 'echo', 'via-python']).returncode)
+queue: [3408365] root: env -i PATH=/root/.local/bin:/root/.bun/bin:/root/.cargo/bin:/root/.opencode/bin:/root/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/usr/loca
+start: [3408365] root: env -i PATH=/root/.local/bin:/root/.bun/bin:/root/.cargo/bin:/root/.opencode/bin:/root/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/usr/loca
+start: [3408373] root: echo via-descriptor (nested in inherited: no queue)
+done : [3408373] rc=0: echo via-descriptor
+done : [3408365] rc=0: env -i PATH=/root/.local/bin:/root/.bun/bin:/root/.cargo/bin:/root/.opencode/bin:/root/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/usr/loca
+queue: [3408389] root: env -i PATH=/root/.local/bin:/root/.bun/bin:/root/.cargo/bin:/root/.opencode/bin:/root/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/usr/loca
+start: [3408389] root: env -i PATH=/root/.local/bin:/root/.bun/bin:/root/.cargo/bin:/root/.opencode/bin:/root/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/usr/loca
+queue: [3408397] root: echo late
+queue: [3408730] root: sleep 3
+start: [3408730] root: sleep 3
+queue: [3408777] root: sh -c date +%s.%N
+done : [3408730] rc=0: sleep 3
+start: [3408777] root: sh -c date +%s.%N
+done : [3408777] rc=0: sh -c date +%s.%N
+queue: [3409022] root: echo stale
+start: [3409022] root: echo stale
+done : [3409022] rc=0: echo stale
+start: [3409058] root: echo by-contract (nested in 3408287: no queue)
+done : [3409058] rc=0: echo by-contract
+queue: [3409072] root: sh -c exit 7
+start: [3409072] root: sh -c exit 7
+done : [3409072] rc=7: sh -c exit 7
+queue: [3409084] root: cargo build --release
+start: [3409084] root: cargo build --release
+done : [3409084] rc=0: cargo build --release
+queue: [3409095] root: HEAVY cargo build --release
+start: [3409095] root: HEAVY cargo build --release
+start: [3409103] root: cargo build --release (nested in 3409095: no queue)
+done : [3409103] rc=0: cargo build --release
+done : [3409095] rc=0: HEAVY cargo build --release
+queue: [3409112] root: sh -c echo "${RUSTC_WRAPPER:-none} ${SCCACHE_DIR:-none}"
+start: [3409112] root: sh -c echo "${RUSTC_WRAPPER:-none} ${SCCACHE_DIR:-none}"
+done : [3409112] rc=0: sh -c echo "${RUSTC_WRAPPER:-none} ${SCCACHE_DIR:-none}"

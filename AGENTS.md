@@ -45,6 +45,11 @@ otherwise in that session. An improvement session uses `docs/prompts/process-imp
   `tests/robot/`, `spec/stories/recorded*.json`, `spec/legacy-map.json`, `port/map.json`.
 - Another lane's worktree, branch or running unit is not touched. Nothing a session runs
   kills a process it did not start.
+- Heavy jobs run one at a time, through `heavy` on the host. Nothing inside a heavy job
+  calls `heavy` again, and no command begins `heavy heavy`: `tools/specgen/verify_tier.py`
+  already runs its cargo build through `heavy`, so it runs plainly. Since 2026-12-09 a
+  `heavy` inside a heavy job does not queue: it runs in that job's turn, and the journal
+  says `nested`.
 - Hardware is owner-gated: no flashing and no device action without the owner's word for
   that action.
 - Test material is synthetic (the test mnemonic of the stories). No real secret, key or seed
