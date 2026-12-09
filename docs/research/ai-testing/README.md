@@ -139,6 +139,20 @@ within 20-25 screen loads once a memory-hungry screen is involved.
 Outside the tap: a driver that crashes leaves `micropython_unix` and its `/tmp/specter-sim-*`
 directory behind (four leftover directories at one point in this lane; all removed).
 
+**Measured again on 2026-12-09, before this branch was to be merged (recovery session).** The
+simulator boots with about twice the free heap it had that day (560 KB after boot and PIN against
+304 KB), so the story of eight cycles passes on the tap of `main` too: eight visits cost about
+300 KB and no longer exhaust it. The leak is unchanged. `e2_heap.py` over 15 cycles, on the tap
+of `main` (`460931c`): 499 KB free at the first return to the menu and 118 KB at the fifteenth,
+27 KB lost per cycle on average (37 KB where nothing else is collected), registries growing from
+9 to 65 buttons and labels and from 44 to 436 callback entries. With the fix, same tree: 529 KB
+free at every return, +25 bytes per cycle, registries constant at 4, 4, 15 and 15. The story was
+therefore lengthened from 8 to 30 cycles, so that it fails again on a tap that leaks: on the tap
+of `main` it ends in `TimeoutError: no ack for command {'cmd': 'click', 'text': 'Back'}`, the
+simulator no longer answering; with the fix it passes in the nightly suite on the spec model, on
+rust_sim and on legacy_sim (60 of 60 each). Since #81 a story that passes through a stand-in in
+the Rust model is named in `rust/model/tests/fallbacks.json`; this one is named there with three.
+
 ### 4.2 The tap is faithful until a screen re-installs a callback [verified]
 
 The tap's `_press` calls the button's registration-time callback and passes `set_value(True)` for
@@ -323,9 +337,36 @@ Reproduce the main claim from the worktree root:
 
 ```
 tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE \
-  --variable SPECTER_TARGET:legacy_sim tests/robot/nightly/research.robot     # PASS
-git show 8c60cd2:tools/legacy_sim/trace_sim.py > tools/legacy_sim/trace_sim.py  # the old tap
-# the same Robot command now FAILS at the 4th opening; then restore the fix:
+  --variable SPECTER_TARGET:legacy_sim tests/robot/nightly/research.robot     # PASS (30 cycles)
+git show origin/main:tools/legacy_sim/trace_sim.py > tools/legacy_sim/trace_sim.py  # a tap without the fix
+# the same Robot command now FAILS: the simulator no longer answers a click on Back; then restore the fix:
 git checkout -- tools/legacy_sim/trace_sim.py
-CARGO_TARGET_DIR=<private target dir> tools/gate.sh all                          # PASS, 55/55 x3
+CARGO_TARGET_DIR=<private target dir> tools/gate.sh all                          # PASS
 ```
+
+On 2026-12-06, with a simulator that booted with 304 KB free, the story of eight cycles failed at
+the fourth opening. On the simulator of 2026-12-09, which boots with 560 KB free, eight cycles pass
+on a tap that leaks, which is why the story now has thirty (4.1). The heap probe shows the leak on
+either simulator: `tools/netns-exec .venv/bin/python docs/research/ai-testing/scripts/e2_heap.py`
+(with `CYCLES=15`), about 27 KB lost per cycle without the fix and none with it.
+
+## 10. To land this branch
+
+Written on 2026-12-09, when the branch had been merged with `main` (`460931c`) and gated green but
+was not landed: four lanes were changing the same generated files that evening. For whoever lands
+it, when `main` is quiet:
+
+1. `git merge origin/main` into the branch. The conflicts are generated files; take the version of
+   `main` for each.
+2. Write them again from the merged sources, in this order: `tools/compile_spec.py`, then
+   `tools/gen_robot.py`; `tools/gate.sh all` (it writes `build/robot-*/output.xml`); then
+   `tools/gen_port_map.py`, which writes `port/map.json` from those outputs (it refuses to write
+   without them, and a map written from the outputs of an older tree is wrong); then
+   `tools/legacy_map.py --write`, the legacy map taking its counts from the port map; then
+   `tools/gen_port_map.py --check` and `tools/legacy_map.py --check`.
+3. `rust/model/tests/fallbacks.json` names `edge.xpub-repeat` with 3. A story that passes through
+   a stand-in in the Rust model is named there (#81), or `stories_replay_in_the_model` fails.
+4. `tools/gate.sh all` again, on the committed result: `== gate result: PASS`.
+5. The nightly suite is not in the gate. `tools/netns-exec .venv/bin/robot --pythonpath python
+   --log NONE --report NONE --variable SPECTER_TARGET:legacy_sim tests/robot/nightly` (and on
+   `spec` and on `rust_sim`): 60 of 60 on each.
