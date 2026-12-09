@@ -45,6 +45,9 @@ part of done; secrets never stored.
 | Slint is `GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0` | crates.io licence field |
 | All crates named in the stub map exist on crates.io; three in-house ones are git-only | crates.io API |
 | The root filesystem was 99% full (12 GB free) | `df` |
+| In-house firmware for the same board exists: `micronuts` (0BSD, about 50k lines of Rust, 2026-11-24) | first-hand read on 2026-12-05: `README.md` workspace map, `firmware/Cargo.toml`, `micronuts-app/src/hardware.rs` | hardware wallet firmware for the STM32F469I-Discovery with `embassy-stm32`, `embassy-usb`, `embedded-graphics`, `gm65-scanner` and the BSP `embassy-stm32f469i-disco` (git `rev 1c0dd34`); an application core shared by firmware and simulator behind the `MicronutsHardware` trait; examples `native_sim` (SDL2 window with the same `embedded-graphics` code), `shotui` (screenshot to PNG), `journey`; a labgrid QR rig under `tools/hil` |
+| The smartcard stack for the Specter shield exists: `ccid-firmware-rs` (GPL-2.0-or-later, about 57k lines, last commit 2026-12-05) | first-hand read: `README.md`, crate manifests | primary target "STM32F469-DISCO / Specter DIY Shield Lite / ISO 7816 contact slot", T=0/T=1 with PIN; crates `ccid-core` (5.6k lines), `ccid-service` (11.5k), `ccid-protocol`, `card-interface`, `boards`; host tools `specter_card_model.py`, `specter_sim_relay.py`, `vpcd_card_server.py` |
+| The specte-rs lane does not build on either | `rg` over `/root/rewrite/specte-rs/docs` and `rust/` on 2026-12-05: no mention of `micronuts`, `ccid-firmware` or `microfips` outside this playbook | the lane is re-creating a simulator and hardware seam that exist in-house; this is an owner decision, not the supervisor's |
 
 ## 3. The insight, stated precisely
 
@@ -130,6 +133,89 @@ test-bed and board items survive as Parts 01, 07 and 11.
 **D12 - The bench is by hand.** Owner rule for the host. Agents prepare code and runbooks; the
 owner triggers sessions and performs physical actions.
 
+**D13 - Reuse first, licensing later (owner, 2026-12-05 afternoon).** The owner's words: "we can
+worry about licensing issues later. If you find prior art or libraries that have already done
+most of the heavy lifting we should strongly consider using them. We are able to adopt our
+licensing according to whatever is needed or do a rewrite later." This supersedes the clean-room
+part of D08 and defers the licence work of Part 04. It changes the plan from "write shared
+crates" to "adopt and adapt": Part 05 is suspended because the ISO 7816 and CCID stack exists in
+`ccid-firmware-rs` and is the primary firmware for the Specter shield on the F469. A reuse survey
+(Part 00) now precedes every new crate. D02, D03 and D06 (structure, legacy as approver, the
+acceptance ladder) are untouched.
+
+**D15 - One core, several skins (owner, 2026-12-05, 22:20).** The owner's words: "what we could be
+
+    doing is this in parallel where we make a generic rust hardware wallet where we can do various
+    tasks both 'in the way of seedsigner' and 'in the way of specter-diy'. its just skinning on top of
+    fairly basic wallet operations". Reading, to be confirmed by the capability map (Part 00b): the
+    wallet operations are few and both devices run them on the same Python library (`embit`); in Rust
+    they are calls into `bitcoin`, `miniscript` and `bip39`. A skin is a behaviour pack (screens, flows,
+    stories, paths offered, QR formats accepted) over one core. Not skin: the hardware a flow needs,
+    the state model (stored wallets under a PIN versus stateless by session), the navigation model
+    (touch menus versus a button-driven stack of screens), and the security core. Generic-ness is
+    measured, not designed: the second pack must run without a change to the core. No separate
+    "generic wallet" project: two tracks on one core, the lane's Specter pack and a SeedSigner pack
+    crawled from the real device the way the lane crawled the legacy firmware. Moves Part 10 from
+    "later" to a parallel track; starts when the capability map has shown what is core.
+
+    Evidence (capability map, 2026-12-05 22:51): Specter DIY and SeedSigner share 19 of the 28
+    mapped capabilities, among them all thirteen wallet operations. The nine they do not share are
+    hardware and policy: the random source, the smartcard, firmware update, power, the PIN, the
+    wipe, the desktop link, the wallet registry, and PSBT finalization (neither device has one).
+    Signing a PSBT is one operation with two flows: SeedSigner signs with the master root of one
+    chosen seed and holds the whole PSBT in memory; Specter DIY streams the PSBT input by input
+    into a file and signs with keys derived from registered wallet descriptors. For a small-RAM
+    board the streamed flow is the core; the other is a skin.
+
+    Evidence (SeedSigner survey, 2026-12-06 09:08, `seed-signer/README.md`): SeedSigner at `de8de4f`
+    crawled by script, nothing executed: 57 modules, 124 View classes, 58 screen classes, 339
+    navigation calls (254 distinct edges), 583 user-visible strings. Nine constructs a second skin
+    needs were tested against the lane's vocabulary (`spec/` and `python/specter_harness/spec.py`):
+    two fit unchanged (the back control; host transport, which SeedSigner does not have), seven
+    need an addition to the vocabulary (theme tokens per display driver, an icon table, screen
+    bases for keyboard, camera preview and splash, menus built from model variables, a flow state
+    machine, a session seed list and a settings table, a `scan` story step), none needs a change to
+    the core. The Specter-specific places in the model code are four and small (where `$pop` on an
+    empty stack lands, templated labels matched against a fixed list, the variable `digits` writes,
+    the `set` keys of wallet lists). So the skin claim holds at the level of the vocabulary. Not
+    shown yet: that the lane's validator accepts the drafted pack (its replay needs the additions
+    above), and that the pack drives the core on a board. Those are Part 10b.
+
+**D16 (taken 2026-12-06 by the owner's go on the report that proposed it; the owner may overrule): parity with a defect of the legacy.** The
+    Bitcoin Core check of Part 09b showed that the legacy device signs a digest Bitcoin rejects
+    under SIGHASH_SINGLE on a non-SegWit input above index 0 (root cause in embit, also in the
+    released 0.8.0 that SeedSigner pins; `findings/2026-12-06-embit-sighash-single.md`). The Rust
+    crate's signature is accepted. Proposal: the rewrite does not reproduce a defect of the
+    legacy; it keeps the behaviour Bitcoin accepts and records the difference in the ledger of
+    known deviations. The legacy's recorded calls in that corner are counted, never recorded as
+    vectors. That is how the vectors are built. The upstream report is still gated: a draft is
+    written only when the owner asks for it, and nothing is posted without approval of the draft.
+
+    Two consequences for the owner: whether to report the defect upstream (a draft is written
+    only on request, and nothing is posted without the owner's approval of the shown draft), and
+    whether the lane's stories for signing must name the corner.
+
+**D17 (proposed 2026-12-06; awaiting the owner): how the second skin is built.** Proposal: Part 10b
+writes the SeedSigner pack (screens, menus, flows, stories) in the lane's vocabulary on its own
+branch of specte-rs, `amperstrand/seed-signer-skin`, in a separate worktree, from the drafts of
+`seed-signer/`. The seven additions to the vocabulary go to the lane as a note with the exact
+places; the lane decides whether they enter `python/specter_harness/spec.py` and
+`tools/validate_spec.py`, or sit behind a skin flag. The pack is replayed against the lane's model
+until its stories pass the validator. The oracle comes later: SeedSigner driven in dev mode the way
+the legacy firmware was crawled (the owner's device, the owner present). Alternatives: (a) fold the
+additions into the lane's model at once on one branch, one owner: faster, but two owners on one
+branch; (b) wait until the Specter pack is complete on the board: safe, but the generic-ness of the
+core would be designed, not measured. Cost: one narrow agent run for the pack, one for the replay;
+no bench time. Decisions needed from the owner: the go for 10b, and whether the lane takes the
+seven additions.
+
+**D14 - No reinvented wheels (owner, 2026-12-05, evening).** The owner's words: "we should not
+reinvent the wheel and better to just mock things up or use existing ecosystem libraries where
+appropriate." Measured on the Part 09 crate at 19:10: 2,243 lines, of which 779 were a descriptor
+parser with 42 own functions and 4 calls into `miniscript`, and 183 were encoders the `bitcoin`
+crate ships; zero own hash or curve code. Own code is limited to the hardware seam, legacy-parity
+glue and mocks. D13 said whose code to reuse; D14 says how little of our own to write.
+
 ## 5. Verified versus assumed
 
 Verified first-hand (see section 2 for how): the test counts and pass results; the port hazards;
@@ -204,6 +290,20 @@ Assumed or estimated, not verified:
   agent had not run enough sessions to see it, and neither result was a lie. Lesson for the
   protocol: the supervisor re-runs every gate, and concurrency gates under at least 16 sessions.
   An agent's green run is a claim, not evidence.
+- I wrote a plan with a clean-room crate for the smartcard protocol and a licence policy pack
+  before opening the in-house repositories to see what they already contain. They contain the
+  stack for this very board and shield (`micronuts`, `ccid-firmware-rs`). The owner then
+  directed: reuse first, licensing later (D13). Lesson: a reuse survey precedes every part that
+  writes a new crate; a repo listed by name is not a repo that has been read.
+- My Part 00 task file carried three wrong premises of its own: I wrote 256 KB of RAM (the chip
+  has 320 KiB plus 64 KiB tightly coupled), BBQR among the QR formats (the fork handles BC-UR
+  only) and a HID desktop link (it is a USB CDC port with a line protocol). The survey agent
+  found all three in its first minutes. Chip and protocol facts belong in the verified column
+  only after a source has been read.
+- I launched the Part 05 agent minutes before that directive arrived. It was retired with no
+  prompt sent. The sequence start-then-prompt leaves a window in which a stale task can be
+  handed to an agent; the task file's premises are re-read against the latest direction
+  immediately before the prompt goes out.
 - I did not know that `bitcoind -version` writes a file. It rewrites `settings.json` in the
   datadir it is given, `/root/.bitcoin/` by default. Today's runs (the agent's and mine) rewrote
   that file; it holds only the generator's warning and nothing live uses the directory.

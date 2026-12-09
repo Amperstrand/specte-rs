@@ -1,0 +1,19 @@
+crate                                            bytes  share
+secp256k1-sys (C)                              1144106  67.8%
+miniscript                                      188416  11.2%
+bitcoin                                          77588   4.6%
+secp256k1                                        63278   3.7%
+specte-wallet                                    51552   3.1%
+bitcoin_hashes                                   43590   2.6%
+other                                            38894   2.3%
+core                                             25930   1.5%
+wallet-probe                                     23938   1.4%
+bip39                                             8092   0.5%
+compiler_builtins                                 4546   0.3%
+hex-conservative                                  4378   0.3%
+alloc                                             3584   0.2%
+unicode-normalization                             3424   0.2%
+bech32                                            2572   0.2%
+bitcoin-io                                        2030   0.1%
+base58ck                                          1940   0.1%
+total                                          1687858   (4655 symbols)

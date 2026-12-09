@@ -155,6 +155,7 @@
     },
     "input.passphrase": {
       "screen": "input",
+      "buttons": [" Back", " Done"],
       "title": "Enter your passphrase:",
       "note": "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!",
       "source": "src/gui/async_gui.py:76 (AsyncGUI.get_input)"
@@ -309,10 +310,7 @@
       "title": "First enter your old PIN code",
       "note": "Do you recognize these words?",
       "with_cancel": true,
-      "buttons": [
-        "Next ",
-        " Cancel"
-      ],
+      "buttons": ["\uf053 Cancel", "Next \uf054"],
       "source": "src/keystore/ram.py:353 (RAMKeyStore.change_pin)"
     },
     "alert.pin_changed": {

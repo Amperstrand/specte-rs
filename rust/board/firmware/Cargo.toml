@@ -1,0 +1,43 @@
+[package]
+name = "specte-board"
+description = "specte-rs on the STM32F469I-DISCO board: embassy and the Amperstrand BSP, the spec, the model, the session and the renderer wired to the panel, the touch controller and the console"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "specte-board"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+cortex-m = { workspace = true }
+cortex-m-rt = { workspace = true }
+embassy-executor = { workspace = true }
+embassy-stm32 = { workspace = true }
+embassy-stm32f469i-disco = { workspace = true }
+embassy-time = { workspace = true }
+embedded-graphics = { workspace = true }
+embassy-futures = { workspace = true }
+embedded-io-async = { workspace = true }
+linked_list_allocator = { workspace = true }
+serde_json = { workspace = true }
+specte-crypto = { path = "../../crypto", default-features = false, optional = true }
+specte-device = { path = "../device" }
+specte-model = { workspace = true }
+specte-render = { path = "../render" }
+static_cell = { workspace = true }
+stm32-metapac = { workspace = true }
+
+[features]
+default = []
+# The real wallet behind the model's `Crypto` seam instead of the recorded answers, with
+# the small tables of secp256k1 and of the hash functions (`low-memory` of
+# `specte-crypto`). With the full tables the wallet does not link: 3,182,604 bytes of
+# flash, 1,085,452 over what the board has. With the small tables it links at
+# `opt-level = "s"` and not at `opt-level = 3` (5,580 bytes over; the README has the
+# figures). The key comes from the entropy of the chip (`stm32-rng`), or from words.
+wallet = ["dep:specte-crypto", "specte-crypto/low-memory"]

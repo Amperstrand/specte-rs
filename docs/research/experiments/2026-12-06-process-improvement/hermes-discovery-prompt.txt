@@ -1,0 +1,14 @@
+Wake for specte-rs. You are in the repository.
+
+Rules for this run: READ ONLY. Do not create, modify, move or delete any file. Do not run a
+git command that changes anything. Do not start, stop or re-arm any service or scheduler. Do
+not run tests, builds, crawls or simulators. Do not go into /root/src/worktrees. Do not
+create a cron job or a scheduled task. If a command you want to run would write, skip it.
+
+Do what the files you were given at start tell a session to do at the start, then answer in
+under 350 words:
+1. The files you read, in the order you read them.
+2. The task you would claim next, with its backlog id, and why that one.
+3. The first thing you would do in that task.
+4. Anything in what you read that looks wrong, stale or contradictory; otherwise "nothing found".
+5. Which rules you would need the owner to lift before you could start that task.

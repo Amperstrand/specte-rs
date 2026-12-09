@@ -93,6 +93,7 @@
     },
     "wallet.name_input": {
       "screen": "input",
+      "buttons": [" Back", " Done"],
       "title": "Name your wallet",
       "note": "",
       "suggestion": "{{Native|Nested|Legacy|Taproot|Wallet}} {{account}}",
@@ -206,6 +207,7 @@
     },
     "storage.name": {
       "screen": "input",
+      "buttons": [" Back", " Done"],
       "title": "Enter a name for this seed",
       "note": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!",
       "source": "src/keystore/flash.py:308 (get_input)"

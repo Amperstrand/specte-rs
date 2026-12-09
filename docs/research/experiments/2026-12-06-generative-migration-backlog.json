@@ -1,8 +1,8 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Proposed additions to docs/research/experiment-backlog.json from the generative-migration session of 2026-12-06 (unattended, worktree research/generative-migration at 76d2683). Same schema as the backlog; ids use the prefix GEN so they cannot collide with IMP entries. Not applied to the backlog: that file belongs to the owner's loops. Entries carry a measured line in the backlog's own form since GEN-018. Every number was measured on 2026-12-06, or on 2026-12-07 where an evidence line says so, and must be re-measured before it is quoted.",
- "updated": "2026-12-07T1357:00Z",
- "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done",
+ "updated": "2026-12-08T22:20:00Z",
+ "source": "docs/research/experiments/2026-12-06-generative-migration-report.md ; the addendum of 2026-12-07 measured GEN-001 as a patch ; the run of 2026-12-07 07:00 UTC measured GEN-009 as two patches and added GEN-013 ; 2026-12-07 07:48 UTC: GEN-001 and GEN-009 landed on main (6661081); GEN-014 and GEN-015 added from the landing run ; 2026-12-07 09:55 UTC: second landing run (6bea5bb, 4e8f9f2 on 219f7b5); GEN-016 fixed, GEN-017 added ; 2026-12-07 10:42 UTC: verification ladder and whole-snapshot comparison (cd4a96c); GEN-018 to GEN-021 added; GEN-015 and GEN-017 measured as tested proposals on branch infra/verify-proposals ; 2026-12-07 11:30 UTC: E7 whole button lists; GEN-022 added ; 2026-12-07 12:30 UTC: #13 merged; E7 corrected; GEN-022 rewritten, GEN-023 added ; 12:45 UTC: button_diff compares with the same rule on both sides; GEN-022 and GEN-023 carry the counts taken again ; 13:57 UTC: pull request #14 merged on the owner's word; GEN-023 done ; E8: the eleven button checks, one decision per class (GEN-024, GEN-025) ; 14:44 UTC: pull request #17 merged on the owner's word; GEN-024 done ; 12-08: the PIN row proposed with a rule of the view model (pull request #26); main's two models disagree after host requests (GEN-026); the parity's blind spot (GEN-027)",
  "priority_values": {
   "P1": "the gate must mean what it says before more work is judged by it",
   "P2": "throughput and discovery",
@@ -453,27 +453,33 @@
   },
   {
    "id": "GEN-013",
-   "title": "The legacy executor taps one popup per host request",
+   "title": "Every executor taps one popup per host request; the spec model's two-phase path leaves the answer unset",
    "kind": "process-improvement",
    "category": "test-quality",
    "priority": "P2",
-   "status": "measured",
-   "hypothesis": "A host request with two popups (addwallet of a wallet whose key is not ours: warning, then wallet prompt) cannot be driven on the firmware simulator: the executor taps the first and waits 60 s for an answer that never comes.",
+   "status": "owner-decision",
+   "hypothesis": "A host request with two popups (addwallet of a wallet whose key is not ours: warning, then wallet prompt) cannot be driven on the firmware simulator: the executor taps the first and waits 60 s for an answer that never comes. The spec target fails the same story the same way: its driver (SpecUSB.query) lets the harness click once and then answers from the command tables, and the model's two-phase path marks the request left after the first popup and never sets the answer on the second.",
    "evidence": [
     "build/specgen/gen009/legacy-firmware.log, gen.029: 'Host Request And Confirm' ends in _queue.Empty after the popup check passed (2026-12-07)",
     "python/specter_harness/legacy_sim.py:195-216: UsbChannel.query calls before_response once, then reads the answer; keywords.py:192-232: Host Request And Confirm has one button",
     "The spec and Rust executors drive both popups (the models loop until the request is answered)",
     "build/specgen/main6661081/legacy-output.xml, gen.035: popup check passes (Warning!), then _queue.Empty; gen.034 (Cancel) passes with the answer 'error: User cancelled'",
-    "build/specgen/landing-2/robot-rust-tier/output.xml, gen.035: 'error: Device is busy' after one Confirm (2026-12-07)"
+    "build/specgen/landing-2/robot-rust-tier/output.xml, gen.035: 'error: Device is busy' after one Confirm (2026-12-07)",
+    "build/specgen/proposals/pinorder/verify-merge-8713806/robot-spec/output.xml and robot-rust_sim/output.xml: gen.029 fails on the answer of the request",
+    "python/specter_harness/spec_driver.py:97-110 (one click, then the command tables); python/specter_harness/spec.py:730-758 (the two popups)",
+    "build/specgen/proposals/tier-board/stories-board.log: gen.029 NONE at step 6 of 14 (the tool has no host request)",
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md: on the device crate, with the label tapped on both screens, gen.029's request is answered `success` and the five stories of a request of the host are judged (the board tool has the request since E11); the spec target still fails gen.029 on the answer"
    ],
    "affected_components": [
-    "python/specter_harness/legacy_sim.py",
     "python/specter_harness/keywords.py",
+    "python/specter_harness/legacy_sim.py",
+    "python/specter_harness/spec.py",
+    "python/specter_harness/spec_driver.py",
     "tools/gen_robot.py"
    ],
-   "experiment": "In an infrastructure worktree: let the keyword tap a popup each time one shows before the answer (a list of buttons, or the same button until the answer), with the expectation checked on the first popup; replay the five addwallet stories of the generated tier on the firmware.",
+   "experiment": "In an infrastructure worktree: let the keyword tap a popup each time one shows before the answer (a list of buttons, or the same button until the answer), with the expectation checked on the first popup; replay the five addwallet stories of the generated tier on the firmware. 12-08 14:46 UTC, by hand in the spec model (main e7e8b5d), gen.029 step 6, addwallet of a wallet whose key is not ours: the one-shot path ends at menu.main with the answer 'success' and the wallet added; the two-phase path opens prompt.wallet_nokey ('Warning!'); after one click the model is in wallet.confirm ('Add wallet \"Foreign\"?'), answer None, in_host_request False, so the driver returns ''; after a second click the wallet is added and the answer is still None. Robot: the spec target 'expected success, got', rust_sim 'expected success, got error: Device is busy', the firmware simulator FAIL without a message (no trace of the story). 12-08, about 16:14 UTC, on the board (E10): gen.029 reached the device and was not judged, at its host request: the board tool has none (GEN-029).",
    "baseline_metric": "1 of 45 firmware-replayable generated stories stops on a second popup on each executor: gen.035 on the firmware simulator (_queue.Empty) and on rust_sim ('error: Device is busy'); the same request cancelled on the warning passes (gen.034)",
-   "success_criteria": "gen.029 passes on the firmware simulator, or stops on a later difference with a mismatch message; no committed story changes result",
+   "success_criteria": "gen.029 passes on the spec model and on rust_sim, or stops on a later difference with a mismatch message; on the firmware simulator it passes once the executor taps the second popup; no committed story changes result",
    "estimated_effort": "small to medium",
    "risk": "medium",
    "related": [
@@ -481,8 +487,7 @@
     "GEN-010"
    ],
    "dependencies": [
-    "GEN-009 applied (the story expects the warning popup)",
-    "the owner's word: the harness judges the work"
+    "the owner's word: python/specter_harness/spec.py, spec_driver.py, legacy_sim.py and keywords.py judge the work"
    ],
    "artifacts": [
     "docs/research/experiments/2026-12-07-model-fix-patches.md"
@@ -784,12 +789,14 @@
    "category": "spec",
    "priority": "P2",
    "status": "measured",
-   "hypothesis": "A story's buttons expectation is a subset test. Compared as a whole list, without the keys of a keyboard, on the traces of the fixed tracer (339 screen checks of the 36 firmware-replayable stories), 328 checks equal and 11 differ: the text-input screens show Back and Done, keys of the firmware's keyboard, where the spec's input rows list no button although a story clicks Done (the recovery row lists the same keys as buttons, 5 checks); the model lists a file of Select a file that the simulator's card does not hold (1); the spec row pin.change.old lists Next, Cancel where the firmware draws Cancel on the left (2); and three sit at differences the landing already records. The 32 other differences counted at first were the tracer's (GEN-023).",
+   "hypothesis": "A story's buttons expectation is a subset test. Compared as a whole list, without the keys of a keyboard, on the traces of the fixed tracer (339 screen checks of the 36 firmware-replayable stories), 328 checks equal and 11 differ: the text-input screens show Back and Done, keys of the firmware's keyboard, where the spec's input rows list no button although a story clicks Done (the recovery row lists the same keys as buttons, 5 checks); the model lists a file of Select a file that the simulator's card does not hold (1); the spec row pin.change.old lists Next, Cancel where the firmware draws Cancel on the left (2); and three sit at differences the landing already records. The 32 other differences counted at first were the tracer's (GEN-023). After E8: the 5 checks of the text-input screens are one decision of the spec (GEN-024); the 2 of pin.change.old are fixed by a rule of the view model (GEN-025, pull request #26, merged as c41e4ac); 1 and 3 sit at differences the landing document records.",
    "evidence": [
     "tools/specgen/button_diff.py on the traces of build/specgen/verify-tracer (main 7f74eff with pull request #14, 2026-12-07 12:23 UTC): 339 screen checks; whole list equal 203; equal without the keys 328; the 11 left: InputScreen 5, PinScreen 2 (pin.change.old), Menu 1, recorded differences 3",
     "firmware source /root/src/specter-diy at 8eab8c3: src/gui/screens/input.py CHARSET carries Back and Done as keys of the text keyboard; src/gui/screens/input.py PinScreen creates next_button before cancel_button and align_button_pair puts the first on the left",
     "0 of the 120 committed stories use buttons_exact; the gate passes 61 of 61 on the three executors",
-    "the generated tier with whole lists: 43 of 45 on the spec model and on rust_sim before the merge of #13, 0 of 45 on the firmware simulator"
+    "the generated tier with whole lists: 43 of 45 on the spec model and on rust_sim before the merge of #13, 0 of 45 on the firmware simulator",
+    "E8, docs/research/experiments/2026-12-07-the-eleven-button-checks.md: one decision per class",
+    "with pull request #26: 335 of 339 equal without the keys; 4 left, all recorded (build/specgen/proposals/pinorder)"
    ],
    "affected_components": [
     "python/specter_harness/expectations.py",
@@ -804,8 +811,10 @@
    "related": [
     "GEN-020",
     "GEN-023",
-    "IMP-016",
-    "IMP-008"
+    "GEN-024",
+    "GEN-025",
+    "IMP-008",
+    "IMP-016"
    ],
    "dependencies": [
     "merged: pull request #14 (0b71305), the tracer the comparison was made with",
@@ -853,6 +862,350 @@
    ],
    "owner_approval_required": true,
    "measured": "2026-12-07 12:23 UTC: on 4f25098 gate PASS, nightly 59 of 59 three times, ladder clean, 35/35/17 of 36; on the new traces 328 of 339 screen checks equal without the keys, no screen lists a button twice, no screen lists a subclass's button below the base class's"
+  },
+  {
+   "id": "GEN-024",
+   "title": "The four text-input rows list no button where the firmware's keyboard has Back and Done",
+   "kind": "production",
+   "category": "spec",
+   "priority": "P2",
+   "status": "done",
+   "hypothesis": "The spec model lists the buttons of a row and nothing of the template (_buttons_of). The recovery rows list the keys of their keyboard that carry a word (Back, Next word, Done); input.passphrase, wallet.name_input, storage.name and wallet.rename list none, although the firmware's keyboard has Back and Done and every story that types a name clicks Done. Listing them should turn 5 of the 339 whole-list screen checks equal and change no story's result.",
+   "experiment": "List Back and Done on the four rows and regenerate the compiled spec (commit 0b15e0b); measure the gate, the nightly tier, the ladder and button_diff.py on the firmware run.",
+   "baseline_metric": "5 of 339 screen checks differ on the text-input screens (2026-12-07, main 8faf317)",
+   "success_criteria": "the four rows list Back and Done; 0 of those 5 checks differ; the gate passes; the nightly tier and the ladder keep the figures of main",
+   "evidence": [
+    "build/specgen/proposals/specbuttons/run: gate PASS (build/sb-gate-console.log), nightly 59 of 59 three times, ladder clean (verify-specbuttons/report.md), on commit 0b15e0b, 2026-12-07 14:18 to 14:38 UTC",
+    "tools/specgen/button_diff.py on that run's traces with the whole-list tier: 339 screen checks, 333 equal without the keys (328 on main 8faf317); the class of the text-input screens is gone",
+    "spec/screens.json, input: the keyboard's keys carry Back and Done; spec/flows: the recovery rows list theirs, the four input rows list none"
+   ],
+   "dependencies": [
+    "merged: pull request #17, 2026-12-07 14:44 UTC, main 780ec59"
+   ],
+   "risk": "low: a row lists two more buttons; the committed stories use the subset form, and every suite passes",
+   "estimated_effort": "small: the patch exists and is measured",
+   "owner_approval_required": true,
+   "affected_components": [
+    "spec/flows",
+    "rust/model/spec.json"
+   ],
+   "artifacts": [
+    "pull request #17, commit 0b15e0b, squashed as 780ec59",
+    "docs/research/experiments/2026-12-07-the-eleven-button-checks.md",
+    "build/specgen/proposals/specbuttons/run"
+   ],
+   "related": [
+    "GEN-022",
+    "GEN-023"
+   ],
+   "measured": "2026-12-07T14:45:00Z"
+  },
+  {
+   "id": "GEN-025",
+   "title": "The Rust view model fills a screen's button boxes in the order of the row, so a row cannot list its buttons as they stand",
+   "kind": "production",
+   "category": "spec",
+   "priority": "P3",
+   "status": "done",
+   "hypothesis": "spec/flows/core.json pin.change.old lists Next, Cancel (the firmware's order of creation) where the firmware draws Cancel on the left and the spec lists every other screen as it stands. Reordered, the gate refuses it: the view model (rust/model/src/lib.rs, snapshot_widgets, arm (\"btn\", _)) fills the template's boxes in the order of the row, and the compiled spec carries no text for a box. Two screen checks (gen.033, gen.034) differ by the order alone.",
+   "experiment": "Three refusals by the gate when the row was reordered alone. Then a rule that needs no new data: the boxes take the row's buttons in the order the boxes stand (a stable sort; a box left without a button is not drawn). One commit with the row, the compiled spec and the test: 3a4c578 on main 780ec59 (gate PASS, nightly 59 of 59, the ladder clean, 335 of 339 button checks equal without the keys), rebased as 9419828 on 9b4e8ad (gate PASS, nightly 59 of 59, 335 of 339; the ladder's Rust step red with exactly what main does alone, GEN-026). Pull request #26. The owner's word at 12-08 04:54 UTC; measured a third time on the merge with main 59ac529 (gate PASS, nightly 59 of 59, 0 expectations differ, rust_sim 35 of 36, 335 of 339) and gated on the merge with main as it stood; merged at 14:19 UTC as c41e4ac.",
+   "baseline_metric": "2 of 339 screen checks differ by the order of pin.change.old; the reordered row fails view_model_tests::pin_screen_with_cancel_shows_the_button_pair (2026-12-07, three gate runs)",
+   "success_criteria": "the row lists Cancel, Next; the view model's test passes unchanged; 0 of those 2 checks differ",
+   "evidence": [
+    "tools/specgen/button_diff.py on the firmware traces of both runs: 339 screen checks, 335 equal without the keys; the order class is gone",
+    "baseline on main 9b4e8ad alone: build/specgen/proposals/pinorder/baseline-main-9b4e8ad (the same two Rust result files as with the commit)"
+   ],
+   "dependencies": [],
+   "risk": "medium: it changes model code that the stories of three executors check; a row that does not list its buttons as they stand would be paired differently (none among the screens the 36 stories reach)",
+   "estimated_effort": "small: the patch is measured twice; the merge",
+   "owner_approval_required": true,
+   "affected_components": [
+    "spec/flows",
+    "rust/model/spec.json"
+   ],
+   "artifacts": [
+    "pull request #26, commit 9419828",
+    "docs/research/experiments/2026-12-07-the-eleven-button-checks.md (follow-up)",
+    "build/specgen/proposals/pinorder/verify-pinorder",
+    "build/specgen/proposals/pinorder/verify-pinorder2",
+    "merged as c41e4ac; evidence: the comment on pull request #26 (issuecomment-7519839258)"
+   ],
+   "related": [
+    "GEN-022",
+    "GEN-023"
+   ],
+   "measured": "2026-12-07T14:45:00Z"
+  },
+  {
+   "affected_components": [
+    "rust/model/src/lib.rs",
+    "python/specter_harness/spec.py",
+    "spec/flows/wallets.json",
+    "tools/specgen/verify_tier.py"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-07-retrospective-generative-migration.md (2.12, section 4)",
+    "docs/research/experiments/2026-12-06-generative-migration-report.md (addendum of 12-08)",
+    "docs/research/experiments/2026-12-06-generative-migration-report.md (addendum of 12-08, 14:20 UTC)"
+   ],
+   "baseline_metric": "on 780ec59 (12-07): 0 of 2,481 expectations and 0 of 2,683 whole snapshots differ; rust_sim 35 of 36. On 9b4e8ad (12-08): 10 and 52; rust_sim 34 of 36",
+   "category": "functional",
+   "dependencies": [
+    "the owner's decision on the 52 fields: after a request that the device answers without the user, the popup shown and no answer (the Python model) or the answer at once (the Rust model); the model lane's 59ac529 puts it to the owner"
+   ],
+   "estimated_effort": "unknown: with the model lane; a decision first",
+   "evidence": [
+    "build/specgen/proposals/pinorder/verify-pinorder3/snapshot-parity.txt and rust-divergences.txt (9419828)",
+    "build/specgen/proposals/pinorder/baseline-main-9b4e8ad/snapshot-parity.txt and rust-divergences.txt (main alone)",
+    "build/specgen/proposals/pinorder/verify-pinorder2/robot-rust_sim/output.xml (gen.030: popup mismatch: title expected 'Inputs:\\n{{inputs summary}}', device shows 'Inputs:\\n')",
+    "rust/model/src/lib.rs on 9b4e8ad: self.set(\"inputs summary\", ...) and the list of variables of a sign review; spec/flows/wallets.json: title \"Inputs:\\n{{inputs summary}}\"",
+    "build/specgen/proposals/pinorder/verify-merge-8713806/report.md (with 59ac529: expectations 0, snapshots 52, rust_sim 35 of 36)",
+    "the message of 59ac529: the half that is the model's, fixed; the other half, measured and put to a decision",
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md: from the device's side, the five stories of a request of the host fail on the screen after it (the port closes the prompt it has answered, as the legacy's source does; the spec model keeps it)"
+   ],
+   "experiment": "The generated tier of 202 stories on main 9b4e8ad, and on 9b4e8ad with the PIN-row commit 9419828, both Rust tests run (cargo test --no-fail-fast), 12-08 02:46 to 03:23 UTC. Both trees: the expectations test exits 101 on 10 steps of 5 stories (gen.030, 067, 112, 147, 202), all the sign review popup's title: expected 'Inputs:\\n{{inputs summary}}', the Rust model shows 'Inputs:\\n'. The parity test: 52 differing fields in 11 stories, popup 37 and response 15 (Python: the popup up, no answer; Rust: the popup gone, 'success' or 'error: User cancelled'). rust_sim fails gen.029 and gen.030 on that tier. The day before, on 780ec59: 0 and 0. The committed suites (gate 61 of 61, nightly 59 of 59) are green. 12-08 04:48 UTC: 59ac529 (the model lane) restores the sign review's title: with it the expectations differ 0 and rust_sim is 35 of 36 (measured here on the merge with that commit, 8713806, and by the model lane); the 52 fields after a host request remain, and 59ac529 puts them to the owner's decision.",
+   "hypothesis": "The Rust model now answers host requests itself and fills the sign review's summary, where the Python model leaves the popup to the user and keeps the placeholder of the title. One of the two is what the firmware does, and the other model should follow; until then a parity of the two models says nothing about host requests.",
+   "kind": "production",
+   "owner_approval_required": true,
+   "priority": "P1",
+   "related": [
+    "GEN-025",
+    "GEN-027",
+    "GEN-013"
+   ],
+   "risk": "high if left: the stories of the generated tier carry the Python model's titles, so rust_sim fails a story that was green, and a device compared with the model inherits the difference",
+   "status": "owner-decision",
+   "success_criteria": "on the generated tier: 0 of the expectations and 0 whole-snapshot fields differ between the two models after host requests, and rust_sim is 35 of 36 again (only gen.029)",
+   "title": "The two models disagree after host requests on main (9b4e8ad)",
+   "id": "GEN-026"
+  },
+  {
+   "affected_components": [
+    "tools/specgen/explore.py",
+    "tools/specgen/rust/snapshot_parity.rs",
+    "tools/specgen/verify_tier.py"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-the-frames-during-a-request.md",
+    "commit 9b2ff89"
+   ],
+   "baseline_metric": "on 9419828 with both Rust tests run: 52 fields differ after host requests (frames after the steps); the popup's title differs in 10 steps and is seen by the expectations only",
+   "category": "test-quality",
+   "dependencies": [],
+   "estimated_effort": "medium: a frame between request and answer in two models, one ladder run",
+   "evidence": [
+    "build/specgen/proposals/pinorder/verify-pinorder2/python-snapshots.jsonl: gen.030 after step 6 shows menu.main, popup false, response 'error: User cancelled'",
+    "build/specgen/proposals/pinorder/verify-pinorder3/snapshot-parity.txt: 52 differing fields, popup 37, response 15",
+    "build/specgen/proposals/parity-during/verify-during/snapshot-parity.txt (66 frames during requests, 0 differ; one title altered by hand: 1)",
+    "build/specgen/proposals/parity-during/verify-during-full2/report.md"
+   ],
+   "experiment": "Measured 12-08 14:39 to 15:16:45 UTC on 9b2ff89 (main e7e8b5d and the change), the tier of 05:18 UTC (202 stories): explore.py keeps the frame the Python model returns for a host step that opens a screen; snapshot_parity.rs compares it with the frame the Rust model returns for that step, with its own line in the report that counts in the verdict. The ladder with the Robot steps skipped: 66 frames, 0 fields differ in 0 stories; the frames after the steps unchanged (2,683 snapshots, 52 fields differ in 11 stories (by field: popup 37, response 15)). Shown to bite: one title altered by hand, 1 field differs in 1 story and the frame is named. The whole ladder once: spec 35 of 36 passed, rust_sim 35 of 36 passed, legacy_sim 17 of 36 passed.",
+   "hypothesis": "A frame taken while a host request is open, before the answer, lets the parity compare what the device shows during the request; today only the expectations of the stories look there.",
+   "kind": "process-improvement",
+   "owner_approval_required": true,
+   "priority": "P2",
+   "related": [
+    "GEN-026",
+    "GEN-020"
+   ],
+   "risk": "low: a research tool; the frames grow by one per host step",
+   "status": "done",
+   "success_criteria": "the parity report counts the frames taken during a host request; a mutant of a popup's title is counted by the parity test",
+   "title": "The whole-snapshot parity never sees a popup that a host request opens and closes within a step",
+   "id": "GEN-027",
+   "measured": "2026-12-08"
+  },
+  {
+   "affected_components": [
+    "docs/research/experiments/seeded_defects.py",
+    "rust/crypto",
+    "rust/model/src/lib.rs"
+   ],
+   "artifacts": [],
+   "baseline_metric": "15 of 23 definitions apply, 8 and 12 killed (main 780ec59); 14 of 23, 7 and 11 (main 9b4e8ad and later)",
+   "category": "test-quality",
+   "dependencies": [
+    "the owner's word: docs/research/experiments/seeded_defects.py is a file that judges"
+   ],
+   "estimated_effort": "small: the anchor's new place in rust/crypto, one mutation run",
+   "evidence": [
+    "build/specgen/proposals/pinorder/verify-pinorder/mutation.json (SD-07 applied)",
+    "build/specgen/proposals/pinorder/verify-merge-8713806/mutation.json (SD-07 not applicable: rust fingerprint anchor found 0 times)"
+   ],
+   "experiment": "Observed, not run: the ladder's mutation step of 12-07 (main 780ec59) applies 15 of 23 definitions and kills 8 by committed stories and 12 by the tier; every run on 9b4e8ad or later applies 14 and kills 7 and 11. mutation.json names the one: SD-07, 'USB command fingerprint answers 00000000 in both models', not_applicable: 'rust fingerprint anchor found 0 times'; on 12-07 it was killed by onboarding.recover.",
+   "hypothesis": "The definition's anchor names a place in rust/model/src/lib.rs that 9b4e8ad and the Crypto seam (rust/crypto) moved; with the anchor pointed at the crypto crate, SD-07 applies and is killed again.",
+   "kind": "process-improvement",
+   "owner_approval_required": true,
+   "priority": "P3",
+   "related": [
+    "GEN-020"
+   ],
+   "risk": "low: a definition that does not apply is reported as such",
+   "status": "proposed",
+   "success_criteria": "the mutation step applies 23 of 23 definitions that still have a target and reports SD-07 killed by a committed story and by the tier",
+   "title": "Seeded defect SD-07 no longer applies since the Crypto seam moved the fingerprint out of the model",
+   "id": "GEN-028"
+  },
+  {
+   "affected_components": [
+    "tools/run_stories.py",
+    "tools/crawl_legacy.py",
+    "python/specter_harness/serial_board.py"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md",
+    "python/specter_harness/serial_board.py (BoardUSB)",
+    "tools/run_stories.py (the step of the host)",
+    "rust/board/tools/loopback_console.py"
+   ],
+   "baseline_metric": "on the board (E10, 12-08): 375 of 506 steps judged, 22 stories pass, 0 fail; 131 steps not judged (5 stories at a host request, 2 at a text entry)",
+   "category": "test-quality",
+   "dependencies": [
+    "done on the owner's word to plan and execute (2026-12-08, 17:00 UTC); the files were the board lanes': the change is additive to python/specter_harness/serial_board.py, and the mission lane was told on pull request #31"
+   ],
+   "estimated_effort": "medium: a host request over the console in the serial executor and a reading of the port's keyboard report; with the board lanes",
+   "evidence": [
+    "build/specgen/proposals/tier-board/stories-board.log: one line per story, the JSON summary last",
+    "build/specgen/proposals/tier-board/run/traces/: the screen after every step of every story",
+    "docs/research/experiments/2026-12-08-the-generated-tier-on-the-board.md",
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md",
+    "/root/evidence/specte-rs/generative-migration/proposals/board-host-requests/board-36/stories-board-36.log and traces/ (the board, 20:14 to 20:35 UTC)",
+    "/root/evidence/specte-rs/generative-migration/proposals/board-host-requests/loopback-36/stories-loopback-36.log and traces/"
+   ],
+   "experiment": "Measured 12-08 15:45 to 16:19 UTC on the board (E10): the 36 firmware-replayable stories through the mission branch's tools/run_stories.py (4bc67b2) with the tier as a suite: 375 of 506 steps judged, 22 pass, 0 fail; 5 stories not judged at a host request (ValueError: unknown step {'do': 'host', ...}), 2 at a text entry (KeyError: 'text', tools/crawl_legacy.py:144, k[\"text\"] of the board's keys). 12-08 19:03 to 20:35 UTC (E11): the fault of the text entry was the crawler's step table, not the port; the request of the host goes over the console command the device has had since #25. Measured on the loopback and on the board: 398 of 506 steps judged, 24 pass, 5 fail (the five stories of a request of the host, on the screen after it: GEN-026), 7 skipped, none unjudged.",
+   "hypothesis": "With a host request in the serial executor and a reading of the port's keyboard report that does not assume a 'text' field, the 131 steps of the tier that the board left unjudged can be judged on hardware, gen.029 among them.",
+   "kind": "process-improvement",
+   "owner_approval_required": true,
+   "priority": "P2",
+   "related": [
+    "GEN-013"
+   ],
+   "risk": "low: the board tool only; nothing that is judged today would be judged otherwise",
+   "status": "done",
+   "success_criteria": "on the board, gen.002, gen.026, gen.027, gen.029, gen.030 and gen.003, gen.006 are judged to their end, pass or fail with a mismatch message; no committed story changes result",
+   "title": "The board tool could not send a host request over the console and tripped on a text entry: done in E11",
+   "id": "GEN-029",
+   "measured": "2026-12-08"
+  },
+  {
+   "affected_components": [
+    "python/specter_harness/spec.py",
+    "rust/model/src/lib.rs",
+    "tools/specgen/explore.py"
+   ],
+   "artifacts": [
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md"
+   ],
+   "baseline_metric": "on main fc23409 (#40 in) with the tier of before: 30 steps of the tier differ between the models, all the bare `backup` in 5 stories; with the generator corrected: 15, all `bip39:` in 11 stories (45 of 56 fields while a request is open)",
+   "category": "spec",
+   "dependencies": [
+    "the owner's word: python/specter_harness/spec.py is a file that judges",
+    "the port's lane for rust/model (set_mnemonic)"
+   ],
+   "estimated_effort": "small: one rule in `_host` (the table's prefix in place of the first word), a refusal for what matches no prefix, the flows' rows unchanged; then the ladder: the 15 steps of `bip39:` should agree and no story of the tier should send the bare word any more (the generator offers `bip39:` since #43)",
+   "evidence": [
+    "docs/research/experiments/2026-12-08-board-tool-host-requests.md: the same requests asked by hand to the spec model, to the device crate, and read in the legacy at 8eab8c3",
+    "specter-diy src/apps/backup.py:15 (prefixes = [b\"bip39:\"]), src/specter.py:689-707 (dispatch by prefix, then maybe_import_mnemonic, then HostError), src/specter.py:224-227 (set_mnemonic is a call with the root as the app)",
+    "spec/flows/host.json: the entries `backup` (prefix bip39:) and `set_mnemonic` (\"root, cross-app only\")",
+    "python/specter_harness/spec.py:659-662: the command is named by the first word of the request being its id",
+    "tools/specgen/explore.py, host_templates: the literal \"backup\" (the legacy's form since the same change)",
+    "/root/evidence/specte-rs/generative-migration/proposals/board-host-requests/regen-92f1871/ (the regenerated tier, its ladder: report.md, rust-divergences.txt, robot-legacy_sim.log)",
+    "python/specter_harness/spec.py:659-672 (`_host`: the first word of the request as the command's id) and spec/flows/host.json, `commands`: the prefixes of the 18 rows"
+   ],
+   "experiment": "Measured 12-08 19:43 to 19:45 UTC. Spec model, one-shot path: `backup` gives prompt.backup and success; `bip39: <12 words>` gives mnemonic.imported with no answer, for Confirm and Cancel alike and for words that make no key. Device crate of main fc23409 over its console: `backup` is refused with the legacy's error; `bip39:` gives success, error: User cancelled, error: Invalid mnemonic!; `set_mnemonic <words>` gives success for Confirm and for Cancel alike. The legacy: `backup` is no request (no app claims it), `bip39:` is the backup app's, `set_mnemonic` is a call between apps. 12-08 20:08 to 20:19 UTC, the tier regenerated with the generator's requests corrected and the whole ladder on it: 15 steps on which the models differ, all `bip39:` (30 before, all the bare `backup`); the legacy firmware on its simulator shows the backup prompt for `bip39: <words>` (gen.002), as the Rust model does and the spec model does not; the port answers `set_mnemonic` from a host with success for Cancel as for Confirm. 12-08 21:35 UTC, the size of the fix read in the code: the spec's table of the host's commands (`spec/flows/host.json`) carries each command's prefix as the legacy's source has it (`backup`: `bip39:`; `import_mnemonic`, `verify_address`, the exports: detected); the model names the command by the first word of the request being the command's id (`python/specter_harness/spec.py:659-662`) and sniffs the payload only then. The proposal: name the command by the table's prefix, as the firmware does, and answer what matches nothing with the firmware's refusal; a change to two files that judge.",
+   "hypothesis": "The spec model names a command by the first word of the request being its id and takes every other request for a mnemonic import; the legacy names it by the app's prefix and checks the words. With the rule of the legacy in the spec model, and `set_mnemonic` refused from a host in the port, the 30 steps of the tier that differ with #40 become 0, and the request of the backup app can be judged on every executor.",
+   "kind": "production",
+   "owner_approval_required": true,
+   "priority": "P1",
+   "related": [
+    "GEN-013",
+    "GEN-026",
+    "GEN-029"
+   ],
+   "risk": "low: the spec model and the port change towards the legacy's source; the generator's change is in a file that discovers, not one that judges",
+   "status": "owner-decision",
+   "success_criteria": "the spec model answers `backup` with the legacy's refusal and `bip39: <words>` with prompt.backup and its three answers; the port refuses `set_mnemonic` from a host; on the next tier, 0 steps differ between the models on these requests",
+   "title": "The spec model names a command by the word before the space being its id, and the port takes a call between apps for a request of the host (backup, bip39:, set_mnemonic)",
+   "id": "GEN-030",
+   "measured": "2026-12-08"
+  },
+  {
+   "affected_components": [
+    "python/specter_harness/spec.py",
+    "tools/specgen/explore.py"
+   ],
+   "artifacts": [
+    "pull request #42 (model/keypad-rules): its second decision asked"
+   ],
+   "baseline_metric": "after #42 on main: 0 of 2,481 steps of the tier differ on these keys, because no story sends one; the generator cannot make one against the Python model",
+   "category": "spec",
+   "dependencies": [
+    "the owner's word: python/specter_harness/spec.py is a file that judges",
+    "#42 on main (the Rust model's rules)"
+   ],
+   "estimated_effort": "small: two rules in the model's act (a digit goes in, h and / where the legacy's screen adds them, the left arrow takes the last character, the close key empties the entry) and the entry emptied when its screen is left; then stories with these keys come out of the generator on their own",
+   "evidence": [
+    "pull request #42, \"Decisions asked\", 2: python/specter_harness/spec.py:530-545 appends the digits of a `digits` step and raises SpecError for any other key on these states; it keeps account_input for the whole story",
+    "specter-diy src/gui/screens/input.py:316-391 (DerivationScreen, PATH_CHARSET and cb) and :395-465 (NumericScreen): the screens act on their own keys and empty the entry when they are left",
+    "the gate of #42's head merged into main (4d8a423): 2,511 Rust tests passed, 0 failed; the ladder of its lane: the lines of main, refused 0"
+   ],
+   "experiment": "Read 12-08 20:45 UTC on pull request #42: the Rust model takes the keys of the derivation and numeric keypads that no row of the flow tables takes, and empties the entry when the screen is left, as the legacy's screens do. The Python model refuses every such key and keeps one entry for six screens. No story of the tier sends one of these keys or reads the entry after its screen, so the ladder's parity check shows nothing of it.",
+   "hypothesis": "With the rules of the two screens in the Python model, the generator produces stories that send these keys and read the entry on its next showing; those stories pass in the Rust model with #42 and would have failed before it, and the two models agree where they disagreed unseen.",
+   "kind": "production",
+   "owner_approval_required": true,
+   "priority": "P2",
+   "related": [
+    "GEN-026",
+    "GEN-030"
+   ],
+   "risk": "low: the Python model changes towards the legacy's source and the Rust model; nothing judged today changes, since no story sends these keys",
+   "status": "owner-decision",
+   "success_criteria": "stories of the generated tier send a digit, h, /, the left arrow, the close key and Back as a `key` on a derivation screen and the left arrow on a numeric screen, and read an emptied entry on the next showing; 0 steps differ between the models on them",
+   "title": "The Python model has no rule for the keys of the derivation and numeric keypads that the Rust model takes since #42; no story can see the difference",
+   "id": "GEN-031",
+   "measured": "2026-12-08"
+  },
+  {
+   "id": "GEN-032",
+   "title": "The derivation screen's label \"m/\" is in the table of screens and in no state of the flows: both models draw the screen without it, and no executor can see it",
+   "status": "owner-decision",
+   "priority": "P2",
+   "category": "spec",
+   "kind": "production",
+   "measured": "2026-12-08",
+   "affected_components": [
+    "spec/screens.json (derivation_input: the widget of role `prefix`)",
+    "spec/flows/keys.json (the state derivation.input)",
+    "python/specter_harness/spec.py (_labels_of: the sections of menus only)",
+    "rust/model/src/lib.rs (the view model's labels)"
+   ],
+   "hypothesis": "Given a way for the spec to name a screen's fixed text (the widget of role `prefix`, or a list `labels` on a state of the flows), both models carry \"m/\" for derivation.input, the renderer draws it at [20, 170, 40, 31] as the table of screens says, and the picture of the panel shows `m/` before the entry, as the legacy's DerivationScreen does.",
+   "success_criteria": "the picture of the derivation screen (tools/fb.py --loopback) shows `m/` at the left of the entry's line; the console's screen event lists it; the two models agree on it in the ladder; the gate passes and the compiled spec is what the spec regenerates to",
+   "baseline_metric": "on main af28caa: the picture has no ink between the title (y 27-43) and the entry (y 177-189); the console's event and both models' snapshots give labels [] for derivation.input (10 snapshots in the regenerated tier, gen.010 and gen.047); the legacy's screen has lv.label(\"m/\") 40 wide at PADDING and a one-line textarea after it (specter-diy src/gui/screens/input.py:345-360 at 8eab8c3)",
+   "estimated_effort": "small, after a decision on the spec's shape: the models fill `labels` with the sections of menus only (python/specter_harness/spec.py:372-378), and no screen in the table has a widget of role `label`; the way to name a screen's fixed text would be new (a state's `labels`, or the screen's static widgets read by both models); then the Rust view model and the renderer; then the picture",
+   "dependencies": [
+    "the owner's word: spec/screens.json and spec/flows/keys.json are files that judge",
+    "the defect of the custom derivation is the wallet stack lane's (#31's third decision); this is a part of it"
+   ],
+   "risk": "low: a fixed text on one screen; nothing judged today changes, since no executor lists it",
+   "evidence": [
+    "the pictures of the screen on main, through the loopback's framebuffer (tools/fb.py --loopback, 2026-12-08 22:15 UTC): /root/evidence/specte-rs/generative-migration/proposals/derivation-keypad-panel/ (derivation-empty.png, derivation-typed.png, derivation-left-arrow.png, the two side by side, how.txt)",
+    "spec/screens.json, derivation_input: {\"role\": \"prefix\", \"type\": \"label\", \"style\": \"title\", \"box\": [20, 170, 40, 31], \"text\": \"m/\"}; spec/flows/keys.json, derivation.input: title and source only",
+    "the console's answer for the state: {\"buttons\": [], \"labels\": [], \"screen\": \"DerivationScreen\", \"template\": \"derivation_input\", \"title\": \"Enter derivation path\"}; the spec model's snapshots: labels [] (regen-92f1871/verify-regen/python-snapshots.jsonl)",
+    "python/specter_harness/spec.py:372-378 (_labels_of: the sections of a menu; nothing else)",
+    "specter-diy src/gui/screens/input.py:345-360 (DerivationScreen.__init__: the label `m/`, the textarea at PADDING + 40, one line, its cursor hidden) and :366-392 (cb: OK hands back \"m/\" with the text typed)",
+    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-04-wallet-on-the-board.md, defect 3 (\"Enter custom derivation\" is a stub)"
+   ],
+   "artifacts": [
+    "/root/evidence/specte-rs/generative-migration/proposals/derivation-keypad-panel/"
+   ],
+   "experiment": "Measured 12-08 22:13 to 22:17 UTC, after #31, #42 and #41 were merged: the derivation screen on main, drawn by the firmware's own renderer on the host and read back from the loopback device's framebuffer (`tools/fb.py --loopback`). The keypad of #41 is on the panel as the theme says: sixteen keys in four rows (1 2 3 left arrow; 4 5 6 h; 7 8 9 /; Back 0 close OK), legible, nothing overlapping, the last row at y 741-756 of 800. The keys of #42 act: `1`, `h`, `/`, `3`, `4` give the entry `1h/34` (190 pixels changed, all in the entry's box), the left arrow gives `1h/3` (262, the same box). The label `m/` that the table of screens gives this screen, and the legacy's screen shows, is not drawn: the models carry no label for the state, because the flows name none and the models take their labels from the sections of menus only. No story, no parity check of the ladder and no gate can see it: both models agree. Also seen: the entry is drawn centred in its area (x 236-283 for `1h/34`), where the legacy's textarea begins at the left of its own (read in the source, not seen on a panel); OK opens \"Your master public key\", the key shown not following the path typed (report 4, defect 3: unchanged). Not seen: the board's panel itself (its flash was not written tonight).",
+   "related": [
+    "GEN-026",
+    "GEN-031",
+    "2026-12-07-hardware-hil report 4, defect 3"
+   ],
+   "owner_approval_required": true
   }
  ]
 }

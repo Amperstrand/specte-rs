@@ -23,7 +23,38 @@ branch named with it.
 | 11:38 to 11:54 | the ladder reports every measure (coverage, mutants); one run holds them all; `main` moved a third time, rebased | 16 min |
 | 11:54 to 12:26 | the tracer of the firmware simulator read against the firmware's source: 32 of E7's 42 were the tracer's; two commits, pull request #14. #13 merged at 12:07 by the owner's review lane; the tracer's measurement, one minute old, stopped and repeated on the rebased tip | 32 min |
 | 13:32 to 13:57 | the owner's word on pull request #14 (review and merge): a third commit from the review; gate, nightly tier and ladder in a worktree of its own, with a build directory of its own; merged as `0b71305` | 1 min |
+| 14:04 to 14:18 | E8, the eleven button checks: one decision is clean (the four text-input rows); the gate refuses the second three times, because the Rust view model fills the boxes in the order of the row | 14 min |
+| 14:18 to 14:50 | the clean commit measured (gate, nightly tier, ladder, the firmware's lists); E8 written; pull request #17 | 32 min |
+| 12-07 14:47 to 14:49 | the PIN row again: a rule of the view model that needs no new data, the boxes filled as they stand; the row, the compiled spec and the test in one commit `3a4c578` | 2 min |
+| 12-07 14:49 to 15:12 | that commit measured on `780ec59`: gate PASS, nightly 59 of 59, the ladder clean, 335 of 339 button checks equal without the keys | 23 min |
+| 12-07 15:12 to 12-08 02:43 | the session waited; eight commits of other lanes landed on `main` (the board port, the wallet crates, the model built without std and with the wallet as a trait), 659 of their lines in the file the commit edits | 11 h 31 min |
+| 12-08 02:43 to 02:46 | progress and the other lanes checked; the commit rebased onto `9b4e8ad` without conflict; one comment put back with its code: `9419828` | 3 min |
+| 12-08 02:46 to 03:26 | measured again in a worktree with a build directory of its own; the Rust step red; the baseline on `main` alone, the same; two defects of the ladder found and one fixed; pull request #26 | 40 min |
+| 12-08 03:26 to 04:54 | the session waited; the model lane's `59ac529` (04:48 UTC) restored the sign review's title; the owner's word on pull request #26 | 1 h 28 min |
+| 12-08 04:54 to 05:18 | the commit reviewed (which screens the rule reaches) and measured on the merge with `main` `59ac529`: gate PASS, nightly 59 of 59, 0 expectations differ, 52 snapshot fields (`main`'s own) | 24 min |
+| 12-08 05:18 to 14:13 | the session waited; the mission window opened at 11:10 UTC and its coordinator gated #26 at 12:50 UTC without merging it | 8 h 55 min |
+| 12-08 14:13 to 14:20 | the runbook read; the gate on the merge with `main` as it stood; the evidence on the pull request; `main` moved by one document under the merge and the guard stopped the first attempt; merged as `c41e4ac` | 7 min |
+| 12-08 14:20 to 14:26 | the records of #26 written and lesson 2.13 added; the records as pull request #32 | 6 min |
+| 12-08 14:26 to 14:32 | #32 reviewed and merged by the procedure (`e7e8b5d`), on the owner's word | 6 min |
+| 12-08 14:32 to 14:42 | the parity's blind spot closed: a frame while a host request is open, on both sides; measured on the tier (66 frames, 0 differ); shown to bite | 10 min |
+| 12-08 14:42 to 15:20 | the whole ladder with the change: the first run had whole button lists and the simulator steps on, so the firmware stopped every story at the keys of its PIN screen (the README says so); run again on the subset tier; meanwhile gen.029's cause measured by hand in the model | 38 min |
+| 12-08 15:20 to 15:33 | pull request #33 opened with the gate's evidence on it; on the owner's word (15:33 UTC) merged as `0745db1` | 13 min |
+| 12-08 15:33 to 15:45 | the plan reviewed; the board found possible as a test: the seat free, the image on the board, the tool proven on it by the mission window | 12 min |
+| 12-08 15:45 to 16:19 | the generated tier on the board (E10): 17 min of the seat lost before the run was watched (lesson 2.16), then 15 min of run; 375 steps judged by the device, 22 stories pass, 0 fail | 34 min |
+| 12-08 16:19 to 16:25 | a false line on the seats board and three lines sent to a seat that was no longer this lane's (lesson 2.15); both told where the next lane reads | 6 min |
+| 14:43 to 14:44 | the owner's word on pull request #17 ("go. merge and continue"): merged as `780ec59`; `main` had moved by documents only since the measurement | 1 min |
 | 12:26 to 12:40 | the comparison tool read as an instrument too (it compared with a different rule on the two sides); one rule, the counts taken again, everything pushed (`f67306e`) | 14 min |
+| 12-08 16:44 to 16:48 | pull request #30 reviewed and merged on the owner's word (`c720e41`); its ladder on the merged tree: 0 of 2,481 steps differ | 4 min |
+| 12-08 19:07 to 19:34 | pull request #40 gated and measured with the whole ladder; its 30 differing steps traced to the generator and the spec model, not to the request (lesson 2.25); merged (`fc23409`) | 27 min |
+| 12-08 19:10 to 19:54 | the board tool given the request of the host and its text step fixed, both reproduced on the loopback of the device crate (E11; lesson 2.23); the 36 stories judged on it: 24 pass, 5 fail, none unjudged | 44 min |
+| 12-08 19:54 to 20:14 | the generator's requests corrected and the tier regenerated with the whole ladder on it (lesson 2.25); the seat asked for once and refused while the mission lane's series held it (nothing sent); asked for again when their loops had ended | 20 min |
+| 12-08 20:14 to 20:35 | the board run (E11): 36 stories, 398 steps judged by the device, 24 pass, 5 fail, none unjudged; watched from its first second; the seat given back after 21 min | 21 min |
+| 12-08 20:35 to 20:51 | #43 merged (`295e436`); #42 and #41 gated as evidence, none merged (each asks the owner's word); the records #44 merged (`8a8cc5e`) | 16 min |
+| 12-08 20:55 to 21:11 | on the owner's word for the order #31, #42, #41: #31 gated, its board crate, format, lint and the loopback by hand; the guard finding `main` moved by two documents under the gate (lesson 2.26); gated again and merged (`9bd08b0`) | 16 min |
+| 12-08 21:11 to 21:18 | #42's lane asked to put `main` under its branch and to say when its head is final; the profile of the board brought as a proposal measured on four builds (#45) and gated; a tool's failure inside a script, caught by a read-back (lesson 2.27) | 7 min |
+| 12-08 21:18 to 21:48 | #42: its lane asked to put `main` under its head and to say when it is final; gated on that head (`e49e8c7`, re-based; its cold ladder, the lines of `main`) and merged (`2b3ed1c`) | 30 min |
+| 12-08 21:48 to 22:06 | #41: one conflict in the model's file, resolved by its lane; gated (`da90a02`) and merged (`dad0090`): the order of the owner's word complete | 18 min |
+| 12-08 22:10 to 22:20 | the keypad of the derivation screen seen through the loopback's framebuffer (`tools/fb.py --loopback`): drawn as the theme says, the keys act; the label `m/` of the legacy's screen missing from both models (GEN-032; lesson 2.28) | 10 min |
 
 One change was measured three times: about 1 h 50 min, in the first 15 hours of the session.
 
@@ -73,7 +104,10 @@ none touching a measured file). The step that keeps it cheap: `git diff --name-o
 measured commit to the new `origin/main`, and a new measurement only when a measured path is
 in the list. A fourth time, an hour later, #13 was merged while a measurement on the previous
 `main` was a minute old: it was stopped (its processes, found by the worktree's path) and
-repeated on the rebased tip.
+repeated on the rebased tip. A fifth time, overnight: eleven and a half hours after the PIN-row
+commit was measured, `main` was eight commits further, 659 of the changed lines in
+`rust/model/src/lib.rs`. The rebase was clean and proved nothing: the second measurement found
+the Rust step red, and only a baseline on `main` alone showed that `main` was (2.12).
 
 ### 2.4 A command timeout turned into a list of failures
 
@@ -180,6 +214,308 @@ recorded as a difference of the device: the tool that compares, then the one tha
 the snapshot, then the firmware's source. A document that is corrected says so where it was
 wrong, and counts its first version's numbers again.
 
+### 2.11 The order of a row was an interface
+
+E8 decided that the spec row `pin.change.old` should list Cancel before Next, as the firmware
+draws them, and reordered it. The gate refused it in ninety seconds:
+`view_model_tests::pin_screen_with_cancel_shows_the_button_pair`. The first repair changed
+the test, in the wrong direction; its failure's own lines had not been read. Read, they said
+that the view model had drawn Cancel at x 250 and Next at x 20: the Rust view model fills the
+template's button boxes in the order of the row (`snapshot_widgets`, arm `("btn", _)`), and
+Cancel stood on the left only because the row listed it second. The compiled spec carries no
+text for a box, so nothing there can pair a button with its box except the order.
+
+Changed: the commit was dropped and kept as patches, and the backlog has GEN-025. Four minutes
+later a third rule that needs no new data, the boxes filled as they stand, put the row back
+into a proposal (proposal 10).
+
+Rule: when the gate refuses, its failure's own lines are read before anything is changed. An
+order that a consumer fills "in order" is an interface, and it is changed at the consumer
+first, never at the table alone.
+
+### 2.12 A result file outlives its run
+
+The second measurement of the PIN-row commit, on a `main` eight commits further, ended the
+Rust step with exit 101. The ladder said "a step did not run" and printed, in the same report,
+a parity row of 0 differing fields in 2,683 snapshots: the file of the day before, still in
+`build/specgen/`, copied into the run's folder and counted. The verdict was right, because the
+ladder refuses a file that is not fresh; the row was not. And cargo had stopped at the first
+failing test, so the parity test had not run at all. With both tests run, the parity of that
+day's `main` is 52 differing fields, not 0: `popup` 37 and `response` 15, after host requests.
+The same on `main` without the commit (GEN-026).
+
+Changed: the two result files are removed before the Rust step, cargo runs with
+`--no-fail-fast`, and a file that was not written is reported with the step's exit code
+(`a214e5d`). The blind spot named above was closed the same day (E9, `9b2ff89`): the frames
+shown while a host request is open are compared since then; 66 frames, 0 fields differ in 0 stories on the tier.
+
+Rule: a check reads only what its own run wrote, from a place it cleared first. A tool that
+stops at the first failure must not report the others as never run. And before the code is
+blamed, the data is read as the tool reads it: this took ten minutes longer because a printout
+counted steps from zero where the tool counts from one, and filtered on a name that is not the
+stored one.
+
+### 2.13 The runbook was on `main`, and the lane went on as before
+
+`docs/coordination/README.md` reached `main` on 12-07 at 12:41 UTC: the coordinator is the one
+lane that merges, and a worker lane never pushes to `main`. This lane did not read it. On a
+standing word given before it (12-06, "commit and push"), it pushed its records straight to
+`main` three times on 12-07 after the runbook and once on 12-08 (`a214e5d`, `a905d28`, 03:28
+UTC), and it would have merged #26 as it had merged #14 and #17, without the merge procedure,
+had the pull request's comment by the coordinator not led it to the runbook at 14:13.
+
+Changed: #26 was merged by the runbook's procedure (a detached worktree at `origin/main`, the
+head merged without fast-forward, `tools/gate.sh all` with a build directory of its own, the
+gate's own result line, the evidence on the pull request, the head pinned at the merge, the
+read-back and the tree comparison). The records of this lane go through a pull request from
+here: #32, merged by the same procedure on the owner's word at 14:26 UTC (`e7e8b5d`). A guard on `origin/main` stopped a first attempt: `main` had moved by one document under
+the gate; the merge was repeated against the new tip and the tree comparison names that
+document.
+
+Rule: at each start, what changed on `main` under `docs/coordination/` and `docs/windows/` is
+read before a standing word is acted on; a standing word is read under the newest rules, and a
+conflict between the two is said to the owner, not resolved silently.
+
+### 2.14 The README said so
+
+To measure E9 the whole ladder was run with `--exact-buttons` and the simulator steps on. The
+firmware stopped all 36 stories at the keys of its PIN screen, and twelve minutes went before
+the cause was read. The README of the tools says it in a sentence ("On the firmware simulator no
+story passes then"), in the paragraph on whole button lists.
+
+Changed: the ladder prints a note at the start of a run when the two are combined, and an option
+used rarely is read in the tool's README before it is used.
+
+Rule: a row that contradicts the run before it is read in the run's own log before it is
+written anywhere.
+
+### 2.15 A refused acquire did not stop the script
+
+The script that meant to reset the board and read its screen had three commands in a row:
+acquire the place, find the console, send. The acquire was refused, because the mission lane had
+taken the seat eighteen seconds earlier, and the script went on to the next two. Three lines went
+to a console this lane did not hold, during another lane's run. None was answered, and nothing
+shows they reached the board; that is luck, not procedure.
+
+Changed: every sequence that means to touch a board runs under one guard: `labgrid-client … acquire`
+must succeed, or nothing else runs (`&&`, or a script that exits). A release is followed by no
+command at all; the next touch is a new acquisition.
+
+Rule: the labgrid place is the lock, as on every other bench seat; a script that does not stop
+when the lock is refused has no business near the board.
+
+### 2.16 Holding a seat is watching it
+
+The seat was acquired at 15:45 UTC with an estimate of thirty minutes. The first run died on its
+first line (the serial module was missing), and nobody looked: the log was read when the owner's
+next message came, seventeen minutes later. In the same minutes a line was written on the seats
+board that said the board had been reset, from a command whose failure was in the tool's exit code.
+
+Changed: a run on a seat is watched from its first second (the first lines of its log are read
+before the next step of the lane), and a line about a board's state is written after that state
+was read, never from the intent of a command.
+
+Rule: a seat is not a reservation; it is the other lanes' time.
+
+### 2.17 The console answered only when spoken to again
+
+The first dump of the framebuffer on the board came back as a header and eighteen empty lines,
+and the next one moved only when another command was sent. The driver of the UART
+(`BufferedUartTx`, embassy-stm32 0.6) takes a buffer only as long as its ring buffer, 512
+bytes, refuses a longer one, and returns to a writer that waits for room without registering a
+waker. The firmware wrote whole lines, 851 bytes at the longest, and dropped what `write_all`
+gave back. The loopback writes to a pipe, where the fault cannot appear, so every check on the
+host was green.
+
+Changed: the firmware writes a line in pieces of 256 bytes and waits for each before it gives
+the next; what the driver refuses is counted as `tx_errors` in `!status`, 0 from then on. The
+README has the trap.
+
+Rule: a result a driver returns is never dropped on a board, and what the board refuses is
+counted where `!status` says it. A device that answers only when it is spoken to again is
+waiting for a wake, not for time.
+
+### 2.18 The first screen came before the marker
+
+`SerialBoard.wipe` took its marker, the last sequence number, after the answer to `!wipe` had
+come back. The reader thread keeps counting while that answer is waited for: the port is up in
+2.6 s and had shown its first screen by then, so the marker included it, and the wait for a
+screen after the marker ran into its timeout (`no screen within 60 s after !wipe`) on a board
+that had shown nothing but screens. The legacy firmware boots in about 20 s, which is why no
+run had ever seen it.
+
+Changed: the marker is taken before `!wipe` is sent.
+
+Rule: a marker is taken before the event it measures, never after an answer that can take as
+long as the event. A harness proven on a slow device holds assumptions about speed; a faster
+device is a new test of the harness, not only of the device.
+
+### 2.19 A part of a line taken for a line
+
+`SerialPort.readline` in `rust/board/tools/console.py` handed back what pyserial's own
+`readline` returns when its time is up: the part of a line that has arrived. A line of a
+framebuffer dump is 851 bytes and takes longer than the timeout at 115200 baud, so a line
+failed to parse when it was long, and never when it was short.
+
+Changed: the reader keeps what arrived and returns a line only whole, or nothing.
+
+Rule: a reader of lines says "no line" or "a whole line"; a part of a line is neither.
+
+### 2.20 The bytes left were a fact of one commit
+
+The README said that the build with the wallet leaves 2,888 bytes of the board's flash. It was
+true of the commit it was measured on. On `c82a00d` that build does not link: 6,752 bytes over
+(`rust-lld: section '.rodata' will not fit in region 'FLASH'`). `c720e41`, the derivation of
+the wallets' addresses, took it over; 11,988 bytes were left at `4383c99`. No gate builds the
+firmware for the board, so nothing said so. The lane of pull request #25 found it when it
+built the tree merged with `main`, both ways, before asking for its merge; with that pull
+request merged the build is 13,344 bytes over.
+
+Changed: that lane builds both images at every change of the firmware and writes what the
+linker says in the README; proposal 11 asks the gate to do it.
+
+Rule: a build that must fit is built, for the target it must fit on, by whoever changes it; the
+number is read from the linker, not from a table.
+
+### 2.21 A pull request that waited for a word
+
+Pull request #25 changed `python/specter_harness/serial_board.py` (the marker of 2.18, and a
+reader that ends quietly), and a change to that file is the owner's word. The request for that
+word stood in the body of the pull request, among its changes. The request was opened at
+02:12 UTC and was still open at 17:00 UTC: no window merged it, `main` moved nineteen commits
+under it, two texts that both sides had changed (the README and the loopback example) were
+combined by hand twice, once by the mission lane and once by the lane that owned the branch,
+and #31, built on #25, was held behind it.
+
+Changed: a pull request that needs the owner's word asks for it in its first line, and the lane
+asks for it where the owner reads, when it opens the request.
+
+Rule: a gated pull request is a question asked once, out loud; a branch is merged while its
+base is fresh, or it is merged again.
+
+### 2.22 The flash tool writes what it is given
+
+`st-flash` 1.8 writes the file it is given at the address it is given, as a raw image; it
+does not read the sections of an ELF, so a write made with the ELF would put the headers where
+the vector table belongs. And once OpenOCD has been used on the programmer, the reset of
+`st-flash` leaves the core parked at the reset vector: three times a board that had just been
+written sat still until OpenOCD's `reset run`.
+
+Changed: a raw image from `objcopy`, the listener open before the write, and the board's first
+boot report read before anything is concluded; both traps are in the README of the board.
+
+Rule: "written" is what the tool says and "running" is what the board says; a write to a board
+is finished when the board's own first line has been read.
+
+### 2.23 A cause written from a message
+
+E10 recorded the cause of `KeyError: 'text'` as the report of its keys by the port, with a line
+number of the crawler. The board's log held the message and nothing else; the line was guessed,
+and no line was read, nothing reproduced. The guess stood in E10, in GEN-029 and in the report
+for three hours, and it named a file of another lane as at fault. The loopback of the device
+crate, driven through a pseudo-terminal from the harness's board target, reproduced the fault
+in its first story and in ten seconds: the crawler's step table, where a step named `text` was
+looked up in a map that spelled it `type`. The port was not involved.
+
+Changed: E10's row, a correction section in E10, the crawler admits both names, and the loopback
+is served as a console (`rust/board/tools/loopback_console.py`), so the board target runs
+without a board before anything is asked of the seat.
+
+Rule: a cause enters a record when it has been reproduced, or it is written as not yet
+reproduced. A message is a question.
+
+### 2.24 A tier with whole button lists, given by path
+
+The ladder had a guard for its own flag: with `--exact-buttons` it says that no story passes on
+the firmware simulator, because the firmware lists the keys of its keyboards among the buttons.
+A tier file handed to it by `--stories` got no such guard, and the report called every such
+file "buttons as subset", whatever it compared. The ladder of pull request #40 was given the
+file with whole lists; its firmware step printed 0 of 36, against 17 of 36 four hours earlier.
+That zero was a question for some minutes: the request under review, or something on the host?
+The firmware's checkout and its binary carry the dates of 11-26, no file of it had changed that
+day; then the first failing line named the PIN screen with ten digits among its buttons, and
+the ladder's own README had the answer. The request under review changes nothing the firmware
+simulator runs: its five differing stories are model-only.
+
+Changed: the ladder reads what the stories compare from the stories themselves, prints the note
+for a file as for the flag, and its report says what was compared.
+
+The same trap stood in another column of the same run an hour later: the mutants the new tier
+kills were read as 13 before and 11 after, a loss, until the two files were read tier by tier:
+13 is what whole lists kill, 11 what presence kills, and the new tier kills 13 with whole lists
+as the old one did.
+
+Rule: a tool says what it measured from the thing it measured, never from the way it was asked.
+A zero is a result when the instrument agrees it could have been a pass; two numbers are
+compared when they come from one instrument.
+
+### 2.25 The generator's requests were never asked of the firmware
+
+The tier carried a bare `backup` request from its first generation on: ten steps in five
+stories, each answered by the spec model with the mnemonic prompt. Pull request #40 was the
+first model to refuse it, as the legacy does, and the ladder flagged the 30 steps. The first
+reading of that was half a truth: the spec model and the legacy source disagree. They do; but
+the spec's table agrees with the legacy (`prefix: "bip39:"`), and the bare word came from a
+literal in the generator of the tier, kept alive by a rule of the spec model that names a
+command by the first word of the request being its id. A second literal, `set_mnemonic`, is a
+call between apps inside the legacy, which no app answers from a host; the port takes it for a
+request and answers `success` for Cancel as for Confirm.
+
+Changed: every request the generator adds by hand is checked against the prefixes the legacy's
+apps claim (the list is in E11); the generator offers `bip39: <phrase>`; stories with
+`set_mnemonic` are model-only; the spec model's rule and the port's answer are GEN-030, for the
+owner's word.
+
+Rule: a request written into a generator is a claim about the firmware; it is read in the
+firmware's own list of what it answers before a hundred stories send it.
+
+### 2.26 A gate is of one merge
+
+#31's head (`1bb7cf3`) was gated on `main` at `8a8cc5e` and the board crate was checked by
+hand, which took eight minutes. In those minutes the mission window's coordinator wrote
+its checkpoint to `main` (two documents). At the merge the guard compared `main` with the
+base that had been gated and refused: the merge was made again on `main` as it stood, gated
+again (PASS, the same figures: the tree differed in the two documents), and merged with its
+tree compared with the gated one. The head had not moved; only its base had.
+
+Changed: nothing; the guard reads the base that was gated, not the one at the start.
+
+Rule: a gate is of one head on one `main`; when `main` moves, the merge is another merge,
+and it is gated again.
+
+### 2.27 A tool that failed inside a script
+
+The text of #45 was to get its gate line. `gh pr edit` failed (its query names a field the
+host has deprecated); the script went on, wrote no comment file, and the next command failed
+on the missing file. That the text was still the old one came out only because the write
+was read back and the placeholder counted. The REST call did what the command could not.
+
+Changed: a write is read back where it was made; a command's exit code is looked at before
+the next one runs; a worktree made for a gate gets the interpreter's link (`.venv`) before its
+first run: the first gate of #47 said FAIL on a change of three documents, every step but the
+Rust tests stopped by `.venv/bin/python: No such file or directory`, and nothing was merged on
+it.
+
+Rule: a write is done when it is read back, not when its command has returned; a script
+that goes on past a failure owes the failure a line of its own; a FAIL is read to its cause
+before the gate is run again.
+
+### 2.28 An agreement between the models is not the legacy
+
+The keypad of the derivation screen (#41) had been drawn by no eye when it was merged: the gate
+replays no screen of the serial target, and its lane said so. It was looked at through the loopback
+device's framebuffer, with the repository's own tool, in ten minutes and without a seat. The keypad
+was there and its keys acted. The same picture showed what no instrument could: the legacy's label
+`m/` before the entry was not drawn, because neither model carries a label for that state, and every
+check that evening compared one model with the other. A missing thing that both models miss is
+invisible to a ladder.
+
+Changed: a screen changed in the theme or in the flows gets its picture taken and looked at before
+it is called seen (`rust/board/tools/fb.py --loopback`); the picture goes to the evidence.
+
+Rule: parity between the models says they agree, not that either is the legacy; the panel is an
+executor too, and it is read with a picture.
+
 ## 3. What is repeatable now
 
 ```
@@ -240,7 +576,9 @@ An empty cell means: unchanged, or not taken again.
 | the generated tier on the firmware | none | 45 stories: 25 pass; 20 differences between the spec model and the firmware, listed in the landing document | 36 stories: 17 pass; 19 differences | Robot `legacy_sim` |
 | the generated tier on rust_sim | none | 43 of 45 (GEN-017, GEN-013) | 35 of 36 (GEN-013) | Robot `rust_sim` |
 | the generated tier on the spec model | none | 43 of 45 (the same two) | 35 of 36 | Robot spec |
-| the firmware's buttons against the model's whole list | not compared | 387 screen checks: 191 equal as the harness compares, 345 without the keyboard keys; 42 left, of which 32 the tracer's (2.10) | 339 screen checks, with the tracer of #14: 203 and 328; 11 left | `tools/specgen/button_diff.py` (E7) |
+| the firmware's buttons against the model's whole list | not compared | 387 screen checks: 191 equal as the harness compares, 345 without the keyboard keys; 42 left, of which 32 the tracer's (2.10) | 339 screen checks, with the tracer of #14: 203 and 328; 11 left; with the rows of pull request #17 (`0b15e0b`), not merged: 333; 6 left | `tools/specgen/button_diff.py` (E7, E8) |
+
+On `9b4e8ad` (12-08 03:21 UTC, both Rust tests run): 2,481 steps, 10 expectations differ; 2,683 whole snapshots, 52 fields differ, `popup` 37 and `response` 15, all after host requests; `rust_sim` 34 of 36. The same without the PIN-row commit (GEN-026).
 
 One run of the ladder holds every row it measures (11 min 09 s):
 `build/specgen/verify-main-final/report.md`. It ran before the rebase onto `abdb46d`; for every
@@ -306,6 +644,39 @@ buttons at one position keep the order of their creation); 5 to 7 are not writte
    pull request #14, merged as `0b71305`: a button of a pair is registered once, and the snapshot lists buttons
    as they stand on the screen. Measured on `7f74eff`: gate PASS 61 of 61 on three executors,
    nightly 59 of 59, the ladder clean with the figures of `main`.
+9. **The four text-input rows list Back and Done** (E8, GEN-024), commit `0b15e0b`, pull
+   request #17, merged at 14:44 UTC as `780ec59` on the owner's word: the spec model lists the buttons of a row and nothing of the template, the
+   recovery rows list the keys of their keyboard that carry a word, and the four rows of the
+   text-input screen list none, although every story that types a name clicks Done. Measured on
+   `8faf317`: gate PASS 61 of 61 on three executors, nightly 59 of 59, the ladder clean with the figures of `main`; on the firmware 333 of 339 button checks equal without the keys (328 before). Not proposed, because the gate refuses it: the order of `pin.change.old`
+   (GEN-025).
+
+10. **The view model fills a screen's button boxes as they stand, and `pin.change.old` lists
+    Cancel first** (E8, GEN-025), commit `9419828` on pull request #26: a row lists its buttons
+    as they stand; the boxes take them in that order. Measured on `780ec59` (as `3a4c578`):
+    gate PASS 61 of 61 on three executors, nightly 59 of 59, the ladder clean; on the firmware
+    335 of 339 button checks equal without the keys. Measured again on `9b4e8ad`: gate PASS,
+    nightly 59 of 59, 335 of 339; the ladder's Rust step red with exactly what `main` does
+    alone (GEN-026). The owner's word came at 12-08 04:54 UTC ("review and merge"); a third
+    measurement on the merge with `59ac529` and the gate on the merge with `main` as it stood
+    are on the pull request; merged at 14:19 UTC as `c41e4ac` by the research lane, by the
+    runbook's procedure (2.13).
+
+11. **The gate builds the firmware for the board, with and without the wallet, and fails when
+    one does not fit.** On `c82a00d` the build with the wallet is 6,752 bytes over the flash
+    of the board (2.20), and no gate sees it. Two `cargo build --release` for
+    `thumbv7em-none-eabihf` in the gate, with the bytes left in the status, took about a
+    minute each on a warm build directory when this was measured. Not put into the gate: the
+    gate is the owner's, and the lane that proposes this changed it for nobody. Until the
+    profile of the board is decided (`opt-level = "s"` or `low-memory`; the README of the
+    board has both figures), no image with the wallet goes on the board.
+
+Found on `main` while measuring, and not proposed, because the model lane is at work there:
+since `9b4e8ad` the two models disagree after host requests, 10 expectations and 52
+whole-snapshot fields on the generated tier (GEN-026). Which of the two is what the firmware
+does is the first question; the committed suites do not see it. The model lane took it the same
+hour: `59ac529` (04:48 UTC) restores the title, so the 10 expectations are 0 again and
+`rust_sim` is 35 of 36, and puts the 52 fields to the owner's decision.
 
 ### 5.7 The four changes together
 

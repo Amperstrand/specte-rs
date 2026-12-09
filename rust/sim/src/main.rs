@@ -6,7 +6,9 @@
 //! renderer, plus the Slint adapter (src/render.rs, ui/app.slint). The renderer
 //! draws the toolkit-neutral view model that specte-model derives from the spec
 //! (template widget tree + theme), so another toolkit can render the same data.
-//! Set SPECTER_RENDER=0 to run without it.
+//! Set SPECTER_RENDER=0 to run without it. Built with the feature `wallet`, a run with
+//! SPECTER_WALLET=real has the real wallet behind the model's Crypto seam (specte-crypto)
+//! instead of the recorded answers; the default is the recorded answers.
 //!
 //! GUI port 8787: JSON lines. Commands in: {"cmd":"click","text":"Wallets"},
 //! {"cmd":"pin","value":"1234"}, {"cmd":"key","value":"<OK>"}, {"cmd":"type"},
@@ -197,10 +199,14 @@ fn handle_usb(stream: TcpStream, app: &Arc<Mutex<App>>) -> std::io::Result<()> {
                 thread::sleep(Duration::from_millis(40));
                 let mut a = app.lock().unwrap();
                 let done = !a.model.in_host_request() || a.model.host_result.is_some();
+                // USB answers with the PSBT itself: the screen that says so is closed and
+                // the answer is sent. The recorded answers stand in for the PSBT; what the
+                // real wallet signed, or its refusal, is the answer.
                 let signed_alert = cmd_id == "sign" && a.model.state == "alert.tx_signed";
                 if signed_alert {
-                    // USB answers with the PSBT itself; the model declares the legacy vector
-                    a.model.host_result = Some(PLACEHOLDER_SIGNED.to_string());
+                    if !real_wallet() {
+                        a.model.host_result = Some(PLACEHOLDER_SIGNED.to_string());
+                    }
                     a.seq += 1;
                     let snap = a.model.close_host_popup();
                     emit(&a, &screen_event(&a, &snap));
@@ -222,6 +228,30 @@ fn handle_usb(stream: TcpStream, app: &Arc<Mutex<App>>) -> std::io::Result<()> {
     }
 }
 
+/// Whether the model runs the real wallet: SPECTER_WALLET=real, with the feature `wallet`
+/// compiled in.
+fn real_wallet() -> bool {
+    #[cfg(feature = "wallet")]
+    { std::env::var("SPECTER_WALLET").as_deref() == Ok("real") }
+    #[cfg(not(feature = "wallet"))]
+    { false }
+}
+
+/// The model with the wallet the environment asks for: the recorded answers, or with
+/// SPECTER_WALLET=real (the feature `wallet` compiled in) the real wallet, making its keys
+/// from the entropy of the host.
+fn the_model(spec: Spec, vars: std::collections::BTreeMap<String, Var>) -> Model {
+    #[cfg(feature = "wallet")]
+    if real_wallet() {
+        let network = match vars.get("network") { Some(Var::Str(name)) => name.clone(), _ => String::from("regtest") };
+        let wallet = specte_crypto::Network::from_name(&network)
+            .map(|network| specte_crypto::RealCrypto::with_entropy(network, Box::new(specte_crypto::OsEntropy)))
+            .expect("a network the device knows");
+        return Model::with_crypto(spec, "boot", vars, Box::new(specte_model::SystemClock), Box::new(wallet));
+    }
+    Model::new(spec, "boot", vars)
+}
+
 fn main() {
     let spec = Spec::load();
     let mut vars = std::collections::BTreeMap::new();
@@ -234,7 +264,7 @@ fn main() {
     if do_render {
         render::init(width, height);
     }
-    let app = Arc::new(Mutex::new(App { model: Model::new(spec, "boot", vars), seq: 0, gui: Mutex::new(None), render: do_render, width, height }));
+    let app = Arc::new(Mutex::new(App { model: the_model(spec, vars), seq: 0, gui: Mutex::new(None), render: do_render, width, height }));
     let gui = TcpListener::bind(("127.0.0.1", GUI_PORT)).expect("GUI port 8787 (run inside a network namespace)");
     let usb = TcpListener::bind(("127.0.0.1", USB_PORT)).expect("USB port 8789");
     let a2 = app.clone();

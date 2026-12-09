@@ -1,0 +1,629 @@
+{
+ "trace_records": 58315,
+ "simulator_processes": 55,
+ "robot_tests": 55,
+ "source": "trace of tools/research/trace_firmware.py; the legacy firmware's own calls",
+ "functions": {
+  "embit.bip39.mnemonic_is_valid": {
+   "entry": {
+    "trace": "embit.bip39.mnemonic_is_valid",
+    "crate": "specte-wallet",
+    "crate_dir": "rust/wallet",
+    "path": [
+     "mnemonic"
+    ],
+    "name": "is_valid",
+    "params": [
+     "mnemonic: &str"
+    ],
+    "ret": "bool",
+    "arity": 1,
+    "basis": "legacy f469-disco/libs/common/embit/src/embit/bip39.py:66 mnemonic_is_valid(mnemonic, wordlist=WORDLIST): True when mnemonic_to_bytes raises nothing; Rust rust/wallet/src/mnemonic.rs:16 is_valid(&str) -> bool: Mnemonic::parse_in(Language::English, mnemonic).is_ok()"
+   },
+   "stats": {
+    "calls": 55,
+    "carriable": 55
+   },
+   "trace_vectors": {
+    "vectors": 38,
+    "by_status": {
+     "comparable": 38
+    },
+    "distinct_results": 1,
+    "results_top": [
+     [
+      "{\"result\": {\"t\": \"bool\", \"v\": true}}",
+      38
+     ]
+    ],
+    "tests": 43,
+    "calls_unattributed": 0,
+    "samples": [
+     {
+      "args": [
+       "<12 words, sha256 28cc9c46>"
+      ],
+      "legacy": {
+       "result": {
+        "t": "bool",
+        "v": true
+       }
+      }
+     },
+     {
+      "args": [
+       "<12 words, sha256 c557eec8>"
+      ],
+      "legacy": {
+       "result": {
+        "t": "bool",
+        "v": true
+       }
+      }
+     },
+     {
+      "args": [
+       "<12 words, sha256 b063ac6e>"
+      ],
+      "legacy": {
+       "result": {
+        "t": "bool",
+        "v": true
+       }
+      }
+     }
+    ]
+   },
+   "extra_vectors": {
+    "vectors": 455,
+    "by_status": {
+     "comparable": 455
+    },
+    "distinct_results": 2,
+    "results_top": [
+     [
+      "{\"result\": {\"t\": \"bool\", \"v\": false}}",
+      448
+     ],
+     [
+      "{\"result\": {\"t\": \"bool\", \"v\": true}}",
+      7
+     ]
+    ],
+    "tests": 0,
+    "calls_unattributed": 0,
+    "samples": [
+     {
+      "args": [
+       ""
+      ],
+      "legacy": {
+       "result": {
+        "t": "bool",
+        "v": false
+       }
+      }
+     },
+     {
+      "args": [
+       "<12 words, sha256 2e62ad98>"
+      ],
+      "legacy": {
+       "result": {
+        "t": "bool",
+        "v": false
+       }
+      }
+     },
+     {
+      "args": [
+       "comfort"
+      ],
+      "legacy": {
+       "result": {
+        "t": "bool",
+        "v": false
+       }
+      }
+     }
+    ],
+    "by_mutation_and_result": {
+     "empty -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 1,
+     "twelve_times_abandon -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 1,
+     "one_word -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 37,
+     "eleven_words -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 38,
+     "thirteen_words -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 38,
+     "fifteen_words -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 36,
+     "twenty_four_words -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 38,
+     "last_word_swapped -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 34,
+     "unknown_word -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 38,
+     "upper_case -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 38,
+     "double_spaces -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 38,
+     "leading_space -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 38,
+     "trailing_space -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 38,
+     "words_sorted -> {\"result\": {\"t\": \"bool\", \"v\": false}}": 35,
+     "fifteen_words -> {\"result\": {\"t\": \"bool\", \"v\": true}}": 2,
+     "last_word_swapped -> {\"result\": {\"t\": \"bool\", \"v\": true}}": 3,
+     "words_sorted -> {\"result\": {\"t\": \"bool\", \"v\": true}}": 2
+    }
+   },
+   "extra_stats": {
+    "fatal": null,
+    "seconds": 2.4,
+    "comparable": 455
+   }
+  },
+  "gui.screens.mnemonic.separate": {
+   "entry": {
+    "trace": "gui.screens.mnemonic.separate",
+    "crate": null,
+    "arity": 1,
+    "basis": "legacy src/gui/common.py:195 separate(addr, letters=6, separator=' '); the only Rust of that name is a private helper of a test file (rust/crypto/tests/recorded.rs:195), not a library function; <words> separator as keywords"
+   },
+   "stats": {
+    "calls": 58,
+    "with_kwargs": 58
+   }
+  },
+  "gui.screens.mnemonic.format_addr": {
+   "entry": {
+    "trace": "gui.screens.mnemonic.format_addr",
+    "crate": null,
+    "arity": 1,
+    "basis": "legacy src/gui/common.py:205 format_addr(addr, letters=6, words=3, eol='\\n', space=' '); rust/crypto/src/sign.rs:762 format_addr(text, words) is private and takes two arguments instead of five"
+   },
+   "stats": {
+    "calls": 29,
+    "with_kwargs": 28,
+    "carriable": 1
+   },
+   "trace_vectors": {
+    "vectors": 1,
+    "by_status": {
+     "comparable": 1
+    },
+    "distinct_results": 1,
+    "results_top": [
+     [
+      "{\"result\": {\"t\": \"str\", \"v\": \"<address> \\ndcm7ez jld4sh crs9k8 \\n4yew26 2e            \"}}",
+      1
+     ]
+    ],
+    "tests": 1,
+    "calls_unattributed": 0,
+    "samples": [
+     {
+      "args": [
+       "<secret-like or address-like string>"
+      ],
+      "legacy": {
+       "result": {
+        "t": "str",
+        "v": "<address> \ndcm7ez jld4sh crs9k8 \n4yew26 2e            "
+       }
+      }
+     }
+    ]
+   }
+  },
+  "embit.descriptor.checksum.polymod": {
+   "entry": {
+    "trace": "embit.descriptor.checksum.polymod",
+    "crate": null,
+    "arity": 2,
+    "basis": "no port: legacy f469-disco/libs/common/embit/src/embit/descriptor/checksum.py:4 polymod(c: int, val: int) -> int; rust/wallet/src/descriptor.rs reads a <words> (line 779); grep finds no fn polymod under rust/"
+   },
+   "stats": {
+    "calls": 588,
+    "carriable": 588
+   },
+   "trace_vectors": {
+    "vectors": 572,
+    "by_status": {
+     "comparable": 572
+    },
+    "distinct_results": 572,
+    "results_top": [
+     [
+      "{\"result\": {\"t\": \"int\", \"v\": 46}}",
+      1
+     ],
+     [
+      "{\"result\": {\"t\": \"int\", \"v\": 1479}}",
+      1
+     ],
+     [
+      "{\"result\": {\"t\": \"int\", \"v\": 47330}}",
+      1
+     ],
+     [
+      "{\"result\": {\"t\": \"int\", \"v\": 1514586}}",
+      1
+     ],
+     [
+      "{\"result\": {\"t\": \"int\", \"v\": 48466777}}",
+      1
+     ],
+     [
+      "{\"result\": {\"t\": \"int\", \"v\": 1550936874}}",
+      1
+     ]
+    ],
+    "tests": 3,
+    "calls_unattributed": 0,
+    "samples": [
+     {
+      "args": [
+       {
+        "t": "int",
+        "v": 1
+       },
+       {
+        "t": "int",
+        "v": 14
+       }
+      ],
+      "legacy": {
+       "result": {
+        "t": "int",
+        "v": 46
+       }
+      }
+     },
+     {
+      "args": [
+       {
+        "t": "int",
+        "v": 46
+       },
+       {
+        "t": "int",
+        "v": 7
+       }
+      ],
+      "legacy": {
+       "result": {
+        "t": "int",
+        "v": 1479
+       }
+      }
+     },
+     {
+      "args": [
+       {
+        "t": "int",
+        "v": 1479
+       },
+       {
+        "t": "int",
+        "v": 2
+       }
+      ],
+      "legacy": {
+       "result": {
+        "t": "int",
+        "v": 47330
+       }
+      }
+     }
+    ]
+   }
+  },
+  "embit.descriptor.checksum.checksum": {
+   "entry": {
+    "trace": "embit.descriptor.checksum.checksum",
+    "crate": null,
+    "arity": 1,
+    "basis": "no port: as polymod; grep finds no fn checksum under rust/"
+   },
+   "stats": {
+    "calls": 3,
+    "carriable": 3
+   },
+   "trace_vectors": {
+    "vectors": 3,
+    "by_status": {
+     "comparable": 3
+    },
+    "distinct_results": 3,
+    "results_top": [
+     [
+      "{\"result\": {\"t\": \"str\", \"v\": \"c4y5vxrv\"}}",
+      1
+     ],
+     [
+      "{\"result\": {\"t\": \"str\", \"v\": \"vvn2506q\"}}",
+      1
+     ],
+     [
+      "{\"result\": {\"t\": \"str\", \"v\": \"lazm04mx\"}}",
+      1
+     ]
+    ],
+    "tests": 3,
+    "calls_unattributed": 0,
+    "samples": [
+     {
+      "args": [
+       "<secret-like or address-like string>"
+      ],
+      "legacy": {
+       "result": {
+        "t": "str",
+        "v": "c4y5vxrv"
+       }
+      }
+     },
+     {
+      "args": [
+       "<secret-like or address-like string>"
+      ],
+      "legacy": {
+       "result": {
+        "t": "str",
+        "v": "vvn2506q"
+       }
+      }
+     },
+     {
+      "args": [
+       "<secret-like or address-like string>"
+      ],
+      "legacy": {
+       "result": {
+        "t": "str",
+        "v": "lazm04mx"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "apps.wallets.app.is_liquid": {
+   "entry": {
+    "trace": "apps.wallets.app.is_liquid",
+    "crate": null,
+    "arity": 1,
+    "basis": "legacy src/helpers.py:16 is_liquid(network); grep finds no fn is_liquid under rust/"
+   },
+   "stats": {
+    "calls": 116,
+    "carriable": 116
+   },
+   "trace_vectors": {
+    "vectors": 7,
+    "by_status": {
+     "comparable": 7
+    },
+    "distinct_results": 2,
+    "results_top": [
+     [
+      "{\"result\": {\"t\": \"bool\", \"v\": false}}",
+      4
+     ],
+     [
+      "{\"result\": {\"t\": \"bool\", \"v\": true}}",
+      3
+     ]
+    ],
+    "tests": 43,
+    "calls_unattributed": 0,
+    "samples": [
+     {
+      "args": [
+       "regtest"
+      ],
+      "legacy": {
+       "result": {
+        "t": "bool",
+        "v": false
+       }
+      }
+     },
+     {
+      "args": [
+       "main"
+      ],
+      "legacy": {
+       "result": {
+        "t": "bool",
+        "v": false
+       }
+      }
+     },
+     {
+      "args": [
+       "liquidv1"
+      ],
+      "legacy": {
+       "result": {
+        "t": "bool",
+        "v": true
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "replay": {
+  "build_seconds": 0.5,
+  "build_returncode": 0,
+  "build_errors": [],
+  "dispatcher_notes": [],
+  "adapters": [
+   "pub fn mnemonic_is_valid(mnemonic: &str) -> bool { specte_wallet::mnemonic::is_valid(mnemonic) }"
+  ],
+  "run_seconds": 0.6,
+  "comparable": 493,
+  "per_function_source_kind": [
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "kind": "mismatch",
+    "count": 114
+   },
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "kind": "same",
+    "count": 341
+   },
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "trace",
+    "kind": "same",
+    "count": 38
+   }
+  ],
+  "mismatch_count": 114,
+  "mismatch_by_mutation": {
+   "double_spaces": 38,
+   "leading_space": 38,
+   "trailing_space": 38
+  },
+  "mismatches": [
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "mutation": "double_spaces",
+    "status": "comparable",
+    "kind": "mismatch",
+    "message": "legacy False vs port True",
+    "args": [
+     {
+      "t": "str",
+      "v": "comfort  provide  people  piano  rescue  few ..."
+     }
+    ]
+   },
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "mutation": "leading_space",
+    "status": "comparable",
+    "kind": "mismatch",
+    "message": "legacy False vs port True",
+    "args": [
+     {
+      "t": "str",
+      "v": " <mnemonic>"
+     }
+    ]
+   },
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "mutation": "trailing_space",
+    "status": "comparable",
+    "kind": "mismatch",
+    "message": "legacy False vs port True",
+    "args": [
+     {
+      "t": "str",
+      "v": "<mnemonic> "
+     }
+    ]
+   },
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "mutation": "double_spaces",
+    "status": "comparable",
+    "kind": "mismatch",
+    "message": "legacy False vs port True",
+    "args": [
+     {
+      "t": "str",
+      "v": "abandon  abandon  abandon  abandon  abandon  ..."
+     }
+    ]
+   },
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "mutation": "leading_space",
+    "status": "comparable",
+    "kind": "mismatch",
+    "message": "legacy False vs port True",
+    "args": [
+     {
+      "t": "str",
+      "v": " <mnemonic>"
+     }
+    ]
+   },
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "mutation": "trailing_space",
+    "status": "comparable",
+    "kind": "mismatch",
+    "message": "legacy False vs port True",
+    "args": [
+     {
+      "t": "str",
+      "v": "<mnemonic> "
+     }
+    ]
+   },
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "mutation": "double_spaces",
+    "status": "comparable",
+    "kind": "mismatch",
+    "message": "legacy False vs port True",
+    "args": [
+     {
+      "t": "str",
+      "v": "million  section  elevator  hollow  basic  cr..."
+     }
+    ]
+   },
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "mutation": "leading_space",
+    "status": "comparable",
+    "kind": "mismatch",
+    "message": "legacy False vs port True",
+    "args": [
+     {
+      "t": "str",
+      "v": " <mnemonic>"
+     }
+    ]
+   },
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "mutation": "trailing_space",
+    "status": "comparable",
+    "kind": "mismatch",
+    "message": "legacy False vs port True",
+    "args": [
+     {
+      "t": "str",
+      "v": "<mnemonic> "
+     }
+    ]
+   },
+   {
+    "function": "embit.bip39.mnemonic_is_valid",
+    "source": "generated",
+    "mutation": "double_spaces",
+    "status": "comparable",
+    "kind": "mismatch",
+    "message": "legacy False vs port True",
+    "args": [
+     {
+      "t": "str",
+      "v": "during  pair  cross  skate  dragon  tumble  e..."
+     }
+    ]
+   }
+  ],
+  "unsupported": []
+ }
+}

@@ -144,6 +144,27 @@
     ],
     "table_rows": 12,
     "keypads": {
+      "derivation_input": {
+        "cols": 4,
+        "keys": [
+          "1",
+          "2",
+          "3",
+          "",
+          "4",
+          "5",
+          "6",
+          "h",
+          "7",
+          "8",
+          "9",
+          "/",
+          "Back",
+          "0",
+          "",
+          ""
+        ]
+      },
       "numeric_input": {
         "cols": 3,
         "keys": [

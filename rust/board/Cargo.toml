@@ -1,0 +1,43 @@
+# The device side of the port, for the STM32F469I-DISCO board.
+#
+# A workspace of its own, nested under rust/: these crates are built for
+# thumbv7em-none-eabihf, and the workspace in rust/ is built for the host.
+# The parts that touch no hardware build for the host as well and are tested there.
+[workspace]
+resolver = "2"
+members = ["device", "firmware", "render"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/Amperstrand/specte-rs"
+publish = false
+
+[workspace.dependencies]
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7.6"
+embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "executor-thread"] }
+# Keep the default features: `rt` is what makes the HAL generate the time driver's
+# interrupt handler (TIM12 on this chip). Without it the board hangs shortly after start.
+embassy-stm32 = { version = "0.6.0", features = ["stm32f469ni", "time-driver-any", "exti"] }
+embassy-stm32f469i-disco = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "1c0dd34" }
+embassy-time = { version = "0.5.1" }
+embedded-graphics = "0.8.2"
+# Without default features: no `std`, so it links into the firmware. The model in the tree
+# itself, not a copy.
+specte-model = { path = "../model", default-features = false }
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
+embassy-futures = { version = "0.1", default-features = false }
+embedded-io-async = "0.7"
+linked_list_allocator = "0.10.6"
+static_cell = "2.1.1"
+# The same register access embassy-stm32 uses, for the one place that must speak without a driver.
+stm32-metapac = { version = "21", default-features = false, features = ["stm32f469ni"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+debug = 1

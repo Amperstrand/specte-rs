@@ -1,0 +1,278 @@
+{
+ "test": {
+  "screens": [
+   "Menu 'What do you want to do?'",
+   "RecoverMnemonicScreen 'Enter your recovery phrase' ['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\\uf053', 'Back', 'Next word', 'Done']",
+   "after the phrase: RecoverMnemonicScreen 'Enter your recovery phrase' ['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\\uf053', 'Back', 'Next word', 'Done']",
+   "after '\\uf00c Done': Menu 'What do you want to do?' ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Lock device', 'Settings']"
+  ],
+  "error": null,
+  "rows": [
+   {
+    "request": "fingerprint",
+    "firmware": "73c5da0a",
+    "table": "73c5da0a",
+    "core": "73c5da0a",
+    "core_error": null,
+    "table_matches": true,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/44h/1h/0h",
+    "firmware": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core_error": null,
+    "table_matches": true,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/49h/1h/0h",
+    "firmware": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/84h/1h/0h",
+    "firmware": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/86h/1h/0h",
+    "firmware": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/48h/1h/0h/1h",
+    "firmware": "tpubDFH9dgzveyD8yHQb8VrpG8FYAuwcLMHMje2CCcbBo1FpaGzYVtJeYYxcYgRqSTta5utUFts8nPPHs9C2bqoxrey5jia6Dwf9mpwrPq7YvcJ",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDFH9dgzveyD8yHQb8VrpG8FYAuwcLMHMje2CCcbBo1FpaGzYVtJeYYxcYgRqSTta5utUFts8nPPHs9C2bqoxrey5jia6Dwf9mpwrPq7YvcJ",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/48h/1h/0h/2h",
+    "firmware": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/44h/1h/0h/0/0",
+    "firmware": "tpubDGPeJf8tZASQrf4U8Pi4qUwNxBfKSzmh6GcNXBFLTgmR2jqqFBFWj9cw8p15gMMjJ12ekozkJQLkgeUzePYGrb8gAa6UAakjCum4ytn2aP3",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDGPeJf8tZASQrf4U8Pi4qUwNxBfKSzmh6GcNXBFLTgmR2jqqFBFWj9cw8p15gMMjJ12ekozkJQLkgeUzePYGrb8gAa6UAakjCum4ytn2aP3",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/84h/1h/1h",
+    "firmware": "tpubDC8msFGeGuwnP2xwTZBBZSie1BLgRAkJhgzpFYTdpGgZNzguXQhNDVWp7mJbHJUjQQvV2myLU9dkx67a7VAUnzY7yT7nvhHj7FgS4oNivvq",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDC8msFGeGuwnP2xwTZBBZSie1BLgRAkJhgzpFYTdpGgZNzguXQhNDVWp7mJbHJUjQQvV2myLU9dkx67a7VAUnzY7yT7nvhHj7FgS4oNivvq",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   }
+  ]
+ },
+ "zoo": {
+  "screens": [
+   "Menu 'What do you want to do?'",
+   "RecoverMnemonicScreen 'Enter your recovery phrase' ['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\\uf053', 'Back', 'Next word', 'Done']",
+   "after the phrase: RecoverMnemonicScreen 'Enter your recovery phrase' ['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\\uf053', 'Back', 'Next word', 'Done']",
+   "after '\\uf00c Done': Menu 'What do you want to do?' ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Lock device', 'Settings']"
+  ],
+  "error": null,
+  "rows": [
+   {
+    "request": "fingerprint",
+    "firmware": "3f635a63",
+    "table": "73c5da0a",
+    "core": "3f635a63",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/44h/1h/0h",
+    "firmware": "tpubDCjoMQTUTztaGByg8sLmfpdEN18Cnfs84GUXansom2nVt1tTfYDpzZHX9zjUWMvrw9p3GSSg4Ra2yKXTRrZfY1Ruwkv7fNibXK1McANSMyg",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDCjoMQTUTztaGByg8sLmfpdEN18Cnfs84GUXansom2nVt1tTfYDpzZHX9zjUWMvrw9p3GSSg4Ra2yKXTRrZfY1Ruwkv7fNibXK1McANSMyg",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/49h/1h/0h",
+    "firmware": "tpubDC6zmhubGVY5oek7N8qBjRanYmKrQuBooq72fuKkcrVa3uZ25jNHrw4vJfhVsDE1fAJeFA3EwYg7hqHJaRUMkbWquzMqnr4dW1yXUQ9RKME",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDC6zmhubGVY5oek7N8qBjRanYmKrQuBooq72fuKkcrVa3uZ25jNHrw4vJfhVsDE1fAJeFA3EwYg7hqHJaRUMkbWquzMqnr4dW1yXUQ9RKME",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/84h/1h/0h",
+    "firmware": "tpubDCgYNDYFCZpc5H8LExm81BQd8YcpJndx14YXjFV5XZrFxexwZKMVAycjDvmdLJELb6NgeVAM4UyGbqVqqdATXQh5FnYkS4C9DkzmFc9A86Z",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDCgYNDYFCZpc5H8LExm81BQd8YcpJndx14YXjFV5XZrFxexwZKMVAycjDvmdLJELb6NgeVAM4UyGbqVqqdATXQh5FnYkS4C9DkzmFc9A86Z",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/86h/1h/0h",
+    "firmware": "tpubDD4uFqwcQxcgHEhBFmoFbcLtEfSXw6bmLSeKeJHaqDtiXsvGRD6zCJ26HUxWp6ca6GAtNj6C3jyCGBAw2M9sW1bjiK1gFw6dckb6bKn8B3m",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDD4uFqwcQxcgHEhBFmoFbcLtEfSXw6bmLSeKeJHaqDtiXsvGRD6zCJ26HUxWp6ca6GAtNj6C3jyCGBAw2M9sW1bjiK1gFw6dckb6bKn8B3m",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/48h/1h/0h/1h",
+    "firmware": "tpubDFPtPArj4GzBBcuqDySkeQbKx4r6HwRgcPbbAjbjB5cxYRzJT6iFtiqzce4qQ9XFWZ83DZJ43WCJJsotdG75p7pw4SgUHZ2nkG4YxLQ414i",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDFPtPArj4GzBBcuqDySkeQbKx4r6HwRgcPbbAjbjB5cxYRzJT6iFtiqzce4qQ9XFWZ83DZJ43WCJJsotdG75p7pw4SgUHZ2nkG4YxLQ414i",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/48h/1h/0h/2h",
+    "firmware": "tpubDFPtPArj4GzBEFHohegg1Xatrc1Fi9oSox5LzuSRX91miwQxuUrEpBxpvDRsmZYJKYFhgdK3UStsjC8JKXfUbMinjFqiEM4uNwzVaCaHpys",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDFPtPArj4GzBEFHohegg1Xatrc1Fi9oSox5LzuSRX91miwQxuUrEpBxpvDRsmZYJKYFhgdK3UStsjC8JKXfUbMinjFqiEM4uNwzVaCaHpys",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/44h/1h/0h/0/0",
+    "firmware": "tpubDHdUwF8EfQQP7mpcDi7rEd6kCcvhi1ygb61RXmksutB1mJm1AZpsNuipEmPVWPpG7C8SVTvQ3M3HJT6BJtsPUdV3RpA2RBUH769tbhPFtUw",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDHdUwF8EfQQP7mpcDi7rEd6kCcvhi1ygb61RXmksutB1mJm1AZpsNuipEmPVWPpG7C8SVTvQ3M3HJT6BJtsPUdV3RpA2RBUH769tbhPFtUw",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   },
+   {
+    "request": "xpub m/84h/1h/1h",
+    "firmware": "tpubDCgYNDYFCZpc7uYjhExz1h6ciqo47yi7X3Pq9yKburi1Z45s95NRBpmyXbor4KtfnBjT1R8fjYChv26cWprU7jWUEDcGNWFmNjCojEb8sv2",
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "tpubDCgYNDYFCZpc7uYjhExz1h6ciqo47yi7X3Pq9yKburi1Z45s95NRBpmyXbor4KtfnBjT1R8fjYChv26cWprU7jWUEDcGNWFmNjCojEb8sv2",
+    "core_error": null,
+    "table_matches": false,
+    "core_matches": true
+   }
+  ]
+ },
+ "crawler": {
+  "screens": [
+   "Menu 'What do you want to do?'",
+   "RecoverMnemonicScreen 'Enter your recovery phrase' ['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\\uf053', 'Back', 'Next word', 'Done']",
+   "after the phrase: RecoverMnemonicScreen 'Enter your recovery phrase' ['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\\uf053', 'Back', 'Next word', 'Done']",
+   "after '\\uf00c Done': Alert 'Keystore error' ['OK']"
+  ],
+  "error": "RuntimeError: not at the main menu",
+  "rows": [
+   {
+    "request": "fingerprint",
+    "firmware": null,
+    "table": "73c5da0a",
+    "core": "",
+    "core_error": "KeyStoreError",
+    "table_matches": false,
+    "core_matches": false
+   },
+   {
+    "request": "xpub m/44h/1h/0h",
+    "firmware": null,
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "",
+    "core_error": "KeyStoreError",
+    "table_matches": false,
+    "core_matches": false
+   },
+   {
+    "request": "xpub m/49h/1h/0h",
+    "firmware": null,
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "",
+    "core_error": "KeyStoreError",
+    "table_matches": false,
+    "core_matches": false
+   },
+   {
+    "request": "xpub m/84h/1h/0h",
+    "firmware": null,
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "",
+    "core_error": "KeyStoreError",
+    "table_matches": false,
+    "core_matches": false
+   },
+   {
+    "request": "xpub m/86h/1h/0h",
+    "firmware": null,
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "",
+    "core_error": "KeyStoreError",
+    "table_matches": false,
+    "core_matches": false
+   },
+   {
+    "request": "xpub m/48h/1h/0h/1h",
+    "firmware": null,
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "",
+    "core_error": "KeyStoreError",
+    "table_matches": false,
+    "core_matches": false
+   },
+   {
+    "request": "xpub m/48h/1h/0h/2h",
+    "firmware": null,
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "",
+    "core_error": "KeyStoreError",
+    "table_matches": false,
+    "core_matches": false
+   },
+   {
+    "request": "xpub m/44h/1h/0h/0/0",
+    "firmware": null,
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "",
+    "core_error": "KeyStoreError",
+    "table_matches": false,
+    "core_matches": false
+   },
+   {
+    "request": "xpub m/84h/1h/1h",
+    "firmware": null,
+    "table": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+    "core": "",
+    "core_error": "KeyStoreError",
+    "table_matches": false,
+    "core_matches": false
+   }
+  ]
+ }
+}

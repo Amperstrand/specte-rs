@@ -2188,7 +2188,10 @@
    "with_cancel": false
   },
   "input.passphrase": {
-   "buttons": [],
+   "buttons": [
+    " Back",
+    " Done"
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2372,8 +2375,8 @@
   },
   "pin.change.old": {
    "buttons": [
-    "Next ",
-    " Cancel"
+    " Cancel",
+    "Next "
    ],
    "menu": null,
    "message": null,
@@ -2833,7 +2836,10 @@
    "with_cancel": false
   },
   "storage.name": {
-   "buttons": [],
+   "buttons": [
+    " Back",
+    " Done"
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2958,7 +2964,10 @@
    "with_cancel": false
   },
   "wallet.name_input": {
-   "buttons": [],
+   "buttons": [
+    " Back",
+    " Done"
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2969,7 +2978,10 @@
    "with_cancel": false
   },
   "wallet.rename": {
-   "buttons": [],
+   "buttons": [
+    " Back",
+    " Done"
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -18289,6 +18301,27 @@
    "button_row_pitch": 85,
    "keyboard_height": 320,
    "keypads": {
+    "derivation_input": {
+     "cols": 4,
+     "keys": [
+      "1",
+      "2",
+      "3",
+      "",
+      "4",
+      "5",
+      "6",
+      "h",
+      "7",
+      "8",
+      "9",
+      "/",
+      "Back",
+      "0",
+      "",
+      ""
+     ]
+    },
     "numeric_input": {
      "cols": 3,
      "keys": [

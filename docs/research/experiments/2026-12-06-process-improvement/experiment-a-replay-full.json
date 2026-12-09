@@ -1,0 +1,1159 @@
+{
+ "tree": "a-full",
+ "identity": "visual",
+ "candidates": 100,
+ "results": [
+  {
+   "id": "crawl.003",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 11 (click 'OK'): no transition for {'do': 'click', 'label': 'OK'} in state 'alert.settings_confirm_error'"
+   ],
+   "spec_ok": false,
+   "firmware_ok": true
+  },
+  {
+   "id": "crawl.008",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 9: screen: expected 'alert', device shows 'qr_with_sd' ('QRWithSD')",
+    "step 9: title: expected 'Application error', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'",
+    "step 9: button 'OK' missing; device buttons: ['Save to SD card', 'Close']",
+    "step 10 (click 'OK'): no transition for {'do': 'click', 'label': 'OK'} in state 'bip85.result'"
+   ],
+   "spec_ok": false,
+   "firmware_ok": true
+  },
+  {
+   "id": "crawl.014",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 7: title: expected 'Derived private key', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'"
+   ],
+   "spec_ok": false,
+   "firmware_ok": true
+  },
+  {
+   "id": "crawl.015",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 7: title: expected 'Derived master private key', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'"
+   ],
+   "spec_ok": false,
+   "firmware_ok": true
+  },
+  {
+   "id": "crawl.018",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 13: note: expected 'Receiving address #0', device shows 'Receiving address #1'"
+   ],
+   "spec_ok": false,
+   "firmware_ok": true
+  },
+  {
+   "id": "crawl.028",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 7: screen: expected 'menu', device shows 'alert' ('Alert')",
+    "step 7: title: expected 'What do you want to do?', device shows 'Success!'",
+    "step 7: button 'Save key' missing; device buttons: ['OK']",
+    "step 7: button 'Load key' missing; device buttons: ['OK']",
+    "step 7: button 'Delete key' missing; device buttons: ['OK']",
+    "step 7: button '\\uf053 Back' missing; device buttons: ['OK']"
+   ],
+   "spec_ok": false,
+   "firmware_ok": true
+  },
+  {
+   "id": "crawl.001",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "crawl.009",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "crawl.017",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "crawl.024",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "crawl.031",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "crawl.037",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "edge.003",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "edge.009",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "edge.015",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "edge.021",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "edge.027",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "edge.033",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "edge.039",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "edge.045",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  },
+  {
+   "id": "edge.051",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true,
+   "firmware_ok": true
+  }
+ ],
+ "all": [
+  {
+   "id": "crawl.001",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.002",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.003",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 11 (click 'OK'): no transition for {'do': 'click', 'label': 'OK'} in state 'alert.settings_confirm_error'"
+   ],
+   "spec_ok": false
+  },
+  {
+   "id": "crawl.004",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.005",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.006",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.007",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.008",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 9: screen: expected 'alert', device shows 'qr_with_sd' ('QRWithSD')",
+    "step 9: title: expected 'Application error', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'",
+    "step 9: button 'OK' missing; device buttons: ['Save to SD card', 'Close']",
+    "step 10 (click 'OK'): no transition for {'do': 'click', 'label': 'OK'} in state 'bip85.result'"
+   ],
+   "spec_ok": false
+  },
+  {
+   "id": "crawl.009",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.010",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.011",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.012",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.013",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.014",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 7: title: expected 'Derived private key', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'"
+   ],
+   "spec_ok": false
+  },
+  {
+   "id": "crawl.015",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 7: title: expected 'Derived master private key', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'"
+   ],
+   "spec_ok": false
+  },
+  {
+   "id": "crawl.016",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.017",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.018",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 13: note: expected 'Receiving address #0', device shows 'Receiving address #1'"
+   ],
+   "spec_ok": false
+  },
+  {
+   "id": "crawl.019",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.020",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.021",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.022",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.023",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.024",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.025",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.026",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.027",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.028",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [
+    "step 7: screen: expected 'menu', device shows 'alert' ('Alert')",
+    "step 7: title: expected 'What do you want to do?', device shows 'Success!'",
+    "step 7: button 'Save key' missing; device buttons: ['OK']",
+    "step 7: button 'Load key' missing; device buttons: ['OK']",
+    "step 7: button 'Delete key' missing; device buttons: ['OK']",
+    "step 7: button '\\uf053 Back' missing; device buttons: ['OK']"
+   ],
+   "spec_ok": false
+  },
+  {
+   "id": "crawl.029",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.030",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.031",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.032",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.033",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.034",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.035",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.036",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.037",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.038",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.039",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "crawl.040",
+   "tier": "crawl",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.001",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.002",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.003",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.004",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.005",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.006",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.007",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.008",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.009",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.010",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.011",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.012",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.013",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.014",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.015",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.016",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.017",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.018",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.019",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.020",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.021",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.022",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.023",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.024",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.025",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.026",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.027",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.028",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.029",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.030",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.031",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.032",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.033",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.034",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.035",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.036",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.037",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.038",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.039",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.040",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.041",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.042",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.043",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.044",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.045",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.046",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.047",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.048",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.049",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.050",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.051",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.052",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.053",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.054",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.055",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.056",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.057",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.058",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.059",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  },
+  {
+   "id": "edge.060",
+   "tier": "edge",
+   "spliced_semantic": false,
+   "spliced_content": false,
+   "mode_joins": 0,
+   "spec_errors": [],
+   "spec_ok": true
+  }
+ ]
+}

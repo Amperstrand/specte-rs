@@ -1,0 +1,33 @@
+- seat f469-specter-film taken as specte-rs#mission-20261208~est=1h~final-image-written-back-again
+- console rfc2217://ai-legion-small:60705
+- the board runs something else: nothing answered
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261208-165201.bin (61aa8bdf5567)
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 276 ms, 1487512 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1581124,"crc32":"0xa4ee673e"},"image_ms":42,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 51 ms to draw, 140 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- booted on the 1. boot
+Traceback (most recent call last):
+  File "/root/src/worktrees/specte-rs-mission-hw/rust/board/tools/journey.py", line 1107, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/root/src/worktrees/specte-rs-mission-hw/rust/board/tools/journey.py", line 1102, in main
+    port = LoopbackPort("regtest", more=more) if args.loopback else SerialPort(args.port, 115200)
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/src/worktrees/specte-rs-mission-hw/rust/board/tools/console.py", line 60, in __init__
+    self.port.open()
+  File "/usr/local/lib/python3.12/dist-packages/serial/rfc2217.py", line 496, in open
+    self._update_rts_state()
+  File "/usr/local/lib/python3.12/dist-packages/serial/rfc2217.py", line 686, in _update_rts_state
+    self.rfc2217_set_control(SET_CONTROL_RTS_ON)
+  File "/usr/local/lib/python3.12/dist-packages/serial/rfc2217.py", line 909, in rfc2217_set_control
+    item.wait(self._network_timeout)  # wait for acknowledge from the server
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/serial/rfc2217.py", line 366, in wait
+    raise SerialException("timeout while waiting for option {!r}".format(self.name))
+serial.serialutil.SerialException: timeout while waiting for option 'control'
+- seat f469-specter-film released

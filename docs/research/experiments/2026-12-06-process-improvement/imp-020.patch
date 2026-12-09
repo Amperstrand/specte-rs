@@ -1,0 +1,3409 @@
+diff --git a/rust/model/spec.json b/rust/model/spec.json
+index 082b705..7dd687d 100644
+--- a/rust/model/spec.json
++++ b/rust/model/spec.json
+@@ -1566,6 +1566,19 @@
+    "title": "About this device",
+    "with_cancel": false
+   },
++  "alert.bip85_bytes": {
++   "buttons": [
++    "OK"
++   ],
++   "menu": null,
++   "message": "Only 16-64 bytes can be generated with BIP-85",
++   "modal": false,
++   "note": null,
++   "screen": "alert",
++   "source": "src/apps/bip85.py:164-165 (raise AppError), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-142 (gui.alert(e.NAME, str(e))); recorded 2026-12-06 with one byte",
++   "title": "Application error",
++   "with_cancel": false
++  },
+   "alert.bip85_saved": {
+    "buttons": [
+     "Close"
+@@ -1891,6 +1904,20 @@
+    "title": "Success!",
+    "with_cancel": false
+   },
++  "bip85.entropy": {
++   "buttons": [
++    "Save to SD card",
++    "Close"
++   ],
++   "menu": null,
++   "message": null,
++   "modal": false,
++   "note": "index: {{index}}",
++   "screen": "qr_with_sd",
++   "source": "src/apps/bip85.py:152-163,166,173-174 (QRWithSD); probe 2026-12-06 with 32 and 64 bytes (15 and 65 are refused)",
++   "title": "Derived {{bytes}}-byte entropy",
++   "with_cancel": false
++  },
+   "bip85.menu": {
+    "buttons": [],
+    "menu": "bip85.menu",
+@@ -1931,7 +1958,21 @@
+    "title": "Derived {{n}}-word mnemonic",
+    "with_cancel": false
+   },
+-  "bip85.result": {
++  "bip85.wif": {
++   "buttons": [
++    "Save to SD card",
++    "Close"
++   ],
++   "menu": null,
++   "message": null,
++   "modal": false,
++   "note": "index: {{index}}",
++   "screen": "qr_with_sd",
++   "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD); recorded 2026-12-06",
++   "title": "Derived private key",
++   "with_cancel": false
++  },
++  "bip85.xprv": {
+    "buttons": [
+     "Save to SD card",
+     "Close"
+@@ -1941,8 +1982,8 @@
+    "modal": false,
+    "note": "index: {{index}}",
+    "screen": "qr_with_sd",
+-   "source": "src/apps/bip85.py:173 (QRWithSD)",
+-   "title": "{{Derived private key|Derived master private key|Derived N-byte entropy}}",
++   "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD); recorded 2026-12-06",
++   "title": "Derived master private key",
+    "with_cancel": false
+   },
+   "blinding.key": {
+@@ -2842,61 +2883,963 @@
+     " Create wallet",
+     "Close"
+    ],
+-   "menu": null,
+-   "message": null,
+-   "modal": false,
+-   "note": null,
+-   "screen": "xpub",
+-   "source": "src/apps/xpubs/screens.py:8 (XPubScreen)",
+-   "title": "Your master public key",
+-   "with_cancel": false
+-  },
+-  "xpubs.create_wallet": {
+-   "buttons": [],
+-   "menu": "xpubs.create_wallet",
+-   "message": null,
+-   "modal": false,
+-   "note": null,
+-   "screen": "menu",
+-   "source": "src/apps/xpubs/xpubs.py:311 (create_wallet)",
+-   "title": null,
+-   "with_cancel": false
+-  },
+-  "xpubs.menu": {
+-   "buttons": [],
+-   "menu": "xpubs.menu",
+-   "message": null,
+-   "modal": false,
+-   "note": null,
+-   "screen": "menu",
+-   "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu)",
+-   "title": null,
+-   "with_cancel": false
+-  },
+-  "xpubs.menu_more": {
+-   "buttons": [],
+-   "menu": "xpubs.menu_more",
+-   "message": null,
+-   "modal": false,
+-   "note": null,
+-   "screen": "menu",
+-   "source": "src/apps/xpubs/xpubs.py:46",
+-   "title": null,
+-   "with_cancel": false
++   "menu": null,
++   "message": null,
++   "modal": false,
++   "note": null,
++   "screen": "xpub",
++   "source": "src/apps/xpubs/screens.py:8 (XPubScreen)",
++   "title": "Your master public key",
++   "with_cancel": false
++  },
++  "xpubs.create_wallet": {
++   "buttons": [],
++   "menu": "xpubs.create_wallet",
++   "message": null,
++   "modal": false,
++   "note": null,
++   "screen": "menu",
++   "source": "src/apps/xpubs/xpubs.py:311 (create_wallet)",
++   "title": null,
++   "with_cancel": false
++  },
++  "xpubs.menu": {
++   "buttons": [],
++   "menu": "xpubs.menu",
++   "message": null,
++   "modal": false,
++   "note": null,
++   "screen": "menu",
++   "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu)",
++   "title": null,
++   "with_cancel": false
++  },
++  "xpubs.menu_more": {
++   "buttons": [],
++   "menu": "xpubs.menu_more",
++   "message": null,
++   "modal": false,
++   "note": null,
++   "screen": "menu",
++   "source": "src/apps/xpubs/xpubs.py:46",
++   "title": null,
++   "with_cancel": false
++  },
++  "xpubs.save_format": {
++   "buttons": [],
++   "menu": "xpubs.save_format",
++   "message": null,
++   "modal": false,
++   "note": null,
++   "screen": "menu",
++   "source": "src/apps/xpubs/xpubs.py:390 (save_menu)",
++   "title": null,
++   "with_cancel": false
++  }
++ },
++ "stories": [
++  {
++   "id": "divergence.bip85_bytes_refused",
++   "setup": {
++    "state": "boot"
++   },
++   "steps": [
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Next "
++      ],
++      "screen": "pin",
++      "title": "Confirm your PIN code"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Generate new key",
++       "Enter recovery phrase",
++       "Import recovery phrase",
++       "Load key",
++       "Device settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       " Back",
++       " Done"
++      ],
++      "screen": "mnemonic_new",
++      "title": "Your recovery phrase:"
++     },
++     "label": "Generate new key"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Wallets",
++       "Master public keys",
++       "Scan QR code",
++       "Open SD card file",
++       "Lock device",
++       "Settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": " Done"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "WIF key (single private key)",
++       "Master private key (xprv)",
++       " Back"
++      ],
++      "screen": "menu",
++      "title": "What do you want to derive?"
++     },
++     "label": "Deterministic derivation (BIP-85)"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "note": "Default: 0",
++      "screen": "numeric_input",
++      "title": "Enter derivation index"
++     },
++     "label": "Raw entropy (16-64 bytes)"
++    },
++    {
++     "action": "digits",
++     "value": "1"
++    },
++    {
++     "action": "key",
++     "expect": {
++      "screen": "numeric_input",
++      "title": "Number of bytes to generate"
++     },
++     "value": ""
++    },
++    {
++     "action": "digits",
++     "value": "1"
++    },
++    {
++     "action": "key",
++     "expect": {
++      "buttons": [
++       "OK"
++      ],
++      "screen": "alert",
++      "title": "Application error"
++     },
++     "value": ""
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Wallets",
++       "Master public keys",
++       "Scan QR code",
++       "Open SD card file",
++       "Lock device",
++       "Settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "OK"
++    }
++   ],
++   "tags": [
++    "divergences",
++    "bip85"
++   ],
++   "title": "BIP-85 raw entropy: one byte is refused with the alert 'Application error'; OK returns to the main menu"
++  },
++  {
++   "id": "divergence.bip85_wif_title",
++   "setup": {
++    "state": "boot"
++   },
++   "steps": [
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Next "
++      ],
++      "screen": "pin",
++      "title": "Confirm your PIN code"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Generate new key",
++       "Enter recovery phrase",
++       "Import recovery phrase",
++       "Load key",
++       "Device settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       " Back",
++       " Done"
++      ],
++      "screen": "mnemonic_new",
++      "title": "Your recovery phrase:"
++     },
++     "label": "Generate new key"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Wallets",
++       "Master public keys",
++       "Scan QR code",
++       "Open SD card file",
++       "Lock device",
++       "Settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": " Done"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "WIF key (single private key)",
++       "Master private key (xprv)",
++       " Back"
++      ],
++      "screen": "menu",
++      "title": "What do you want to derive?"
++     },
++     "label": "Deterministic derivation (BIP-85)"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "note": "Default: 0",
++      "screen": "numeric_input",
++      "title": "Enter derivation index"
++     },
++     "label": "WIF key (single private key)"
++    },
++    {
++     "action": "digits",
++     "value": "1"
++    },
++    {
++     "action": "key",
++     "expect": {
++      "buttons": [
++       "Close",
++       "Save to SD card"
++      ],
++      "note": "index: 1",
++      "screen": "qr_with_sd",
++      "title": "Derived private key"
++     },
++     "value": ""
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Close"
++      ],
++      "screen": "alert",
++      "title": "Success"
++     },
++     "label": "Save to SD card"
++    }
++   ],
++   "tags": [
++    "divergences",
++    "bip85"
++   ],
++   "title": "BIP-85 WIF key: the result screen is titled 'Derived private key'; Save to SD card shows the alert 'Success'"
++  },
++  {
++   "id": "divergence.bip85_xprv_title",
++   "setup": {
++    "state": "boot"
++   },
++   "steps": [
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Next "
++      ],
++      "screen": "pin",
++      "title": "Confirm your PIN code"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Generate new key",
++       "Enter recovery phrase",
++       "Import recovery phrase",
++       "Load key",
++       "Device settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       " Back",
++       " Done"
++      ],
++      "screen": "mnemonic_new",
++      "title": "Your recovery phrase:"
++     },
++     "label": "Generate new key"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Wallets",
++       "Master public keys",
++       "Scan QR code",
++       "Open SD card file",
++       "Lock device",
++       "Settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": " Done"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "WIF key (single private key)",
++       "Master private key (xprv)",
++       " Back"
++      ],
++      "screen": "menu",
++      "title": "What do you want to derive?"
++     },
++     "label": "Deterministic derivation (BIP-85)"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "note": "Default: 0",
++      "screen": "numeric_input",
++      "title": "Enter derivation index"
++     },
++     "label": "Master private key (xprv)"
++    },
++    {
++     "action": "digits",
++     "value": "1"
++    },
++    {
++     "action": "key",
++     "expect": {
++      "buttons": [
++       "Close",
++       "Save to SD card"
++      ],
++      "note": "index: 1",
++      "screen": "qr_with_sd",
++      "title": "Derived master private key"
++     },
++     "value": ""
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Close"
++      ],
++      "screen": "alert",
++      "title": "Success"
++     },
++     "label": "Save to SD card"
++    }
++   ],
++   "tags": [
++    "divergences",
++    "bip85"
++   ],
++   "title": "BIP-85 master private key: the result screen is titled 'Derived master private key'; Save to SD card shows the alert 'Success'"
++  },
++  {
++   "id": "divergence.storage_delete_cancel",
++   "setup": {
++    "state": "boot"
++   },
++   "steps": [
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Next "
++      ],
++      "screen": "pin",
++      "title": "Confirm your PIN code"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Generate new key",
++       "Enter recovery phrase",
++       "Import recovery phrase",
++       "Load key",
++       "Device settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       " Back",
++       " Done"
++      ],
++      "screen": "mnemonic_new",
++      "title": "Your recovery phrase:"
++     },
++     "label": "Generate new key"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Wallets",
++       "Master public keys",
++       "Scan QR code",
++       "Open SD card file",
++       "Lock device",
++       "Settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": " Done"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Flash & SD card storage",
++       "Enter passphrase",
++       "Show recovery phrase",
++       "Device settings",
++       "About this device",
++       " Back"
++      ],
++      "note_prefix": "Firmware version",
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "Settings"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Save key",
++       "Load key",
++       "Delete key",
++       " Back"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "Flash & SD card storage"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Cancel"
++      ],
++      "screen": "menu",
++      "title": "Select a file"
++     },
++     "label": "Delete key"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Save key",
++       "Load key",
++       "Delete key",
++       " Back"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "Cancel"
++    }
++   ],
++   "tags": [
++    "divergences",
++    "storage"
++   ],
++   "title": "Storage menu: Delete key, then Cancel on the file list, returns to the storage menu"
++  },
++  {
++   "id": "divergence.settings_usb_error_with_key",
++   "setup": {
++    "state": "boot"
++   },
++   "steps": [
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Next "
++      ],
++      "screen": "pin",
++      "title": "Confirm your PIN code"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Generate new key",
++       "Enter recovery phrase",
++       "Import recovery phrase",
++       "Load key",
++       "Device settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       " Back",
++       " Done"
++      ],
++      "screen": "mnemonic_new",
++      "title": "Your recovery phrase:"
++     },
++     "label": "Generate new key"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Wallets",
++       "Master public keys",
++       "Scan QR code",
++       "Open SD card file",
++       "Lock device",
++       "Settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": " Done"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Flash & SD card storage",
++       "Enter passphrase",
++       "Show recovery phrase",
++       "Device settings",
++       "About this device",
++       " Back"
++      ],
++      "note_prefix": "Firmware version",
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "Settings"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Bitcoin Mainnet",
++       "Liquid Mainnet",
++       "Testnet",
++       "Signet",
++       "Regtest",
++       "Liquid Testnet",
++       "Liquid Regtest",
++       " Back"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "Switch network (Regtest)"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Flash & SD card storage",
++       "Enter passphrase",
++       "Show recovery phrase",
++       "Device settings",
++       "About this device",
++       " Back"
++      ],
++      "note_prefix": "Firmware version",
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "Bitcoin Mainnet"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Communication",
++       "About this device",
++       "Change PIN code",
++       "Reboot",
++       "Wipe the device",
++       " Back"
++      ],
++      "note_prefix": "Firmware version",
++      "screen": "menu",
++      "title": "Device settings"
++     },
++     "label": "Device settings"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "USB communication",
++       "QR scanner",
++       "SD card",
++       " Back"
++      ],
++      "note_prefix": "Firmware version",
++      "screen": "menu",
++      "title": "Communication settings"
++     },
++     "label": "Communication"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Cancel",
++       "Confirm",
++       "Cancel",
++       "Confirm"
++      ],
++      "screen": "host_settings",
++      "title": "USB communication"
++     },
++     "label": "USB communication"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "OK"
++      ],
++      "screen": "alert",
++      "title": "Error!"
++     },
++     "label": "Confirm"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Flash & SD card storage",
++       "Enter passphrase",
++       "Show recovery phrase",
++       "Device settings",
++       "About this device",
++       " Back"
++      ],
++      "note_prefix": "Firmware version",
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "OK"
++    }
++   ],
++   "tags": [
++    "divergences",
++    "settings",
++    "usb"
++   ],
++   "title": "Device settings, Communication, USB communication, Confirm with a key loaded: OK leaves the error alert for the settings menu"
++  },
++  {
++   "id": "divergence.wallet_address_after_info",
++   "setup": {
++    "state": "boot"
++   },
++   "steps": [
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Next "
++      ],
++      "screen": "pin",
++      "title": "Confirm your PIN code"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "pin",
++     "expect": {
++      "buttons": [
++       "Generate new key",
++       "Enter recovery phrase",
++       "Import recovery phrase",
++       "Load key",
++       "Device settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "value": "1234"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       " Back",
++       " Done"
++      ],
++      "screen": "mnemonic_new",
++      "title": "Your recovery phrase:"
++     },
++     "label": "Generate new key"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Wallets",
++       "Master public keys",
++       "Scan QR code",
++       "Open SD card file",
++       "Lock device",
++       "Settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": " Done"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Flash & SD card storage",
++       "Enter passphrase",
++       "Show recovery phrase",
++       "Device settings",
++       "About this device",
++       " Back"
++      ],
++      "note_prefix": "Firmware version",
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "Settings"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Bitcoin Mainnet",
++       "Liquid Mainnet",
++       "Testnet",
++       "Signet",
++       "Regtest",
++       "Liquid Testnet",
++       "Liquid Regtest",
++       " Back"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "Switch network (Regtest)"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Flash & SD card storage",
++       "Enter passphrase",
++       "Show recovery phrase",
++       "Device settings",
++       "About this device",
++       " Back"
++      ],
++      "note_prefix": "Firmware version",
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "Bitcoin Mainnet"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Wallets",
++       "Master public keys",
++       "Scan QR code",
++       "Open SD card file",
++       "Lock device",
++       "Settings"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": " Back"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Default",
++       " Back"
++      ],
++      "screen": "menu",
++      "title": "What do you want to do?"
++     },
++     "label": "Wallets"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Close",
++       "",
++       "",
++       " Settings"
++      ],
++      "note": "Receiving address #0",
++      "screen": "wallet_address",
++      "title_prefix": "Default  #"
++     },
++     "label": "Default"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Close",
++       "",
++       "",
++       " Settings"
++      ],
++      "note": "Receiving address #1",
++      "screen": "wallet_address",
++      "title_prefix": "Default  #"
++     },
++     "label": ""
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Show detailed information",
++       "Export wallet descriptor",
++       " Change the name",
++       " Delete wallet",
++       " Back"
++      ],
++      "note": "What do you want to do?",
++      "screen": "menu",
++      "title": "Default"
++     },
++     "label": " Settings"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       " Back"
++      ],
++      "screen": "wallet_info",
++      "title": "Default"
++     },
++     "label": "Show detailed information"
++    },
++    {
++     "action": "click",
++     "expect": {
++      "buttons": [
++       "Close",
++       "",
++       "",
++       " Settings"
++      ],
++      "note": "Receiving address #0",
++      "screen": "wallet_address",
++      "title_prefix": "Default  #"
++     },
++     "label": " Back"
++    }
++   ],
++   "tags": [
++    "divergences",
++    "wallets"
++   ],
++   "title": "Wallet: after Show detailed information the address screen is back at Receiving address #0"
+   },
+-  "xpubs.save_format": {
+-   "buttons": [],
+-   "menu": "xpubs.save_format",
+-   "message": null,
+-   "modal": false,
+-   "note": null,
+-   "screen": "menu",
+-   "source": "src/apps/xpubs/xpubs.py:390 (save_menu)",
+-   "title": null,
+-   "with_cancel": false
+-  }
+- },
+- "stories": [
+   {
+    "id": "onboarding.new_key",
+    "setup": {
+@@ -17214,7 +18157,13 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": "menu.init",
+-   "set": [],
++   "set": [
++    {
++     "key": "storage.pick",
++     "op": "set",
++     "value": "init"
++    }
++   ],
+    "source": "src/specter.py:280",
+    "to": "storage.select_file",
+    "when": true
+@@ -17530,6 +18479,39 @@
+    "to": "$pop",
+    "when": true
+   },
++  {
++   "arg": "Cancel",
++   "depth": 1,
++   "do": "click",
++   "error": null,
++   "from": "storage.select_file",
++   "host_result": null,
++   "pipeline": null,
++   "push": "menu.main",
++   "set": [
++    {
++     "op": "clear_stack"
++    },
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": true
++    }
++   ],
++   "source": "src/keystore/flash.py:256-262 (Cancel -> None -> False), :344-349 (the storage menu returns True after any load attempt, loaded or not), src/specter.py:415-418 (the settings menu again); probe 2026-12-06",
++   "to": "settings",
++   "when": [
++    "==",
++    [
++     "var",
++     "storage.pick"
++    ],
++    [
++     "lit",
++     "load"
++    ]
++   ]
++  },
+   {
+    "arg": "Cancel",
+    "depth": 1,
+@@ -17544,6 +18526,54 @@
+    "to": "$pop",
+    "when": true
+   },
++  {
++   "arg": "file",
++   "depth": 1,
++   "do": "select",
++   "error": null,
++   "from": "storage.select_file",
++   "host_result": null,
++   "pipeline": null,
++   "push": "storage.flash",
++   "set": [],
++   "source": "src/keystore/flash.py:350-353,294-306 (delete_mnemonic returns True -> the alert, then the storage menu loop); probe 2026-12-06 (alert 'Your key is deleted.', OK, the storage menu, the file is gone)",
++   "to": "alert.key_deleted",
++   "when": [
++    "==",
++    [
++     "var",
++     "storage.pick"
++    ],
++    [
++     "lit",
++     "delete"
++    ]
++   ]
++  },
++  {
++   "arg": "file",
++   "depth": 1,
++   "do": "select",
++   "error": null,
++   "from": "storage.select_file",
++   "host_result": null,
++   "pipeline": null,
++   "push": null,
++   "set": [],
++   "source": "src/keystore/flash.py:344-346 (load_mnemonic returns True -> the alert); probe 2026-12-06 (alert 'Your key is loaded.', OK, the settings menu)",
++   "to": "alert.key_loaded_storage",
++   "when": [
++    "==",
++    [
++     "var",
++     "storage.pick"
++    ],
++    [
++     "lit",
++     "load"
++    ]
++   ]
++  },
+   {
+    "arg": "file",
+    "depth": 1,
+@@ -17699,8 +18729,14 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": "menu.main",
+-   "set": [],
+-   "source": "src/specter.py:371 (settingsmenu)",
++   "set": [
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": false
++    }
++   ],
++   "source": "src/specter.py:371 (settingsmenu); while its first item runs the main menu is still the current one (:212-214)",
+    "to": "settings",
+    "when": true
+   },
+@@ -17713,8 +18749,14 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+-   "set": [],
+-   "source": "src/specter.py:412 (255 -> mainmenu)",
++   "set": [
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": false
++    }
++   ],
++   "source": "src/specter.py:412 (255 -> mainmenu); the main menu is the current one again (:212-214)",
+    "to": "$pop",
+    "when": true
+   },
+@@ -17865,8 +18907,14 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+-   "set": [],
+-   "source": "src/specter.py:452 (255)",
++   "set": [
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": true
++    }
++   ],
++   "source": "src/specter.py:452 (255); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
+    "to": "$pop",
+    "when": true
+   },
+@@ -17884,9 +18932,14 @@
+      "from": "value",
+      "key": "network",
+      "op": "set_from"
++    },
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": true
+     }
+    ],
+-   "source": "src/specter.py:453 (set_network -> back to settingsmenu)",
++   "source": "src/specter.py:453 (set_network -> back to settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
+    "to": "$pop",
+    "when": true
+   },
+@@ -17924,9 +18977,14 @@
+      "key": "passphrase_set",
+      "op": "set",
+      "value": true
++    },
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": true
+     }
+    ],
+-   "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu)",
++   "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
+    "to": "$pop",
+    "when": true
+   },
+@@ -17939,8 +18997,14 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+-   "set": [],
+-   "source": "src/specter.py:421 (pwd None -> settingsmenu)",
++   "set": [
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": true
++    }
++   ],
++   "source": "src/specter.py:421 (pwd None -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
+    "to": "$pop",
+    "when": true
+   },
+@@ -17953,8 +19017,14 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+-   "set": [],
+-   "source": "src/keystore/ram.py:371 (return)",
++   "set": [
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": true
++    }
++   ],
++   "source": "src/keystore/ram.py:371 (return); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
+    "to": "$pop",
+    "when": true
+   },
+@@ -18107,8 +19177,14 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+-   "set": [],
+-   "source": "src/specter.py:587 (255 -> return)",
++   "set": [
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": true
++    }
++   ],
++   "source": "src/specter.py:587 (255 -> return); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
+    "to": "$pop",
+    "when": true
+   },
+@@ -18304,15 +19380,70 @@
+    "from": "alert.settings_confirm_error",
+    "host_result": null,
+    "pipeline": null,
+-   "push": null,
++   "push": null,
++   "set": [],
++   "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons). The path with a key in RAM is the next row (recorded 2026-12-06).",
++   "to": "menu.init",
++   "when": [
++    "not",
++    [
++     "var",
++     "mnemonic_loaded"
++    ]
++   ]
++  },
++  {
++   "arg": "OK",
++   "depth": 1,
++   "do": "click",
++   "error": null,
++   "from": "alert.settings_confirm_error",
++   "host_result": null,
++   "pipeline": null,
++   "push": null,
++   "set": [
++    {
++     "op": "clear_stack"
++    }
++   ],
++   "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again: the main menu while the first item of the settings menu is still running, :212-214); probe 2026-12-06",
++   "to": "menu.main",
++   "when": [
++    "and",
++    [
++     "var",
++     "mnemonic_loaded"
++    ],
++    [
++     "not",
++     [
++      "var",
++      "settings.is_current"
++     ]
++    ]
++   ]
++  },
++  {
++   "arg": "OK",
++   "depth": 1,
++   "do": "click",
++   "error": null,
++   "from": "alert.settings_confirm_error",
++   "host_result": null,
++   "pipeline": null,
++   "push": "menu.main",
+    "set": [],
+-   "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons). Only the path without a key in RAM is recorded, so it is the only one modelled.",
+-   "to": "menu.init",
++   "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again: the settings menu once one of its items is done, :437, :212-214); recorded 2026-12-06 after a network switch; probe 2026-12-06 after a same-network re-selection and after the storage menu",
++   "to": "settings",
+    "when": [
+-    "not",
++    "and",
+     [
+      "var",
+      "mnemonic_loaded"
++    ],
++    [
++     "var",
++     "settings.is_current"
+     ]
+    ]
+   },
+@@ -18665,7 +19796,13 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+-   "set": [],
++   "set": [
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": true
++    }
++   ],
+    "source": "src/specter.py:476 -> returns to the caller",
+    "to": "$pop",
+    "when": true
+@@ -20006,31 +21143,77 @@
+      "op": "set_from"
+     }
+    ],
+-   "source": "src/apps/bip85.py:144-175",
+-   "to": "bip85.result",
++   "source": "src/apps/bip85.py:144-147,173-174",
++   "to": "bip85.wif",
+    "when": [
+-    "or",
++    "==",
+     [
+-     "==",
+-     [
+-      "var",
+-      "bip85.item"
+-     ],
+-     [
+-      "lit",
+-      3
+-     ]
++     "var",
++     "bip85.item"
+     ],
+     [
+-     "==",
+-     [
+-      "var",
+-      "bip85.item"
+-     ],
+-     [
+-      "lit",
+-      4
+-     ]
++     "lit",
++     3
++    ]
++   ]
++  },
++  {
++   "arg": "",
++   "depth": 1,
++   "do": "key",
++   "error": null,
++   "from": "numeric.bip85_index",
++   "host_result": null,
++   "pipeline": null,
++   "push": null,
++   "set": [
++    {
++     "from": "account_input or 0",
++     "key": "index",
++     "op": "set_from"
++    }
++   ],
++   "source": "src/apps/bip85.py:148-151,173-174",
++   "to": "bip85.xprv",
++   "when": [
++    "==",
++    [
++     "var",
++     "bip85.item"
++    ],
++    [
++     "lit",
++     4
++    ]
++   ]
++  },
++  {
++   "arg": "",
++   "depth": 1,
++   "do": "key",
++   "error": null,
++   "from": "numeric.bip85_bytes",
++   "host_result": null,
++   "pipeline": null,
++   "push": null,
++   "set": [
++    {
++     "key": "bytes",
++     "op": "set",
++     "value": 32
++    }
++   ],
++   "source": "src/apps/bip85.py:161-162,166,173-174 (an empty entry is 32 bytes); probe 2026-12-06",
++   "to": "bip85.entropy",
++   "when": [
++    "==",
++    [
++     "var",
++     "account_input"
++    ],
++    [
++     "lit",
++     ""
+     ]
+    ]
+   },
+@@ -20045,15 +21228,53 @@
+    "push": null,
+    "set": [
+     {
+-     "from": "account_input or 32",
++     "from": "account_input or 0",
+      "key": "bytes",
+      "op": "set_from"
+     }
+    ],
+-   "source": "src/apps/bip85.py:166-175",
+-   "to": "bip85.result",
++   "source": "src/apps/bip85.py:163,166,173-174",
++   "to": "bip85.entropy",
+    "when": true
+   },
++  {
++   "arg": null,
++   "depth": 1,
++   "do": "auto",
++   "error": null,
++   "from": "bip85.entropy",
++   "host_result": null,
++   "pipeline": null,
++   "push": null,
++   "set": [],
++   "source": "src/apps/bip85.py:164-165 (raise AppError before anything is shown); recorded 2026-12-06 with one byte",
++   "to": "alert.bip85_bytes",
++   "when": [
++    "or",
++    [
++     "<",
++     [
++      "var",
++      "bytes"
++     ],
++     [
++      "lit",
++      16
++     ]
++    ],
++    [
++     ">",
++     [
++      "var",
++      "bytes"
++     ],
++     [
++      "lit",
++      64
++     ]
++    ]
++   ]
++  },
+   {
+    "arg": "OK",
+    "depth": 1,
+@@ -20115,12 +21336,68 @@
+    "depth": 1,
+    "do": "click",
+    "error": null,
+-   "from": "bip85.result",
++   "from": "bip85.wif",
++   "host_result": null,
++   "pipeline": null,
++   "push": null,
++   "set": [],
++   "source": "src/apps/bip85.py:174-175 -> return True",
++   "to": "$pop",
++   "when": true
++  },
++  {
++   "arg": "Save to SD card",
++   "depth": 1,
++   "do": "click",
++   "error": null,
++   "from": "bip85.wif",
++   "host_result": null,
++   "pipeline": null,
++   "push": "bip85.menu",
++   "set": [],
++   "source": "src/apps/bip85.py:176-187",
++   "to": "alert.bip85_saved",
++   "when": true
++  },
++  {
++   "arg": "Close",
++   "depth": 1,
++   "do": "click",
++   "error": null,
++   "from": "bip85.xprv",
++   "host_result": null,
++   "pipeline": null,
++   "push": null,
++   "set": [],
++   "source": "src/apps/bip85.py:174-175 -> return True",
++   "to": "$pop",
++   "when": true
++  },
++  {
++   "arg": "Save to SD card",
++   "depth": 1,
++   "do": "click",
++   "error": null,
++   "from": "bip85.xprv",
++   "host_result": null,
++   "pipeline": null,
++   "push": "bip85.menu",
++   "set": [],
++   "source": "src/apps/bip85.py:176-187",
++   "to": "alert.bip85_saved",
++   "when": true
++  },
++  {
++   "arg": "Close",
++   "depth": 1,
++   "do": "click",
++   "error": null,
++   "from": "bip85.entropy",
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+    "set": [],
+-   "source": "src/apps/bip85.py:175 -> return True",
++   "source": "src/apps/bip85.py:174-175 -> return True",
+    "to": "$pop",
+    "when": true
+   },
+@@ -20129,7 +21406,7 @@
+    "depth": 1,
+    "do": "click",
+    "error": null,
+-   "from": "bip85.result",
++   "from": "bip85.entropy",
+    "host_result": null,
+    "pipeline": null,
+    "push": "bip85.menu",
+@@ -20138,6 +21415,24 @@
+    "to": "alert.bip85_saved",
+    "when": true
+   },
++  {
++   "arg": "OK",
++   "depth": 1,
++   "do": "click",
++   "error": null,
++   "from": "alert.bip85_bytes",
++   "host_result": null,
++   "pipeline": null,
++   "push": null,
++   "set": [
++    {
++     "op": "clear_stack"
++    }
++   ],
++   "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again), :372-376 (the app was started from mainmenu); recorded 2026-12-06",
++   "to": "menu.main",
++   "when": true
++  },
+   {
+    "arg": "Close",
+    "depth": 1,
+@@ -20216,8 +21511,14 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+-   "set": [],
+-   "source": "src/keystore/flash.py:336 (255 -> return False)",
++   "set": [
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": true
++    }
++   ],
++   "source": "src/keystore/flash.py:336 (255 -> return False); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
+    "to": "$pop",
+    "when": true
+   },
+@@ -20470,9 +21771,15 @@
+    "from": "storage.flash",
+    "host_result": null,
+    "pipeline": null,
+-   "push": "alert.key_loaded_storage",
+-   "set": [],
+-   "source": "src/keystore/flash.py:344-349",
++   "push": "storage.flash",
++   "set": [
++    {
++     "key": "storage.pick",
++     "op": "set",
++     "value": "load"
++    }
++   ],
++   "source": "src/keystore/flash.py:344 (load_mnemonic -> select_file); the storage menu ends after any load attempt (:344-349)",
+    "to": "storage.select_file",
+    "when": true
+   },
+@@ -20484,16 +21791,24 @@
+    "from": "alert.key_loaded_storage",
+    "host_result": null,
+    "pipeline": null,
+-   "push": null,
++   "push": "menu.main",
+    "set": [
+     {
+      "key": "mnemonic_loaded",
+      "op": "set",
+      "value": true
++    },
++    {
++     "op": "clear_stack"
++    },
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": true
+     }
+    ],
+-   "source": "src/keystore/flash.py:346 (return True -> init_apps, settings)",
+-   "to": "$pop",
++   "source": "src/keystore/flash.py:346 (return True), src/specter.py:415-418 (the settings menu again); probe 2026-12-06",
++   "to": "settings",
+    "when": true
+   },
+   {
+@@ -20504,9 +21819,15 @@
+    "from": "storage.flash",
+    "host_result": null,
+    "pipeline": null,
+-   "push": "alert.key_deleted",
+-   "set": [],
+-   "source": "src/keystore/flash.py:350-353",
++   "push": "storage.flash",
++   "set": [
++    {
++     "key": "storage.pick",
++     "op": "set",
++     "value": "delete"
++    }
++   ],
++   "source": "src/keystore/flash.py:350-353 (delete_mnemonic -> select_file), :295-297 (Cancel -> False: the storage menu stays); recorded 2026-12-06",
+    "to": "storage.select_file",
+    "when": true
+   },
+@@ -20533,8 +21854,14 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+-   "set": [],
+-   "source": "src/keystore/memorycard.py:383 (255 -> return False)",
++   "set": [
++    {
++     "key": "settings.is_current",
++     "op": "set",
++     "value": true
++    }
++   ],
++   "source": "src/keystore/memorycard.py:383 (255 -> return False); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
+    "to": "$pop",
+    "when": true
+   },
+@@ -21020,8 +22347,14 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+-   "set": [],
+-   "source": "src/apps/wallets/wallet.py:56 (255 -> continue)",
++   "set": [
++    {
++     "key": "index",
++     "op": "set",
++     "value": 0
++    }
++   ],
++   "source": "src/apps/wallets/wallet.py:56 (255 -> continue), :45 (the loop builds a new WalletScreen), src/apps/wallets/screens.py:12 (its index starts at the wallet's first unused address); probe 2026-12-06",
+    "to": "wallet.address",
+    "when": true
+   },
+@@ -21048,8 +22381,14 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+-   "set": [],
+-   "source": "src/apps/wallets/wallet.py:62 (continue)",
++   "set": [
++    {
++     "key": "index",
++     "op": "set",
++     "value": 0
++    }
++   ],
++   "source": "src/apps/wallets/wallet.py:62 (continue), :45 (the loop builds a new WalletScreen), src/apps/wallets/screens.py:12 (its index starts at the wallet's first unused address); recorded 2026-12-06",
+    "to": "wallet.address",
+    "when": true
+   },
+@@ -21104,8 +22443,14 @@
+    "host_result": null,
+    "pipeline": null,
+    "push": null,
+-   "set": [],
+-   "source": "src/apps/wallets/wallet.py:100 (else -> return -> continue)",
++   "set": [
++    {
++     "key": "index",
++     "op": "set",
++     "value": 0
++    }
++   ],
++   "source": "src/apps/wallets/wallet.py:100 (else -> return -> continue), :45 (the loop builds a new WalletScreen), src/apps/wallets/screens.py:12 (its index starts at the wallet's first unused address); probe 2026-12-06",
+    "to": "wallet.address",
+    "when": true
+   },
+diff --git a/spec/flows/core.json b/spec/flows/core.json
+index 5048cb9..29afc99 100644
+--- a/spec/flows/core.json
++++ b/spec/flows/core.json
+@@ -505,6 +505,9 @@
+       "arg": "{{keystore.load_button}}",
+       "to": "storage.select_file",
+       "push": "menu.init",
++      "set": {
++        "storage.pick": "init"
++      },
+       "source": "src/specter.py:280"
+     },
+     {
+@@ -650,6 +653,19 @@
+       "to": "$pop",
+       "source": "src/specter.py:325 (return None -> initmenu)"
+     },
++    {
++      "from": "storage.select_file",
++      "do": "click",
++      "arg": "Cancel",
++      "when": "storage.pick == 'load'",
++      "to": "settings",
++      "set": {
++        "stack": "clear",
++        "settings.is_current": true
++      },
++      "push": "menu.main",
++      "source": "src/keystore/flash.py:256-262 (Cancel -> None -> False), :344-349 (the storage menu returns True after any load attempt, loaded or not), src/specter.py:415-418 (the settings menu again); probe 2026-12-06"
++    },
+     {
+       "from": "storage.select_file",
+       "do": "click",
+@@ -657,6 +673,23 @@
+       "to": "$pop",
+       "source": "src/keystore/flash.py:261 (return False)"
+     },
++    {
++      "from": "storage.select_file",
++      "do": "select",
++      "arg": "file",
++      "when": "storage.pick == 'delete'",
++      "to": "alert.key_deleted",
++      "push": "storage.flash",
++      "source": "src/keystore/flash.py:350-353,294-306 (delete_mnemonic returns True -> the alert, then the storage menu loop); probe 2026-12-06 (alert 'Your key is deleted.', OK, the storage menu, the file is gone)"
++    },
++    {
++      "from": "storage.select_file",
++      "do": "select",
++      "arg": "file",
++      "when": "storage.pick == 'load'",
++      "to": "alert.key_loaded_storage",
++      "source": "src/keystore/flash.py:344-346 (load_mnemonic returns True -> the alert); probe 2026-12-06 (alert 'Your key is loaded.', OK, the settings menu)"
++    },
+     {
+       "from": "storage.select_file",
+       "do": "select",
+@@ -743,14 +776,20 @@
+       "arg": "Settings",
+       "to": "settings",
+       "push": "menu.main",
+-      "source": "src/specter.py:371 (settingsmenu)"
++      "set": {
++        "settings.is_current": false
++      },
++      "source": "src/specter.py:371 (settingsmenu); while its first item runs the main menu is still the current one (:212-214)"
+     },
+     {
+       "from": "settings",
+       "do": "click",
+       "arg": " Back",
+       "to": "$pop",
+-      "source": "src/specter.py:412 (255 -> mainmenu)"
++      "set": {
++        "settings.is_current": false
++      },
++      "source": "src/specter.py:412 (255 -> mainmenu); the main menu is the current one again (:212-214)"
+     },
+     {
+       "from": "settings",
+@@ -818,7 +857,10 @@
+       "do": "click",
+       "arg": " Back",
+       "to": "$pop",
+-      "source": "src/specter.py:452 (255)"
++      "set": {
++        "settings.is_current": true
++      },
++      "source": "src/specter.py:452 (255); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
+     },
+     {
+       "from": "settings.network",
+@@ -826,9 +868,10 @@
+       "arg": "{{network item}}",
+       "to": "$pop",
+       "set": {
+-        "network": "$value"
++        "network": "$value",
++        "settings.is_current": true
+       },
+-      "source": "src/specter.py:453 (set_network -> back to settingsmenu)"
++      "source": "src/specter.py:453 (set_network -> back to settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
+     },
+     {
+       "from": "input.passphrase",
+@@ -846,23 +889,30 @@
+       "arg": " Done",
+       "to": "$pop",
+       "set": {
+-        "passphrase_set": true
++        "passphrase_set": true,
++        "settings.is_current": true
+       },
+-      "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu)"
++      "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
+     },
+     {
+       "from": "input.passphrase",
+       "do": "click",
+       "arg": " Back",
+       "to": "$pop",
+-      "source": "src/specter.py:421 (pwd None -> settingsmenu)"
++      "set": {
++        "settings.is_current": true
++      },
++      "source": "src/specter.py:421 (pwd None -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
+     },
+     {
+       "from": "prompt.mnemonic_warning",
+       "do": "click",
+       "arg": "Cancel",
+       "to": "$pop",
+-      "source": "src/keystore/ram.py:371 (return)"
++      "set": {
++        "settings.is_current": true
++      },
++      "source": "src/keystore/ram.py:371 (return); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
+     },
+     {
+       "from": "prompt.mnemonic_warning",
+@@ -944,7 +994,10 @@
+       "do": "click",
+       "arg": " Back",
+       "to": "$pop",
+-      "source": "src/specter.py:587 (255 -> return)"
++      "set": {
++        "settings.is_current": true
++      },
++      "source": "src/specter.py:587 (255 -> return); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
+     },
+     {
+       "from": "settings.device",
+@@ -1053,7 +1106,27 @@
+       "arg": "OK",
+       "when": "not mnemonic_loaded",
+       "to": "menu.init",
+-      "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons). Only the path without a key in RAM is recorded, so it is the only one modelled."
++      "source": "src/specter.py:212 (the exception unwinds to the main loop, initmenu again; recorded: 'What do you want to do?' with the init menu buttons). The path with a key in RAM is the next row (recorded 2026-12-06)."
++    },
++    {
++      "from": "alert.settings_confirm_error",
++      "do": "click",
++      "arg": "OK",
++      "when": "mnemonic_loaded and not settings.is_current",
++      "to": "menu.main",
++      "set": {
++        "stack": "clear"
++      },
++      "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again: the main menu while the first item of the settings menu is still running, :212-214); probe 2026-12-06"
++    },
++    {
++      "from": "alert.settings_confirm_error",
++      "do": "click",
++      "arg": "OK",
++      "when": "mnemonic_loaded and settings.is_current",
++      "to": "settings",
++      "push": "menu.main",
++      "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again: the settings menu once one of its items is done, :437, :212-214); recorded 2026-12-06 after a network switch; probe 2026-12-06 after a same-network re-selection and after the storage menu"
+     },
+     {
+       "from": "alert.qr_settings_confirm_error",
+@@ -1221,6 +1294,9 @@
+       "do": "click",
+       "arg": "Close",
+       "to": "$pop",
++      "set": {
++        "settings.is_current": true
++      },
+       "source": "src/specter.py:476 -> returns to the caller",
+       "depth": "$about_depth",
+       "note": "returns to the screen that opened it: 1 level from the Settings menu, 2 levels from Device settings (which returns to its own caller)"
+diff --git a/spec/flows/keys.json b/spec/flows/keys.json
+index edb89eb..c4712a4 100644
+--- a/spec/flows/keys.json
++++ b/spec/flows/keys.json
+@@ -136,15 +136,44 @@
+       ],
+       "source": "src/apps/bip85.py:115"
+     },
+-    "bip85.result": {
++    "bip85.wif": {
+       "screen": "qr_with_sd",
+-      "title": "{{Derived private key|Derived master private key|Derived N-byte entropy}}",
++      "title": "Derived private key",
+       "note": "index: {{index}}",
+       "buttons": [
+         "Save to SD card",
+         "Close"
+       ],
+-      "source": "src/apps/bip85.py:173 (QRWithSD)"
++      "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD); recorded 2026-12-06"
++    },
++    "bip85.xprv": {
++      "screen": "qr_with_sd",
++      "title": "Derived master private key",
++      "note": "index: {{index}}",
++      "buttons": [
++        "Save to SD card",
++        "Close"
++      ],
++      "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD); recorded 2026-12-06"
++    },
++    "bip85.entropy": {
++      "screen": "qr_with_sd",
++      "title": "Derived {{bytes}}-byte entropy",
++      "note": "index: {{index}}",
++      "buttons": [
++        "Save to SD card",
++        "Close"
++      ],
++      "source": "src/apps/bip85.py:152-163,166,173-174 (QRWithSD); probe 2026-12-06 with 32 and 64 bytes (15 and 65 are refused)"
++    },
++    "alert.bip85_bytes": {
++      "screen": "alert",
++      "title": "Application error",
++      "message": "Only 16-64 bytes can be generated with BIP-85",
++      "buttons": [
++        "OK"
++      ],
++      "source": "src/apps/bip85.py:164-165 (raise AppError), src/app.py:77-78 (NAME 'Application error'), src/specter.py:140-142 (gui.alert(e.NAME, str(e))); recorded 2026-12-06 with one byte"
+     },
+     "prompt.set_mnemonic": {
+       "screen": "prompt",
+@@ -729,22 +758,51 @@
+       "from": "numeric.bip85_index",
+       "do": "key",
+       "arg": "",
+-      "when": "bip85.item == 3 or bip85.item == 4",
+-      "to": "bip85.result",
++      "when": "bip85.item == 3",
++      "to": "bip85.wif",
+       "set": {
+         "index": "$account_input or 0"
+       },
+-      "source": "src/apps/bip85.py:144-175"
++      "source": "src/apps/bip85.py:144-147,173-174"
++    },
++    {
++      "from": "numeric.bip85_index",
++      "do": "key",
++      "arg": "",
++      "when": "bip85.item == 4",
++      "to": "bip85.xprv",
++      "set": {
++        "index": "$account_input or 0"
++      },
++      "source": "src/apps/bip85.py:148-151,173-174"
++    },
++    {
++      "from": "numeric.bip85_bytes",
++      "do": "key",
++      "arg": "",
++      "when": "account_input == \"\"",
++      "to": "bip85.entropy",
++      "set": {
++        "bytes": 32
++      },
++      "source": "src/apps/bip85.py:161-162,166,173-174 (an empty entry is 32 bytes); probe 2026-12-06"
+     },
+     {
+       "from": "numeric.bip85_bytes",
+       "do": "key",
+       "arg": "",
+-      "to": "bip85.result",
++      "to": "bip85.entropy",
+       "set": {
+-        "bytes": "$account_input or 32"
++        "bytes": "$account_input or 0"
+       },
+-      "source": "src/apps/bip85.py:166-175"
++      "source": "src/apps/bip85.py:163,166,173-174"
++    },
++    {
++      "from": "bip85.entropy",
++      "do": "auto",
++      "when": "bytes < 16 or bytes > 64",
++      "to": "alert.bip85_bytes",
++      "source": "src/apps/bip85.py:164-165 (raise AppError before anything is shown); recorded 2026-12-06 with one byte"
+     },
+     {
+       "from": "bip85.mnemonic",
+@@ -777,20 +835,60 @@
+       "source": "src/apps/bip85.py:118-136"
+     },
+     {
+-      "from": "bip85.result",
++      "from": "bip85.wif",
++      "do": "click",
++      "arg": "Close",
++      "to": "$pop",
++      "source": "src/apps/bip85.py:174-175 -> return True"
++    },
++    {
++      "from": "bip85.wif",
++      "do": "click",
++      "arg": "Save to SD card",
++      "to": "alert.bip85_saved",
++      "push": "bip85.menu",
++      "source": "src/apps/bip85.py:176-187"
++    },
++    {
++      "from": "bip85.xprv",
+       "do": "click",
+       "arg": "Close",
+       "to": "$pop",
+-      "source": "src/apps/bip85.py:175 -> return True"
++      "source": "src/apps/bip85.py:174-175 -> return True"
+     },
+     {
+-      "from": "bip85.result",
++      "from": "bip85.xprv",
+       "do": "click",
+       "arg": "Save to SD card",
+       "to": "alert.bip85_saved",
+       "push": "bip85.menu",
+       "source": "src/apps/bip85.py:176-187"
+     },
++    {
++      "from": "bip85.entropy",
++      "do": "click",
++      "arg": "Close",
++      "to": "$pop",
++      "source": "src/apps/bip85.py:174-175 -> return True"
++    },
++    {
++      "from": "bip85.entropy",
++      "do": "click",
++      "arg": "Save to SD card",
++      "to": "alert.bip85_saved",
++      "push": "bip85.menu",
++      "source": "src/apps/bip85.py:176-187"
++    },
++    {
++      "from": "alert.bip85_bytes",
++      "do": "click",
++      "arg": "OK",
++      "to": "menu.main",
++      "set": {
++        "stack": "clear"
++      },
++      "source": "src/specter.py:140-144,174-191 (an expected error shows an alert, then the main loop runs the current menu again), :372-376 (the app was started from mainmenu); recorded 2026-12-06"
++    },
+     {
+       "from": "alert.bip85_saved",
+       "do": "click",
+@@ -832,7 +930,10 @@
+       "do": "click",
+       "arg": " Back",
+       "to": "$pop",
+-      "source": "src/keystore/flash.py:336 (255 -> return False)"
++      "set": {
++        "settings.is_current": true
++      },
++      "source": "src/keystore/flash.py:336 (255 -> return False); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
+     },
+     {
+       "from": "storage.flash",
+@@ -945,26 +1046,35 @@
+       "do": "click",
+       "arg": "Load key",
+       "to": "storage.select_file",
+-      "push": "alert.key_loaded_storage",
+-      "source": "src/keystore/flash.py:344-349"
++      "push": "storage.flash",
++      "set": {
++        "storage.pick": "load"
++      },
++      "source": "src/keystore/flash.py:344 (load_mnemonic -> select_file); the storage menu ends after any load attempt (:344-349)"
+     },
+     {
+       "from": "alert.key_loaded_storage",
+       "do": "click",
+       "arg": "OK",
+-      "to": "$pop",
++      "to": "settings",
+       "set": {
+-        "mnemonic_loaded": true
++        "mnemonic_loaded": true,
++        "stack": "clear",
++        "settings.is_current": true
+       },
+-      "source": "src/keystore/flash.py:346 (return True -> init_apps, settings)"
++      "push": "menu.main",
++      "source": "src/keystore/flash.py:346 (return True), src/specter.py:415-418 (the settings menu again); probe 2026-12-06"
+     },
+     {
+       "from": "storage.flash",
+       "do": "click",
+       "arg": "Delete key",
+       "to": "storage.select_file",
+-      "push": "alert.key_deleted",
+-      "source": "src/keystore/flash.py:350-353"
++      "push": "storage.flash",
++      "set": {
++        "storage.pick": "delete"
++      },
++      "source": "src/keystore/flash.py:350-353 (delete_mnemonic -> select_file), :295-297 (Cancel -> False: the storage menu stays); recorded 2026-12-06"
+     },
+     {
+       "from": "alert.key_deleted",
+@@ -978,7 +1088,10 @@
+       "do": "click",
+       "arg": " Back",
+       "to": "$pop",
+-      "source": "src/keystore/memorycard.py:383 (255 -> return False)"
++      "set": {
++        "settings.is_current": true
++      },
++      "source": "src/keystore/memorycard.py:383 (255 -> return False); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)"
+     },
+     {
+       "from": "storage.smartcard",
+diff --git a/spec/flows/wallets.json b/spec/flows/wallets.json
+index a809271..a901642 100644
+--- a/spec/flows/wallets.json
++++ b/spec/flows/wallets.json
+@@ -219,7 +219,10 @@
+       "do": "click",
+       "arg": " Back",
+       "to": "wallet.address",
+-      "source": "src/apps/wallets/wallet.py:56 (255 -> continue)"
++      "set": {
++        "index": 0
++      },
++      "source": "src/apps/wallets/wallet.py:56 (255 -> continue), :45 (the loop builds a new WalletScreen), src/apps/wallets/screens.py:12 (its index starts at the wallet's first unused address); probe 2026-12-06"
+     },
+     {
+       "from": "wallet.menu",
+@@ -233,7 +236,10 @@
+       "do": "click",
+       "arg": " Back",
+       "to": "wallet.address",
+-      "source": "src/apps/wallets/wallet.py:62 (continue)"
++      "set": {
++        "index": 0
++      },
++      "source": "src/apps/wallets/wallet.py:62 (continue), :45 (the loop builds a new WalletScreen), src/apps/wallets/screens.py:12 (its index starts at the wallet's first unused address); recorded 2026-12-06"
+     },
+     {
+       "from": "wallet.menu",
+@@ -263,7 +269,10 @@
+       "do": "click",
+       "arg": " Back",
+       "to": "wallet.address",
+-      "source": "src/apps/wallets/wallet.py:100 (else -> return -> continue)"
++      "set": {
++        "index": 0
++      },
++      "source": "src/apps/wallets/wallet.py:100 (else -> return -> continue), :45 (the loop builds a new WalletScreen), src/apps/wallets/screens.py:12 (its index starts at the wallet's first unused address); probe 2026-12-06"
+     },
+     {
+       "from": "wallet.export",
+diff --git a/spec/stories/divergences_v1.json b/spec/stories/divergences_v1.json
+new file mode 100644
+index 0000000..d7961be
+--- /dev/null
++++ b/spec/stories/divergences_v1.json
+@@ -0,0 +1,908 @@
++{
++  "$comment": "Hand-written stories (2026-12-06) for six paths on which the spec model and the firmware differed. Every expectation is the legacy simulator's own output: the steps are the recorded path, kept in docs/research/experiments/2026-12-06-process-improvement/confirmed-divergence-stories.json. Change a step only with a new recording.",
++  "description": "Firmware-confirmed divergences: BIP-85 results, the storage file list, the settings error alert, the wallet address index.",
++  "stories": [
++    {
++      "id": "divergence.bip85_bytes_refused",
++      "title": "BIP-85 raw entropy: one byte is refused with the alert 'Application error'; OK returns to the main menu",
++      "tags": [
++        "divergences",
++        "bip85"
++      ],
++      "setup": {
++        "state": "boot"
++      },
++      "steps": [
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "pin",
++            "title": "Confirm your PIN code",
++            "buttons": [
++              "Next "
++            ]
++          }
++        },
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Generate new key",
++              "Enter recovery phrase",
++              "Import recovery phrase",
++              "Load key",
++              "Device settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Generate new key",
++          "expect": {
++            "screen": "mnemonic_new",
++            "title": "Your recovery phrase:",
++            "buttons": [
++              " Back",
++              " Done"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": " Done",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Wallets",
++              "Master public keys",
++              "Scan QR code",
++              "Open SD card file",
++              "Lock device",
++              "Settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Deterministic derivation (BIP-85)",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to derive?",
++            "buttons": [
++              "WIF key (single private key)",
++              "Master private key (xprv)",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Raw entropy (16-64 bytes)",
++          "expect": {
++            "screen": "numeric_input",
++            "title": "Enter derivation index",
++            "note": "Default: 0"
++          }
++        },
++        {
++          "action": "digits",
++          "value": "1"
++        },
++        {
++          "action": "key",
++          "value": "",
++          "expect": {
++            "screen": "numeric_input",
++            "title": "Number of bytes to generate"
++          }
++        },
++        {
++          "action": "digits",
++          "value": "1"
++        },
++        {
++          "action": "key",
++          "value": "",
++          "expect": {
++            "screen": "alert",
++            "title": "Application error",
++            "buttons": [
++              "OK"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "OK",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Wallets",
++              "Master public keys",
++              "Scan QR code",
++              "Open SD card file",
++              "Lock device",
++              "Settings"
++            ]
++          }
++        }
++      ]
++    },
++    {
++      "id": "divergence.bip85_wif_title",
++      "title": "BIP-85 WIF key: the result screen is titled 'Derived private key'; Save to SD card shows the alert 'Success'",
++      "tags": [
++        "divergences",
++        "bip85"
++      ],
++      "setup": {
++        "state": "boot"
++      },
++      "steps": [
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "pin",
++            "title": "Confirm your PIN code",
++            "buttons": [
++              "Next "
++            ]
++          }
++        },
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Generate new key",
++              "Enter recovery phrase",
++              "Import recovery phrase",
++              "Load key",
++              "Device settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Generate new key",
++          "expect": {
++            "screen": "mnemonic_new",
++            "title": "Your recovery phrase:",
++            "buttons": [
++              " Back",
++              " Done"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": " Done",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Wallets",
++              "Master public keys",
++              "Scan QR code",
++              "Open SD card file",
++              "Lock device",
++              "Settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Deterministic derivation (BIP-85)",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to derive?",
++            "buttons": [
++              "WIF key (single private key)",
++              "Master private key (xprv)",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "WIF key (single private key)",
++          "expect": {
++            "screen": "numeric_input",
++            "title": "Enter derivation index",
++            "note": "Default: 0"
++          }
++        },
++        {
++          "action": "digits",
++          "value": "1"
++        },
++        {
++          "action": "key",
++          "value": "",
++          "expect": {
++            "screen": "qr_with_sd",
++            "title": "Derived private key",
++            "note": "index: 1",
++            "buttons": [
++              "Close",
++              "Save to SD card"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Save to SD card",
++          "expect": {
++            "screen": "alert",
++            "title": "Success",
++            "buttons": [
++              "Close"
++            ]
++          }
++        }
++      ]
++    },
++    {
++      "id": "divergence.bip85_xprv_title",
++      "title": "BIP-85 master private key: the result screen is titled 'Derived master private key'; Save to SD card shows the alert 'Success'",
++      "tags": [
++        "divergences",
++        "bip85"
++      ],
++      "setup": {
++        "state": "boot"
++      },
++      "steps": [
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "pin",
++            "title": "Confirm your PIN code",
++            "buttons": [
++              "Next "
++            ]
++          }
++        },
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Generate new key",
++              "Enter recovery phrase",
++              "Import recovery phrase",
++              "Load key",
++              "Device settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Generate new key",
++          "expect": {
++            "screen": "mnemonic_new",
++            "title": "Your recovery phrase:",
++            "buttons": [
++              " Back",
++              " Done"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": " Done",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Wallets",
++              "Master public keys",
++              "Scan QR code",
++              "Open SD card file",
++              "Lock device",
++              "Settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Deterministic derivation (BIP-85)",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to derive?",
++            "buttons": [
++              "WIF key (single private key)",
++              "Master private key (xprv)",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Master private key (xprv)",
++          "expect": {
++            "screen": "numeric_input",
++            "title": "Enter derivation index",
++            "note": "Default: 0"
++          }
++        },
++        {
++          "action": "digits",
++          "value": "1"
++        },
++        {
++          "action": "key",
++          "value": "",
++          "expect": {
++            "screen": "qr_with_sd",
++            "title": "Derived master private key",
++            "note": "index: 1",
++            "buttons": [
++              "Close",
++              "Save to SD card"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Save to SD card",
++          "expect": {
++            "screen": "alert",
++            "title": "Success",
++            "buttons": [
++              "Close"
++            ]
++          }
++        }
++      ]
++    },
++    {
++      "id": "divergence.storage_delete_cancel",
++      "title": "Storage menu: Delete key, then Cancel on the file list, returns to the storage menu",
++      "tags": [
++        "divergences",
++        "storage"
++      ],
++      "setup": {
++        "state": "boot"
++      },
++      "steps": [
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "pin",
++            "title": "Confirm your PIN code",
++            "buttons": [
++              "Next "
++            ]
++          }
++        },
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Generate new key",
++              "Enter recovery phrase",
++              "Import recovery phrase",
++              "Load key",
++              "Device settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Generate new key",
++          "expect": {
++            "screen": "mnemonic_new",
++            "title": "Your recovery phrase:",
++            "buttons": [
++              " Back",
++              " Done"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": " Done",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Wallets",
++              "Master public keys",
++              "Scan QR code",
++              "Open SD card file",
++              "Lock device",
++              "Settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Settings",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "note_prefix": "Firmware version",
++            "buttons": [
++              "Flash & SD card storage",
++              "Enter passphrase",
++              "Show recovery phrase",
++              "Device settings",
++              "About this device",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Flash & SD card storage",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Save key",
++              "Load key",
++              "Delete key",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Delete key",
++          "expect": {
++            "screen": "menu",
++            "title": "Select a file",
++            "buttons": [
++              "Cancel"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Cancel",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Save key",
++              "Load key",
++              "Delete key",
++              " Back"
++            ]
++          }
++        }
++      ]
++    },
++    {
++      "id": "divergence.settings_usb_error_with_key",
++      "title": "Device settings, Communication, USB communication, Confirm with a key loaded: OK leaves the error alert for the settings menu",
++      "tags": [
++        "divergences",
++        "settings",
++        "usb"
++      ],
++      "setup": {
++        "state": "boot"
++      },
++      "steps": [
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "pin",
++            "title": "Confirm your PIN code",
++            "buttons": [
++              "Next "
++            ]
++          }
++        },
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Generate new key",
++              "Enter recovery phrase",
++              "Import recovery phrase",
++              "Load key",
++              "Device settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Generate new key",
++          "expect": {
++            "screen": "mnemonic_new",
++            "title": "Your recovery phrase:",
++            "buttons": [
++              " Back",
++              " Done"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": " Done",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Wallets",
++              "Master public keys",
++              "Scan QR code",
++              "Open SD card file",
++              "Lock device",
++              "Settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Settings",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "note_prefix": "Firmware version",
++            "buttons": [
++              "Flash & SD card storage",
++              "Enter passphrase",
++              "Show recovery phrase",
++              "Device settings",
++              "About this device",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Switch network (Regtest)",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Bitcoin Mainnet",
++              "Liquid Mainnet",
++              "Testnet",
++              "Signet",
++              "Regtest",
++              "Liquid Testnet",
++              "Liquid Regtest",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Bitcoin Mainnet",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "note_prefix": "Firmware version",
++            "buttons": [
++              "Flash & SD card storage",
++              "Enter passphrase",
++              "Show recovery phrase",
++              "Device settings",
++              "About this device",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Device settings",
++          "expect": {
++            "screen": "menu",
++            "title": "Device settings",
++            "note_prefix": "Firmware version",
++            "buttons": [
++              "Communication",
++              "About this device",
++              "Change PIN code",
++              "Reboot",
++              "Wipe the device",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Communication",
++          "expect": {
++            "screen": "menu",
++            "title": "Communication settings",
++            "note_prefix": "Firmware version",
++            "buttons": [
++              "USB communication",
++              "QR scanner",
++              "SD card",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "USB communication",
++          "expect": {
++            "screen": "host_settings",
++            "title": "USB communication",
++            "buttons": [
++              "Cancel",
++              "Confirm",
++              "Cancel",
++              "Confirm"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Confirm",
++          "expect": {
++            "screen": "alert",
++            "title": "Error!",
++            "buttons": [
++              "OK"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "OK",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "note_prefix": "Firmware version",
++            "buttons": [
++              "Flash & SD card storage",
++              "Enter passphrase",
++              "Show recovery phrase",
++              "Device settings",
++              "About this device",
++              " Back"
++            ]
++          }
++        }
++      ]
++    },
++    {
++      "id": "divergence.wallet_address_after_info",
++      "title": "Wallet: after Show detailed information the address screen is back at Receiving address #0",
++      "tags": [
++        "divergences",
++        "wallets"
++      ],
++      "setup": {
++        "state": "boot"
++      },
++      "steps": [
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "pin",
++            "title": "Confirm your PIN code",
++            "buttons": [
++              "Next "
++            ]
++          }
++        },
++        {
++          "action": "pin",
++          "value": "1234",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Generate new key",
++              "Enter recovery phrase",
++              "Import recovery phrase",
++              "Load key",
++              "Device settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Generate new key",
++          "expect": {
++            "screen": "mnemonic_new",
++            "title": "Your recovery phrase:",
++            "buttons": [
++              " Back",
++              " Done"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": " Done",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Wallets",
++              "Master public keys",
++              "Scan QR code",
++              "Open SD card file",
++              "Lock device",
++              "Settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Settings",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "note_prefix": "Firmware version",
++            "buttons": [
++              "Flash & SD card storage",
++              "Enter passphrase",
++              "Show recovery phrase",
++              "Device settings",
++              "About this device",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Switch network (Regtest)",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Bitcoin Mainnet",
++              "Liquid Mainnet",
++              "Testnet",
++              "Signet",
++              "Regtest",
++              "Liquid Testnet",
++              "Liquid Regtest",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Bitcoin Mainnet",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "note_prefix": "Firmware version",
++            "buttons": [
++              "Flash & SD card storage",
++              "Enter passphrase",
++              "Show recovery phrase",
++              "Device settings",
++              "About this device",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": " Back",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Wallets",
++              "Master public keys",
++              "Scan QR code",
++              "Open SD card file",
++              "Lock device",
++              "Settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Wallets",
++          "expect": {
++            "screen": "menu",
++            "title": "What do you want to do?",
++            "buttons": [
++              "Default",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Default",
++          "expect": {
++            "screen": "wallet_address",
++            "title_prefix": "Default  #",
++            "note": "Receiving address #0",
++            "buttons": [
++              "Close",
++              "",
++              "",
++              " Settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "",
++          "expect": {
++            "screen": "wallet_address",
++            "title_prefix": "Default  #",
++            "note": "Receiving address #1",
++            "buttons": [
++              "Close",
++              "",
++              "",
++              " Settings"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": " Settings",
++          "expect": {
++            "screen": "menu",
++            "title": "Default",
++            "note": "What do you want to do?",
++            "buttons": [
++              "Show detailed information",
++              "Export wallet descriptor",
++              " Change the name",
++              " Delete wallet",
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": "Show detailed information",
++          "expect": {
++            "screen": "wallet_info",
++            "title": "Default",
++            "buttons": [
++              " Back"
++            ]
++          }
++        },
++        {
++          "action": "click",
++          "label": " Back",
++          "expect": {
++            "screen": "wallet_address",
++            "title_prefix": "Default  #",
++            "note": "Receiving address #0",
++            "buttons": [
++              "Close",
++              "",
++              "",
++              " Settings"
++            ]
++          }
++        }
++      ]
++    }
++  ]
++}
+diff --git a/tests/robot/generated/divergences_v1.robot b/tests/robot/generated/divergences_v1.robot
+new file mode 100644
+index 0000000..9db9ba3
+--- /dev/null
++++ b/tests/robot/generated/divergences_v1.robot
+@@ -0,0 +1,173 @@
++*** Settings ***
++Documentation     Generated from spec/stories/divergences_v1.json by tools/gen_robot.py - do not edit.
++Library           specter_harness.keywords.SpecterLibrary
++Suite Teardown    Stop Device
++
++*** Variables ***
++${SPECTER_TARGET}       spec
++${SPECTER_NETWORK}      regtest
++
++*** Test Cases ***
++divergence.bip85_bytes_refused
++    [Documentation]    BIP-85 raw entropy: one byte is refused with the alert 'Application error'; OK returns to the main menu
++    [Tags]    divergences    bip85
++    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
++    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/divergence.bip85_bytes_refused.json
++    ...    AND    Stop Device
++    Enter PIN    1234
++    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
++    Enter PIN    1234
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
++    Click Button    Generate new key
++    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=[" Back", " Done"]
++    Click Button    \uf00c Done
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
++    Click Button    Deterministic derivation (BIP-85)
++    Device Should Show    screen=menu    title=What do you want to derive?    buttons=["WIF key (single private key)", "Master private key (xprv)", " Back"]
++    Click Button    Raw entropy (16-64 bytes)
++    Device Should Show    screen=numeric_input    title=Enter derivation index    note=Default\: 0
++    Enter Digits    1
++    Press Key    \uf00c
++    Device Should Show    screen=numeric_input    title=Number of bytes to generate
++    Enter Digits    1
++    Press Key    \uf00c
++    Device Should Show    screen=alert    title=Application error    buttons=["OK"]
++    Click Button    OK
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
++
++divergence.bip85_wif_title
++    [Documentation]    BIP-85 WIF key: the result screen is titled 'Derived private key'; Save to SD card shows the alert 'Success'
++    [Tags]    divergences    bip85
++    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
++    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/divergence.bip85_wif_title.json
++    ...    AND    Stop Device
++    Enter PIN    1234
++    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
++    Enter PIN    1234
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
++    Click Button    Generate new key
++    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=[" Back", " Done"]
++    Click Button    \uf00c Done
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
++    Click Button    Deterministic derivation (BIP-85)
++    Device Should Show    screen=menu    title=What do you want to derive?    buttons=["WIF key (single private key)", "Master private key (xprv)", " Back"]
++    Click Button    WIF key (single private key)
++    Device Should Show    screen=numeric_input    title=Enter derivation index    note=Default\: 0
++    Enter Digits    1
++    Press Key    \uf00c
++    Device Should Show    screen=qr_with_sd    title=Derived private key    note=index\: 1    buttons=["Close", "Save to SD card"]
++    Click Button    Save to SD card
++    Device Should Show    screen=alert    title=Success    buttons=["Close"]
++
++divergence.bip85_xprv_title
++    [Documentation]    BIP-85 master private key: the result screen is titled 'Derived master private key'; Save to SD card shows the alert 'Success'
++    [Tags]    divergences    bip85
++    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
++    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/divergence.bip85_xprv_title.json
++    ...    AND    Stop Device
++    Enter PIN    1234
++    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
++    Enter PIN    1234
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
++    Click Button    Generate new key
++    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=[" Back", " Done"]
++    Click Button    \uf00c Done
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
++    Click Button    Deterministic derivation (BIP-85)
++    Device Should Show    screen=menu    title=What do you want to derive?    buttons=["WIF key (single private key)", "Master private key (xprv)", " Back"]
++    Click Button    Master private key (xprv)
++    Device Should Show    screen=numeric_input    title=Enter derivation index    note=Default\: 0
++    Enter Digits    1
++    Press Key    \uf00c
++    Device Should Show    screen=qr_with_sd    title=Derived master private key    note=index\: 1    buttons=["Close", "Save to SD card"]
++    Click Button    Save to SD card
++    Device Should Show    screen=alert    title=Success    buttons=["Close"]
++
++divergence.storage_delete_cancel
++    [Documentation]    Storage menu: Delete key, then Cancel on the file list, returns to the storage menu
++    [Tags]    divergences    storage
++    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
++    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/divergence.storage_delete_cancel.json
++    ...    AND    Stop Device
++    Enter PIN    1234
++    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
++    Enter PIN    1234
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
++    Click Button    Generate new key
++    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=[" Back", " Done"]
++    Click Button    \uf00c Done
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
++    Click Button    Settings
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
++    Click Button    Flash & SD card storage
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", " Back"]
++    Click Button    Delete key
++    Device Should Show    screen=menu    title=Select a file    buttons=["Cancel"]
++    Click Button    Cancel
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Save key", "Load key", "Delete key", " Back"]
++
++divergence.settings_usb_error_with_key
++    [Documentation]    Device settings, Communication, USB communication, Confirm with a key loaded: OK leaves the error alert for the settings menu
++    [Tags]    divergences    settings    usb
++    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
++    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/divergence.settings_usb_error_with_key.json
++    ...    AND    Stop Device
++    Enter PIN    1234
++    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
++    Enter PIN    1234
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
++    Click Button    Generate new key
++    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=[" Back", " Done"]
++    Click Button    \uf00c Done
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
++    Click Button    Settings
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
++    Click Button    Switch network (Regtest)
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
++    Click Button    Bitcoin Mainnet
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
++    Click Button    Device settings
++    Device Should Show    screen=menu    title=Device settings    buttons=["Communication", "About this device", "Change PIN code", "Reboot", "Wipe the device", " Back"]
++    Click Button    Communication
++    Device Should Show    screen=menu    title=Communication settings    buttons=["USB communication", "QR scanner", "SD card", " Back"]
++    Click Button    USB communication
++    Device Should Show    screen=host_settings    title=USB communication    buttons=["Cancel", "Confirm", "Cancel", "Confirm"]
++    Click Button    Confirm
++    Device Should Show    screen=alert    title=Error!    buttons=["OK"]
++    Click Button    OK
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
++
++divergence.wallet_address_after_info
++    [Documentation]    Wallet: after Show detailed information the address screen is back at Receiving address #0
++    [Tags]    divergences    wallets
++    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
++    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/divergence.wallet_address_after_info.json
++    ...    AND    Stop Device
++    Enter PIN    1234
++    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["Next "]
++    Enter PIN    1234
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
++    Click Button    Generate new key
++    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=[" Back", " Done"]
++    Click Button    \uf00c Done
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
++    Click Button    Settings
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
++    Click Button    Switch network (Regtest)
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Bitcoin Mainnet", "Liquid Mainnet", "Testnet", "Signet", "Regtest", "Liquid Testnet", "Liquid Regtest", " Back"]
++    Click Button    Bitcoin Mainnet
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", " Back"]
++    Click Button    \uf053 Back
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
++    Click Button    Wallets
++    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Default", " Back"]
++    Click Button    Default
++    Device Should Show    screen=wallet_address    note=Receiving address \#0    title_prefix=Default\ \ \#    buttons=["Close", "", "", " Settings"]
++    Click Button    \uf054
++    Device Should Show    screen=wallet_address    note=Receiving address \#1    title_prefix=Default\ \ \#    buttons=["Close", "", "", " Settings"]
++    Click Button    \uf013 Settings
++    Device Should Show    screen=menu    title=Default    note=What do you want to do?    buttons=["Show detailed information", "Export wallet descriptor", " Change the name", " Delete wallet", " Back"]
++    Click Button    Show detailed information
++    Device Should Show    screen=wallet_info    title=Default    buttons=[" Back"]
++    Click Button    \uf053 Back
++    Device Should Show    screen=wallet_address    note=Receiving address \#0    title_prefix=Default\ \ \#    buttons=["Close", "", "", " Settings"]

@@ -1,0 +1,38 @@
+[
+    {
+      "id": "a",
+      "question": "How does SeedSigner sign a PSBT?",
+      "answer":[
+        "Scan: `ScanView` (src/seedsigner/views/scan_views.py, ScanView) and `ScanScreen` (src/seedsigner/gui/screens/scan_screens.py, ScanScreen) capture camera frames; `DecodeQR.add_data` (src/seedsigner/models/decode_qr.py) assembles the QR parts, UR v2 through `URDecoder.receive_part` (src/seedsigner/helpers/ur2/ur_decoder.py), and `DecodeQR.get_psbt` returns an embit PSBT.",
+        "Parse and verify: `PSBTOverviewView` (src/seedsigner/views/psbt_views.py) creates `PSBTParser` (src/seedsigner/models/psbt_parser.py); `PSBTParser.parse` resolves which inputs and outputs belong to the seed (`PSBTParser.seed_owns_pubkey`, `PSBTParser.has_matching_input_fingerprint`) and `PSBTParser._verify_input_amounts_and_scripts` checks the UTXO data; a multisig PSBT is compared with the loaded descriptor (`PSBTParser.verify_multisig_descriptor`).",
+        "Pick the key: `PSBTSelectSeedView` offers the loaded seeds; `PSBTParser._set_root` builds the BIP-32 root of the chosen seed.",
+        "Sign: the user approves in `PSBTFinalizeView`, whose `run` calls embit's `PSBT.sign_with(psbt_parser.root)` once (psbt_views.py line 1308).",
+        "Output: `PSBTParser.trim` keeps only the signatures, `PSBTParser.sig_count` proves that progress was made (otherwise `PSBTSigningErrorView`), and `PSBTSignedQRDisplayView` shows the result as a fountain-encoded UR QR through `UrPsbtQrEncoder` (src/seedsigner/models/encode_qr.py).",
+        "Shape: one key (the master root), no stored wallet, no finalization, QR in and QR out."
+      ]
+    },
+    {
+      "id": "b",
+      "question": "How does Specter DIY sign a PSBT, and where do the two differ?",
+      "answer":[
+        "Transport: the PSBT arrives over USB serial (`USBHost.process_command`, src/hosts/usb.py), SD card (`SDHost.get_data`, src/hosts/sd.py) or QR (`QRHost.process_chunk`, src/hosts/qr.py). `WalletManager.sign_psbt` (src/apps/wallets/manager.py) writes it to a temp file and runs `WalletManager.preprocess_psbt`, which streams it through embit's `PSBTView`, finds the owning wallets and classifies change.",
+        "Confirmation: `WalletManager.confirm_transaction`, `confirm_transaction_final` and `confirm_sighashes` show outputs, fee and sighash flags.",
+        "Sign: `WalletManager.sign_psbtview` loops over the inputs; each wallet that owns the input derives its leaf key from its own descriptor (`Wallet.sign_input`, src/apps/wallets/wallet.py) and the keystore signs with the master root (`RAMKeyStore.sign_input`, src/keystore/ram.py); `PSBTView.write_to` with `compress=CompressMode.PARTIAL` writes the signed PSBT back to the host.",
+        "Difference 1, signing identity: SeedSigner signs with the master root of one seed the user selects; Specter DIY signs with two identities in one pass, keys derived from registered wallet descriptors and the keystore root.",
+        "Difference 2, memory model: SeedSigner holds the whole PSBT in memory as an embit `PSBT` and calls `PSBT.sign_with`; Specter DIY never holds it, streaming input by input through `PSBTView` into a file on the SDRAM RAM disk, with signatures merged in from a side stream.",
+        "Difference 3, wallet context: SeedSigner needs no wallet registry, the parser derives ownership from the seed; Specter DIY needs the wallet registered in `WalletManager` (`Wallet.from_path`), which also gives change detection and per-wallet keys.",
+        "Difference 4, output: SeedSigner returns a trimmed, signature-only PSBT as a UR QR (`PSBTParser.trim`, `UrPsbtQrEncoder`); Specter DIY returns a compressed PSBT over the same transport it came from.",
+        "Difference 5, failure handling: SeedSigner raises typed `PSBTVerificationError` subclasses with a screen each and refuses the parity-flipped twin of a key; Specter DIY raises `WalletError` from `sign_psbtview` when no signature was added. Neither device finalizes."
+      ]
+    },
+    {
+      "id": "c",
+      "question": "Which project has the most reusable implementation of showing a QR code, and why?",
+      "answer":[
+        "SeedSigner, for anything that runs Python. `BaseQrEncoder` and its subclasses (src/seedsigner/models/encode_qr.py) separate the payload formats, static (`SeedQrEncoder`, `StaticXpubQrEncoder`), legacy animated (`SpecterLegacyXPubQrEncoder`) and fountain-encoded UR (`UrXpubQrEncoder`, `UrPsbtQrEncoder`), from the drawing: each encoder yields string parts and one function, `BaseQrEncoder.part_to_image`, turns a part into an image through `QR.qrimage` (src/seedsigner/helpers/qr.py). The encoders depend on neither the views nor the hardware and are unit-tested (tests/test_encodepsbtqr.py, tests/test_seedqr.py), so both the classes and their format knowledge can be taken as they are.",
+        "Specter DIY is second: `QREncoder` (src/qrencoder.py) has the same shape, an iterator of frames in three wire formats (`Base64QREncoder`, `LegacyBCUREncoder`, `CryptoPSBTEncoder`), but it reads from a MicroPython temp file and the display side is the LVGL widget `QRCode` (src/gui/components/qrcode.py), so only the frame logic is portable.",
+        "For a Rust board target the one to copy is micronuts: `render_qr_code` (micronuts-app/src/display.rs) draws a static code with `qrcodegen-no-heap` through embedded-graphics in a few dozen lines without a heap; its limit is that it shows one string, with multi-part handling existing only on the receiving side (`ScanAssembler`, micronuts-app/src/scanflow.rs).",
+        "specte-rs has no QR code rendering at all."
+      ]
+    }
+]

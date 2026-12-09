@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["model", "sim"]
+members = ["model", "sim", "wallet", "wallet-vectors", "crypto"]
 
 [workspace.package]
 version = "0.1.0"
@@ -14,3 +14,4 @@ opt-level = "z"
 lto = true
 codegen-units = 1
 panic = "abort"
+

@@ -1,0 +1,482 @@
+//! The screens of the port, drawn on the host and looked at. Pixels are asserted where the
+//! simulator's own test asserts them (`rust/sim/src/render.rs`), and the pictures are written
+//! out to be seen: one file per test, and one sheet holding every state of the spec.
+//! `SPECTE_RENDER_OUT` names the directory (a folder in the system's temporary directory
+//! otherwise).
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+use embedded_graphics::geometry::{Dimensions, Point, Size};
+use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
+use embedded_graphics::prelude::DrawTarget;
+use embedded_graphics::primitives::Rectangle;
+use embedded_graphics::Pixel;
+use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Spec, Var};
+use specte_render::{draw, parse_color, present, Canvas, TOP_BAR};
+
+const W: u32 = 480;
+const H: u32 = 800;
+
+const BACKGROUND: Rgb888 = Rgb888::new(0x19, 0x24, 0x32);
+const BUTTON: Rgb888 = Rgb888::new(0x50, 0x60, 0x72);
+const TEXT: Rgb888 = Rgb888::new(0xEE, 0xEE, 0xEE);
+const NOTE: Rgb888 = Rgb888::new(0x8B, 0x9A, 0xA5);
+
+/// The variables the simulator starts a model with.
+fn vars() -> BTreeMap<String, Var> {
+    BTreeMap::from([("network".to_string(), Var::Str("regtest".into()))])
+}
+
+/// A drawn screen: the model's view model and its pixels.
+struct Picture {
+    state: String,
+    vm: ScreenWidgets,
+    pixels: Vec<Rgb888>,
+}
+
+/// The model in `state`, after `steps` of the harness (`click:Next`, `digits:12`), drawn.
+fn picture(state: &str, steps: &[&str]) -> Picture {
+    let mut model = Model::new(Spec::load(), state, vars());
+    for step in steps {
+        let (kind, value) = step.split_once(':').unwrap_or((step, ""));
+        let action = match kind {
+            "click" => Action::Click(value.into()),
+            "pin" => Action::Pin(value.into()),
+            "digits" => Action::Digits(value.into()),
+            "key" => Action::Key(value.into()),
+            "type" => Action::Text(value.into()),
+            other => panic!("no step {other}"),
+        };
+        model.act(&action).unwrap_or_else(|e| panic!("{step}: {e}"));
+    }
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let pixels = render(&vm);
+    Picture {
+        state: model.state.clone(),
+        vm,
+        pixels,
+    }
+}
+
+fn render(vm: &ScreenWidgets) -> Vec<Rgb888> {
+    let mut pixels = vec![Rgb888::BLACK; (W * H) as usize];
+    draw(&mut Canvas::new(&mut pixels, Size::new(W, H)).unwrap(), vm);
+    pixels
+}
+
+impl Picture {
+    fn at(&self, x: i32, y: i32) -> Rgb888 {
+        self.pixels[y as usize * W as usize + x as usize]
+    }
+
+    /// How many pixels in the box `[x0, x1)` by `[y0, y1)` have exactly `color`.
+    fn count(&self, color: Rgb888, x0: i32, y0: i32, x1: i32, y1: i32) -> usize {
+        (y0..y1)
+            .flat_map(|y| (x0..x1).map(move |x| (x, y)))
+            .filter(|(x, y)| self.at(*x, *y) == color)
+            .count()
+    }
+
+    /// The pixels of exactly `color` in the box, as `[left, top, right, bottom]` of them.
+    fn extent(
+        &self,
+        color: Rgb888,
+        x0: i32,
+        y0: i32,
+        x1: i32,
+        y1: i32,
+    ) -> Option<(i32, i32, i32, i32)> {
+        let mut found = (y0..y1)
+            .flat_map(|y| (x0..x1).map(move |x| (x, y)))
+            .filter(|(x, y)| self.at(*x, *y) == color);
+        let (l, t) = found.next()?;
+        let mut box_ = (l, t, l, t);
+        for (x, y) in found {
+            box_.0 = box_.0.min(x);
+            box_.1 = box_.1.min(y);
+            box_.2 = box_.2.max(x);
+            box_.3 = box_.3.max(y);
+        }
+        Some(box_)
+    }
+}
+
+fn near(a: Rgb888, b: Rgb888) -> bool {
+    [a.r(), a.g(), a.b()]
+        .iter()
+        .zip([b.r(), b.g(), b.b()])
+        .all(|(x, y)| x.abs_diff(y) <= 3)
+}
+
+fn out_dir() -> PathBuf {
+    std::env::var_os("SPECTE_RENDER_OUT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| std::env::temp_dir().join("specte-render"))
+}
+
+fn save(name: &str, pixels: &[Rgb888], size: Size) -> PathBuf {
+    let dir = out_dir();
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join(format!("{name}.png"));
+    let mut pixels = pixels.to_vec();
+    let canvas = Canvas::new(&mut pixels, size).unwrap();
+    std::fs::write(&path, specte_render::png::encode(&canvas)).unwrap();
+    path
+}
+
+#[test]
+fn the_first_screen_of_a_new_device() {
+    let p = picture("boot", &[]);
+    assert_eq!(p.state, "pin.setup.choose");
+    assert_eq!(
+        (
+            p.vm.template.as_str(),
+            p.vm.background.as_str(),
+            p.vm.topbar.as_str()
+        ),
+        ("pin", "#192432", "#192432")
+    );
+    let path = save("first-screen", &p.pixels, Size::new(W, H));
+    eprintln!("written {}", path.display());
+
+    // The background and the bar of the network, one colour here, everywhere nothing is drawn.
+    assert_eq!(
+        (p.at(479, 799), p.at(240, 2), p.at(5, 7), p.at(479, 710)),
+        (BACKGROUND, BACKGROUND, BACKGROUND, BACKGROUND)
+    );
+
+    // The title: white, inside its box, and white nowhere else, the entry being empty.
+    assert!(p.count(Rgb888::WHITE, 20, 20, 460, 51) > 100);
+    assert_eq!(
+        p.count(Rgb888::WHITE, 0, 0, W as i32, H as i32),
+        p.count(Rgb888::WHITE, 20, 20, 460, 51)
+    );
+    // The note: its own grey, inside its box.
+    assert!(p.count(NOTE, 20, 141, 460, 159) > 50);
+    assert_eq!(
+        p.count(NOTE, 0, 0, W as i32, H as i32),
+        p.count(NOTE, 20, 141, 460, 159)
+    );
+
+    // The keypad: every key paints its box; a key that sends something shows it in white, the
+    // blank cell shows nothing.
+    assert_eq!(p.vm.keys.len(), 12);
+    for k in &p.vm.keys {
+        assert_eq!(p.at(k.x as i32 + 3, k.y as i32 + 3), parse_color(&k.color));
+        let shown = p.count(
+            TEXT,
+            k.x as i32,
+            k.y as i32,
+            (k.x + k.w) as i32,
+            (k.y + k.h) as i32,
+        );
+        if k.key.is_empty() {
+            assert_eq!((shown, k.text.as_str()), (0, ""), "the blank cell");
+        } else {
+            assert!(shown > 0, "key {:?} shows nothing", k.key);
+        }
+    }
+
+    // Next: its box in the button colour, rounded at the corners, its text in white.
+    let next = &p.vm.buttons[0];
+    assert_eq!(
+        (next.x, next.y, next.w, next.h, next.text.as_str()),
+        (20, 700, 440, 70, "Next")
+    );
+    assert_eq!(p.at(24, 704), BUTTON);
+    assert_eq!(
+        (p.at(20, 700), p.at(459, 700), p.at(20, 769), p.at(459, 769)),
+        (BACKGROUND, BACKGROUND, BACKGROUND, BACKGROUND)
+    );
+    assert!(p.count(TEXT, 20, 700, 460, 770) > 50);
+}
+
+#[test]
+fn the_digits_typed_show_as_dots_centred_in_the_entry() {
+    let empty = picture("boot", &[]);
+    let three = picture("boot", &["digits:1", "digits:2", "digits:3"]);
+    let cleared = picture(
+        "boot",
+        &["digits:1", "digits:2", "digits:3", "key:\u{F00D}"],
+    );
+    assert_eq!(
+        (three.state.as_str(), cleared.state.as_str()),
+        ("pin.setup.choose", "pin.setup.choose")
+    );
+    let entry = (20, 109, 460, 140);
+    assert_eq!(
+        empty.count(Rgb888::WHITE, entry.0, entry.1, entry.2, entry.3),
+        0
+    );
+    assert_eq!(
+        cleared.count(Rgb888::WHITE, entry.0, entry.1, entry.2, entry.3),
+        0
+    );
+
+    // A dot is 19 px wide at 28 px, 15 px of letter space between two: 87 px for three, centred.
+    let (l, t, r, b) = three
+        .extent(Rgb888::WHITE, entry.0, entry.1, entry.2, entry.3)
+        .expect("the dots");
+    assert_eq!((r - l + 1, b - t + 1), (87, 19));
+    assert_eq!(l, 196, "left");
+    // Each dot is round, around the centre of its line: rows 114 to 132.
+    assert_eq!(t, 114);
+    let path = save("pin-three-digits", &three.pixels, Size::new(W, H));
+    eprintln!("written {}", path.display());
+}
+
+#[test]
+fn a_button_that_cannot_be_pressed_is_half_transparent() {
+    let mut vm = picture("boot", &[]).vm;
+    vm.buttons[0].enabled = false;
+    let mut pixels = vec![Rgb888::BLACK; (W * H) as usize];
+    draw(&mut Canvas::new(&mut pixels, Size::new(W, H)).unwrap(), &vm);
+    let half = |under: u8, over: u8| ((under as u32 * 128 + over as u32 * 127 + 127) / 255) as u8;
+    let dim = Rgb888::new(half(0x19, 0x50), half(0x24, 0x60), half(0x32, 0x72));
+    assert_eq!(pixels[704 * W as usize + 24], dim);
+}
+
+#[test]
+fn the_spinner_and_the_exit_dialog_where_the_simulator_asserts_them() {
+    let theme = Spec::load().theme["colors"].clone();
+    let (background, surface) = (
+        parse_color(theme["background"].as_str().unwrap()),
+        parse_color(theme["button"].as_str().unwrap()),
+    );
+    let spinner = picture("progress.card_wait", &[]);
+    save("spinner", &spinner.pixels, Size::new(W, H));
+    let arc = &spinner.vm.arcs[0];
+    let (track, segment) = (parse_color(&arc.track), parse_color(&arc.color));
+    assert_eq!(
+        (arc.x, arc.y, arc.w, arc.h),
+        (140, 150, 200, 200),
+        "a box of 200, centred 150 px above the middle"
+    );
+    // The ring at the left of its box is the track, the segment at its right in its own colour,
+    // the middle of the box the background.
+    assert!(
+        near(spinner.at(150, 250), track),
+        "ring {:?}",
+        spinner.at(150, 250)
+    );
+    assert_eq!(spinner.at(328, 234), segment, "segment");
+    assert_eq!(spinner.at(240, 250), background, "middle");
+    // The segment is the short stroke just above three o'clock: the ring below three o'clock
+    // and further up is the track, and no line runs from the middle out.
+    assert!(
+        near(spinner.at(328, 266), track),
+        "below three o'clock {:?}",
+        spinner.at(328, 266)
+    );
+    assert!(
+        near(spinner.at(304, 184), track),
+        "further up {:?}",
+        spinner.at(304, 184)
+    );
+    assert_eq!(spinner.at(285, 250), background, "no spoke");
+
+    let dialog = picture("modal.mnemonic_exit", &[]);
+    save("exit-dialog", &dialog.pixels, Size::new(W, H));
+    // The screen around the box is the background darkened by half; the box is the surface.
+    let dim = |c: u8| ((c as u32 * 128 + 127) / 255) as u8;
+    let dimmed = Rgb888::new(
+        dim(background.r()),
+        dim(background.g()),
+        dim(background.b()),
+    );
+    assert!(
+        near(dialog.at(240, 100), dimmed),
+        "overlay {:?} against {:?}",
+        dialog.at(240, 100),
+        dimmed
+    );
+    assert!(
+        near(dialog.at(60, 300), surface),
+        "panel {:?}",
+        dialog.at(60, 300)
+    );
+    assert_eq!(dialog.vm.buttons.len(), 2);
+}
+
+#[test]
+fn a_wrapping_label_stays_inside_its_width() {
+    let p = picture("alert.bip85_bytes", &[]);
+    // The spec gives a label that wraps no height (the legacy label grows with its text): the
+    // text starts at the top of the box and runs down, never outside its width.
+    let label =
+        p.vm.labels
+            .iter()
+            .find(|l| l.wrap)
+            .expect("a wrapping label");
+    assert_eq!(
+        (label.h, label.text.as_str()),
+        (0, "Only 16-64 bytes can be generated with BIP-85")
+    );
+    let color = parse_color(&label.color);
+    let band = label.y as i32 + 3 * specte_render::line_height(label.size as i32);
+    let (l, t, r, b) = p
+        .extent(color, 0, label.y as i32, W as i32, band as i32)
+        .expect("the label's text");
+    assert!(
+        l >= label.x as i32 && r < (label.x + label.w) as i32,
+        "text from {l} to {r}, box {}..{}",
+        label.x,
+        label.x + label.w
+    );
+    // The first line starts in the box's first line: two pixels under its top the 20 px glyphs
+    // of a 22 px line begin, and the capitals two pixels lower.
+    assert!(
+        (label.y as i32 + 2..label.y as i32 + 6).contains(&t),
+        "text from {t}, box from {}",
+        label.y
+    );
+    assert!(
+        b < label.y as i32 + 2 * specte_render::line_height(label.size as i32),
+        "two lines at most: bottom {b}"
+    );
+    save("wrapped-label", &p.pixels, Size::new(W, H));
+}
+
+#[test]
+fn a_qr_code_and_a_switch() {
+    let qr = picture("wallet.address", &[]);
+    let code = &qr.vm.qrs[0];
+    save("qr-code", &qr.pixels, Size::new(W, H));
+    // The card in its colour around the code, and both kinds of modules inside it.
+    assert_eq!(
+        qr.at(code.x as i32 + 4, code.y as i32 + 4),
+        parse_color(&code.card)
+    );
+    let dark = qr.count(
+        parse_color(&code.module),
+        code.mx as i32,
+        code.my as i32,
+        (code.mx + code.ms) as i32,
+        (code.my + code.ms) as i32,
+    );
+    assert!(
+        dark > 0 && dark < (code.ms * code.ms) as usize,
+        "{dark} dark pixels"
+    );
+
+    let on = picture("host.settings.qr", &[]);
+    save("switches", &on.pixels, Size::new(W, H));
+    for s in &on.vm.switches {
+        // The track shows at the end the knob is not.
+        let track = parse_color(if s.on { &s.track_on } else { &s.track });
+        let free_end = if s.on { s.x + 2 } else { s.x + s.w - 3 };
+        assert_eq!(on.at(free_end as i32, (s.y + s.h / 2) as i32), track);
+        let knob_x = if s.on {
+            s.x + s.w - s.h / 2
+        } else {
+            s.x + s.h / 2
+        };
+        assert_eq!(
+            on.at(knob_x as i32, (s.y + s.h / 2) as i32),
+            parse_color(&s.knob)
+        );
+    }
+}
+
+/// A panel that keeps what it is given.
+#[derive(Default)]
+struct Panel(Vec<Rgb888>);
+
+impl DrawTarget for Panel {
+    type Color = Rgb888;
+    type Error = ();
+
+    fn draw_iter<I>(&mut self, pixels: I) -> Result<(), ()>
+    where
+        I: IntoIterator<Item = Pixel<Rgb888>>,
+    {
+        self.0.extend(pixels.into_iter().map(|Pixel(_, c)| c));
+        Ok(())
+    }
+}
+
+impl Dimensions for Panel {
+    fn bounding_box(&self) -> Rectangle {
+        Rectangle::new(Point::zero(), Size::new(W, H))
+    }
+}
+
+#[test]
+fn present_hands_the_panel_every_pixel_in_its_order() {
+    let p = picture("boot", &[]);
+    let mut copy = p.pixels.clone();
+    let canvas = Canvas::new(&mut copy, Size::new(W, H)).unwrap();
+    let mut panel = Panel::default();
+    present(&canvas, &mut panel).unwrap();
+    assert_eq!(panel.0.len(), (W * H) as usize);
+    assert_eq!(panel.0, p.pixels);
+    // A canvas over too few pixels is refused, not drawn past its end.
+    let mut short = vec![Rgb888::BLACK; 7];
+    assert!(Canvas::new(&mut short, Size::new(4, 2)).is_none());
+}
+
+#[test]
+fn every_state_of_the_spec_draws_into_one_sheet() {
+    let states: Vec<String> = Spec::load().states.keys().cloned().collect();
+    let (cols, tile) = (12u32, Size::new(W / 4, H / 4));
+    let rows = (states.len() as u32).div_ceil(cols);
+    let mut pixels = vec![Rgb888::BLACK; (cols * tile.width * rows * tile.height) as usize];
+    let (mut seen, mut bars) = (Vec::new(), 0);
+    {
+        let mut sheet = Canvas::new(
+            &mut pixels,
+            Size::new(cols * tile.width, rows * tile.height),
+        )
+        .unwrap();
+        for (i, state) in states.iter().enumerate() {
+            let p = picture(state, &[]);
+            seen.push(p.state.clone());
+            // Where the spec gives a screen a network bar, it is the bar's colour for its height
+            // and the screen's colour from there on.
+            if p.vm.topbar != p.vm.background && p.vm.mboxes.is_empty() {
+                bars += 1;
+                let (bar, rest) = (parse_color(&p.vm.topbar), parse_color(&p.vm.background));
+                assert!(
+                    (0..TOP_BAR as i32).all(|y| p.at(240, y) == bar),
+                    "{}: bar",
+                    p.state
+                );
+                assert_eq!(
+                    p.at(240, TOP_BAR as i32),
+                    rest,
+                    "{}: below the bar",
+                    p.state
+                );
+            }
+            let (ox, oy) = (
+                (i as u32 % cols) * tile.width,
+                (i as u32 / cols) * tile.height,
+            );
+            for y in 0..tile.height {
+                for x in 0..tile.width {
+                    let c = p.at((x * 4) as i32, (y * 4) as i32);
+                    sheet.fill(
+                        Rectangle::new(
+                            Point::new((ox + x) as i32, (oy + y) as i32),
+                            Size::new(1, 1),
+                        ),
+                        c,
+                    );
+                }
+            }
+        }
+    }
+    let path = save(
+        "every-state",
+        &pixels,
+        Size::new(cols * tile.width, rows * tile.height),
+    );
+    eprintln!(
+        "written {} ({} states, {} with a network bar)",
+        path.display(),
+        seen.len(),
+        bars
+    );
+    assert!(bars > 0);
+}

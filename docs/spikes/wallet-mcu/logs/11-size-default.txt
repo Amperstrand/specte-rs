@@ -1,0 +1,22 @@
+   text	   data	    bss	    dec	    hex	filename
+1874324	      4	  66096	1940424	 1d9bc8	wallet-probe-default.elf
+There are 11 section headers, starting at offset 0x272da4:
+
+Section Headers:
+  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .vector_table     PROGBITS        00000000 010000 000080 00   A  0   0  1
+  [ 2] .text             PROGBITS        00000080 010080 08ade4 00  AX  0   0  4
+  [ 3] .rodata           PROGBITS        0008ae68 09ae68 13eb30 00 AMS  0   0  8
+  [ 4] .data             PROGBITS        20000000 1e0000 000004 00  WA  0   0  4
+  [ 5] .bss              NOBITS          20000004 1e0004 010230 00 WAR  0   0  4
+  [ 6] .heap             NOBITS          20020000 1e0004 000000 00  WA  0   0  1
+  [ 7] .ARM.attributes   ARM_ATTRIBUTES  00000000 1e0004 00003a 00      0   0  1
+  [ 8] .symtab           SYMTAB          00000000 1e0040 02abd0 10     10 10898  4
+  [ 9] .shstrtab         STRTAB          00000000 20ac10 000058 00      0   0  1
+  [10] .strtab           STRTAB          00000000 20ac68 068139 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  R (retain), D (mbind), y (purecode), p (processor specific)

@@ -1,0 +1,1486 @@
+{
+ "$comment": "Recorded stories that fail in the spec model and replay on the legacy simulator (2026-12-06, trees of 3009a11 with the crawler patch). Input of IMP-020: each becomes a hand-written story with the firmware's expectation. Steps are in the format of spec/stories/*.json.",
+ "distinct_paths": 6,
+ "stories": [
+  {
+   "id": "crawl.004",
+   "arm": "a-history",
+   "identity": "visual",
+   "title": "firmware path the spec model does not replay (crawl.004, a-history)",
+   "clicks": [
+    "Generate new key",
+    " Done",
+    "Deterministic derivation (BIP-85)",
+    "Raw entropy (16-64 bytes)",
+    "OK"
+   ],
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?",
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Raw entropy (16-64 bytes)",
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index",
+      "note": "Default: 0"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "value": "",
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Number of bytes to generate"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "value": "",
+     "expect": {
+      "screen": "alert",
+      "title": "Application error",
+      "buttons": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    }
+   ],
+   "spec_errors": [
+    "step 9: screen: expected 'alert', device shows 'qr_with_sd' ('QRWithSD')",
+    "step 9: title: expected 'Application error', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'",
+    "step 9: button 'OK' missing; device buttons: ['Save to SD card', 'Close']",
+    "step 10 (click 'OK'): no transition for {'do': 'click', 'label': 'OK'} in state 'bip85.result'"
+   ],
+   "firmware": "replayed step by step on the legacy simulator, 2026-12-06"
+  },
+  {
+   "id": "crawl.010",
+   "arm": "a-history",
+   "identity": "visual",
+   "title": "firmware path the spec model does not replay (crawl.010, a-history)",
+   "clicks": [
+    "Generate new key",
+    " Done",
+    "Deterministic derivation (BIP-85)",
+    "WIF key (single private key)",
+    "Save to SD card"
+   ],
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?",
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "WIF key (single private key)",
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index",
+      "note": "Default: 0"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "value": "",
+     "expect": {
+      "screen": "qr_with_sd",
+      "title": "Derived private key",
+      "note": "index: 1",
+      "buttons": [
+       "Close",
+       "Save to SD card"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Save to SD card",
+     "expect": {
+      "screen": "alert",
+      "title": "Success",
+      "buttons": [
+       "Close"
+      ]
+     }
+    }
+   ],
+   "spec_errors": [
+    "step 7: title: expected 'Derived private key', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'"
+   ],
+   "firmware": "replayed step by step on the legacy simulator, 2026-12-06"
+  },
+  {
+   "id": "crawl.011",
+   "arm": "a-history",
+   "identity": "visual",
+   "title": "firmware path the spec model does not replay (crawl.011, a-history)",
+   "clicks": [
+    "Generate new key",
+    " Done",
+    "Deterministic derivation (BIP-85)",
+    "Master private key (xprv)",
+    "Save to SD card"
+   ],
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?",
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master private key (xprv)",
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index",
+      "note": "Default: 0"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "value": "",
+     "expect": {
+      "screen": "qr_with_sd",
+      "title": "Derived master private key",
+      "note": "index: 1",
+      "buttons": [
+       "Close",
+       "Save to SD card"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Save to SD card",
+     "expect": {
+      "screen": "alert",
+      "title": "Success",
+      "buttons": [
+       "Close"
+      ]
+     }
+    }
+   ],
+   "spec_errors": [
+    "step 7: title: expected 'Derived master private key', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'"
+   ],
+   "firmware": "replayed step by step on the legacy simulator, 2026-12-06"
+  },
+  {
+   "id": "crawl.024",
+   "arm": "a-history",
+   "identity": "visual",
+   "title": "firmware path the spec model does not replay (crawl.024, a-history)",
+   "clicks": [
+    "Generate new key",
+    " Done",
+    "Settings",
+    "Flash & SD card storage",
+    "Delete key",
+    "Cancel"
+   ],
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Flash & SD card storage",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Delete key",
+     "expect": {
+      "screen": "menu",
+      "title": "Select a file",
+      "buttons": [
+       "Cancel"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Cancel",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       " Back"
+      ]
+     }
+    }
+   ],
+   "spec_errors": [
+    "step 7: screen: expected 'menu', device shows 'alert' ('Alert')",
+    "step 7: title: expected 'What do you want to do?', device shows 'Success!'",
+    "step 7: button 'Save key' missing; device buttons: ['OK']",
+    "step 7: button 'Load key' missing; device buttons: ['OK']",
+    "step 7: button 'Delete key' missing; device buttons: ['OK']",
+    "step 7: button '\\uf053 Back' missing; device buttons: ['OK']"
+   ],
+   "firmware": "replayed step by step on the legacy simulator, 2026-12-06"
+  },
+  {
+   "id": "crawl.003",
+   "arm": "a-full",
+   "identity": "visual",
+   "title": "firmware path the spec model does not replay (crawl.003, a-full)",
+   "clicks": [
+    "Generate new key",
+    " Done",
+    "Settings",
+    "Switch network (Regtest)",
+    "Bitcoin Mainnet",
+    "Device settings",
+    "Communication",
+    "USB communication",
+    "Confirm",
+    "OK"
+   ],
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Switch network (Regtest)",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Bitcoin Mainnet",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Device settings",
+     "expect": {
+      "screen": "menu",
+      "title": "Device settings",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Communication",
+       "About this device",
+       "Change PIN code",
+       "Reboot",
+       "Wipe the device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Communication",
+     "expect": {
+      "screen": "menu",
+      "title": "Communication settings",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "USB communication",
+       "QR scanner",
+       "SD card",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "USB communication",
+     "expect": {
+      "screen": "host_settings",
+      "title": "USB communication",
+      "buttons": [
+       "Cancel",
+       "Confirm",
+       "Cancel",
+       "Confirm"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Confirm",
+     "expect": {
+      "screen": "alert",
+      "title": "Error!",
+      "buttons": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    }
+   ],
+   "spec_errors": [
+    "step 11 (click 'OK'): no transition for {'do': 'click', 'label': 'OK'} in state 'alert.settings_confirm_error'"
+   ],
+   "firmware": "replayed step by step on the legacy simulator, 2026-12-06"
+  },
+  {
+   "id": "crawl.008",
+   "arm": "a-full",
+   "identity": "visual",
+   "title": "firmware path the spec model does not replay (crawl.008, a-full)",
+   "clicks": [
+    "Generate new key",
+    " Done",
+    "Deterministic derivation (BIP-85)",
+    "Raw entropy (16-64 bytes)",
+    "OK"
+   ],
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?",
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Raw entropy (16-64 bytes)",
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index",
+      "note": "Default: 0"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "value": "",
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Number of bytes to generate"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "value": "",
+     "expect": {
+      "screen": "alert",
+      "title": "Application error",
+      "buttons": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    }
+   ],
+   "spec_errors": [
+    "step 9: screen: expected 'alert', device shows 'qr_with_sd' ('QRWithSD')",
+    "step 9: title: expected 'Application error', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'",
+    "step 9: button 'OK' missing; device buttons: ['Save to SD card', 'Close']",
+    "step 10 (click 'OK'): no transition for {'do': 'click', 'label': 'OK'} in state 'bip85.result'"
+   ],
+   "firmware": "replayed step by step on the legacy simulator, 2026-12-06"
+  },
+  {
+   "id": "crawl.014",
+   "arm": "a-full",
+   "identity": "visual",
+   "title": "firmware path the spec model does not replay (crawl.014, a-full)",
+   "clicks": [
+    "Generate new key",
+    " Done",
+    "Deterministic derivation (BIP-85)",
+    "WIF key (single private key)",
+    "Save to SD card"
+   ],
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?",
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "WIF key (single private key)",
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index",
+      "note": "Default: 0"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "value": "",
+     "expect": {
+      "screen": "qr_with_sd",
+      "title": "Derived private key",
+      "note": "index: 1",
+      "buttons": [
+       "Close",
+       "Save to SD card"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Save to SD card",
+     "expect": {
+      "screen": "alert",
+      "title": "Success",
+      "buttons": [
+       "Close"
+      ]
+     }
+    }
+   ],
+   "spec_errors": [
+    "step 7: title: expected 'Derived private key', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'"
+   ],
+   "firmware": "replayed step by step on the legacy simulator, 2026-12-06"
+  },
+  {
+   "id": "crawl.015",
+   "arm": "a-full",
+   "identity": "visual",
+   "title": "firmware path the spec model does not replay (crawl.015, a-full)",
+   "clicks": [
+    "Generate new key",
+    " Done",
+    "Deterministic derivation (BIP-85)",
+    "Master private key (xprv)",
+    "Save to SD card"
+   ],
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Deterministic derivation (BIP-85)",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to derive?",
+      "buttons": [
+       "WIF key (single private key)",
+       "Master private key (xprv)",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Master private key (xprv)",
+     "expect": {
+      "screen": "numeric_input",
+      "title": "Enter derivation index",
+      "note": "Default: 0"
+     }
+    },
+    {
+     "action": "digits",
+     "value": "1"
+    },
+    {
+     "action": "key",
+     "value": "",
+     "expect": {
+      "screen": "qr_with_sd",
+      "title": "Derived master private key",
+      "note": "index: 1",
+      "buttons": [
+       "Close",
+       "Save to SD card"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Save to SD card",
+     "expect": {
+      "screen": "alert",
+      "title": "Success",
+      "buttons": [
+       "Close"
+      ]
+     }
+    }
+   ],
+   "spec_errors": [
+    "step 7: title: expected 'Derived master private key', device shows '{{Derived private key|Derived master private key|Derived N-byte entropy}}'"
+   ],
+   "firmware": "replayed step by step on the legacy simulator, 2026-12-06"
+  },
+  {
+   "id": "crawl.018",
+   "arm": "a-full",
+   "identity": "visual",
+   "title": "firmware path the spec model does not replay (crawl.018, a-full)",
+   "clicks": [
+    "Generate new key",
+    " Done",
+    "Settings",
+    "Switch network (Regtest)",
+    "Bitcoin Mainnet",
+    " Back",
+    "Wallets",
+    "Default",
+    "",
+    " Settings",
+    "Show detailed information",
+    " Back"
+   ],
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Switch network (Regtest)",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Bitcoin Mainnet",
+       "Liquid Mainnet",
+       "Testnet",
+       "Signet",
+       "Regtest",
+       "Liquid Testnet",
+       "Liquid Regtest",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Bitcoin Mainnet",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Back",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Wallets",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Default",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Default",
+     "expect": {
+      "screen": "wallet_address",
+      "title_prefix": "Default  #",
+      "note": "Receiving address #0",
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "",
+     "expect": {
+      "screen": "wallet_address",
+      "title_prefix": "Default  #",
+      "note": "Receiving address #1",
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Settings",
+     "expect": {
+      "screen": "menu",
+      "title": "Default",
+      "note": "What do you want to do?",
+      "buttons": [
+       "Show detailed information",
+       "Export wallet descriptor",
+       " Change the name",
+       " Delete wallet",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Show detailed information",
+     "expect": {
+      "screen": "wallet_info",
+      "title": "Default",
+      "buttons": [
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Back",
+     "expect": {
+      "screen": "wallet_address",
+      "title_prefix": "Default  #",
+      "note": "Receiving address #0",
+      "buttons": [
+       "Close",
+       "",
+       "",
+       " Settings"
+      ]
+     }
+    }
+   ],
+   "spec_errors": [
+    "step 13: note: expected 'Receiving address #0', device shows 'Receiving address #1'"
+   ],
+   "firmware": "replayed step by step on the legacy simulator, 2026-12-06"
+  },
+  {
+   "id": "crawl.028",
+   "arm": "a-full",
+   "identity": "visual",
+   "title": "firmware path the spec model does not replay (crawl.028, a-full)",
+   "clicks": [
+    "Generate new key",
+    " Done",
+    "Settings",
+    "Flash & SD card storage",
+    "Delete key",
+    "Cancel"
+   ],
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code",
+      "buttons": [
+       "Next "
+      ]
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key",
+     "expect": {
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:",
+      "buttons": [
+       " Back",
+       " Done"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": " Done",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "note_prefix": "Firmware version",
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Flash & SD card storage",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       " Back"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Delete key",
+     "expect": {
+      "screen": "menu",
+      "title": "Select a file",
+      "buttons": [
+       "Cancel"
+      ]
+     }
+    },
+    {
+     "action": "click",
+     "label": "Cancel",
+     "expect": {
+      "screen": "menu",
+      "title": "What do you want to do?",
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       " Back"
+      ]
+     }
+    }
+   ],
+   "spec_errors": [
+    "step 7: screen: expected 'menu', device shows 'alert' ('Alert')",
+    "step 7: title: expected 'What do you want to do?', device shows 'Success!'",
+    "step 7: button 'Save key' missing; device buttons: ['OK']",
+    "step 7: button 'Load key' missing; device buttons: ['OK']",
+    "step 7: button 'Delete key' missing; device buttons: ['OK']",
+    "step 7: button '\\uf053 Back' missing; device buttons: ['OK']"
+   ],
+   "firmware": "replayed step by step on the legacy simulator, 2026-12-06"
+  }
+ ]
+}

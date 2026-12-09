@@ -1,0 +1,21 @@
+[package]
+name = "specte-render"
+description = "Draws the view model of specte-model with embedded-graphics, the same code on the host as on the board"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+specte-model = { workspace = true }
+embedded-graphics = { workspace = true }
+
+[features]
+# A PNG encoder without a dependency, for the review pictures the tests write on the host.
+png = []
+
+[dev-dependencies]
+# The tests start a model: they take the one that reads the system clock, with `std`.
+specte-model = { workspace = true, features = ["std"] }
+specte-render = { path = ".", features = ["png"] }

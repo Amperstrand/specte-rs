@@ -208,8 +208,13 @@ def main() -> int:
         else:
             raise RuntimeError("--skip generate needs --stories")
         stories = json.loads(TIER.read_text())["stories"]
+        # what the stories compare is read from them, not from the flag: a file given by --stories may carry either
+        exact = any("buttons_exact" in (st.get("expect") or {}) for s in stories for st in s["steps"])
+        if exact and "robot-legacy_sim" not in skip:
+            print("note: the firmware step is on with whole button lists: the firmware lists the keys of its keyboards "
+                  "among the buttons, so no story passes there, and its row is no result (tools/specgen/README.md)", flush=True)
         report["tier"] = {"stories": len(stories), "steps": sum(len(s["steps"]) for s in stories),
-                      "buttons": "whole list" if args.exact_buttons else "subset",
+                      "buttons": "whole list" if exact else "subset",
                           "firmware-replayable": sum(1 for s in stories if s["tags"] == ["generated"]),
                           "model-only": sum(1 for s in stories if "model-only" in s["tags"]),
                           "spec-only": sum(1 for s in stories if "spec-only" in s["tags"])}
@@ -224,13 +229,16 @@ def main() -> int:
         step("compile", [PY, "tools/compile_spec.py"])
         for name in STAGED:
             (ROOT / "rust" / "model" / "tests" / name).write_bytes((ROOT / "tools" / "specgen" / "rust" / name).read_bytes())
-        t0 = time.time()
-        step("rust", ["cargo", "test", "-q", "--offline", "--test", "generated_divergences", "--test", "snapshot_parity"],
-             cwd=ROOT / "rust" / "model", needed=False)
+        # the two tests write their results to shared places: what an earlier run left there must
+        # not be read as this run's, so it goes before the step, and both tests run whatever the
+        # first one does (--no-fail-fast)
         for name in ("rust-divergences.txt", "snapshot-parity.txt"):
-            f = ROOT / "build/specgen" / name
-            if not f.is_file() or f.stat().st_mtime < t0:
-                print(f"{name} was not written: the Rust tests did not run")
+            (ROOT / "build/specgen" / name).unlink(missing_ok=True)
+        rc = step("rust", ["cargo", "test", "-q", "--offline", "--no-fail-fast", "--test", "generated_divergences", "--test", "snapshot_parity"],
+                  cwd=ROOT / "rust" / "model", needed=False)
+        for name in ("rust-divergences.txt", "snapshot-parity.txt"):
+            if not (ROOT / "build/specgen" / name).is_file():
+                print(f"{name} was not written: the Rust step exited {rc}")
                 ran = False
         log = (out / "validate.log").read_text() if (out / "validate.log").is_file() else ""
         m = re.search(r"integrity errors: (\d+), stories failed: (\d+)/(\d+)", log)
@@ -245,6 +253,9 @@ def main() -> int:
             "snapshots": dict(zip(["stories", "snapshots", "refused", "differing", "stories_differing"],
                                    count(ROOT / "build/specgen/snapshot-parity.txt", r"(\d+) stories, (\d+) snapshots, (\d+) refused actions, (\d+) differing fields in (\d+) stories"))),
             "by_field": (ROOT / "build/specgen/snapshot-parity.txt").read_text().splitlines()[1].strip() if (ROOT / "build/specgen/snapshot-parity.txt").is_file() else "",
+            # the frames shown while a host request is open (a line the parity writes since 12-08)
+            "during": dict(zip(["frames", "differing", "stories_differing"],
+                               count(ROOT / "build/specgen/snapshot-parity.txt", r"during host requests: (\d+) frames, (\d+) differing fields in (\d+) stories"))),
         }
         for name in ("rust-divergences.txt", "snapshot-parity.txt", "python-snapshots.jsonl"):
             if (ROOT / "build/specgen" / name).is_file():
@@ -288,7 +299,8 @@ def main() -> int:
     v, r = report.get("validate"), report.get("rust", {})
     e, sn = r.get("expectations", {}), r.get("snapshots", {})
     replay = v is not None and v["integrity_errors"] == "0" and v["stories_failed"] == "0"
-    parity = e.get("refused") == 0 and e.get("differing") == 0 and sn.get("refused") == 0 and sn.get("differing") == 0
+    parity = e.get("refused") == 0 and e.get("differing") == 0 and sn.get("refused") == 0 and sn.get("differing") == 0 \
+        and sn.get("during", {}).get("differing", 0) == 0
     if not ran:
         report["verdict"] = "a step did not run"
     elif not replay:
@@ -315,7 +327,8 @@ def markdown(report: dict) -> str:
              "| check | result |", "|---|---|",
              f"| Python model, every story replays | {replay} |",
              f"| Rust model, the stories' expectations | {r.get('expectations') or 'not run'} |",
-             f"| Rust model, whole snapshots against the Python model | {r.get('snapshots') or 'not run'}; {r.get('by_field', '')} |"]
+             f"| Rust model, whole snapshots against the Python model | {r.get('snapshots') or 'not run'}; {r.get('by_field', '')}"
+             + (f"; during host requests: {r['during']}" if r.get("during") else "") + " |"]
     c = report.get("coverage")
     if c:
         lines.append(f"| What the stories fire (`tools/coverage.py`) | committed stories: {coverage_line(c.get('committed'))}; "

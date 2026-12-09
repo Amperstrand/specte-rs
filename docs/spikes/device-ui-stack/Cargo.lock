@@ -2341,6 +2341,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "model-probe"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "specte-model",
+]
+
+[[package]]
 name = "moxcms"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3917,6 +3925,14 @@ dependencies = [
  "wasm-bindgen",
  "web-sys",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "specte-model"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

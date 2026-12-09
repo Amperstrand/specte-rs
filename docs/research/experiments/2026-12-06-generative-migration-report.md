@@ -218,8 +218,8 @@ cp build/specgen/rust-tests/*.rs rust/model/tests/
 Then the commands in each document; since 2026-12-07 one command does it all,
 `tools/specgen/verify_tier.py` (`tools/specgen/README.md`). Snapshots:
 `build/snapshots/final-generative-migration-r7.tar` (tools, documents, patches, every artifact
-named here, the ladder's reports of its seven runs, and the gate, nightly and ladder logs of
-the two proposal branches, the second as reviewed in a worktree of its own; sha256 beside it), with earlier ones `e1-e2-identity-exploration.tar`,
+named here, the ladder's reports of its eight runs, and the gate, nightly and ladder logs of
+the proposal branches, #14 as reviewed in a worktree of its own; sha256 beside it), with earlier ones `e1-e2-identity-exploration.tar`,
 `e2-e3-e6-generated-stories.tar`, `final-generative-migration.tar`, `-r2.tar` to `-r6.tar`
 (states of the earlier same-day close-outs).
 
@@ -368,3 +368,177 @@ between the spec model and the firmware or its card, among them the order of one
 `pin.change.old`. The lesson is 2.10 of the retrospective: a difference between the model and
 the device is read in both instruments, the comparison tool and the tracer, before it is
 recorded as a difference of the device.
+
+E8 (`2026-12-07-the-eleven-button-checks.md`) took the eleven checks one by one. Five are one
+decision of the spec: the four text-input rows list no button where the firmware's keyboard
+has Back and Done (commit `0b15e0b`, pull request #17, merged at 14:44 UTC as
+`780ec59` on the owner's word: gate PASS, nightly 59 of 59, the ladder clean with the figures of
+main, 333 of 339 button checks equal without the keys). Two waited on the Rust view model,
+which filled a screen's button boxes in the order of the row (GEN-025): a rule that fills them
+as they stand is measured as commit `9419828`, pull request #26. Four sit at differences
+the landing document records.
+
+## Addendum, 2026-12-08: the PIN row proposed, and `main`'s two models found disagreeing
+
+The PIN row's order is proposed with a rule of the view model that needs no new data: the
+boxes take a row's buttons in the order the boxes stand on the screen (pull request #26, not
+merged). Measured twice, because `main` moved by eight commits of other lanes overnight: gate
+PASS and nightly 59 of 59 both times; on the firmware 335 of 339 button checks equal without
+the keys both times, which leaves the four recorded differences. The ladder was clean on the
+first tree; on the second its Rust step is red, and a baseline on `main` `9b4e8ad` alone shows
+the same two result files: since the model commits of 00:28 UTC the Rust model and the Python
+model disagree after host requests (10 expectations on the sign review's title, 52
+whole-snapshot fields: `popup` 37, `response` 15; `rust_sim` fails gen.030 in the generated
+tier). The committed suites are green. This is the model lane's to decide (GEN-026).
+
+Reading that measurement found two defects of the ladder, both now fixed (`a214e5d`): a result
+file of an earlier run could be counted as the current one, and cargo stopped at the first
+failing test, so the parity test did not run. A third is open (GEN-027): the whole-snapshot
+parity takes its frames after each step and so never sees a popup that a host request opens
+and closes within the step. Until it is fixed, a parity of 0 covers the frames after steps,
+not what a device shows during a request.
+
+**14:20 UTC: pull request #26 merged as `c41e4ac`**, on the owner's word, by the runbook's
+merge procedure (retrospective 2.13). Measured a third time on the merge with `main` `59ac529`:
+gate PASS, nightly 59 of 59, 0 of 2,481 expectations differ, 52 whole-snapshot fields differ
+(`main`'s own), rust_sim 35 of 36, 335 of 339 button checks equal without the keys; the gate
+on the merge with `main` as it stood: PASS. With the spec's two proposals and the view model's
+rule, every whole-list difference between the spec model and the firmware that is not a
+recorded difference of the device is gone: 4 of 339, all recorded. The model lane's `59ac529`
+restored the sign review's title the same hour (GEN-026, half fixed; the 52 fields after a
+host request are put to the owner's decision).
+
+**15:16:45 UTC: the parity's blind spot closed (E9, GEN-027 done).** The whole-snapshot parity
+compared only the frames after the steps; a host request is answered within its step, so the
+screen it opens was never compared (66 of the 81 host steps of the tier open one). Since
+`9b2ff89` a frame shown while the request is open is compared on both sides, with its own line
+in the report: 66 frames, 0 fields differ in 0 stories. The frames after the steps keep their figures: 2,683 snapshots, 52 fields differ in 11 stories (by field: popup 37, response 15).
+The check bites: one title altered by hand is named. The records of #26 went to `main` as pull
+request #32 (`e7e8b5d`).
+
+**`gen.029` has its cause (GEN-013, measured by hand).** The spec model answers a request for
+a wallet whose key is not the device's two ways. Its one-shot path, by which the explorer
+generates the story, walks through the warning and the confirmation and answers `success`. Its
+two-phase path, by which the spec target answers the harness, opens the warning; after one
+click the model stands on the confirmation with no answer and no longer counts itself inside
+a request, so the driver returns an empty answer where the story expects `success`. After a
+second click the wallet is added, but the answer is never set. The same request is what
+`gen.029` fails on in every executor; the firmware simulator's own behaviour for it is not in
+evidence. The fix is in two files that judge, so it waits for the owner's word.
+
+**16:25 UTC: the generated tier on the board (E10).** On the owner's word, the 36 stories the
+firmware simulator replays were driven on the STM32F469I-DISCO that runs the Rust port with the
+real wallet (the mission window's image), over the console, each from a wipe and a reboot, with
+the seat held through labgrid. **375 of 506 steps were judged by the device and none differed:
+22 stories pass, 0 fail.** Seven stories stop at a step that needs an SD card; seven are not
+judged for reasons in the board tool (it has no host request over the console; it trips on a text
+entry on the port: GEN-029). The run cost the seat thirty-four minutes, seventeen of them lost
+before it was watched, and it ended in a fault of this lane: three lines went to the console after
+the seat had passed to the mission lane (retrospective 2.15, 2.16).
+
+**16:35 UTC: the lane closed; where its evidence is.** This lane's worktrees
+(`specte-rs-genmigrate`, `specte-rs-tier-board`) are removed on the owner's word ("we can merge
+and clean up our old lane"). The evidence the documents of this lane cite under
+`build/specgen/proposals/` then lives outside every worktree, on `ai-legion`, as
+`/root/evidence/specte-rs/generative-migration/proposals/` (the same directories), with the eleven
+snapshots beside it under `snapshots/`; the last, `final-generative-migration-r11.tar`, has sha256
+`61c1ab162750d670bbac126f4e5aa13a159777d471a3b4de6b2cc250a13925cf`. Everything else under `build/` was reproducible and went with the worktrees.
+
+**20:35 UTC: pull request #40 reviewed and merged; the board tool judges a request of the host
+(GEN-029, done); what the tier's `backup` request turned out to be (GEN-030, for the owner's
+word).** Pull request #40 (`model/lock-and-xpub`) was gated on its merge commit (`caf31a4`: integrity 0,
+stories 0 of 120, Robot 61 of 61 on three executors, 2,506 Rust tests passed) and measured with the
+whole ladder; it was merged as `fc23409` when its tree on `main` was the tree that was gated. The
+ladder showed 30 steps of the tier on which the two models differed where none had, and every one is
+the bare `backup` request: no request the legacy knows (`src/apps/backup.py` claims `bip39:`), put
+into the tier by a literal in its generator and answered by the spec model, which names a command by
+the first word of the request being its id. #40 is the first model to refuse it, as the firmware does.
+E11 (`2026-12-08-board-tool-host-requests.md`).
+
+GEN-029 is done. The fault of the text entry was in the crawler's step table, not in the port: E10's
+line about the port was wrong and is corrected there. The request of the host goes over the console
+command the device has had since #25; the story tool sends it and judges its answer. The device
+crate's loopback is served as a console, so the board target runs without a board. Measured on the
+board (seat held 21 min, after the mission lane's series had ended): **36 stories, 398 of 506 steps
+judged by the device, 24 pass, 5 fail, 7 skipped for the SD card, none unjudged** (E10: 375 judged, 22
+pass, 14 unjudged). gen.003 and gen.006 pass whole; the five stories of a request of the host are
+judged and fail on the screen after it: the spec model keeps the prompt open, the port has answered
+and closed it, as the legacy's source does (GEN-026). The answers match where a story expects one;
+gen.029's wallet request for a key that is not the device's is answered `success`.
+
+With the generator's requests corrected and the tier regenerated: 15 steps differ between the
+models, all `bip39:`; the legacy firmware, on its simulator, shows the backup prompt for it, as the
+Rust model does and the spec model does not. The spec model's rule is in a file that judges: it stays
+as it is until the owner's word (GEN-030). The port answers `set_mnemonic` from a host, a call the
+legacy has no app for: for the lane of the port.
+
+Open: pull request #31, which needs `main` under it; GEN-013, GEN-026, GEN-028 and GEN-030 for the
+owner's word.
+
+**20:50 UTC: #43 merged (`295e436`); three pull requests gated and waiting for a word.** The board
+lane's mission (#31, head `2a89127`, merges clean onto `main`, changes no file that judges) is gated by
+its own lane and at work on a last verification; the keypad lane's #42 (the keys of the derivation and
+numeric keypads; gate PASS on `4d8a423`, 2,511 Rust tests, 93 tests of the board crate) and #41 (the
+theme's keypad for the derivation screen) ask the owner's word: #42 for the flash it takes (the wallet
+firmware would have 3,728 bytes left, of 5,680) and for the Python model, which keeps refusing those
+keys where no story can see it (GEN-031); #41 for the theme. The order that leaves each lane one merge
+of `main`: #31, then #42, then #41.
+**21:50 UTC: on the owner's word ("plan and execute when ready"), #31 and #42 merged; the profile
+of the board is a proposal (#45); GEN-030's fix sized.** Pull request #31 (the firmware with the real
+wallet on the board, and the journeys that judge it from the host) was gated twice. The first gate
+stood on `main` at `8a8cc5e`; while the board crate was checked by hand, the mission window's
+coordinator wrote its checkpoint to `main` (two documents). The guard refused the merge, the merge
+was made again and gated again (PASS both times: integrity 0, stories 0 of 120, Robot 61 of 61 on
+three executors, 2,506 Rust tests passed), and by hand: the board crate's 98 tests, its format, its
+lint, and the console server of #43 against the loopback of that head (gen.001 9 of 9, gen.003 17 of
+17, gen.002 at its request of the host as on every executor). Merged as `9bd08b0`. What it puts on
+`main`: the wallet firmware links only at `opt-level = "s"` (the image the mission lane ran on the
+board, the six journeys of the brief whole) and not at the board's default of `3` (3,680 bytes over).
+
+#42 (the keys of the derivation and numeric keypads that no row of the flow tables takes, as the
+legacy's screens act on them) was merged as `2b3ed1c` on its lane's final head, `e49e8c7`, which
+the lane re-based on that `main` when asked (gate PASS: 2,511 Rust tests, the five of its rules; by
+hand, the board crate's 99 tests, its format and its lint clean). Its lane's cold ladder gives the
+lines of `main`: 2,471 steps, 15 differ between the models, all `bip39:`; 52 fields in 11 stories;
+Robot 36, 35 and 18 of 37. What it leaves open is the Python model, which still refuses those keys
+where no story can see it: GEN-031, for the owner's word.
+
+The profile of the board is put to the owner as #45, gated and not merged: one line in the
+workspace's manifest (`opt-level = "s"`), measured on four builds of one tree (the recorded answers
+at `"s"`: 729,376 bytes of image, 1,367,776 left; the wallet at `"s"`: 1,584,772, 512,380 left; the
+recorded answers at `3`: 852,368; the wallet at `3`: does not link), with the mission lane's
+measurements of what `"s"` costs on the board (the journeys the same time, review and sign 11 %
+shorter, the loading of a phrase 44 % longer). #41 (the theme's keypad for the derivation screen:
+sixteen keys in four columns for "Enter derivation path", where the board showed no key at all)
+was merged as `dad0090` at 22:06 UTC: its lane put `main` under it when asked (one conflict, in
+the model's file, where it and #42 add a test) and called the head final; the gate says the compiled
+spec is what the theme regenerates to (PASS: 2,512 Rust tests, the board crate's 99 by hand). The
+keypad has not been seen on the panel by anyone: the gate replays no screen of the serial target.
+
+GEN-030's fix is sized in its entry: the spec's table of the host's commands already carries each
+command's prefix as the legacy's source has it (`backup`: `bip39:`); the model would name the
+command by that prefix instead of by the first word of the request, and refuse what matches
+nothing, as the firmware does. Two files that judge: a proposal for the owner's word.
+
+Open: #45 (the profile of the board), GEN-013, GEN-026, GEN-028, GEN-030 and GEN-031 for the owner's
+word; the derivation screen's keypad on the panel of the board, the first thing to look at when a
+seat is taken.
+
+**22:20 UTC: the keypad of the derivation screen seen, through the loopback's framebuffer; the label
+`m/` of the legacy's screen missing from both models (GEN-032).** The keypad that #41 put in the
+theme had been drawn by no eye: the gate replays no screen of the serial target. It was seen tonight
+without the board, with the repository's own tool (`rust/board/tools/fb.py --loopback`): the loopback
+device draws with the firmware's renderer on the host, and the tool reads the panel's framebuffer back
+as the console's `!fb` gives it and writes the picture. On `main` (`af28caa`) the screen "Enter
+derivation path" shows sixteen keys in four rows (1 2 3 and the left arrow; 4 5 6 `h`; 7 8 9 `/`; Back,
+0, the clear key, OK), legible, nothing overlapping; the keys of #42 act on the entry, `1`, `h`, `/`,
+`3`, `4` giving `1h/34` and the left arrow `1h/3`, and no other pixel of the panel moving. What the
+picture shows and no instrument had: the label `m/` is not drawn. The table of screens gives it to that
+screen (a label of role `prefix` at the left of the entry), the legacy's `DerivationScreen` shows it,
+and both models give the state an empty list of labels, because the flows name none and the models take
+their labels from the sections of menus only. So both models agree, the ladder is silent, and the panel
+differs from the legacy's. The spec has no way to name a screen's fixed text; giving it one is a
+decision on files that judge, in the defect of the custom derivation that is the wallet stack lane's
+(#31's third decision): GEN-032, with the pictures. Not seen: the board's own panel (its flash was not
+written tonight).
+

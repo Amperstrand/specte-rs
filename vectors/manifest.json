@@ -1,0 +1,683 @@
+{
+ "schema": 1,
+ "total": 2333,
+ "with_reject": 298,
+ "per_pass": {
+  "external": 260,
+  "legacy": 2073
+ },
+ "per_kind": {
+  "address.encode": 1,
+  "bip32.derive": 189,
+  "bip32.parse": 75,
+  "bip39.to_seed": 26,
+  "descriptor.derive": 736,
+  "descriptor.parse": 625,
+  "psbt.extract": 2,
+  "psbt.finalize": 2,
+  "psbt.parse": 153,
+  "psbt.sign": 524
+ },
+ "per_source": {
+  "bitcoin-core/HWI@e63a0af2bf5c:test/data/test_psbt.json": 124,
+  "bitcoin/bips@c597d68e9830:bip-0032.mediawiki": 33,
+  "bitcoin/bips@c597d68e9830:bip-0049.mediawiki": 5,
+  "bitcoin/bips@c597d68e9830:bip-0084.mediawiki": 8,
+  "bitcoin/bips@c597d68e9830:bip-0174.mediawiki": 42,
+  "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/descriptor/descriptor.py::Descriptor.from_string": 650,
+  "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/psbtview.py::PSBTView.sign_input": 600,
+  "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.from_descriptor": 559,
+  "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.parse": 83,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction": 24,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change": 15,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_with_mixed_spending_wallets_is_not_labeled_change": 3,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_beyond_change_is_not_change": 7,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_index_is_position_not_raw_derivation_value": 11,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_forged_branch1_metadata_with_mismatched_script_is_not_change": 2,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not": 9,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_verified_change_with_multiple_spending_wallets_is_not_change": 3,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_conflicting_change_claim_on_other_wallet_output_warns": 9,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_forged_change_claim_is_detected_with_valid_receive_claim": 2,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_internal_change_address_with_unknown_input_is_not_verified_change": 4,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order": 16,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_one_branch_descriptor_never_auto_change": 5,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_shared_derivation_for_other_wallet_does_not_warn": 5,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_three_branch_descriptors_never_auto_change": 2,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_branch_unusual_raw_value_uses_position_one": 5,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_suspicious_outputs_keep_warnings_separate": 7,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_unrelated_wallet_metadata_does_not_warn": 1,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_parsing.py::WalletManagerParsingTest.test_descriptor_without_addwallet_prefix_is_parsed": 8,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_mixed_wallets_tx_produces_warning": 18,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns": 8,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_single_wallet_tx_produces_no_warning": 6,
+  "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated": 11,
+  "trezor/python-mnemonic@b57a5ad77a98:vectors.json": 48
+ },
+ "per_kind_and_source": [
+  {
+   "kind": "address.encode",
+   "source": "bitcoin/bips@c597d68e9830:bip-0049.mediawiki",
+   "count": 1
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "bitcoin/bips@c597d68e9830:bip-0032.mediawiki",
+   "count": 17
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "bitcoin/bips@c597d68e9830:bip-0049.mediawiki",
+   "count": 3
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "bitcoin/bips@c597d68e9830:bip-0084.mediawiki",
+   "count": 5
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+   "count": 26
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/psbtview.py::PSBTView.sign_input",
+   "count": 23
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.from_descriptor",
+   "count": 47
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.parse",
+   "count": 2
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+   "count": 8
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+   "count": 6
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_with_mixed_spending_wallets_is_not_labeled_change",
+   "count": 1
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_beyond_change_is_not_change",
+   "count": 1
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_index_is_position_not_raw_derivation_value",
+   "count": 2
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_forged_branch1_metadata_with_mismatched_script_is_not_change",
+   "count": 1
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not",
+   "count": 5
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_conflicting_change_claim_on_other_wallet_output_warns",
+   "count": 2
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_internal_change_address_with_unknown_input_is_not_verified_change",
+   "count": 1
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+   "count": 5
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_suspicious_outputs_keep_warnings_separate",
+   "count": 2
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_mixed_wallets_tx_produces_warning",
+   "count": 2
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns",
+   "count": 2
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_single_wallet_tx_produces_no_warning",
+   "count": 2
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+   "count": 2
+  },
+  {
+   "kind": "bip32.derive",
+   "source": "trezor/python-mnemonic@b57a5ad77a98:vectors.json",
+   "count": 24
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "bitcoin/bips@c597d68e9830:bip-0032.mediawiki",
+   "count": 16
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+   "count": 14
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.from_descriptor",
+   "count": 7
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+   "count": 5
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+   "count": 2
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_beyond_change_is_not_change",
+   "count": 1
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_index_is_position_not_raw_derivation_value",
+   "count": 2
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not",
+   "count": 4
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_conflicting_change_claim_on_other_wallet_output_warns",
+   "count": 1
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_forged_change_claim_is_detected_with_valid_receive_claim",
+   "count": 1
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_internal_change_address_with_unknown_input_is_not_verified_change",
+   "count": 1
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+   "count": 4
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_suspicious_outputs_keep_warnings_separate",
+   "count": 1
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_parsing.py::WalletManagerParsingTest.test_descriptor_without_addwallet_prefix_is_parsed",
+   "count": 3
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_mixed_wallets_tx_produces_warning",
+   "count": 2
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns",
+   "count": 2
+  },
+  {
+   "kind": "bip32.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated",
+   "count": 9
+  },
+  {
+   "kind": "bip39.to_seed",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+   "count": 1
+  },
+  {
+   "kind": "bip39.to_seed",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+   "count": 1
+  },
+  {
+   "kind": "bip39.to_seed",
+   "source": "trezor/python-mnemonic@b57a5ad77a98:vectors.json",
+   "count": 24
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "bitcoin/bips@c597d68e9830:bip-0049.mediawiki",
+   "count": 1
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "bitcoin/bips@c597d68e9830:bip-0084.mediawiki",
+   "count": 3
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+   "count": 523
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/psbtview.py::PSBTView.sign_input",
+   "count": 60
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.from_descriptor",
+   "count": 97
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+   "count": 6
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+   "count": 3
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_with_mixed_spending_wallets_is_not_labeled_change",
+   "count": 2
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_beyond_change_is_not_change",
+   "count": 2
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_index_is_position_not_raw_derivation_value",
+   "count": 4
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_forged_branch1_metadata_with_mismatched_script_is_not_change",
+   "count": 1
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_conflicting_change_claim_on_other_wallet_output_warns",
+   "count": 6
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_forged_change_claim_is_detected_with_valid_receive_claim",
+   "count": 1
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_internal_change_address_with_unknown_input_is_not_verified_change",
+   "count": 2
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+   "count": 4
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_one_branch_descriptor_never_auto_change",
+   "count": 2
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_shared_derivation_for_other_wallet_does_not_warn",
+   "count": 2
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_three_branch_descriptors_never_auto_change",
+   "count": 2
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_branch_unusual_raw_value_uses_position_one",
+   "count": 2
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_suspicious_outputs_keep_warnings_separate",
+   "count": 4
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_unrelated_wallet_metadata_does_not_warn",
+   "count": 1
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_mixed_wallets_tx_produces_warning",
+   "count": 4
+  },
+  {
+   "kind": "descriptor.derive",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_single_wallet_tx_produces_no_warning",
+   "count": 4
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/descriptor/descriptor.py::Descriptor.from_string",
+   "count": 87
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/psbtview.py::PSBTView.sign_input",
+   "count": 4
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.from_descriptor",
+   "count": 408
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.parse",
+   "count": 81
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction",
+   "count": 4
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change",
+   "count": 3
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_beyond_change_is_not_change",
+   "count": 3
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_index_is_position_not_raw_derivation_value",
+   "count": 3
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_verified_change_with_multiple_spending_wallets_is_not_change",
+   "count": 3
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order",
+   "count": 3
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_one_branch_descriptor_never_auto_change",
+   "count": 3
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_shared_derivation_for_other_wallet_does_not_warn",
+   "count": 3
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_branch_unusual_raw_value_uses_position_one",
+   "count": 3
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_parsing.py::WalletManagerParsingTest.test_descriptor_without_addwallet_prefix_is_parsed",
+   "count": 5
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_mixed_wallets_tx_produces_warning",
+   "count": 10
+  },
+  {
+   "kind": "descriptor.parse",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns",
+   "count": 2
+  },
+  {
+   "kind": "psbt.extract",
+   "source": "bitcoin-core/HWI@e63a0af2bf5c:test/data/test_psbt.json",
+   "count": 1
+  },
+  {
+   "kind": "psbt.extract",
+   "source": "bitcoin/bips@c597d68e9830:bip-0174.mediawiki",
+   "count": 1
+  },
+  {
+   "kind": "psbt.finalize",
+   "source": "bitcoin-core/HWI@e63a0af2bf5c:test/data/test_psbt.json",
+   "count": 1
+  },
+  {
+   "kind": "psbt.finalize",
+   "source": "bitcoin/bips@c597d68e9830:bip-0174.mediawiki",
+   "count": 1
+  },
+  {
+   "kind": "psbt.parse",
+   "source": "bitcoin-core/HWI@e63a0af2bf5c:test/data/test_psbt.json",
+   "count": 120
+  },
+  {
+   "kind": "psbt.parse",
+   "source": "bitcoin/bips@c597d68e9830:bip-0174.mediawiki",
+   "count": 33
+  },
+  {
+   "kind": "psbt.sign",
+   "source": "bitcoin-core/HWI@e63a0af2bf5c:test/data/test_psbt.json",
+   "count": 2
+  },
+  {
+   "kind": "psbt.sign",
+   "source": "bitcoin/bips@c597d68e9830:bip-0174.mediawiki",
+   "count": 7
+  },
+  {
+   "kind": "psbt.sign",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/psbtview.py::PSBTView.sign_input",
+   "count": 513
+  },
+  {
+   "kind": "psbt.sign",
+   "source": "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns",
+   "count": 2
+  }
+ ],
+ "files": [
+  {
+   "path": "external/bip174.json",
+   "vectors": 42,
+   "kinds": {
+    "psbt.extract": 1,
+    "psbt.finalize": 1,
+    "psbt.parse": 33,
+    "psbt.sign": 7
+   },
+   "sources": {
+    "bitcoin/bips@c597d68e9830:bip-0174.mediawiki": 42
+   },
+   "sha256": "62b57fa843c474a4babe21aebc5a689f70ef5544858c7b981162cc037d589e17"
+  },
+  {
+   "path": "external/bip32.json",
+   "vectors": 33,
+   "kinds": {
+    "bip32.derive": 17,
+    "bip32.parse": 16
+   },
+   "sources": {
+    "bitcoin/bips@c597d68e9830:bip-0032.mediawiki": 33
+   },
+   "sha256": "0aaef012fdda889c759f5d7783d86059493e939057e39e1c5ac1e733a033dcdd"
+  },
+  {
+   "path": "external/bip39.json",
+   "vectors": 48,
+   "kinds": {
+    "bip32.derive": 24,
+    "bip39.to_seed": 24
+   },
+   "sources": {
+    "trezor/python-mnemonic@b57a5ad77a98:vectors.json": 48
+   },
+   "sha256": "75bc33e811b7e6daf8a087ab27b60fa4c08caa8734f2945467efd5a4b37d94b7"
+  },
+  {
+   "path": "external/bip49.json",
+   "vectors": 5,
+   "kinds": {
+    "address.encode": 1,
+    "bip32.derive": 3,
+    "descriptor.derive": 1
+   },
+   "sources": {
+    "bitcoin/bips@c597d68e9830:bip-0049.mediawiki": 5
+   },
+   "sha256": "28d5c0bdd26a31c4310a5555a0aa5d4e76108915db7b4adc8cb01d3e40b9fe99"
+  },
+  {
+   "path": "external/bip84.json",
+   "vectors": 8,
+   "kinds": {
+    "bip32.derive": 5,
+    "descriptor.derive": 3
+   },
+   "sources": {
+    "bitcoin/bips@c597d68e9830:bip-0084.mediawiki": 8
+   },
+   "sha256": "a2bc08dcc30ecedd8b11a1910242c8cfebfdc179197246a2d4f295df170b29a7"
+  },
+  {
+   "path": "external/hwi_psbt.json",
+   "vectors": 124,
+   "kinds": {
+    "psbt.extract": 1,
+    "psbt.finalize": 1,
+    "psbt.parse": 120,
+    "psbt.sign": 2
+   },
+   "sources": {
+    "bitcoin-core/HWI@e63a0af2bf5c:test/data/test_psbt.json": 124
+   },
+   "sha256": "8013dbec86e5132e3cbb4bb5ae895ed9f152c3393e9540b4dc700e782631d0d6"
+  },
+  {
+   "path": "legacy/embit_keys.json",
+   "vectors": 201,
+   "kinds": {
+    "bip32.derive": 140,
+    "bip32.parse": 59,
+    "bip39.to_seed": 2
+   },
+   "sources": {
+    "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/descriptor/descriptor.py::Descriptor.from_string": 40,
+    "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/psbtview.py::PSBTView.sign_input": 23,
+    "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.from_descriptor": 54,
+    "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.parse": 2,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction": 14,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change": 9,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_with_mixed_spending_wallets_is_not_labeled_change": 1,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_beyond_change_is_not_change": 2,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_index_is_position_not_raw_derivation_value": 4,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_forged_branch1_metadata_with_mismatched_script_is_not_change": 1,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_taproot_branch1_is_change_and_branch0_is_not": 9,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_conflicting_change_claim_on_other_wallet_output_warns": 3,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_forged_change_claim_is_detected_with_valid_receive_claim": 1,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_internal_change_address_with_unknown_input_is_not_verified_change": 2,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order": 9,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_suspicious_outputs_keep_warnings_separate": 3,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_parsing.py::WalletManagerParsingTest.test_descriptor_without_addwallet_prefix_is_parsed": 3,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_mixed_wallets_tx_produces_warning": 4,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns": 4,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_single_wallet_tx_produces_no_warning": 2,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsTest.test_warning_is_not_duplicated": 11
+   },
+   "sha256": "42a6883958100692608c1565238f9d37567608298c469c98ae395605b1072c5e"
+  },
+  {
+   "path": "legacy/signing.json",
+   "vectors": 515,
+   "kinds": {
+    "psbt.sign": 515
+   },
+   "sources": {
+    "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/psbtview.py::PSBTView.sign_input": 513,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns": 2
+   },
+   "sha256": "d098beb4e407ae8d2a1bc11049ee861e459f4157896b962a42d0b6af3322e80e"
+  },
+  {
+   "path": "legacy/wallets.json",
+   "vectors": 1357,
+   "kinds": {
+    "descriptor.derive": 732,
+    "descriptor.parse": 625
+   },
+   "sources": {
+    "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/descriptor/descriptor.py::Descriptor.from_string": 610,
+    "cryptoadvance/specter-diy@8eab8c3db924:embit/src/embit/psbtview.py::PSBTView.sign_input": 64,
+    "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.from_descriptor": 505,
+    "cryptoadvance/specter-diy@8eab8c3db924:src/apps/wallets/wallet.py::Wallet.parse": 81,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_adversarial_regression_transaction": 10,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_of_a_different_wallet_is_not_labeled_change": 6,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch1_output_with_mixed_spending_wallets_is_not_labeled_change": 2,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_beyond_change_is_not_change": 5,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_branch_index_is_position_not_raw_derivation_value": 7,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_forged_branch1_metadata_with_mismatched_script_is_not_change": 1,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_classification.py::ChangeClassificationTest.test_verified_change_with_multiple_spending_wallets_is_not_change": 3,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_conflicting_change_claim_on_other_wallet_output_warns": 6,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_forged_change_claim_is_detected_with_valid_receive_claim": 1,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_internal_change_address_with_unknown_input_is_not_verified_change": 2,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_multipath_claim_is_bound_regardless_of_metadata_order": 7,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_one_branch_descriptor_never_auto_change": 5,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_shared_derivation_for_other_wallet_does_not_warn": 5,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_three_branch_descriptors_never_auto_change": 2,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_branch_unusual_raw_value_uses_position_one": 5,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_two_suspicious_outputs_keep_warnings_separate": 4,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_change_security.py::ChangeSecurityTest.test_unrelated_wallet_metadata_does_not_warn": 1,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_parsing.py::WalletManagerParsingTest.test_descriptor_without_addwallet_prefix_is_parsed": 5,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_mixed_wallets_tx_produces_warning": 14,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_multiple_unknown_signable_policies_warns": 2,
+    "cryptoadvance/specter-diy@8eab8c3db924:test/tests_native/test_wallet_manager_warnings.py::WalletManagerWarningsIntegrationTest.test_preprocess_single_wallet_tx_produces_no_warning": 4
+   },
+   "sha256": "d17a4e04d38435bb8bfa4f4252c693768ffd1da9dde2d9e898304e3713431de6"
+  }
+ ]
+}

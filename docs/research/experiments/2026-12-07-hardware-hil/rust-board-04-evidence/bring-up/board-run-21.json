@@ -1,0 +1,33 @@
+{
+  "image": {
+    "bytes": 1581124,
+    "crc32": "0xa4ee673e",
+    "sha256": "c8bd463d17ba4f43a2b3d116be37f00d72d7a0520cb84c64c9aee524fd18e742"
+  },
+  "began": "2026-12-08T17:18:19Z",
+  "console": "rfc2217://ai-legion-small:52397",
+  "before": {
+    "file": "ai-legion-small:/opt/bench/backups/specte-before-20261208-171832.bin",
+    "bytes": 2097152,
+    "sha256": "8187d28b6b7edf2ed1b929bb6c9f4fb3a2cee8ee074d522ecaeb66118fec8ec6",
+    "identity": {
+      "board": "STM32F469I-DISCO",
+      "chip": "1E0036000D50315239353020",
+      "crypto": "specte-wallet",
+      "entropy": "stm32-rng",
+      "event": "identity",
+      "image": {
+        "bytes": 2090244,
+        "crc32": "0x2707073d"
+      },
+      "image_ms": 42,
+      "image_unit": "PASS",
+      "profile": "release",
+      "renderer": "embedded-graphics",
+      "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+      "version": "0.1.0",
+      "wallet": true
+    }
+  },
+  "boots": 2
+}
