@@ -39,9 +39,10 @@ without conflict.
    The rule is the lane's (IMP-034); the stale binary is not. The same step passes with
    `SPECTER_LEGACY_ROOT` set to the lane's tree.
 
-## The gate's steps by hand, on `2b61bef`
+## The gate's steps by hand, on `bfd4b76`
 
-`steps.sh` is `step3-fidelity-evidence/gate_steps.sh` with its output directory moved.
+`steps.sh` is `step3-fidelity-evidence/gate_steps.sh` with its output directory moved; it ran
+on that tree, which has `main` at `f6c2a95` merged in (`progress.log`).
 
 | Step | Exit status | What it said |
 |---|---|---|

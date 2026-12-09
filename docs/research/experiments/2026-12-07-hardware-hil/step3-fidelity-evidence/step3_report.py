@@ -553,7 +553,11 @@ def merge_note(ev: Path, output: Path, w_count: int, added: str, root: Path) -> 
     tail = git.split("-S'buttons_exact' 6586e9a -- rust/model/tests/stories.rs", 1)[1]
     assert "never read the key on main" in tail and tail.count("\n") == 1, "the file read the key on main"
 
-    progress = read("progress.log").splitlines()
+    log = read("progress.log")
+    gate_tree = re.search(r"^# tree (\w{7,})$", log, re.M)[1]
+    merged = subprocess.run(["git", "log", "-1", "--format=%s", gate_tree], cwd=root, capture_output=True, text=True, check=True).stdout
+    assert merged.startswith("merge: main ("), "the gate ran on a tree that is not a merge of main"
+    progress = [l for l in log.splitlines() if not l.startswith("#")]
     assert len(progress) == 7 and all(l.endswith("# exit status: 0") for l in progress[:-1]) and progress[-1].endswith("all steps done")
     rows = ["| Step | Exit status | What it said |", "|---|---|---|"]
     for name, label, _ in GATE:
@@ -616,6 +620,7 @@ def merge_note(ev: Path, output: Path, w_count: int, added: str, root: Path) -> 
         "MERGE_GATE_TABLE": "\n".join(rows),
         "NOCARD_PASSED": str(nocard["passed"]), "NOCARD_SKIPPED": str(nocard["skipped"]),
         "FIX_COMMIT": fix.split(" ", 1)[0], "LOOPBACK_PASS": str(run["passed"]), "LOOPBACK_SKIP": str(run["skipped"]),
+        "GATE_TREE": gate_tree, "MAIN_AT_GATE": re.search(r"^merge: main \(([0-9a-f]+)\)", merged)[1],
     }
     size = render(ev / "merge-main-template.md", output, values)
     print(f"{output}: {size[0]} lines, {size[1]} bytes; "

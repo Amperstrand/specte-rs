@@ -1,5 +1,5 @@
-# .venv/bin/python tools/validate_spec.py   (tree 2b61bef)
-# 2026-12-09 08:36:08 CET
+# .venv/bin/python tools/validate_spec.py   (tree bfd4b76)
+# 2026-12-09 09:28:09 CET
 spec: 108 states, 272 transitions, 22 menus, 23 screen templates, 18 host commands, 124 stories
 story divergence.bip85_bytes_refused: ok
 story divergence.bip85_wif_title: ok

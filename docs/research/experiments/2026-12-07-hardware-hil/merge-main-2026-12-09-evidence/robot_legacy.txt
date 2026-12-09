@@ -1,5 +1,5 @@
 # env SPECTER_LEGACY_ROOT=/root/src/worktrees/specter-diy-hil-spike SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-legacy --variable SPECTER_TARGET:legacy_sim tests/robot/generated
-# 2026-12-09 08:32:16 CET
+# 2026-12-09 09:26:19 CET
 ==============================================================================
 Generated                                                                     
 ==============================================================================

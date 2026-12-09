@@ -1,5 +1,5 @@
 # .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-spec --variable SPECTER_TARGET:spec tests/robot/generated
-# 2026-12-09 08:31:54 CET
+# 2026-12-09 09:25:59 CET
 ==============================================================================
 Generated                                                                     
 ==============================================================================

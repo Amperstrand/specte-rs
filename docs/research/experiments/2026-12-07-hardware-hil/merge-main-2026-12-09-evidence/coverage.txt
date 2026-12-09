@@ -1,5 +1,5 @@
-# .venv/bin/python tools/coverage.py   (tree 2b61bef)
-# 2026-12-09 08:36:08 CET
+# .venv/bin/python tools/coverage.py   (tree bfd4b76)
+# 2026-12-09 09:28:09 CET
 stories: 124
 transitions: 119/272 fired (103/177 of the simulator-testable ones = 58.2%, 58 need hardware fixtures)
 states: 74/108 seen (68.5%, 25 hardware-only)
