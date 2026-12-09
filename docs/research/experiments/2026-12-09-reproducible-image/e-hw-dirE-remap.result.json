@@ -1,0 +1,9 @@
+{
+  "label": "e-hw-dirE-remap",
+  "elf_bytes": 13232904,
+  "elf_sha256": "2e854a0279a954f41fa19727a28c418292aa66c7a3c1837b5df0ee57f99d7331",
+  "bin_bytes": 1600196,
+  "bin_sha256": "ce1d3b4f13ca86b1467effa9629839b8bdfea9b803512b0a30e844d7d936187b",
+  "bin_crc32": "0x3073408d",
+  "paths_in_bin": 117
+}
