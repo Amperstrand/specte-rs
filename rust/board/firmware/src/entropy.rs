@@ -42,13 +42,14 @@ impl ChipEntropy {
             w.set_ceis(false);
         });
         RNG.cr().modify(|w| w.set_rngen(true));
-        // the first word after the generator is enabled is not given out
-        Self::word().map(|_| ())
+        // the first word after the generator is enabled is not given out, whatever it is:
+        // only what is given out has to be entropy
+        Self::ready().map(|_| ())
     }
 
-    /// One word of random data, or why none came: an error the generator reports, no word
-    /// in time, or a word of zeroes.
-    fn word() -> Result<u32, &'static str> {
+    /// One word the generator says is ready, or why none came: an error the generator
+    /// reports, or no word in time.
+    fn ready() -> Result<u32, &'static str> {
         let deadline = Instant::now() + WORD_WAIT;
         loop {
             let status = RNG.sr().read();
@@ -57,18 +58,27 @@ impl ChipEntropy {
             }
             if status.drdy() {
                 let word = RNG.dr().read();
-                // a word of zeroes is a seed error that came between the reading of the
-                // status and that of the data: 32 bits that nobody needs a generator for.
-                // The manual says to check for it, and the HAL does the same (embassy-stm32
-                // 0.6.0, src/rng.rs)
-                if word == 0 {
-                    return Err("the generator gives a word of zeroes");
+                // the status once more, after the data: an error that came between the two
+                // readings is not in the first, and leaves the word one not to use
+                let after = RNG.sr().read();
+                if after.seis() || after.ceis() {
+                    return Err("the generator reports an error");
                 }
                 return Ok(word);
             }
             if Instant::now() >= deadline {
                 return Err("the generator gives no word");
             }
+        }
+    }
+
+    /// One word of random data, or why none came: what [`Self::ready`] says, or a word of
+    /// zeroes. Thirty-two zero bits are not entropy, whatever put them there; the HAL
+    /// refuses them too (embassy-stm32 0.6.0, `src/rng.rs`).
+    fn word() -> Result<u32, &'static str> {
+        match Self::ready()? {
+            0 => Err("the generator gives a word of zeroes"),
+            word => Ok(word),
         }
     }
 }

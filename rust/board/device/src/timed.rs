@@ -105,8 +105,6 @@ pub enum Method {
     Generate,
     Phrase,
     LoadMnemonic,
-    /// A passphrase entered in the settings, under which the key of the device is derived
-    /// again for the session; the wallet keeps none of it ([`Crypto::set_passphrase`]).
     SetPassphrase,
     MnemonicIsValid,
     LoadKept,
@@ -192,7 +190,6 @@ pub struct Stats {
     generate: Stat,
     phrase: Stat,
     load_mnemonic: Stat,
-    /// The figures of [`Method::SetPassphrase`].
     set_passphrase: Stat,
     mnemonic_is_valid: Stat,
     load_kept: Stat,
@@ -213,7 +210,7 @@ impl Stats {
 
     /// The `crypto` field of a `!status` line, said the same from a board and from the
     /// loopback: the figures where a wallet keeps them, `null` where there is no wallet.
-    pub fn status_field(stats: Option<&'static Stats>) -> J {
+    pub fn status_field(stats: Option<&Stats>) -> J {
         stats.map(Stats::json).unwrap_or(J::Null)
     }
 
@@ -378,7 +375,6 @@ impl Crypto for TimedCrypto {
         })
     }
 
-    /// [`Method::SetPassphrase`], as [`Crypto::set_passphrase`] says it.
     fn set_passphrase(&mut self, passphrase: &str) -> Result<bool, String> {
         self.timed_mut(Method::SetPassphrase, |wallet| {
             wallet.set_passphrase(passphrase)
@@ -536,91 +532,114 @@ mod tests {
         }
     }
 
+    /// What came back whole: the answer of the wallet, as it was.
+    fn ok<T: std::fmt::Debug + PartialEq>(got: Result<T, String>, wanted: T) {
+        assert_eq!(got, Ok(wanted));
+    }
+
+    /// What came back whole: the refusal of the wallet, as it was said.
+    fn no<T: std::fmt::Debug + PartialEq>(got: Result<T, String>, wanted: &str) {
+        assert_eq!(got, Err(wanted.to_string()));
+    }
+
     /// Every method of `Crypto` asked once through the wrapper, in the order of
-    /// `Method::ALL`, with what the wallet must be told for each. The arguments differ
-    /// from one another, so that two of them swapped in a forward are seen. The list is as
-    /// long as `Method::ALL`: a method added there does not compile without a row here.
+    /// `Method::ALL`: what the wallet must be told for each, and what its answer must
+    /// come back as. The arguments differ from one another, so that two of them swapped
+    /// in a forward are seen. The list is as long as `Method::ALL`: a method added there
+    /// does not compile without a row here.
     const ASKED: [(&str, fn(&mut TimedCrypto)); Method::ALL.len()] = [
-        (r#"answer "fingerprint" "the args" "regtest""#, |wallet| {
-            let _ = wallet.answer("fingerprint", "the args", "regtest");
-        }),
-        (r#"sign_message "m/0 sign me" "main""#, |wallet| {
-            let _ = wallet.sign_message("m/0 sign me", "main");
-        }),
-        (r#"show_message "m/84h/0h sign this" "testnet""#, |wallet| {
-            let _ = wallet.show_message("m/84h/0h sign this", "testnet");
-        }),
-        (r#"wallet_address "Registered" 3 1 "signet""#, |wallet| {
-            let _ = wallet.wallet_address("Registered", 3, 1, "signet");
-        }),
+        (
+            r#"answer "fingerprint" "the args" "regtest""#,
+            |wallet| ok(wallet.answer("fingerprint", "the args", "regtest"), "answer".into()),
+        ),
+        (
+            r#"sign_message "m/0 sign me" "main""#,
+            |wallet| ok(wallet.sign_message("m/0 sign me", "main"), "sign_message".into()),
+        ),
+        (
+            r#"show_message "m/84h/0h sign this" "testnet""#,
+            |wallet| no(wallet.show_message("m/84h/0h sign this", "testnet"), "refused"),
+        ),
+        (
+            r#"wallet_address "Registered" 3 1 "signet""#,
+            |wallet| ok(wallet.wallet_address("Registered", 3, 1, "signet"), None),
+        ),
         (
             r#"show_address "showaddr" "wpkh m/84h/1h/0h/0/0" "regtest""#,
-            |wallet| {
-                let _ = wallet.show_address("showaddr", "wpkh m/84h/1h/0h/0/0", "regtest");
-            },
+            |wallet| ok(wallet.show_address("showaddr", "wpkh m/84h/1h/0h/0/0", "regtest"), None),
         ),
-        ("slip77", |wallet| {
-            let _ = wallet.slip77();
-        }),
+        (
+            r#"slip77"#,
+            |wallet| ok(wallet.slip77(), "slip77".into()),
+        ),
         (
             r#"check_wallet "Cold storage" "wpkh([73c5da0a/84h/1h/0h])""#,
-            |wallet| {
-                let _ = wallet.check_wallet("Cold storage", "wpkh([73c5da0a/84h/1h/0h])");
-            },
+            |wallet| ok(wallet.check_wallet("Cold storage", "wpkh([73c5da0a/84h/1h/0h])"), true),
         ),
         (
             r#"add_wallet "Savings" "wpkh([73c5da0a/84h/0h/0h])""#,
-            |wallet| {
-                let _ = wallet.add_wallet("Savings", "wpkh([73c5da0a/84h/0h/0h])");
-            },
+            |wallet| ok(wallet.add_wallet("Savings", "wpkh([73c5da0a/84h/0h/0h])"), ()),
         ),
-        (r#"rename_wallet "Savings" "Spending""#, |wallet| {
-            wallet.rename_wallet("Savings", "Spending");
-        }),
-        (r#"remove_wallet "Spending""#, |wallet| {
-            wallet.remove_wallet("Spending");
-        }),
-        ("generate 24", |wallet| {
-            let _ = wallet.generate(24);
-        }),
-        ("phrase", |wallet| {
-            let _ = wallet.phrase();
-        }),
-        (r#"load_mnemonic "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about""#, |wallet| {
-            let _ = wallet.load_mnemonic(
-                "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
-            );
-        }),
-        (r#"set_passphrase "correct horse battery staple""#, |wallet| {
-            let _ = wallet.set_passphrase("correct horse battery staple");
-        }),
-        (r#"mnemonic_is_valid "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong""#, |wallet| {
-            let _ = wallet.mnemonic_is_valid("zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong");
-        }),
-        (r#"load_kept "wallets/default.json""#, |wallet| {
-            let _ = wallet.load_kept("wallets/default.json");
-        }),
-        ("unload", |wallet| {
-            wallet.unload();
-        }),
-        ("lock", |wallet| {
-            wallet.lock();
-        }),
-        ("unlock", |wallet| {
-            wallet.unlock();
-        }),
-        ("is_locked", |wallet| {
-            let _ = wallet.is_locked();
-        }),
-        (r#"review "cHNidP8BAAA=" "regtest""#, |wallet| {
-            let _ = wallet.review("cHNidP8BAAA=", "regtest");
-        }),
-        ("sign Provided", |wallet| {
-            let _ = wallet.sign(Sighash::Provided);
-        }),
-        ("cancel", |wallet| {
-            wallet.cancel();
-        }),
+        (
+            r#"rename_wallet "Savings" "Spending""#,
+            |wallet| wallet.rename_wallet("Savings", "Spending"),
+        ),
+        (
+            r#"remove_wallet "Spending""#,
+            |wallet| wallet.remove_wallet("Spending"),
+        ),
+        (
+            r#"generate 24"#,
+            |wallet| no(wallet.generate(24), "no entropy"),
+        ),
+        (
+            r#"phrase"#,
+            |wallet| ok(wallet.phrase(), "phrase".into()),
+        ),
+        (
+            r#"load_mnemonic "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about""#,
+            |wallet| ok(wallet.load_mnemonic("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"), ()),
+        ),
+        (
+            r#"set_passphrase "correct horse battery staple""#,
+            |wallet| no(wallet.set_passphrase("correct horse battery staple"), "correct horse battery staple"),
+        ),
+        (
+            r#"mnemonic_is_valid "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong""#,
+            |wallet| assert!(wallet.mnemonic_is_valid("zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong")),
+        ),
+        (
+            r#"load_kept "wallets/default.json""#,
+            |wallet| ok(wallet.load_kept("wallets/default.json"), ()),
+        ),
+        (
+            r#"unload"#,
+            |wallet| wallet.unload(),
+        ),
+        (
+            r#"lock"#,
+            |wallet| wallet.lock(),
+        ),
+        (
+            r#"unlock"#,
+            |wallet| wallet.unlock(),
+        ),
+        (
+            r#"is_locked"#,
+            |wallet| assert!(!wallet.is_locked()),
+        ),
+        (
+            r#"review "cHNidP8BAAA=" "regtest""#,
+            |wallet| ok(wallet.review("cHNidP8BAAA=", "regtest"), Review::default()),
+        ),
+        (
+            r#"sign Provided"#,
+            |wallet| ok(wallet.sign(Sighash::Provided), "sign".into()),
+        ),
+        (
+            r#"cancel"#,
+            |wallet| wallet.cancel(),
+        ),
     ];
 
     /// A clock a test moves: every reading is the last one plus the next step of its list.
@@ -742,20 +761,21 @@ mod tests {
     }
 
     /// Every method of the wallet reaches it once, with what it came with: the method and
-    /// each of its arguments, in the order they were given; and every call is counted
-    /// under its own method and said under its name. A forward that swaps two arguments,
-    /// or a call counted under another method, fails here, where it compiled and passed
-    /// before (#59).
+    /// each of its arguments, in the order they were given; its answer comes back whole;
+    /// and every call is counted under its own method and said under its name. A forward
+    /// that swaps two arguments, that loses an answer, or that counts a call under
+    /// another method, fails here, where it compiled and passed before (#59).
     #[test]
     fn every_method_reaches_the_wallet_with_what_it_came_with() {
         let (mut wallet, stats, kept) = harness(&[]);
         for (_, ask) in ASKED {
             ask(&mut wallet);
         }
-        assert_eq!(
-            told(&kept),
-            ASKED.iter().map(|(said, _)| *said).collect::<Vec<_>>()
-        );
+        let told = told(&kept);
+        assert_eq!(told.len(), ASKED.len(), "every method is asked once");
+        for (at, (said, (wanted, _))) in told.iter().zip(&ASKED).enumerate() {
+            assert_eq!(said, wanted, "the call {}, from zero", at);
+        }
         for (method, (said, _)) in Method::ALL.iter().zip(ASKED) {
             assert_eq!(stats.get(*method).calls, 1, "the figures of {}", method.name());
             assert!(said.starts_with(method.name()), "{said} is not a call of {}", method.name());
