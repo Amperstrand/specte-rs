@@ -12,6 +12,8 @@ and records which check notices each one:
 
 A defect no story notices is "alive": the suites would let it through. A
 defect noticed only by the nightly edge stories passes the regular gate.
+A plant that changes nothing a story could see, because the line it removes
+is never false, is "equivalent": there is no defect, so it is neither.
 
 The script then sends malformed and unusual host requests to both models and
 prints what each answers (the legacy firmware refuses them: specter.py raises
@@ -48,6 +50,12 @@ TOUCHED = ([f"spec/flows/{n}.json" for n in FLOWS]
 
 class NotApplicable(Exception):
     pass
+
+
+class Equivalent(NotApplicable):
+    """The plant is equivalent to the pristine tree: the guard it removes is
+    true in every state of every story. Nothing is run: not alive, and not
+    killed either. Counted apart in the summary."""
 
 
 def load(path: Path):
@@ -177,12 +185,39 @@ def sd11_title_typo(tree: Path) -> str:
     return f"home menu title {title!r} changed"
 
 
+def constant_true(tree: Path, var: str) -> bool:
+    """True when `var` is True in every state of every story, in both models:
+    no transition gives it a value, no story sets it up, and both models start
+    it at True (python/specter_harness/spec.py; the compiled spec the Rust
+    model reads) and never name it elsewhere. A guard that is only such a
+    variable is never false, and the line under it is not guarded."""
+    needle = json.dumps(var) + ":"
+    for f in sorted((tree / "spec/flows").glob("*.json")):
+        if any(needle in json.dumps(t) for t in load(f)["transitions"]):
+            return False
+    for f in sorted((tree / "spec/stories").glob("*.json")):
+        if any(needle in json.dumps(s.get("setup") or {}) for s in load(f).get("stories", [])):
+            return False
+    quoted = json.dumps(var)
+    harness = [p.read_text(encoding="utf-8") for p in sorted((tree / "python/specter_harness").rglob("*.py"))]
+    if sum(t.count(quoted) for t in harness) != 1 or not re.search(re.escape(quoted) + r"\s*:\s*True\b", "".join(harness)):
+        return False
+    if any(quoted in p.read_text(encoding="utf-8") for p in (tree / "rust/model/src").rglob("*.rs")):
+        return False
+    spec = load(tree / "rust/model/spec.json")
+    return any(isinstance(v, dict) and v.get(var) is True for v in spec.values())
+
+
 def sd12_show_mnemonic_guard(tree: Path) -> str:
     menus = load(tree / "spec/menus.json")
     item = next((i for i in menus["menus"]["settings"]["items"] if i.get("label") == "Show recovery phrase"), None)
     if item is None or "when" not in item:
         raise NotApplicable("Show recovery phrase item or its guard not found")
-    guard = item.pop("when")
+    guard = item["when"]
+    if constant_true(tree, guard):
+        raise Equivalent(f"the guard {guard!r} is never false: nothing gives it a value and both models start it "
+                         "at True, so the item is offered without the guard exactly as with it")
+    item.pop("when")
     save(tree / "spec/menus.json", menus)
     return f"settings: 'Show recovery phrase' is offered without its guard ({guard})"
 
@@ -583,6 +618,8 @@ def main() -> int:
                 rec["verdict"] = "nightly only"
             else:
                 rec["verdict"] = "killed"
+        except Equivalent as e:
+            rec.update(verdict="equivalent", change=str(e))
         except NotApplicable as e:
             rec.update(verdict="not applicable", change=str(e))
         results["mutants"].append(rec)
@@ -613,8 +650,10 @@ def main() -> int:
 
     alive = [r["id"] for r in results["mutants"] if r["verdict"] == "alive"]
     nightly = [r["id"] for r in results["mutants"] if r["verdict"] == "nightly only"]
-    print(f"\nseeded defects: {len(results['mutants'])}, alive {len(alive)} {alive}, nightly only {len(nightly)} {nightly}, "
-          f"tree restored: {results['restored']}")
+    same = [r["id"] for r in results["mutants"] if r["verdict"] == "equivalent"]
+    same_part = f", equivalent {len(same)} {same}" if same else ""
+    print(f"\nseeded defects: {len(results['mutants'])}, alive {len(alive)} {alive}, nightly only {len(nightly)} {nightly}"
+          f"{same_part}, tree restored: {results['restored']}")
     print("\nprobes (python model | rust model):")
     for req, a, b in zip(probes, results["probes"]["python_model"], results["probes"]["rust_model"]):
         print(f"  {req[:70]!r}\n    py: {a[:230]}\n    rs: {b[:230]}")

@@ -477,6 +477,11 @@ def main() -> int:
         rec: dict = {"id": mid, "defect": defect}
         try:
             rec["change"] = apply(tree)
+        except sd.Equivalent as e:
+            rec.update(story="equivalent", change=str(e)[:200])
+            results["mutants"].append(rec)
+            print(f"{mid:6} equivalent          {str(e)[:150]}")
+            continue
         except sd.NotApplicable as e:
             rec.update(story="not applicable", change=str(e)[:200])
             results["mutants"].append(rec)
@@ -541,7 +546,9 @@ def main() -> int:
     results["restored"] = not [rel for rel in sd.TOUCHED if (pristine / rel).exists() and sd.sha(pristine / rel) != sd.sha(tree / rel)]
     results["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     Path(args.out).write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print("\nplanted defects run:", len(results["mutants"]))
+    ran = [r for r in results["mutants"] if "plain" in r]   # not the ones that did not apply or are equivalent
+    print(f"\nplanted defects run: {len(ran)} of {len(results['mutants'])} selected "
+          f"({len(results['mutants']) - len(ran)} not applicable or equivalent)")
     loose = [r for r in results["mutants"] if r.get("plain") in ("nothing", "a nightly story only")]
     caught = [r for r in loose if r.get("twins")]
     print(f"the regular gate lets through: {len(loose)} {[r['id'] for r in loose]}")

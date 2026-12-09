@@ -72,7 +72,7 @@ defect of #92 by removing its fix; on `main` there is nothing to remove. The col
 - SD-21 lived in the message of the wipe prompt. Two stories stand there, one of the gate tier
   (`crawl.036.probed`); with the whole screen read, both notice.
 - SD-12 and SD-13 are out of reach of any probe, because no story goes where they show
-  (`reach.txt`):
+  (`reach.txt`; of SD-12 more below: it shows nothing, its guard is never false):
 
       95 stories stand on the home menu
       28 stories stand in the settings menu, the recovery phrase offered
@@ -179,11 +179,54 @@ and the last of them crashed the Python model, so it stood as passing. And the R
 its stories from the compiled spec, so a Rust run made before `tools/compile_spec.py` had not
 seen them at all.
 
+## SD-12 is not a defect: the guard it removes is never false
+
+The section above counts SD-12 among the two that `main` lets through. It should not. The plant
+takes the guard `has_show_mnemonic` off *Show recovery phrase* in the Settings menu. That guard
+is never false:
+
+- Nothing gives the flag a value: 272 transitions and 127 stories at `9beb203`, and no `set` and
+  no setup names it.
+- Both models start it at True (`python/specter_harness/spec.py:81`,
+  `rust/model/spec.json:148`), and the Rust model reads the same guard (`spec.json:659-661`).
+- The firmware asks `hasattr(self.keystore, "show_mnemonic")` (`src/specter.py:403` at
+  `fa39eb7`), and every class of keystore in its `src/keystore/` is `RAMKeyStore` or under it,
+  which defines the method (`src/keystore/ram.py:367`).
+
+So the item is offered with the guard and without it, in every state of every story. A story
+could see the plant only by setting the flag false in its setup: a device that does not exist.
+The story that ask 3 of #94 asks for, the Settings menu of a device without a key, would find
+the item offered as the 30 stories that stand in that menu do (`--reach`). No story is missing
+for SD-12.
+
+What is real is the other way round, and the generative lane has it: the model offers the item
+to a device without a key, where the firmware never shows that menu. That is GEN-012 of
+`2026-12-06-generative-migration-backlog.json`, a line of the spec and the owner's word.
+
+The script has a third verdict for such a plant since this commit, `equivalent`. It is found
+from the sources before anything is planted (`constant_true`): nothing is run, and the summary
+line counts it apart from the alive.
+
+| the script of the planted defects | its summary line |
+|---|---|
+| as it was, on the tree of #111 | `seeded defects: 23, alive 2 ['SD-12', 'SD-13'], nightly only 0 [], tree restored: True` |
+| as this commit changes it, on `9beb203` | `seeded defects: 23, alive 1 ['SD-13'], nightly only 0 [], equivalent 1 ['SD-12'], tree restored: True` |
+
+The verdict is read from the tree, not fixed for SD-12: on a copy where a story sets the flag
+false, where a transition gives it a value, or where a model names it, the plant is made
+(`sd12-equivalent.txt`). The tool of the twins follows: `--only SD-12` plants nothing.
+
+Two lines of the earlier evidence are read right with it. `probe-set-1.txt` says `planted defects
+run: 23`; 9 of the 23 did not apply and did not run, and the line counts what ran since this
+commit. And the description of the plant in the script, "recovery phrase offered without a key",
+is what it was meant to simulate; it does not do that.
+
 ## What this says
 
 1. A probe reads more of each state a story reaches; it does not reach a state no story reaches.
    898 reads were added, and they noticed the two survivors that live on the home menu, where 95
-   stories stand. The two others need a story that walks there.
+   stories stand. Of the two others, one had its story all along and waits for the simulator
+   (#109); the other, SD-12, is no defect (the section above).
 2. The text of a screen is the least read thing in the stories: a message in 4 of 792 screen
    expectations. One survivor lived only in a message, and the buttons of its screen were right.
 3. Both models answer the same at every state the stories reach, for what was asked here: 898
@@ -194,7 +237,8 @@ seen them at all.
    7 that were alive).
 5. A measurement of `main` says what `main` notices, not what exists. The answer to the first
    four points was written on 2026-12-06 and is parked: there 22 of 23 plants are killed; here 5
-   of the 14 that apply were let through, 2 since three of its stories were carried over.
+   of the 14 that apply were let through, 1 since three of its stories were carried over. And a
+   plant that is let through is not always a hole: one of the 14, SD-12, changes nothing.
 
 ## Limits
 
@@ -221,9 +265,10 @@ The asks are in #94. Where the parked branch stands in the order of landings is 
    `pin.wrong_until_wipe` pass in both models and wait for the legacy simulator to boot again
    after a wipe (#109). The seven `host.*` stories wait for the models to answer as the firmware
    does (#71, #88). What is left of the branch is the owner's decision (#50). `main` now notices
-   12 of the 14 plants that apply to it.
-3. SD-12 is alive on both: the one story missing everywhere is the settings menu of a device
-   without a key.
+   12 of the 13 plants that apply to it.
+3. SD-12: no story is missing. The guard it removes is never false, so the script calls the
+   plant `equivalent` and counts it apart (the section above). What it leaves is GEN-012 of the
+   generative backlog: the model offers the item to a device without a key.
 4. Whether the twins become a generated suite. A set costs one run of `validate_spec.py` and one
    of `cargo test`. A standing form changes `spec/stories` or `tools/gen_robot.py`, which are
    owner-gated. It matters less now: of the two that are left, one has a story that waits for
@@ -231,8 +276,10 @@ The asks are in #94. Where the parked branch stands in the order of landings is 
 5. Done for #93: since #107 the Rust replay reports the popup of the request itself.
 
 Withdrawn from the first version of this record: to re-anchor the nine plants to `main` (they
-are right where they are, and all of them apply on the parked branch), and to write a story for
-the PIN screen when the wipe is due (`pin.wrong_until_wipe` exists, and waits for #109).
+are right where they are, and all of them apply on the parked branch), to write a story for
+the PIN screen when the wipe is due (`pin.wrong_until_wipe` exists, and waits for #109), and
+the story of SD-12, the Settings menu of a device without a key (no story can see that plant:
+the section above).
 
 ## Reproduce
 
@@ -266,6 +313,13 @@ stories:
         python3 docs/research/experiments/seeded_defects.py --tree /tmp/x/tree \
         --pristine /tmp/x/pristine --python python3 --out /tmp/x/seeded.json
 
+For `sd12-equivalent.txt`, the same command with the script as it is now (the verdict
+`equivalent` is found before anything is planted), and the tool of the twins on the one plant:
+
+    .venv/bin/python docs/research/experiments/probe_suffix.py --tree /tmp/x/tree \
+        --pristine /tmp/x/pristine --python .venv/bin/python --out /tmp/x/sd12.json --jobs 4 \
+        --only SD-12
+
 The two stories that wait for #109, on the legacy simulator, in a copy with the nine stories left
 parked appended, the spec compiled and the suites generated again:
 
@@ -278,4 +332,4 @@ and of the parked branch: `parked-branch.txt` (the script of the planted defects
 `9a00b70`), `parked-reach.txt`, `parked-merge.txt`. Of the carried stories: `carried-estimate.txt`
 (the twelve in both models and on the legacy simulator), `carried-stories.txt` (the script of the
 planted defects before and after, same base), `carried-legacy-sim.txt` (the two that fail on the
-legacy simulator).
+legacy simulator). Of SD-12: `sd12-equivalent.txt` (the sources, the two runs, the control).
