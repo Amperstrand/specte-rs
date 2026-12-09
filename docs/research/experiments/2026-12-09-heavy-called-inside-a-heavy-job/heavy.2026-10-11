@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# heavy — serialize heavyweight builds host-wide: ONE at a time, ALL cores.
+# Queueing: flock waiters are queued by the kernel; watch with
+#   journalctl -t heavy -f          (live queue/start/done log)
+#   flock status: fuser -v /tmp/heavy-build.lock
+# Reuse: cargo invocations automatically get sccache (deps compiled once,
+# shared across lanes). Release builds are non-incremental by default, so
+# this is a pure win; interactive dev builds are NOT touched.
+# Usage: heavy cargo build --release ...   |   heavy make ...   |   heavy <anything>
+set -euo pipefail
+
+LOCK=/tmp/heavy-build.lock
+exec 9>"$LOCK"
+logger -t heavy "queue: [$$] $(id -un): $*"
+flock 9
+logger -t heavy "start: [$$] $(id -un): $*"
+
+if [ "${1:-}" = "cargo" ] && command -v sccache >/dev/null 2>&1; then
+  export RUSTC_WRAPPER=sccache
+  export SCCACHE_DIR="${SCCACHE_DIR:-/var/cache/sccache}"
+  export SCCACHE_CACHE_SIZE="${SCCACHE_CACHE_SIZE:-15G}"
+fi
+
+set +e
+"$@"
+rc=$?
+set -e
+logger -t heavy "done : [$$] rc=$rc: $*"
+exit $rc
