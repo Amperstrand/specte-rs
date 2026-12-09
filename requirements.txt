@@ -2,3 +2,5 @@ robotframework>=7.0
 pillow
 numpy
 pyserial
+cryptography
+mnemonic
