@@ -180,18 +180,26 @@ def debugger_opens() -> str:
     )
 
 
+def with_debugger(commands: str) -> tuple[list[str], str]:
+    """The readings of a batch of the debugger, and what it said: `gdb-multiarch` through the
+    gdb server of the ST-LINK (`st-util`, started on the bench host and stopped after), opening
+    with DEMCR and the program counter, then `commands`. Nothing is written but what
+    `commands` writes."""
+    try:
+        on_bench(f"nohup st-util --serial {STLINK} -n -p {GDB_PORT} >/dev/null 2>&1 </dev/null & sleep 2")
+        out = on_bench(f"{debugger_opens()}{commands} -ex 'detach' 2>&1; pkill -f 'st-util --serial {STLINK}' || true")
+    finally:
+        on_bench(f"pkill -f 'st-util --serial {STLINK}' || true")
+    return re.findall(r"\$\d = (0x[0-9a-f]+)", out.stdout), out.stdout
+
+
 def read_demcr() -> tuple[str, str] | None:
     """What the debugger reads of DEMCR and of the program counter, through `st-util` and
     `gdb-multiarch` on the bench host, writing nothing: what a write left behind. `None` when
     the debugger could not."""
-    try:
-        on_bench(f"nohup st-util --serial {STLINK} -n -p {GDB_PORT} >/dev/null 2>&1 </dev/null & sleep 2")
-        out = on_bench(f"{debugger_opens()} -ex 'detach' 2>&1; pkill -f 'st-util --serial {STLINK}' || true")
-    finally:
-        on_bench(f"pkill -f 'st-util --serial {STLINK}' || true")
-    found = re.findall(r"\$\d = (0x[0-9a-f]+)", out.stdout)
+    found, said = with_debugger("")
     if len(found) != 2:
-        say(f"- the debugger could not read: {out.stdout.strip()[-160:]}")
+        say(f"- the debugger could not read: {said.strip()[-160:]}")
         return None
     say(f"- the debugger read DEMCR {found[0]} with the core at {found[1]}")
     return found[0], found[1]
@@ -214,18 +222,13 @@ def read_demcr_and_restore_dbgmcu_cr() -> tuple[tuple[str, str] | None, dict | N
     the low-power modes for a debugger, and they stay over a reset. The register is read, its
     reset value is written into it and it is read again; the two readings are the dict. `None`
     is what the debugger could not read; what it read is said."""
-    try:
-        on_bench(f"nohup st-util --serial {STLINK} -n -p {GDB_PORT} >/dev/null 2>&1 </dev/null & sleep 2")
-        out = on_bench(f"{debugger_opens()}{dbgmcu_restore_batch()} -ex 'detach' 2>&1; pkill -f 'st-util --serial {STLINK}' || true")
-    finally:
-        on_bench(f"pkill -f 'st-util --serial {STLINK}' || true")
-    found = re.findall(r"\$\d = (0x[0-9a-f]+)", out.stdout)
+    found, said = with_debugger(dbgmcu_restore_batch())
     if len(found) < 2:
-        say(f"- the debugger could not read: {out.stdout.strip()[-160:]}")
+        say(f"- the debugger could not read: {said.strip()[-160:]}")
         return None, None
     say(f"- the debugger read DEMCR {found[0]} with the core at {found[1]}")
     if len(found) != 4:
-        say(f"- the debugger could not read DBGMCU_CR: {out.stdout.strip()[-160:]}")
+        say(f"- the debugger could not read DBGMCU_CR before and after: {said.strip()[-160:]}")
         return (found[0], found[1]), None
     read = {"before": found[2], "written": DBGMCU_CR_RESET, "after": found[3]}
     read["restored"] = int(found[3], 16) == int(DBGMCU_CR_RESET, 16)
