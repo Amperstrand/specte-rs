@@ -44,6 +44,45 @@ pub struct ShownAddress {
     pub policy: String,
 }
 
+/// Why an answer of the device was a stand-in: what it is made of, when nothing computed it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum FallbackKind {
+    /// An answer the spec or the tests record: the `example.response` of a command, the
+    /// PSBT of the `sign` example, the words of the test mnemonic.
+    Recorded,
+    /// A string of the shape of the answer, made up: the signature, the master blinding key.
+    Shaped,
+    /// Nothing is known: the screen keeps what its tables write, or shows a placeholder.
+    Placeholder,
+    /// A rule of the tables answers in place of the request: `success` for a command the
+    /// spec gives no example for, a path looked for in a descriptor, words counted.
+    Rule,
+}
+
+impl FallbackKind {
+    /// The name of the kind, as the journal prints it.
+    pub fn name(self) -> &'static str {
+        match self {
+            FallbackKind::Recorded => "recorded",
+            FallbackKind::Shaped => "shaped",
+            FallbackKind::Placeholder => "placeholder",
+            FallbackKind::Rule => "rule",
+        }
+    }
+}
+
+/// One line of the journal of the stand-ins (IMP-002): an answer the device gave that
+/// nothing computed.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Fallback {
+    /// Why it is a stand-in.
+    pub kind: FallbackKind,
+    /// The call of the wallet that was asked: `answer`, `sign_message`, `phrase`, ...
+    pub asked: &'static str,
+    /// What was asked for: the command of the host, the wallet of an address.
+    pub what: String,
+}
+
 /// A request to verify an address, as the legacy reads it before it looks for a wallet
 /// (`VERIFY_ADDRESS` of the wallets app): the address, and the index in the wallet the
 /// request names, as `%d` would write it; `None` when it names none. `Err` is the line
@@ -316,6 +355,17 @@ pub trait Crypto: Send {
     /// Signs what was read, after the user confirmed: the PSBT with the signatures,
     /// base64. `sighash` is what the user chose on the prompt about sighash flags.
     fn sign(&mut self, sighash: Sighash) -> Result<String, String>;
+    /// The answers so far that nothing computed, one line each (see [`Fallback`]); empty
+    /// behind a wallet. `std` only: a device does not carry the journal.
+    #[cfg(feature = "std")]
+    fn fallbacks(&self) -> Vec<Fallback> {
+        Vec::new()
+    }
+    /// How many answers so far nothing computed.
+    #[cfg(feature = "std")]
+    fn fallback_count(&self) -> usize {
+        0
+    }
     /// The request is over, however it ended (answered, signed, backed out): what was
     /// read for it is forgotten, and nothing is left that a later tap could sign.
     fn cancel(&mut self);
@@ -328,9 +378,15 @@ pub trait Crypto: Send {
 /// PSBT of the `sign` example with its signature, a string of the right shape where the
 /// flow tables name a placeholder, and `success` for a command the spec gives no example
 /// for: the rule of the spec's command table. Every key it is asked to load, it has.
+///
+/// It keeps the journal of its stand-ins ([`Fallback`]): every answer it gives is one, and
+/// the story test says of each story how many it passed through.
 pub struct VectorCrypto {
     /// The `example.response` of every command that has one.
     examples: BTreeMap<String, String>,
+    /// One line per answer it gave. `std` only: a device does not carry the journal.
+    #[cfg(feature = "std")]
+    journal: core::cell::RefCell<Vec<Fallback>>,
 }
 
 impl VectorCrypto {
@@ -345,21 +401,36 @@ impl VectorCrypto {
                 examples.insert(id.clone(), response.to_string());
             }
         }
-        VectorCrypto { examples }
+        VectorCrypto {
+            examples,
+            #[cfg(feature = "std")]
+            journal: core::cell::RefCell::new(Vec::new()),
+        }
+    }
+
+    /// Write one line of the journal. This wallet has no key, so every answer it gives is
+    /// a stand-in. Nothing is formatted on the way, so a device, which keeps no journal,
+    /// keeps nothing of it either.
+    #[inline]
+    fn record(&self, kind: FallbackKind, asked: &'static str, what: &str) {
+        #[cfg(feature = "std")]
+        self.journal.borrow_mut().push(Fallback { kind, asked, what: what.to_string() });
+        #[cfg(not(feature = "std"))]
+        let _ = (kind, asked, what);
     }
 }
 
 impl Crypto for VectorCrypto {
     fn answer(&self, command: &str, _args: &str, _network: &str) -> Result<String, String> {
-        Ok(self
-            .examples
-            .get(command)
-            .cloned()
-            .unwrap_or_else(|| "success".into()))
+        // a command the spec gives no example for gets `success`: the rule of its table
+        let kind = if self.examples.contains_key(command) { FallbackKind::Recorded } else { FallbackKind::Rule };
+        self.record(kind, "answer", command);
+        Ok(self.examples.get(command).cloned().unwrap_or_else(|| "success".into()))
     }
 
     fn sign_message(&self, _request: &str, _network: &str) -> Result<String, String> {
         // a base64 line of the length the legacy answer has
+        self.record(FallbackKind::Shaped, "sign_message", "");
         Ok("A".repeat(87) + "=")
     }
 
@@ -372,6 +443,7 @@ impl Crypto for VectorCrypto {
             (Some(_), _) | (None, false) => String::from(token),
             (None, true) => format!("m{}", token.chars().skip(8).collect::<String>()),
         };
+        self.record(FallbackKind::Placeholder, "show_message", &path);
         Ok(ShownMessage {
             path,
             message: String::from("{{message}}"),
@@ -380,12 +452,13 @@ impl Crypto for VectorCrypto {
 
     fn wallet_address(
         &self,
-        _wallet: &str,
+        wallet: &str,
         _index: u32,
         _branch: u32,
         _network: &str,
     ) -> Result<Option<ShownAddress>, String> {
         // no key, no wallet: the screen keeps the placeholders of its tables
+        self.record(FallbackKind::Placeholder, "wallet_address", wallet);
         Ok(None)
     }
 
@@ -400,16 +473,19 @@ impl Crypto for VectorCrypto {
         if command == "verify_address" {
             read_verify_address(args)?;
         }
+        self.record(FallbackKind::Placeholder, "show_address", command);
         Ok(None)
     }
 
     fn slip77(&self) -> Result<String, String> {
         // a WIF of the length a compressed one has
+        self.record(FallbackKind::Shaped, "slip77", "");
         Ok("L".repeat(52))
     }
 
-    fn check_wallet(&self, _name: &str, descriptor: &str) -> Result<bool, String> {
+    fn check_wallet(&self, name: &str, descriptor: &str) -> Result<bool, String> {
         // the model only holds the m/44h/1h/0h xpub of the test mnemonic
+        self.record(FallbackKind::Rule, "check_wallet", name);
         Ok(!descriptor.contains("/84h/1h/0h]"))
     }
 
@@ -423,11 +499,13 @@ impl Crypto for VectorCrypto {
 
     fn generate(&mut self, _words: usize) -> Result<String, String> {
         // the screen shows the recorded phrase
+        self.record(FallbackKind::Recorded, "generate", "");
         Ok(String::new())
     }
 
     fn phrase(&self) -> Result<String, String> {
         // the export shows the recorded phrase
+        self.record(FallbackKind::Recorded, "phrase", "");
         Ok(String::new())
     }
 
@@ -437,6 +515,7 @@ impl Crypto for VectorCrypto {
     fn mnemonic_is_valid(&self, words: &str) -> bool {
         // the recorded stories import phrases that are keys, and the wallet holds no
         // word list: BIP-39's counts say whether there is anything to read
+        self.record(FallbackKind::Rule, "mnemonic_is_valid", "");
         let count = words.split_whitespace().count();
         count.is_multiple_of(3) && (12..=24).contains(&count)
     }
@@ -462,6 +541,7 @@ impl Crypto for VectorCrypto {
         // the plain regtest vector: one unsigned input of the Default wallet, the
         // default sighash type, nothing to warn about; what was read is not recorded,
         // so the title keeps the placeholder of the spec
+        self.record(FallbackKind::Recorded, "review", "psbt");
         Ok(Review {
             inputs: 1,
             signed: 0,
@@ -472,6 +552,7 @@ impl Crypto for VectorCrypto {
 
     fn sign(&mut self, _sighash: Sighash) -> Result<String, String> {
         // USB answers with the PSBT itself: the model declares the legacy vector
+        self.record(FallbackKind::Recorded, "sign", "");
         self.examples
             .get("sign")
             .cloned()
@@ -479,6 +560,16 @@ impl Crypto for VectorCrypto {
     }
 
     fn cancel(&mut self) {}
+
+    #[cfg(feature = "std")]
+    fn fallbacks(&self) -> Vec<Fallback> {
+        self.journal.borrow().clone()
+    }
+
+    #[cfg(feature = "std")]
+    fn fallback_count(&self) -> usize {
+        self.journal.borrow().len()
+    }
 }
 
 #[cfg(test)]

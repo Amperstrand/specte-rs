@@ -80,7 +80,7 @@
    "kind": "process-improvement",
    "category": "metrics",
    "priority": "P1",
-   "status": "measured",
+   "status": "owner-decision",
    "hypothesis": "The status counts structural snapshots; a row can be 'done' while its answer is a copied constant.",
    "evidence": [
     "python/specter_harness/spec.py:567-576: '<base64 signature>' becomes 87 times the letter A, '<wif>' 52 times L",
@@ -92,16 +92,18 @@
     "rust/sim/src/main.rs:62-69: the snapshot the suites check is built from the model, not from the renderer; SPECTER_RENDER=0 runs the suites without any window",
     "tools/status.py:119 (read 2026-12-06 at 76d2683): RENDERED_WIDGET_TYPES = {'label', 'btn', 'page'}, comment 'what rust/sim draws today'; the renderer (rust/model/src/lib.rs) has an arm for 8 widget types since 3009a11: three units of the day added switch and table, button matrix and text area, QR code",
     "rust/model/src/lib.rs, table_answer (read 2026-12-06 at 3009a11): xpub is answered with the xpub of m/44h/1h/0h for every path; on the firmware's answers to 9 requests that is wrong for 7 (story mnemonic) and for 9 (another valid mnemonic)",
-    "2026-12-09-rust-anything.md, M1: rust-anything keeps a fallback journal in its whole-app mode, one line for each call the original still answers; the rate only goes down, and its lift refuses while a fallback is unexplained. Here a stand-in is listed in this entry and in the legacy map, but no story says that it passed through one, so a row can be done on the strength of a story that a constant answered."
+    "2026-12-09-rust-anything.md, M1: rust-anything keeps a fallback journal in its whole-app mode, one line for each call the original still answers; the rate only goes down, and its lift refuses while a fallback is unexplained. Here a stand-in is listed in this entry and in the legacy map, but no story says that it passed through one, so a row can be done on the strength of a story that a constant answered.",
+    "2026-12-09-fallback-journal.md: the journal is in the crate (rust/model/src/crypto.rs, VectorCrypto), the verdict of each story carries its count (rust/model/tests/stories.rs), and rust/model/tests/fallbacks.json keeps the count per story as a ratchet: with one more answer from the recorded wallet added to the model, 16 stories fail the replay"
    ],
    "affected_components": [
     "tools/status.py",
     "tools/legacy_map.py",
     "port/map.json",
     "python/specter_harness/spec.py",
-    "rust/model"
+    "rust/model",
+    "rust/model/tests/fallbacks.json"
    ],
-   "experiment": "Classify each host command answer and each screen variable as computed, state-derived, table constant or placeholder; print the four counts in tools/status.py next to the existing numbers. Next step, from the rust-anything spike (2026-12-09-rust-anything.md, M1): a fallback journal. Each stand-in answer writes one line with the story, the step and the command or the variable; each story's verdict says how many stand-ins it passed through; the count of a story only goes down; a row is done only when the story that proves it passed through none.",
+   "experiment": "Classify each host command answer and each screen variable as computed, state-derived, table constant or placeholder; print the four counts in tools/status.py next to the existing numbers. Next step, from the rust-anything spike (2026-12-09-rust-anything.md, M1): a fallback journal. Each stand-in answer writes one line with the story, the step and the command or the variable; each story's verdict says how many stand-ins it passed through; the count of a story only goes down; a row is done only when the story that proves it passed through none. Done on 2026-12-09 in the Rust model: the journal, the count in the verdict of each story, and the count kept per story as a ratchet of the story test. What waits for the owner's word: the same journal in the Python model (python/specter_harness/spec.py), the rule of the port map (done only when the proving story passed through none: tools/gen_port_map.py, tools/status.py), and a keyword of the Robot suites that reads the count of a story.",
    "baseline_metric": "host commands with an answer that is computed from the request: 0 of 18 (2 of 18 are derived from state: listwallets, getlabel); crypto operations computed in the tree on main: 0",
    "success_criteria": "status.py prints 'functional' and 'fixture' per dimension; a row counts as done only when its answer is computed A story that passes through a stand-in says so, and no such story proves a row.",
    "dependencies": [
@@ -113,13 +115,14 @@
    "artifacts": [
     "docs/research/experiments/2026-12-06-experiment-c-atlas.md",
     "docs/research/experiments/2026-12-06-experiment-d-wallet-core.md",
-    "docs/research/experiments/2026-12-09-rust-anything.md"
+    "docs/research/experiments/2026-12-09-rust-anything.md",
+    "docs/research/experiments/2026-12-09-fallback-journal.md"
    ],
    "related": [
     "playbook Part 09",
     "docs/research/wallet-test-vectors.md"
    ],
-   "measured": "2026-12-06: the status line says 4 of 23 templates complete; by the renderer's source 16 of 23 (docs/research/experiments/2026-12-06-experiment-c-atlas.md). Of 18 host commands 2 are derived from state and 0 computed; for fingerprint and xpub the table equals the firmware on 2 of 18 answers (docs/research/experiments/2026-12-06-experiment-d-wallet-core.md)"
+   "measured": "2026-12-06: the status line says 4 of 23 templates complete; by the renderer's source 16 of 23 (docs/research/experiments/2026-12-06-experiment-c-atlas.md). Of 18 host commands 2 are derived from state and 0 computed; for fingerprint and xpub the table equals the firmware on 2 of 18 answers (docs/research/experiments/2026-12-06-experiment-d-wallet-core.md) 2026-12-09, 16:10 CET, Rust model with its default wallet (docs/research/experiments/2026-12-09-fallback-journal.md, #79): 95 of 124 stories pass through a stand-in, 35 of them through an answer that nothing computed (22 in the gate tier); of the 91 rows the port map calls done, 67 are proved only by stories that pass through a stand-in and 28 only by such answers, among them sign, signmessage, xpub and fingerprint."
   },
   {
    "id": "IMP-003",

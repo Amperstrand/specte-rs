@@ -41,7 +41,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
 
-pub use crypto::{Crypto, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_bytes, python_quoted, read_verify_address};
+pub use crypto::{Crypto, Fallback, FallbackKind, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_bytes, python_quoted, read_verify_address};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -580,6 +580,19 @@ impl Model {
     /// that already holds a key keeps nothing of what the model did before.
     pub fn set_crypto(&mut self, crypto: Box<dyn Crypto>) {
         self.crypto = crypto;
+    }
+
+    /// The answers so far that nothing computed, one line per stand-in (see [`Fallback`]);
+    /// empty behind a wallet. The journal of IMP-002: a story says what it passed through.
+    #[cfg(feature = "std")]
+    pub fn fallbacks(&self) -> Vec<Fallback> {
+        self.crypto.fallbacks()
+    }
+
+    /// How many answers so far nothing computed.
+    #[cfg(feature = "std")]
+    pub fn fallback_count(&self) -> usize {
+        self.crypto.fallback_count()
     }
 
     /// True while a host request is waiting for the user to answer a popup.
