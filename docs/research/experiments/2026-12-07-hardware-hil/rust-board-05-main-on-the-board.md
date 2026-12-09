@@ -8,7 +8,7 @@ board costs, measured in images of one commit, for the evidence pull request #45
 And a fault of the chip found on the way: the CRC unit loses a word written just after its
 reset, which made the image built at `opt-level = 2` refuse itself at boot. It was measured
 in three experiments on the board and fixed with a barrier. Mission window of 2026-12-09,
-lane `board/main-on-the-board` (pull request #[[PR]], not merged). The evidence is in
+lane `board/main-on-the-board` (pull request #48, not merged). The evidence is in
 [`rust-board-05-evidence/`](rust-board-05-evidence/): every line of the console of each run,
 the pictures the board gave, the report of each run, the boot report and the story suites,
 the table of the host's requests, the lines of the three experiments and the generators that
@@ -289,10 +289,17 @@ image at `2` refused itself until the barrier was in), and the sixth does not li
   booted on a reset of its own, as the last journey left it; the place is given back and
   the ledger of seats (`/root/bench/SEATS.md`) has a released entry for every hold of the
   window.
-- **The branch** `board/main-on-the-board`, at `[[COMMIT]]`, pushed; pull request
-  #[[PR]] against `main`, open, not merged. It holds the tools, the fix of `image.rs`, the
-  README and this report with its evidence. `main` is not touched by this lane.
-- **The gate on the merge of the branch onto `main`**: [[GATE]].
+- **The branch** `board/main-on-the-board`, pushed: three commits on `66d823a` (the
+  tools, the fix of `image.rs`, the README and this report with its evidence) and the one
+  that wrote this line. Pull request #48 against `main`, open, not merged: the owner's
+  word merges it. `main` is not touched by this lane outside the ledger.
+- **The gate on the merge of the branch onto `main`** (`tools/gate.sh all` in the
+  coordinator's worktree, the three commits merged onto `main` at `367f92f`, 03:29Z to
+  03:30Z): PASS. The spec is whole (0 integrity errors) and its stories replay in the model
+  (120 of 120); the Robot suites pass on the three executors (61 of 61 each); the Rust model
+  replays the stories (every crate `ok`); the port map has no dangling reference. The commit
+  after it changes this report only; the gate's evidence for each head is a comment on the
+  pull request.
 - **Left on disk**: the lane's worktree (`/root/src/worktrees/specte-rs-mission-hw`), its
   target directories, the scratch of the window under `/tmp/opencode/mission`, and fifteen
   whole reads of the flash under `/opt/bench/backups/` on the bench host (Cleanup).
@@ -322,18 +329,18 @@ image at `2` refused itself until the barrier was in), and the sixth does not li
 
 ## Next
 
-- The owner's word on #45 and on pull request #[[PR]].
+- The owner's word on #45 and on pull request #48.
 
 ## Cleanup
 
 - `/root/src/worktrees/specte-rs-mission-hw` (branch `board/main-on-the-board`): `kept` until
-  pull request #[[PR]] is merged or closed.
+  pull request #48 is merged or closed.
 - `/tmp/opencode/mission/w2-exp-tree` (the scratch worktree of the experiments, at `66d823a`
   with the generated probes, nothing of it for commit): `gc-ready` (it is removed and
   unregistered when the window closes).
 - Target directories of this lane (`/root/.cargo-target-specte-mission-*`): `gc-ready`
   (removed when the window closes).
-- `/tmp/opencode/mission` (logs, consoles, images): `kept` until pull request #[[PR]] is
+- `/tmp/opencode/mission` (logs, consoles, images): `kept` until pull request #48 is
   merged, then `gc-ready`.
 - Evidence committed with this report: `rust-board-05-evidence/` (no image file in it; the
   digests are in `images.json`).
