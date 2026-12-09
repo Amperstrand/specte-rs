@@ -133,12 +133,12 @@ class WhatTheModelAnswers(unittest.TestCase):
 
     def test_words_that_make_no_key_are_refused_before_any_screen(self):
         # src/apps/backup.py:23-25: the app judges the words before it makes a screen, and
-        # src/hosts/usb.py:169-170 answers "error: " and the error as it prints itself
+        # src/hosts/usb.py:169-170 answers "error: " and the message of the error alone
         for words in ("zebra", "", WRONG_CHECKSUM):
             with self.subTest(words[:12]):
                 out = self.act("bip39: " + words)
                 self.assertIsNone(out["screen"])
-                self.assertEqual(self.model.host_result, "error: Application error: Invalid mnemonic!")
+                self.assertEqual(self.model.host_result, "error: Invalid mnemonic!")
                 self.assertEqual(self.model.state, "menu.main")
                 self.assertFalse(self.model.stack)
 

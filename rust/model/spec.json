@@ -5200,7 +5200,7 @@
     {
      "action": "host",
      "expect": {
-      "response": "error: Application error: Invalid mnemonic!"
+      "response": "error: Invalid mnemonic!"
      },
      "request": "bip39: zebra"
     },

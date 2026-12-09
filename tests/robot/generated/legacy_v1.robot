@@ -261,7 +261,7 @@ host.backup
     Enter PIN    1234
     Click Button    Generate new key
     Click Button    <DONE>
-    Host Request Should Return    bip39\: zebra    error\: Application error\: Invalid mnemonic!
+    Host Request Should Return    bip39\: zebra    error\: Invalid mnemonic!
     Host Request And Confirm    bip39\: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about    Cancel    screen=prompt    title=Load this mnemonic to memory?    message=Mnemonic\:    response=error\: User cancelled
     Host Request And Confirm    bip39\: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about    Confirm    screen=prompt    title=Load this mnemonic to memory?    message=Mnemonic\:    response=success
 
