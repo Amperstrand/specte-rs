@@ -730,11 +730,15 @@ class SpecModel:
         said by the first word of the request, cut at the space, being that prefix (each
         app compares it for equality); a command the legacy detects by its payload has no
         prefix and goes by its name here, as its wallets app reads a stream without one
-        (`parse_stream`); what no app takes is tried as a mnemonic (`maybe_import_mnemonic`)."""
+        (`parse_stream`); what no app takes is tried as a mnemonic (`maybe_import_mnemonic`).
+        A command the table gives to the calls between apps only is the request of no app:
+        `set_mnemonic` lives in `cross_app_communicate`, where an app asks the root."""
         first = request.split(" ", 1)[0]
         for cmd_id, cmd in self.spec["commands"].items():
             prefix = cmd.get("prefix") or ""
             if prefix and not prefix.startswith("(") and first == prefix:
+                if "cross-app only" in str(cmd.get("app", "")):
+                    break   # said by the first word, but no app of the host has that prefix
                 return cmd_id
         if first.startswith("cHNi") or request.startswith("UR:BYTES/"):
             return "sign"
