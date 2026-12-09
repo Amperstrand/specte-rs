@@ -95,6 +95,7 @@
   "wallet_type.taproot_recommended": 3,
   "wallets.browse_default": 2,
   "wallets.rename": 3,
+  "wipe.cancel": 1,
   "xpubs.single_key": 3
  }
 }

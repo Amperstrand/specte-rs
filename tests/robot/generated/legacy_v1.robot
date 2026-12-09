@@ -356,3 +356,57 @@ settings.network_label
     Click Button    Switch network (Liquid)
     Click Button    Regtest
     Device Should Show    screen=menu    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+
+wipe.cancel
+    [Documentation]    Wipe the device: Cancel returns to the Settings menu and keeps the key
+    [Tags]    settings    wipe    test-quality
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/wipe.cancel.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Enter recovery phrase
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    <DONE>
+    Click Button    Settings
+    Click Button    Device settings
+    Device Should Show    screen=menu    title=Device settings    buttons_exact=["Communication", "About this device", "Change PIN code", "Reboot", "Wipe the device", "<BACK>"]
+    Click Button    Wipe the device
+    Device Should Show    screen=prompt    title=Wiping the device will erase everything in the internal storage!    message=This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?    buttons=["Cancel", "Confirm"]
+    Click Button    Cancel
+    Device Should Show    screen=menu    buttons_exact=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+    Host Request Should Return    fingerprint    73c5da0a
+    Click Button    <BACK>
+    Device Should Show    screen=menu    buttons_exact=["Wallets", "Master public keys", "Deterministic derivation (BIP-85)", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+
+wipe.cancel_no_key
+    [Documentation]    Wipe the device from the first-boot menu: Cancel returns to that menu
+    [Tags]    settings    wipe    test-quality
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/wipe.cancel_no_key.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Device settings
+    Device Should Show    screen=menu    title=Device settings    buttons_exact=["Communication", "About this device", "Change PIN code", "Reboot", "Wipe the device", "<BACK>"]
+    Click Button    Wipe the device
+    Device Should Show    screen=prompt    title=Wiping the device will erase everything in the internal storage!    message=This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?    buttons=["Cancel", "Confirm"]
+    Click Button    Cancel
+    Device Should Show    screen=menu    buttons_exact=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+
+home.menus_exact
+    [Documentation]    Main menu and Settings menu on regtest: exactly these entries, no Blinding key and nothing else
+    [Tags]    settings    smoke    test-quality
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/home.menus_exact.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Enter recovery phrase
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    <DONE>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons_exact=["Wallets", "Master public keys", "Deterministic derivation (BIP-85)", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Settings
+    Device Should Show    screen=menu    buttons_exact=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+    Click Button    <BACK>
+    Device Should Show    screen=menu    buttons_exact=["Wallets", "Master public keys", "Deterministic derivation (BIP-85)", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
