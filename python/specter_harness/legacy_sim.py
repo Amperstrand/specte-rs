@@ -395,16 +395,19 @@ class LegacySim:
                 f"TCP port {self.gui_port} is in use; the simulator needs it. Run the test process inside a "
                 f"network namespace (tools/netns-exec <command>) or free the port.")
         # own working directory: the firmware stores everything below fs/ relative to cwd
-        self._workdir = Path(tempfile.mkdtemp(prefix="specter-sim-"))
-        shared_fs = self.shared_cwd / "fs"
-        if not self.fresh and shared_fs.is_dir():
-            shutil.copytree(shared_fs, self._workdir / "fs")  # keep the persisted device state
+        # (a restart after a reboot keeps the one it has: the same storage, as on the device)
+        if self._workdir is None:
+            self._workdir = Path(tempfile.mkdtemp(prefix="specter-sim-"))
+            shared_fs = self.shared_cwd / "fs"
+            if not self.fresh and shared_fs.is_dir():
+                shutil.copytree(shared_fs, self._workdir / "fs")  # keep the persisted device state
         env = dict(os.environ, SPECTER_LEGACY_ROOT=str(self.legacy_root), SPECTER_NETWORK=self.network,
                    SPECTER_LEGACY_CODE=self.code)
         env.pop("MICROPYPATH", None)
         if self.screenshots:
-            self.xvfb = XvfbDisplay()
-            self.xvfb.__enter__()
+            if self.xvfb is None:
+                self.xvfb = XvfbDisplay()
+                self.xvfb.__enter__()
             env.update(SDL_VIDEODRIVER="x11", SDL_AUDIODRIVER="dummy", DISPLAY=self.xvfb.display)
         else:
             env.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
@@ -414,7 +417,8 @@ class LegacySim:
             except Exception:
                 self.stop()
                 raise
-        self._log = open(self.log_path, "wb") if self.log_path else subprocess.DEVNULL
+        if self._log is None:  # a restart writes on where the first boot ended
+            self._log = open(self.log_path, "wb") if self.log_path else subprocess.DEVNULL
         cmd = [str(mp), str(TRACE_SIM)]
         try:
             self.proc = subprocess.Popen(cmd, cwd=str(self.cwd), env=env, stdout=self._log,
@@ -498,6 +502,22 @@ class LegacySim:
                 time.sleep(0.1)
         raise TimeoutError(f"simulator did not open TCP port {port}")
 
+    def exited(self) -> bool:
+        """True once the firmware rebooted: in the simulator a reboot ends the process."""
+        return self.proc is not None and self.proc.poll() is not None
+
+    def restart(self) -> None:
+        """Boot again on the same storage, as after a reboot or a wipe (fs/ is kept)."""
+        if not self.exited():
+            raise RuntimeError("legacy simulator is still running; restart is only for a rebooted firmware")
+        for ch in (self.gui, self.usb, self.qr):
+            if ch is not None:
+                ch.close()
+        self.gui = self.usb = self.qr = None
+        # start() again, on what the first boot had: the storage, the display, the log. It
+        # selects the code, checks the binary and reads the identity as at the first boot.
+        self.start()
+
     def stop(self) -> None:
         if self.gui is not None:
             try:
@@ -523,6 +543,7 @@ class LegacySim:
                 self.proc.wait()
         if self._log not in (None, subprocess.DEVNULL):
             self._log.close()
+            self._log = None
         if self.xvfb is not None:
             self.xvfb.__exit__()
             self.xvfb = None
