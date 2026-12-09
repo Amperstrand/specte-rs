@@ -14,6 +14,9 @@
 # and the log of the whole gate is not searched. An earlier version looked for
 # "test result: ok. 1 passed" anywhere in the log, which another suite prints while
 # the story replay fails (#90).
+# spec/legacy-map.json is generated from the port map and the spec, and the gate
+# asks whether it is current: it was stale on main after a landing that added a
+# story, and nothing asked (#110). tools/test_gate_legacy_map_step.sh tries the step.
 # build/gate.log is read by tools/status.py.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -43,6 +46,10 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   .venv/bin/python tools/gen_robot.py --check | tee -a "$LOG" || fail "gen_robot --check"
   step "port map has no dangling references"
   .venv/bin/python tools/port_map.py --check | tee -a "$LOG" || fail "port_map --check"
+  step "legacy map is what the tree gives"
+  # Made from the port map and the spec. A story that lands changes it, and a landing
+  # that does not write it again leaves main with a map that is wrong (#110, #115).
+  .venv/bin/python tools/legacy_map.py --check | tee -a "$LOG" || fail "legacy_map --check"
   step "coverage of the spec by the stories (informational)"
   .venv/bin/python tools/coverage.py | tee -a "$LOG"
   step "spec integrity + story replay in the spec model"
