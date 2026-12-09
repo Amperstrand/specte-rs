@@ -333,7 +333,8 @@
     "docs/research/experiments/probe_suffix.py: twins of the 124 stories with probes after each step notice 2 of the 5 (SD-04, SD-05: 95 twins each, 53 of the gate tier); with the whole screen read, 3 (adds SD-21)",
     "SD-12 and SD-13 are out of reach, not under-read: 0 of 124 stories stand in the settings menu without a key or on the PIN screen when the wipe is due (probe_suffix.py --reach)",
     "both models agree at all 898 probe points on the pristine copy; the experiment found #92 (the Python model keeps the frame of a host command without a screen) and #93 (the Rust story replay reports the popup of an earlier request)",
-    "SD-01, SD-02 and SD-03, alive on 2026-12-06, are noticed now by rust/model/tests/crypto.rs: the_wipe_ends_the_lock, a_wipe_unloads_the_wallet, a_key_reaches_the_wallet_by_where_it_comes_from"
+    "SD-01, SD-02 and SD-03, alive on 2026-12-06, are noticed now by rust/model/tests/crypto.rs: the_wipe_ends_the_lock, a_wipe_unloads_the_wallet, a_key_reaches_the_wallet_by_where_it_comes_from",
+    "origin/amperstrand/test-quality (9a00b70, parked since 2026-12-09): the same script on a copy of that commit applies 23 of 23 plants and kills 22 (alive: SD-12); the branch holds 12 hand-written killer stories that main does not have, among them pin.wrong_until_wipe, wipe.confirm, wipe.cancel and home.menus_exact; a dry merge onto main conflicts in python/specter_harness/spec.py, rust/model/src/lib.rs and rust/model/tests/stories.rs (2026-12-09-probe-suffix.md, the parked branch)"
    ],
    "affected_components": [
     "spec/stories/legacy_v1.json",
@@ -364,7 +365,7 @@
     "playbook Part 03",
     "docs/research/statechart-spec-codegen.md"
    ],
-   "measured": "2026-12-06 10:09 CET, commit 2e0ddf8: 13 defects seeded, 6 noticed, 7 alive; 0 noticed only by the nightly stories; 5 noticed by exactly one hand-written story each, 1 by the integrity check; 2026-12-09 17:10 CET, commit 549e920 (the same numbers at 0dadbef): 23 planted defects, 14 apply, 9 edit code main does not have; 9 noticed (6 by stories, 3 by Rust tests of the wallet lane), 5 let through; twins with probes after each step notice 2 of the 5 (SD-04, SD-05), 3 with the whole screen (SD-21); SD-12 and SD-13 are out of reach of any probe: 0 of 124 stories stand where they show"
+   "measured": "2026-12-06 10:09 CET, commit 2e0ddf8: 13 defects seeded, 6 noticed, 7 alive; 0 noticed only by the nightly stories; 5 noticed by exactly one hand-written story each, 1 by the integrity check; 2026-12-09 17:10 CET, commit 549e920 (the same numbers at 0dadbef): 23 planted defects, 14 apply, 9 edit code main does not have; 9 noticed (6 by stories, 3 by Rust tests of the wallet lane), 5 let through; twins with probes after each step notice 2 of the 5 (SD-04, SD-05), 3 with the whole screen (SD-21); SD-12 and SD-13 are out of reach of any probe: 0 of 124 stories stand where they show; on a copy of the parked test-quality branch (9a00b70) the same script kills 22 of 23 plants, SD-12 alive"
   },
   {
    "id": "IMP-009",

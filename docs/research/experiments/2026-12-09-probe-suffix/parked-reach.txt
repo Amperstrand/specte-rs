@@ -1,0 +1,9 @@
+$ git archive origin/amperstrand/test-quality | tar -x -C /tmp/x/tq          # 9a00b70
+$ python3 docs/research/experiments/probe_suffix.py --pristine /tmp/x/tq --reach
+where the stories stand, 126 stories, model of /tmp/x/tq
+  96 stories stand on the home menu  {'nightly': 42, 'hand-written': 27, 'recorded': 27}
+  28 stories stand in the settings menu, the recovery phrase offered  {'nightly': 14, 'hand-written': 5, 'recorded': 9}
+   0 stories stand in the settings menu, the recovery phrase not offered  {}
+   6 stories stand on the PIN screen, attempts left  {'nightly': 2, 'hand-written': 3, 'recorded': 1}
+   1 stories stand on the PIN screen, the wipe due  {'hand-written': 1}
+   5 stories stand on the wipe prompt  {'hand-written': 3, 'recorded': 1, 'nightly': 1}

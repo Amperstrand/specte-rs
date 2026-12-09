@@ -43,8 +43,8 @@ the line no twin could run. `--stale-frame` shows it on any checkout.
 
 23 planted defects; 14 apply to `main`. The other 9 (SD-07, SD-15 to SD-20, SD-23, SD-24) edit
 code that `main` does not have: `seeded_defects.py` was written against the tree of the
-test-quality lane. One of the nine, SD-19, plants the defect of #92 by removing its fix; on `main`
-there is nothing to remove. The column "what it plants" quotes the script.
+test-quality lane (a section below says where that tree is). One of the nine, SD-19, plants the
+defect of #92 by removing its fix; on `main` there is nothing to remove. The column "what it plants" quotes the script.
 
 | defect | what it plants | what the repository notices | set 1 | set 2 |
 |---|---|---|---|---|
@@ -91,6 +91,50 @@ SD-01 `a_key_reaches_the_wallet_by_where_it_comes_from`.
 Set 1 ran in 2 min 53 s and set 2 in 1 min 18 s, with a warm build directory and 4 jobs; the
 lowest MemAvailable was 8,624 MiB. The 124 twins have 4,546 steps.
 
+## The parked branch of the test-quality lane
+
+The 9 plants that do not apply to `main` are not stale. `seeded_defects.py` was written against
+the tree of the test-quality lane, and that tree is parked: `origin/amperstrand/test-quality`,
+commit `9a00b70` (banked on 2026-12-09 at 13:01, "as they stood on 2026-12-06"), about 130
+commits behind `main`, no pull request. The same script, unchanged, on a copy of that commit
+(`parked-branch.txt`):
+
+- 23 of 23 plants apply. 22 are killed, 1 is alive: SD-12. No plant is noticed by the nightly
+  stories only.
+- The baseline is green there (`integrity errors: 0`, `cargo test` ok) and the run restored its
+  copy. It took 55 s.
+
+The branch holds 12 hand-written stories that `main` does not have. Four of the five that `main`
+lets through are killed there by one of them:
+
+| story, new on the branch | kills |
+|---|---|
+| `home.menus_exact` | SD-04, SD-05, SD-11 |
+| `pin.wrong_until_wipe` | SD-13, SD-22 |
+| `wipe.cancel` | SD-02, SD-04, SD-05, SD-07, SD-14, SD-19, SD-21 |
+| `wipe.cancel_no_key` | SD-02, SD-14, SD-21 |
+| `wipe.confirm` | SD-01, SD-02, SD-03, SD-14, SD-21 |
+| `host.addwallet_foreign_fingerprint`, `host.addwallet_foreign_path`, `host.addwallet_no_origin` | SD-17 |
+| `host.addwallet_without_prefix` | SD-16, SD-18, SD-23, SD-24 |
+| `host.request_without_app` | SD-07, SD-15, SD-16 |
+| `host.unknown_mnemonic_cancel` | SD-07, SD-20 |
+| `host.xpub_invalid_path` | SD-07, SD-15 |
+
+SD-06, SD-08 and SD-09 are killed there by stories that `main` has too. SD-12 is alive there as
+on `main`: no story stands in the settings menu of a device without a key (`parked-reach.txt`: 0
+of 126).
+
+`wipe.cancel` is also the story that holds the line of #92: it sends `fingerprint` at step 12,
+presses Back at step 13 and expects the home menu at step 14. The plant SD-19 removes the line,
+and the story fails at step 14.
+
+What landing the branch costs, from a dry merge against `main` (`parked-merge.txt`): conflicts
+in `python/specter_harness/spec.py`, `rust/model/src/lib.rs` and `rust/model/tests/stories.rs`.
+`device.py`, `legacy_sim.py`, the compiled spec (to be generated again), the story file and its
+Robot suite merge by themselves. The changes of the branch to both models are of 2026-12-06;
+`main` has changed both since, #71 on the naming of a request among them, and the `host.*`
+stories were written against the model of the branch.
+
 ## What this says
 
 1. A probe reads more of each state a story reaches; it does not reach a state no story reaches.
@@ -100,9 +144,13 @@ lowest MemAvailable was 8,624 MiB. The 124 twins have 4,546 steps.
    expectations. One survivor lived only in a message, and the buttons of its screen were right.
 3. Both models answer the same at every state the stories reach, for what was asked here: 898
    points, in one run of each replay.
-4. A planted-defect script goes stale in two ways: its plants stop applying when the code they
-   edit is not there (9 of 23), and its record stops being true when another lane lands the tests
-   (3 of the 7 that were alive).
+4. A planted-defect script is only as current as the tree it was written against. This one
+   reached `main` (2026-12-07) before the code that nine of its plants edit, which is parked;
+   and its record of 2026-12-06 stopped being true when another lane landed the tests (3 of the
+   7 that were alive).
+5. A measurement of `main` says what `main` notices, not what exists. The answer to the first
+   four points was written on 2026-12-06 and is parked: there 22 of 23 plants are killed; here 5
+   of the 14 that apply are let through.
 
 ## Limits
 
@@ -121,18 +169,23 @@ lowest MemAvailable was 8,624 MiB. The 124 twins have 4,546 steps.
 
 ## Next
 
-The asks are in #94.
+The asks are in #94. Where the parked branch stands in the order of landings is #50.
 
-1. The line of #92 on `main`. It exists on `origin/amperstrand/test-quality` (`9a00b70`, banked on
-   2026-12-09): `main` does not have it, and that branch carries no story or test that keeps it.
-2. Whether the twins become a generated suite. A set costs one run of `validate_spec.py` and one
+1. The line of #92 on `main`. The parked branch has the line and a story that keeps it
+   (`wipe.cancel`); `main` has neither.
+2. The parked branch: land its 12 stories with the model changes they were written against, or
+   carry the stories to the models of today, one group at a time. That is a decision for the
+   owner. Until then `main` notices 9 of the 14 plants that apply to it.
+3. SD-12 is alive on both: the one story missing everywhere is the settings menu of a device
+   without a key.
+4. Whether the twins become a generated suite. A set costs one run of `validate_spec.py` and one
    of `cargo test`. A standing form changes `spec/stories` or `tools/gen_robot.py`, which are
-   owner-gated.
-3. Two stories that walk where nobody walks: the settings menu of a device without a key (SD-12),
-   the PIN screen when the wipe is due (SD-13). The story files are lane-owned.
-4. Re-anchoring the nine plants of `seeded_defects.py`, with the sixth rule of the record: each
-   plant names the check meant to notice it. A research tool; this lane can take it.
+   owner-gated. It matters less while the 12 stories are parked: they kill four of the five.
 5. #93: the popup the Rust replay reports for a repeated request.
+
+Withdrawn from the first version of this record: to re-anchor the nine plants to `main` (they
+are right where they are, and all of them apply on the parked branch), and to write a story for
+the PIN screen when the wipe is due (`pin.wrong_until_wipe` exists, parked).
 
 ## Reproduce
 
@@ -156,4 +209,6 @@ Without `--target` cargo builds beside the copies, a cold build of the model cra
 build directory to keep the run short.
 
 The files beside this record: `probe-set-1.txt` and `probe-set-1.json` (probe set 1, 23 defects),
-`probe-set-2.txt` and `probe-set-2.json` (probe set 2, the five), `reach.txt`, `stale-frame.txt`.
+`probe-set-2.txt` and `probe-set-2.json` (probe set 2, the five), `reach.txt`, `stale-frame.txt`;
+and of the parked branch: `parked-branch.txt` (the script of the planted defects on a copy of
+`9a00b70`), `parked-reach.txt`, `parked-merge.txt`.
