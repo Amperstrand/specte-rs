@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 120,
+  "stories": 124,
   "states": 108,
   "states_exercised": 71,
   "transitions": 272,
-  "transitions_exercised": 118,
+  "transitions_exercised": 119,
   "renderer": {
    "templates": 23,
    "rendered_completely": 23,
@@ -403,7 +403,8 @@
      "states": [],
      "transitions": [],
      "stories": [
-      "crawl.027"
+      "crawl.027",
+      "wallet_type.legacy_custom_derivation"
      ]
     },
     "new": {
@@ -767,6 +768,10 @@
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
+      "wallet_type.legacy_custom_derivation",
+      "wallet_type.multisig_no_recommendation",
+      "wallet_type.nested_segwit_recommended",
+      "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
       "xpubs.single_key"
@@ -1006,6 +1011,10 @@
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
+      "wallet_type.legacy_custom_derivation",
+      "wallet_type.multisig_no_recommendation",
+      "wallet_type.nested_segwit_recommended",
+      "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
       "xpubs.single_key"
@@ -1226,6 +1235,10 @@
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
+      "wallet_type.legacy_custom_derivation",
+      "wallet_type.multisig_no_recommendation",
+      "wallet_type.nested_segwit_recommended",
+      "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
       "xpubs.single_key"
@@ -1781,6 +1794,10 @@
       "edge.051",
       "edge.052",
       "edge.053",
+      "wallet_type.legacy_custom_derivation",
+      "wallet_type.multisig_no_recommendation",
+      "wallet_type.nested_segwit_recommended",
+      "wallet_type.taproot_recommended",
       "xpubs.single_key"
      ]
     },
@@ -1890,6 +1907,10 @@
       "edge.053",
       "edge.054",
       "edge.055",
+      "wallet_type.legacy_custom_derivation",
+      "wallet_type.multisig_no_recommendation",
+      "wallet_type.nested_segwit_recommended",
+      "wallet_type.taproot_recommended",
       "xpubs.single_key"
      ]
     },
@@ -2402,6 +2423,10 @@
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
+      "wallet_type.legacy_custom_derivation",
+      "wallet_type.multisig_no_recommendation",
+      "wallet_type.nested_segwit_recommended",
+      "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
       "xpubs.single_key"
@@ -2547,6 +2572,10 @@
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
+      "wallet_type.legacy_custom_derivation",
+      "wallet_type.multisig_no_recommendation",
+      "wallet_type.nested_segwit_recommended",
+      "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
       "xpubs.single_key"
@@ -2962,6 +2991,10 @@
       "edge.053",
       "edge.054",
       "edge.055",
+      "wallet_type.legacy_custom_derivation",
+      "wallet_type.multisig_no_recommendation",
+      "wallet_type.nested_segwit_recommended",
+      "wallet_type.taproot_recommended",
       "xpubs.single_key"
      ]
     },
