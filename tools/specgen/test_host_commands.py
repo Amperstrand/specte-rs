@@ -142,6 +142,21 @@ class WhatTheModelAnswers(unittest.TestCase):
                 self.assertEqual(self.model.state, "menu.main")
                 self.assertFalse(self.model.stack)
 
+    def test_a_label_that_is_nothing_is_refused_before_any_screen(self):
+        # src/apps/label.py:33-35: the app reads the label after the prefix, strips it, and
+        # refuses one that is nothing before it makes a screen; src/hosts/usb.py:169-170
+        # answers "error: " and the message of the error alone. A request of the word alone
+        # is left at its end by `get_prefix` (src/app.py): there is no label to read
+        label_before = SpecModel(self.spec, start="menu.main").vars.get("label")
+        for request in ("setlabel", "setlabel ", "setlabel    "):
+            with self.subTest(repr(request)):
+                out = self.act(request)
+                self.assertIsNone(out["screen"])
+                self.assertEqual(self.model.host_result, "error: Device label cannot be empty")
+                self.assertEqual(self.model.state, "menu.main")
+                self.assertFalse(self.model.stack)
+                self.assertEqual(self.model.vars.get("label"), label_before)
+
     def test_the_refusal_keeps_the_first_hundred_bytes_of_the_request(self):
         request = "x" * 150
         self.act(request)

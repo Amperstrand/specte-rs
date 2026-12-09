@@ -1137,7 +1137,7 @@
     },
     {
       "id": "host.setlabel",
-      "title": "setlabel asks for confirmation on the device, getlabel returns the new label",
+      "title": "setlabel with no label is refused before any screen; setlabel asks for confirmation on the device, getlabel returns the new label",
       "tags": [
         "host",
         "usb"
@@ -1167,6 +1167,13 @@
         {
           "action": "click",
           "label": "<DONE>"
+        },
+        {
+          "action": "host",
+          "request": "setlabel",
+          "expect": {
+            "response": "error: Device label cannot be empty"
+          }
         },
         {
           "action": "host",
