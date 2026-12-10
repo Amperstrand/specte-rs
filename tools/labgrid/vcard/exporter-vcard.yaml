@@ -1,0 +1,23 @@
+## Virtual Java Card as a labgrid resource.
+##
+## Deployed as /etc/labgrid/exporter-vcard.yaml by tools/labgrid/vcard/deploy.sh; the
+## exporter is the systemd unit labgrid-exporter-vcard, named ai-legion-vcard. Source of
+## truth: specte-rs tools/labgrid/vcard/ (this file).
+##
+## What the place is: one software smartcard on this host, had by lease.
+##   card    = jCardSim 2.2.2 (a Java Card runtime on the JVM) running the applets of the
+##             Amperstrand VpcdBridge; unit vcard-javacard.service, files in /opt/bench/vcard
+##   reader  = the lane pcscd instance pcscd-lane@vjavacard (socket-activated): its vpcd
+##             driver listens on the card port, and the card connects to it
+## The NetworkService is the token of acquisition (nothing is opened on acquire, as the
+## places of exporter-ccid.yaml do): the lease is what makes the card one lane's at a time.
+##
+## One group per resource with UNNAMED classes: this labgrid build asserts len(path)==4 on
+## acquire (as exporter-vlab.yaml says). '##' comments only: an exporter config is a Jinja
+## template and '#' starts a statement.
+
+vcard-javacard:
+  NetworkService:
+    address: 127.0.0.1
+    port: 35973
+    username: vpcd

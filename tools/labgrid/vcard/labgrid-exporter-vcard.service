@@ -1,0 +1,12 @@
+[Unit]
+Description=labgrid exporter — virtual Java Card (ai-legion-vcard; source of truth: specte-rs tools/labgrid/vcard/)
+After=network.target labgrid-coordinator.service
+Wants=vcard-javacard.service
+
+[Service]
+ExecStart=/usr/local/bin/labgrid-exporter -c 127.0.0.1:20408 -n ai-legion-vcard /etc/labgrid/exporter-vcard.yaml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

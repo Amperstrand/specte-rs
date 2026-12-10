@@ -1,0 +1,7 @@
+[Unit]
+Description=ensure vcard-javacard labgrid place exists (coordinator restart self-healing)
+After=labgrid-coordinator.service labgrid-exporter-vcard.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/labgrid-vcard-place-ensure.sh

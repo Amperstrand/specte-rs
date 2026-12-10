@@ -1,0 +1,16 @@
+[Unit]
+Description=Virtual Java Card: jCardSim 2.2.2 behind the Amperstrand VpcdBridge (labgrid place vcard-javacard; source of truth: specte-rs tools/labgrid/vcard/)
+After=network.target
+
+[Service]
+# The bridge is the card side: it connects to the reader-side listener of the lane pcscd
+# instance (pcscd-lane@vjavacard, card port 35973) and connects again every half second
+# while that instance is not running. A restart gives a clean card.
+ExecStart=/usr/bin/java -cp /opt/bench/vcard/vjavacard.jar:/opt/bench/vcard/jcardsim-unsigned.jar org.amperstrand.VpcdBridge 127.0.0.1 35973
+Restart=always
+RestartSec=2
+LogRateLimitIntervalSec=30s
+LogRateBurst=20
+
+[Install]
+WantedBy=multi-user.target
