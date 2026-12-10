@@ -307,6 +307,11 @@ class AStepWithoutAnAction(unittest.TestCase):
         res, d = self.play([look, look], MENU, [], absent=["sd"])
         self.assertEqual(verdict(res), (True, 2))
 
+    def test_a_look_that_expects_only_an_answer_does_not_make_the_action_wait(self):
+        look = {"expect": {"response": "Foo"}}
+        res, d = self.play([{"action": "click", "label": "Wallets"}, look], MENU, [shows(MENU)])
+        self.assertEqual((verdict(res)[:2], d.waits[0]), ((False, 1), R.FIRST_WAIT), "the look itself fails: there is no answer")
+
     def test_a_step_with_an_expectation_of_its_own_keeps_its_wait_before_a_look(self):
         click = {"action": "click", "label": "Generate new key", "expect": {"screen": "menu"}}
         look = {"expect": {"screen": "mnemonic_new"}}

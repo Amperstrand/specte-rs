@@ -256,11 +256,12 @@ def screen_part(expect: dict) -> dict:
 
 def look_ahead(expect: dict, after: dict) -> dict:
     """The expectation an action without one of its own borrows from the look that follows it,
-    which waits for a screen of its own. Nothing when there is none: the action has its own
-    expectation, nothing follows, or the next step is not a look or is a look in place."""
+    which waits for a screen of its own: the part of it that is about a screen. Nothing when there
+    is none: the action has its own expectation, nothing follows, or the next step is not a look or
+    is a look in place."""
     if expect or not after or step_kind(after) != LOOK or after.get("in_place"):
         return {}
-    return after.get("expect") or {}
+    return screen_part(after.get("expect") or {})
 
 
 def judge_host(screens: list[dict], expect: dict, resp: bytes | str | None, before: dict | None,
