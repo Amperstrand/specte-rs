@@ -1,0 +1,40 @@
+{
+ "before": {
+  "sha256": "88ac4f67a33152d9db127082e85b5d4ae960980bd40ac77f9596b35383ddd53b",
+  "bytes": 1617932,
+  "crc32": "0xabbac94a",
+  "commit": "7d4bf6e15714cea0497c22ca9b8401f7034a80fe",
+  "main": "7d4bf6e",
+  "of": "cd4e6de"
+ },
+ "with147": {
+  "sha256": "c226ff1964ee6fcba87d4183283ebca709f92708ee70b8bddb443ecd1b58b90e",
+  "bytes": 1618396,
+  "crc32": "0x7293e48b",
+  "commit": "3cf58619fed4bb61f5f50ea23b5fb778db365242",
+  "main": "3cf5861"
+ },
+ "now": {
+  "sha256": "3f259435a22473221e0186b276e7f2d6fcf2a462acf7c85a20511d7f4c56ab8c",
+  "bytes": 1619596,
+  "crc32": "0xc283e623",
+  "commit": "5a200cc0d832cf7c8ff625077274b1b2bae3cecc",
+  "main": "5a200cc",
+  "also": "59740cf"
+ },
+ "journey_tool": {
+  "commit": "c9cef04",
+  "pull_request": 156
+ },
+ "runs": {
+  "table_before": "2026-12-10T11:50:13Z",
+  "table_with_147": "2026-12-10T12:30:23Z",
+  "journeys_with_147": "2026-12-10T12:21:33Z",
+  "suites_with_147": "2026-12-10T12:34:25Z to 13:12:01Z",
+  "A": "2026-12-10T13:12:10Z",
+  "B": "2026-12-10T13:20:57Z",
+  "C": "2026-12-10T13:29:43Z",
+  "soak": "2026-12-10T11:59:40Z to 12:21:32Z",
+  "m1": "2026-12-10T07:13:36Z"
+ }
+}
