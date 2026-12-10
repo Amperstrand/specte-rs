@@ -136,17 +136,17 @@ the coordinator adds lines at each wake from what the lanes find.
 |---|---|---|---|
 | 1 | Milestone 1 on the image of the current `main`: the image built at fixed paths, the twelve journeys on the board; the result on #53 | coordinator, by hand (`build_image.py`, `hw_worker.py`) | #53. **Done 07:22Z**: twelve of twelve (`docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md`) |
 | 2 | Milestone 2: both story suites on the board, from the image of `main`, with the wallet; unsupported, skipped and failed kept apart; the stories that assume recorded answers named | coordinator, by hand (`hw_worker.py`, `run_stories.py`) | #54. **The proof run is made 07:46Z to 08:24Z**: 96 pass, 0 fail, 5 skipped at a step of the SD card, of 101 stories (`docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md`); the five of the card stay open |
-| 3 | P0: the review of a transaction is complete and can be read (every output and its destination, amounts, fee, change, the inputs, the warnings of mixed wallets and unknown inputs, locktime and version, cancellation, a confirmation bound to the transaction that was reviewed); slides scroll | `specte-rs-tx-review` | #144. In course: **#154** (draft, opened 12:26Z; in its independent review): the review is complete where the renderer gets it, and can be read |
+| 3 | P0: the review of a transaction is complete and can be read (every output and its destination, amounts, fee, change, the inputs, the warnings of mixed wallets and unknown inputs, locktime and version, cancellation, a confirmation bound to the transaction that was reviewed); slides scroll | `specte-rs-tx-review` | #144. **Done 15:14Z**: #154 merged (the review complete where the renderer gets it and read from pixels; a slide of the finger scrolls the page; the confirmation bound to the transaction that was reviewed); on the board 15:18Z to 16:08Z on the image with it (the journeys 12 of 12; the row `sign` of the table signed and mined; the suites 96 pass, 0 fail, 5 skipped). The slide on the panel is for a hand (#39, queued 16:18Z); the follow-ups are on #144 |
 | 4 | P0: boot, lock and what the host may ask: the table of every command in every session state, with tests and negative assertions | `specte-rs-session-authz` | #143. **Done 12:17Z**: #147 merged (the Rust model refuses the host until the PIN is set or entered, and again after `Lock device`, a card switch and a wipe); on the board 13:12Z to 13:38Z (#156, #160). For the owner: #148 (D1), #149. Open: #150 |
-| 5 | P0: characterization apart from genuine verification: a story and a port-map row say what they rest on; the obligations ledger is generated and feeds the work | `specte-rs-obligations` | #145. In course: **#155** (draft, opened 12:38Z; in its independent review): the generator, its tests and the ledger at four tiers; #157 and #158 opened by the lane |
-| 6 | Evidence manifest of every authoritative run (candidate tree, legacy revision, simulator hash, spec revision, toolchain, lock, suites, executor, crypto backend) | `specte-rs-evidence` | #82 |
-| 7 | Gate correctness: bounded false-green regression tests for the Robot step, counts, stale outputs, skips, timeouts, build status, stale binaries, the integrated tree | `specte-rs-gate-tests` | #90, #110. The brief is written (12:50Z): the coordinator's reading of the gate found five ways to a false PASS (checkpoint 3) |
+| 5 | P0: characterization apart from genuine verification: a story and a port-map row say what they rest on; the obligations ledger is generated and feeds the work | `specte-rs-obligations` | #145. **Done 16:01Z**: #155 merged (the generator, its 30 tests, the journal and the ledger at four tiers: 347 obligations owed, 5 in course, in 134 work units; `tools/obligations.py --check` exits 0 on `main`); for the owner: #170 (D1: the step of the gate); #157 and #158 proposed by the lane |
+| 6 | Evidence manifest of every authoritative run (candidate tree, legacy revision, simulator hash, spec revision, toolchain, lock, suites, executor, crypto backend) | `specte-rs-evidence` | #82. In course: the lane (`w16:p49`, `tools/evidence-manifest`), started 15:50Z: the tool, its tests and the first records of today; the rule of the gate stays with the owner |
+| 7 | Gate correctness: bounded false-green regression tests for the Robot step, counts, stale outputs, skips, timeouts, build status, stale binaries, the integrated tree | `specte-rs-gate-tests` | #90, #110. In course: the lane `specte-rs-gate-tests` (`w16:p46`), **paused at 14:50Z** (the rate limit of the plan) with six files uncommitted and #167 a draft. Its change to `tools/gate.sh` is an offer for the owner (D1): it is not merged in this window |
 | 8 | The second host as a deterministic worker, measured; a persisted job queue with immutable inputs | `specte-rs-second-host` | #55, #58. **First slice landed 13:32Z** (the lane `mission-hw`, #159): one command builds the image of a commit on the second host, 44 s there once prepared (`second_host.py`, 16 tests). The queue is not begun |
 | 9 | Persistence that is safe to build now (non-secret settings, atomic writes, corruption and deletion); one decision record for the rest | `specte-rs-persistence` | new issue |
 | 10 | Milestone 4: the QR rig (GM65, S20), the crates for QR and BC-UR, the steps that need a hand on #39 | `specte-rs-qr-rig` | #57 |
 | 11 | UX polish of the journeys: scrolling, clipping, long strings, errors; `take_clicked()` verified before any change | `specte-rs-ux-polish` | #72, #124 |
-| 12 | The surviving planted defects: tests that see a missing side effect, a wrong guard, an incomplete observation | `specte-rs-mutation` | #61, #94 |
-| 13 | Simulator throughput measured, then sharded | `specte-rs-sim-throughput` | #58 |
+| 12 | The surviving planted defects: tests that see a missing side effect, a wrong guard, an incomplete observation | `specte-rs-mutation` | #61, #94. In course: the lane (`w16:p4A`, `research/mutants-under-every-test`), started 15:51Z: the mutants of `rust/model` that survive every test of the crate, the tests that see them, the seven defects of the tool |
+| 13 | Simulator throughput measured, then sharded | `specte-rs-sim-throughput` | #58. **First slice 15:42Z**: #168 (the Hermes lane): the three story suites on four loopbacks in 222 s, where the board takes 38 minutes (`rust/board/tools/loopback_shard.py`). The steps of the gate itself are not sharded |
 | 14 | The board asks what #147 closes: the `reset` journey sends the words of the host to a device without a PIN, and taps nothing | coordinator, by hand | **Done 13:45Z**: #156 and #160 (on the image before #147 the request opened a panel over the PIN pad) |
 
 The owner's split of agent effort, to be kept in view at each wake: about 35 % genuine
@@ -342,3 +342,89 @@ the next units.
     may ask, the table and the suites too); `specte-rs-gate-tests` when a place beside the
     coordinator frees; the queue of unit 8 from the ledger of unit 5; checkpoint 4 at about
     15:30Z.
+- 2026-12-10T16:17Z, checkpoint 4 (9 h 22 min in). **`main` at `eb0d4eb`.** The board: on the
+  image of `eb0d4eb` (`3227c742…`, 1,675,644 bytes, crc32 `0xce70afa3`; the bytes of every
+  commit since #153: #169, #168, #165 and #155 change nothing of the firmware) since 16:11Z,
+  **held for the run in course** (the journeys, the table, the suites; the end near 17:00Z;
+  written once, after the whole flash was read to `specte-before-20261210-161125.bin`). Before
+  it, the image of `6ae223f` (`06009610…`), with #154, ran from 15:18Z to 16:08Z. **Milestones:
+  1 done (#53). 2: made a third time on the image with #154 (96 pass, 0 fail, 5 skipped at the
+  SD card, of 101); the five of the card stay on #54, and #172 (the storage seam, the Hermes
+  session `w16:p48`) is in course as a draft. 3 ("it runs by itself"): this window is its
+  proof run, eighteen merges by the coordinator's wakes, each with the gate on the union and
+  the evidence on the pull request; the decisions it leaves are counted below. 4 (the QR rig):
+  not begun here; the QR evidence is with the Hermes session `w16:p48`.**
+  - **Merges since checkpoint 3 (nine):** #163 (13:51Z, that note), #162 (13:54Z, the timings
+    of a gate run), #164 (14:03Z, the coordinator's watchdog, with no model), **#154 (15:14Z,
+    P0)**, **#153 (15:33Z, the research lane's landing)**, #169 (15:39Z), #168 (15:42Z) and
+    #165 (15:45Z), three of the Hermes lane `w16:p2H`, and **#155 (16:01Z, the obligations
+    ledger)**. Since the open: eighteen; `main` has 22 commits more than at the open.
+  - **Genuine functionality added: #154.** The review of a transaction is complete where the
+    renderer gets it and is read from pixels by a test; a slide of the finger scrolls the page,
+    a row for a row, to the last row and never past it, and a finger that slid taps nothing; the
+    confirmation is bound to the transaction that was reviewed (nothing is signed without a
+    confirmation that names the digest of the bytes to sign, nor for another transaction, nor
+    where no row of the page is on the screen). An independent review before the merge found
+    seven assertions that could not fail (`611862e` closes them); its other findings are
+    follow-ups on #144. Stand-ins left: no change (the port keeps nothing, and has no QR, no
+    USB, no card; #172, in course, is the seam the card needs).
+  - **The board, on #154** (the image of `6ae223f`, `06009610…`, 15:18Z to 16:08Z, one write):
+    the journeys 12 of 12; the table of the host 23 requests, 32 checks, the row `sign`
+    answered after one tap on `Confirm` and mined by Bitcoin Core; the suites 96 pass, 0 fail,
+    5 skipped. **A limit, said plainly: nothing that the console can drive moves a finger on
+    the page.** The slide on the panel is on #39 for a hand (queued 16:18Z; nothing to flash:
+    the board is on an image that has #154). On the image before it (`3f259435…`) the journeys
+    passed every time they ran: with #147 and with the check of #156, and the soak of four
+    runs from 13:55Z to 14:24Z, 12 of 12 each.
+  - **Two records are stale where the tree moved, and say so:** the ledger of #155 has its
+    tiers B, C and D on trees before this `main` (tier B: a tree before #154 changed the
+    crates); the journal of the baseline of the mutants is that of 2026-12-09. Both are units
+    in course or named as next steps on their pull requests.
+  - **An error of the coordinator, corrected.** From 15:21Z to 15:28Z the gate worktree had
+    the branch of the research lane checked out; a branch is one reference for every worktree,
+    so the lane's own merge commit (`53c9c03`) was left out of the history of #153 for the
+    coordinator's (`24ca274`: the same two parents, the same tree). Said on #153. From now on
+    the gate worktree stays detached, and no branch of a lane is checked out there. A second
+    one, with no effect: `hw_worker.py --then` takes one string; a call of 16:09:38Z with
+    `{console}` apart stopped at its own argument parsing and took nothing (`SEATS.md`).
+  - **The rate limit of the plan.** A second limit, by request and not by five hours ("Rate
+    limit reached for requests"), fell on two lanes at 14:35Z and 14:45Z with six to eight
+    sessions on one plan; each stop cost five minutes. The runner of the lanes waits it out
+    now (`lanes/runner.sh`), and the gate-tests lane was paused at 14:50Z for it.
+  - Simulator results: the gate of each of the nine merges, PASS; two minutes and a quarter
+    each, one gate at a time on the host (the gates of another session ran from 15:51Z, and
+    the gate of #155 waited for them).
+  - Independent verification: on the board, the journeys (their keys against their own
+    derivation, their signatures judged by Bitcoin Core) and the stories; on the host,
+    `cargo host-test` of the device and of the renderer on the union of #154 (device
+    87 + 10 + 3 + 1, render 11 + 8), the thirty tests of the tool of #155, the Python tool tests that the gate does
+    not run (ten files, before each merge that could touch them), and the nightly suite of
+    #153 on three executors (the lane's).
+  - Open failures: none. **Open for the owner:** #149 (four points), #148 (D1), #170 (D1: the
+    step of the gate for the ledger), #167 (D1, when its lane resumes: the false greens of the
+    gate), #173 (D1: a recovery session's change to the waits of the harness, not this
+    window's), #82 (the reference firmware and the rule of the gate), the words of
+    `INV.review-read-whole` (the ledger says "before Confirm can be pressed"; #154 keeps
+    `Confirm` at every position, as in the legacy), #157 and #158 (proposed by the lane of
+    #155), and what is on #144 as not done (the animation of the slide; a `touch` line for the
+    simulators; the warning on a derivation index far from the last one used).
+  - Active lanes: `specte-rs-evidence` (`w16:p49`, unit 6, #174 a draft) and
+    `specte-rs-mutation` (`w16:p4A`, unit 12), both started at 15:50Z from `ce72164`;
+    `specte-rs-gate-tests` paused. Closed since checkpoint 3: `specte-rs-tx-review` (15:07Z;
+    worktree, build directory of 7.8 GB and branch removed) and `specte-rs-obligations`
+    (15:52Z; worktree, build directory of 2.8 GB and branch removed; the local branch of #170
+    stays). Other sessions on this repository: the Hermes lane `w16:p2H` (its three pull
+    requests merged at the wakes), the Hermes session `w16:p48` (#172, the storage seam of
+    #136; the QR evidence of #138), a recovery session (#173), and the lane `mission-hw`
+    (`w16:p3X`), which relays the owner's words. Queues: none. Memory: 5.9 to 6.8 GB
+    available with two lanes. Disk: 89 GB free. Throughput: the image builds in 38 s; the
+    journeys hold the board 7 minutes, the table 4, the suites 37.
+  - The owner's words of the afternoon, relayed by `mission-hw`: 14:13Z, #154 and #155 are to
+    land; 14:58Z, #153 and #154 are to land as soon as practical because other lanes wait on
+    them. Both orders are met.
+  - Next: the result of the board on the image of `eb0d4eb` (near 17:00Z) and its record;
+    #174 and the pull request of `specte-rs-mutation` at the wakes; #172 when the Hermes
+    session leaves it ready (a change to the firmware: the gate, then the board); the
+    gate-tests lane resumed when a place beside the coordinator frees; the close-out of the
+    window: the last image on the board verified, the ledger (checkpoint 5), the dispositions
+    on #56.

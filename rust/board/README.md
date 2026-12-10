@@ -70,6 +70,22 @@ serves that loopback to the story tool as a console (`tools/run_stories.py --tar
 against the wallet on the host, with no board, which is where a board run of the suites shows
 its failures first (#136).
 
+`rust/board/tools/loopback_shard.py` runs the story suites on several loopbacks at once:
+every shard is its own loopback, its own console port and its own story ids, and what comes
+out is the union of the shards, judged as the story tool judges it. A story's time is pacing,
+not computing, so this cuts the wall time nearly by the number of loopbacks. With four
+loopbacks and the real wallet, the recorded suite took 86 s and the edge suite 124 s, against
+5 min 16 s and 7 min 57 s one after the other on one loopback; the three suites (101 stories)
+took 222 s in all and gave the same 96 pass, 5 skipped and 0 fail as the board, which took
+38 minutes for them (`docs/research/experiments/2026-12-10-simulated-hardware-first.md`). It
+takes the example built for the host: the crate's default target is the board's, so build it
+with `--target x86_64-unknown-linux-gnu`, as `cargo host-run` does.
+
+```
+python3 rust/board/tools/loopback_shard.py --loopback <the example built for the host> \
+    --spec 8eab8c3 --shards 4 --real --out build/shards
+```
+
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
 hash functions (`low-memory` of `specte-crypto`). The board's profile is `opt-level = "s"`
@@ -98,7 +114,10 @@ The rows are of six builds of one commit (`66d823a`), each in a build directory 
 measured by the board window of 2026-12-09 (report 5). With the profile in the manifest, the
 same two builds of `main` of 2026-12-09 (after #25, #48 and #49) give: the recorded answers
 730,356, 80 and 7,768 (1,366,716 left); the real wallet 1,585,760, 84 and 8,232 (511,308
-left); the real wallet at `3` does not link, 5,856 over.
+left); the real wallet at `3` does not link, 5,856 over. With the review of a transaction
+whole and the slide on the page (#144), the real wallet is 1,632,924, 84 and 8,384
+(464,144 left), 12,032 bytes of text more than `main` at `5a200cc` (1,620,892, 84 and
+8,256: 476,176 left).
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
@@ -195,8 +214,12 @@ thing it carries is the first screen. The rules are in the module docs of
   called, `calls`, `last_us`, `worst_us` and `total_us` in microseconds
   (`specte_device::timed`); `null` where the answers are recorded.
 - A tap on the panel does what the command of the widget it lands on does, and is
-  answered with the same lines. Each pointer event is reported too, as before: one
-  `{"event":"pointer",..}` line per event.
+  answered with the same lines. A finger that moves scrolls the page that is up, a row of
+  the page for a row of its way, and taps nothing (`specte_device::Session::touch`, #144);
+  a push past an end of the page, even less than a row, is forgotten, so that the way back
+  starts at once.
+  Each pointer event is reported too, as before: one `{"event":"pointer",..}` line per
+  event; the slide itself has no line of the console.
 
 The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
 the firmware). It stores nothing, so a reset starts it over blank. With the feature `wallet`

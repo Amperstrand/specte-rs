@@ -1,0 +1,132 @@
+{
+ "target": "rust_sim",
+ "steps": [
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Confirm your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Generate new key",
+    "Enter recovery phrase",
+    "Import recovery phrase",
+    "Load key",
+    "Device settings"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Generate new key"
+  },
+  {
+   "screen": "NewMnemonicScreen",
+   "popup": false,
+   "title": "Your recovery phrase:",
+   "note": "Write it down and never show it to anybody.",
+   "buttons": [
+    " Back",
+    " Done"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Done"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Wallets",
+    "Master public keys",
+    "Deterministic derivation (BIP-85)",
+    "Scan QR code",
+    "Open SD card file",
+    "Lock device",
+    "Settings"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Master public keys"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "Select the key",
+   "note": "Current account number: 0",
+   "buttons": [
+    "Single key",
+    "Multisig",
+    "Show more keys",
+    "Change account number",
+    "Enter custom derivation",
+    "Export all keys for this account",
+    "Export multiple accounts",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Single key"
+  },
+  {
+   "screen": "XPubScreen",
+   "popup": false,
+   "title": "Your master public key",
+   "note": "",
+   "buttons": [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Save to SD"
+  },
+  {
+   "screen": "Alert",
+   "popup": false,
+   "title": "Saved!",
+   "note": "",
+   "buttons": [
+    "Close"
+   ]
+  }
+ ]
+}

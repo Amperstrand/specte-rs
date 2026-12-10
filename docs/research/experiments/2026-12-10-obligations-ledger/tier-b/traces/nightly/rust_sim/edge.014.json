@@ -1,0 +1,94 @@
+{
+ "target": "rust_sim",
+ "steps": [
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Confirm your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Generate new key",
+    "Enter recovery phrase",
+    "Import recovery phrase",
+    "Load key",
+    "Device settings"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Import recovery phrase"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What to use for import?",
+   "note": "\n",
+   "buttons": [
+    "Scan QR code",
+    "Open SD card file",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Open SD card file"
+  },
+  {
+   "screen": "Alert",
+   "popup": false,
+   "title": "Host error",
+   "note": "",
+   "buttons": [
+    "OK"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Generate new key",
+    "Enter recovery phrase",
+    "Import recovery phrase",
+    "Load key",
+    "Device settings"
+   ]
+  }
+ ]
+}

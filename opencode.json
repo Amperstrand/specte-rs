@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "simple": {
+      "mode": "all",
+      "model": "zai-coding-plan/glm-5.4",
+      "description": "A short, mechanical task: the review of one diff, rows of a ledger, a formatting pass, a rename. The default model with a small reasoning effort, as a subagent from a session or as the agent of a one-shot run. Anything that decides a design, or that touches a file which judges the work, stays with the default.",
+      "variant": "low",
+      "prompt": "{file:docs/prompts/simple-subagent.md}"
+    }
+  }
+}

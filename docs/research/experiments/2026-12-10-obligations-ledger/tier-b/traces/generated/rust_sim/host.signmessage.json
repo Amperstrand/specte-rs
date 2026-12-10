@@ -1,0 +1,81 @@
+{
+ "target": "rust_sim",
+ "steps": [
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Enter recovery phrase"
+  },
+  {
+   "step": "action",
+   "kind": "mnemonic",
+   "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Done"
+  },
+  {
+   "screen": "Prompt",
+   "popup": true,
+   "title": "Sign message with private key at m/84h/1h/0h/0/0?",
+   "note": "",
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Confirm"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "signmessage m/84h/1h/0h/0/0 ascii:hello specter",
+   "response": "IMk9iO6Z5z/gTVTfi7ulWRpezRLcfczNZI6ZrAIcpQT7Nua0/sRq1ACzJt2v6jULruejeJ0ZLJ2o9imjCTMAPdk="
+  },
+  {
+   "screen": "Prompt",
+   "popup": true,
+   "title": "Sign message with private key at m/84h/1h/0h/0/0?",
+   "note": "",
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Cancel"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "signmessage m/84h/1h/0h/0/0 ascii:hello specter",
+   "response": "error: User cancelled"
+  }
+ ]
+}
