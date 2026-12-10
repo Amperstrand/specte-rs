@@ -66,6 +66,7 @@ COVERAGE = {"stories": re.compile(r"^stories: (\d+)"),
             "states": re.compile(r"^states: \d+/(\d+) seen")}
 STORY_LINE = re.compile(
     r"^(?P<story>\S+)\s+(?P<verdict>PASS|FAIL|SKIP)\s+(?P<done>\d+)/(?P<steps>\d+) steps\s+(?P<seconds>[\d.]+) s"
+    r"|^(?P<not_run>\S+)\s+NONE\s+(?:not run:|\d+ steps\s+[\d.]+ s)"
 )
 COUNTS = ("tests", "passed", "failed", "skipped", "other")
 SKIP_DIRS = {"target", ".git", "node_modules", "__pycache__", ".venv"}
@@ -413,7 +414,8 @@ def suite_log(path: Path) -> dict | None:
     if path.stat().st_size > LOG_BYTES:
         return None
     lines = path.read_text(errors="replace").splitlines()
-    found = [match.groupdict() for match in map(STORY_LINE.match, lines) if match]
+    found = [{"story": match["story"] or match["not_run"], "verdict": match["verdict"] or "NONE"}
+             for match in map(STORY_LINE.match, lines) if match]
     last = next((line for line in reversed(lines) if line.strip()), "")
     summary = None
     if last.startswith("{"):
@@ -443,10 +445,9 @@ def read_suite_log(run: Readings, path: Path) -> None:
     say = lambda where: run.source(path, where)  # noqa: E731
     summary, lines = log["summary"], log["lines"]
     run.kinds.append("story suite")
-    from_lines = {"tests": len(lines), "passed": sum(1 for m in lines if m["verdict"] == "PASS"),
-                  "failed": sum(1 for m in lines if m["verdict"] == "FAIL"),
-                  "skipped": sum(1 for m in lines if m["verdict"] == "SKIP"),
-                  "other": sum(1 for m in lines if m["verdict"] not in ("PASS", "FAIL", "SKIP"))}
+    by_line = Counter(line["verdict"] for line in lines)
+    from_lines = {"tests": len(lines), "passed": by_line["PASS"], "failed": by_line["FAIL"],
+                  "skipped": by_line["SKIP"], "other": by_line["NONE"]}
     if summary is None:
         run.suite(path.stem, "story suite", say("its lines"), from_lines, complete=False,
                   why="no summary line: the run did not end here, or its end is not in this file")
@@ -466,7 +467,8 @@ def read_suite_log(run: Readings, path: Path) -> None:
                "skipped": summary.get("skipped"), "other": summary.get("not_judged")}, complete=True, traces=kept)
     run.suite(name, "story suite", say("the lines of the log"), from_lines, complete=True, traces=kept)
     identity = summary.get("identity") if isinstance(summary.get("identity"), dict) else {}
-    run.executor(str(summary["target"]), say("summary.target"), board=identity.get("board"))
+    run.executor(str(summary["target"]), say("summary.target"),
+                 **({"board": identity["board"]} if "board" in identity else {}))
     if "spec" in identity:
         for fact in ("oracle.spec_names", "spec.revision"):
             run.state(fact, identity["spec"], say(f"summary.identity.spec"))
@@ -585,7 +587,7 @@ def check(manifest: dict, tree: Path | None, legacy_root: Path | None) -> list[s
         for reading in found:
             said = pick(reading.get("value"))
             name = label if len(found) == 1 else f"{label} [{reading.get('from')}]"
-            now = against(said) if callable(against) else against
+            now = None if said is None else against(said) if callable(against) else against
             if said is None:
                 rows.append(f"not said  {name}: {fact.get('why') or 'null in the manifest'}")
             elif now is None:
@@ -667,10 +669,11 @@ def make(directory: Path, out: Path | None, record: Path | None) -> int:
 
 def run_check(path: Path, tree: Path | None, legacy_root: Path | None) -> int:
     rows = check(load_manifest(path), tree, legacy_root)
-    print("\n".join(rows) if rows else "nothing to compare: the manifest states no fact a tree can answer")
-    if any(row.startswith("DIFFERS") for row in rows):
-        return 1
-    return 0 if any(not row.startswith("not said") for row in rows) else 2
+    compared = [row for row in rows if not row.startswith("not said")]
+    if not compared:
+        print("nothing to compare: the manifest states no fact that this tree and this root answer")
+    print("\n".join(rows))
+    return 1 if any(row.startswith("DIFFERS") for row in compared) else 0 if compared else 2
 
 
 def main(argv: list[str] | None = None) -> int:
