@@ -968,63 +968,63 @@ What this says. The gate builds its simulator without the feature `wallet` (`too
 | 17 | 12 stories that pass at tier A on `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough | 12 |   | the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does) | B, C, D |
 | 18 | 3 stories that pass at tier A on `a recorded answer` and compare it: keep the comparison where the answer is computed, with the real wallet | 3 |   | the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does) | B, C, D |
 | 19 | 18 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough | 18 |   | the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does) | B, C, D |
-| 20 | 1 story that pass at tier A on `mnemonic_is_valid` and compare it: keep the comparison where the answer is computed, with the real wallet | 1 |   | the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does) | B, C, D |
-| 21 | 1 story that pass at tier A on `show_message`, `sign_message` and compare it: keep the comparison where the answer is computed, with the real wallet | 1 |   | the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does) | B, C, D |
+| 20 | 1 story that passes at tier A on `mnemonic_is_valid` and compares it: keep the comparison where the answer is computed, with the real wallet | 1 |   | the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does) | B, C, D |
+| 21 | 1 story that passes at tier A on `show_message`, `sign_message` and compares it: keep the comparison where the answer is computed, with the real wallet | 1 |   | the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does) | B, C, D |
 | 22 | 2 stories that pass at tier A on `check_wallet` and compare it: keep the comparison where the answer is computed, with the real wallet | 2 |   | the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does) | B, C, D |
 | 23 | 8 host commands no story sends: a story for each, judging its answer and its panel | 8 |   | a story sends the command and judges its answer and its panel | A, B |
 | 24 | the 17 label rows the view model never draws: draw them, or take them out of the template | 17 |   | the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires | A, D |
 | 25 | the 2 inputs with no transition behind them: a transition each, and a story that drives it | 2 |   | the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires | A, D |
-| 26 | stories for the 1 transitions of `boot` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 27 | stories for the 1 transitions of `alert-pin` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 26 | stories for the 1 transition of `boot` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 27 | stories for the 1 transition of `alert-pin` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
 | 28 | stories for the 2 transitions of `mnemonic-new` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
 | 29 | stories for the 2 transitions of `mnemonic-recover` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
 | 30 | stories for the 2 transitions of `modal-mnemonic` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
 | 31 | stories for the 2 transitions of `mnemonic-imported` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
-| 32 | stories for the 1 transitions of `storage-select` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 32 | stories for the 1 transition of `storage-select` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
 | 33 | stories for the 4 transitions of `alert-key` no story fires | 4 |   | a story fires the transition and judges the screen it leads to | A |
 | 34 | stories for the 3 transitions of `input-passphrase` no story fires | 3 |   | a story fires the transition and judges the screen it leads to | A |
-| 35 | stories for the 1 transitions of `prompt-mnemonic` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 36 | stories for the 1 transitions of `mnemonic-export` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 37 | stories for the 1 transitions of `alert-mnemonic` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 38 | stories for the 1 transitions of `host-settings-usb` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 35 | stories for the 1 transition of `prompt-mnemonic` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 36 | stories for the 1 transition of `mnemonic-export` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 37 | stories for the 1 transition of `alert-mnemonic` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 38 | stories for the 1 transition of `host-settings-usb` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
 | 39 | stories for the 2 transitions of `pin-change-old` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
-| 40 | stories for the 1 transitions of `prompt-reboot` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 40 | stories for the 1 transition of `prompt-reboot` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
 | 41 | stories for the 2 transitions of `prompt-setlabel` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
 | 42 | stories for the 2 transitions of `prompt-slip77` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
-| 43 | stories for the 1 transitions of `numeric-account` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 44 | stories for the 1 transitions of `derivation-input` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 45 | stories for the 1 transitions of `xpubs-save` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 46 | stories for the 1 transitions of `alert-xpub` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 43 | stories for the 1 transition of `numeric-account` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 44 | stories for the 1 transition of `derivation-input` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 45 | stories for the 1 transition of `xpubs-save` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 46 | stories for the 1 transition of `alert-xpub` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
 | 47 | stories for the 2 transitions of `alert-xpubs` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
-| 48 | stories for the 1 transitions of `xpubs-create` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 48 | stories for the 1 transition of `xpubs-create` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
 | 49 | stories for the 3 transitions of `wallet-name` no story fires | 3 |   | a story fires the transition and judges the screen it leads to | A |
 | 50 | stories for the 3 transitions of `bip85-entropy` no story fires | 3 |   | a story fires the transition and judges the screen it leads to | A |
-| 51 | stories for the 1 transitions of `bip85-wif` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 52 | stories for the 1 transitions of `bip85-xprv` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 53 | stories for the 1 transitions of `alert-bip85` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 51 | stories for the 1 transition of `bip85-wif` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 52 | stories for the 1 transition of `bip85-xprv` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 53 | stories for the 1 transition of `alert-bip85` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
 | 54 | stories for the 2 transitions of `prompt-set` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
-| 55 | stories for the 1 transitions of `storage-flash` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 56 | stories for the 1 transitions of `storage-media` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 55 | stories for the 1 transition of `storage-flash` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 56 | stories for the 1 transition of `storage-media` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
 | 57 | stories for the 3 transitions of `storage-name` no story fires | 3 |   | a story fires the transition and judges the screen it leads to | A |
 | 58 | stories for the 2 transitions of `prompt-file` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
-| 59 | stories for the 1 transitions of `menu-main` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 60 | stories for the 1 transitions of `blinding-key` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 61 | stories for the 1 transitions of `wallet-address` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 62 | stories for the 1 transitions of `wallet-menu` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 63 | stories for the 1 transitions of `alert-wallet` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
-| 64 | stories for the 1 transitions of `wallet-rename` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 59 | stories for the 1 transition of `menu-main` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 60 | stories for the 1 transition of `blinding-key` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 61 | stories for the 1 transition of `wallet-address` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 62 | stories for the 1 transition of `wallet-menu` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 63 | stories for the 1 transition of `alert-wallet` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 64 | stories for the 1 transition of `wallet-rename` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
 | 65 | stories for the 2 transitions of `prompt-wallet` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
 | 66 | stories for the 3 transitions of `prompt-sighash` no story fires | 3 |   | a story fires the transition and judges the screen it leads to | A |
 | 67 | stories for the 2 transitions of `prompt-already` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
 | 68 | stories for the 2 transitions of `prompt-unknown` no story fires | 2 |   | a story fires the transition and judges the screen it leads to | A |
-| 69 | stories for the 1 transitions of `alert-tx` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
+| 69 | stories for the 1 transition of `alert-tx` no story fires | 1 |   | a story fires the transition and judges the screen it leads to | A |
 | 70 | stories for the 8 states of `alert` no story reaches | 8 |   | a story reaches the state and judges what it shows | A |
-| 71 | stories for the 1 states of `blinding` no story reaches | 1 |   | a story reaches the state and judges what it shows | A |
-| 72 | stories for the 1 states of `mnemonic` no story reaches | 1 |   | a story reaches the state and judges what it shows | A |
-| 73 | stories for the 1 states of `modal` no story reaches | 1 |   | a story reaches the state and judges what it shows | A |
+| 71 | stories for the 1 state of `blinding` no story reaches | 1 |   | a story reaches the state and judges what it shows | A |
+| 72 | stories for the 1 state of `mnemonic` no story reaches | 1 |   | a story reaches the state and judges what it shows | A |
+| 73 | stories for the 1 state of `modal` no story reaches | 1 |   | a story reaches the state and judges what it shows | A |
 | 74 | stories for the 6 states of `prompt` no story reaches | 6 |   | a story reaches the state and judges what it shows | A |
 | 75 | port/map.json: the 53 rows that are `no test`: a story in each row's `tests` | 53 |   | port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate | A |
-| 76 | port/map.json: the 1 rows that are `no ui element`: a story in each row's `tests` | 1 |   | port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate | A |
+| 76 | port/map.json: the 1 row that is `no ui element`: a story in each row's `tests` | 1 |   | port/map.json names a story in the row's `tests`: one that passed on the three executors of the gate | A |
 | 77 | the legacy's `gui/screens/alert`: 1 screen stubbed, specified or missing | 1 |   | every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported` | A |
 | 78 | the legacy's `apps/label`: 1 screen stubbed, specified or missing | 1 |   | every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported` | A |
 | 79 | the legacy's `apps/blindingkeys/app`: 1 screen stubbed, specified or missing | 1 |   | every template it uses is drawn whole, and each of its spec rows is done in port/map.json: the item is `ported` | A |

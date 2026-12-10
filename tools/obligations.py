@@ -1228,21 +1228,24 @@ def build_units(obligations: list, journeys: list) -> list:
                 units.append(u)
     taken = {c for u in units for c in u["closes"]}
     plural = lambda n, word, words=None: f"{n} {word if n == 1 else words or word + 's'}"
+    verb = lambda n, one, many: one if n == 1 else many
     group("stand-in", lambda e: (tuple(sorted({x[1] for x in e["cannot_see"]})) or ("a recorded answer",),
                                not e["blind"] if e["cannot_see"] else e["judged"] in ("the story", "the story, a shape of it")),
-          lambda k, es: f"{plural(len(es), 'story', 'stories')} that pass at tier A on {', '.join('`' + x + '`' for x in k[0])} and compare it: "
+          lambda k, es: f"{plural(len(es), 'story', 'stories')} that {verb(len(es), 'passes', 'pass')} at tier A on {', '.join('`' + x + '`' for x in k[0])} and {verb(len(es), 'compares', 'compare')} it: "
           "keep the comparison where the answer is computed, with the real wallet"
-          if k[1] else f"{plural(len(es), 'story', 'stories')} that pass at tier A on {', '.join('`' + x + '`' for x in k[0])} that no "
-          "expectation of theirs can see: make them see it, or say why the other evidence is enough", taken)
+          if k[1] else f"{plural(len(es), 'story', 'stories')} that {verb(len(es), 'passes', 'pass')} at tier A on {', '.join('`' + x + '`' for x in k[0])} that no "
+          f"expectation of {verb(len(es), 'its', 'theirs')} can see: make {verb(len(es), 'it', 'them')} see it, or say why the other evidence is enough", taken)
     group("host-command", lambda e: (), lambda k, es: f"{plural(len(es), 'host command')} no story sends: a story for each, judging its answer and its panel", taken)
     group("renderer", lambda e: e["kind"],
-          lambda k, es: f"the {len(es)} label rows the view model never draws: draw them, or take them out of the template" if k == "row"
-          else f"the {len(es)} inputs with no transition behind them: a transition each, and a story that drives it", taken)
+          lambda k, es: f"the {plural(len(es), 'label row', 'label rows')} the view model never draws: draw {verb(len(es), 'it', 'them')}, or take "
+          f"{verb(len(es), 'it', 'them')} out of the template" if k == "row"
+          else f"the {plural(len(es), 'input', 'inputs')} with no transition behind {verb(len(es), 'it', 'them')}: a transition each, and a story "
+          "that drives it", taken)
     group("transition", lambda e: (family(e["id"].split(".")[1]), bool(e.get("needs_peripheral"))),
-          lambda k, es: f"stories for the {len(es)} transitions of `{k[0]}` no story fires" + (" (they need a peripheral)" if k[1] else ""), taken)
+          lambda k, es: f"stories for the {plural(len(es), 'transition', 'transitions')} of `{k[0]}` no story fires" + (" (they need a peripheral)" if k[1] else ""), taken)
     group("state", lambda e: (family(e["id"].split(".")[1]), bool(e.get("needs_peripheral"))),
-          lambda k, es: f"stories for the {len(es)} states of `{k[0]}` no story reaches" + (" (they need a peripheral)" if k[1] else ""), taken)
-    group("port-map-row", lambda e: e["port_map"], lambda k, es: f"port/map.json: the {len(es)} rows that are `{k}`: a story in each row's `tests`", taken)
+          lambda k, es: f"stories for the {plural(len(es), 'state', 'states')} of `{k[0]}` no story reaches" + (" (they need a peripheral)" if k[1] else ""), taken)
+    group("port-map-row", lambda e: e["port_map"], lambda k, es: f"port/map.json: the {plural(len(es), 'row', 'rows')} that {'is' if len(es) == 1 else 'are'} `{k}`: a story in each row's `tests`", taken)
     group("legacy-item", lambda e: e["id"].rsplit(".", 1)[0], lambda k, es: f"the legacy's `{k.split('.', 1)[1].replace('.', '/')}`: {plural(len(es), 'screen', 'screens')} stubbed, specified or missing", taken)
     group("divergence", lambda e: e["id"], lambda k, es: es[0]["title"], taken)
     for n, u in enumerate(units, 1):
