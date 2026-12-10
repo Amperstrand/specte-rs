@@ -677,7 +677,7 @@
       "arg": "file",
       "when": "storage.pick == 'delete'",
       "to": "alert.key_deleted",
-      "push": "storage.flash",
+      "push": null,
       "source": "src/keystore/flash.py:350-353,294-306 (delete_mnemonic returns True -> the alert, then the storage menu loop); probe 2026-12-06 (alert 'Your key is deleted.', OK, the storage menu, the file is gone)"
     },
     {

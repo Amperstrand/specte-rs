@@ -1,14 +1,20 @@
-//! The ways back that showed a screen twice (#177, #132). Eight rows of the flows pushed a
+//! The ways back that showed a screen twice (#177, #132, #188). Eight rows of the flows pushed a
 //! name that was on the stack already: the row that had entered the screen they start from
 //! pushed it. The `$pop` of the way back took the second name and left the first, so the
 //! screen under showed twice where the legacy shows it once (src/apps/bip85.py:118-142,
-//! src/keystore/ram.py:401-411, src/apps/wallets/manager.py:112-146). The rows push nothing
-//! now, and the way back takes the one entry.
+//! src/keystore/ram.py:401-411, src/apps/wallets/manager.py:112-146). Seven more rows did the
+//! same, on the QR alert of BIP-85, on the storage on flash and on the creation of a wallet from
+//! the screen of a master public key (src/apps/bip85.py:112-142, src/keystore/flash.py:275-362,
+//! src/apps/xpubs/xpubs.py:349-379). The rows push nothing now, and the way back takes the one
+//! entry.
 //!
 //! spec/stories/ways_back_v1.json walks the same ways as the legacy simulator showed them.
-//! What is held here is what a story cannot see: the stack as it was before the detour. The
-//! name screen entered by the `title` of the address screen is left out: the model takes no
-//! click on a title.
+//! What is held here is what a story cannot see: the stack as it was before the detour. Left
+//! out: the name screen entered by the `title` of the address screen, since the model takes no
+//! click on a title; the way back after a delete on flash, since no action of the model takes
+//! the `select` row (the table is held instead, and the spec model walks the way); and the
+//! wallet made at the end of the chain of the master public keys, since the guard of the row
+//! that takes Done names `new wallet name`, a name with spaces that no model reads.
 
 use specte_model::*;
 use std::collections::BTreeMap;
@@ -19,6 +25,8 @@ const OK_KEY: &str = "\u{F00C}";
 const SETTINGS: &str = "\u{F013} Settings";
 const EDIT: &str = "\u{F040} Change the name";
 const TRASH: &str = "\u{F014} Delete wallet";
+const FLASH_STORAGE: &str = "Flash & SD card storage";
+const CREATE_WALLET: &str = "\u{F067} Create wallet";
 
 fn click(model: &mut Model, label: &str) {
     model
@@ -59,6 +67,71 @@ fn at_the_wallet() -> Model {
     );
     click(&mut model, "Default");
     assert_eq!((model.state.as_str(), stack(&model)), ("wallet.address", vec!["wallets.list"]));
+    model
+}
+
+/// A model on the screen of the mnemonic derived by BIP-85, the index left at its default.
+fn at_the_bip85_mnemonic() -> Model {
+    let mut model = device_with_a_key();
+    click(&mut model, "Deterministic derivation (BIP-85)");
+    click(&mut model, "12-word mnemonic");
+    model.act(&Action::Key(OK_KEY.into())).expect("OK");
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("bip85.mnemonic", vec!["menu.main", "bip85.menu"])
+    );
+    model
+}
+
+/// A model on the menu of the storage on flash, over the settings.
+fn at_the_storage_of_the_flash() -> Model {
+    let mut model = device_with_a_key();
+    click(&mut model, "Settings");
+    click(&mut model, FLASH_STORAGE);
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("storage.flash", vec!["menu.main", "settings"])
+    );
+    model
+}
+
+/// The key is saved under the name `My key`: the model is on the alert that says so.
+fn saved_to_the_flash(model: &mut Model) {
+    click(model, "Save key");
+    click(model, "Internal flash");
+    model.act(&Action::Text("My key".into())).expect("typed");
+    click(model, DONE);
+    assert_eq!(
+        (model.state.as_str(), stack(model)),
+        ("alert.key_stored", vec!["menu.main", "settings", "storage.flash"]),
+        "the alert puts no entry of its own on the stack"
+    );
+}
+
+/// From the alert of the storage to the main menu: the storage menu once, the settings, the
+/// main menu.
+fn leaves_the_storage(model: &mut Model) {
+    click(model, "OK");
+    assert_eq!(
+        (model.state.as_str(), stack(model)),
+        ("storage.flash", vec!["menu.main", "settings"]),
+        "the storage menu is back, once"
+    );
+    click(model, BACK);
+    assert_eq!((model.state.as_str(), stack(model)), ("settings", vec!["menu.main"]), "one Back reaches the settings");
+    click(model, BACK);
+    assert_eq!((model.state.as_str(), stack(model)), ("menu.main", vec![]), "one Back more reaches the main menu");
+}
+
+/// A model on the screen of the single master public key of the key the stories make.
+fn at_the_xpub() -> Model {
+    let mut model = device_with_a_key();
+    click(&mut model, "Master public keys");
+    click(&mut model, "Single key");
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("xpub.show", vec!["menu.main", "xpubs.menu"])
+    );
     model
 }
 
@@ -234,5 +307,131 @@ fn the_way_back_from_the_prompt_of_the_delete_shows_the_list_once() {
         assert_eq!(kept, wallets, "what the list names after {answer}");
         click(&mut model, BACK);
         assert_eq!(model.state, "menu.main", "one Back leaves the list: {answer}");
+    }
+}
+
+/// The QR alert of BIP-85: Close shows the menu of derivation once, with the one entry of the
+/// main menu, and Back reaches the main menu (#188). The legacy goes the same way
+/// (src/apps/bip85.py:112-142).
+#[test]
+fn the_way_back_from_the_qr_alert_of_bip85_shows_the_menu_once() {
+    let mut model = at_the_bip85_mnemonic();
+    click(&mut model, "Show QR code");
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("bip85.qr", vec!["menu.main", "bip85.menu"]),
+        "the QR alert puts no entry of its own on the stack"
+    );
+    click(&mut model, "Close");
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("bip85.menu", vec!["menu.main"]),
+        "the menu of derivation is back, once"
+    );
+    click(&mut model, BACK);
+    assert_eq!((model.state.as_str(), stack(&model)), ("menu.main", vec![]), "one Back reaches the main menu");
+
+    // twice in a row: the second visit finds the menu of derivation as the first one did
+    let mut model = device_with_a_key();
+    click(&mut model, "Deterministic derivation (BIP-85)");
+    for _ in 0..2 {
+        click(&mut model, "12-word mnemonic");
+        model.act(&Action::Key(OK_KEY.into())).expect("OK");
+        click(&mut model, "Show QR code");
+        click(&mut model, "Close");
+        assert_eq!((model.state.as_str(), stack(&model)), ("bip85.menu", vec!["menu.main"]));
+    }
+    click(&mut model, BACK);
+    assert_eq!((model.state.as_str(), stack(&model)), ("menu.main", vec![]));
+}
+
+/// The storage on flash: OK on the alert of a save shows the storage menu once, with the entry
+/// of the settings under it; Back reaches the settings, and one Back more the main menu
+/// (#188). The legacy goes the same way (src/keystore/flash.py:275-362). The second save finds
+/// the storage menu as the first one did.
+#[test]
+fn the_way_back_from_an_alert_of_the_storage_shows_the_storage_menu_once() {
+    let mut model = at_the_storage_of_the_flash();
+    saved_to_the_flash(&mut model);
+    leaves_the_storage(&mut model);
+    let mut model = at_the_storage_of_the_flash();
+    for _ in 0..2 {
+        saved_to_the_flash(&mut model);
+        click(&mut model, "OK");
+        assert_eq!(
+            (model.state.as_str(), stack(&model)),
+            ("storage.flash", vec!["menu.main", "settings"]),
+            "the storage menu is back, once"
+        );
+        click(&mut model, BACK);
+        assert_eq!((model.state.as_str(), stack(&model)), ("settings", vec!["menu.main"]));
+        click(&mut model, FLASH_STORAGE);
+        assert_eq!((model.state.as_str(), stack(&model)), ("storage.flash", vec!["menu.main", "settings"]));
+    }
+    click(&mut model, BACK);
+    assert_eq!((model.state.as_str(), stack(&model)), ("settings", vec!["menu.main"]));
+    click(&mut model, BACK);
+    assert_eq!((model.state.as_str(), stack(&model)), ("menu.main", vec![]));
+}
+
+/// A wallet made from the screen of a master public key: Back on the menu of the types, and
+/// Back on the name screen, show the menu of the keys once, without the screen of the key and
+/// without the menu of the types, as the legacy does (src/apps/xpubs/xpubs.py:349-379); one Back
+/// more reaches the main menu (#188).
+#[test]
+fn the_way_back_from_the_creation_of_a_wallet_shows_the_menu_of_the_keys_once() {
+    for name_screen in [false, true] {
+        let mut model = at_the_xpub();
+        click(&mut model, CREATE_WALLET);
+        assert_eq!(
+            (model.state.as_str(), stack(&model)),
+            ("xpubs.create_wallet", vec!["menu.main", "xpubs.menu"]),
+            "the menu of the types puts no entry of its own on the stack"
+        );
+        if name_screen {
+            click(&mut model, "Legacy");
+            assert_eq!(
+                (model.state.as_str(), stack(&model)),
+                ("wallet.name_input", vec!["menu.main", "xpubs.menu"]),
+                "the name screen puts no entry of its own on the stack"
+            );
+        }
+        click(&mut model, BACK);
+        assert_eq!(
+            (model.state.as_str(), stack(&model)),
+            ("xpubs.menu", vec!["menu.main"]),
+            "the menu of the keys is back, once: from the name screen = {name_screen}"
+        );
+        click(&mut model, BACK);
+        assert_eq!(
+            (model.state.as_str(), stack(&model)),
+            ("menu.main", vec![]),
+            "one Back reaches the main menu: from the name screen = {name_screen}"
+        );
+    }
+}
+
+/// The seven rows as the compiled tables hold them, the row of the delete included: a `select`
+/// that no action of the model takes, so its way back is held by the table here (the spec model
+/// walks it, in tools/specgen/test_ways_back.py) (#188).
+#[test]
+fn the_seven_rows_push_nothing() {
+    let spec = Spec::load();
+    for (from, to, kind) in [
+        ("bip85.mnemonic", "bip85.qr", "click"),
+        ("storage.name", "alert.key_stored", "click"),
+        ("prompt.file_exists", "alert.key_stored", "click"),
+        ("storage.select_file", "alert.key_deleted", "select"),
+        ("xpub.show", "xpubs.create_wallet", "click"),
+        ("xpubs.create_wallet", "wallet.name_input", "click"),
+        ("wallet.name_input", "wallet.confirm", "key"),
+    ] {
+        let rows: Vec<&Transition> = spec
+            .transitions
+            .iter()
+            .filter(|t| t.from == from && t.to.as_deref() == Some(to) && t.do_.as_deref() == Some(kind))
+            .collect();
+        assert_eq!(rows.len(), 1, "{from} -> {to}");
+        assert!(rows[0].push.is_none(), "{from} -> {to} pushes {:?}", rows[0].push);
     }
 }
