@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 132,
+  "stories": 141,
   "states": 108,
-  "states_exercised": 73,
+  "states_exercised": 75,
   "transitions": 274,
-  "transitions_exercised": 123,
+  "transitions_exercised": 131,
   "renderer": {
    "templates": 23,
    "rendered_completely": 23,
@@ -121,7 +121,12 @@
       "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
-      "settings.network_label"
+      "settings.network_label",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.mnemonic_saved"
      ]
     },
     "new": {
@@ -208,7 +213,11 @@
       "edge.043",
       "edge.044",
       "edge.045",
-      "host.backup"
+      "host.backup",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved"
      ]
     },
     "new": {
@@ -275,7 +284,8 @@
       "crawl.003",
       "crawl.018",
       "crawl.019",
-      "edge.021"
+      "edge.021",
+      "ways_back.bip85_mnemonic_saved"
      ]
     },
     "new": {
@@ -478,7 +488,8 @@
      ],
      "transitions": [],
      "stories": [
-      "edge.048"
+      "edge.048",
+      "ways_back.mnemonic_saved"
      ]
     },
     "new": {
@@ -584,7 +595,9 @@
       "crawl.007",
       "crawl.015",
       "crawl.028",
-      "wallets.rename"
+      "wallets.rename",
+      "ways_back.rename_back",
+      "ways_back.rename_done"
      ]
     },
     "new": {
@@ -781,6 +794,15 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
+      "ways_back.rename_back",
+      "ways_back.rename_done",
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
@@ -1030,6 +1052,15 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
+      "ways_back.rename_back",
+      "ways_back.rename_done",
       "xpubs.single_key"
      ]
     },
@@ -1093,6 +1124,10 @@
       "edge.042",
       "edge.043",
       "edge.044",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
       "xpubs.single_key"
      ]
     },
@@ -1259,6 +1294,15 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
+      "ways_back.rename_back",
+      "ways_back.rename_done",
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
@@ -1351,6 +1395,9 @@
       "host.addwallet_foreign",
       "host.backup",
       "host.signmessage",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm"
@@ -1433,7 +1480,10 @@
      "stories": [
       "divergence.bip85_bytes_refused",
       "divergence.bip85_wif_title",
-      "divergence.bip85_xprv_title"
+      "divergence.bip85_xprv_title",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved"
      ]
     },
     "new": {
@@ -1668,7 +1718,11 @@
       "host.sign_cancel",
       "host.sign_confirm",
       "wallets.browse_default",
-      "wallets.rename"
+      "wallets.rename",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.rename_back",
+      "ways_back.rename_done"
      ]
     },
     "new": {
@@ -1738,7 +1792,11 @@
       "edge.004",
       "edge.005",
       "wallets.browse_default",
-      "wallets.rename"
+      "wallets.rename",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.rename_back",
+      "ways_back.rename_done"
      ]
     },
     "new": {
@@ -2467,6 +2525,15 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
+      "ways_back.rename_back",
+      "ways_back.rename_done",
       "wipe.cancel",
       "wipe.cancel_no_key",
       "wipe.confirm",
@@ -2624,6 +2691,15 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "ways_back.bip85_entropy_saved",
+      "ways_back.bip85_mnemonic_saved",
+      "ways_back.bip85_wif_saved",
+      "ways_back.bip85_xprv_saved",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.mnemonic_saved",
+      "ways_back.rename_back",
+      "ways_back.rename_done",
       "wipe.cancel",
       "wipe.confirm",
       "xpubs.single_key"
@@ -2708,6 +2784,7 @@
       "home.menus_exact",
       "settings.navigate",
       "settings.network_label",
+      "ways_back.mnemonic_saved",
       "wipe.cancel",
       "wipe.confirm"
      ]
@@ -2873,7 +2950,11 @@
       "edge.006",
       "host.addwallet",
       "wallets.browse_default",
-      "wallets.rename"
+      "wallets.rename",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.rename_back",
+      "ways_back.rename_done"
      ]
     },
     "new": {
@@ -2924,7 +3005,11 @@
       "divergence.wallet_address_after_info",
       "edge.004",
       "wallets.browse_default",
-      "wallets.rename"
+      "wallets.rename",
+      "ways_back.delete_cancel",
+      "ways_back.delete_confirm",
+      "ways_back.rename_back",
+      "ways_back.rename_done"
      ]
     },
     "new": {

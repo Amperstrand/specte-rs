@@ -985,7 +985,7 @@
       "do": "click",
       "arg": "Confirm",
       "to": "alert.mnemonic_saved",
-      "push": "mnemonic.export",
+      "push": null,
       "source": "src/keystore/ram.py:401-409"
     },
     {

@@ -405,8 +405,12 @@ fn a_screen_walked_to_from_over_the_passphrase_screen_takes_nothing_from_it() {
     assert_eq!(model.act(&Action::Click("\u{F013} Settings".into())).expect("the settings of the wallet").state, "wallet.menu");
     assert_eq!(model.act(&Action::Click("\u{F040} Change the name".into())).expect("the rename").state, "wallet.rename");
     model.act(&Action::Text("Renamed".into())).expect("typing a name");
-    assert_eq!(model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state, "wallets.list");
-    assert_eq!(model.act(&Action::Click("\u{F053} Back".into())).expect("Back").state, "input.passphrase");
+    // Done on the name leaves the wallet as its Close does, onto the screen the request came
+    // over: the name screen pushes no wallets list (#132)
+    assert_eq!(
+        model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state,
+        "input.passphrase"
+    );
     model.act(&Action::Click("\u{F00C} Done".into())).expect("Done");
     assert_eq!(log.so_far().pop(), Some("passphrase correct horse battery staple".to_string()));
 }
@@ -1592,14 +1596,10 @@ fn the_export_shows_the_words_of_the_wallet_however_it_is_reached() {
         (model.state.as_str(), shown(&model).as_str()),
         ("mnemonic.export", made.as_str())
     );
-    // OK leaves the export: Back from the formats takes what lies under it, OK takes it
+    // OK leaves the export for the settings: the alert of the save pushed nothing, so the one
+    // entry under the export is the one OK takes (#177)
     model.act(&Action::Click("OK".into())).expect("left");
-    assert_eq!(
-        model.state, "mnemonic.export",
-        "the entry the way back from the QR code pushed"
-    );
-    model.act(&Action::Click("OK".into())).expect("left");
-    assert_eq!(model.state, "settings");
+    assert_eq!(model.state, "settings", "one OK leaves the export");
 
     // the legacy keeps its host on over that pad and serves what needs no key: the port
     // refuses every request until the PIN
