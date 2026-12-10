@@ -466,7 +466,11 @@ async fn main(_spawner: Spawner) {
     #[cfg(feature = "wallet")]
     let entropy = entropy::ChipEntropy::new();
     #[cfg(feature = "wallet")]
-    let entropy_said = entropy.state().err().unwrap_or("stm32-rng");
+    let entropy_said = entropy
+        .state()
+        .err()
+        .map(specte_device::entropy::Refusal::say)
+        .unwrap_or("stm32-rng");
     #[cfg(not(feature = "wallet"))]
     let entropy_said = "not built in";
     #[cfg(feature = "wallet")]

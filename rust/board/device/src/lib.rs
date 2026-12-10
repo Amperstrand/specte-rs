@@ -12,6 +12,7 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+pub mod entropy;
 pub mod frame;
 pub mod identity;
 pub mod lines;

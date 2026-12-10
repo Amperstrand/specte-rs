@@ -166,10 +166,13 @@ not turn on.
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
   interrupt handler of the time driver only with its `rt` feature, which is on by
   default: keep the default features, or the board hangs shortly after start.
-- Random numbers: the generator of the chip (RNG), for the keys the device makes itself
-  (`firmware/src/entropy.rs`). It is brought up at boot and asked through the wallet's
-  `Entropy`; a generator that gives no word in 50 ms, reports an error, or gives a word
-  of zeroes for the key, is refused and the device stays up to say so.
+- Random numbers: the generator of the chip (RNG), for the keys the device makes itself.
+  What is entropy and what is refused is decided apart from the registers
+  (`device/src/entropy.rs`, which the tests of the host drive), and the firmware gives the
+  registers (`firmware/src/entropy.rs`). It is brought up at boot and asked through the
+  wallet's `Entropy`; a generator that gives no word in 50 ms, reports an error, or gives
+  a word of zeroes for the key, is refused and the device stays up to say so. A fill is
+  whole or not at all: one that stops leaves zeros, and the wallet refuses the key.
 - Image: the CRC unit of the chip reads the image it is part of at boot
   (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
   values of `.data`. The unit is started over before each of its two computations (the

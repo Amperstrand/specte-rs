@@ -153,7 +153,7 @@ fn where_it_is(wallet: &RealCrypto, secrets: &Secrets) -> WhereItIs {
     let places = WhereItIs {
         block: Place::of(loaded),
         root: Place::of(&loaded.root),
-        blinding: Place::of(&*loaded.blinding),
+        blinding: Place::of(&loaded.blinding),
         words: Place::of_text(&loaded.words),
     };
     assert_eq!(
