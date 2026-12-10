@@ -219,7 +219,7 @@ struct Facts {
     /// what feeds the wallet's entropy: `stm32-rng`, or why nothing does
     entropy: &'static str,
     /// what the chip's CRC unit said of the image it is part of
-    image: image::Digest,
+    image: specte_device::identity::ImageSaid,
 }
 
 impl Board for Facts {
@@ -284,23 +284,14 @@ impl Board for Facts {
                 geometry.pixel_format
             ));
         }
-        let bytes = geometry.pitch as usize * geometry.lines as usize;
-        // where the framebuffer ends, if that is a place at all: an address from the register
-        // must not wrap around and pass as inside
-        let outside = match (geometry.base as usize).checked_add(bytes) {
-            Some(last) => (geometry.base as usize) < SDRAM_BASE || last > self.sdram_end,
-            None => true,
-        };
-        if outside {
-            return Err(format!(
-                "a framebuffer of {bytes} bytes at {:#010x} is not inside the SDRAM",
-                geometry.base
-            ));
-        }
-        // SAFETY: the whole range was just shown to lie inside the SDRAM, which was brought
-        // up and tested before anything was drawn, and the controller reads it constantly.
-        let pixels = unsafe { core::slice::from_raw_parts(geometry.base as *const u8, bytes) };
-        Ok(Frame { geometry, pixels })
+        // whether the range lies inside the SDRAM is `specte_device::frame::inside`, where
+        // a test of the host drives it: the slice is asked for only once it was shown to
+        specte_device::frame::read(&geometry, SDRAM_BASE..self.sdram_end, &|base, bytes| {
+            // SAFETY: the whole range was just shown to lie inside the SDRAM, which was
+            // brought up and tested before anything was drawn, and the controller reads it
+            // constantly.
+            unsafe { core::slice::from_raw_parts(base as *const u8, bytes) }
+        })
     }
 
     fn now_ms(&mut self) -> u64 {

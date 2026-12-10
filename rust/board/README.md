@@ -176,7 +176,11 @@ not turn on.
 - Image: the CRC unit of the chip reads the image it is part of at boot
   (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
   values of `.data`. The unit is started over before each of its two computations (the
-  example of the manual, then the image), and a barrier follows each start (Traps).
+  example of the manual, then the image), and a barrier follows each start (Traps). The
+  unit is checked against the software model first, and only a unit that agrees reads the
+  image. What the board may then say is `verdict` of `device/src/identity.rs`: a unit that
+  disagrees makes the board say that it cannot say which image it runs, and no figure of
+  it is published.
 
 ## The console line
 
@@ -209,8 +213,10 @@ thing it carries is the first screen. The rules are in the module docs of
   nothing feeds the wallet), `profile`, and `image`: `bytes` and `crc32` of the image as the
   unit read it, `image_ms` how long that took, and `image_unit`, whether the unit agreed
   with the software model (`specte_device::identity`) on the example of the reference
-  manual. `tools/firmware_queue.py` computes the same CRC from an image file: a board whose
-  `image.crc32` equals it runs that file.
+  manual. When the board cannot say which image it runs, `image` is an `error` and carries
+  no figure: the unit disagreed with the model (`image_unit: FAIL`), or the marks of the
+  linker say no image. `tools/firmware_queue.py` computes the same CRC from an image file:
+  a board whose `image.crc32` equals it runs that file.
 - `!status` says `heap_bytes`, `heap_free`, `uptime_ms`, `draws`, `last_draw_ms` (drawing
   and presenting together), `last_present_ms` (the presenting alone), `worst_draw_ms`,
   `rx_errors`, `tx_errors`, `sd`, and `crypto`: for every method of the wallet that was
@@ -443,8 +449,8 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   separate the two; a read of `DR` between the reset and the word does not help; a `dsb`
   after the reset does (the experiment of 2026-12-09, report 5). Which it is is decided by
   the code the compiler makes: the wallet firmware of `66d823a` built at `opt-level = 2`
-  fails the check of the unit at every boot (`image_unit: FAIL`) where the same source at
-  `"s"` passes. So `digest` puts a barrier after every reset (`start_over`), and the check
+  fails the check of the unit at every boot (`image_unit: FAIL`, and `image` an error
+  without a figure) where the same source at `"s"` passes. So `digest` puts a barrier after every reset (`start_over`), and the check
   stays in the boot report. The forum of the vendor has the same for an STM32F407 ("CRC data
   ignored after CRC reset", 2017: one `nop` is not enough, two are, and the reference manual
   names no time to wait). It is seen on the board only: the loopback has no unit.

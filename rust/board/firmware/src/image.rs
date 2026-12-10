@@ -5,12 +5,16 @@
 //! image. What comes out is the port's `ImageIdentity`, for `!identity`: a host that computes
 //! the same CRC over an image file knows whether the board runs that file, and does not flash
 //! it again. The unit is checked first against the software model (`specte_device::identity`),
-//! on the example of the reference manual: a unit that disagrees makes the identity say so.
+//! on the example of the reference manual; what a unit that disagrees makes the board say is
+//! decided there too (`verdict`, where a test of the host reads the line): that it cannot
+//! say which image it runs. No figure of such a unit is published.
 
 use core::ptr::addr_of;
 use embassy_stm32::crc::Crc;
 use embassy_time::Instant;
-use specte_device::identity::{crc32_of_flash, image_bytes, ImageIdentity};
+use specte_device::identity::{
+    image_bytes, verdict, CANNOT_SAY, EXAMPLE, ImageIdentity, ImageSaid,
+};
 
 /// Where the flash is, and so where the image begins.
 const FLASH: usize = 0x0800_0000;
@@ -22,32 +26,6 @@ extern "C" {
     static __sidata: u8;
     static __sdata: u8;
     static __edata: u8;
-}
-
-/// What the boot found out about the image.
-#[derive(Clone, Debug)]
-pub struct Digest {
-    /// The image's length and CRC, or why the unit could not read it.
-    pub identity: Result<ImageIdentity, &'static str>,
-    /// How long the unit took over the image, in milliseconds.
-    pub ms: u64,
-    /// Whether the unit agrees with the software model on the example of the manual.
-    pub unit_agrees: bool,
-}
-
-impl Digest {
-    /// As an identity line says it.
-    pub fn json(&self) -> serde_json::Value {
-        use serde_json::json;
-        json!({
-            "image": match &self.identity {
-                Ok(identity) => identity.json(),
-                Err(why) => json!({ "error": why }),
-            },
-            "image_unit": if self.unit_agrees { "PASS" } else { "FAIL" },
-            "image_ms": self.ms,
-        })
-    }
 }
 
 /// How many bytes of the flash the image fills: up to the end of the initial values of
@@ -89,15 +67,19 @@ fn start_over(crc: &mut Crc<'_>) {
 }
 
 /// The image, read with the chip's CRC unit: the unit is checked against the software model
-/// first, then it reads the whole image.
-pub fn digest(crc: &mut Crc<'_>) -> Digest {
-    let example = b"123456789";
-    start_over(crc);
-    feed(crc, example);
-    // the example is 9 bytes: as every group short of four, it is made up with zero bytes
-    let unit_agrees = crc.read() == crc32_of_flash(example);
-
+/// first, and only a unit that agrees reads the whole image. What the board may say of it is
+/// `verdict`'s.
+pub fn digest(crc: &mut Crc<'_>) -> ImageSaid {
     let began = Instant::now();
+    start_over(crc);
+    feed(crc, EXAMPLE);
+    // the example is 9 bytes: as every group short of four, it is made up with zero bytes
+    let unit_gave = crc.read();
+    // the image is read by a unit that agrees with the model alone: what a unit that
+    // disagrees would read is no identity, and is not looked for
+    if unit_gave != specte_device::identity::crc32_of_flash(EXAMPLE) {
+        return verdict(unit_gave, Err(CANNOT_SAY), began.elapsed().as_millis());
+    }
     let identity = image_len().map(|bytes| {
         // SAFETY: the flash is memory-mapped at `FLASH`, read-only, and holds the running
         // image: the range was just shown to lie inside it.
@@ -109,9 +91,5 @@ pub fn digest(crc: &mut Crc<'_>) -> Digest {
             crc32: crc.read(),
         }
     });
-    Digest {
-        identity,
-        ms: began.elapsed().as_millis(),
-        unit_agrees,
-    }
+    verdict(unit_gave, identity, began.elapsed().as_millis())
 }
