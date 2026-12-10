@@ -235,6 +235,18 @@ pub enum Gone {
     Prompt { state: String, again: bool },
 }
 
+/// The most files one save writes. In the legacy a range in the format of Cold Card is a
+/// file per account until the card refuses one (`export_multiple_accounts_xpubs`,
+/// src/apps/xpubs/xpubs.py:196-199), and a card with room takes them all. The loop of the
+/// model has an end of its own too, because its end was the card's alone: a card that
+/// refuses nothing (a stand-in, a backend at fault, a write whose error went unseen) made
+/// a range typed large into a save without end, and on 2026-12-10 the binary of a test
+/// grew to 19.9 GB (`docs/research/experiments/2026-12-10-storage/growth/`). Past this
+/// many files the save ends with the line of a card that has no room. The bound is the
+/// port's and not the legacy's: a range with more accounts than this is cut here where the
+/// legacy writes it whole.
+pub const FILES_OF_ONE_SAVE: usize = 1024;
+
 /// The most one file is laid out to be in memory before the card is asked for it: a bound of
 /// the device, not of any card. Every file the legacy writes on the way of a save is under
 /// 2 KiB; a range of accounts in the format of Specter-DIY is one file for them all, which
@@ -501,6 +513,10 @@ impl Model {
     fn card_write(&mut self, save: Save, first: usize, confirmed: Option<usize>, screen: &str, again: bool) -> Result<Option<Gone>, String> {
         let mut which = first;
         while let Some(name) = self.file_at(save, which, screen).map_err(raised)? {
+            // the end of the loop is the model's own too ([`FILES_OF_ONE_SAVE`])
+            if which >= FILES_OF_ONE_SAVE {
+                return Err(Self::card_failed(save, &StorageError::NoRoom));
+            }
             // a file that is there already is asked about where the legacy asks
             // ("File %s already exists on the SD card. Overwrite?"), and replaced without a
             // word where it does not
@@ -516,7 +532,7 @@ impl Model {
                 return Ok(Some(Gone::Prompt { state: state.to_string(), again }));
             }
             let content = self.content_of(save, which, screen)?;
-            let _ = self.storage.write(&name, content.as_bytes());
+            self.storage.write(&name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;
             // the alert of the legacy names the file
             self.set("file", Var::Str(name.clone()));
             if save == Save::Mnemonic {

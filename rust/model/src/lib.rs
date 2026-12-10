@@ -46,7 +46,7 @@ mod storage;
 
 pub use crypto::{Crypto, Fallback, FallbackKind, Review, Saved, ShownAddress, ShownMessage, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
-pub use saves::{Format, Gone, Save};
+pub use saves::{Format, Gone, Save, FILES_OF_ONE_SAVE};
 pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 
 #[derive(Deserialize, Clone, Debug)]

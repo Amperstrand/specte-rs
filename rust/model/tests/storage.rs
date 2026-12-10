@@ -476,7 +476,9 @@ fn the_mnemonic_in_plaintext_is_the_first_word() {
 
 /// A range too large for any card is not laid out in memory: the files of Cold Card are
 /// named one at a time as the card takes them, and the one file of Specter-DIY is refused as
-/// a card without room before anything is written. The legacy writes until the card is full.
+/// a card without room before anything is written. The legacy writes until the card is full;
+/// the model writes until the card refuses or until `FILES_OF_ONE_SAVE` files, whichever
+/// comes first, so that the loop ends though nothing answers it.
 #[test]
 fn a_range_too_large_is_refused_by_the_card() {
     let spec = Spec::load();
@@ -493,6 +495,23 @@ fn a_range_too_large_is_refused_by_the_card() {
     click(&mut model, "Specter-DIY (plaintext)");
     assert_eq!(model.state, "dyn.error");
     assert!(held.writes().is_empty(), "nothing was asked of the card");
+    // The end of the loop is the model's own, not the card's alone: a card with room for
+    // more is answered as a full card past FILES_OF_ONE_SAVE files, and a card that refuses
+    // nothing ends there too. On 2026-12-10 this test ran against a model whose write no
+    // longer answered its error (a mutation left in the tree by a run cut short, and
+    // committed): the save went through the fifty million accounts, a file each, and the
+    // binary of the test grew to 19.9 GB. The note of it:
+    // docs/research/experiments/2026-12-10-storage/growth/README.md. Where the bound is put
+    // out, the first part fails on its count before the second is reached (the second would
+    // grow without end: that is why the script of the mutations runs under a ceiling).
+    let (mut model, held) = to_the_format_menu_of(&spec, Told::failing(2000, StorageError::NoRoom), "0", "50000000");
+    click(&mut model, "Cold Card (json)");
+    assert_eq!(model.state, "dyn.error", "a card with room for more is answered as full past the bound");
+    assert_eq!(held.writes().len(), FILES_OF_ONE_SAVE, "the model stops before the card does");
+    let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), "0", "50000000");
+    click(&mut model, "Cold Card (json)");
+    assert_eq!(model.state, "dyn.error", "a card that refuses nothing is answered as full past the bound");
+    assert_eq!(held.names().len(), FILES_OF_ONE_SAVE, "the files of one save are bounded");
 }
 
 /// A row that reads `file_exists` and saves nothing (the keystore of the flash asks whether its
