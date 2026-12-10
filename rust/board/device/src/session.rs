@@ -32,6 +32,7 @@ use alloc::vec::Vec;
 use serde_json::{json, Value as J};
 
 use crate::frame::{self, Frame};
+use crate::pointer::{Pointer, PointerEvent, Sample, Slide};
 use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Snapshot};
 
 use crate::tap::{hit, Tap};
@@ -136,6 +137,31 @@ impl Session {
         self.fresh = true;
         self.screen = snapshot_widgets(&self.model.spec, &self.model, &self.model.snapshot());
         true
+    }
+
+    /// One reading of the touch controller, as the loop of the firmware hands it over. The
+    /// pointer makes an event of it when the finger did something it tells (a finger that
+    /// trembles tells nothing); a slide of the finger scrolls the page that is up, a row of
+    /// the page for a row of its way ([`Slide`]); a tap is the command of the widget it lands
+    /// on, and its lines go to `out`. A finger that slid does not tap. The event is returned
+    /// for the console to say it.
+    pub fn touch(
+        &mut self,
+        pointer: &mut Pointer,
+        slide: &mut Slide,
+        reading: Option<Sample>,
+        out: &mut Vec<String>,
+    ) -> Option<PointerEvent> {
+        let event = pointer.sample(reading)?;
+        let rows = self.screen.pages.first().map_or(1, |page| page.line_h.max(1) as i32);
+        let rows = slide.event(event, rows);
+        if rows != 0 && !self.scroll(rows) {
+            slide.stopped();
+        }
+        if event.tap {
+            self.tap(i64::from(event.x), i64::from(event.y), out);
+        }
+        Some(event)
     }
 
     /// The screen the device shows when its console comes up, as the first event: sequence 1.

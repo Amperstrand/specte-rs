@@ -106,6 +106,54 @@ impl Pointer {
     }
 }
 
+/// A slide of the finger over the screen, counted in rows of the page under it.
+///
+/// The page follows the finger: a finger going up brings what is below up, one row down the
+/// page for every row of the page (`per_row` pixels) the finger goes up; a finger going
+/// down, one row up. Only the way up and down counts. What is not a whole row is kept for
+/// what the finger does next, and forgotten when the finger comes down or leaves, and when
+/// the page is at an end ([`Slide::stopped`]): the way back starts at once.
+#[derive(Debug)]
+pub struct Slide {
+    /// The way since the last whole row, up positive.
+    way: i64,
+    /// Where the finger was at its last event.
+    last: i32,
+}
+
+impl Slide {
+    /// A slide that knows of no finger.
+    pub const fn new() -> Self {
+        Self { way: 0, last: 0 }
+    }
+
+    /// What a pointer event scrolls the page by, whose rows are `per_row` pixels tall (a row
+    /// of a page is as tall as `PageVm::line_h`): the rows down the page, negative up it.
+    /// Zero for a finger that comes down or leaves, and for a move that is not a whole row.
+    pub fn event(&mut self, ev: PointerEvent, per_row: i32) -> i64 {
+        let per_row = per_row.max(1) as i64;
+        match ev.phase {
+            Phase::Down => {
+                self.way = 0;
+                self.last = ev.y;
+            }
+            Phase::Move => {
+                self.way = self.way.saturating_add((self.last as i64).saturating_sub(ev.y as i64));
+                self.last = ev.y;
+            }
+            Phase::Up => self.way = 0,
+        }
+        let rows = self.way / per_row;
+        self.way -= rows * per_row;
+        rows
+    }
+
+    /// The page did not move, it is at an end: what is left of the way is forgotten.
+    pub fn stopped(&mut self) {
+        self.way = 0;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -263,5 +311,59 @@ mod tests {
         let mut p = Pointer::new(8);
         p.sample(at(-32768, -32768));
         assert_eq!(phase(p.sample(at(32767, 32767))), Some(Phase::Move));
+    }
+
+    /// A finger at (`x`, `y`) after the slide before it, read by a pointer that takes every
+    /// move: what it scrolls the page by.
+    fn goes(p: &mut Pointer, slide: &mut Slide, x: i32, y: i32) -> i64 {
+        let event = p.sample(at(x, y)).expect("one event for a reading");
+        slide.event(event, 24)
+    }
+
+    #[test]
+    fn a_slide_counts_its_way_in_rows() {
+        let (mut p, mut s) = (Pointer::new(1), Slide::new());
+        assert_eq!(goes(&mut p, &mut s, 240, 400), 0, "the finger comes down");
+        assert_eq!(goes(&mut p, &mut s, 240, 380), 0, "20 px up: not a row of 24");
+        assert_eq!(goes(&mut p, &mut s, 240, 352), 2, "48 px up in all");
+        assert_eq!(goes(&mut p, &mut s, 240, 340), 0, "60 px: no row more");
+        assert_eq!(goes(&mut p, &mut s, 240, 328), 1, "72 px");
+    }
+
+    #[test]
+    fn the_way_back_is_counted_from_where_the_finger_turns() {
+        let (mut p, mut s) = (Pointer::new(1), Slide::new());
+        goes(&mut p, &mut s, 240, 400);
+        assert_eq!(goes(&mut p, &mut s, 240, 370), 1, "30 px up: one row, 6 px on the way");
+        assert_eq!(goes(&mut p, &mut s, 240, 400), -1, "30 px down: one row back");
+        assert_eq!(goes(&mut p, &mut s, 240, 430), -1);
+    }
+
+    #[test]
+    fn a_finger_going_sideways_scrolls_nothing() {
+        let (mut p, mut s) = (Pointer::new(1), Slide::new());
+        goes(&mut p, &mut s, 100, 400);
+        assert_eq!(goes(&mut p, &mut s, 300, 400), 0);
+        assert_eq!(goes(&mut p, &mut s, 100, 400), 0);
+    }
+
+    #[test]
+    fn a_finger_that_leaves_or_comes_down_scrolls_nothing_and_takes_its_way_with_it() {
+        let (mut p, mut s) = (Pointer::new(1), Slide::new());
+        goes(&mut p, &mut s, 240, 400);
+        assert_eq!(goes(&mut p, &mut s, 240, 384), 0, "16 px up: not a row");
+        assert_eq!(s.event(p.sample(None).unwrap(), 24), 0, "the finger leaves");
+        assert_eq!(goes(&mut p, &mut s, 240, 384), 0, "and comes down where it was");
+        assert_eq!(goes(&mut p, &mut s, 240, 408), -1, "24 px down is one row back at once: the 16 px before left with the finger");
+        assert_eq!(goes(&mut p, &mut s, 240, 392), 0, "16 px up: not a row");
+    }
+
+    #[test]
+    fn what_is_left_of_a_way_is_forgotten_at_an_end_of_the_page() {
+        let (mut p, mut s) = (Pointer::new(1), Slide::new());
+        goes(&mut p, &mut s, 240, 400);
+        assert_eq!(goes(&mut p, &mut s, 240, 380), 0, "20 px up");
+        s.stopped();
+        assert_eq!(goes(&mut p, &mut s, 240, 410), -1, "30 px down is a row back at once");
     }
 }

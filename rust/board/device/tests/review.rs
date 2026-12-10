@@ -33,6 +33,7 @@ use embedded_graphics::geometry::{Point, Size};
 use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
 use embedded_graphics::primitives::Rectangle;
 use specte_crypto::{Entropy, Network, RealCrypto};
+use specte_device::pointer::{Pointer, Sample, Slide};
 use specte_device::tap::{hit, Tap};
 use specte_device::{Flow, Session};
 use specte_model::{char_px, Clock, Crypto, Model, PageVm, ScreenWidgets, Spec, Var};
@@ -730,6 +731,22 @@ fn reader() -> Reader {
     Reader::new(spec.theme["fonts"][font]["px"].as_i64().unwrap_or(22) as i32)
 }
 
+/// The transaction with more outputs than one screen holds: seven payments and the change of
+/// the wallet for its eighth, the input of the default wallet; version 1, a locktime, RBF.
+fn seven_payments(wallet: &RealCrypto) -> (Tx, Vec<TxOut>, Spend, Spend) {
+    let input = mine(wallet, &DEFAULT, 0, 0, 100_000_000);
+    let mut outputs: Vec<TxOut> = (0..7).map(|at| pay(10_000_000 + at, 0x11 + at as u8)).collect();
+    // the change of the wallet: its second branch, the derivation on the output
+    let change = mine(wallet, &DEFAULT, 1, 5, 29_000_000);
+    outputs.push(to(&change));
+    let mut tx = Tx::new(vec![input.clone()], outputs.clone());
+    tx.belongs.push((7, change.clone()));
+    tx.version = 1;
+    tx.locktime = 800_000;
+    tx.inputs[0].1 = Some(0xFFFFFFFD);
+    (tx, outputs, input, change)
+}
+
 /// Every output and destination, the amounts, the fee, what is change and what is not, the
 /// inputs, the locktime and the version: read from the pixels, over the scroll positions,
 /// for a transaction with more outputs than one screen holds.
@@ -737,16 +754,7 @@ fn reader() -> Reader {
 fn a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line() {
     let reader = reader();
     let wallet = wallet();
-    let input = mine(&wallet, &DEFAULT, 0, 0, 100_000_000);
-    let mut outputs: Vec<TxOut> = (0..7).map(|at| pay(10_000_000 + at, 0x11 + at as u8)).collect();
-    // the change of the wallet: its second branch, the derivation on the output
-    let change = mine(&wallet, &DEFAULT, 1, 5, 29_000_000);
-    outputs.push(to(&change));
-    let mut tx = Tx::new(vec![input.clone()], outputs.clone());
-    tx.belongs.push((7, change.clone()));
-    tx.version = 1;
-    tx.locktime = 800_000;
-    tx.inputs[0].1 = Some(0xFFFFFFFD);
+    let (tx, outputs, input, change) = seven_payments(&wallet);
     let mut session = device(&[]);
     let shown = show(&mut session, &tx, "01-more-outputs-than-a-screen", &reader);
 
@@ -776,6 +784,110 @@ fn a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line(
     assert!(!details.contains("WARNING!"), "{details}");
     let title = title_of(&session);
     assert_eq!(title, format!("Inputs:\n{}\nfrom \"Default\"", coins(input.sat)));
+}
+
+/// The page that is up on the screen of the session.
+fn page_up(session: &Session) -> PageVm {
+    let [up] = session.screen().pages.as_slice() else {
+        panic!("one page is up: {}", session.screen().pages.len())
+    };
+    up.clone()
+}
+
+/// The panel tells the touch controller that the finger is at (`x`, `y`), or that it left
+/// (`None`): one reading, as the loop of the firmware hands it to the device. What the tap
+/// of the reading made the device say is returned.
+fn finger(
+    session: &mut Session,
+    pointer: &mut Pointer,
+    slide: &mut Slide,
+    at: Option<(i32, i32)>,
+) -> Vec<serde_json::Value> {
+    let reading = at.map(|(x, y)| Sample { x, y });
+    let mut out = Vec::new();
+    session.touch(pointer, slide, reading, &mut out);
+    out.iter()
+        .map(|l| serde_json::from_str(l).expect("one JSON value per line"))
+        .collect()
+}
+
+/// A finger slides on the panel: the page follows it, a row of the page for a row of its
+/// way, to its last row and never past it, and the way back starts at once; what is on the
+/// screen is read from the pixels at every step. A finger that slid taps nothing: a slide
+/// that begins on Confirm confirms nothing, and the tap that follows confirms.
+#[test]
+fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
+    let reader = reader();
+    let (tx, ..) = seven_payments(&wallet());
+    let mut session = device(&[]);
+    let answers = ask(&mut session, &tx);
+    assert!(answers.iter().all(|answer| answer["event"] != "host"), "{answers:?}");
+    assert!(session.take_screen().is_some(), "the first screen of the review");
+    let (mut pointer, mut slide) = (Pointer::new(8), Slide::new());
+    let up = page_up(&session);
+    assert_eq!((up.first, up.shown, up.rows.len()), (0, 22, 29), "the page from its top");
+    let row = up.line_h as usize;
+    // the finger comes down in the page and goes up half a row at a time: every second
+    // reading is a row down the page, and the panel shows the rows of that window
+    assert!(finger(&mut session, &mut pointer, &mut slide, Some((240, 400))).is_empty());
+    for step in 1..=6 {
+        let said = finger(&mut session, &mut pointer, &mut slide, Some((240, 400 - (row * step / 2) as i32)));
+        assert!(said.is_empty(), "a slide says nothing: {said:?}");
+        let up = page_up(&session);
+        assert_eq!(up.first, step / 2, "a row of the page for a row of the way");
+        assert_eq!(session.take_screen().is_some(), step.is_multiple_of(2), "the panel shows the page again when a row went by");
+        let picture = panel(&session);
+        let shown = reader.page(&picture, &up);
+        assert_eq!(shown[0], up.rows[up.first].text, "the first row on the screen");
+        reader.button(&picture, session.screen(), "Cancel");
+        reader.button(&picture, session.screen(), "Confirm");
+    }
+    // far past the end: the last row of the page is the last on the screen, and it stays so
+    for _ in 0..40 {
+        finger(&mut session, &mut pointer, &mut slide, None);
+        finger(&mut session, &mut pointer, &mut slide, Some((240, 400)));
+        finger(&mut session, &mut pointer, &mut slide, Some((240, 100)));
+    }
+    let up = page_up(&session);
+    assert_eq!(up.first + up.shown, up.rows.len(), "never past the last row: {}", up.first);
+    assert_eq!(reader.page(&panel(&session), &up).last(), up.rows.last().map(|row| &row.text));
+    // the page is at its end: the way back starts at once, one row
+    finger(&mut session, &mut pointer, &mut slide, None);
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 300)));
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 300 + row as i32)));
+    assert_eq!(page_up(&session).first, up.first - 1);
+    // a finger that goes sideways does not move the page
+    finger(&mut session, &mut pointer, &mut slide, None);
+    finger(&mut session, &mut pointer, &mut slide, Some((100, 300)));
+    let before = page_up(&session).first;
+    finger(&mut session, &mut pointer, &mut slide, Some((400, 300)));
+    assert_eq!(page_up(&session).first, before);
+    // a slide that begins on Confirm is no confirmation, not even where the finger moves
+    // less than a row and leaves over the button: the request is still open, and the
+    // device said nothing
+    finger(&mut session, &mut pointer, &mut slide, None);
+    let confirm = session.screen().buttons.iter().find(|b| b.text == "Confirm").expect("the Confirm button");
+    let (x, y) = (confirm.x + confirm.w / 2, confirm.y + confirm.h / 2);
+    assert!(finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32))).is_empty());
+    let said = finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32 - 10)));
+    assert!(said.is_empty(), "a finger that moved taps nothing: {said:?}");
+    let said = finger(&mut session, &mut pointer, &mut slide, None);
+    assert!(said.is_empty(), "and taps nothing where it leaves over the button: {said:?}");
+    // nor one that goes on from the button
+    assert!(finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32))).is_empty());
+    let said = finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32 - 60)));
+    assert!(said.is_empty(), "a slide says nothing: {said:?}");
+    let said = finger(&mut session, &mut pointer, &mut slide, None);
+    assert!(said.is_empty(), "a finger that slid taps nothing: {said:?}");
+    assert_eq!(session.screen().template, "transaction");
+    assert!(session.model().in_host_request(), "nothing was confirmed");
+    // the tap on Confirm after the slides confirms, and the host has its signature
+    let said = finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32)));
+    assert!(said.is_empty(), "a finger that comes down says nothing");
+    let said = finger(&mut session, &mut pointer, &mut slide, None);
+    let signed = said.iter().find(|l| l["event"] == "host").expect("the host is answered");
+    let result = signed["result"].as_str().unwrap_or_default();
+    assert!(result.starts_with("cHNi") && result.len() > tx.psbt().len(), "{result}");
 }
 
 /// Inputs of two wallets of the device: the title names both, and both pages warn.
