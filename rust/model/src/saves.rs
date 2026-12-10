@@ -1,0 +1,481 @@
+//! What the legacy writes to its card, and when: the saves of the firmware as effects of
+//! the rows that stand for them.
+//!
+//! Until this module the model had the branches of a card (`sd_absent`, `file_exists`) and
+//! nothing behind them: a card that was always there and always empty let the five stories
+//! that save end on "Success!" with no file anywhere (#136). Now a row the legacy writes in
+//! writes here, through [`Storage`], under the name the legacy gives the file and with the
+//! content the legacy puts in it; the two flags of the card are answered by the card
+//! itself, when a guard reads them (`Model::find_transition`); and a write that fails
+//! shows the error the legacy shows, and no success.
+//!
+//! One rule runs through it, the rule of the legacy: **the name asked of the card before
+//! the write is the name of the write.** `SDCard.file_exists(fname)` is asked with the
+//! same `fname` that `sd.open(fname, "w")` takes, so one function names a file, and the
+//! guard and the write both ask it.
+//!
+//! What the legacy writes, from its source (the oracle, `specter-diy` at `fa39eb7`):
+//!
+//! | save | file | content | asks before the write |
+//! |---|---|---|---|
+//! | the descriptor of a wallet (`src/apps/wallets/wallet.py:88-99`) | `<name or wallet>.json` | `{"descriptor": <first branch, with checksum>, "label": <name>}`, and `"branches"` where the wallet has more than two; no newline | is the card there; is the file there |
+//! | every key of one account (`src/apps/xpubs/xpubs.py:141-161`) | `<specter-diy or ckcc>-<fingerprint>-<account>-all.<txt or json>` | six `[fingerprint/path]xpub` lines (`:221-228`), or the JSON of Cold Card (`:229-255`) | is the card there; is the file there |
+//! | several accounts (`:163-206`) | Specter-DIY: `<format>-<fingerprint>-<from>-<to>.txt`, one file; Cold Card: one file per account, as above | the same, for every account of the range | is the file there (no check of the card) |
+//! | one key (`:300-309`) | `<fingerprint>-<derivation with - for />.txt` | the key as the screen shows it | nothing: an absent card fails in the mount, a file there is replaced without a word |
+//! | a mnemonic of BIP-85 (`src/apps/bip85.py:118-136`) | `bip85-<fingerprint>-mnemonic-<words>-<index>.txt` | the words | is the file there |
+//! | a WIF, an xprv, entropy of BIP-85 (`:143-187`) | `bip85-<fingerprint>-<wif or xprv or hex-<bytes>>-<index>.txt` | the text of the screen | nothing |
+//! | the mnemonic in plaintext (`src/keystore/ram.py:397-409`) | `<first word>.txt` | the words | is the card there, before "Are you sure?"; is the file there, after it |
+//!
+//! Every file is written as `sd.open(fname, "w")` writes on CPython, which is what the
+//! simulator of the legacy is: no newline after a text, one after every line of the
+//! Specter-DIY account file, and JSON with the separators of `json.dump`.
+
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec;
+use alloc::vec::Vec;
+
+use serde_json::Value as J;
+
+use crate::{Model, Saved, StorageError, Transition, Var, template};
+
+/// The format of an account file, as `save_menu` of the legacy names it
+/// (`src/apps/xpubs/xpubs.py:390-403`), and a third: no format chosen, which is what Back
+/// on "Select a format" gives the export of several accounts (`:132-135`). The files are
+/// then those of Cold Card, under names that begin with `None` (`:146`: `"%s-%s-%d-all.%s"`
+/// of a format that is `None`). A quirk of the legacy, kept as it is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Format {
+    /// Specter-DIY (plaintext): `txt`, one line per key.
+    SpecterDiy,
+    /// Cold Card (json).
+    ColdCard,
+    /// No format: the files of Cold Card under a name that begins with `None`.
+    None,
+}
+
+impl Format {
+    /// The word the name of the file begins with (`export_specter_diy` is
+    /// `"specter-diy"`, `export_coldcard` is `"ckcc"`; `:20-22`).
+    fn prefix(self) -> &'static str {
+        match self {
+            Format::SpecterDiy => "specter-diy",
+            Format::ColdCard => "ckcc",
+            Format::None => "None",
+        }
+    }
+
+    /// The extension of the file: `txt` for Specter-DIY, `json` for the rest (`:145`).
+    fn extension(self) -> &'static str {
+        match self {
+            Format::SpecterDiy => "txt",
+            _ => "json",
+        }
+    }
+
+    /// What [`Saved::AccountKeys`] names the format: the content is the same for the
+    /// third as for Cold Card (`:229`, the `else` of `_dump_account`).
+    fn asked(self) -> &'static str {
+        match self {
+            Format::SpecterDiy => "specter-diy",
+            _ => "ckcc",
+        }
+    }
+}
+
+/// A save of the legacy to the card: which file, from which row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Save {
+    /// The descriptor of a wallet (`src/apps/wallets/wallet.py:88-99`).
+    WalletDescriptor,
+    /// Every key of one account (`src/apps/xpubs/xpubs.py:141-161`).
+    Account { format: Format },
+    /// Every key of each account of a range (`src/apps/xpubs/xpubs.py:163-206`).
+    Accounts { format: Format },
+    /// One key, as its screen shows it (`src/apps/xpubs/xpubs.py:300-309`).
+    SingleKey,
+    /// A mnemonic of BIP-85 (`src/apps/bip85.py:118-136`).
+    Bip85Mnemonic,
+    /// A WIF, a master private key or entropy of BIP-85 (`src/apps/bip85.py:143-187`).
+    Bip85Data,
+    /// The mnemonic of the device in plaintext (`src/keystore/ram.py:397-409`).
+    Mnemonic,
+}
+
+/// The prompt of the wallet, in the spec since the flows were written.
+const WALLET_PROMPT: &str = "prompt.overwrite_sd";
+/// The prompts added with this module to `spec/flows`, one per place the legacy asks.
+const XPUBS_PROMPT: &str = "prompt.xpubs_overwrite_sd";
+const BIP85_PROMPT: &str = "prompt.bip85_overwrite_sd";
+const MNEMONIC_PROMPT: &str = "prompt.mnemonic_overwrite_sd";
+
+/// The label of the save button of the screen of one key, with the glyph of the legacy
+/// before the words (`lv.SYMBOL.SAVE + " Save to SD"`, src/apps/xpubs/screens.py:51), as
+/// the rows of the spec name it.
+const SAVE: &str = "\u{F0C7} Save to SD";
+/// The Back button of the menus, as the rows of the spec name it.
+const BACK: &str = "\u{F053} Back";
+
+/// The states of the spec that are a prompt of the card.
+const PROMPTS: [&str; 4] = [WALLET_PROMPT, XPUBS_PROMPT, BIP85_PROMPT, MNEMONIC_PROMPT];
+
+impl Save {
+    /// The save a row of the spec stands for: the row that writes, and the row that asks
+    /// first for a file that is there. `None` for every other row. `export` is the
+    /// variable `xpubs.export` of the spec where the row is on "Select a format": `range`
+    /// when several accounts are exported. The answers of a prompt are not rows of a save
+    /// here: one prompt serves several saves, and what was asked is the model's
+    /// (`Model::card_step`).
+    pub fn of(row: &Transition, export: &str) -> Option<Save> {
+        let from = row.from.as_str();
+        let arg = row.arg.as_deref().unwrap_or("");
+        let to = row.to.as_deref().unwrap_or("");
+        // where the row ends: the alert of the save, or the prompt that asks before it
+        let ends = |alerts: &[&str], prompt: &str| to == prompt || alerts.contains(&to);
+        let format = match arg {
+            "Specter-DIY (plaintext)" => Format::SpecterDiy,
+            "Cold Card (json)" => Format::ColdCard,
+            // Back on the format menu, in the export of several accounts alone: no format
+            BACK => Format::None,
+            _ => Format::ColdCard,
+        };
+        let on_format_menu = matches!(from, "xpubs.save_format" if matches!(arg, "Specter-DIY (plaintext)" | "Cold Card (json)" | BACK));
+        match (from, arg) {
+            // src/apps/wallets/wallet.py:88-99
+            ("wallet.export", "Save to SD card") if ends(&["alert.wallet_exported"], WALLET_PROMPT) => Some(Save::WalletDescriptor),
+            // src/apps/xpubs/xpubs.py:101-104 (one account) and :132-135 (several)
+            _ if on_format_menu && ends(&["alert.xpub_saved", "alert.xpubs_saved_all", "alert.xpubs_saved_all_cc"], XPUBS_PROMPT) => {
+                Some(if export == "range" || arg == BACK {
+                    Save::Accounts { format }
+                } else {
+                    Save::Account { format }
+                })
+            }
+            // src/apps/xpubs/xpubs.py:300-309
+            ("xpub.show", SAVE) if to == "alert.xpub_saved_single" => Some(Save::SingleKey),
+            // src/apps/bip85.py:118-136, then :176-187
+            ("bip85.mnemonic", "Save to SD card") if ends(&["alert.bip85_saved"], BIP85_PROMPT) => Some(Save::Bip85Mnemonic),
+            ("bip85.wif" | "bip85.xprv" | "bip85.entropy", "Save to SD card") if to == "alert.bip85_saved" => Some(Save::Bip85Data),
+            // src/keystore/ram.py:400-409
+            ("prompt.mnemonic_sd_warning", "Confirm") if ends(&["alert.mnemonic_saved"], MNEMONIC_PROMPT) => Some(Save::Mnemonic),
+            _ => None,
+        }
+    }
+
+    /// The prompt the legacy shows for a file that is there already; `None` where it shows
+    /// none and replaces the file: `sd.open(filename, "w")` with no question before it
+    /// (src/apps/xpubs/xpubs.py:302-304, src/apps/bip85.py:178-180).
+    fn prompt(self) -> Option<&'static str> {
+        match self {
+            Save::WalletDescriptor => Some(WALLET_PROMPT),
+            Save::Account { .. } | Save::Accounts { .. } => Some(XPUBS_PROMPT),
+            Save::Bip85Mnemonic => Some(BIP85_PROMPT),
+            Save::Mnemonic => Some(MNEMONIC_PROMPT),
+            Save::SingleKey | Save::Bip85Data => None,
+        }
+    }
+
+    /// The line of the legacy when the card is not there and the save came that far: what
+    /// the app raises, or the `RuntimeError` of the mount where the app raises nothing
+    /// (`SDCard.mount`, src/platform.py:76-78, which `handle_exception` shows as an error
+    /// it did not expect, src/specter.py:150-156).
+    fn absent(self) -> &'static str {
+        match self {
+            // src/apps/wallets/wallet.py:90
+            Save::WalletDescriptor => "Wallet error: SD card is not present",
+            // src/apps/xpubs/xpubs.py:150-151
+            Save::Account { .. } => "Application error: Please insert SD card",
+            // src/keystore/ram.py:398-399
+            Save::Mnemonic => "Keystore error: SD card is not present",
+            // no check of the app: the mount raises
+            Save::Accounts { .. } | Save::SingleKey | Save::Bip85Mnemonic | Save::Bip85Data => {
+                "Unknown error: SD card is not present"
+            }
+        }
+    }
+}
+
+/// Whether a guard expression reads a flag of the card, anywhere in it. The compiler of
+/// the spec writes a bare name of `spec/menus.json` as `["flag", name]` where a table
+/// calls it a flag, and as `["var", name]` where a row says it as a word
+/// (`tools/compile_spec.py`); the model reads both from the flags first
+/// ([`crate::value_of`]).
+pub fn reads(expr: &J, flag: &str) -> bool {
+    match expr.as_array() {
+        Some(parts) if !parts.is_empty() => {
+            (matches!(parts[0].as_str(), Some("flag") | Some("var"))
+                && parts.get(1).and_then(J::as_str) == Some(flag))
+                || parts[1..].iter().any(|part| reads(part, flag))
+        }
+        _ => false,
+    }
+}
+
+/// Where the device goes instead of where the row says, because of the card.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Gone {
+    /// A file is there already and the legacy asks before it writes. `again` when this
+    /// prompt follows an answer to the same save: what the first row pushed for the
+    /// screen after the prompt is on the stack already.
+    Prompt { state: String, again: bool },
+}
+
+/// The line of the legacy for a keystore without words
+/// (`KeyStoreError("Recovery phrase is not loaded")`, src/keystore/ram.py).
+fn not_loaded() -> String {
+    String::from("error: Keystore error: Recovery phrase is not loaded")
+}
+
+impl Model {
+    /// The fingerprint of the device as the legacy writes it in the name of a file
+    /// (`hexlify(self.keystore.fingerprint).decode()`): what the wallet answers the host.
+    fn fingerprint(&self) -> Result<String, String> {
+        let network = self.str_var("network");
+        self.crypto.answer("fingerprint", "", &network)
+    }
+
+    /// `<name or wallet>.json`: the wallet's own name, or `wallet` where it has none
+    /// (`fname = "%s.json" % (self.name or "wallet")`, src/apps/wallets/wallet.py:92).
+    fn wallet_file(&self) -> String {
+        let name = self.str_var("wallet.name");
+        format!("{}.json", if name.is_empty() { "wallet" } else { &name })
+    }
+
+    /// `<format>-<fingerprint>-<account>-all.<txt or json>`
+    /// (src/apps/xpubs/xpubs.py:145-148).
+    fn account_file(&self, format: Format, account: i64) -> Result<String, String> {
+        Ok(format!(
+            "{}-{}-{}-all.{}",
+            format.prefix(),
+            self.fingerprint()?,
+            account,
+            format.extension()
+        ))
+    }
+
+    /// The accounts of a range, as the legacy loops over them: the smaller first
+    /// (`if from_account > to_account`, src/apps/xpubs/xpubs.py:170-171).
+    fn accounts(&self) -> Vec<i64> {
+        let (from, to) = (self.int_var("from_account"), self.int_var("to_account"));
+        (from.min(to)..=from.max(to)).collect()
+    }
+
+    /// `<format>-<fingerprint>-<from>-<to>.txt`: the one file of Specter-DIY
+    /// (src/apps/xpubs/xpubs.py:177-179).
+    fn accounts_file(&self, format: Format) -> Result<String, String> {
+        let accounts = self.accounts();
+        Ok(format!(
+            "{}-{}-{}-{}.txt",
+            format.prefix(),
+            self.fingerprint()?,
+            accounts.first().copied().unwrap_or(0),
+            accounts.last().copied().unwrap_or(0)
+        ))
+    }
+
+    /// `<fingerprint>-<derivation>.txt`: the derivation without its `m/` and with `-` for
+    /// every `/` (`src/apps/xpubs/xpubs.py:301`), the one of the screen without a trailing
+    /// slash (`:282`).
+    fn single_key_file(&self) -> Result<String, String> {
+        // the derivation as the screen resolved it (`{{coin}}` and `{{account}}` of the
+        // menus filled in), without a trailing slash
+        let derivation = template(&self.str_var("derivation"), &self.vars, &self.spec);
+        let derivation = derivation.trim_end_matches('/');
+        Ok(format!(
+            "{}-{}.txt",
+            self.fingerprint()?,
+            derivation.strip_prefix("m/").unwrap_or(derivation).replace('/', "-")
+        ))
+    }
+
+    /// `bip85-<fingerprint>-mnemonic-<words>-<index>.txt` (src/apps/bip85.py:119-121).
+    fn bip85_mnemonic_file(&self) -> Result<String, String> {
+        Ok(format!(
+            "bip85-{}-mnemonic-{}-{}.txt",
+            self.fingerprint()?,
+            self.int_var("n"),
+            self.int_var("index")
+        ))
+    }
+
+    /// `bip85-<fingerprint>-<wif or xprv or hex-<bytes>>-<index>.txt`
+    /// (src/apps/bip85.py:147-151, :169, :177), for the screen the save is on.
+    fn bip85_data_file(&self, screen: &str) -> Result<String, String> {
+        let what = match screen {
+            "bip85.wif" => String::from("wif"),
+            "bip85.xprv" => String::from("xprv"),
+            _ => format!("hex-{}", self.int_var("bytes")),
+        };
+        Ok(format!("bip85-{}-{what}-{}.txt", self.fingerprint()?, self.int_var("index")))
+    }
+
+    /// The words of the device for the file of the mnemonic: the wallet's, or the recorded
+    /// phrase where the wallet names none, as the export of the key shows them.
+    fn mnemonic_words(&mut self) -> Result<String, String> {
+        let held = self.crypto.phrase()?;
+        Ok(if held.is_empty() { self.recorded_phrase() } else { held })
+    }
+
+    /// The names the legacy would write from the state the model is in: one function per
+    /// save, and each is the one the write uses. One file for every save but the export of
+    /// several accounts in the format of Cold Card, which has one per account
+    /// (src/apps/xpubs/xpubs.py:196-199). `screen` is the state the save was begun on: it
+    /// says which of the three BIP-85 screens saves. `Err` where the wallet gives no
+    /// fingerprint or no words: the legacy raises there too, before it opens a file.
+    pub fn file_of(&mut self, save: Save, screen: &str) -> Result<Vec<String>, String> {
+        Ok(match save {
+            Save::WalletDescriptor => vec![self.wallet_file()],
+            // the current account (`self.account` of the app)
+            Save::Account { format } => vec![self.account_file(format, self.int_var("account"))?],
+            Save::Accounts { format: Format::SpecterDiy } => vec![self.accounts_file(Format::SpecterDiy)?],
+            Save::Accounts { format } => self
+                .accounts()
+                .iter()
+                .map(|account| self.account_file(format, *account))
+                .collect::<Result<Vec<String>, String>>()?,
+            Save::SingleKey => vec![self.single_key_file()?],
+            Save::Bip85Mnemonic => vec![self.bip85_mnemonic_file()?],
+            Save::Bip85Data => vec![self.bip85_data_file(screen)?],
+            Save::Mnemonic => {
+                // `fname = "%s.txt" % self.mnemonic.split()[0]`
+                let words = self.mnemonic_words()?;
+                let first = words.split_whitespace().next().ok_or_else(not_loaded)?;
+                vec![format!("{first}.txt")]
+            }
+        })
+    }
+
+    /// The content of the file at `which` among those of the save, from the wallet
+    /// ([`Saved`]) or from what the screen shows.
+    fn content_of(&mut self, save: Save, which: usize, screen: &str) -> Result<String, String> {
+        let network = self.str_var("network");
+        let count = |value: i64| value.max(0) as u32;
+        Ok(match save {
+            Save::WalletDescriptor => {
+                let wallet = self.str_var("wallet.name");
+                self.crypto.saved(Saved::WalletDescriptor { wallet: &wallet }, &network)?
+            }
+            Save::Account { format } => {
+                self.crypto.saved(Saved::AccountKeys { format: format.asked(), account: count(self.int_var("account")) }, &network)?
+            }
+            // one file per account, or every account of the range appended to one file
+            // (`for account in range(...)`, src/apps/xpubs/xpubs.py:186-188, :197-199)
+            Save::Accounts { format } => {
+                let accounts = self.accounts();
+                if format == Format::SpecterDiy {
+                    let mut text = String::new();
+                    for account in &accounts {
+                        text.push_str(&self.crypto.saved(Saved::AccountKeys { format: "specter-diy", account: count(*account) }, &network)?);
+                    }
+                    text
+                } else {
+                    self.crypto.saved(
+                        Saved::AccountKeys { format: "ckcc", account: count(accounts.get(which).copied().unwrap_or(0)) },
+                        &network,
+                    )?
+                }
+            }
+            // the key as its screen shows it: the text of the message is what is saved
+            // (`self.message.get_text()`, src/apps/xpubs/screens.py:56-61)
+            Save::SingleKey => self.str_var("xpub_m44h1h0h"),
+            Save::Bip85Mnemonic => self.crypto.saved(
+                Saved::Bip85Mnemonic { words: count(self.int_var("n")) as usize, index: count(self.int_var("index")) },
+                &network,
+            )?,
+            Save::Bip85Data => {
+                let index = count(self.int_var("index"));
+                match screen {
+                    "bip85.wif" => self.crypto.saved(Saved::Bip85Wif { index }, &network)?,
+                    "bip85.xprv" => self.crypto.saved(Saved::Bip85Xprv { index }, &network)?,
+                    _ => self.crypto.saved(Saved::Bip85Entropy { bytes: count(self.int_var("bytes")) as usize, index }, &network)?,
+                }
+            }
+            Save::Mnemonic => self.mnemonic_words()?,
+        })
+    }
+
+    /// The line of the legacy for a save that did not reach the card.
+    fn card_failed(save: Save, failed: &StorageError) -> String {
+        match failed {
+            StorageError::Absent => save.absent().to_string(),
+            // the mount, the open or the write of a card that is there raises in the
+            // legacy, and its alert is the one for an error it did not expect: the model
+            // writes the exception as it writes an unknown one
+            other => format!("Unknown error: {other}"),
+        }
+    }
+
+    /// What a row does to the card.
+    ///
+    /// A row that saves writes its files, each asked of the card under the name the
+    /// legacy gives it; one that is there already stops the save on the prompt of the
+    /// legacy, after `file` says which. A row that answers such a prompt writes what was
+    /// asked of, or leaves it as it is and goes on with the rest of the range, as the
+    /// legacy does (`if not confirm: return`, src/apps/xpubs/xpubs.py:183-184, :156-157).
+    /// `Ok(None)` when the row goes where it says. `Err` is the line of the legacy for a
+    /// save that failed: nothing further is written and no success is shown.
+    pub(crate) fn card_step(&mut self, row: &Transition) -> Result<Option<Gone>, String> {
+        if PROMPTS.contains(&row.from.as_str()) {
+            // what the prompt that is up asked is the model's: one prompt serves several
+            // saves. Nothing (a model set on the prompt by hand): nothing is written, and
+            // the row goes where it says
+            let Some((save, asked)) = self.card_ask.take() else { return Ok(None) };
+            let files = self.file_of(save, "")?;
+            let confirm = row.arg.as_deref() == Some("Confirm");
+            let (first, confirmed) = match (save, confirm) {
+                // a cancel in a range of Cold Card leaves that file; the loop goes on
+                (Save::Accounts { format: Format::ColdCard | Format::None }, false) => (asked + 1, None),
+                (_, true) => (asked, Some(asked)),
+                // every other save is one file, or one for the range: the user backed out
+                _ => return Ok(None),
+            };
+            return self.card_write(save, &files, first, confirmed, "", true);
+        }
+        let Some(save) = Save::of(row, &self.str_var("xpubs.export")) else { return Ok(None) };
+        let files = self.file_of(save, &row.from)?;
+        self.card_write(save, &files, 0, None, &row.from, false)
+    }
+
+    /// The files from `first` on. The one at `confirmed` is written without a question,
+    /// because the user said so; any other that is on the card already is asked of the
+    /// user, and the save stops there. `screen` is the state the save began on.
+    /// `Ok(None)` when every file is written.
+    fn card_write(
+        &mut self,
+        save: Save,
+        files: &[String],
+        first: usize,
+        confirmed: Option<usize>,
+        screen: &str,
+        again: bool,
+    ) -> Result<Option<Gone>, String> {
+        for which in first..files.len() {
+            let name = &files[which];
+            // a file that is there already is asked about where the legacy asks
+            // ("File %s already exists on the SD card. Overwrite?"), and replaced without a
+            // word where it does not
+            let there = if save.prompt().is_some() {
+                self.storage.exists(name).map_err(|failed| Self::card_failed(save, &failed))?
+            } else {
+                false
+            };
+            if there && confirmed != Some(which) {
+                self.set("file", Var::Str(name.clone()));
+                self.card_ask = Some((save, which));
+                let state = save.prompt().expect("a save that asks has a prompt");
+                return Ok(Some(Gone::Prompt { state: state.to_string(), again }));
+            }
+            let content = self.content_of(save, which, screen)?;
+            self.storage.write(name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;
+            // the alert of the legacy names the file
+            self.set("file", Var::Str(name.clone()));
+            if save == Save::Mnemonic {
+                // "You mnemonic is saved in plaintext to\n\n<first word>.txt" (ram.py:409)
+                let first = name.trim_end_matches(".txt").to_string();
+                self.set("first word", Var::Str(first));
+            }
+        }
+        self.card_ask = None;
+        Ok(None)
+    }
+}

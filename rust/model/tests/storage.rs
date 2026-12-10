@@ -1,0 +1,476 @@
+//! The card behind the seam: what the legacy writes is written, under its name, and what
+//! fails shows the error of the legacy (#136).
+//!
+//! Every test here drives the model with the recorded answers and a card of its own, then
+//! reads the card back. The recorded answers stand in for the wallet: the content of a file
+//! is then the stand-in's, and the journal says so (`tests/fallbacks.json` counts it). What
+//! is the model's own is checked here: the name of every file, the moment of the write, the
+//! question before a file that is there already, the error when the card refuses, and that
+//! no success is shown without a file. What the real wallet writes is checked against the
+//! legacy itself in `rust/board/tools/test_sdcard.py`, with the DOS tools reading the card.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
+
+use specte_model::*;
+use serde_json::Value as J;
+
+const OK: &str = "\u{F00C}";
+const SAVE_KEY: &str = "\u{F0C7} Save to SD";
+const BACK: &str = "\u{F053} Back";
+const CANCEL: &str = "Cancel";
+const CONFIRM: &str = "Confirm";
+const DESCRIPTOR: &str = "{\"descriptor\": \"<descriptor with checksum>\", \"label\": \"Default\"}";
+const ACCOUNT: &str = "[73c5da0a/84h/1h/0h]<xpub>\n[73c5da0a/86h/1h/0h]<xpub>\n[73c5da0a/49h/1h/0h]<xpub>\n[73c5da0a/44h/1h/0h]<xpub>\n[73c5da0a/48h/1h/0h/1h]<xpub>\n[73c5da0a/48h/1h/0h/2h]<xpub>\n";
+
+/// The account file of the stand-in for an account: the six keys of the account.
+fn account(account: u32) -> String {
+    ["84", "86", "49", "44"].iter().map(|purpose| format!("[73c5da0a/{purpose}h/1h/{account}h]<xpub>\n")).chain(
+        [1, 2].iter().map(|last| format!("[73c5da0a/48h/1h/{account}h/{last}h]<xpub>\n")),
+    ).collect()
+}
+
+/// What the card of the test holds and was asked: shared between the card the model has
+/// and the test that reads it back.
+#[derive(Default)]
+struct Held {
+    card: MemoryCard,
+    /// Every write the model asked for, written or refused.
+    writes: Vec<(String, Vec<u8>)>,
+}
+
+/// A card for the tests: the memory card of the crate behind a handle the test keeps,
+/// told how to fail.
+#[derive(Clone, Default)]
+struct Told {
+    held: Arc<Mutex<Held>>,
+    /// The call of `write` (from 1) that fails, and how.
+    fail_at: Option<(usize, StorageError)>,
+    /// There, and not to be read: every call but `present` answers `Corrupt`.
+    corrupt: bool,
+}
+
+impl Told {
+    fn failing(at: usize, error: StorageError) -> Told {
+        Told { fail_at: Some((at, error)), ..Told::default() }
+    }
+    fn corrupt() -> Told {
+        Told { corrupt: true, ..Told::default() }
+    }
+    /// A card that holds files already: what an earlier session left on it.
+    fn holding(files: &[(&str, &str)]) -> Told {
+        let held: Handle = Arc::default();
+        for (name, bytes) in files {
+            held.lock().expect("the card").card.write(name, bytes.as_bytes()).expect("written");
+        }
+        Told { held, ..Told::default() }
+    }
+}
+
+/// The test's own handle on what the card holds.
+type Handle = Arc<Mutex<Held>>;
+
+trait Read {
+    fn names(&self) -> Vec<String>;
+    fn bytes(&self, name: &str) -> String;
+    fn writes(&self) -> Vec<(String, Vec<u8>)>;
+}
+
+impl Read for Handle {
+    fn names(&self) -> Vec<String> {
+        self.lock().expect("the card").card.list().expect("listed").into_iter().map(|entry| entry.name).collect()
+    }
+    fn bytes(&self, name: &str) -> String {
+        String::from_utf8(self.lock().expect("the card").card.read(name).expect("read")).expect("text")
+    }
+    fn writes(&self) -> Vec<(String, Vec<u8>)> {
+        self.lock().expect("the card").writes.clone()
+    }
+}
+
+impl Storage for Told {
+    fn present(&mut self) -> bool {
+        self.held.lock().expect("the card").card.present()
+    }
+    fn list(&mut self) -> Result<Vec<Entry>, StorageError> {
+        if self.corrupt {
+            return Err(StorageError::Corrupt);
+        }
+        self.held.lock().expect("the card").card.list()
+    }
+    fn exists(&mut self, name: &str) -> Result<bool, StorageError> {
+        if self.corrupt {
+            return Err(StorageError::Corrupt);
+        }
+        self.held.lock().expect("the card").card.exists(name)
+    }
+    fn read(&mut self, name: &str) -> Result<Vec<u8>, StorageError> {
+        self.held.lock().expect("the card").card.read(name)
+    }
+    fn write(&mut self, name: &str, data: &[u8]) -> Result<(), StorageError> {
+        let mut held = self.held.lock().expect("the card");
+        held.writes.push((name.to_string(), data.to_vec()));
+        if self.corrupt {
+            return Err(StorageError::Corrupt);
+        }
+        if let Some((at, error)) = &self.fail_at {
+            if *at == held.writes.len() {
+                return Err(error.clone());
+            }
+        }
+        held.card.write(name, data)
+    }
+    fn remove(&mut self, name: &str) -> Result<(), StorageError> {
+        self.held.lock().expect("the card").card.remove(name)
+    }
+    fn fallbacks(&self) -> Vec<Fallback> {
+        self.held.lock().expect("the card").card.fallbacks()
+    }
+}
+
+struct Fixed;
+impl Clock for Fixed {
+    fn now_ns(&mut self) -> u64 {
+        1
+    }
+}
+
+/// A model on a screen with the recorded answers and the card of the test; the handle is
+/// the test's own on the card.
+fn model_with(spec: &Spec, start: &str, card: Told) -> (Model, Handle) {
+    let mut vars = BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str("regtest".into()));
+    let crypto: Box<dyn Crypto> = Box::new(VectorCrypto::new(spec));
+    let handle = card.held.clone();
+    (Model::with_storage(Spec::load(), start, vars, Box::new(Fixed), crypto, Box::new(card)), handle)
+}
+
+/// A model with no card at all.
+fn model_without_card(spec: &Spec, start: &str) -> Model {
+    let mut vars = BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str("regtest".into()));
+    let crypto: Box<dyn Crypto> = Box::new(VectorCrypto::new(spec));
+    Model::with_storage(Spec::load(), start, vars, Box::new(Fixed), crypto, Box::new(AbsentCard::new()))
+}
+
+/// The steps of a story of the spec.
+fn steps_of(spec: &Spec, id: &str) -> Vec<J> {
+    spec.stories.iter().find(|story| story.id == id).unwrap_or_else(|| panic!("the spec has the story {id}")).steps.clone()
+}
+
+/// One step of a story through the model.
+fn take(model: &mut Model, step: &J) -> Snapshot {
+    let text = |key: &str| step[key].as_str().unwrap_or_default().to_string();
+    let action = match step["action"].as_str().unwrap_or_default() {
+        "pin" => Action::Pin(text("value")),
+        "click" => Action::Click(text("label")),
+        "key" => Action::Key(text("value")),
+        "digits" => Action::Digits(text("value")),
+        other => panic!("the test does not take a step {other}"),
+    };
+    model.act(&action).unwrap_or_else(|refused| panic!("the step {step} was refused: {refused}"))
+}
+
+/// The steps of a story up to the one that clicks `label`, which is not taken.
+fn up_to(model: &mut Model, steps: &[J], label: &str) {
+    for step in steps {
+        if step["action"].as_str() == Some("click") && step["label"].as_str() == Some(label) {
+            return;
+        }
+        take(model, step);
+    }
+    panic!("no step clicks {label}");
+}
+
+/// Every step of the story.
+fn all(model: &mut Model, steps: &[J]) {
+    for step in steps {
+        take(model, step);
+    }
+}
+
+/// The last alert the model showed.
+fn last_alert(model: &Model) -> Snapshot {
+    model.trace.iter().rev().find(|snap| snap.state.starts_with("alert.")).expect("an alert was shown").clone()
+}
+
+fn click(model: &mut Model, label: &str) -> Snapshot {
+    model.act(&Action::Click(label.to_string())).unwrap_or_else(|refused| panic!("{label} was refused: {refused}"))
+}
+
+/// The device with its key, on the main menu: the first steps of the recorded stories.
+fn to_main_menu(model: &mut Model, spec: &Spec) {
+    let steps = steps_of(spec, "crawl.020");
+    for step in &steps[..4] {
+        take(model, step);
+    }
+    assert_eq!(model.state, "menu.main");
+}
+
+/// The stories of the suites that save, and the two hand-written ones that save a private
+/// key of BIP-85: each writes the file the legacy names, and nothing else, and the alert
+/// that follows names it.
+#[test]
+fn the_saves_write_the_files_of_the_legacy() {
+    let spec = Spec::load();
+    let phrase = spec.test_mnemonic["phrase"].clone();
+    let xpub = spec.test_mnemonic["xpub_m44h1h0h"].clone();
+    let cases = [
+        ("crawl.013", "alert.wallet_exported", "Default.json", DESCRIPTOR, "Success!", "Wallet descriptor is written to\n\nDefault.json"),
+        ("crawl.019", "alert.bip85_saved", "bip85-73c5da0a-mnemonic-12-1.txt", phrase.as_str(), "Success", "is saved as\n\nbip85-73c5da0a-mnemonic-12-1.txt"),
+        ("crawl.020", "alert.xpub_saved_single", "73c5da0a-84h-1h-0h.txt", xpub.as_str(), "Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"),
+        ("edge.007", "alert.xpub_saved_single", "73c5da0a-84h-1h-0h.txt", xpub.as_str(), "Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"),
+        ("edge.036", "alert.xpub_saved", "specter-diy-73c5da0a-0-all.txt", ACCOUNT, "Saved!", "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"),
+        ("divergence.bip85_wif_title", "alert.bip85_saved", "bip85-73c5da0a-wif-1.txt", "<wif>", "Success", "is saved as\n\nbip85-73c5da0a-wif-1.txt"),
+        ("divergence.bip85_xprv_title", "alert.bip85_saved", "bip85-73c5da0a-xprv-1.txt", "<xprv>", "Success", "is saved as\n\nbip85-73c5da0a-xprv-1.txt"),
+    ];
+    for (id, alert, file, content, title, named) in cases {
+        let (mut model, card) = model_with(&spec, "boot", Told::default());
+        assert!(card.names().is_empty(), "{id}: the card starts empty");
+        all(&mut model, &steps_of(&spec, id));
+        let shown = last_alert(&model);
+        assert_eq!((shown.state.as_str(), shown.title.as_str()), (alert, title), "{id}");
+        assert!(shown.message.ends_with(named), "{id}: the alert names the file: {}", shown.message);
+        assert_eq!(card.names(), vec![file.to_string()], "{id}: the file of the legacy, and the only one");
+        assert_eq!(card.bytes(file), content, "{id}: what the legacy writes, no newline at the end");
+        // the stand-ins the save passed through: the write no filesystem took, and what
+        // the card is
+        let asked: Vec<&str> = model.fallbacks().iter().map(|line| line.asked).collect();
+        assert!(asked.contains(&"storage.write"), "{id}: a write no filesystem took is a line of the journal");
+        // the card is asked whether it is there only where a guard reads it
+        assert_eq!(asked.contains(&"storage"), id != "crawl.019" && !id.starts_with("divergence."), "{id}");
+        // where the wallet makes the content it is asked (and says what it answered);
+        // the mnemonic of BIP-85 is the recorded phrase, and the one key is what the
+        // screen shows already
+        let made = !matches!(id, "crawl.020" | "edge.007");
+        assert_eq!(asked.contains(&"saved"), made, "{id}: the content comes from the wallet");
+    }
+}
+
+/// No card: every save shows the error the legacy shows for it, and no success; nothing is
+/// written.
+#[test]
+fn without_a_card_the_legacy_refuses_as_it_does() {
+    let spec = Spec::load();
+    for (id, save, title, message) in [
+        ("crawl.013", "Save to SD card", "Wallet error", "Wallet error: SD card is not present"),
+        ("crawl.019", "Save to SD card", "Unknown error", "Unknown error: SD card is not present"),
+        ("crawl.020", SAVE_KEY, "Unknown error", "Unknown error: SD card is not present"),
+        ("edge.036", "Specter-DIY (plaintext)", "Application error", "Application error: Please insert SD card"),
+        ("divergence.bip85_wif_title", "Save to SD card", "Unknown error", "Unknown error: SD card is not present"),
+    ] {
+        let mut model = model_without_card(&spec, "boot");
+        up_to(&mut model, &steps_of(&spec, id), save);
+        let shown = click(&mut model, save);
+        // the screen of an error carries the name of the error of the legacy; its message
+        // is in the row (`error`), which the model's dynamic state does not show
+        let _ = message;
+        assert_eq!((model.state.as_str(), shown.title.as_str()), ("dyn.error", title), "{id}");
+        let journal = model.fallbacks();
+        // the card is asked whether it is there only where a guard reads it, and then
+        // says in the journal that it is the absent one
+        let read = !id.starts_with("divergence.") && id != "crawl.019";
+        assert_eq!(journal.iter().any(|line| line.asked == "storage" && line.what == "no card"), read, "{id}");
+        assert!(!journal.iter().any(|line| line.asked == "storage.write"), "{id}: nothing was written");
+    }
+}
+
+/// A card that is there and fails: no room, a card that cannot be read, a card in use, and
+/// one that fails between the question and the write. The error of the legacy is shown, no
+/// success, and the files are as they were.
+#[test]
+fn a_card_that_fails_shows_no_success() {
+    let spec = Spec::load();
+    let full = "Unknown error: the card is full";
+    let unreadable = "Unknown error: the card is present and cannot be used";
+    for (id, save, card, message) in [
+        ("crawl.013", "Save to SD card", Told::failing(1, StorageError::NoRoom), full),
+        ("crawl.013", "Save to SD card", Told::corrupt(), unreadable),
+        ("crawl.019", "Save to SD card", Told::failing(1, StorageError::Busy), "Unknown error: the card is in use"),
+        ("crawl.020", SAVE_KEY, Told::failing(1, StorageError::NoRoom), full),
+        ("edge.036", "Specter-DIY (plaintext)", Told::failing(1, StorageError::NoRoom), full),
+        ("divergence.bip85_wif_title", "Save to SD card", Told::corrupt(), unreadable),
+    ] {
+        let (mut model, held) = model_with(&spec, "boot", card);
+        up_to(&mut model, &steps_of(&spec, id), save);
+        click(&mut model, save);
+        assert_eq!(model.state, "dyn.error", "{id}: {message}");
+        assert!(held.names().is_empty(), "{id}: nothing is on the card");
+    }
+    // the card fails between the question and the write: the user said yes, and the file
+    // is as it was
+    let card = Told { fail_at: Some((1, StorageError::NoRoom)), ..Told::holding(&[("Default.json", "old")]) };
+    let (mut model, held) = model_with(&spec, "boot", card);
+    up_to(&mut model, &steps_of(&spec, "crawl.013"), "Save to SD card");
+    assert_eq!(click(&mut model, "Save to SD card").state, "prompt.overwrite_sd");
+    assert!(held.writes().is_empty(), "nothing before the answer");
+    click(&mut model, CONFIRM);
+    assert_eq!(model.state, "dyn.error", "{full}");
+    assert_eq!(held.bytes("Default.json"), "old");
+    assert_eq!(held.writes().len(), 1, "the write was asked for once");
+}
+
+/// The second save of a file asks "Overwrite?" as the legacy does. Cancel writes nothing and
+/// keeps the old bytes, and returns where the legacy returns; Confirm writes the new file.
+#[test]
+fn a_file_that_is_there_already_is_asked_about() {
+    let spec = Spec::load();
+    for (id, save, file, prompt, back_to, alert) in [
+        ("crawl.013", "Save to SD card", "Default.json", "prompt.overwrite_sd", "wallet.export", "alert.wallet_exported"),
+        ("crawl.019", "Save to SD card", "bip85-73c5da0a-mnemonic-12-1.txt", "prompt.bip85_overwrite_sd", "bip85.menu", "alert.bip85_saved"),
+        ("edge.036", "Specter-DIY (plaintext)", "specter-diy-73c5da0a-0-all.txt", "prompt.xpubs_overwrite_sd", "menu.main", "alert.xpub_saved"),
+    ] {
+        // Cancel
+        let (mut model, held) = model_with(&spec, "boot", Told::holding(&[(file, "old")]));
+        up_to(&mut model, &steps_of(&spec, id), save);
+        let shown = click(&mut model, save);
+        assert_eq!(model.state, prompt, "{id}");
+        assert_eq!((shown.title.as_str(), shown.message.as_str()), ("Overwrite?", format!("File {file} already exists on the SD card. Overwrite?").as_str()), "{id}");
+        assert_eq!(shown.buttons.iter().map(|button| button.text.clone()).collect::<Vec<_>>(), vec!["Cancel", "Confirm"], "{id}");
+        assert!(held.writes().is_empty(), "{id}: nothing is written before the answer");
+        click(&mut model, CANCEL);
+        assert_eq!(model.state, back_to, "{id}: Cancel returns where the legacy returns");
+        assert_eq!(held.bytes(file), "old", "{id}: Cancel keeps the old bytes");
+        assert!(held.writes().is_empty(), "{id}");
+        // Confirm
+        let (mut model, held) = model_with(&spec, "boot", Told::holding(&[(file, "old")]));
+        up_to(&mut model, &steps_of(&spec, id), save);
+        click(&mut model, save);
+        click(&mut model, CONFIRM);
+        assert_eq!(model.state, alert, "{id}: Confirm writes, and the success follows");
+        assert_ne!(held.bytes(file), "old", "{id}: the new file");
+    }
+    // the one key and the private keys of BIP-85 are replaced without a word, as the
+    // legacy does (src/apps/xpubs/xpubs.py:302-304, src/apps/bip85.py:178-180)
+    for (id, file) in [("crawl.020", "73c5da0a-84h-1h-0h.txt"), ("divergence.bip85_wif_title", "bip85-73c5da0a-wif-1.txt")] {
+        let (mut model, held) = model_with(&spec, "boot", Told::holding(&[(file, "old")]));
+        all(&mut model, &steps_of(&spec, id));
+        assert!(last_alert(&model).state.starts_with("alert."), "{id}: no question, the alert at once");
+        assert_ne!(held.bytes(file), "old", "{id}: replaced");
+    }
+}
+
+/// The device with its key, on the export of its recovery phrase, by the way of the
+/// settings: the screen under it is the settings menu.
+fn to_mnemonic_export(model: &mut Model, spec: &Spec) {
+    to_main_menu(model, spec);
+    click(model, "Settings");
+    assert_eq!(model.state, "settings");
+    click(model, "Show recovery phrase");
+    assert_eq!(model.state, "prompt.mnemonic_warning");
+    click(model, CONFIRM);
+    assert_eq!(model.state, "pin.enter");
+    take(model, &serde_json::json!({"action": "pin", "value": "1234"}));
+    assert_eq!(model.state, "mnemonic.export");
+}
+
+/// To "Select a format" for the accounts 1 to 3.
+fn to_the_format_menu(spec: &Spec, card: Told) -> (Model, Handle) {
+    let (mut model, held) = model_with(spec, "boot", card);
+    to_main_menu(&mut model, spec);
+    for label in ["Master public keys", "Export multiple accounts"] {
+        click(&mut model, label);
+    }
+    for (screen, entry) in [("numeric.account_start", "1"), ("numeric.account_end", "3")] {
+        assert_eq!(model.state, screen);
+        model.act(&Action::Digits(entry.to_string())).expect("a digit");
+        model.act(&Action::Key(OK.to_string())).expect("the key of the entry");
+    }
+    assert_eq!(model.state, "xpubs.save_format");
+    (model, held)
+}
+
+/// Several accounts in the format of Cold Card: one file per account, and the question for
+/// each file that is there already; a Cancel leaves that file and the loop goes on. In the
+/// format of Specter-DIY the range is one file. Back on "Select a format" gives no format,
+/// and the files are those of Cold Card under a name that begins with `None`.
+#[test]
+fn a_range_of_accounts() {
+    let spec = Spec::load();
+    let first = "ckcc-73c5da0a-1-all.json";
+    let second = "ckcc-73c5da0a-2-all.json";
+    let third = "ckcc-73c5da0a-3-all.json";
+    let (mut model, held) = to_the_format_menu(&spec, Told::holding(&[(second, "old second"), (third, "old third")]));
+    let shown = click(&mut model, "Cold Card (json)");
+    assert_eq!((model.state.as_str(), model.str_var("file").as_str()), ("prompt.xpubs_overwrite_sd", second), "the first account is written, the second is asked of the user");
+    assert_eq!(shown.message, format!("File {second} already exists on the SD card. Overwrite?"));
+    assert_eq!(held.writes().len(), 1, "the first file, before the question");
+    let shown = click(&mut model, CANCEL);
+    assert_eq!((model.state.as_str(), model.str_var("file").as_str()), ("prompt.xpubs_overwrite_sd", third), "the loop goes on: the third file is asked of the user");
+    assert_eq!(shown.message, format!("File {third} already exists on the SD card. Overwrite?"));
+    let shown = click(&mut model, CONFIRM);
+    assert_eq!((model.state.as_str(), shown.message.as_str()), ("alert.xpubs_saved_all_cc", "All accounts are saved to corresponding files."), "then the alert of the legacy");
+    assert_eq!(held.names(), vec![first.to_string(), second.to_string(), third.to_string()]);
+    assert_eq!(held.bytes(second), "old second", "the file the user cancelled is as it was");
+    assert_ne!(held.bytes(third), "old third", "the file the user confirmed is the new one");
+
+    // one file for the range in the format of Specter-DIY: every account in it
+    let (mut model, held) = to_the_format_menu(&spec, Told::default());
+    click(&mut model, "Specter-DIY (plaintext)");
+    assert_eq!(model.state, "alert.xpubs_saved_all");
+    assert_eq!(held.names(), vec!["specter-diy-73c5da0a-1-3.txt".to_string()]);
+    assert_eq!(held.bytes("specter-diy-73c5da0a-1-3.txt"), account(1) + &account(2) + &account(3));
+
+    // Back: no format, the files of Cold Card under a name that begins with None
+    let (mut model, held) = to_the_format_menu(&spec, Told::default());
+    click(&mut model, BACK);
+    assert_eq!(model.state, "alert.xpubs_saved_all_cc");
+    assert_eq!(held.names(), vec!["None-73c5da0a-1-all.json".to_string(), "None-73c5da0a-2-all.json".to_string(), "None-73c5da0a-3-all.json".to_string()]);
+    assert!(held.bytes("None-73c5da0a-2-all.json").starts_with("{\"xpub\": \"<xpub>\", \"xfp\": \"73c5da0a\", \"account\": 2"));
+}
+
+/// The mnemonic in plaintext: "Are you sure?" comes first, the file is the first word of
+/// the mnemonic, the alert names it, and a file that is there is asked about. Without a card
+/// the keystore refuses before the prompt.
+#[test]
+fn the_mnemonic_in_plaintext_is_the_first_word() {
+    let spec = Spec::load();
+    let phrase = spec.test_mnemonic["phrase"].clone();
+    let warning = "Your mnemonic will be saved as a simple plaintext file.\n\nAnyone with access to it will be able to read your key.\n\nContinue?";
+    let (mut model, held) = model_with(&spec, "boot", Told::default());
+    to_mnemonic_export(&mut model, &spec);
+    let shown = click(&mut model, "Save to SD card (plaintext)");
+    assert_eq!((model.state.as_str(), shown.title.as_str(), shown.message.as_str()), ("prompt.mnemonic_sd_warning", "Are you sure?", warning));
+    assert!(held.writes().is_empty(), "nothing before the answer");
+    let shown = click(&mut model, CONFIRM);
+    assert_eq!(model.state, "alert.mnemonic_saved");
+    assert_eq!(shown.message, "You mnemonic is saved in plaintext to\n\nabandon.txt\n\nPlease keep it safe.");
+    assert_eq!(held.bytes("abandon.txt"), phrase, "the words, and nothing else");
+
+    // a file there already: the question after "Are you sure?", and Cancel leaves it
+    let (mut model, held) = model_with(&spec, "boot", Told::holding(&[("abandon.txt", "old")]));
+    to_mnemonic_export(&mut model, &spec);
+    click(&mut model, "Save to SD card (plaintext)");
+    let shown = click(&mut model, CONFIRM);
+    assert_eq!((model.state.as_str(), shown.message.as_str()), ("prompt.mnemonic_overwrite_sd", "File abandon.txt already exists on the SD card. Overwrite?"));
+    click(&mut model, CANCEL);
+    assert_eq!(model.state, "settings", "Cancel leaves the export of the key, to the screen under it");
+    assert_eq!(held.bytes("abandon.txt"), "old");
+    let (mut model, held) = model_with(&spec, "boot", Told::holding(&[("abandon.txt", "old")]));
+    to_mnemonic_export(&mut model, &spec);
+    click(&mut model, "Save to SD card (plaintext)");
+    click(&mut model, CONFIRM);
+    click(&mut model, CONFIRM);
+    assert_eq!(model.state, "alert.mnemonic_saved");
+    assert_eq!(held.bytes("abandon.txt"), phrase);
+
+    // no card: before the prompt
+    let mut model = model_without_card(&spec, "boot");
+    to_mnemonic_export(&mut model, &spec);
+    let shown = click(&mut model, "Save to SD card (plaintext)");
+    assert_eq!((model.state.as_str(), shown.title.as_str()), ("dyn.error", "Keystore error"), "Keystore error: SD card is not present");
+}
+
+/// The card is asked only where a guard reads it, and says what it is once.
+#[test]
+fn the_card_is_asked_only_where_a_guard_reads_it() {
+    let spec = Spec::load();
+    let (mut model, _) = model_with(&spec, "boot", Told::default());
+    up_to(&mut model, &steps_of(&spec, "crawl.013"), "Export wallet descriptor");
+    click(&mut model, "Export wallet descriptor");
+    click(&mut model, "Show QR code");
+    click(&mut model, "Close");
+    assert!(model.fallbacks().iter().all(|line| line.asked != "storage"), "the card was not asked yet");
+    click(&mut model, "Save to SD card");
+    assert_eq!(model.fallbacks().iter().filter(|line| line.asked == "storage").count(), 1, "what it is is said once");
+}
