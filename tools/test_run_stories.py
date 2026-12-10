@@ -221,8 +221,8 @@ class AStepWithoutAnAction(unittest.TestCase):
         self.assertEqual(verdict(res), (True, 2))
 
     def test_sends_nothing_to_the_device(self):
-        res, d = self.play([{"action": "pin", "value": "1234"}, LOOK_PIN], PIN_NEW, [shows(PIN_AGAIN)])
-        self.assertEqual(d.asked, [("pin", "1234")])
+        res, d = self.play([{"action": "pin", "value": "1234"}, LOOK_PIN, LOOK_PIN], PIN_NEW, [shows(PIN_AGAIN)])
+        self.assertEqual((verdict(res), d.asked), ((True, 3), [("pin", "1234")]))
 
     def test_fails_when_the_device_is_on_another_screen(self):
         res, d = self.play([{"action": "pin", "value": "1234"}, LOOK_PIN], PIN_NEW, [shows(MENU)])
@@ -285,8 +285,8 @@ class AStepWithoutAnAction(unittest.TestCase):
     def test_a_look_adds_nothing_to_the_trace(self):
         story = story_of({"action": "pin", "value": "1234"}, LOOK_PIN)
         d = FakeDevice(PIN_NEW, [shows(PIN_AGAIN)])
-        R.run_story(d, story)
-        self.assertEqual([st["step"] for st in d.trace.steps], ["screen", "action", "screen"])
+        res = R.run_story(d, story)
+        self.assertEqual((verdict(res), [st["step"] for st in d.trace.steps]), ((True, 2), ["screen", "action", "screen"]))
 
     def test_a_target_without_a_card_still_skips_at_the_step_that_needs_one(self):
         res, d = self.play([{"action": "click", "label": "Save to SD"}, {"expect": {"screen": "alert"}}], MENU,
