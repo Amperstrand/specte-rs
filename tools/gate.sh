@@ -100,11 +100,14 @@ if [[ "$mode" == all || "$mode" == legacy ]]; then
   # of its own, and clears build/robot-legacy after reading the seconds in it. It prints the
   # line of the union last, in the shape of Robot's own summary, so run_robot judges it as it
   # judged one Robot: and the union is written only when every test ran exactly once and
-  # nothing else did, else no line in that shape is printed and the leg is red.
+  # nothing else did, else no line in that shape is printed and the leg is red. The devices of
+  # the run must be of the executor the step names: a Robot started without its variable
+  # answers from the spec model and passes the whole suite in a second.
   # GATE_ROBOTS=1 is the leg on one Robot.
   run_robot "robot legacy_sim" 1700 .venv/bin/python tools/robot_shards.py run --robots "${GATE_ROBOTS:-4}" \
-    --outputdir build/robot-legacy tests/robot/generated -- env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
-    tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --variable SPECTER_TARGET:legacy_sim
+    --executor legacy_sim --outputdir build/robot-legacy tests/robot/generated -- \
+    env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec \
+    .venv/bin/robot --pythonpath python --log NONE --report NONE --variable SPECTER_TARGET:legacy_sim
 fi
 
 if [[ "$mode" == all ]]; then

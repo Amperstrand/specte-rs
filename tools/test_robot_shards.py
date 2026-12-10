@@ -217,6 +217,24 @@ class Reading(unittest.TestCase):
         alone, counts = shards.combine([only], ["one.a"])
         self.assertEqual((counts["passed"], counts["skipped"], alone.find("suite").find("status").get("status")), (0, 1, "SKIP"))
 
+    def test_devices_started_with_another_executor_than_the_command_asks_for_are_refused(self):
+        self.assertEqual(shards.executor_of(["robot", "--log", "NONE", "--variable", "SPECTER_TARGET:legacy_sim", "x"]), "legacy_sim")
+        self.assertEqual(shards.executor_of(["robot", "--variable=SPECTER_TARGET:rust_sim", "x"]), "rust_sim")
+        self.assertEqual(shards.executor_of(["robot", "-v", "SPECTER_TARGET:spec", "x"]), "spec")
+        self.assertIsNone(shards.executor_of(["robot", "--variable", "OTHER:1", "x"]))
+        self.assertIsNone(shards.executor_of(["robot", "--variable"]))
+        self.assertIsNone(shards.executor_of(["robot", "x"]))
+        with self.assertRaisesRegex(shards.Refused, "asks for devices of legacy_sim, and the Robots started: spec$"):
+            shards.combine([self.first, self.second], self.tests, executor="legacy_sim")
+        self.assertEqual(shards.combine([self.first, self.second], self.tests, executor="spec")[1]["tests"], 5)
+        self.assertEqual(shards.combine([self.first, self.second], self.tests)[1]["tests"], 5)   # asked for nothing: nothing to hold
+        mixed = self.shard("mixed.xml", output(test("one.a", device="spec") + test("one.b", device="legacy_sim")))
+        rest = self.shard("rest.xml", output(test("two.a") + test("two.b") + test("two.c")))
+        with self.assertRaisesRegex(shards.Refused, "several executors: legacy_sim, spec"):
+            shards.combine([mixed, rest], self.tests)
+        with self.assertRaisesRegex(shards.Refused, "several executors: legacy_sim, spec"):
+            shards.combine([mixed, rest], self.tests, executor="spec")
+
     def test_the_traces_of_the_shards_go_under_the_output_that_stands_for_the_run(self):
         root, _ = shards.combine([self.first, self.second], self.tests)
         works = []
@@ -283,10 +301,10 @@ class TheLeg(unittest.TestCase):
             "*** Test Cases ***\nslow.one\n    Sleep    0.3\nslow.two\n    [Teardown]    Log    done\n    Sleep    0.3\n")
         self.command = [ROBOT, "--log", "NONE", "--report", "NONE", "--pythonpath", "none"]
 
-    def leg(self, out: Path, command=None, robots=2, last=None) -> tuple[int, str]:
+    def leg(self, out: Path, command=None, robots=2, last=None, executor=None) -> tuple[int, str]:
         said = io.StringIO()
         with contextlib.redirect_stdout(said):
-            code = shards.run(robots, out, last, [str(self.folder / "suite")], command or self.command)
+            code = shards.run(robots, out, last, [str(self.folder / "suite")], command or self.command, executor)
         return code, said.getvalue()
 
     def ran(self, out: Path) -> list[str]:
@@ -359,6 +377,28 @@ class TheLeg(unittest.TestCase):
         self.assertEqual((code, [line for line in lines if SUMMARY.match(line)]), (1, []))
         self.assertIn("run twice: slow.one", lines[-1])
         self.assertFalse((self.folder / "whole" / "output.xml").exists())
+
+    def test_a_leg_whose_devices_are_not_the_ones_the_command_asks_for_is_no_pass(self):
+        # a Robot started without its --variable answers from the spec model and passes in a second
+        (self.folder / "suite" / "a.robot").write_text(
+            "*** Test Cases ***\nsim.one\n    Log    Starting device target=sim network=regtest\n")
+        for asked, code in (("SPECTER_TARGET:sim", 0), ("SPECTER_TARGET:legacy_sim", 1)):
+            out = self.folder / f"out-{asked.split(':')[1]}"
+            command, said = self.command + ["--variable", asked], io.StringIO()
+            with contextlib.redirect_stdout(said):
+                got = shards.run(2, out, None, [str(self.folder / "suite")], command)
+            lines = said.getvalue().rstrip("\n").split("\n")
+            self.assertEqual(got, code, lines)
+            self.assertEqual([line for line in lines if SUMMARY.match(line)], lines[-1:] if code == 0 else [])
+            if code:
+                self.assertIn("the command asks for devices of legacy_sim, and the Robots started: sim", lines[-1])
+                self.assertFalse((out / "output.xml").exists())
+        # the leg of the gate names the executor it claims; a command that names none is held to it all the same
+        self.assertEqual(self.leg(self.folder / "out-claimed", executor="legacy_sim")[0], 1)
+        out = self.folder / "out-claimed-true"
+        code, said = self.leg(out, executor="sim")
+        self.assertEqual((code, said.rstrip("\n").split("\n")[-1]), (0, "1 tests, 1 passed, 0 failed"))
+        self.assertTrue((out / "output.xml").is_file())
 
     def test_a_command_that_names_what_the_shards_name_is_refused_before_anything_runs(self):
         for option in (["--outputdir", "x"], ["--output", "y.xml"], ["--test", "slow.one"], ["-t", "slow.one"]):

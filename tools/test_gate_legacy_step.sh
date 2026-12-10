@@ -19,7 +19,9 @@ gate=tools/gate.sh
 step_src=$(awk '/^  step "Robot: target=legacy_sim/{p=1} p && /^fi/{exit} p{print}' "$gate")
 funcs=$(grep -E '^(step|fail)\(\)' "$gate")
 run_robot_src=$(awk '/^run_robot\(\) \{/{p=1} p{print} p && /^\}/{exit}' "$gate")
-[[ -n $step_src && -n $funcs && -n $run_robot_src ]] || { echo "test_gate_legacy_step: the step or its functions are not in $gate"; exit 2; }
+# the same step with the variable of its target dropped: every Robot then answers from the spec model
+step_without=$(printf '%s' "$step_src" | sed 's/ --variable SPECTER_TARGET:legacy_sim//')
+[[ -n $step_src && -n $funcs && -n $run_robot_src && "$step_without" != "$step_src" ]] || { echo "test_gate_legacy_step: the step or its functions are not in $gate"; exit 2; }
 [[ -x .venv/bin/python ]] || { echo "test_gate_legacy_step: .venv/bin/python is not there"; exit 2; }
 
 tmp=$(mktemp -d)
@@ -39,14 +41,16 @@ from xml.sax.saxutils import escape
 
 output, names, sources, mode = None, [], [], os.environ.get("FAKE_ROBOT", "")
 args = sys.argv[1:]
-outdir = None
+outdir, target = None, "spec"   # the suites hold `spec` as the default of SPECTER_TARGET
 while args:
     arg = args.pop(0)
     if arg == "--output":
         output = args.pop(0)
     elif arg == "--outputdir":
         outdir = args.pop(0)
-    elif arg in ("--pythonpath", "--log", "--report", "--variable"):
+    elif arg == "--variable":
+        target = args.pop(0).partition(":")[2] or target
+    elif arg in ("--pythonpath", "--log", "--report"):
         args.pop(0)
     elif arg == "--test":
         names.append(args.pop(0))
@@ -79,8 +83,10 @@ if "runall" in mode:
     names = every_test()
 verdicts = {name: "FAIL" if f"fail:{name}" in mode else "PASS" for name in names}
 began = time.strftime("%Y-%m-%dT%H:%M:%S.%f")
-tests = "".join(f'<test id="t{at}" name="{escape(name)}"><status status="{verdict}" start="{began}" elapsed="1.0">'
-                f"</status></test>" for at, (name, verdict) in enumerate(verdicts.items()))
+tests = "".join(f'<test id="t{at}" name="{escape(name)}"><kw name="Start Device"><msg level="INFO">'
+                f'Starting device target={escape(target)} network=regtest</msg></kw>'
+                f'<status status="{verdict}" start="{began}" elapsed="1.0"></status></test>'
+                for at, (name, verdict) in enumerate(verdicts.items()))
 failed = list(verdicts.values()).count("FAIL")
 Path(output).write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<robot generator="Robot 7.5.1 (Python 3.12.3 on linux)" rpa="false" '
@@ -111,7 +117,7 @@ run_step() {
     : > "$LOG"
     eval "$funcs"
     eval "$run_robot_src"
-    eval "$step_src"
+    eval "${STEP_SRC:-$step_src}"
     exit "$rc"
   )
 }
@@ -156,6 +162,7 @@ check "a Robot left a story of its deal out" "drop:crawl.003" 1 "lost: crawl.003
 check "a Robot ran what it was not dealt" "runall" 1 "run twice"
 check "GATE_ROBOTS=1: the leg on one Robot" "pass" 0 "$whole tests, $whole passed, 0 failed" GATE_ROBOTS=1
 grep -qF "shard 0 of 1:" "$tmp/gate.log" || { bad=$((bad + 1)); echo "FAIL GATE_ROBOTS=1: the leg ran on more than one Robot"; }
+check "the leg lost its variable: every Robot answers from the spec model, and all passes" "pass" 1 "asks for devices of legacy_sim, and the Robots started: spec" STEP_SRC="$step_without"
 
 echo "$((cases - bad)) of $cases pass"
 exit $((bad > 0))

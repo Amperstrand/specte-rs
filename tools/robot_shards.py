@@ -5,6 +5,7 @@ to, and the one output that stands for the run.
   .venv/bin/python tools/robot_shards.py plan [--robots N] [--last FILE] SOURCE...
   .venv/bin/python tools/robot_shards.py combine --outputdir DIR SHARD.xml... -- SOURCE...
   .venv/bin/python tools/robot_shards.py run [--robots N] [--last FILE] --outputdir DIR SOURCE... -- ROBOT COMMAND...
+                                                 (--executor TARGET: the leg claims this executor)
 
 `tools/gate.sh` calls `run` for its leg on the legacy simulator (#186). That leg was seven tenths
 of the gate, and one Robot spends most of it waiting: one simulator at a time, about a second
@@ -32,9 +33,12 @@ The sources are not given to the command after `--`: each shard names them itsel
 
 WHAT IS NOT ACCEPTED. A test of the sources that ran nowhere (lost), a test that ran twice, a
 test that is not in the sources, an output Robot did not write whole, two Robots that are not
-the same: the run is not whole, nothing stands for it, and no line in the shape of Robot's own
-summary is printed, so a gate that judges that line (as `run_robot` in tools/gate.sh does)
-fails. A skip is never a pass.
+the same, devices started with another executor than the command asks for (`--variable
+SPECTER_TARGET:x`): the run is not whole, nothing stands for it, and no line in the shape of
+Robot's own summary is printed, so a gate that judges that line (as `run_robot` in tools/gate.sh
+does) fails. A skip is never a pass. The last check is there because the suites hold a default
+target: a Robot started without the variable answers from the spec model and passes the whole
+suite in a second.
 
 The seconds the deal is made on come from the output of the last gate in the same checkout,
 when there is one; a fresh checkout deals in the order of the suites. No file times anything:
@@ -63,7 +67,8 @@ ROBOTS = 4
 TOOL = "tools/robot_shards.py"
 OWN = {"--output", "-o", "--outputdir", "-O", "--test", "-t", "--task"}
 FAILURE = re.compile(r"FAIL \|")
-SUMMARY = re.compile(r"^(\d+) tests, (\d+) passed, (?:(\d+) skipped, )?(\d+) failed$")
+DEVICE = re.compile(r"Starting device target=(\S+)")
+VARIABLE = re.compile(r"^(?:--variable|-v)(?:=|$)(.*)$")
 SIGNS = {signal.SIGINT: "SIGINT", signal.SIGTERM: "SIGTERM", signal.SIGHUP: "SIGHUP"}
 
 
@@ -137,7 +142,8 @@ def literal(name: str) -> str:
 
 
 def read_shard(path: Path) -> dict:
-    """One output of Robot: what made it, and its root suite. Refused where it is none."""
+    """One output of Robot: what made it, its root suite, and the devices its tests say they
+    started (`Starting device target=...`). Refused where it is none."""
     if not path.is_file():
         raise Refused(f"{path}: Robot wrote nothing there: it crashed, was killed or timed out")
     try:
@@ -147,8 +153,22 @@ def read_shard(path: Path) -> dict:
     suite = root.find("suite")
     if root.tag != "robot" or suite is None or suite.find("status") is None:
         raise Refused(f"{path}: no suite with a status")
+    devices = Counter(match.group(1) for message in suite.iter("msg")
+                      for match in [DEVICE.search(message.text or "")] if match)
     return {"path": path, "generator": root.get("generator") or "", "rpa": root.get("rpa") or "false",
-            "schema": root.get("schemaversion") or "5", "suite": suite}
+            "schema": root.get("schemaversion") or "5", "suite": suite, "devices": devices}
+
+
+def executor_of(command: list[str]) -> str | None:
+    """The device a Robot command asks for: the value of its `--variable SPECTER_TARGET:x`, as
+    the legs of the gate name it. None where the command names none."""
+    for at, token in enumerate(command):
+        found = VARIABLE.match(token)
+        if found:
+            value = found.group(1) or (command[at + 1] if at + 1 < len(command) else "")
+            name, separator, target = value.partition(":")
+            return target if separator and name == "SPECTER_TARGET" else None
+    return None
 
 
 def status_of(test) -> str:
@@ -239,14 +259,24 @@ def number(suite: ET.Element, prefix: str = "s1") -> None:
         number(child, f"{prefix}-s{at}")
 
 
-def combine(shards: list[Path], tests: list[str], rank: dict[str, int] | None = None) -> tuple[ET.Element, dict]:
+def combine(shards: list[Path], tests: list[str], rank: dict[str, int] | None = None,
+            executor: str | None = None) -> tuple[ET.Element, dict]:
     """Several outputs of Robot as one run, when they are one: every test of the sources exactly
-    once. Refused when a test is lost, ran twice or is not in the sources, when an output is none,
-    and when the Robots are not one (their generators differ)."""
+    once, and the devices of one executor: the one `executor` asks for where it is named. Refused
+    when a test is lost, ran twice or is not in the sources, when an output is none, when the
+    Robots are not one (their generators differ), and when the devices were started with another
+    executor: an output of the spec model stands for no run on a simulator."""
     read = [read_shard(path) for path in shards]
     made = sorted({shard["generator"] for shard in read})
     if len(made) != 1:
         raise Refused(f"the shards were not made by one Robot: {'; '.join(made)}")
+    devices: Counter = Counter()
+    for shard in read:
+        devices.update(shard["devices"])
+    if len(devices) > 1:
+        raise Refused(f"the devices were started with several executors: {', '.join(sorted(devices))}")
+    if executor is not None and devices and executor not in devices:
+        raise Refused(f"the command asks for devices of {executor}, and the Robots started: {', '.join(sorted(devices))}")
     expected = Counter(tests)
     got = Counter(test.get("name") for shard in read for test in shard["suite"].iter("test"))
     lost = sorted(name for name in expected if got[name] < expected[name])
@@ -298,11 +328,14 @@ def rank_of(paths) -> dict[str, int]:
     return {path.name.lower(): at for at, path in enumerate(sources(paths))}
 
 
-def run(robots: int, outdir: Path, last: Path | None, paths, command: list[str]) -> int:
+def run(robots: int, outdir: Path, last: Path | None, paths, command: list[str],
+        executor: str | None = None) -> int:
     """The leg: deal the tests, start one Robot a shard, wait, and judge the union. Prints what
     each shard came to in a line of its own, and the line of the union last, in the shape of
-    Robot's own summary: a gate that judges that line judges the union. Returns what Robot would:
-    0 when every test passed, 1 when they did not or the run is not whole, 2 when nothing ran."""
+    Robot's own summary: a gate that judges that line judges the union. The devices of the run
+    must be of `executor`, or of the one the command asks for where the leg names none. Returns
+    what Robot would: 0 when every test passed, 1 when they did not or the run is not whole,
+    2 when nothing ran."""
     taken = sorted(set(command) & OWN)
     if taken:
         print(f"robot_shards: the command names {' and '.join(taken)}: the shards name their own; nothing ran")
@@ -363,6 +396,7 @@ def run(robots: int, outdir: Path, last: Path | None, paths, command: list[str])
               "nothing stands for the run")
         return 1
     refused: Exception | None = None
+    asked = executor if executor is not None else executor_of(command)
     for at, (work, code, failures) in enumerate(ended):
         if failures:
             print("\n".join(failures))
@@ -376,7 +410,7 @@ def run(robots: int, outdir: Path, last: Path | None, paths, command: list[str])
             refused = refused or error
     if refused is None:
         try:
-            root, counts = combine([Path(f"{work}.xml") for work, _, _ in ended], tests, rank_of(paths))
+            root, counts = combine([Path(f"{work}.xml") for work, _, _ in ended], tests, rank_of(paths), asked)
             write(outdir, root, [work for work, _, _ in ended])
         except Refused as error:
             refused = error
@@ -409,6 +443,8 @@ def main(argv: list[str] | None = None) -> int:
     combine_.add_argument("shards", nargs="+", metavar="SHARD.xml")
     leg = commands.add_parser("run", parents=[how], help="the leg of the gate: deal, start one Robot a shard, judge, write")
     leg.add_argument("--outputdir", type=Path, required=True)
+    leg.add_argument("--executor", metavar="TARGET",
+                     help="the executor the leg claims to run: the devices of every output must be its")
     leg.add_argument("paths", nargs="+", metavar="SOURCE")
     args = parser.parse_args(head)
     if args.robots < 1:
@@ -432,7 +468,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if counts["failed"] == 0 else 1
     if not tail:
         parser.error("run: no command after --")
-    return run(args.robots, args.outputdir, args.last if args.last else args.outputdir / "output.xml", args.paths, tail)
+    return run(args.robots, args.outputdir, args.last if args.last else args.outputdir / "output.xml", args.paths, tail,
+               args.executor)
 
 
 if __name__ == "__main__":
