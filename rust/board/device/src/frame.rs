@@ -597,23 +597,33 @@ mod tests {
         assert_eq!(frame.pixels[1920 * 800 - 1], 0x5a);
     }
 
-    /// Numbers too big to count on the host are refused in words: the check does not wrap
-    /// them into a frame that looks small, and does not panic.
+    /// Numbers too big to count are refused in words: the check does not count a width or
+    /// a length as the registers are wide, which would wrap them, or panic.
     #[test]
     fn a_geometry_of_numbers_too_big_is_refused_not_wrapped() {
+        let widest = u32::MAX - 3;
         let g = Geometry {
             width: u32::MAX,
-            lines: u32::MAX,
-            pitch: u32::MAX,
+            lines: 2,
+            pitch: widest,
             ..layer(0, 0)
         };
-        assert!(check(&[], &g).is_err());
+        assert_eq!(
+            check(&[], &g),
+            Err(format!("width {} does not fit the pitch {}", u32::MAX, widest))
+        );
         let g = Geometry {
             width: 1,
             lines: u32::MAX,
-            pitch: u32::MAX,
+            pitch: widest,
             ..layer(0, 0)
         };
-        assert!(check(&[], &g).is_err());
+        assert_eq!(
+            check(&[], &g),
+            Err(format!(
+                "0 bytes of framebuffer; the geometry needs {}",
+                u128::from(widest) * u128::from(u32::MAX)
+            ))
+        );
     }
 }
