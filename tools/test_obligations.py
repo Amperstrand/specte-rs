@@ -72,9 +72,9 @@ def put(root: Path, rel: str, data) -> None:
     path.write_text(data if isinstance(data, str) else json.dumps(data, indent=1) + "\n", encoding="utf-8")
 
 
-def flows(root: Path, transitions: list[dict], commands: list[dict] | None = None) -> None:
+def flows(root: Path, transitions: list[dict], commands: list[dict] | None = None, states: dict | None = None) -> None:
     put(root, "spec/flows/main.json", {
-        "states": {"boot": {"screen": "home"}, "away": {"screen": "home"}},
+        "states": states or {"boot": {"screen": "home"}, "away": {"screen": "home"}},
         "transitions": transitions,
         "commands": commands or [{"id": "ping", "request": "ping"}, {"id": "showaddr", "request": "showaddr"},
                                  {"id": "secret", "request": "hush:", "prefix": "hush:"}],
@@ -361,6 +361,24 @@ class ATreeMadeForTheTest(unittest.TestCase):
         story(self.root, [{"action": "host", "request": "nobody home"}, {"action": "click", "label": "Go"}])
         self.refused("a story sends a request whose first word names no row of the command table")
 
+    def test_a_transition_and_an_input_are_cited_in_their_own_block_and_a_click_on_toggle_serves_a_toggle(self) -> None:
+        flows(self.root, [{"from": "boot", "do": "click", "arg": "Start", "to": "away"},
+                          {"from": "away", "do": "click", "arg": "Start", "to": "boot"}])
+        put(self.root, "spec/screens.json", {"screens": {"home": {"widgets": [], "inputs": ["toggle switch"]},
+                                                         "other": {"widgets": [], "inputs": ["toggle switch"]}}})
+        owed = {e["title"]: e["evidence"] for e in ob.build(self.root)["obligations"] if e["category"] == "transition"}
+        froms = [i for i, line in enumerate((self.root / "spec/flows/main.json").read_text(encoding="utf-8").splitlines(), 1) if '"from": ' in line]
+        self.assertEqual({t: w[0] for t, w in owed.items()}, {"a transition no story fires: `boot` click `Start` -> away": f"spec/flows/main.json:{froms[0]}",
+                                                             "a transition no story fires: `away` click `Start` -> boot": f"spec/flows/main.json:{froms[1]}"})
+        inputs = {e["id"]: e["evidence"][1] for e in ob.build(self.root)["obligations"] if e["category"] == "renderer" and e.get("kind") == "input"}
+        toggles = [i for i, line in enumerate((self.root / "spec/screens.json").read_text(encoding="utf-8").splitlines(), 1) if '"toggle switch"' in line]
+        self.assertEqual(len(toggles), 2)
+        self.assertEqual(inputs, {"UI.home.input.toggle-switch": f"spec/screens.json:{toggles[0]}",
+                                  "UI.other.input.toggle-switch": f"spec/screens.json:{toggles[1]}"})
+        # the view model serves a toggle by a click on `toggle` too
+        flows(self.root, [{"from": "boot", "do": "click", "arg": "toggle", "to": "away"}])
+        self.assertEqual([e["id"] for e in ob.build(self.root)["obligations"] if e.get("kind") == "input"], ["UI.other.input.toggle-switch"])
+
     def test_a_transition_that_needs_a_peripheral_is_found_in_each_of_its_fields(self) -> None:
         flows(self.root, [{"from": "boot", "do": "click", "arg": "Start", "to": "sd.select_file"},
                           {"from": "x.sd", "do": "click", "arg": "Back", "to": "boot"},
@@ -443,6 +461,42 @@ class ATreeMadeForTheTest(unittest.TestCase):
         n["runs"] = [dict(run_of(), tier="A")]
         save_note(self.root, n)
         self.refused("tier A is read from")
+
+    def test_only_the_real_wallet_makes_a_pass_genuine_and_the_latest_run_is_of_the_latest_date(self) -> None:
+        put(self.root, "e/b.json", {"$comment": "read", "generated": {"by_test": {"s.1": "PASS"}, "passed": 1, "failed": 0,
+                                                                        "devices_started": 1, "psbt_signatures_match": 0, "psbt_comparison_skipped": 0}})
+        story(self.root, PING + [{"action": "host", "request": "showaddr wpkh m/84h/1h/0h/0/0", "expect": {"response": "bcrt1q"}}])
+        n = note(self.root)
+        n["runs"] = [dict(run_of(results=[{"file": "e/b.json", "reader": "robot"}]), wallet="recorded")]
+        save_note(self.root, n)
+        self.assertEqual((ob.build(self.root)["stories"]["s.1"]["kind"], ob.build(self.root)["stories"]["s.1"]["tiers"]["B"]),
+                         ("placeholder", "pass"))
+        n["runs"] = [run_of(results=[{"file": "e/b.json", "reader": "robot"}])]
+        save_note(self.root, n)
+        self.assertEqual(ob.build(self.root)["stories"]["s.1"]["kind"], "genuine")
+        # the commit is the note's word, until a record of an image in the tree says it
+        self.assertEqual(ob.build(self.root)["runs"][0]["commit_said_by"], "the note's word")
+        self.assertIn("`0123abcd` (the note's word)", ob.render(ob.build(self.root)))
+        put(self.root, "e/image.json", {"commit": "0123abcd" + "0" * 33, "crate": "specte-board", "image": {"sha256": "ab" * 32}})
+        n["runs"][0]["image"] = "e/image.json"
+        save_note(self.root, n)
+        self.assertEqual(ob.build(self.root)["runs"][0]["commit_said_by"], "an image record of the tree")
+        self.assertIn("`0123abcd` (an image record of the tree)", ob.render(ob.build(self.root)))
+        n["runs"][0]["commit"] = "0000000"
+        save_note(self.root, n)
+        self.refused("run 'B-one': no image of `0000000` in the tree has the bytes")
+        del n["runs"][0]["wallet"]
+        save_note(self.root, n)
+        self.refused("run 'B-one': it lacks wallet")
+        # two runs of a tier: the one of the latest date is the latest
+        n["runs"] = [run_of(results=[{"file": "e/b.json", "reader": "robot"}]),
+                     dict(run_of(), id="D-earlier", tier="D", date="2026-01-01", results=[{"file": "e/b.json", "reader": "robot"}]),
+                     dict(run_of(), id="D-later", tier="D", date="2026-01-03", results=[{"file": "e/b.json", "reader": "robot"}])]
+        save_note(self.root, n)
+        self.assertEqual(ob.build(self.root)["tiers"]["D"]["run"], "D-later")
+        n["runs"].append(dict(run_of(), id="D-same-day", tier="D", date="2026-01-03", results=[{"file": "e/b.json", "reader": "robot"}]))
+        save_note(self.root, n)
+        self.refused("two runs of one tier on one day")
 
     def test_an_image_is_of_the_commit_its_record_names(self) -> None:
         put(self.root, "e/image.json", {"commit": "0123abcdffff", "crate": "specte-board", "image": {"bytes": 10, "crc32": "0x1", "sha256": "ab"}})

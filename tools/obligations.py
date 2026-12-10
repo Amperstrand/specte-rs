@@ -218,6 +218,14 @@ def find_line(path: Path, needle: str, start: int = 1) -> int:
     raise Refused(f"{path}: no line holds {needle!r}")
 
 
+def line_from(path: Path, needle: str, start: int, end: int) -> int:
+    """The first line from `start` up to `end` (1-based) that holds `needle`: inside the block of a template."""
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if start <= i < end and needle in line:
+            return i
+    raise Refused(f"{path}: no line from {start} up to {end} holds {needle!r}")
+
+
 def test_line(path: Path, test: str) -> int:
     """The line of `fn <test>` in a Rust file, where a `#[test]` stands above it."""
     lines = path.read_text(encoding="utf-8").splitlines()
@@ -524,6 +532,8 @@ def transition_line(path: Path, t: dict) -> int:
     starts = [i for i, line in enumerate(lines) if '"from": ' in line]
     for n, i in enumerate(starts):
         block = "\n".join(lines[i:starts[n + 1] if n + 1 < len(starts) else len(lines)])
+        if f'"from": {quoted(t.get("from"))}' not in lines[i]:
+            continue   # the block of another state, with the same `do` and `arg`
         if f'"do": {quoted(t.get("do"))}' not in block:
             continue
         want = {k: quoted(t.get(k)) for k in ("arg", "when") if t.get(k) is not None}
@@ -610,6 +620,9 @@ def build(root: Path = ROOT) -> OrderedDict:
     # ---- the runs: what a tier says of a story, read from a record the tree has
     runs = []
     for run in notes["runs"]:
+        lacking = sorted({"id", "tier", "wallet", "commit", "date", "suites", "record"} - set(run))
+        if lacking:
+            raise Refused(f"run {run.get('id', '?')!r}: it lacks {', '.join(lacking)}")
         if run["tier"] not in ("B", "C", "D"):
             raise Refused(f"run {run['id']!r}: tier A is read from {PORT_MAP}, never written by hand")
         if run["wallet"] not in ("real", "recorded") or not re.fullmatch(r"[0-9a-f]{7,40}", run["commit"]):
@@ -665,6 +678,11 @@ def build(root: Path = ROOT) -> OrderedDict:
         runs.append(OrderedDict([(k, v) for k, v in run.items() if k != "stories"]
                                 + [("read_from", read_from), ("says", [cite(root, r) for r in run.get("says", [])]),
                                    ("outcome", outcome), ("why", why), ("missing", missing), ("counters", counters)]))
+    twice = [f"{k} on {d}" for (k, d), n in Counter((r["tier"], r["date"]) for r in runs).items() if n > 1]
+    if twice:
+        raise Refused("two runs of one tier on one day, and the latest of a tier would not be told apart: " + ", ".join(twice))
+    runs.sort(key=lambda r: (r["date"], r["tier"]))   # the latest run of a tier is the last of its tier
+    real = {r["tier"] for r in runs if r["wallet"] == "real"}   # a pass says the computation only with the real wallet
     proven = {t for table in ("states", "menus", "commands") for e in port[table].values() for t in e.get("tests", [])}
     nightly = {sid for sid, st in stories.items() if "edge" in (st.get("tags") or [])}  # run outside the gate (tools/gen_robot.py)
 
@@ -683,6 +701,18 @@ def build(root: Path = ROOT) -> OrderedDict:
         if not built["commit"].startswith(im["commit"]):
             raise Refused(f"image {im['record']}: the record says it was built at {str(built['commit'])[:7]}, not {im['commit']}")
         images.append(OrderedDict(im, **built))
+    for run in runs:   # the commit of a run: what a record of the image says where the run names one, else the note
+        run["commit_said_by"] = "the note's word"
+        if run.get("image"):
+            if not (root / run["image"]).is_file():
+                raise Refused(f"run {run['id']!r}: the record of its image {run['image']} is not in the tree")
+            ran = OrderedDict(record=run["image"], **read_image(root / run["image"]))
+            twins = [i for i in [ran, *images] if i.get("sha256") and i["sha256"] == ran["sha256"]
+                     and str(i["commit"]).startswith(run["commit"])]
+            if not twins:
+                raise Refused(f"run {run['id']!r}: no image of `{run['commit']}` in the tree has the bytes of {run['image']} "
+                              f"(built at {ran['commit'][:7]})")
+            run["commit_said_by"] = "an image record of the tree"
 
     # ---- what judges a value a story does not: a test of the tree, a check of a journey on the board
     def elsewhere_of(stand) -> list[str]:
@@ -737,7 +767,7 @@ def build(root: Path = ROOT) -> OrderedDict:
             kind = "no evidence"
         elif not rests:
             kind = "navigation"
-        elif any(tiers[k] == "pass" for k in "BCD"):
+        elif any(tiers[k] == "pass" and k in real for k in "BCD"):
             kind = "genuine"
         else:
             kind = "placeholder" if cannot_see else "recorded"
@@ -827,9 +857,13 @@ def build(root: Path = ROOT) -> OrderedDict:
     switches = spec["theme"].get("layout", {}).get("switches", {})
     screens_path, view_model = root / "spec" / "screens.json", root / VIEW_MODEL
     plain_row = f"{VIEW_MODEL}:{find_line(view_model, 'let plain_row = ')}"
-    for tpl, template in spec["screens"]["screens"].items():
+    templates = spec["screens"]["screens"]
+    begins = sorted(find_line(screens_path, quoted(t) + ': {') for t in templates)
+    for tpl, template in templates.items():
         widgets = template.get("widgets", [])
-        at = f"spec/screens.json:{find_line(screens_path, quoted(tpl) + ': {')}"
+        first = find_line(screens_path, quoted(tpl) + ': {')
+        at = f"spec/screens.json:{first}"
+        end = next((b for b in begins if b > first), 10 ** 6)   # where the next template begins
         for i, w in enumerate(widgets):
             nxt = widgets[i + 1] if i + 1 < len(widgets) else {}
             caption = nxt.get("type") == "sw" and switches.get(tpl, {}).get(nxt.get("role"), {}).get("label")
@@ -837,11 +871,16 @@ def build(root: Path = ROOT) -> OrderedDict:
                 out.append(entry("renderer", f"UI.{tpl}.row.{slug(w.get('role'))}",
                                  f"a label row the view model never draws: `{tpl}`, role `{w.get('role')}`", evidence=[at, plain_row], kind="row"))
         of_template = {s for s, st in states.items() if st.get("screen") == tpl}
+
+        def serves(t: dict, do: str) -> bool:
+            """The view model draws a toggle from a `toggle` action, or from a click on `toggle` (rust/model/src/lib.rs)."""
+            return t["from"] in of_template and (t.get("do") == do or (do == "toggle" and (t.get("do"), t.get("arg")) == ("click", "toggle")))
+
         for inp in template.get("inputs", []):
             do = "toggle" if inp.startswith("toggle ") else "scroll" if inp == "scroll" else None
-            if do and not any(t["from"] in of_template and t.get("do") == do for t in transitions):
+            if do and not any(serves(t, do) for t in transitions):
                 out.append(entry("renderer", f"UI.{tpl}.input.{slug(inp)}", f"an input with no transition behind it: `{tpl}`, `{inp}`",
-                                 evidence=[at, f"spec/screens.json:{find_line(screens_path, quoted(inp))}"], kind="input"))
+                                 evidence=[at, f"spec/screens.json:{line_from(screens_path, quoted(inp), first, end)}"], kind="input"))
     # ---- transitions and states no story reaches
     used: Counter = Counter()
     for k, ts in by_key.items():
@@ -878,7 +917,7 @@ def build(root: Path = ROOT) -> OrderedDict:
                 resting = [s for s in passed[k] if story_rows[s]["rests_on"]]
                 if not passed[k]:
                     continue
-                kind = ("navigation" if not resting else "genuine" if k != "A"
+                kind = ("navigation" if not resting else "genuine" if k != "A" and k in real
                         else "placeholder" if any(story_rows[s]["cannot_see"] for s in resting) else "recorded")
                 break
             own = sorted({tuple(x) for s in e.get("tests", []) for x in story_rows[s]["rests_on"]
@@ -1274,8 +1313,9 @@ def render(ledger: OrderedDict) -> str:
                [[k, v["name"], v["executors"], v["rests_on"], v["command"],
                  ", ".join(f"{n} {s}" for s, n in v["stories"].items()) + f" ({v['run']})"] for k, v in t.items()])
     L += ["", f"Tier A is read from `{PORT_MAP}`: a story proves a row only when it passed on the three executors of the gate "
-          f"that wrote it (the run of {ledger['gate_run']}). Tiers B, C and D are the runs of this page, each on a commit its "
-          "record names; a run vouches for the commit its record names, and for what came after only as far as the sources "
+          f"that wrote it (the run of {ledger['gate_run']}). Tiers B, C and D are the runs of this page. A run is made on the commit "
+          "a record of its image names, where the run names such a record; else on the commit the note names for it, which is the "
+          "note's word and is not checked here. A run vouches for that commit, and for what came after only as far as the sources "
           "did not change.", ""]
     for im in ledger.get("images", []):
         L += [f"The image of tier C: `{im['crate']}` at `{im['commit'][:7]}`, features {', '.join(im['features'] or []) or 'none'}, "
@@ -1413,7 +1453,8 @@ def render(ledger: OrderedDict) -> str:
                 L += table(["id", "what", "closed because"], [[f"`DIV.{d['id']}`", d["what"], d["closes_when"]] for d in closed])
 
     L += ["", "## The runs", "",
-          "A run counts for a tier when its record is in the tree and its commit was on `main` when it was made. What it judged is "
+          "A run counts for a tier when its record is in the tree and its commit was on `main` when it was made (the note says it was). "
+          "The latest run of a tier is the one of the latest date. What it judged is "
           "read from the record: the `by_test` of a Robot run, or the summary line of a log of `tools/run_stories.py`. A run whose "
           "record is prose is read from the note and cites its lines. What a run skipped is said with why; what it failed is said.", ""]
     def said(r) -> str:
@@ -1421,7 +1462,8 @@ def render(ledger: OrderedDict) -> str:
                 + (f", {len(r['failed'])} FAILED" if r["failed"] else "")
                 + (f", {len(r['missing'])} of its suites not in the record" if r["missing"] else ""))
     L += table(["id", "tier", "wallet", "commit", "date", "executor", "suites", "stories", "outcomes read from", "record"],
-               [[f"`{r['id']}`", r["tier"], r["wallet"], f"`{r['commit']}`", r["date"], r["executor"], ", ".join(r["suites"]), said(r),
+               [[f"`{r['id']}`", r["tier"], r["wallet"], f"`{r['commit']}` ({r['commit_said_by']})", r["date"], r["executor"],
+                 ", ".join(r["suites"]), said(r),
                  r["read_from"] + (" (" + "; ".join(r["says"]) + ")" if r.get("says") else ""), r["record"]] for r in ledger["runs"]])
     for r in ledger["runs"]:
         tail = []

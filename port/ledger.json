@@ -1405,6 +1405,7 @@
           "reader": "run_stories"
         }
       ],
+      "image": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board/image.json",
       "record": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md"
     }
   ],
