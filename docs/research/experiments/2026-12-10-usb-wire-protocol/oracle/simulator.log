@@ -32,6 +32,14 @@ Traceback (most recent call last):
 HostError: Can't find matching app for this request:
 
  b''
+Invalid data: 'hello'
+Traceback (most recent call last):
+  File "hosts/usb.py", line 166, in update
+  File "hosts/usb.py", line 77, in process_command
+  File "specter.py", line 719, in process_host_request
+HostError: Can't find matching app for this request:
+
+ b''
 Byte array should be multiple of 4 long (16, 20, ..., 32)
 Traceback (most recent call last):
   File "hosts/usb.py", line 166, in update

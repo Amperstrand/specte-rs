@@ -34,6 +34,8 @@
 < {"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}
 < {"event":"host","result":"Specter-DIY","seq":7}
 < {"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}
+< {"event":"host","result":"error: Can't find matching app for this request:\n\n b'hello\\n\\ngetlabel'","seq":7}
+< {"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}
 < {"event":"host","result":"error: Can't find matching app for this request:\n\n b'getlabel\\n\\ngetlabel'","seq":7}
 < {"cmd":"host","error":null,"event":"ack","ok":true,"seq":7}
 < {"event":"host","result":"error: Can't find matching app for this request:\n\n b'getlabel\\r\\rgetlabel'","seq":7}

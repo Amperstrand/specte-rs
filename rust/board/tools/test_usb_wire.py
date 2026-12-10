@@ -253,19 +253,21 @@ class ThePortOnTheWire(WithAPort, unittest.TestCase):
                     f"{case['name']}: the port wrote {[e['reply'] for e in got]!r}, "
                     f"the oracle {[e['reply'] for e in case['exchanges']]!r}",
                 )
-        self.assertEqual(same, len(vectors()["cases"]) - self.held_as_known(), "every other case is "
-                                                                               "the same bytes")
+        self.assertEqual(same, len(vectors()["cases"]) - self.held(), "every other case is "
+                                                                       "the same bytes")
 
     @staticmethod
-    def held_as_known() -> int:
-        return sum(bool(case.get("issue")) for case in vectors()["cases"])
+    def held() -> int:
+        """The cases whose difference is held with its reason: an issue of the port, or the
+        word of the recorded stand-in."""
+        return sum(bool(case.get("issue") or case.get("stand_in")) for case in vectors()["cases"])
 
-    def test_a_known_difference_still_differs(self) -> None:
-        """The day the port writes the oracle's bytes for a case held as a known difference,
-        the entry of the vectors is stale: this says so."""
+    def test_a_held_difference_still_differs(self) -> None:
+        """The day the port writes the oracle's bytes for a case whose difference is held in
+        the vectors, the entry is stale: this says so."""
         stale = []
         for case in vectors()["cases"]:
-            if not case.get("issue"):
+            if not any("the_port" in exchange for exchange in case["exchanges"]):
                 continue
             writes = [usb_wire.bytes_of(data) for data in case["writes"]]
             got = usb_wire.exchanges_of(self.port.asks(writes))
@@ -277,8 +279,22 @@ class ThePortOnTheWire(WithAPort, unittest.TestCase):
     def test_the_vectors_are_the_oracles(self) -> None:
         names = [case["name"] for case in vectors()["cases"]]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(names), 31)
+        self.assertEqual(len(names), 32)
         self.assertEqual(vectors()["oracle"]["application"]["commit"][:7], "fa39eb7")
+
+    def test_a_difference_is_held_by_an_issue_or_said_as_the_stand_ins(self) -> None:
+        """No text but an issue's number speaks for a difference of the port; a difference of
+        the recorded stand-in says so by its own word (`replay --stand-in`)."""
+        for case in vectors()["cases"]:
+            with self.subTest(case=case["name"]):
+                self.assertTrue(not case.get("issue") or usb_wire.is_an_issue(case["issue"]),
+                                f"{case.get('issue')!r} is not an issue's number")
+                self.assertTrue(not case.get("stand_in") or isinstance(case["stand_in"], str) and case["stand_in"],
+                                "a stand-in is said in words")
+                self.assertTrue(not (case.get("issue") and case.get("stand_in")), "one of the two")
+                held = any("the_port" in exchange for exchange in case["exchanges"])
+                self.assertEqual(held, bool(case.get("issue") or case.get("stand_in")),
+                                 "the port's reply is held exactly for the cases with a reason")
 
 
 def a_sign_waiting(port: usb_wire.Port, request: bytes, seconds: float = 1.5) -> socket.socket:
