@@ -1890,7 +1890,8 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
     /// 1000, raises, and the line of a negative count carries the count
     /// (src/apps/getrandom.py:31-40). The USB host answers "error: " and the message of the
     /// error alone (src/hosts/usb.py:169-170). A count that does not fit in an `i64` is the
-    /// default here; what the legacy answers for it is not measured.
+    /// default here, where the runtime of the simulator parses it and the app refuses it
+    /// (#88); the build of the device may differ from the simulator's.
     fn refuses_random_count(&mut self) -> bool {
         let count: i64 = self.host_args.trim().parse().unwrap_or(32);
         if (0..=1000).contains(&count) {
