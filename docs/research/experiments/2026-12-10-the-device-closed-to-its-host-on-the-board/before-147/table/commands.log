@@ -1,0 +1,48 @@
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":1}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 289 ms, 1616632 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1617932,"crc32":"0xabbac94a"},"image_ms":41,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 54 ms to draw, 136 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- fingerprint: answered in 2.0 s: 73c5da0a
+- xpub: answered in 2.0 s: tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvF
+- xpub-84h: answered in 2.0 s: tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39y
+- getrandom: answered in 2.0 s: 031affe2f7edb2a8
+- listwallets: answered in 2.0 s: ["Default"]
+- addwallet: answered in 10.464 s: success
+- sign: answered in 23.114 s: cHNidP8BAHECAAAAATU1jMSWfr9hSJQVuNJ8cHHcqN7aGK+saw17gi2PnM9jAAAAAAD9//
+- signmessage: answered in 10.816 s: IDDQk7oUXOI7UL2eER2O9uzEBXd6dd5YaCOg5WlyZYTLaxhyhVwAI3BlFdGYOC/jEBn0DA
+- backup: answered in 13.45 s: success
+- backup-bare: refused in 2.0 s: error: Can't find matching app for this request:
+
+ b'backup'
+- slip77: answered in 11.553 s: cSq2TBBY9qHJ5p7uS1H4QHe6icWiDyvjt9vpdeyQtVjN2ZKiyGYP
+- set_mnemonic: refused in 2.0 s: error: Can't find matching app for this request:
+
+ b'set_mnemonic aban
+- showaddr: answered in 13.258 s: bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk
+- verify_address: answered in 12.914 s: success
+- addasset: not in this build in 2.001 s: error: not in this build
+- dumpassets: not in this build in 2.0 s: error: not in this build
+- getlabel: answered in 2.0 s: Specter-DIY
+- setlabel: answered in 9.843 s: Mission
+- import_mnemonic: a scan in 0 s: a phrase, scanned: driven here as the recovery screen takes it
+- coldcard / specter / bluewallet exports: a scan in 0 s: a file of wallet software, scanned: the console has no scan
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":49}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 289 ms, 1616632 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1617932,"crc32":"0xabbac94a"},"image_ms":41,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 54 ms to draw, 136 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- backup-bare after a key made on the device: refused in 2.0 s: error: Can't find matching app for this request:
+
+ b'backup'
+- slip77 after a key made on the device: answered in 11.64 s: cNcPApsXUE6f9nUEr9nkG6CS7mNpVseVyCDGcKaSbjyBsXXGqMaM
+- backup after a key made on the device: answered in 13.271 s: success
+DONE: commands.json and commands.md are in /tmp/opencode/specte-coord/cmd-before-147/table

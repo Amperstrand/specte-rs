@@ -1,0 +1,7 @@
+run A (new) began 2026-12-10T13:12:10Z
+run A (new) exit=0 at 2026-12-10T13:20:57Z
+run B (old) began 2026-12-10T13:20:57Z
+run B (old) exit=1 at 2026-12-10T13:29:43Z
+run C (new-again) began 2026-12-10T13:29:43Z
+run C (new-again) exit=0 at 2026-12-10T13:38:28Z
+ended 2026-12-10T13:38:28Z

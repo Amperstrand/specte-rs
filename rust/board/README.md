@@ -46,6 +46,14 @@ docstring of the tool says the rest. The container is built once on a host: `doc
 specte-image-box:1 -f rust/board/tools/image-box.Dockerfile rust/board/tools` (on ai-legion
 with `--network host`: the resolvers of its daemon do not answer from containers).
 
+The second host of the lab builds the same image from this one, with one command:
+`python3 rust/board/tools/second_host.py [--expect <sha256>]`. What goes there is the commit of
+the checkout, never the working tree; the first run also brings the crates, the toolchain of the
+pin and the container (the same image by its id), and every step says how long it took. It
+keeps a directory under the home of the user of ssh there (`specte-second-host`), and
+`ssh ai-legion-small rm -rf -- specte-second-host` removes it. What each step cost on
+2026-12-10 is in `docs/research/experiments/2026-12-10-second-host-worker.md`.
+
 `cargo host-test` also replays every story of the spec through the session, one line per
 step as the harness sends it, checks every expectation on the lines that come back (a step
 that asks the host something included: its request goes in as the `host` command, its screens
