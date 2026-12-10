@@ -13,7 +13,7 @@ use bitcoin::sighash::EcdsaSighashType;
 use bitcoin::{Amount, OutPoint, PublicKey, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid};
 use core::str::FromStr;
 use specte_crypto::{OsEntropy, RealCrypto};
-use specte_model::{Crypto, Sighash, WARNED};
+use specte_model::{Crypto, Sighash, ANOTHER_TRANSACTION, WARNED};
 use specte_wallet::network::{self, Network};
 use specte_wallet::path::HARDENED;
 use specte_wallet::psbt::{self, Signer};
@@ -49,6 +49,13 @@ fn wallet() -> RealCrypto {
     let mut crypto = RealCrypto::with_entropy(Network::Regtest, Box::new(OsEntropy));
     crypto.load_words(WORDS).expect("loaded");
     crypto
+}
+
+/// Signs what the wallet read last, as a caller that has no confirmation of its own names
+/// it: by the digest the review gave ([`RealCrypto::held`]). Nothing read: a digest that
+/// is none's, and the wallet's own refusal.
+fn sign(crypto: &mut RealCrypto, sighash: Sighash) -> Result<String, String> {
+    crypto.sign(sighash, crypto.held().unwrap_or([0; 32]))
 }
 
 /// The request of the `sign` example without its command word.
@@ -297,11 +304,11 @@ fn the_example_is_reviewed_and_signed_as_recorded() {
     assert_eq!(review.page2, page2);
 
     let (_, recorded) = example("sign");
-    let signed = crypto.sign(Sighash::Provided).expect("signed");
+    let signed = sign(&mut crypto, Sighash::Provided).expect("signed");
     assert_eq!(signatures(&signed), signatures(&recorded));
     // the request is over: nothing is signed twice
     assert_eq!(
-        crypto.sign(Sighash::Provided),
+        sign(&mut crypto, Sighash::Provided),
         Err("error: Nothing to sign".to_string())
     );
 }
@@ -314,12 +321,49 @@ fn a_lock_closes_the_transaction_read_for_the_signature() {
     crypto.review(&example_psbt(), "regtest").expect("reviewed");
     crypto.lock();
     assert_eq!(
-        crypto.sign(Sighash::Provided),
+        sign(&mut crypto, Sighash::Provided),
         Err("error: Nothing to sign".to_string())
     );
     crypto.unlock();
     assert_eq!(
-        crypto.sign(Sighash::Provided),
+        sign(&mut crypto, Sighash::Provided),
+        Err("error: Nothing to sign".to_string())
+    );
+}
+
+/// The signature is for the transaction the confirmation names, and for no other. Read,
+/// then asked to sign for the digest of another transaction, the wallet signs nothing and
+/// says so; what it read stays for its own confirmation, and the signature spends it.
+#[test]
+fn the_signature_is_for_the_transaction_the_confirmation_names() {
+    let mut crypto = wallet();
+    let review = crypto.review(&example_psbt(), "regtest").expect("reviewed");
+    assert_eq!(crypto.held(), Some(review.digest), "the review names what the wallet holds");
+    // another transaction has another digest, and the same one the same
+    let mut elsewhere = wallet();
+    let other = request(&[spend(&elsewhere, &DEFAULT, 0, 0, 100_000_000)], &[pay(1_000)]);
+    let other = elsewhere.review(&other, "regtest").expect("reviewed").digest;
+    assert_ne!(review.digest, other);
+    assert_eq!(
+        wallet().review(&example_psbt(), "regtest").expect("reviewed").digest,
+        review.digest
+    );
+    // the confirmation names another transaction: no signature
+    assert_eq!(
+        crypto.sign(Sighash::Provided, other),
+        Err(format!("error: {ANOTHER_TRANSACTION}"))
+    );
+    assert_eq!(
+        crypto.held(),
+        Some(review.digest),
+        "what was read stays for its own confirmation"
+    );
+    let (_, recorded) = example("sign");
+    let signed = sign(&mut crypto, Sighash::Provided).expect("signed");
+    assert_eq!(signatures(&signed), signatures(&recorded));
+    // spent by the signature
+    assert_eq!(
+        crypto.sign(Sighash::Provided, review.digest),
         Err("error: Nothing to sign".to_string())
     );
 }
@@ -348,7 +392,7 @@ fn an_already_signed_psbt_is_answered_as_it_came() {
         "{:?}",
         review.page
     );
-    assert_eq!(crypto.sign(Sighash::Provided).expect("as it came"), done);
+    assert_eq!(sign(&mut crypto, Sighash::Provided).expect("as it came"), done);
 }
 
 /// The choice of the prompt about sighash flags is the policy at the signature: with
@@ -368,12 +412,12 @@ fn the_sighash_choice_decides_what_is_signed() {
     assert_eq!(review.sighash_list, "Input 0: SINGLE");
     assert_eq!(review.page2[3], "SINGLE");
     assert_eq!(
-        crypto.sign(Sighash::DefaultOnly).unwrap_err(),
+        sign(&mut crypto, Sighash::DefaultOnly).unwrap_err(),
         "error: We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it."
     );
     let mut crypto = wallet();
     crypto.review(&only_custom, "regtest").expect("reviewed");
-    let signed = crypto.sign(Sighash::Provided).expect("signed");
+    let signed = sign(&mut crypto, Sighash::Provided).expect("signed");
     assert_eq!(signatures(&signed)[0].len(), 1);
     // and it is the signature of the key of the input, over the input as SIGHASH_SINGLE
     let psbt = psbt::decode_base64(&signed).expect("psbt");
@@ -398,7 +442,7 @@ fn the_sighash_choice_decides_what_is_signed() {
     let review = crypto.review(&text, "regtest").expect("reviewed");
     assert!(review.custom_sighash && !review.only_custom_sighash);
     assert_eq!(review.sighash_list, "Input 1: SINGLE");
-    let signed = signatures(&crypto.sign(Sighash::DefaultOnly).expect("signed"));
+    let signed = signatures(&sign(&mut crypto, Sighash::DefaultOnly).expect("signed"));
     assert_eq!(signed.len(), 2);
     assert_eq!(
         (signed[0].len(), signed[1].len()),
@@ -408,7 +452,7 @@ fn the_sighash_choice_decides_what_is_signed() {
     assert_eq!(signed[0][0].sighash_type, all);
     let mut crypto = wallet();
     crypto.review(&text, "regtest").expect("reviewed");
-    let signed = signatures(&crypto.sign(Sighash::Provided).expect("signed"));
+    let signed = signatures(&sign(&mut crypto, Sighash::Provided).expect("signed"));
     assert_eq!((signed[0].len(), signed[1].len()), (1, 1));
     assert_eq!(
         (signed[0][0].sighash_type, signed[1][0].sighash_type),
@@ -451,7 +495,7 @@ fn an_input_of_no_wallet_is_shown_and_left_alone() {
     assert_eq!(review.page2[2], "2 INPUTS");
     assert_eq!(review.page2[3], "0: 0.00010000 tBTC from Default");
     assert_eq!(review.page2[5], "1: 0.00005000 tBTC from Unknown wallet");
-    let signed = signatures(&crypto.sign(Sighash::Provided).expect("signed"));
+    let signed = signatures(&sign(&mut crypto, Sighash::Provided).expect("signed"));
     assert_eq!(signed.len(), 2);
     assert_eq!((signed[0].len(), signed[1].len()), (1, 0));
 
@@ -459,7 +503,7 @@ fn an_input_of_no_wallet_is_shown_and_left_alone() {
     let review = crypto.review(&none, "regtest").expect("shown");
     assert_eq!(review.summary, "0.00005000 tBTC\nfrom \"Unknown wallet\"");
     assert_eq!(
-        crypto.sign(Sighash::Provided),
+        sign(&mut crypto, Sighash::Provided),
         Err(NOTHING_SIGNED.to_string())
     );
 }
@@ -510,7 +554,7 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
     page.push("Fee: 200 satoshi (1.35%)".to_string());
     assert_eq!(review.page, page);
 
-    let psbt = psbt::decode_base64(&crypto.sign(Sighash::Provided).expect("signed")).expect("psbt");
+    let psbt = psbt::decode_base64(&sign(&mut crypto, Sighash::Provided).expect("signed")).expect("psbt");
     for (index, spend) in [&from_default, &from_legacy].iter().enumerate() {
         assert_eq!(psbt.inputs[index].partial_sigs.len(), 1, "input {index}");
         let signature = psbt.inputs[index].partial_sigs[&spend.key];
@@ -588,7 +632,7 @@ fn overlapping_wallets_count_an_input_once() {
     assert_eq!(review.summary, "0.00017000 tBTC\nfrom \"Legacy\"");
     assert_eq!(review.page2[1], "0: 0.00010000 tBTC from Legacy");
     assert_eq!(review.page2[3], "1: 0.00007000 tBTC from Legacy");
-    let psbt = psbt::decode_base64(&crypto.sign(Sighash::Provided).expect("signed")).expect("psbt");
+    let psbt = psbt::decode_base64(&sign(&mut crypto, Sighash::Provided).expect("signed")).expect("psbt");
     assert_eq!(
         (
             psbt.inputs[0].partial_sigs.len(),
@@ -626,7 +670,7 @@ fn a_watch_only_wallet_is_shown_and_not_signed() {
         review.page2[5],
         "1: 0.00005000 tBTC from Watch (watch-only)"
     );
-    let signed = signatures(&crypto.sign(Sighash::Provided).expect("signed"));
+    let signed = signatures(&sign(&mut crypto, Sighash::Provided).expect("signed"));
     assert_eq!((signed[0].len(), signed[1].len()), (1, 0));
     // a wallet whose inputs are the only ones: it is shown, and nothing can be signed
     let none = request(&[theirs], &[pay(4_000)]);
@@ -637,7 +681,7 @@ fn a_watch_only_wallet_is_shown_and_not_signed() {
         "0: 0.00005000 tBTC from Watch (watch-only)"
     );
     assert_eq!(
-        crypto.sign(Sighash::Provided),
+        sign(&mut crypto, Sighash::Provided),
         Err(NOTHING_SIGNED.to_string())
     );
 }
@@ -724,7 +768,7 @@ fn a_zero_fingerprint_is_filled_where_the_key_is_the_devices() {
     let review = crypto.review(&text, "regtest").expect("reviewed");
     assert!(!review.unknown_wallet);
     assert_eq!(review.summary, "0.00010000 tBTC\nfrom \"Default\"");
-    let signed = crypto.sign(Sighash::Provided).expect("signed");
+    let signed = sign(&mut crypto, Sighash::Provided).expect("signed");
     assert_eq!(signatures(&signed)[0].len(), 1);
     let psbt = psbt::decode_base64(&signed).expect("psbt");
     assert_eq!(
@@ -754,7 +798,7 @@ fn a_zero_fingerprint_is_filled_where_the_key_is_the_devices() {
     let review = crypto.review(&text, "regtest").expect("shown");
     assert!(review.unknown_wallet);
     assert_eq!(
-        crypto.sign(Sighash::Provided),
+        sign(&mut crypto, Sighash::Provided),
         Err(NOTHING_SIGNED.to_string())
     );
 }
@@ -797,7 +841,7 @@ fn nothing_stale_is_signed() {
     crypto.review(&example_psbt(), "regtest").expect("reviewed");
     assert!(crypto.review("AAAA", "regtest").is_err());
     assert_eq!(
-        crypto.sign(Sighash::Provided).unwrap_err(),
+        sign(&mut crypto, Sighash::Provided).unwrap_err(),
         "error: Nothing to sign"
     );
     for change in ["rename", "add", "remove", "unload"] {
@@ -812,7 +856,7 @@ fn nothing_stale_is_signed() {
             _ => crypto.unload(),
         }
         assert_eq!(
-            crypto.sign(Sighash::Provided).unwrap_err(),
+            sign(&mut crypto, Sighash::Provided).unwrap_err(),
             "error: Nothing to sign",
             "{change}"
         );
@@ -823,7 +867,7 @@ fn nothing_stale_is_signed() {
     crypto.review(&example_psbt(), "regtest").expect("reviewed");
     crypto.remove_wallet("Nope");
     assert_eq!(
-        signatures(&crypto.sign(Sighash::Provided).expect("signed"))[0].len(),
+        signatures(&sign(&mut crypto, Sighash::Provided).expect("signed"))[0].len(),
         1
     );
 }
@@ -842,7 +886,7 @@ fn the_request_takes_the_line_breaks_of_a_host() {
     let mut crypto = wallet();
     crypto.review(&broken, "regtest").expect("reviewed");
     assert_eq!(
-        signatures(&crypto.sign(Sighash::Provided).expect("signed"))[0].len(),
+        signatures(&sign(&mut crypto, Sighash::Provided).expect("signed"))[0].len(),
         1
     );
 }
@@ -864,13 +908,13 @@ fn what_is_refused() {
         "error: Invalid PSBT:\n\nthe bytes are not a PSBT"
     );
     assert_eq!(
-        crypto.sign(Sighash::Provided).unwrap_err(),
+        sign(&mut crypto, Sighash::Provided).unwrap_err(),
         "error: Nothing to sign"
     );
     crypto.review(&example_psbt(), "regtest").expect("reviewed");
     crypto.cancel();
     assert_eq!(
-        crypto.sign(Sighash::Provided).unwrap_err(),
+        sign(&mut crypto, Sighash::Provided).unwrap_err(),
         "error: Nothing to sign"
     );
 

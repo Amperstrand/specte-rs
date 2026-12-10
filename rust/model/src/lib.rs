@@ -42,7 +42,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 mod crypto;
 mod page;
 
-pub use crypto::{Crypto, Fallback, FallbackKind, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use crypto::{Crypto, Fallback, FallbackKind, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
 
 #[derive(Deserialize, Clone, Debug)]
@@ -417,6 +417,26 @@ pub struct Button {
     pub value: Option<J>,
 }
 
+/// The transaction a review showed, and what it showed of it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Reviewed {
+    /// The digest of the bytes the wallet read and will sign.
+    digest: [u8; 32],
+    /// The lines of the two pages, as the review gave them.
+    page: Vec<String>,
+    page2: Vec<String>,
+}
+
+/// The confirmation the user gave at the confirmation of a transaction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Confirmation {
+    /// The transaction it names: the digest of the bytes the wallet read.
+    pub digest: [u8; 32],
+    /// The page that was up (`true`: the details) and its row at the top of the screen.
+    pub details: bool,
+    pub first: usize,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Snapshot {
     pub template: String,
@@ -505,6 +525,13 @@ pub struct Model {
     host_flags: BTreeMap<String, Val>,
     /// a sign request of the host was read and is not signed yet
     review_open: bool,
+    /// the transaction the review showed, by the digest of the bytes the wallet read, and
+    /// what it showed of it: what a confirmation names, and is given on
+    reviewed: Option<Reviewed>,
+    /// the confirmation the user gave at the confirmation of a transaction. It lives for
+    /// the action that gave it: every other action starts without one (a lock, the end of
+    /// the request, a wipe), and the signature spends it
+    confirmed: Option<Confirmation>,
     /// what a sign request of the host was signed to, until its request is closed; a
     /// request that shows an address sets it to what the host gets, however its screen
     /// closes
@@ -579,6 +606,8 @@ impl Model {
             host_args: String::new(),
             host_flags: BTreeMap::new(),
             review_open: false,
+            reviewed: None,
+            confirmed: None,
             answer_signed: None,
             wallet_under: None,
             typed_on: BTreeSet::new(),
@@ -1023,6 +1052,9 @@ impl Model {
 
     pub fn act(&mut self, action: &Action) -> Result<Snapshot, String> {
         self.host_result = None;
+        // no confirmation outlives the action that gave it: the one this action gives, if it
+        // gives one, is taken by the signature in the same action
+        self.confirmed = None;
         if let Action::Host { request, confirm } = action {
             return self.host(request, confirm.as_deref());
         }
@@ -1057,6 +1089,7 @@ impl Model {
         let was_request = self.in_host_request;
         let (t, mut flags, value) = self.find_transition(action, overlay)
             .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
+        self.confirmed = self.confirmation_given(&prev_state, action);
         flags.insert("$value".into(), value.map(|v| Val::from_json(&v)).unwrap_or(Val::Null));
         if let Action::Pin(p) = action {
             flags.insert("$pin".into(), Val::Str(p.clone()));
@@ -1392,11 +1425,43 @@ impl Model {
         }
     }
 
+    /// The confirmation an action gives where it gives one: Confirm at the confirmation of a
+    /// transaction (`tx.confirm`), on the pages of the transaction the review showed
+    /// ([`Model::reviewed`]). Nothing for any other action, and nothing where the pages on
+    /// the screen are not those of the review: what the user confirmed then is not the
+    /// transaction the wallet will sign.
+    fn confirmation_given(&self, state: &str, action: &Action) -> Option<Confirmation> {
+        if state != "tx.confirm" || !matches!(action, Action::Click(label) if label == "Confirm") {
+            return None;
+        }
+        let reviewed = self.reviewed.as_ref()?;
+        let shown = match (self.vars.get("page lines"), self.vars.get("page2 lines")) {
+            (Some(Var::List(page)), Some(Var::List(page2))) => page == &reviewed.page && page2 == &reviewed.page2,
+            _ => false,
+        };
+        if !shown {
+            return None;
+        }
+        let details = self.vars.get("details") == Some(&Var::Bool(true));
+        let first = self.int_var(if details { "page2 scroll" } else { "page scroll" });
+        Some(Confirmation { digest: reviewed.digest, details, first: first.max(0) as usize })
+    }
+
+    /// The confirmation the user just gave at the confirmation of a transaction: the
+    /// transaction it names, and where the user stood on the pages. It is there between the
+    /// Confirm of `tx.confirm` and the answer of the wallet to the signature, and nowhere
+    /// else.
+    pub fn confirmation(&self) -> Option<Confirmation> {
+        self.confirmed
+    }
+
     /// The request of the host is over, however it ended: what was read or sent for it is
     /// forgotten here and in the wallet, and what its popup wrote over the screen under
     /// it is put back. True when a wallet's screen got its own back.
     fn request_over(&mut self) -> bool {
         self.review_open = false;
+        self.reviewed = None;
+        self.confirmed = None;
         self.host_flags.clear();
         self.host_args.clear();
         for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs", "sighash", "page scroll", "page2 scroll", "details"] {
@@ -1515,18 +1580,25 @@ impl Model {
     }
 
     /// The last screen of a request that was signed: USB answers with the PSBT itself,
-    /// so the answer is made the moment that screen is reached. `false` when the signature
-    /// failed: the host has the line of the refusal, and the screen that says the
-    /// transaction is signed must not stay up.
+    /// so the answer is made the moment that screen is reached. The signature is for the
+    /// transaction the user confirmed at its review, and for no other: the wallet is asked
+    /// with the digest the confirmation names, and nothing is signed where no confirmation
+    /// was given ([`UNCONFIRMED`]) or where the wallet holds another transaction
+    /// ([`ANOTHER_TRANSACTION`]). `false` when nothing was signed: the host has the line of
+    /// the refusal, and the screen that says the transaction is signed must not stay up.
     fn signed(&mut self) -> bool {
         if !(self.review_open && self.state == "alert.tx_signed" && self.host_result.is_none()) {
             return true;
         }
         self.review_open = false;
+        let Some(confirmed) = self.confirmed.take() else {
+            self.host_result = Some(format!("error: {UNCONFIRMED}"));
+            return false;
+        };
         // what the user chose on the prompt about sighash flags is the spec's variable
         // `sighash`: `ALL` is "Only sign ALL", anything else the types provided
         let sighash = if self.str_var("sighash") == "ALL" { Sighash::DefaultOnly } else { Sighash::Provided };
-        match self.crypto.sign(sighash) {
+        match self.crypto.sign(sighash, confirmed.digest) {
             Ok(answer) => {
                 self.host_result = Some(answer.clone());
                 self.answer_signed = Some(answer);
@@ -1947,6 +2019,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
                         self.set("details", Var::Bool(review.custom_sighash));
                         self.set("custom sighash list", Var::Str(review.sighash_list.clone()));
                         self.host_flags = Review::flags(&review);
+                        self.reviewed = Some(Reviewed { digest: review.digest, page: review.page.clone(), page2: review.page2.clone() });
                         self.review_open = true;
                         self.stack.push(self.state.clone());
                         self.in_host_request = true;
@@ -2893,7 +2966,7 @@ mod view_model_tests {
                 ..Review::default()
             })
         }
-        fn sign(&mut self, _sighash: Sighash) -> Result<String, String> {
+        fn sign(&mut self, _sighash: Sighash, _confirmed: [u8; 32]) -> Result<String, String> {
             Ok("signed".into())
         }
         fn cancel(&mut self) {}
@@ -2902,6 +2975,229 @@ mod view_model_tests {
     /// The model on a state with a wallet of the test behind it.
     fn model_with(state: &str, crypto: Box<dyn Crypto>) -> Model {
         Model::with_crypto(Spec::load(), state, BTreeMap::new(), Box::new(FixedClock(1)), crypto)
+    }
+
+    /// A wallet that reads one transaction at a time and signs only for the digest of what
+    /// it read, as the wallet of the port does (`RealCrypto::sign`): the digest is a
+    /// stand-in for SHA-256 of the bytes, another one for another request. What it is asked
+    /// to sign, it tells in `asked`.
+    struct Bound {
+        read: Option<[u8; 32]>,
+        asked: std::sync::Arc<std::sync::Mutex<Vec<[u8; 32]>>>,
+    }
+
+    /// The digest a [`Bound`] wallet gives a request.
+    fn digest(request: &str) -> [u8; 32] {
+        let mut digest = [0u8; 32];
+        for (at, byte) in request.bytes().enumerate() {
+            digest[at % 32] ^= byte.wrapping_add(at as u8);
+        }
+        digest
+    }
+
+    impl Bound {
+        fn new() -> (Self, std::sync::Arc<std::sync::Mutex<Vec<[u8; 32]>>>) {
+            let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+            (Self { read: None, asked: std::sync::Arc::clone(&asked) }, asked)
+        }
+    }
+
+    impl Crypto for Bound {
+        fn answer(&self, _command: &str, _args: &str, _network: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn sign_message(&self, _request: &str, _network: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn show_message(&self, _request: &str, _network: &str) -> Result<ShownMessage, String> {
+            Ok(ShownMessage { path: String::new(), message: String::new() })
+        }
+        fn wallet_address(&self, _wallet: &str, _index: u32, _branch: u32, _network: &str) -> Result<Option<ShownAddress>, String> {
+            Ok(None)
+        }
+        fn show_address(&self, _command: &str, _args: &str, _network: &str) -> Result<Option<ShownAddress>, String> {
+            Ok(None)
+        }
+        fn slip77(&self) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn check_wallet(&self, _name: &str, _descriptor: &str) -> Result<bool, String> {
+            Ok(false)
+        }
+        fn add_wallet(&mut self, _name: &str, _descriptor: &str) -> Result<(), String> {
+            Ok(())
+        }
+        fn rename_wallet(&mut self, _from: &str, _to: &str) {}
+        fn remove_wallet(&mut self, _name: &str) {}
+        fn generate(&mut self, _words: usize) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn phrase(&self) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn load_mnemonic(&mut self, _words: &str) -> Result<(), String> {
+            Ok(())
+        }
+        fn set_passphrase(&mut self, _passphrase: &str) -> Result<bool, String> {
+            Ok(false)
+        }
+        fn mnemonic_is_valid(&self, _words: &str) -> bool {
+            true
+        }
+        fn load_kept(&mut self, _from: &str) -> Result<(), String> {
+            Ok(())
+        }
+        fn unload(&mut self) {}
+        fn lock(&mut self) {}
+        fn unlock(&mut self) {}
+        fn is_locked(&self) -> bool {
+            false
+        }
+        fn review(&mut self, psbt: &str, _network: &str) -> Result<Review, String> {
+            // the lines the legacy shows, more than one screen holds: a payment, and the input
+            self.read = Some(digest(psbt));
+            let lines = |what: &str| (0..30).map(|at| format!("{at}: {what}")).collect();
+            Ok(Review {
+                inputs: 1,
+                summary: String::from("0.10000000 tBTC\nfrom \"Default\""),
+                page: lines("0.09000000 tBTC to bcrt1q"),
+                page2: lines("0.10000000 tBTC from Default"),
+                digest: digest(psbt),
+                ..Review::default()
+            })
+        }
+        fn sign(&mut self, _sighash: Sighash, confirmed: [u8; 32]) -> Result<String, String> {
+            self.asked.lock().unwrap().push(confirmed);
+            if self.read == Some(confirmed) {
+                Ok("signed".into())
+            } else {
+                Err(format!("error: {ANOTHER_TRANSACTION}"))
+            }
+        }
+        fn cancel(&mut self) {
+            self.read = None;
+        }
+    }
+
+    /// The model on the confirmation of a transaction a [`Bound`] wallet read from
+    /// `request`, and what that wallet was asked to sign.
+    fn over(request: &str) -> (Model, std::sync::Arc<std::sync::Mutex<Vec<[u8; 32]>>>) {
+        let (wallet, asked) = Bound::new();
+        let mut model = model_with("menu.main", Box::new(wallet));
+        assert_eq!(model.host_begin(request).expect("a screen").state, "tx.confirm", "{request}");
+        (model, asked)
+    }
+
+    /// The signature is asked for with the digest of the transaction the review showed, and
+    /// the confirmation is spent by it.
+    #[test]
+    fn a_confirmation_names_the_transaction_that_was_reviewed() {
+        let (mut model, asked) = over("sign psbt-a");
+        assert_eq!(model.confirmation(), None, "nothing is confirmed before the user confirms");
+        model
+            .act(&Action::Click("Confirm".into()))
+            .expect("signed");
+        assert_eq!(model.state, "alert.tx_signed");
+        assert_eq!(model.host_result.as_deref(), Some("signed"));
+        assert_eq!(*asked.lock().unwrap(), [digest("psbt-a")], "the wallet is asked with the digest the review gave");
+        assert_eq!(model.confirmation(), None, "spent by the signature");
+    }
+
+    /// The confirmation says where the user stood: the page that was up, and its row at the
+    /// top of the screen.
+    #[test]
+    fn a_confirmation_says_where_the_user_stood() {
+        let (mut model, _asked) = over("sign psbt-a");
+        let confirm = Action::Click("Confirm".into());
+        assert_eq!(model.confirmation_given("tx.confirm", &confirm), Some(Confirmation { digest: digest("psbt-a"), details: false, first: 0 }));
+        model.scroll(2);
+        assert_eq!(model.confirmation_given("tx.confirm", &confirm).map(|c| c.first), Some(2));
+        model.act(&Action::Click("toggle".into())).expect("the details");
+        model.scroll(1);
+        assert_eq!(model.confirmation_given("tx.confirm", &confirm), Some(Confirmation { digest: digest("psbt-a"), details: true, first: 1 }));
+        // not the confirmation of a transaction, or not Confirm: nothing
+        assert_eq!(model.confirmation_given("prompt.unknown_wallet", &confirm), None);
+        assert_eq!(model.confirmation_given("tx.confirm", &Action::Click("Cancel".into())), None);
+        assert_eq!(model.confirmation_given("tx.confirm", &Action::Key("x".into())), None);
+    }
+
+    /// The signing path answers no signature where no confirmation names the transaction:
+    /// the request was cancelled, or the lock of the device or the end of the request took
+    /// the confirmation with it.
+    #[test]
+    fn nothing_is_signed_where_no_confirmation_names_the_transaction() {
+        let (mut model, asked) = over("sign psbt-a");
+        model
+            .act(&Action::Click("Cancel".into()))
+            .expect("cancelled");
+        assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
+        assert_eq!(model.confirmation(), None);
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
+
+        // the end of the signing path with no confirmation: nothing is signed, and the
+        // host has the line that says so
+        let (mut model, asked) = over("sign psbt-a");
+        model.state = "alert.tx_signed".into();
+        assert!(!model.signed());
+        assert_eq!(model.host_result.as_deref(), Some(format!("error: {UNCONFIRMED}").as_str()));
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
+        // a new request of the host: what the one before confirmed is not a confirmation for it
+        assert_eq!(model.confirmation(), None);
+    }
+
+    /// The signing path answers no signature where the confirmation names another
+    /// transaction than the one the wallet holds: the wallet says so, and the screen that
+    /// says the transaction is signed does not come up.
+    #[test]
+    fn nothing_is_signed_where_the_confirmation_names_another_transaction() {
+        let (mut model, asked) = over("sign psbt-a");
+        // the wallet read another transaction since the review (a stand-in for the two
+        // getting out of step: the model names what it showed, the wallet signs what it read)
+        model.crypto.review("psbt-b", "regtest").expect("read");
+        model
+            .act(&Action::Click("Confirm".into()))
+            .expect("refused");
+        assert_eq!(*asked.lock().unwrap(), [digest("psbt-a")]);
+        assert_eq!(model.host_result.as_deref(), Some(format!("error: {ANOTHER_TRANSACTION}").as_str()));
+        assert_ne!(model.state, "alert.tx_signed");
+        assert_eq!(model.confirmation(), None);
+    }
+
+    /// What the user confirmed has to be the review: where the pages on the screen are not
+    /// those the wallet gave, the confirmation names nothing, and nothing is signed.
+    #[test]
+    fn nothing_is_signed_where_the_screen_is_not_the_review() {
+        let (mut model, asked) = over("sign psbt-a");
+        model.set("page lines", Var::List(vec![String::from("0.00000001 tBTC to")]));
+        model
+            .act(&Action::Click("Confirm".into()))
+            .expect("refused");
+        assert_eq!(model.host_result.as_deref(), Some(format!("error: {UNCONFIRMED}").as_str()));
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
+    }
+
+    /// A confirmation lives for the action that gave it: any other action, a lock of the
+    /// device included, finds none and leaves none.
+    #[test]
+    fn a_confirmation_does_not_outlive_the_action_that_gave_it() {
+        let (mut model, _asked) = over("sign psbt-a");
+        model.confirmed = Some(Confirmation { digest: digest("psbt-a"), details: false, first: 0 });
+        model.act(&Action::Click("toggle".into())).expect("the details");
+        assert_eq!(model.confirmation(), None, "another action starts without one");
+
+        let (wallet, _asked) = Bound::new();
+        let mut model = model_with("menu.main", Box::new(wallet));
+        model.confirmed = Some(Confirmation { digest: digest("psbt-a"), details: false, first: 0 });
+        model.act(&Action::Click("Lock device".into())).expect("locked");
+        assert!(model.host_closed());
+        assert_eq!(model.confirmation(), None, "the lock leaves no confirmation");
+
+        // a new request of the host while one waits: the confirmation of the first is over with it
+        let (mut model, _asked) = over("sign psbt-a");
+        model.confirmed = Some(Confirmation { digest: digest("psbt-a"), details: false, first: 0 });
+        model.host_begin("sign psbt-b").expect("a screen");
+        assert_eq!(model.confirmation(), None);
+        assert_eq!(model.reviewed.as_ref().map(|r| r.digest), Some(digest("psbt-b")));
     }
 
     fn vm_of(state: &str) -> (Model, ScreenWidgets) {

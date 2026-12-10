@@ -201,7 +201,7 @@ impl Crypto for Fake {
         self.log.push(format!("review {psbt} {network}"));
         self.review.clone()
     }
-    fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
+    fn sign(&mut self, sighash: Sighash, _confirmed: [u8; 32]) -> Result<String, String> {
         self.ready()?;
         self.log.push(format!("sign {sighash:?}"));
         self.signature.clone()

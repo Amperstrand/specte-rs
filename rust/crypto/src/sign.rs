@@ -17,6 +17,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use bitcoin::bip32::{ChildNumber, DerivationPath, Fingerprint};
+use bitcoin::hashes::{sha256, Hash};
 use bitcoin::psbt::Psbt;
 use bitcoin::secp256k1::{All, PublicKey, Secp256k1};
 use bitcoin::{ScriptBuf, Sequence};
@@ -38,6 +39,14 @@ pub struct Pending {
     signers: Vec<Descriptor>,
     /// Every input was already signed when it came: the answer is the PSBT as it came.
     done: bool,
+}
+
+impl Pending {
+    /// The transaction by the digest of the bytes that will be signed: what the
+    /// confirmation of the user names.
+    pub fn digest(&self) -> [u8; 32] {
+        sha256::Hash::hash(&self.bytes).to_byte_array()
+    }
 }
 
 /// The policy of the device flow for one wallet: the inputs of other wallets are shown

@@ -881,6 +881,7 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     assert!(said.is_empty(), "a finger that slid taps nothing: {said:?}");
     assert_eq!(session.screen().template, "transaction");
     assert!(session.model().in_host_request(), "nothing was confirmed");
+    assert_eq!(session.model().confirmation(), None);
     // the tap on Confirm after the slides confirms, and the host has its signature
     let said = finger(&mut session, &mut pointer, &mut slide, Some((x as i32, y as i32)));
     assert!(said.is_empty(), "a finger that comes down says nothing");
@@ -1047,6 +1048,64 @@ fn the_confirmation_answers_the_host_only_after_confirm() {
     assert!(signed.starts_with("cHNi"), "a PSBT: {signed}");
     assert!(signed.len() > tx.psbt().len(), "a signature was added: {signed}");
     assert!(!session.model().in_host_request());
+}
+
+/// The confirmation is bound to the transaction that was reviewed. The review of one
+/// transaction is on the panel, read from its pixels; the host asks for another transaction
+/// while this one waits, and the device stays with the one it shows; Confirm signs that
+/// one: what the host gets back holds the outputs the panel showed. And a transaction the
+/// user backed out of is signed by nothing that follows.
+#[test]
+fn a_confirmation_is_bound_to_the_transaction_that_was_reviewed() {
+    let reader = reader();
+    let wallet = wallet();
+    let (tx, outputs, ..) = seven_payments(&wallet);
+    // another transaction of the same wallet: one other payment, and no change of the wallet
+    let other = Tx::new(vec![mine(&wallet, &DEFAULT, 0, 1, 100_000)], vec![pay(1_000, 0x33)]);
+    let mut session = device(&[]);
+    let answers = ask(&mut session, &tx);
+    assert!(answers.iter().all(|answer| answer["event"] != "host"), "{answers:?}");
+    assert!(session.take_screen().is_some(), "the first screen of the review");
+    assert_eq!(session.model().confirmation(), None, "nothing is confirmed yet");
+    let (up, title) = (page_up(&session), title_of(&session));
+    let rows = reader.page(&panel(&session), &up);
+    assert_eq!(rows[0], format!("{} to", coins(10_000_000)), "{rows:?}");
+    // the host asks for another transaction while this one waits: the device refuses the
+    // request, and the panel keeps the transaction it shows
+    let said = send(&mut session, &serde_json::json!({ "cmd": "host", "request": format!("sign {}", other.psbt()) }));
+    assert!(said.iter().any(|l| l["event"] == "ack" && l["ok"] == false), "{said:?}");
+    assert!(said.iter().all(|l| l["event"] != "host"), "{said:?}");
+    assert!(session.take_screen().is_none(), "the panel is given no other screen");
+    assert_eq!(page_up(&session), up);
+    assert_eq!(reader.page(&panel(&session), &page_up(&session)), rows, "the same rows, from the pixels");
+    assert_eq!(title_of(&session), title);
+    // Confirm signs the transaction that was on the panel: the answer holds its outputs
+    let answers = send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
+    let answered: Vec<&serde_json::Value> = answers.iter().filter(|a| a["event"] == "host").collect();
+    assert_eq!(answered.len(), 1, "{answers:?}");
+    let signed = psbt::decode_base64(answered[0]["result"].as_str().expect("the PSBT")).expect("a PSBT");
+    assert_eq!(signed.unsigned_tx.output.len(), outputs.len());
+    for (signed, output) in signed.unsigned_tx.output.iter().zip(&outputs) {
+        assert_eq!((signed.value, &signed.script_pubkey), (output.value, &output.script_pubkey));
+    }
+    assert!(
+        signed.inputs[0].final_script_witness.is_some() || !signed.inputs[0].partial_sigs.is_empty(),
+        "the input is signed: {:?}",
+        signed.inputs[0]
+    );
+    assert!(!session.model().in_host_request());
+    assert_eq!(session.model().confirmation(), None, "the confirmation is spent by the signature");
+
+    // a transaction the user backed out of: the host has its refusal, and nothing that
+    // follows on the console is a signature
+    let mut session = device(&[]);
+    let answers = ask(&mut session, &other);
+    assert!(answers.iter().all(|answer| answer["event"] != "host"), "{answers:?}");
+    let answers = send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Cancel" }));
+    assert_eq!(answers.iter().filter(|a| a["event"] == "host").count(), 1, "{answers:?}");
+    let answers = send(&mut session, &serde_json::json!({ "cmd": "click", "text": "Confirm" }));
+    assert!(answers.iter().all(|a| a["event"] != "host"), "{answers:?}");
+    assert_eq!(session.model().confirmation(), None);
 }
 
 /// What cannot be checked to be change, because an input is no wallet's, is shown as a
