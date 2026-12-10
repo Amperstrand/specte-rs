@@ -19,8 +19,15 @@ const CASES: usize = 31;
 fn the_codec_makes_of_every_case_what_the_oracle_made() {
     let vectors: J = serde_json::from_str(VECTORS).expect("the vectors are JSON");
     let cases = vectors["cases"].as_array().expect("the cases");
-    assert_eq!(cases.len(), CASES, "a case of the vectors was added or lost");
-    let names: HashSet<&str> = cases.iter().map(|case| case["name"].as_str().expect("named")).collect();
+    assert_eq!(
+        cases.len(),
+        CASES,
+        "a case of the vectors was added or lost"
+    );
+    let names: HashSet<&str> = cases
+        .iter()
+        .map(|case| case["name"].as_str().expect("named"))
+        .collect();
     assert_eq!(names.len(), cases.len(), "every case has a name of its own");
     for case in cases {
         let name = case["name"].as_str().expect("named");
@@ -33,9 +40,14 @@ fn the_codec_makes_of_every_case_what_the_oracle_made() {
 #[test]
 fn the_vectors_say_which_oracle_made_them() {
     let vectors: J = serde_json::from_str(VECTORS).expect("the vectors are JSON");
-    assert_eq!(vectors["oracle"]["application"]["commit"], "fa39eb7f9787c59a2a7f47e7970b2f281be606cd");
+    assert_eq!(
+        vectors["oracle"]["application"]["commit"],
+        "fa39eb7f9787c59a2a7f47e7970b2f281be606cd"
+    );
     assert_eq!(vectors["oracle"]["code"], "frozen");
-    assert!(vectors["oracle"]["binary"]["sha256"].as_str().is_some_and(|s| s.len() == 64));
+    assert!(vectors["oracle"]["binary"]["sha256"]
+        .as_str()
+        .is_some_and(|s| s.len() == 64));
 }
 
 /// One case through the codec. `Err` says what differed.
@@ -49,10 +61,15 @@ fn replay(case: &J) -> Result<(), String> {
         let Some(command) = receiver.push(&bytes_of(data.as_str().expect("a write"))) else {
             continue;
         };
-        let exchange = exchanges
-            .get(made)
-            .ok_or_else(|| format!("a command was ready after write {}, the oracle had none left", write + 1))?;
-        let after = exchange["after"].as_u64().expect("after which write the ACK came");
+        let exchange = exchanges.get(made).ok_or_else(|| {
+            format!(
+                "a command was ready after write {}, the oracle had none left",
+                write + 1
+            )
+        })?;
+        let after = exchange["after"]
+            .as_u64()
+            .expect("after which write the ACK came");
         if after != write as u64 + 1 {
             return Err(format!(
                 "the command was ready after write {}, the oracle acknowledged after {after}",
@@ -87,7 +104,10 @@ fn replay(case: &J) -> Result<(), String> {
         made += 1;
     }
     if made != exchanges.len() {
-        return Err(format!("{made} exchanges, the oracle made {}", exchanges.len()));
+        return Err(format!(
+            "{made} exchanges, the oracle made {}",
+            exchanges.len()
+        ));
     }
     Ok(())
 }

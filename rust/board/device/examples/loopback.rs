@@ -162,7 +162,10 @@ impl Clock for Wallclock {
 /// back to the connection that asked), or the end of the console.
 enum Incoming {
     Console(Vec<u8>),
-    Wire { request: Vec<u8>, reply: mpsc::Sender<String> },
+    Wire {
+        request: Vec<u8>,
+        reply: mpsc::Sender<String>,
+    },
     End,
 }
 

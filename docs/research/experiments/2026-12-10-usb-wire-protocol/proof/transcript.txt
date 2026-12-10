@@ -1,0 +1,651 @@
+<= specte-device loopback: a device that is all console; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+--- fingerprint [oracle]
+> b'fingerprint\r\n'
+< + 0.015s b'ACK\r\n'
+< + 0.018s b'73c5da0a\r\n'
+--- fingerprint [port]
+> b'fingerprint\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b'73c5da0a'
+< + 0.000s b'\r\n'
+    oracle: ['ACK\r\n73c5da0a\r\n']
+    port:   ['ACK\r\n73c5da0a\r\n']
+--- xpub m/84h/1h/0h [oracle]
+> b'xpub m/84h/1h/0h\r\n'
+< + 0.017s b'ACK\r\n'
+< + 0.022s b'tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVW'
+< + 0.022s b'bVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M'
+< + 0.022s b'\r\n'
+--- xpub m/84h/1h/0h [port]
+> b'xpub m/84h/1h/0h\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.001s b'tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVW'
+< + 0.001s b'bVm39yBA4LAxysQAm397zwQSQoQgewGi'
+< + 0.001s b'YZqrA9DsP4zbQ1M'
+< + 0.001s b'\r\n'
+    oracle: ['ACK\r\ntpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm']
+    port:   ['ACK\r\ntpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm']
+--- xpub m/44h/1h/0h [oracle]
+> b'xpub m/44h/1h/0h\r\n'
+< + 0.003s b'ACK\r\n'
+< + 0.009s b'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVM'
+< + 0.009s b'vcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba'
+< + 0.009s b'\r\n'
+--- xpub m/44h/1h/0h [port]
+> b'xpub m/44h/1h/0h\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.001s b'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrr'
+< + 0.001s b'T9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVM'
+< + 0.001s b'vcRbvFcAHGkMD5Kx8koh4GquNGNTfohf'
+< + 0.001s b'k7pgjhaPCdXpoba'
+< + 0.001s b'\r\n'
+    oracle: ['ACK\r\ntpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcR']
+    port:   ['ACK\r\ntpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcR']
+--- xpub m/49h/1h/0h [oracle]
+> b'xpub m/49h/1h/0h\r\n'
+< + 0.010s b'ACK\r\n'
+< + 0.018s b'tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1S'
+< + 0.018s b'cziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP'
+< + 0.018s b'3YxPK7X6hwV8Rk2'
+< + 0.018s b'\r\n'
+--- xpub m/49h/1h/0h [port]
+> b'xpub m/49h/1h/0h\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.001s b'tpubDD7tXK8KeQ3YY83yWq755fHY2JW8'
+< + 0.001s b'Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1S'
+< + 0.001s b'cziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP'
+< + 0.001s b'3YxPK7X6hwV8Rk2\r\n'
+    oracle: ['ACK\r\ntpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1Sczi']
+    port:   ['ACK\r\ntpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1Sczi']
+--- xpub m/86h/1h/0h [oracle]
+> b'xpub m/86h/1h/0h\r\n'
+< + 0.003s b'ACK\r\n'
+< + 0.008s b'tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVne'
+< + 0.008s b'H3u7DBQePdTwhpybaKRU95pi6PMUtLPB'
+< + 0.008s b'JLVQRpzEnjfjZzX'
+< + 0.008s b'\r\n'
+--- xpub m/86h/1h/0h [port]
+> b'xpub m/86h/1h/0h\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.001s b'tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPB'
+< + 0.001s b'JLVQRpzEnjfjZzX'
+< + 0.001s b'\r\n'
+    oracle: ['ACK\r\ntpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u']
+    port:   ['ACK\r\ntpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u']
+--- sign, confirmed [oracle]
+> b'sign cHNidP8BAHECAAAAAbyPmXGOUmTIDO4JBfWaEac2o0jyH98BFdeHFTmA2D0'
+> b'aAAAAAAD9////AoCWmAAAAAAAFgAU0Kc3E1LcfRDr6YoFVxCcjgSlt4lzWWICAAA'
+> b'AABYAFOrxAQSwaXYRLIYoJbZ7ZCRFKyjZAAAAAAABAHECAAAAAQWTMJgxzkmHVOz'
+> b'Ahbm4yRIlk/zT2dQxZdSBlWpzlKm4AAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFEGPfgB3wMwslSdPedZlvfdDDra5DgA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.705s b'ACK\r\n'
+< + 1.527s b'cHNidP8BAHECAAAAAbyPmXGOUmTIDO4JBfWaEac2o0jyH98BFdeHFTmA2D0aAAAA'
+< + 1.527s b'AAD9////AoCWmAAAAAAAFgAU0Kc3E1LcfRDr6YoFVxCcjgSlt4lzWWICAAAAABYA'
+< + 1.527s b'FOrxAQSwaXYRLIYoJbZ7ZCRFKyjZAAAA'
+< + 1.527s b'AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2'
+< + 1.527s b'6Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.527s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlH'
+< + 1.527s b'MEQCIDKYkUrxD0geS2nNvm31fGL9+xOL'
+< + 1.527s b'k0TKFUweeyD6Rlp/AiAB5Xu4eQqU3AoA'
+< + 1.527s b'RNjGSiZyV4L9jZIGRfl4+nJRER+A8AEA'
+< + 1.527s b'AAA='
+< + 1.527s b'\r\n'
+--- sign, confirmed [port]
+> b'sign cHNidP8BAHECAAAAAbyPmXGOUmTIDO4JBfWaEac2o0jyH98BFdeHFTmA2D0'
+> b'aAAAAAAD9////AoCWmAAAAAAAFgAU0Kc3E1LcfRDr6YoFVxCcjgSlt4lzWWICAAA'
+> b'AABYAFOrxAQSwaXYRLIYoJbZ7ZCRFKyjZAAAAAAABAHECAAAAAQWTMJgxzkmHVOz'
+> b'Ahbm4yRIlk/zT2dQxZdSBlWpzlKm4AAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFEGPfgB3wMwslSdPedZlvfdDDra5DgA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.893s b'cHNidP8BAHECAAAAAbyPmXGOUmTIDO4JBfWaEac2o0jyH98BFdeHFTmA2D0aAAAAAAD9////AoCWmAAAAAAAFgAU0Kc3E1LcfRDr6YoFVxCcjgSlt4lzWWICAAAAABYAFOrxAQSwaXYRLIYoJbZ7ZCRFKyjZAAAAAAABAHECAAAAAQWTMJgxzkmHVOzAhbm4yRIlk/zT2dQxZdSBlWpzlKm4AAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFEGP'
+< + 1.893s b'fgB3wMwslSdPedZlvfdDDra5DgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+'
+< + 1.893s b'UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu'
+< + 1.893s b'nknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg'
+< + 1.893s b'MpiRSvEPSB5Lac2+bfV8Yv37E4uTRMoV'
+< + 1.893s b'TB57IPpGWn8CIAHle7h5CpTcCgBE2MZK'
+< + 1.893s b'JnJXgv2NkgZF+Xj6clERH4DwASIGAuer'
+< + 1.893s b'JTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAA'
+< + 1.893s b'AAAAAAAAAAAAAA==\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAAbyPmXGOUmTIDO4JBfWaEac2o0jyH98BFdeHFTmA2D0aAAAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAAbyPmXGOUmTIDO4JBfWaEac2o0jyH98BFdeHFTmA2D0aAAAAAAD']
+--- sign, transaction 1 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAAd5uYrd00sIAPG8F+urZb/fXOtXQmK63qfZpentZR4H'
+> b'AAAAAAAD9////AnNZYgIAAAAAFgAUxc5Yg6lJV7zhtVM4MXWbpH6LQLqAlpgAAAA'
+> b'AABYAFP22F0aK2l0M2T9iNJ10KboiiE9aAAAAAAABAHECAAAAAbyPmXGOUmTIDO4'
+> b'JBfWaEac2o0jyH98BFdeHFTmA2D0aAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKHmDxAkAQAAABYAFHE67FaA5BFiEeJsM3F/PZN4noImZwA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.709s b'ACK\r\n'
+< + 1.529s b'cHNidP8BAHECAAAAAd5uYrd00sIAPG8F+urZb/fXOtXQmK63qfZpentZR4HAAAAAAAD9////AnNZYgIAAAAAFgAUxc5Yg6lJV7zhtVM4MXWbpH6LQLqAlpgAAAAAABYA'
+< + 1.529s b'FP22F0aK2l0M2T9iNJ10KboiiE9aAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2'
+< + 1.529s b'6Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.529s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIBnVe7f4sQXbpS3DBM7SZs+osdW7'
+< + 1.529s b'kbRPN4R+2qYGc9pFAiBEc8ZPr/SzB9P3'
+< + 1.529s b'/OAOP7afFf3I2Z72efM2W/DNVft+3QEA'
+< + 1.529s b'AAA='
+< + 1.529s b'\r\n'
+--- sign, transaction 1 of 12 [port]
+> b'sign cHNidP8BAHECAAAAAd5uYrd00sIAPG8F+urZb/fXOtXQmK63qfZpentZR4H'
+> b'AAAAAAAD9////AnNZYgIAAAAAFgAUxc5Yg6lJV7zhtVM4MXWbpH6LQLqAlpgAAAA'
+> b'AABYAFP22F0aK2l0M2T9iNJ10KboiiE9aAAAAAAABAHECAAAAAbyPmXGOUmTIDO4'
+> b'JBfWaEac2o0jyH98BFdeHFTmA2D0aAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKHmDxAkAQAAABYAFHE67FaA5BFiEeJsM3F/PZN4noImZwA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.702s b'ACK\r\n'
+< + 1.898s b'cHNidP8BAHECAAAAAd5uYrd00sIAPG8F+urZb/fXOtXQmK63qfZpentZR4HAAAAAAAD9////AnNZYgIAAAAAFgAUxc5Yg6lJV7zhtVM4MXWbpH6LQLqAlpgAAAAAABYAFP22F0aK2l0M2T9iNJ10KboiiE9aAAAAAAABAHECAAAAAbyPmXGOUmTIDO4JBfWaEac2o0jyH98BFdeHFTmA2D0aAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHmDxAkAQAAABYAFHE6'
+< + 1.898s b'7FaA5BFiEeJsM3F/PZN4noImZwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu'
+< + 1.898s b'nknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg'
+< + 1.898s b'GdV7t/ixBdulLcMEztJmz6ix1buRtE83hH7apgZz2kUCIERzxk+v9LMH0/f84A4/'
+< + 1.898s b'tp8V/cjZnvZ58zZb8M1V+37dASIGAuer'
+< + 1.898s b'JTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAAd5uYrd00sIAPG8F+urZb/fXOtXQmK63qfZpentZR4HAAAAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAAd5uYrd00sIAPG8F+urZb/fXOtXQmK63qfZpentZR4HAAAAAAAD']
+    same bytes: True; R of 256 bits: oracle False, port False
+--- sign, transaction 2 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAAWwt5PXK0HKthdf2mKfBD5QCte64gDKMHgGwks5DroK'
+> b'1AAAAAAD9////AoCWmAAAAAAAFgAU378I0ykF39gsKx8cCVqudcjrvqFzWWICAAA'
+> b'AABYAFCWEDKAHsPaMBIuJmR2/PvmsTJv0AAAAAAABAHECAAAAAd5uYrd00sIAPG8'
+> b'F+urZb/fXOtXQmK63qfZpentZR4HAAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKHZHhUhAQAAABYAFAKycM2+pIgcNBRuc1kfh706045MaAA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.707s b'ACK\r\n'
+< + 1.539s b'cHNidP8BAHECAAAAAWwt5PXK0HKthdf2mKfBD5QCte64gDKMHgGwks5DroK1AAAAAAD9////AoCWmAAAAAAAFgAU378I0ykF39gsKx8cCVqudcjrvqFzWWICAAAAABYA'
+< + 1.539s b'FCWEDKAHsPaMBIuJmR2/PvmsTJv0AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.539s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIHAZsA0SPxVZ8kcL6l1IzUBuAUu5'
+< + 1.539s b'9ti/VjthBwXJY/+IAiB8f5BB1ZhdHyqt'
+< + 1.539s b'EoOyKJUoNTZQt31u5WiuQHKke+UPsAEA'
+< + 1.539s b'AAA='
+< + 1.539s b'\r\n'
+--- sign, transaction 2 of 12 [port]
+> b'sign cHNidP8BAHECAAAAAWwt5PXK0HKthdf2mKfBD5QCte64gDKMHgGwks5DroK'
+> b'1AAAAAAD9////AoCWmAAAAAAAFgAU378I0ykF39gsKx8cCVqudcjrvqFzWWICAAA'
+> b'AABYAFCWEDKAHsPaMBIuJmR2/PvmsTJv0AAAAAAABAHECAAAAAd5uYrd00sIAPG8'
+> b'F+urZb/fXOtXQmK63qfZpentZR4HAAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKHZHhUhAQAAABYAFAKycM2+pIgcNBRuc1kfh706045MaAA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.891s b'cHNidP8BAHECAAAAAWwt5PXK0HKthdf2mKfBD5QCte64gDKMHgGwks5DroK1AAAAAAD9////AoCWmAAAAAAAFgAU378I0ykF39gsKx8cCVqudcjrvqFzWWICAAAAABYAFCWEDKAHsPaMBIuJmR2/PvmsTJv0AAAAAAABAHECAAAAAd5uYrd00sIAPG8F+urZb/fXOtXQmK63qfZpentZR4HAAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHZHhUhAQAAABYAFAKycM2+pIgcNBRuc1kfh706045MaAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgcBmwDRI/FVnyRwvqXUjNQG4BS7n22L9W'
+< + 1.891s b'O2EHBclj/4gCIHx/kEHVmF0fKq0Sg7IolSg1NlC3fW7laK5AcqR75Q+wASIGAuer'
+< + 1.891s b'JTe11J6XAwmq4G6eSfNs4cn+u9ROyODR'
+< + 1.891s b'zKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAAWwt5PXK0HKthdf2mKfBD5QCte64gDKMHgGwks5DroK1AAAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAAWwt5PXK0HKthdf2mKfBD5QCte64gDKMHgGwks5DroK1AAAAAAD']
+    same bytes: True; R of 256 bits: oracle False, port False
+--- sign, transaction 3 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAAVAlhD/AF1A8Q94TORc72nbILUIWbfwkRBwcj0GiH0x'
+> b'9AAAAAAD9////AnNZYgIAAAAAFgAUWYAIqb0WCwu8Um0cOzJ+MpGlDG6AlpgAAAA'
+> b'AABYAFIkokmdhVwR4G14iQT81IS7MBXSEAAAAAAABAHECAAAAAWwt5PXK0HKthdf'
+> b'2mKfBD5QCte64gDKMHgGwks5DroK1AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKHMLRoeAQAAABYAFJMm6D8woQLGgCFtpWuqUUP9hGkjaQA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.716s b'ACK\r\n'
+< + 1.549s b'cHNidP8BAHECAAAAAVAlhD/AF1A8Q94TORc72nbILUIWbfwkRBwcj0GiH0x9AAAAAAD9////AnNZYgIAAAAAFgAUWYAIqb0WCwu8Um0cOzJ+MpGlDG6AlpgAAAAAABYA'
+< + 1.549s b'FIkokmdhVwR4G14iQT81IS7MBXSEAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2'
+< + 1.549s b'6Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.549s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlH'
+< + 1.549s b'MEQCICo+MvF6PEkkD/LqSEUAN0+tZDjC'
+< + 1.549s b'r2dsoM3sUgAGciM3AiBJ8mvLQ6vQW1BK'
+< + 1.549s b'Y9iu00Nmz+ctpqB71MCa1TuGsJcbiQEA'
+< + 1.549s b'AAA='
+< + 1.549s b'\r\n'
+--- sign, transaction 3 of 12 [port]
+> b'sign cHNidP8BAHECAAAAAVAlhD/AF1A8Q94TORc72nbILUIWbfwkRBwcj0GiH0x'
+> b'9AAAAAAD9////AnNZYgIAAAAAFgAUWYAIqb0WCwu8Um0cOzJ+MpGlDG6AlpgAAAA'
+> b'AABYAFIkokmdhVwR4G14iQT81IS7MBXSEAAAAAAABAHECAAAAAWwt5PXK0HKthdf'
+> b'2mKfBD5QCte64gDKMHgGwks5DroK1AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKHMLRoeAQAAABYAFJMm6D8woQLGgCFtpWuqUUP9hGkjaQA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.893s b'cHNidP8BAHECAAAAAVAlhD/AF1A8Q94TORc72nbILUIWbfwkRBwcj0GiH0x9AAAAAAD9////AnNZYgIAAAAAFgAUWYAIqb0WCwu8Um0cOzJ+MpGlDG6AlpgAAAAAABYAFIkokmdhVwR4G14iQT81IS7MBXSEAAAAAAABAHECAAAAAWwt5PXK0HKthdf2mKfBD5QCte64gDKMHgGwks5DroK1AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHMLRoeAQAAABYAFJMm'
+< + 1.893s b'6D8woQLGgCFtpWuqUUP9hGkjaQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+'
+< + 1.893s b'UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg'
+< + 1.893s b'Kj4y8Xo8SSQP8upIRQA3T61kOMKvZ2yg'
+< + 1.893s b'zexSAAZyIzcCIEnya8tDq9BbUEpj2K7T'
+< + 1.893s b'Q2bP5y2moHvUwJrVO4awlxuJASIGAuer'
+< + 1.893s b'JTe11J6XAwmq4G6eSfNs4cn+u9ROyODR'
+< + 1.893s b'zKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAAVAlhD/AF1A8Q94TORc72nbILUIWbfwkRBwcj0GiH0x9AAAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAAVAlhD/AF1A8Q94TORc72nbILUIWbfwkRBwcj0GiH0x9AAAAAAD']
+    same bytes: True; R of 256 bits: oracle False, port False
+--- sign, transaction 4 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAAQlFh5FdGJFSavBHqubVPLFy/dWlfYbgPt7x6s75RMJ'
+> b'7AQAAAAD9////AnNZYgIAAAAAFgAUyUXXSCmaD1Wt2cRfRUTtLElxaIqAlpgAAAA'
+> b'AABYAFCae+dDnNxA9tUvMWXcWrt/glGXZAAAAAAABAHECAAAAAVAlhD/AF1A8Q94'
+> b'TORc72nbILUIWbfwkRBwcj0GiH0x9AQAAAAD9////Ar88HxsBAAAAFgAUPh24TdA'
+> b'EBTcyOkdLi4GOTeVdAyCA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.710s b'ACK\r\n'
+< + 1.532s b'cHNidP8BAHECAAAAAQlFh5FdGJFSavBHqubVPLFy/dWlfYbgPt7x6s75RMJ7AQAAAAD9////AnNZYgIAAAAAFgAUyUXXSCma'
+< + 1.532s b'D1Wt2cRfRUTtLElxaIqAlpgAAAAAABYAFCae+dDnNxA9tUvMWXcWrt/glGXZAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2'
+< + 1.532s b'6Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.532s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIERqeTbL133y2DqEC5OdBHLRXYi/'
+< + 1.532s b'sC+PPbEw5sgrK1dXAiArCGhOf32jw4+p'
+< + 1.532s b'1fWM+Zw2+h6AJfkRUl3yuQik1YBzrAEA'
+< + 1.532s b'AAA=\r\n'
+--- sign, transaction 4 of 12 [port]
+> b'sign cHNidP8BAHECAAAAAQlFh5FdGJFSavBHqubVPLFy/dWlfYbgPt7x6s75RMJ'
+> b'7AQAAAAD9////AnNZYgIAAAAAFgAUyUXXSCmaD1Wt2cRfRUTtLElxaIqAlpgAAAA'
+> b'AABYAFCae+dDnNxA9tUvMWXcWrt/glGXZAAAAAAABAHECAAAAAVAlhD/AF1A8Q94'
+> b'TORc72nbILUIWbfwkRBwcj0GiH0x9AQAAAAD9////Ar88HxsBAAAAFgAUPh24TdA'
+> b'EBTcyOkdLi4GOTeVdAyCA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.702s b'ACK\r\n'
+< + 1.892s b'cHNidP8BAHECAAAAAQlFh5FdGJFSavBHqubVPLFy/dWlfYbgPt7x6s75RMJ7AQAAAAD9////AnNZYgIAAAAAFgAUyUXXSCmaD1Wt2cRfRUTtLElxaIqAlpgAAAAAABYAFCae+dDnNxA9tUvMWXcWrt/glGXZAAAAAAABAHECAAAAAVAlhD/AF1A8Q94TORc72nbILUIWbfwkRBwcj0GiH0x9AQAAAAD9////Ar88HxsBAAAAFgAUPh24TdAEBTcyOkdLi4GOTeVdAyCA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh'
+< + 1.892s b'AN6sbQYKP6mPqlpmJg/Ot+Xv1gIavdAAsKn3x/gJ+L3MAiBOcQjMHDUlMksfcqMcoWWsRWhsNEKp66KCzQtceriIiQEiBgLn'
+< + 1.892s b'qyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACA'
+< + 1.892s b'AAAAAAAAAAAAAAA=\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAAQlFh5FdGJFSavBHqubVPLFy/dWlfYbgPt7x6s75RMJ7AQAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAAQlFh5FdGJFSavBHqubVPLFy/dWlfYbgPt7x6s75RMJ7AQAAAAD']
+    same bytes: False; R of 256 bits: oracle False, port True
+--- sign, transaction 5 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1'
+> b'MAQAAAAD9////AnNZYgIAAAAAFgAUTFSst5+d6VSj28JxW8Sm6NIpAVOAlpgAAAA'
+> b'AABYAFL/ooqOGgV5uXKofYeRJF4TmY2c1AAAAAAABAHECAAAAAQlFh5FdGJFSavB'
+> b'HqubVPLFy/dWlfYbgPt7x6s75RMJ7AAAAAAD9////ArJLJBgBAAAAFgAUOx0P9gQ'
+> b'LItWYi4+dN5DhvAvlcEOA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhawA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.704s b'ACK\r\n'
+< + 1.555s b'cHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1MAQAAAAD9////AnNZYgIAAAAAFgAUTFSst5+d6VSj28JxW8Sm6NIpAVOAlpgAAAAAABYA'
+< + 1.555s b'FL/ooqOGgV5uXKofYeRJF4TmY2c1AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2'
+< + 1.555s b'6Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.555s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIB260jDKJiSuutlzYroKjfMDeTQI'
+< + 1.555s b'kmVOL4d1Hhc392xOAiAv7m2uwqJ05DtX'
+< + 1.555s b'jNlTAFutrulnBe/v3ZViAgkgswsL7QEA'
+< + 1.555s b'AAA='
+< + 1.555s b'\r\n'
+--- sign, transaction 5 of 12 [port]
+> b'sign cHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1'
+> b'MAQAAAAD9////AnNZYgIAAAAAFgAUTFSst5+d6VSj28JxW8Sm6NIpAVOAlpgAAAA'
+> b'AABYAFL/ooqOGgV5uXKofYeRJF4TmY2c1AAAAAAABAHECAAAAAQlFh5FdGJFSavB'
+> b'HqubVPLFy/dWlfYbgPt7x6s75RMJ7AAAAAAD9////ArJLJBgBAAAAFgAUOx0P9gQ'
+> b'LItWYi4+dN5DhvAvlcEOA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhawA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.895s b'cHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1MAQAAAAD9////AnNZYgIAAAAAFgAUTFSst5+d6VSj28JxW8Sm6NIpAVOAlpgAAAAAABYAFL/ooqOGgV5uXKofYeRJF4TmY2c1AAAAAAABAHECAAAAAQlFh5FdGJFSavBHqubVPLFy/dWlfYbgPt7x6s75RMJ7AAAAAAD9////ArJLJBgBAAAAFgAUOx0P9gQLItWYi4+dN5DhvAvlcEOA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhawAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg'
+< + 1.895s b'HbrSMMomJK662XNiugqN8wN5NAiSZU4vh3UeFzf3bE4CIC/uba7ConTkO1eM2VMA'
+< + 1.895s b'W62u6WcF7+/dlWICCSCzCwvtASIGAuer'
+< + 1.895s b'JTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAA'
+< + 1.895s b'AAAAAAAAAAAAAA==\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1MAQAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1MAQAAAAD']
+    same bytes: True; R of 256 bits: oracle False, port False
+--- sign, transaction 6 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1'
+> b'MAQAAAAD9////AoCWmAAAAAAAFgAUqLehU+KGpCO+B3ZzfWUD0ltqdWJzWWICAAA'
+> b'AABYAFM58v+F6uq1A0yY93ACpo0RPt09iAAAAAAABAHECAAAAAQlFh5FdGJFSavB'
+> b'HqubVPLFy/dWlfYbgPt7x6s75RMJ7AAAAAAD9////ArJLJBgBAAAAFgAUOx0P9gQ'
+> b'LItWYi4+dN5DhvAvlcEOA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhawA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.717s b'ACK\r\n'
+< + 1.552s b'cHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1MAQAA'
+< + 1.552s b'AAD9////AoCWmAAAAAAAFgAUqLehU+KGpCO+B3ZzfWUD0ltqdWJzWWICAAAAABYAFM58v+F6uq1A0yY93ACpo0RPt09iAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.552s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIDmDl8iGA/lsZT1HehmFDkZRya9g'
+< + 1.552s b'nBIl3asum3aaluOqAiBPc0Ggoz9snTN2'
+< + 1.552s b'Kr2seTFSTu4oBQvGKoMXkyRdQksCtwEA'
+< + 1.552s b'AAA=\r\n'
+--- sign, transaction 6 of 12 [port]
+> b'sign cHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1'
+> b'MAQAAAAD9////AoCWmAAAAAAAFgAUqLehU+KGpCO+B3ZzfWUD0ltqdWJzWWICAAA'
+> b'AABYAFM58v+F6uq1A0yY93ACpo0RPt09iAAAAAAABAHECAAAAAQlFh5FdGJFSavB'
+> b'HqubVPLFy/dWlfYbgPt7x6s75RMJ7AAAAAAD9////ArJLJBgBAAAAFgAUOx0P9gQ'
+> b'LItWYi4+dN5DhvAvlcEOA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhawA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.893s b'cHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1MAQAAAAD9////AoCWmAAAAAAAFgAUqLehU+KGpCO+B3ZzfWUD0ltqdWJzWWICAAAAABYAFM58v+F6uq1A0yY93ACpo0RPt09iAAAAAAABAHECAAAAAQlFh5FdGJFSavBHqubVPLFy/dWlfYbgPt7x6s75RMJ7AAAAAAD9////ArJLJBgBAAAAFgAUOx0P9gQLItWY'
+< + 1.893s b'i4+dN5DhvAvlcEOA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhawAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu'
+< + 1.893s b'nknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh'
+< + 1.893s b'ALq9rLfbcXjT3yYjp7/egomB3Xuq9RPh'
+< + 1.893s b'z80sFBKm/p5EAiBQRnwFYzccNTV0Jw6a'
+< + 1.893s b'6w27YRdeV+HDeECR8uCJqapFxgEiBgLn'
+< + 1.893s b'qyU3tdSelwMJquBunknzbOHJ/rvUTsjg'
+< + 1.893s b'0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA='
+< + 1.893s b'\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1MAQAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAAeWDzNrkboUo/gkijcXCyEMe5VWGJrlHhJij2iLq8x1MAQAAAAD']
+    same bytes: False; R of 256 bits: oracle False, port True
+--- sign, transaction 7 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWX'
+> b'BAQAAAAD9////AoCWmAAAAAAAFgAU2qPXJQq9GQhZMyd+3mNf1QuG60NzWWICAAA'
+> b'AABYAFAnMfZ1BMzBi5hZkJuCZOpG4wM6LAAAAAAABAHECAAAAAea71+fdyKkMH4s'
+> b'K2eEs6inQNAR7/RReOLa0iY9isVbSAQAAAAD9////AphpLhIBAAAAFgAUWbJ3lkr'
+> b'51XyHsqlb3Jofz8SmSMGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhbQA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.708s b'ACK\r\n'
+< + 1.543s b'cHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWXBAQAA'
+< + 1.543s b'AAD9////AoCWmAAAAAAAFgAU2qPXJQq9GQhZMyd+3mNf1QuG60NzWWICAAAAABYAFAnMfZ1BMzBi5hZkJuCZOpG4wM6LAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.543s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlH'
+< + 1.543s b'MEQCIE7vMQMeUOHfkolzDIsTquPNqQ8L'
+< + 1.543s b'NSGTB8x8sgMYXY7mAiASBk2Gxiuy0qjA'
+< + 1.543s b'hZkfHU5a8x4Z1YzxYIpV2/1WMrLQTwEA'
+< + 1.543s b'AAA='
+< + 1.543s b'\r\n'
+--- sign, transaction 7 of 12 [port]
+> b'sign cHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWX'
+> b'BAQAAAAD9////AoCWmAAAAAAAFgAU2qPXJQq9GQhZMyd+3mNf1QuG60NzWWICAAA'
+> b'AABYAFAnMfZ1BMzBi5hZkJuCZOpG4wM6LAAAAAAABAHECAAAAAea71+fdyKkMH4s'
+> b'K2eEs6inQNAR7/RReOLa0iY9isVbSAQAAAAD9////AphpLhIBAAAAFgAUWbJ3lkr'
+> b'51XyHsqlb3Jofz8SmSMGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhbQA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.898s b'cHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWXBAQAAAAD9////AoCWmAAAAAAAFgAU2qPXJQq9GQhZMyd+3mNf1QuG60NzWWICAAAAABYAFAnMfZ1BMzBi5hZkJuCZOpG4wM6LAAAAAAABAHECAAAAAea71+fdyKkMH4sK2eEs6inQNAR7/RReOLa0iY9isVbSAQAAAAD9////AphpLhIBAAAAFgAUWbJ3lkr51XyHsqlb3Jofz8SmSMGA8PoCAAAAABYAFNDE'
+< + 1.898s b'o+8J6Ze26Z45flGP4+QaEYyhbQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+'
+< + 1.898s b'UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu'
+< + 1.898s b'nknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh'
+< + 1.898s b'AM8+cQQ7B7ZtIcm8niOIycMyHEe1Gz0/'
+< + 1.898s b's966hd7t1aYAAiB3GhpNeqAhkgPAkqLG'
+< + 1.898s b'oX7l0bJ6Y1nz65R0FJMxIk6KkgEiBgLn'
+< + 1.898s b'qyU3tdSelwMJquBunknzbOHJ/rvUTsjg'
+< + 1.898s b'0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWXBAQAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWXBAQAAAAD']
+    same bytes: False; R of 256 bits: oracle False, port True
+--- sign, transaction 8 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWX'
+> b'BAQAAAAD9////AnNZYgIAAAAAFgAUGkJ2GrRHJp7rymRPPCLY3PXjakmAlpgAAAA'
+> b'AABYAFFRwHv/uAdYjr3eb368tl/Qrk4y8AAAAAAABAHECAAAAAea71+fdyKkMH4s'
+> b'K2eEs6inQNAR7/RReOLa0iY9isVbSAQAAAAD9////AphpLhIBAAAAFgAUWbJ3lkr'
+> b'51XyHsqlb3Jofz8SmSMGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhbQA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.718s b'ACK\r\n'
+< + 1.540s b'cHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWXBAQAAAAD9////AnNZYgIAAAAAFgAUGkJ2GrRH'
+< + 1.540s b'Jp7rymRPPCLY3PXjakmAlpgAAAAAABYAFFRwHv/uAdYjr3eb368tl/Qrk4y8AAAA'
+< + 1.540s b'AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.540s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlH'
+< + 1.540s b'MEQCICsYjXy5xbXtRIt0ou5FCfat6cCa'
+< + 1.540s b'1me0sSztqR+GlwTDAiBkWnhRmNyl/snr'
+< + 1.540s b'8Z1tZs3UPzmAoD6Gpo2HZp0HvTRJYwEA'
+< + 1.540s b'AAA='
+< + 1.540s b'\r\n'
+--- sign, transaction 8 of 12 [port]
+> b'sign cHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWX'
+> b'BAQAAAAD9////AnNZYgIAAAAAFgAUGkJ2GrRHJp7rymRPPCLY3PXjakmAlpgAAAA'
+> b'AABYAFFRwHv/uAdYjr3eb368tl/Qrk4y8AAAAAAABAHECAAAAAea71+fdyKkMH4s'
+> b'K2eEs6inQNAR7/RReOLa0iY9isVbSAQAAAAD9////AphpLhIBAAAAFgAUWbJ3lkr'
+> b'51XyHsqlb3Jofz8SmSMGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhbQA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.894s b'cHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWXBAQAAAAD9////AnNZYgIAAAAAFgAUGkJ2GrRHJp7rymRPPCLY3PXjakmAlpgAAAAAABYAFFRwHv/uAdYjr3eb368tl/Qrk4y8AAAAAAABAHECAAAAAea71+fdyKkMH4sK2eEs6inQNAR7/RReOLa0iY9isVbSAQAAAAD9////AphpLhIBAAAAFgAUWbJ3lkr51XyHsqlb3Jofz8SmSMGA8PoCAAAAABYAFNDE'
+< + 1.894s b'o+8J6Ze26Z45flGP4+QaEYyhbQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu'
+< + 1.894s b'nknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgKxiNfLnFte1Ei3Si7kUJ9q3pwJrWZ7SxLO2pH4aXBMMCIGRaeFGY3KX+yevxnW1m'
+< + 1.894s b'zdQ/OYCgPoamjYdmnQe9NEljASIGAuer'
+< + 1.894s b'JTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAA'
+< + 1.894s b'AAAAAAAAAAAAAA==\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWXBAQAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAAaSkDM4l0xbqyn3c7C5P/dmE+EWQ5NALJZWpAtXYwWXBAQAAAAD']
+    same bytes: True; R of 256 bits: oracle False, port False
+--- sign, transaction 9 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAAbLHMwwFCIeaE3CiRNTZNv08ORBvVo0a3AYxssazHnq'
+> b'DAQAAAAD9////AnNZYgIAAAAAFgAUpCq8HLbNxIAU0tdlGJvyZXfrlkmAlpgAAAA'
+> b'AABYAFBI5vK2yA8okUUlWQYp6FdJ1/TFdAAAAAAABAHECAAAAASqBk6wzikM3aDs'
+> b'mPJUl+gvUDEbaIvubmdds9Gp6OmbHAQAAAAD9////An6HOAwBAAAAFgAUhD4qibQ'
+> b'ywbiXyC23PJkLW+HBWoaA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhbwA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.710s b'ACK\r\n'
+< + 1.536s b'cHNidP8BAHECAAAAAbLHMwwFCIeaE3CiRNTZNv08ORBvVo0a3AYxssazHnqDAQAAAAD9////AnNZYgIAAAAAFgAUpCq8HLbN'
+< + 1.536s b'xIAU0tdlGJvyZXfrlkmAlpgAAAAAABYAFBI5vK2yA8okUUlWQYp6FdJ1/TFdAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2'
+< + 1.536s b'6Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.536s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlH'
+< + 1.536s b'MEQCIGdZSvki21ydAjgcn1+6alyRGYn/DAs4r7OxxLMLsFylAiBi5DGjTdpjkC/EyqQTEZk8pXvYzcYFFh4g64obGYt9dQEAAAA=\r\n'
+--- sign, transaction 9 of 12 [port]
+> b'sign cHNidP8BAHECAAAAAbLHMwwFCIeaE3CiRNTZNv08ORBvVo0a3AYxssazHnq'
+> b'DAQAAAAD9////AnNZYgIAAAAAFgAUpCq8HLbNxIAU0tdlGJvyZXfrlkmAlpgAAAA'
+> b'AABYAFBI5vK2yA8okUUlWQYp6FdJ1/TFdAAAAAAABAHECAAAAASqBk6wzikM3aDs'
+> b'mPJUl+gvUDEbaIvubmdds9Gp6OmbHAQAAAAD9////An6HOAwBAAAAFgAUhD4qibQ'
+> b'ywbiXyC23PJkLW+HBWoaA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhbwA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.892s b'cHNidP8BAHECAAAAAbLHMwwFCIeaE3CiRNTZNv08ORBvVo0a3AYxssazHnqDAQAAAAD9////AnNZYgIAAAAAFgAUpCq8HLbNxIAU0tdlGJvyZXfrlkmAlpgAAAAAABYAFBI5vK2yA8okUUlWQYp6FdJ1/TFdAAAAAAABAHECAAAAASqBk6wzikM3aDsmPJUl+gvUDEbaIvubmdds9Gp6OmbHAQAAAAD9////An6HOAwBAAAAFgAUhD4qibQywbiX'
+< + 1.892s b'yC23PJkLW+HBWoaA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhbwAAAAEB'
+< + 1.892s b'H4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu'
+< + 1.892s b'nknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg'
+< + 1.892s b'Z1lK+SLbXJ0COByfX7pqXJEZif8MCziv'
+< + 1.892s b's7HEswuwXKUCIGLkMaNN2mOQL8TKpBMR'
+< + 1.892s b'mTyle9jNxgUWHiDrihsZi311ASIGAuer'
+< + 1.892s b'JTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAAbLHMwwFCIeaE3CiRNTZNv08ORBvVo0a3AYxssazHnqDAQAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAAbLHMwwFCIeaE3CiRNTZNv08ORBvVo0a3AYxssazHnqDAQAAAAD']
+    same bytes: True; R of 256 bits: oracle False, port False
+--- sign, transaction 10 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F'
+> b'2AQAAAAD9////AnNZYgIAAAAAFgAUyTamYBjvYqTMUlJXo45ysJuUhJ2AlpgAAAA'
+> b'AABYAFIriyMTCugKQsBMaJT8ExJoROQLaAAAAAAABAHECAAAAAbLHMwwFCIeaE3C'
+> b'iRNTZNv08ORBvVo0a3AYxssazHnqDAAAAAAD9////AnGWPQkBAAAAFgAUfiESR6T'
+> b'1J36uiLmKa2ubK9wwGayA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhcAA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.712s b'ACK\r\n'
+< + 1.540s b'cHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F2AQAAAAD9////AnNZYgIAAAAAFgAUyTamYBjv'
+< + 1.540s b'YqTMUlJXo45ysJuUhJ2AlpgAAAAAABYAFIriyMTCugKQsBMaJT8ExJoROQLaAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.540s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIGXjhACwUPjLUaxtfStT1zfPHcyV'
+< + 1.540s b'EB/ggOyzlBCn4tfFAiAZxKEdVkezS3hm'
+< + 1.540s b'btg9JiFW/c0CQeCiR4TMl+E8pH1S1AEA'
+< + 1.540s b'AAA='
+< + 1.540s b'\r\n'
+--- sign, transaction 10 of 12 [port]
+> b'sign cHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F'
+> b'2AQAAAAD9////AnNZYgIAAAAAFgAUyTamYBjvYqTMUlJXo45ysJuUhJ2AlpgAAAA'
+> b'AABYAFIriyMTCugKQsBMaJT8ExJoROQLaAAAAAAABAHECAAAAAbLHMwwFCIeaE3C'
+> b'iRNTZNv08ORBvVo0a3AYxssazHnqDAAAAAAD9////AnGWPQkBAAAAFgAUfiESR6T'
+> b'1J36uiLmKa2ubK9wwGayA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhcAA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.890s b'cHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F2AQAAAAD9////AnNZYgIAAAAAFgAUyTamYBjvYqTMUlJXo45ysJuUhJ2AlpgAAAAAABYAFIriyMTCugKQsBMaJT8ExJoROQLaAAAAAAABAHECAAAAAbLHMwwFCIeaE3CiRNTZNv08ORBvVo0a3AYxssazHnqDAAAAAAD9////AnGWPQkBAAAAFgAUfiESR6T1J36uiLmKa2ubK9wwGayA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhcAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIg'
+< + 1.890s b'ZeOEALBQ+MtRrG19K1PXN88dzJUQH+CA7LOUEKfi18UCIBnEoR1WR7NLeGZu2D0m'
+< + 1.890s b'IVb9zQJB4KJHhMyX4TykfVLUASIGAuer'
+< + 1.890s b'JTe11J6XAwmq4G6eSfNs4cn+u9ROyODR'
+< + 1.890s b'zKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAAA==\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F2AQAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F2AQAAAAD']
+    same bytes: True; R of 256 bits: oracle False, port False
+--- sign, transaction 11 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F'
+> b'2AQAAAAD9////AoCWmAAAAAAAFgAUcI8sFkQeFkDBffIrTVt+71wyNZ9zWWICAAA'
+> b'AABYAFB+fIJFEPGoN+SaU7HR9pqVO4iSFAAAAAAABAHECAAAAAbLHMwwFCIeaE3C'
+> b'iRNTZNv08ORBvVo0a3AYxssazHnqDAAAAAAD9////AnGWPQkBAAAAFgAUfiESR6T'
+> b'1J36uiLmKa2ubK9wwGayA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhcAA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.704s b'ACK\r\n'
+< + 1.530s b'cHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F2AQAAAAD9////AoCWmAAAAAAAFgAUcI8sFkQeFkDBffIrTVt+71wyNZ9zWWICAAAAABYA'
+< + 1.530s b'FB+fIJFEPGoN+SaU7HR9pqVO4iSFAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.530s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlH'
+< + 1.530s b'MEQCIFbNXg7Q9pbh+J3k+W7/WGsfOFst7UYwtnOYs//52Nb5AiAb6Oq5hPWiIlZVR+M7aP4Tev/VUhJKsvK0WV3mfzsDkAEAAAA='
+< + 1.530s b'\r\n'
+--- sign, transaction 11 of 12 [port]
+> b'sign cHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F'
+> b'2AQAAAAD9////AoCWmAAAAAAAFgAUcI8sFkQeFkDBffIrTVt+71wyNZ9zWWICAAA'
+> b'AABYAFB+fIJFEPGoN+SaU7HR9pqVO4iSFAAAAAAABAHECAAAAAbLHMwwFCIeaE3C'
+> b'iRNTZNv08ORBvVo0a3AYxssazHnqDAAAAAAD9////AnGWPQkBAAAAFgAUfiESR6T'
+> b'1J36uiLmKa2ubK9wwGayA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhcAA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.893s b'cHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F2AQAAAAD9////AoCWmAAAAAAAFgAUcI8sFkQeFkDBffIrTVt+71wyNZ9zWWICAAAAABYAFB+fIJFEPGoN+SaU7HR9pqVO4iSFAAAAAAABAHECAAAAAbLHMwwFCIeaE3CiRNTZNv08ORBvVo0a3AYxssazHnqDAAAAAAD9////AnGWPQkBAAAAFgAUfiESR6T1J36uiLmKa2ubK9wwGayA8PoCAAAAABYAFNDE'
+< + 1.893s b'o+8J6Ze26Z45flGP4+QaEYyhcAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh'
+< + 1.893s b'AMskpVvSYoUcL24Yn8c8nbsUU37nCcqK5Y479Bql/cuyAiApmCPmEAKGuD4awBJV'
+< + 1.893s b'ftRT3pCYZI/OU9O0NPHy472IwwEiBgLn'
+< + 1.893s b'qyU3tdSelwMJquBunknzbOHJ/rvUTsjg'
+< + 1.893s b'0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA='
+< + 1.893s b'\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F2AQAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAATiWREiZ+GIhdea1i+LptrnFt4a+voKsOFVDocPvy6F2AQAAAAD']
+    same bytes: False; R of 256 bits: oracle False, port True
+--- sign, transaction 12 of 12 [oracle]
+> b'sign cHNidP8BAHECAAAAAZ1pxLuuqw/WKdKajBv0QJGFRcM7JoBd4jXiengJhhn'
+> b'bAAAAAAD9////AoCWmAAAAAAAFgAUkL3VLJnvU+Iws0Tvuwbv3tr0AJhzWWICAAA'
+> b'AABYAFNHjlkK6Ea6HJdUQM7ZCyQriOzdfAAAAAAABAHECAAAAAbb1pblMG4sei57'
+> b'KnnFqAY/YyY8luK2dLzOwt/cj+9dNAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKFXtEcDAQAAABYAFB1QnfYeLGfi6EHqspdSykbzWT8XcgA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.706s b'ACK\r\n'
+< + 1.530s b'cHNidP8BAHECAAAAAZ1pxLuuqw/WKdKajBv0QJGFRcM7JoBd4jXiengJhhnbAAAA'
+< + 1.530s b'AAD9////AoCWmAAAAAAAFgAUkL3VLJnvU+Iws0Tvuwbv3tr0AJhzWWICAAAAABYA'
+< + 1.530s b'FNHjlkK6Ea6HJdUQM7ZCyQriOzdfAAAA'
+< + 1.530s b'AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2'
+< + 1.530s b'6Z45flGP4+QaEYyhIgIC56slN7XUnpcD'
+< + 1.530s b'Cargbp5J82zhyf671E7I4NHMoLT5wxlH'
+< + 1.530s b'MEQCIEl/SJPBkkopP0qpC+2U5YKdBvb6dDVLK2a2Y0etrEjPAiAhuxO/IHz4+2QwDWkjzL5CQCv3iJyxgjeFKy3Bk3g7AAEAAAA=\r\n'
+--- sign, transaction 12 of 12 [port]
+> b'sign cHNidP8BAHECAAAAAZ1pxLuuqw/WKdKajBv0QJGFRcM7JoBd4jXiengJhhn'
+> b'bAAAAAAD9////AoCWmAAAAAAAFgAUkL3VLJnvU+Iws0Tvuwbv3tr0AJhzWWICAAA'
+> b'AABYAFNHjlkK6Ea6HJdUQM7ZCyQriOzdfAAAAAAABAHECAAAAAbb1pblMG4sei57'
+> b'KnnFqAY/YyY8luK2dLzOwt/cj+9dNAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKFXtEcDAQAAABYAFB1QnfYeLGfi6EHqspdSykbzWT8XcgA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.892s b'cHNidP8BAHECAAAAAZ1pxLuuqw/WKdKajBv0QJGFRcM7JoBd4jXiengJhhnbAAAAAAD9////AoCWmAAAAAAAFgAUkL3VLJnvU+Iws0Tvuwbv3tr0AJhzWWICAAAAABYAFNHjlkK6Ea6HJdUQM7ZCyQriOzdfAAAAAAABAHECAAAAAbb1pblMG4sei57KnnFqAY/YyY8luK2dLzOwt/cj+9dNAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFXtEcDAQAAABYAFB1Q'
+< + 1.892s b'nfYeLGfi6EHqspdSykbzWT8XcgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+'
+< + 1.892s b'UY/j5BoRjKEiAgLnqyU3tdSelwMJquBu'
+< + 1.892s b'nknzbOHJ/rvUTsjg0cygtPnDGUgwRQIh'
+< + 1.892s b'ANr0xjTddFo9xsoig0eaB4kcc1oeUaSf'
+< + 1.892s b'iUuP1DzJuoa4AiBvOQ7K+2V2DVen7hrC'
+< + 1.892s b'uAckCTE6nqwM1P9dq7Yi0YqFygEiBgLn'
+< + 1.892s b'qyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACA'
+< + 1.892s b'AAAAAAAAAAAAAAA=\r\n'
+    oracle: ['ACK\r\ncHNidP8BAHECAAAAAZ1pxLuuqw/WKdKajBv0QJGFRcM7JoBd4jXiengJhhnbAAAAAAD']
+    port:   ['ACK\r\ncHNidP8BAHECAAAAAZ1pxLuuqw/WKdKajBv0QJGFRcM7JoBd4jXiengJhhnbAAAAAAD']
+    same bytes: False; R of 256 bits: oracle False, port True
+--- sign, refused [oracle]
+> b'sign cHNidP8BAHECAAAAAYBqKMCUnlsFVktpK/a5ntNg6XVafF6vFawGzfsH8bk'
+> b'dAAAAAAD9////AoCWmAAAAAAAFgAU9mis4Uhb81V1ED3itOSgoz930b1zWWICAAA'
+> b'AABYAFD8sv+qfq7S9647iD/ZUOd563vEXAAAAAAABAHECAAAAAZ1pxLuuqw/WKdK'
+> b'ajBv0QJGFRcM7JoBd4jXiengJhhnbAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKFKw0wAAQAAABYAFJBSNcur+UjWAkQeILF6ps1b7HM3cwA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.717s b'ACK\r\n'
+< + 1.541s b'error: User cancelled\r\n'
+--- sign, refused [port]
+> b'sign cHNidP8BAHECAAAAAYBqKMCUnlsFVktpK/a5ntNg6XVafF6vFawGzfsH8bk'
+> b'dAAAAAAD9////AoCWmAAAAAAAFgAU9mis4Uhb81V1ED3itOSgoz930b1zWWICAAA'
+> b'AABYAFD8sv+qfq7S9647iD/ZUOd563vEXAAAAAAABAHECAAAAAZ1pxLuuqw/WKdK'
+> b'ajBv0QJGFRcM7JoBd4jXiengJhhnbAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wn'
+> b'pl7bpnjl+UY/j5BoRjKFKw0wAAQAAABYAFJBSNcur+UjWAkQeILF6ps1b7HM3cwA'
+> b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'
+> b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'
+> b'AAAA=\r\n'
+< + 0.701s b'ACK\r\n'
+< + 1.803s b'error: User cancelled\r\n'
+    oracle: ['ACK\r\nerror: User cancelled\r\n']
+    port:   ['ACK\r\nerror: User cancelled\r\n']
+--- getrandom 16 [oracle]
+> b'getrandom 16\r\n'
+< + 0.013s b'ACK\r\n'
+< + 0.016s b'b61fed154441dcda14bd50c2415a4178\r\n'
+--- getrandom 16 [port]
+> b'getrandom 16\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b'1902c2c29ad89d33a0b04c9b3c063fed\r\n'
+    oracle: ['ACK\r\nb61fed154441dcda14bd50c2415a4178\r\n']
+    port:   ['ACK\r\n1902c2c29ad89d33a0b04c9b3c063fed\r\n']
+--- an unknown command [oracle]
+> b'hello\r\n'
+< + 0.019s b'ACK\r\n'
+< + 0.023s b"error: Can't find matching app for this request:\n\n b''\r\n"
+--- an unknown command [port]
+> b'hello\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b"error: Can't find matching app for this request:\n\n b'hello'\r\n"
+    oracle: ["ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n"]
+    port:   ["ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"]
+--- an empty line [oracle]
+> b'\r\n'
+< + 0.013s b'ACK\r\n'
+< + 0.013s b'\r\n'
+--- an empty line [port]
+> b'\r\n'
+< + 0.000s b'ACK\r\n\r\n'
+    oracle: ['ACK\r\n\r\n']
+    port:   ['ACK\r\n\r\n']
+--- a doubled EOL [oracle]
+> b'junk\r\n\r\ngetlabel\r\n'
+< + 0.013s b'ACK\r\n'
+< + 0.017s b'Specter-DIY'
+< + 0.017s b'\r\n'
+--- a doubled EOL [port]
+> b'junk\r\n\r\ngetlabel\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b'Specter-DIY'
+< + 0.000s b'\r\n'
+    oracle: ['ACK\r\nSpecter-DIY\r\n']
+    port:   ['ACK\r\nSpecter-DIY\r\n']
+ok   the_fingerprint_is_equal_hex
+ok   the_fingerprint_is_the_vectors
+ok   the_xpub_is_equal_m/84h/1h/0h
+ok   the_xpub_is_an_xpub_m/84h/1h/0h
+ok   the_xpub_is_equal_m/44h/1h/0h
+ok   the_xpub_is_an_xpub_m/44h/1h/0h
+ok   the_xpub_is_equal_m/49h/1h/0h
+ok   the_xpub_is_an_xpub_m/49h/1h/0h
+ok   the_xpub_is_equal_m/86h/1h/0h
+ok   the_xpub_is_an_xpub_m/86h/1h/0h
+ok   each_answer_is_a_psbt
+ok   core_finalizes_each
+ok   the_signatures_of_every_input_are_equal
+ok   the_two_finalized_transactions_are_one
+ok   the_mempool_takes_each
+ok   core_takes_the_transaction_to_a_block
+ok   core_finalizes_all_24
+ok   the_oracle_never_signs_a_high_r
+ok   the_port_signs_a_high_r_in_some
+ok   the_same_bytes_whenever_the_port_r_is_low
+ok   the_port_keeps_what_the_legacy_leaves_out
+ok   sign_refused_is_the_same_line
+ok   sign_refused_is_the_legacy_line
+ok   getrandom_is_32_hex_on_each
+ok   an unknown command_differs_as_known
+ok   an empty line_is_the_same_bytes
+ok   a doubled EOL_is_the_same_bytes

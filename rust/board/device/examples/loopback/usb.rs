@@ -41,11 +41,15 @@ fn serve_one(mut stream: TcpStream, incoming: &Sender<Incoming>) {
     let mut receiver = Receiver::new();
     let mut read = [0u8; READ];
     loop {
-        let Ok(count) = stream.read(&mut read) else { return };
+        let Ok(count) = stream.read(&mut read) else {
+            return;
+        };
         if count == 0 {
             return; // the host closed the connection
         }
-        let Some(command) = receiver.push(&read[..count]) else { continue };
+        let Some(command) = receiver.push(&read[..count]) else {
+            continue;
+        };
         {
             let mut socket = Socket(&mut stream);
             let mut on_the_wire = OnTheWire::new(&mut socket);
@@ -60,7 +64,12 @@ fn serve_one(mut stream: TcpStream, incoming: &Sender<Incoming>) {
         // the request waits for the user as long as it takes; nothing is read from this
         // connection until it is answered
         let (reply, answer) = std::sync::mpsc::channel();
-        let sent = incoming.send(Incoming::Wire { request: command, reply }).is_ok();
+        let sent = incoming
+            .send(Incoming::Wire {
+                request: command,
+                reply,
+            })
+            .is_ok();
         if !sent {
             return; // the device is gone
         }
@@ -94,7 +103,9 @@ pub fn route(out: &[String], asked: Option<Sender<String>>, waiting: &mut Option
     let mut reply = asked;
     let mut refused = false;
     for line in out {
-        let Ok(event) = serde_json::from_str::<J>(line) else { continue };
+        let Ok(event) = serde_json::from_str::<J>(line) else {
+            continue;
+        };
         match (event["event"].as_str(), event["result"].as_str()) {
             (Some("host"), Some(result)) => {
                 if let Some(reply) = reply.take().or_else(|| waiting.take()) {

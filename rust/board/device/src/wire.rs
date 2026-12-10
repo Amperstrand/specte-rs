@@ -81,7 +81,10 @@ impl Receiver {
     /// What one read holds decides, as it does for the legacy: a `\r\n` that comes in two
     /// reads is two commands there, the second empty.
     pub fn push(&mut self, read: &[u8]) -> Option<Vec<u8>> {
-        debug_assert!(read.len() <= READ, "the port is read {READ} bytes at a time (usb.py:110)");
+        debug_assert!(
+            read.len() <= READ,
+            "the port is read {READ} bytes at a time (usb.py:110)"
+        );
         // if we didn't get anything - return
         if read.is_empty() {
             return None;
@@ -204,7 +207,10 @@ mod tests {
         let mut receiver = Receiver::new();
         let mut line = None;
         for write in writes {
-            assert!(line.is_none(), "a line was ready before the last write: {line:?}");
+            assert!(
+                line.is_none(),
+                "a line was ready before the last write: {line:?}"
+            );
             line = receiver.push(write);
         }
         line
@@ -223,8 +229,14 @@ mod tests {
         let mut receiver = Receiver::new();
         assert_eq!(receiver.push(b"fingerprint"), None);
         assert_eq!(receiver.push(b" xxxxxxxxxx"), None);
-        assert_eq!(receiver.push(b"\r\n").as_deref(), Some(b"fingerprint xxxxxxxxxx".as_slice()));
-        assert!(receiver.push(b"\r\n").unwrap().is_empty(), "the command before is not kept");
+        assert_eq!(
+            receiver.push(b"\r\n").as_deref(),
+            Some(b"fingerprint xxxxxxxxxx".as_slice())
+        );
+        assert!(
+            receiver.push(b"\r\n").unwrap().is_empty(),
+            "the command before is not kept"
+        );
     }
 
     #[test]
@@ -232,7 +244,11 @@ mod tests {
         let mut receiver = Receiver::new();
         assert_eq!(receiver.push(b"finger"), None);
         assert_eq!(receiver.push(b"print\r"), Some(b"fingerprint".to_vec()));
-        assert_eq!(receiver.push(b""), None, "an empty read gives nothing (usb.py:112-113)");
+        assert_eq!(
+            receiver.push(b""),
+            None,
+            "an empty read gives nothing (usb.py:112-113)"
+        );
     }
 
     #[test]
@@ -251,7 +267,10 @@ mod tests {
     fn carriage_return_and_line_feed_end_one_command_together() {
         // usb.py:124, first in the list: both belong to the end, the command has neither
         assert_eq!(ready(&[b"fingerprint\r\n"]), Some(b"fingerprint".to_vec()));
-        assert_eq!(ready(&[b"addwallet name desc\r\n"]), Some(b"addwallet name desc".to_vec()));
+        assert_eq!(
+            ready(&[b"addwallet name desc\r\n"]),
+            Some(b"addwallet name desc".to_vec())
+        );
     }
 
     /// A command longer than a read comes in reads of 64 bytes, none with an end, and is
@@ -263,7 +282,11 @@ mod tests {
         assert_eq!(reads.len(), 4, "200 bytes are four reads");
         let mut writes = reads;
         writes.push(b"\r\n");
-        assert_eq!(ready(&writes), Some(long), "the command is the bytes before the end");
+        assert_eq!(
+            ready(&writes),
+            Some(long),
+            "the command is the bytes before the end"
+        );
     }
 
     /// A doubled end means the host starts over: what came before is dropped, and only what
@@ -273,16 +296,29 @@ mod tests {
         // \n\n
         let mut receiver = Receiver::new();
         assert_eq!(receiver.push(b"finger"), None, "a command under way");
-        assert_eq!(receiver.push(b"print\n\naddwa"), None, "the start-over, then an unfinished command");
-        assert_eq!(receiver.push(b"llet a b\n"), Some(b"addwallet a b".to_vec()));
+        assert_eq!(
+            receiver.push(b"print\n\naddwa"),
+            None,
+            "the start-over, then an unfinished command"
+        );
+        assert_eq!(
+            receiver.push(b"llet a b\n"),
+            Some(b"addwallet a b".to_vec())
+        );
 
         // \r\r
         let mut receiver = Receiver::new();
-        assert_eq!(receiver.push(b"junk\r\rfingerprint\r"), Some(b"fingerprint".to_vec()));
+        assert_eq!(
+            receiver.push(b"junk\r\rfingerprint\r"),
+            Some(b"fingerprint".to_vec())
+        );
 
         // \r\n\r\n: the client's own way of asking (hwidevice.py:265-271, `prepare_cmd`)
         let mut receiver = Receiver::new();
-        assert_eq!(receiver.push(b"junk\r\n\r\nfingerprint\r\n"), Some(b"fingerprint".to_vec()));
+        assert_eq!(
+            receiver.push(b"junk\r\n\r\nfingerprint\r\n"),
+            Some(b"fingerprint".to_vec())
+        );
     }
 
     /// After a start-over the command can be unfinished: it is kept for what follows
@@ -297,7 +333,10 @@ mod tests {
     /// Only the first command of a read is kept; the rest is thrown away (usb.py:143-145).
     #[test]
     fn only_the_first_command_of_a_read_is_kept() {
-        assert_eq!(ready(&[b"fingerprint\r\nxpub m/0\r\n"]), Some(b"fingerprint".to_vec()));
+        assert_eq!(
+            ready(&[b"fingerprint\r\nxpub m/0\r\n"]),
+            Some(b"fingerprint".to_vec())
+        );
         assert_eq!(ready(&[b"one\ntwo\nthree\n"]), Some(b"one".to_vec()));
     }
 
@@ -320,7 +359,10 @@ mod tests {
     fn nothing_read_gives_no_command() {
         let mut receiver = Receiver::new();
         assert_eq!(receiver.push(b""), None);
-        assert_eq!(receiver.push(b"fingerprint\r\n").as_deref(), Some(b"fingerprint".as_slice()));
+        assert_eq!(
+            receiver.push(b"fingerprint\r\n").as_deref(),
+            Some(b"fingerprint".as_slice())
+        );
     }
 
     /// An empty command is a command: it is ready, and it is empty (usb.py:141-149).
@@ -333,7 +375,11 @@ mod tests {
         let mut receiver = Receiver::new();
         assert_eq!(receiver.push(b"\r\n\r\n"), None);
         assert_eq!(receiver.push(b"\r\n"), Some(Vec::new()));
-        assert_eq!(receiver.push(b"\r\n\r\n\r\n"), Some(Vec::new()), "in one read, the third end completes it");
+        assert_eq!(
+            receiver.push(b"\r\n\r\n\r\n"),
+            Some(Vec::new()),
+            "in one read, the third end completes it"
+        );
         assert_eq!(ready(&[b"junk\r\n\r\n\r\n"]), Some(Vec::new()));
     }
 
@@ -343,7 +389,10 @@ mod tests {
     #[test]
     fn an_end_that_comes_in_two_reads_ends_two_commands() {
         let mut receiver = Receiver::new();
-        assert_eq!(receiver.push(b"fingerprint\r"), Some(b"fingerprint".to_vec()));
+        assert_eq!(
+            receiver.push(b"fingerprint\r"),
+            Some(b"fingerprint".to_vec())
+        );
         assert_eq!(receiver.push(b"\n"), Some(Vec::new()));
     }
 
@@ -352,14 +401,25 @@ mod tests {
     #[test]
     fn a_read_is_at_most_64_bytes() {
         let mut receiver = Receiver::new();
-        assert_eq!(receiver.push(&[b'x'; READ]), None, "a full read without an end is kept");
-        assert_eq!(receiver.push(b"\r\n").unwrap().len(), READ, "and it is whole");
+        assert_eq!(
+            receiver.push(&[b'x'; READ]),
+            None,
+            "a full read without an end is kept"
+        );
+        assert_eq!(
+            receiver.push(b"\r\n").unwrap().len(),
+            READ,
+            "and it is whole"
+        );
         let too_long = [b'x'; READ + 1];
         let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             let mut receiver = Receiver::new();
             receiver.push(&too_long)
         }));
-        assert!(refused.is_err(), "a read of 65 bytes is not a read of the port");
+        assert!(
+            refused.is_err(),
+            "a read of 65 bytes is not a read of the port"
+        );
     }
 
     /// The device writes its acknowledgement first (usb.py:15, :162).
@@ -374,9 +434,16 @@ mod tests {
     #[test]
     fn respond_writes_the_data_then_the_end_of_a_line() {
         let written = sent(|s| s.respond(b"error: User cancelled"));
-        assert_eq!(written.writes, vec![b"error: User cancelled".to_vec(), b"\r\n".to_vec()]);
+        assert_eq!(
+            written.writes,
+            vec![b"error: User cancelled".to_vec(), b"\r\n".to_vec()]
+        );
         let empty = sent(|s| s.respond(b""));
-        assert_eq!(empty.writes, vec![b"".to_vec(), b"\r\n".to_vec()], "the empty answer is an empty line");
+        assert_eq!(
+            empty.writes,
+            vec![b"".to_vec(), b"\r\n".to_vec()],
+            "the empty answer is an empty line"
+        );
         assert_eq!(empty.bytes(), b"\r\n");
     }
 
@@ -386,7 +453,13 @@ mod tests {
         let written = sent(|s| s.send_data(&[b'a'; 70]));
         assert_eq!(
             written.writes,
-            vec![b"a".repeat(32), b"a".repeat(32), b"a".repeat(6), b"".to_vec(), b"\r\n".to_vec()]
+            vec![
+                b"a".repeat(32),
+                b"a".repeat(32),
+                b"a".repeat(6),
+                b"".to_vec(),
+                b"\r\n".to_vec()
+            ]
         );
         assert_eq!(written.bytes().len(), 72, "70 bytes and the end of a line");
     }
@@ -394,13 +467,19 @@ mod tests {
     #[test]
     fn a_stream_shorter_than_a_piece_is_one_write_and_an_empty_line() {
         let written = sent(|s| s.send_data(b"73c5da0a"));
-        assert_eq!(written.writes, vec![b"73c5da0a".to_vec(), b"".to_vec(), b"\r\n".to_vec()]);
+        assert_eq!(
+            written.writes,
+            vec![b"73c5da0a".to_vec(), b"".to_vec(), b"\r\n".to_vec()]
+        );
     }
 
     #[test]
     fn a_stream_of_32_bytes_is_one_piece_and_an_empty_line() {
         let written = sent(|s| s.send_data(&[b'z'; 32]));
-        assert_eq!(written.writes, vec![b"z".repeat(32), b"".to_vec(), b"\r\n".to_vec()]);
+        assert_eq!(
+            written.writes,
+            vec![b"z".repeat(32), b"".to_vec(), b"\r\n".to_vec()]
+        );
     }
 
     /// `success` and an error are the data and the end of a line (usb.py:79-81); any other
@@ -409,7 +488,11 @@ mod tests {
     fn an_answer_is_success_a_line_of_error_or_a_stream() {
         let written = sent(|s| s.answer("success"));
         assert_eq!(written.bytes(), b"success\r\n");
-        assert_eq!(written.writes.len(), 2, "respond, not a stream: the data, then the end");
+        assert_eq!(
+            written.writes.len(),
+            2,
+            "respond, not a stream: the data, then the end"
+        );
 
         let written = sent(|s| s.answer("error: User cancelled"));
         assert_eq!(written.bytes(), b"error: User cancelled\r\n");
@@ -419,7 +502,11 @@ mod tests {
         let long = "x".repeat(100);
         let written = sent(|s| s.answer(&long));
         assert_eq!(written.bytes(), format!("{long}\r\n").as_bytes());
-        assert_eq!(written.writes.len(), 4 + 2, "four pieces of 32 bytes, an empty write, the end");
+        assert_eq!(
+            written.writes.len(),
+            4 + 2,
+            "four pieces of 32 bytes, an empty write, the end"
+        );
     }
 
     /// The empty command is answered with an empty line before the manager is asked
@@ -441,11 +528,25 @@ mod tests {
         assert_eq!(find(b"ab", b"abc"), None);
         assert_eq!(after_first(b"abcabc", b"bc"), Some(b"abc".as_slice()));
         // the legacy's split (usb.py:129) and arr[-1] (usb.py:134): the parts do not overlap
-        assert_eq!(after_last(b"a\r\n\r\nb\r\n\r\nc", b"\r\n\r\n"), Some(b"c".as_slice()));
-        assert_eq!(after_last(b"\r\r\r", b"\r\r"), Some(b"\r".as_slice()), "one doubled end, one end");
-        assert_eq!(after_last(b"\r\n\r\n\r\n", b"\r\n\r\n"), Some(b"\r\n".as_slice()));
+        assert_eq!(
+            after_last(b"a\r\n\r\nb\r\n\r\nc", b"\r\n\r\n"),
+            Some(b"c".as_slice())
+        );
+        assert_eq!(
+            after_last(b"\r\r\r", b"\r\r"),
+            Some(b"\r".as_slice()),
+            "one doubled end, one end"
+        );
+        assert_eq!(
+            after_last(b"\r\n\r\n\r\n", b"\r\n\r\n"),
+            Some(b"\r\n".as_slice())
+        );
         assert_eq!(after_last(b"a\r\r\rb", b"\r\r"), Some(b"\rb".as_slice()));
-        assert_eq!(after_last(b"abc", b"bc"), Some(b"".as_slice()), "found, and nothing follows it");
+        assert_eq!(
+            after_last(b"abc", b"bc"),
+            Some(b"".as_slice()),
+            "found, and nothing follows it"
+        );
         assert_eq!(after_last(b"abc", b"x"), None, "not found");
     }
 

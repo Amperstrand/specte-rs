@@ -16,7 +16,7 @@
    "sha256": "38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e",
    "built": "2026-12-10 16:06"
   },
-  "recorded": "2026-12-10T16:10:12Z",
+  "recorded": "2026-12-10T16:56:46Z",
   "state": "the test mnemonic of the stories at its main menu, regtest; a label is set by one of the cases and stays for those after it"
  },
  "cases": [
@@ -352,7 +352,7 @@
     {
      "after": 1,
      "tap": null,
-     "reply": "ACK\r\nc5edb8dd212bfd63a99235e93d8b0aff813b1054891d4a471285c0461b379498ba05cd92e30276b254228512e93e704f6c258d52507312f1d0d7de5e28dd56e2776a3874bd446b3c5674215f050bdc7d2a896cc6034c055abf6cd92e398a2c92b3a21b2015dca084b0bf1ca2b51082efbd9e0da2c7885871bdc31f50c5cc3f91dc184ba779681c80a7b587be64c8f095b5634bba3600b70d123f00e992e501e80c2a6156b7270c86cd858abde1c5979011b796f4e3bf52c58afebbec9296bb0bf8065880c3aa953b\r\n",
+     "reply": "ACK\r\n037ce30abe870589a385b86860cefcb8bd71526fd540555af70e556ef12aa587461f5eaedf345a07ce73b5e20c7a683741282a1b6cf30d4fd6185d6f32d17a8b3a804ece889b021c97aa8e28fe73c43078b3d92bc49730772b329377f1695d5afe9578b548e3c70922790a9071eb82a813fa0f7375b757d27cf555d98ce451b8f8dc6e7f7d968749502d52f6733fd0274816aadd13c37ba496fd5228ffac3d820bb5559e066793d995221c8fe1922264dfa9c3d37b7b4e6b530d9b8e4a61b871d9671037f8ac3e11\r\n",
      "command": "getrandom 200",
      "shape": "[0-9a-f]{400}\\r\\n",
      "the_port": "ACK\r\nsuccess\r\n"
@@ -372,7 +372,7 @@
      "after": 3,
      "tap": "Cancel",
      "reply": "ACK\r\nerror: User cancelled\r\n",
-     "tapped": 1.2011,
+     "tapped": 1.6015,
      "command": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
     }
    ]
@@ -405,7 +405,7 @@
      "after": 1,
      "tap": "Confirm",
      "reply": "ACK\r\nHome\r\n",
-     "tapped": 0.4005,
+     "tapped": 0.8007,
      "command": "setlabel Home"
     }
    ]
@@ -434,7 +434,7 @@
      "after": 1,
      "tap": "Cancel",
      "reply": "ACK\r\nerror: User cancelled\r\n",
-     "tapped": 0.4005,
+     "tapped": 0.8008,
      "command": "setlabel Elsewhere"
     }
    ]

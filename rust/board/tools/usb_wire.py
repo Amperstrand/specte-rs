@@ -190,15 +190,18 @@ def ask(address: tuple[str, int], writes: list[bytes], tap=None, pause: float = 
     marks: list[int] = []
     tapped: float | None = None
     try:
-        for data in writes:
+        for rank, data in enumerate(writes):
             if began is None:
                 began = time.monotonic()
             sock.sendall(data)
-            drain(pause)
+            # after the last write the device has all it needs to acknowledge: it gets the
+            # time of a whole answer before the ACK is called missing
+            drain(pause if rank < len(writes) - 1 else max(pause, settle))
             marks.append(sum(len(data) for _, data in reads))
         if tap is not None:
             if not marks or marks[-1] < len(ACK):
-                raise WireError(f"no ACK before the user was asked: {reads!r}")
+                raise WireError(f"no ACK before the user was asked: {sum(len(w) for w in writes)} bytes in "
+                                f"{len(writes)} writes, {sum(marks)} came back: {reads[-3:]!r}")
             tapped = round(time.monotonic() - began, 4)
             tap()
         drain(settle)
@@ -464,12 +467,45 @@ def record(args) -> int:
                                 "is set by one of the cases and stays for those after it"},
             "cases": cases,
         }
+        kept = carry_the_pins(vectors, args.vectors)
         if args.vectors:
             args.vectors.write_text(json.dumps(vectors, indent=1) + "\n", encoding="utf-8")
-            print(f"wrote {args.vectors} ({len(cases)} cases)")
+            print(f"wrote {args.vectors} ({len(cases)} cases, {kept} pinned difference(s) kept)")
         return 0
     finally:
         oracle.close()
+
+
+def same_answer(was: dict, exchange: dict) -> bool:
+    """Whether the oracle answered as it did before: the same bytes, or the same shape where
+    the reply is random."""
+    if was.get("shape") and exchange.get("shape"):
+        return True
+    return was["reply"] == exchange["reply"]
+
+
+def carry_the_pins(vectors: dict, path: Path) -> int:
+    """What `replay --pin` wrote before stays: the port's reply and the issue of a case, for
+    every case whose name and oracle's answers are what they were. Said: how many were kept."""
+    if not path.is_file():
+        return 0
+    try:
+        before = {case["name"]: case for case in json.loads(path.read_text(encoding="utf-8"))["cases"]}
+    except (ValueError, KeyError, TypeError):
+        return 0
+    kept = 0
+    for case in vectors["cases"]:
+        old = before.get(case["name"])
+        if old is None or not old.get("issue") or len(old["exchanges"]) != len(case["exchanges"]):
+            continue
+        if not all(same_answer(was, exchange) for was, exchange in zip(old["exchanges"], case["exchanges"])):
+            continue
+        for was, exchange in zip(old["exchanges"], case["exchanges"]):
+            if "the_port" in was:
+                exchange["the_port"] = was["the_port"]
+        case["issue"] = old["issue"]
+        kept += 1
+    return kept
 
 
 def holds(expected: object, reply: str) -> bool:
@@ -558,15 +594,18 @@ def replay(args) -> int:
 
 
 def both(oracle: Oracle, port: Port, name: str, request: bytes, tap: str | None = None) -> dict:
-    """The same command, in the same writes, to both devices."""
+    """The same command, in the same writes, to both devices: what each read, and the exchanges
+    made of it."""
     writes = reads_of(request)
-    return {"name": name, "writes": [text(data) for data in writes],
-            "oracle": oracle.asks(writes, tap, pause=PAUSE if len(writes) < 3 else 0.1),
-            "port": port.asks(writes, tap, pause=PAUSE if len(writes) < 3 else 0.1)}
+    pause = PAUSE if len(writes) < 3 else 0.1
+    sides = {"oracle": oracle.asks(writes, tap, pause=pause), "port": port.asks(writes, tap, pause=pause)}
+    for side in sides.values():
+        side["exchanges"] = exchanges_of(side)
+    return {"name": name, "writes": [text(data) for data in writes], **sides}
 
 
 def answers(side: dict) -> list[str]:
-    return [exchange["reply"] for exchange in exchanges_of(side)]
+    return [exchange["reply"] for exchange in side.get("exchanges") or exchanges_of(side)]
 
 
 def body(side: dict) -> bytes:
@@ -579,6 +618,48 @@ def body(side: dict) -> bytes:
 
 def a_psbt(core: journey.Core) -> bytes:
     return (journey.a_transaction_of_the_device(core) or "").encode("ascii")
+
+
+# Where the port differs from the oracle on a signed transaction, and why: the issues of the
+# port's findings, held against the port by the proof so that a change is seen.
+HIGH_R = "#181"  # the port's wallet signs with a high R; the legacy takes the next nonce
+THE_MAPS = "#182"  # the port's signed PSBT keeps what the legacy's leaves out
+
+
+def der(signature: str) -> int:
+    """The bits of R in a DER signature as Core shows it (hex): 256 is a high R, one that the
+    legacy renounces (the leading zero byte of a 33-byte integer)."""
+    assert signature[0:2] == "30", "a DER sequence"
+    at = 4  # past the tag of the sequence and its length
+    assert signature[at:at + 2] == "02", "the integer R"
+    length = int(signature[at + 2:at + 4], 16)
+    return int(signature[at + 4:at + 4 + 2 * length], 16).bit_length()
+
+
+def maps_of(core: journey.Core, psbt: bytes) -> list:
+    """What Core reads in the first input of a PSBT (`decodepsbt`): the fields it holds."""
+    return sorted(core.ask("decodepsbt", text(psbt))["inputs"][0])
+
+
+def finalized(core: journey.Core, signed: bytes) -> dict:
+    """Core on a signed PSBT, before anything is sent: the transaction it finalizes to, and the
+    signature of every input as Core reads it from that transaction (`decoderawtransaction`),
+    with the bits of its R."""
+    final = core.ask("finalizepsbt", text(signed), wallet=core.wallet)
+    if not final.get("complete"):
+        return {"complete": False}
+    transaction = core.ask("decoderawtransaction", final["hex"])
+    signatures = [vin.get("txinwitness", []) or [vin.get("scriptSig", {}).get("hex", "")]
+                  for vin in transaction["vin"]]
+    return {"complete": True, "txid": transaction["txid"], "bytes": len(final["hex"]) // 2,
+            "signatures": signatures, "r_bits": [der(stack[0]) for stack in signatures]}
+
+
+def the_mempool_takes(core: journey.Core, signed: bytes) -> bool:
+    """Core's own verdict on a signed PSBT's transaction, without sending it."""
+    final = core.ask("finalizepsbt", text(signed), wallet=core.wallet)
+    return bool(final.get("complete")) and bool(
+        core.ask("testmempoolaccept", json.dumps([final["hex"]]), wallet="miner")[0]["allowed"])
 
 
 def judge(core: journey.Core, signed: bytes) -> dict:
@@ -612,12 +693,14 @@ def prove(args) -> int:
                   "oracle": oracle.say(), "port": port.say(), "the_port_listens_on": list(address),
                   "core": args.bitcoind}
 
-        def ask_both(name: str, request: bytes, tap: str | None = None) -> dict:
+        def ask_both(name: str, request: bytes, tap: str | None = None, keep: bool = True) -> dict:
             row = both(oracle, port, name, request, tap)
-            transcript.append(row)
+            if keep:
+                transcript.append(row)
             for side in ("oracle", "port"):
                 print("\n".join(lines_of(f"{name} [{side}]", row[side])))
-            print(f"    oracle: {answers(row['oracle'])!r}\n    port:   {answers(row['port'])!r}", flush=True)
+            print(f"    oracle: {[x[:72] for x in answers(row['oracle'])]!r}\n"
+                  f"    port:   {[x[:72] for x in answers(row['port'])]!r}", flush=True)
             return row
 
         def same(name: str, a, b) -> bool:
@@ -637,24 +720,70 @@ def prove(args) -> int:
             same(f"the_xpub_is_equal_{path}", a, b)
             checks[f"the_xpub_is_an_xpub_{path}"] = len(a) == 111
 
-        # 3. a transaction of the device's account, confirmed on both: the signatures of every
-        #    input are equal, and Core takes each to its mempool and a block
-        row = ask_both("sign, confirmed", b"sign " + a_psbt(core), tap="Confirm")
+        # 3. a transaction of the device's account, confirmed on both: the two answers are
+        #    parsed by Core, the signature of every input is the same, and Core takes each to
+        #    its mempool; the one transaction they make goes to a block, as the journeys do
+        given = a_psbt(core)
+        row = ask_both("sign, confirmed", b"sign " + given + b"\r\n", tap="Confirm")
+        confirmed = row
         by_oracle, by_port = body(row["oracle"]), body(row["port"])
         checks["each_answer_is_a_psbt"] = by_oracle.startswith(b"cHNi") and by_port.startswith(b"cHNi")
-        judged = [judge(core, signed) for signed in (by_oracle, by_port)]
-        row["core"] = judged
-        checks["core_takes_each_to_a_block"] = all(said.get("complete") and said.get("confirmations") == 1
-                                                   for said in judged)
-        signatures = [said.get("signatures") for said in judged]
-        checks["the_signatures_of_every_input_are_equal"] = signatures[0] == signatures[1] and bool(signatures[0])
-        checks["the_two_answers_are_the_same_bytes"] = by_oracle == by_port
+        read = [finalized(core, signed) for signed in (by_oracle, by_port)]
+        row["core"] = read
+        row["maps"] = {"given": maps_of(core, given), "oracle": maps_of(core, by_oracle),
+                       "port": maps_of(core, by_port)}
+        checks["core_finalizes_each"] = all(said.get("complete") for said in read)
+        if not checks["core_finalizes_each"]:
+            raise WireError(f"Core did not finalize both answers: {read}")
+        equal = read[0]["signatures"] == read[1]["signatures"]
+        if equal:
+            checks["the_signatures_of_every_input_are_equal"] = True
+        else:
+            # the difference of HIGH_R: the oracle's R is low, the port's is high
+            checks["the_signatures_differ_as_the_high_r_finding"] = max(read[0]["r_bits"]) < 256 \
+                and max(read[1]["r_bits"]) >= 256
+            row["known_difference"] = HIGH_R
+        checks["the_two_finalized_transactions_are_one"] = read[0]["txid"] == read[1]["txid"]
+        row["core_mempool"] = [the_mempool_takes(core, signed) for signed in (by_oracle, by_port)]
+        checks["the_mempool_takes_each"] = all(row["core_mempool"])
+        to_a_block = core.judge(text(by_oracle))
+        row["core_block"] = to_a_block
+        checks["core_takes_the_transaction_to_a_block"] = bool(to_a_block.get("complete")) \
+            and to_a_block.get("confirmations") == 1 and to_a_block.get("txid") == read[0]["txid"]
+        row["the_same_bytes"] = by_oracle == by_port
+
+        # 3b. the same twelve times over: where the two differ it is the high R of the finding,
+        #     and nowhere else; the oracle never signs a high R
+        dozen = []
+        for n in range(12):
+            row = ask_both(f"sign, transaction {n + 1} of 12", b"sign " + a_psbt(core) + b"\r\n", tap="Confirm",
+                           keep=False)
+            a, b = body(row["oracle"]), body(row["port"])
+            row["core"] = [finalized(core, signed) for signed in (a, b)]
+            row["same_bytes"] = row["core"][0]["signatures"] == row["core"][1]["signatures"]
+            row["high_r"] = [max(said["r_bits"]) >= 256 for said in row["core"]]
+            print(f"    same bytes: {row['same_bytes']}; R of 256 bits: oracle {row['high_r'][0]}, "
+                  f"port {row['high_r'][1]}", flush=True)
+            dozen.append(row)
+        transcript.append({"name": "sign, twelve transactions", "rows": dozen})
+        checks["core_finalizes_all_24"] = all(said.get("complete") for row in dozen for said in row["core"])
+        checks["the_oracle_never_signs_a_high_r"] = not any(row["high_r"][0] for row in dozen)
+        checks["the_port_signs_a_high_r_in_some"] = any(row["high_r"][1] for row in dozen)
+        checks["the_same_bytes_whenever_the_port_r_is_low"] = all(
+            row["same_bytes"] == (not row["high_r"][1]) for row in dozen)
+        report["findings"] = {"high_r": HIGH_R, "the_maps": THE_MAPS}
+
+        # what the port's answer holds that the legacy's leaves out (said, with its issue)
+        checks["the_port_keeps_what_the_legacy_leaves_out"] = set(confirmed["maps"]["port"]) \
+            - set(confirmed["maps"]["oracle"]) == {"non_witness_utxo", "bip32_derivs"}
+        if checks["the_port_keeps_what_the_legacy_leaves_out"]:
+            confirmed["known_difference"] = confirmed.get("known_difference", THE_MAPS)
 
         # 4. the same, refused on both: the line of a refusal, and no signature anywhere
-        row = ask_both("sign, refused", b"sign " + a_psbt(core), tap="Cancel")
+        row = ask_both("sign, refused", b"sign " + a_psbt(core) + b"\r\n", tap="Cancel")
         a, b = answers(row["oracle"]), answers(row["port"])
         same("sign_refused_is_the_same_line", a, b)
-        checks["sign_refused_is_the_legacy_line"] = a == [text(CANCELLED)]
+        checks["sign_refused_is_the_legacy_line"] = [the_body(line) for line in a] == [text(CANCELLED)]
 
         # 5. random bytes: a shape on each
         row = ask_both("getrandom 16", b"getrandom 16\r\n")
@@ -663,18 +792,18 @@ def prove(args) -> int:
             and re.fullmatch(rb"[0-9a-f]{32}", b) is not None
 
         # 6. an unknown command, an empty line and a doubled EOL: the same answers and framing.
-        #    What differs is said with the issue of the port's finding, not hidden.
+        #    What differs is said with the issue of the port's finding, not hidden: these are
+        #    three cases of the vectors, where the port's reply is held with its reason
         vectors = json.loads(VECTORS.read_text(encoding="utf-8")) if VECTORS.is_file() else {"cases": []}
-        held = {case["name"]: case for case in vectors["cases"]}
-        for name, request in (("an unknown command", b"hello there\r\n"), ("an empty line", b"\r\n"),
+        held = {tuple(bytes_of(w) for w in case["writes"]): case for case in vectors["cases"]}
+        for name, request in (("an unknown command", b"hello\r\n"), ("an empty line", b"\r\n"),
                               ("a doubled EOL", b"junk\r\n\r\ngetlabel\r\n")):
             row = ask_both(name, request)
             a, b = answers(row["oracle"]), answers(row["port"])
             if a == b:
-                checks[f"{name}_the_same_bytes"] = True
+                checks[f"{name}_is_the_same_bytes"] = True
                 continue
-            expected = next((case for case in held.values()
-                             if [bytes_of(w) for w in case["writes"]] == [request]), None)
+            expected = held.get((request,))
             known = expected is not None and [e.get("the_port") for e in expected["exchanges"]] == b \
                 and bool(expected.get("issue"))
             row["known_difference"] = expected.get("issue") if known else "new"
@@ -682,7 +811,9 @@ def prove(args) -> int:
 
         report["checks"] = checks
         report["transcript"] = transcript
-        (out / "proof.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+        (out / "proof.json").write_text(
+            json.dumps(report, indent=1, default=lambda thing: text(thing) if isinstance(thing, bytes) else repr(thing))
+            + "\n", encoding="utf-8")
         for key, value in checks.items():
             print(f"{'ok  ' if value else 'FAIL'} {key}")
         return 0 if all(checks.values()) else 1
