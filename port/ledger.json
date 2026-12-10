@@ -15,15 +15,33 @@
       "source": [
         {
           "file": "rust/crypto/README.md",
-          "find": "**The transaction is not shown whole.**"
+          "find": "**The transaction is shown whole, and read to its end by a slide.**"
+        },
+        {
+          "file": "rust/crypto/README.md",
+          "find": "**What the review does not do yet.**"
         },
         {
           "file": "rust/model/src/lib.rs",
           "find": "let plain_row = "
         }
       ],
-      "proof": "none",
-      "partial": "the wallet builds the two pages (`review_shows_what_the_request_does`, rust/wallet/src/signing/tests.rs) and the session drives the request to its end; the panel draws the lines of the first page that fit the box, and nothing scrolls (rust/crypto/README.md, Known limits)"
+      "proof": [
+        {
+          "file": "rust/board/device/tests/review.rs",
+          "test": "a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line"
+        },
+        {
+          "file": "rust/board/device/tests/review.rs",
+          "test": "a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing"
+        },
+        {
+          "file": "rust/model/src/lib.rs",
+          "test": "nothing_is_signed_where_the_screen_shows_no_row_of_the_review"
+        }
+      ],
+      "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
+      "issue": "#144"
     },
     {
       "id": "INV.confirmation-names-the-reviewed-transaction",
@@ -38,11 +56,32 @@
       "source": [
         {
           "file": "rust/crypto/README.md",
-          "find": "## Known limits"
+          "find": "**The signature is for what the user confirmed.**"
         }
       ],
-      "proof": "none",
-      "partial": "the wallet crate binds its authorization to the bytes it read (`authorization_is_bound_to_the_bytes_and_signs_the_wallets_inputs`, rust/wallet/src/signing/tests.rs); the session binds nothing to what the panel showed: change 3 of #144, not started"
+      "proof": [
+        {
+          "file": "rust/model/src/lib.rs",
+          "test": "a_confirmation_names_the_transaction_that_was_reviewed"
+        },
+        {
+          "file": "rust/model/src/lib.rs",
+          "test": "a_confirmation_does_not_outlive_the_action_that_gave_it"
+        },
+        {
+          "file": "rust/model/src/lib.rs",
+          "test": "nothing_is_signed_where_the_confirmation_names_another_transaction"
+        },
+        {
+          "file": "rust/crypto/tests/recorded.rs",
+          "test": "the_signature_is_for_the_transaction_the_confirmation_names"
+        },
+        {
+          "file": "rust/board/device/tests/review.rs",
+          "test": "a_confirmation_is_bound_to_the_transaction_that_was_reviewed"
+        }
+      ],
+      "issue": "#144"
     },
     {
       "id": "INV.host-off-until-pin",
@@ -748,28 +787,84 @@
   "divergences": [
     {
       "id": "review-not-whole",
-      "what": "The transaction is not shown whole: the lines below the box of the page are not drawn, nothing scrolls, the second page is never up, and the warnings on inputs of several wallets and on unknown inputs are not shown. The legacy scrolls. The README of the wallet says it: until this is recorded and ported, the firmware wallet is not for funds that matter.",
+      "what": "Until #154 the transaction was not shown whole: the lines below the box of the page were not drawn, nothing scrolled, the second page was never up, and the warnings on inputs of several wallets and on unknown inputs were not shown. The legacy scrolls.",
       "between": [
         "the legacy TransactionScreen",
         "the panel of the port"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "finding",
-      "closes_when": "The review is recorded and ported: every line is on the panel or reached by a slide, the warnings are shown, and `INV.review-read-whole` has its test (#144).",
+      "closes_when": "Closed on main: #154 (6ae223f) cuts the two pages into rows of the width of the page (rust/model/src/page.rs), the renderer draws a window of whole rows with a thumb, a slide of the finger on the board moves it (`Session::touch`, `Slide`), the switch shows the second page, and the warnings on inputs of several wallets and on unknown inputs are on both pages; read from the pixels by the tests cited here. What the review does not do yet is owed apart: DIV.review-index-warning and DIV.review-slide-not-felt-by-the-tools; on the board's own panel: INV.review-read-whole.",
       "evidence": [
         {
           "file": "rust/crypto/README.md",
-          "find": "**The transaction is not shown whole.**"
+          "find": "**The transaction is shown whole, and read to its end by a slide.**"
+        },
+        {
+          "file": "rust/board/device/tests/review.rs",
+          "test": "a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line"
+        },
+        {
+          "file": "rust/board/device/tests/review.rs",
+          "test": "a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing"
         }
       ],
       "issue": "#144",
       "about": [
         "INV.review-read-whole",
-        "UI.transaction.input.toggle-details",
+        "UI.transaction.input.scroll",
+        "DIV.review-index-warning",
+        "DIV.review-slide-not-felt-by-the-tools"
+      ],
+      "tier": "C, D",
+      "closed_by": "#154, on main (6ae223f): the lane tx-review, change 1 of #144"
+    },
+    {
+      "id": "review-index-warning",
+      "what": "The legacy warns on an input derived at an index too far from the largest one a wallet used; the port does not: the device keeps no count of the indices.",
+      "between": [
+        "the legacy TransactionScreen",
+        "the review of the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The warning is ported, with a test on the line of the legacy; or the owner accepts the difference and the reason is here (#144).",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "The warning of the legacy on an index too far from the largest one"
+        }
+      ],
+      "issue": "#144",
+      "about": [
+        "INV.review-read-whole"
+      ],
+      "tier": "C"
+    },
+    {
+      "id": "review-slide-not-felt-by-the-tools",
+      "what": "On the board a slide of the finger scrolls the review (#154). The simulator's window and the loopback show the first screen of a page and have no way to scroll: their tools speak `click`. A story or a journey on them cannot read what is below the first screen of a long review.",
+      "between": [
+        "the board, where a slide of the finger scrolls",
+        "the simulator's window and the loopback, whose tools speak `click`"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "A console command for the slide lets a story or a journey move the window of a page on the simulator and on the loopback, and one does (a command enters the table of #147 and #156); or the owner says the slide is for the board alone, and the reason is here (#144).",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "window and the loopback show the first screen of a page and have no way to scroll"
+        }
+      ],
+      "issue": "#144",
+      "about": [
         "UI.transaction.input.scroll"
       ],
-      "tier": "C, D"
+      "tier": "A, C"
     },
     {
       "id": "hosts-before-pin",
@@ -1423,11 +1518,9 @@
       "primary": true,
       "title": "Spend: unlock, register the wallet, read the transaction, sign",
       "goal": "From the home menu, with the key on the device: register the wallet the host sends, receive a PSBT over USB, read on the panel what it spends and where it pays, confirm, and let the host broadcast the signed transaction.",
-      "today": "By USB it runs end to end with the real wallet: on the board `register` and `session` pass on the image of `cd4e6de` and Bitcoin Core mined what the device signed (M1, 2026-12-10). But the review is read by a console line, not by an eye: the panel shows the lines of the first page that fit, nothing scrolls, the second page never comes up, the confirmation is not bound to what was shown, and no hand has tapped the panel.",
+      "today": "By USB it runs end to end with the real wallet: on the board `register` and `session` pass on the image of `cd4e6de` and Bitcoin Core mined what the device signed (M1, 2026-12-10). Since #154 the review is whole in the model and in the renderer, a slide of the finger scrolls it, and the confirmation is bound to the transaction that was shown: read from pixels on the host, by tests. On the board's own panel no hand has slid or tapped (the owner's word; the steps are on #144), and the simulator's window and the loopback cannot scroll.",
       "blocked_by": [
         "INV.review-read-whole",
-        "INV.confirmation-names-the-reviewed-transaction",
-        "UI.transaction.input.toggle-details",
         "UI.transaction.input.scroll",
         "CAP.touch"
       ],
@@ -1436,7 +1529,11 @@
       "evidence": [
         {
           "file": "rust/crypto/README.md",
-          "find": "**The transaction is not shown whole.**"
+          "find": "**The transaction is shown whole, and read to its end by a slide.**"
+        },
+        {
+          "file": "rust/crypto/README.md",
+          "find": "**What the review does not do yet.**"
         },
         {
           "file": "rust/board/README.md",
@@ -1676,12 +1773,7 @@
   "notes": {
     "INV.review-read-whole": {
       "status": "in course",
-      "who": "the lane tx-review (change 1 of #144)",
-      "issue": "#144"
-    },
-    "DIV.review-not-whole": {
-      "status": "in course",
-      "who": "the lane tx-review (change 1 of #144)",
+      "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
       "issue": "#144"
     },
     "DIV.hosts-before-pin": {
