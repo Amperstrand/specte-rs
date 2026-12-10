@@ -90,7 +90,10 @@ The rows are of six builds of one commit (`66d823a`), each in a build directory 
 measured by the board window of 2026-12-09 (report 5). With the profile in the manifest, the
 same two builds of `main` of 2026-12-09 (after #25, #48 and #49) give: the recorded answers
 730,356, 80 and 7,768 (1,366,716 left); the real wallet 1,585,760, 84 and 8,232 (511,308
-left); the real wallet at `3` does not link, 5,856 over.
+left); the real wallet at `3` does not link, 5,856 over. With the review of a transaction
+whole and the slide on the page (#144), the real wallet is 1,632,876, 84 and 8,384
+(464,192 left), 11,984 bytes of text more than `main` at `5a200cc` (1,620,892, 84 and
+8,256: 476,176 left).
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than
@@ -187,8 +190,10 @@ thing it carries is the first screen. The rules are in the module docs of
   called, `calls`, `last_us`, `worst_us` and `total_us` in microseconds
   (`specte_device::timed`); `null` where the answers are recorded.
 - A tap on the panel does what the command of the widget it lands on does, and is
-  answered with the same lines. Each pointer event is reported too, as before: one
-  `{"event":"pointer",..}` line per event.
+  answered with the same lines. A finger that moves scrolls the page that is up, a row of
+  the page for a row of its way, and taps nothing (`specte_device::Session::touch`, #144).
+  Each pointer event is reported too, as before: one `{"event":"pointer",..}` line per
+  event; the slide itself has no line of the console.
 
 The device comes up as a fresh device: no PIN set, on network `regtest` (a constant in
 the firmware). It stores nothing, so a reset starts it over blank. With the feature `wallet`
