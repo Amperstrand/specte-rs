@@ -4,3 +4,4 @@ numpy
 pyserial
 cryptography
 mnemonic
+pyscard
