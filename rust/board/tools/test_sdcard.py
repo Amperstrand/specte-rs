@@ -32,14 +32,10 @@ sys.path.insert(0, str(HERE))
 import sdcard  # noqa: E402
 from console import ANSWER_OF, LoopbackPort, event_of  # noqa: E402
 import legacy_files  # noqa: E402
+import card_drives  # noqa: E402
 
 WORDS = legacy_files.TEST_WORDS
-PIN = "1234"
-DONE = "\uf00c Done"
-OK = "\uf00c"
-BACK = "\uf053 Back"
-SETTINGS = "\uf013 Settings"
-SAVE_KEY = "\uf0c7 Save to SD"
+FINGERPRINT = "73c5da0a"  # of the test mnemonic, as the stories record it
 TOOLS = [shutil.which(tool) for tool in ("mkfs.vfat", "mdir", "mtype", "mcopy", "fsck.fat")]
 
 
@@ -120,97 +116,25 @@ class Loop:
 def unlocked(*more: str) -> Loop:
     """A loopback with the test mnemonic for key, on its main menu."""
     loop = Loop(*more)
-    for _ in range(2):
-        loop.command(json.dumps({"cmd": "pin", "value": PIN}))
-    loop.click("Enter recovery phrase")
-    loop.command(json.dumps({"cmd": "mnemonic", "value": WORDS}))
-    loop.click(DONE)
-    assert loop.screen()["title"] == "What do you want to do?", loop.screen()
+    card_drives.unlocked(loop.click, loop.command, WORDS, loop.screen)
     return loop
 
 
-def at_main_menu(loop: Loop) -> None:
-    shown = loop.screen()
-    assert shown["title"] == "What do you want to do?" and "Lock device" in [b["text"] for b in shown["buttons"]], shown
+# The ways to the saves are those of `card_drives.py`, over this loop: `click` is its
+# `loop.click`, and the rest is the same.
+def way(there):
+    return lambda loop: there(loop.click, loop.command)
 
 
-# The drives. Each `to_` goes from the main menu to the click that saves, and says the
-# screen that follows it: the alert of the legacy, its prompt, or its error. Each `back_`
-# returns from that screen to the main menu.
-
-
-def to_wallet_save(loop: Loop) -> dict:
-    loop.click("Wallets")
-    loop.click("Default")
-    loop.click(SETTINGS)
-    loop.click("Export wallet descriptor")
-    return loop.click("Save to SD card")
-
-
-def back_from_wallet(loop: Loop) -> None:
-    loop.click(BACK)
-    loop.click(BACK)
-    loop.click("Close")
-    loop.click(BACK)
-    at_main_menu(loop)
-
-
-def to_single_key_save(loop: Loop) -> dict:
-    loop.click("Master public keys")
-    loop.click("Single key")
-    return loop.click(SAVE_KEY)
-
-
-def back_from_single_key(loop: Loop) -> None:
-    loop.click("Close")
-    loop.click(BACK)
-    at_main_menu(loop)
-
-
-def to_account_save(loop: Loop, choice: str = "Specter-DIY (plaintext)") -> dict:
-    loop.click("Master public keys")
-    loop.click("Export all keys for this account")
-    return loop.click(choice)
-
-
-def back_from_account(loop: Loop) -> None:
-    loop.click("Close")
-    at_main_menu(loop)
-
-
-def to_bip85_save(loop: Loop, item: str = "12-word mnemonic", index: str = "1") -> dict:
-    loop.click("Deterministic derivation (BIP-85)")
-    loop.click(item)
-    loop.command(json.dumps({"cmd": "digits", "value": index}))
-    loop.command(json.dumps({"cmd": "key", "value": OK}))
-    return loop.click("Save to SD card")
-
-
-def back_from_bip85(loop: Loop) -> None:
-    loop.click("Close")
-    loop.click(BACK)
-    at_main_menu(loop)
-
-
-def to_mnemonic_plaintext(loop: Loop) -> dict:
-    """Up to the click that saves: without a card the keystore refuses here, before its prompt."""
-    loop.click("Settings")
-    loop.click("Show recovery phrase")
-    loop.click("Confirm")
-    loop.command(json.dumps({"cmd": "pin", "value": PIN}))
-    return loop.click("Save to SD card (plaintext)")
-
-
-def to_mnemonic_save(loop: Loop) -> dict:
-    to_mnemonic_plaintext(loop)
-    return loop.click("Confirm")
-
-
-def back_from_mnemonic(loop: Loop) -> None:
-    loop.click(BACK)
-    loop.click("OK")
-    loop.click(BACK)
-    at_main_menu(loop)
+TO = {
+    "wallet": way(card_drives.to_wallet_save),
+    "single key": way(card_drives.to_single_key_save),
+    "account": way(card_drives.to_account_save),
+    "account, Cold Card": lambda loop: card_drives.to_account_save(loop.click, loop.command, "Cold Card (json)"),
+    "BIP-85 mnemonic": way(card_drives.to_bip85_save),
+    "BIP-85 WIF": lambda loop: card_drives.to_bip85_save(loop.click, loop.command, "WIF key (single private key)"),
+    "mnemonic in plaintext": way(card_drives.to_mnemonic_plaintext),
+}
 
 
 class TheTools(unittest.TestCase):
@@ -325,22 +249,7 @@ class TheCardOfTheLoopback(unittest.TestCase):
             self.assertEqual(loop.control("!identity")["storage"], "image")
             self.assertIs(loop.control("!status")["sd"], True)
             self.assertEqual(sdcard.list_(image), [], "the card starts empty")
-            alerts = {
-                "Default.json": to_wallet_save(loop),
-            }
-            back_from_wallet(loop)
-            alerts["73c5da0a-84h-1h-0h.txt"] = to_single_key_save(loop)
-            back_from_single_key(loop)
-            alerts["specter-diy-73c5da0a-0-all.txt"] = to_account_save(loop)
-            back_from_account(loop)
-            alerts["ckcc-73c5da0a-0-all.json"] = to_account_save(loop, "Cold Card (json)")
-            back_from_account(loop)
-            alerts["bip85-73c5da0a-mnemonic-12-1.txt"] = to_bip85_save(loop)
-            back_from_bip85(loop)
-            alerts["bip85-73c5da0a-wif-1.txt"] = to_bip85_save(loop, "WIF key (single private key)")
-            back_from_bip85(loop)
-            alerts["abandon.txt"] = to_mnemonic_save(loop)
-            back_from_mnemonic(loop)
+            alerts = card_drives.every_save(loop.click, loop.command, loop.screen, FINGERPRINT, WORDS.split()[0])
         finally:
             loop.close()
         wanted = legacy_files.files_of()
@@ -364,19 +273,19 @@ class TheCardOfTheLoopback(unittest.TestCase):
         try:
             self.assertEqual(loop.control("!identity")["storage"], "absent")
             self.assertIs(loop.control("!status")["sd"], False)
-            self.assertEqual(to_wallet_save(loop)["title"], "Wallet error")
+            self.assertEqual(TO["wallet"](loop)["title"], "Wallet error")
         finally:
             loop.close()
-        for to_save, title in (
-            (to_single_key_save, "Unknown error"),
-            (to_account_save, "Application error"),
-            (to_bip85_save, "Unknown error"),
-            (lambda loop: to_bip85_save(loop, "WIF key (single private key)"), "Unknown error"),
-            (to_mnemonic_plaintext, "Keystore error"),
+        for save, title in (
+            ("single key", "Unknown error"),
+            ("account", "Application error"),
+            ("BIP-85 mnemonic", "Unknown error"),
+            ("BIP-85 WIF", "Unknown error"),
+            ("mnemonic in plaintext", "Keystore error"),
         ):
             loop = unlocked()
             try:
-                self.assertEqual(to_save(loop)["title"], title)
+                self.assertEqual(TO[save](loop)["title"], title, save)
             finally:
                 loop.close()
 
@@ -389,11 +298,7 @@ class TheCardOfTheLoopback(unittest.TestCase):
         loop = unlocked(f"--sd={image}")
         try:
             self.assertIs(loop.control("!status")["sd"], True, "the card is in the slot")
-            loop.click("Wallets")
-            loop.click("Default")
-            loop.click(SETTINGS)
-            loop.click("Export wallet descriptor")
-            shown = loop.click("Save to SD card")
+            shown = TO["wallet"](loop)
             self.assertEqual(shown["title"], "Unknown error")
             self.assertNotIn("Success", shown["title"])
         finally:
@@ -415,11 +320,7 @@ class TheCardOfTheLoopback(unittest.TestCase):
         self.assertLess(self.free_bytes(image), 512)
         loop = unlocked(f"--sd={image}")
         try:
-            loop.click("Wallets")
-            loop.click("Default")
-            loop.click(SETTINGS)
-            loop.click("Export wallet descriptor")
-            shown = loop.click("Save to SD card")
+            shown = TO["wallet"](loop)
             self.assertEqual(shown["title"], "Unknown error")
         finally:
             loop.close()
@@ -437,11 +338,7 @@ class TheCardOfTheLoopback(unittest.TestCase):
         sdcard.put(image, "Default.json", b"old")
         loop = unlocked(f"--sd={image}", "--sd-fail=1")
         try:
-            loop.click("Wallets")
-            loop.click("Default")
-            loop.click(SETTINGS)
-            loop.click("Export wallet descriptor")
-            prompt = loop.click("Save to SD card")
+            prompt = TO["wallet"](loop)
             self.assertEqual(prompt["title"], "Overwrite?")
             shown = loop.click("Confirm")
             self.assertEqual(shown["title"], "Unknown error")
@@ -454,11 +351,7 @@ class TheCardOfTheLoopback(unittest.TestCase):
         sdcard.put(image, "Default.json", b"old")
         loop = unlocked(f"--sd={image}")
         try:
-            loop.click("Wallets")
-            loop.click("Default")
-            loop.click(SETTINGS)
-            loop.click("Export wallet descriptor")
-            prompt = loop.click("Save to SD card")
+            prompt = TO["wallet"](loop)
             self.assertEqual((prompt["title"], prompt["message"]),
                              ("Overwrite?", "File Default.json already exists on the SD card. Overwrite?"))
             self.assertEqual(sdcard.cat(image, "Default.json"), b"old", "nothing before the answer")

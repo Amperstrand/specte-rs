@@ -1,0 +1,139 @@
+"""The ways to the saves of the legacy, from the main menu of the device and back.
+
+One function per save, for the tests of the card (`test_sdcard.py`) and its journey
+(`journey.py`, "what the card holds"). Each takes two calls of the tool that drives the device:
+`click(text)` taps the button of that text and says the screen that follows, and `command(line)`
+sends a line of the console as it is. Each `to_` goes from the main menu to the click that
+saves, and says the screen that follows it: the alert of the legacy, its prompt, or its error.
+Each `back_` returns from that screen to the main menu.
+
+The labels are those of the recorded stories, glyph included (`\uf00c Done`, `\uf013 Settings`).
+"""
+
+from __future__ import annotations
+
+import json
+
+PIN = "1234"
+DONE = "\uf00c Done"
+OK = "\uf00c"
+BACK = "\uf053 Back"
+SETTINGS = "\uf013 Settings"
+SAVE_KEY = "\uf0c7 Save to SD"
+
+
+def main_menu(screen: dict) -> bool:
+    """Whether the screen is the main menu of a device with its key."""
+    return screen.get("title") == "What do you want to do?" and "Lock device" in [
+        button.get("text") for button in screen.get("buttons") or []
+    ]
+
+
+def unlocked(click, command, words: str, screen) -> None:
+    """A fresh device up to its main menu, with `words` for key (as `unlock_with` of the journeys)."""
+    for _ in range(2):
+        command(json.dumps({"cmd": "pin", "value": PIN}))
+    click("Enter recovery phrase")
+    command(json.dumps({"cmd": "mnemonic", "value": words}))
+    click(DONE)
+    if not main_menu(screen()):
+        raise AssertionError(f"the device is not at its main menu: {screen()}")
+
+
+def to_wallet_save(click, command) -> dict:
+    """The descriptor of the wallet `Default` (src/apps/wallets/wallet.py:88-99). Every way
+    takes the same two calls, and this one asks `command` nothing."""
+    click("Wallets")
+    click("Default")
+    click(SETTINGS)
+    click("Export wallet descriptor")
+    return click("Save to SD card")
+
+
+def back_from_wallet(click, screen) -> None:
+    click(BACK)
+    click(BACK)
+    click("Close")
+    click(BACK)
+    assert main_menu(screen()), screen()
+
+
+def to_single_key_save(click, command) -> dict:
+    click("Master public keys")
+    click("Single key")
+    return click(SAVE_KEY)
+
+
+def back_from_single_key(click, screen) -> None:
+    click("Close")
+    click(BACK)
+    assert main_menu(screen()), screen()
+
+
+def to_account_save(click, command, choice: str = "Specter-DIY (plaintext)") -> dict:
+    click("Master public keys")
+    click("Export all keys for this account")
+    return click(choice)
+
+
+def back_from_account(click, screen) -> None:
+    click("Close")
+    assert main_menu(screen()), screen()
+
+
+def to_bip85_save(click, command, item: str = "12-word mnemonic", index: str = "1") -> dict:
+    click("Deterministic derivation (BIP-85)")
+    click(item)
+    command(json.dumps({"cmd": "digits", "value": index}))
+    command(json.dumps({"cmd": "key", "value": OK}))
+    return click("Save to SD card")
+
+
+def back_from_bip85(click, screen) -> None:
+    click("Close")
+    click(BACK)
+    assert main_menu(screen()), screen()
+
+
+def to_mnemonic_plaintext(click, command) -> dict:
+    """Up to the click that saves: without a card the keystore refuses here, before its prompt."""
+    click("Settings")
+    click("Show recovery phrase")
+    click("Confirm")
+    command(json.dumps({"cmd": "pin", "value": PIN}))
+    return click("Save to SD card (plaintext)")
+
+
+def to_mnemonic_save(click, command) -> dict:
+    to_mnemonic_plaintext(click, command)
+    return click("Confirm")
+
+
+def back_from_mnemonic(click, screen) -> None:
+    click(BACK)
+    click("OK")
+    click(BACK)
+    assert main_menu(screen()), screen()
+
+
+def every_save(click, command, screen, fingerprint: str, first_word: str) -> dict[str, dict]:
+    """Every save of the way of the tests, each from the main menu and back: the descriptor of
+    the wallet, one key, every key of an account in both formats, a mnemonic and a WIF of
+    BIP-85, and the mnemonic in plaintext. Said: the alert of each save, by the name of the
+    file the legacy writes."""
+    alerts = {}
+    alerts["Default.json"] = to_wallet_save(click, command)
+    back_from_wallet(click, screen)
+    alerts[f"{fingerprint}-84h-1h-0h.txt"] = to_single_key_save(click, command)
+    back_from_single_key(click, screen)
+    alerts[f"specter-diy-{fingerprint}-0-all.txt"] = to_account_save(click, command)
+    back_from_account(click, screen)
+    alerts[f"ckcc-{fingerprint}-0-all.json"] = to_account_save(click, command, "Cold Card (json)")
+    back_from_account(click, screen)
+    alerts[f"bip85-{fingerprint}-mnemonic-12-1.txt"] = to_bip85_save(click, command)
+    back_from_bip85(click, screen)
+    alerts[f"bip85-{fingerprint}-wif-1.txt"] = to_bip85_save(click, command, "WIF key (single private key)")
+    back_from_bip85(click, screen)
+    alerts[f"{first_word}.txt"] = to_mnemonic_save(click, command)
+    back_from_mnemonic(click, screen)
+    return alerts
