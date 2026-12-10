@@ -29,6 +29,28 @@ use specte_wallet::signing::{Policy, Request};
 
 use crate::{base64, refused, Loaded, Wallet};
 
+/// How many wallets the title of the review names, two lines each. The title stands above the
+/// page and pushes it down: four leave the page twelve rows on the panel of the board. The
+/// wallets beyond are counted on a last line, and every input is on the second page with its
+/// wallet.
+const NAMED_WALLETS: usize = 4;
+
+/// The title of the review: what the inputs spend, a wallet at a time (`<amount> tBTC`, then
+/// `from "<wallet>"`), in the order the inputs name them; `None` is the inputs of no wallet of
+/// the device. At most [`NAMED_WALLETS`] wallets are named.
+fn summary<'a>(spent: impl Iterator<Item = (Option<&'a str>, u64)>, main: bool) -> String {
+    let unit = if main { "BTC" } else { "tBTC" };
+    let mut lines: Vec<String> = spent
+        .map(|(wallet, amount)| format!("{} {unit}\nfrom \"{}\"", coins(amount), wallet.unwrap_or("Unknown wallet")))
+        .collect();
+    if lines.len() > NAMED_WALLETS {
+        let more = lines.len() - NAMED_WALLETS;
+        lines.truncate(NAMED_WALLETS);
+        lines.push(format!("... and {more} more wallets"));
+    }
+    lines.join("\n")
+}
+
 /// A transaction read for the signature, bound to the bytes that were read.
 pub struct Pending {
     /// The bytes of the PSBT as they were read.
@@ -348,20 +370,10 @@ fn screens(
         spent[at] += value;
     }
     let unit = if network.is_main() { "BTC" } else { "tBTC" };
-    review.summary = order
-        .iter()
-        .zip(&spent)
-        .map(|(bucket, amount)| {
-            format!(
-                "{} {unit}\nfrom \"{}\"",
-                coins(*amount),
-                bucket
-                    .map(|at| wallets[at].name.as_str())
-                    .unwrap_or("Unknown wallet")
-            )
-        })
-        .collect::<Vec<_>>()
-        .join("\n");
+    review.summary = summary(
+        order.iter().zip(&spent).map(|(bucket, amount)| (bucket.map(|at| wallets[at].name.as_str()), *amount)),
+        network.is_main(),
+    );
     review.unknown_wallet = order.contains(&None);
     // the warnings of the transaction (`add_warnings` of the legacy, manager.py:989-1008):
     // the inputs come from more than one wallet, or more than one of them is the input of
@@ -905,6 +917,24 @@ fn utc(seconds: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The title names every wallet while they are few, and counts the rest: the title
+    /// stands above the page, and a title of many wallets would push its rows off the screen.
+    #[test]
+    fn the_title_names_four_wallets_at_most_and_counts_the_others() {
+        fn wallet(name: &'static str) -> (Option<&'static str>, u64) {
+            (Some(name), 100_000)
+        }
+        let unknown: (Option<&'static str>, u64) = (None, 100_000);
+        assert_eq!(summary([wallet("Default")].into_iter(), false), "0.00100000 tBTC\nfrom \"Default\"");
+        assert_eq!(summary([wallet("Default"), unknown].into_iter(), true), "0.00100000 BTC\nfrom \"Default\"\n0.00100000 BTC\nfrom \"Unknown wallet\"");
+        let four = "0.00100000 tBTC\nfrom \"W1\"\n0.00100000 tBTC\nfrom \"W2\"\n0.00100000 tBTC\nfrom \"W3\"\n0.00100000 tBTC\nfrom \"W4\"";
+        assert_eq!(summary([wallet("W1"), wallet("W2"), wallet("W3"), wallet("W4")].into_iter(), false), four);
+        assert_eq!(
+            summary([wallet("W1"), wallet("W2"), wallet("W3"), wallet("W4"), unknown, wallet("W6")].into_iter(), false),
+            format!("{four}\n... and 2 more wallets")
+        );
+    }
 
     /// The formats of the legacy screens: amounts in coins, and the fee in percent of
     /// what is sent with two decimals, as MicroPython prints it (`%.2f`, checked against

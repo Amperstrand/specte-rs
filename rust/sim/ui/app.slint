@@ -96,27 +96,33 @@ export component DeviceWindow inherits Window {
             overflow: elide;
         }
     }
-    // page: only the rows of the window are laid on the screen, each a line high
+    // page: only the rows of the window are laid on the screen, each a line high, inside
+    // the box of the page; the thumb stands beside the box, at the right, out of what is
+    // clipped
     for p in pages: Rectangle {
-        x: p.x; y: p.y; width: p.w; height: p.h;
-        clip: true;
-        for r[i] in p.rows: Text {
-            x: 0;
-            y: (i - p.first) * p.line-h;
-            width: parent.width;
-            height: p.line-h;
-            visible: i >= p.first && i < p.first + p.shown;
-            text: r.text;
-            font-size: p.size;
-            color: r.warning ? p.warned : p.color;
-            horizontal-alignment: TextHorizontalAlignment.left;
-            vertical-alignment: TextVerticalAlignment.top;
-            wrap: no-wrap;
-            overflow: clip;
+        property <length> room: p.rows.length > p.shown ? 14px : 0px;
+        x: p.x; y: p.y; width: p.w + room; height: p.h;
+        Rectangle {
+            x: 0; y: 0; width: p.w; height: p.h;
+            clip: true;
+            for r[i] in p.rows: Text {
+                x: 0;
+                y: (i - p.first) * p.line-h;
+                width: parent.width;
+                height: p.line-h;
+                visible: i >= p.first && i < p.first + p.shown;
+                text: r.text;
+                font-size: p.size;
+                color: r.warning ? p.warned : p.color;
+                horizontal-alignment: TextHorizontalAlignment.left;
+                vertical-alignment: TextVerticalAlignment.top;
+                wrap: no-wrap;
+                overflow: clip;
+            }
         }
         if p.rows.length > p.shown: Rectangle {
             property <length> thumb-h: max(40px, parent.height * p.shown / p.rows.length);
-            x: parent.width + 8px; width: 6px;
+            x: parent.width - 6px; width: 6px;
             y: (parent.height - thumb-h) * p.first / (p.rows.length - p.shown);
             height: thumb-h;
             background: p.thumb;

@@ -226,7 +226,7 @@ mod render_tests {
     }
 
     #[test]
-    fn draws_the_spinner_and_the_exit_dialog() {
+    fn draws_the_spinner_the_exit_dialog_and_the_thumb_of_a_page() {
         // the two widget types the window lacked: the arc of the progress screen (progress.py:19:
         // angles 0 to 30, a box of 200 centred 150 px above the middle) and the message box of the
         // exit dialog (mnemonic.py:359: the screen under it darkened by half; mnemonic.py:380-387)
@@ -263,5 +263,35 @@ mod render_tests {
                 assert!(vm.buttons[1].x > vm.buttons[0].x && vm.buttons[1].y == vm.buttons[0].y);
             }
         }
+
+        // the page of a review longer than its box: the rows of the window inside the box,
+        // and the thumb beside it, which says where the window is (the thumb stood inside
+        // what the box clips, and was never drawn)
+        let spec = Spec::load();
+        let thumb = hex(spec.theme["colors"]["text_secondary"].as_str().unwrap());
+        let mut vars = std::collections::BTreeMap::new();
+        vars.insert("network".to_string(), Var::Str("regtest".into()));
+        vars.insert("inputs summary".to_string(), Var::Str("0.10000000 tBTC\nfrom \"Default\"".into()));
+        vars.insert("page lines".to_string(), Var::List((0..29).map(|at| format!("{at}: 0.10000000 tBTC to")).collect()));
+        vars.insert("page2 lines".to_string(), Var::List(Vec::new()));
+        let mut model = Model::new(spec, "tx.confirm", vars);
+        let vm = specte_model::snapshot_widgets(&model.spec, &model, &model.snapshot());
+        let page = vm.pages[0].clone();
+        assert!(page.rows.len() > page.shown && page.shown > 0, "{} rows, {} shown", page.rows.len(), page.shown);
+        show(&vm, w, h);
+        screenshot("build/render-test/tx_confirm.png", w, h).expect("screenshot");
+        let pixels = frame(w, h).expect("frame");
+        let (x, top, bottom) = (page.x as usize + page.w as usize + 11, page.y as usize, page.y as usize + page.h as usize - 10);
+        assert!(near(rgb(&pixels, x, top + 10), thumb), "the thumb at the top of its way: {:?}", rgb(&pixels, x, top + 10));
+        assert!(near(rgb(&pixels, x - 8, top + 10), background), "the page's background between the rows and the thumb: {:?}", rgb(&pixels, x - 8, top + 10));
+        assert!(!near(rgb(&pixels, x, bottom), thumb), "the thumb is not at the bottom while the window is at the top");
+        // the window at the end of the page: the thumb at the bottom of its way
+        assert!(model.scroll(page.rows.len() as i64), "the page scrolls to its end");
+        let vm = specte_model::snapshot_widgets(&model.spec, &model, &model.snapshot());
+        show(&vm, w, h);
+        screenshot("build/render-test/tx_confirm_end.png", w, h).expect("screenshot");
+        let pixels = frame(w, h).expect("frame");
+        assert!(near(rgb(&pixels, x, bottom), thumb), "the thumb at the bottom of its way: {:?}", rgb(&pixels, x, bottom));
+        assert!(!near(rgb(&pixels, x, top + 10), thumb), "the thumb left the top of its way");
     }
 }

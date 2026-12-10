@@ -252,6 +252,13 @@ impl Tx {
 }
 
 /// An amount as the pages print it, with the unit of regtest.
+/// A partial signature as the wire has it: DER, then the sighash type.
+fn der(signature: &bitcoin::ecdsa::Signature) -> Vec<u8> {
+    let mut bytes = signature.signature.serialize_der().to_vec();
+    bytes.push(signature.sighash_type.to_u32() as u8);
+    bytes
+}
+
 fn coins(sat: u64) -> String {
     format!("{}.{:08} tBTC", sat / 100_000_000, sat % 100_000_000)
 }
@@ -856,6 +863,29 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     finger(&mut session, &mut pointer, &mut slide, Some((240, 300)));
     finger(&mut session, &mut pointer, &mut slide, Some((240, 300 + row as i32)));
     assert_eq!(page_up(&session).first, up.first - 1);
+    // a push of less than a row past an end moves nothing and is forgotten: the way back
+    // starts at once there too, a row of the page for a row of the way, not a row and a half
+    finger(&mut session, &mut pointer, &mut slide, None);
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 300)));
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 100)));
+    assert_eq!(page_up(&session).first, up.first, "the end of the page again");
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 88)));
+    assert_eq!(page_up(&session).first, up.first, "past the end nothing moves");
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 100)));
+    assert_eq!(page_up(&session).first, up.first, "half a row of the way back is no row");
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 112)));
+    assert_eq!(page_up(&session).first, up.first - 1, "and a row of it is one");
+    // the same at the top of the page
+    finger(&mut session, &mut pointer, &mut slide, None);
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 100)));
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 500)));
+    assert_eq!(page_up(&session).first, 0, "the top of the page");
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 512)));
+    assert_eq!(page_up(&session).first, 0, "past the top nothing moves");
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 500)));
+    assert_eq!(page_up(&session).first, 0, "half a row of the way back is no row");
+    finger(&mut session, &mut pointer, &mut slide, Some((240, 488)));
+    assert_eq!(page_up(&session).first, 1, "and a row of it is one");
     // a finger that goes sideways does not move the page
     finger(&mut session, &mut pointer, &mut slide, None);
     finger(&mut session, &mut pointer, &mut slide, Some((100, 300)));
@@ -1059,7 +1089,8 @@ fn the_confirmation_answers_the_host_only_after_confirm() {
 fn a_confirmation_is_bound_to_the_transaction_that_was_reviewed() {
     let reader = reader();
     let wallet = wallet();
-    let (tx, outputs, ..) = seven_payments(&wallet);
+    let (tx, outputs, input, ..) = seven_payments(&wallet);
+    let reviewed = psbt::decode_base64(&tx.psbt()).expect("the PSBT that was reviewed");
     // another transaction of the same wallet: one other payment, and no change of the wallet
     let other = Tx::new(vec![mine(&wallet, &DEFAULT, 0, 1, 100_000)], vec![pay(1_000, 0x33)]);
     let mut session = device(&[]);
@@ -1088,10 +1119,18 @@ fn a_confirmation_is_bound_to_the_transaction_that_was_reviewed() {
     for (signed, output) in signed.unsigned_tx.output.iter().zip(&outputs) {
         assert_eq!((signed.value, &signed.script_pubkey), (output.value, &output.script_pubkey));
     }
+    // and the signature is for that transaction: the key of its input verifies it over the
+    // transaction of the answer, which is the one the panel showed, input for input
+    assert_eq!(signed.inputs.len(), 1);
+    assert_eq!(signed.unsigned_tx.input[0].previous_output, reviewed.unsigned_tx.input[0].previous_output);
+    assert_eq!(
+        (signed.unsigned_tx.version, signed.unsigned_tx.lock_time),
+        (reviewed.unsigned_tx.version, reviewed.unsigned_tx.lock_time)
+    );
+    let signature = signed.inputs[0].partial_sigs[&input.key];
     assert!(
-        signed.inputs[0].final_script_witness.is_some() || !signed.inputs[0].partial_sigs.is_empty(),
-        "the input is signed: {:?}",
-        signed.inputs[0]
+        psbt::verify_signature(&signed, 0, &input.key, &der(&signature)).expect("verifiable"),
+        "the signature does not verify over the transaction that was on the panel"
     );
     assert!(!session.model().in_host_request());
     assert_eq!(session.model().confirmation(), None, "the confirmation is spent by the signature");

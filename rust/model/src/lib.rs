@@ -689,7 +689,12 @@ impl Model {
     /// the one the details switch shows, and never past its last row. `false` where the
     /// screen has no page, or the page is at that end already.
     pub fn scroll(&mut self, rows: i64) -> bool {
-        let Some(page) = snapshot_widgets(&self.spec, self, &self.snapshot()).pages.into_iter().next() else {
+        // a finger moves over every screen, and the widgets are built for a page only where
+        // the screen has the lines of a review
+        if !LINES_ON.contains(&self.state.as_str()) {
+            return false;
+        }
+        let Some(page) = page_of(&self.spec, self, &self.snapshot()) else {
             return false;
         };
         let var = if self.vars.get("details") == Some(&Var::Bool(true)) { "page2 scroll" } else { "page scroll" };
@@ -1442,10 +1447,16 @@ impl Model {
         if !shown {
             return None;
         }
+        // and a row of the page is on the screen: a title that pushes every row of the page
+        // off it leaves nothing that was read
+        if !page_of(&self.spec, self, &self.snapshot()).is_some_and(|page| page.shown > 0) {
+            return None;
+        }
         let details = self.vars.get("details") == Some(&Var::Bool(true));
         let first = self.int_var(if details { "page2 scroll" } else { "page scroll" });
         Some(Confirmation { digest: reviewed.digest, details, first: first.max(0) as usize })
     }
+
 
     /// The confirmation the user just gave at the confirmation of a transaction: the
     /// transaction it names, and where the user stood on the pages. It is there between the
@@ -2516,6 +2527,17 @@ const OPTIONAL_TABLE_ON: [&str; 1] = ["prompt.backup"];
 const LINES_ON: [&str; 1] = ["tx.confirm"];
 
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
+    let shown = model.words_shown(&snap.state);
+    widgets_of(spec, model, snap, &shown)
+}
+
+/// The page that is up on the screen, as [`snapshot_widgets`] draws it: for what asks of the
+/// page alone (a scroll, a confirmation). The wallet is asked for nothing here.
+pub fn page_of(spec: &Spec, model: &Model, snap: &Snapshot) -> Option<PageVm> {
+    widgets_of(spec, model, snap, &[]).pages.into_iter().next()
+}
+
+fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String]) -> ScreenWidgets {
     let theme = &spec.theme;
     let colors = &theme["colors"];
     let layout = &theme["layout"];
@@ -2620,8 +2642,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
         .unwrap_or_else(|| vec![40, 180, 40, 180]);
     let table_rows = jint(layout, "table_rows", 12).max(1);
     let index_opacity = jint(colors, "table_index_opacity", 100);
-    let shown = model.words_shown(&snap.state);
-    let words: Vec<&str> = shown.iter().map(String::as_str).collect();
+    let words: Vec<&str> = words_shown.iter().map(String::as_str).collect();
     let push_cell = |out: &mut ScreenWidgets, x: i64, y: i64, w: i64, h: i64, text: &str, opacity: i64| {
         let (size, color, center) = style_of("body");
         out.labels.push(Lbl { x, y, w, h, text: plain(text), size, color, center, wrap: false, char_wrap: false, opacity });
@@ -3222,6 +3243,31 @@ mod view_model_tests {
         model.host_begin("sign psbt-b").expect("a screen");
         assert_eq!(model.confirmation(), None);
         assert_eq!(model.reviewed.as_ref().map(|r| r.digest), Some(digest("psbt-b")));
+
+        // an action that has no transition of its own ends it too: the signing path that
+        // would follow finds no confirmation
+        let (mut model, asked) = over("sign psbt-a");
+        model.confirmed = Some(Confirmation { digest: digest("psbt-a"), details: false, first: 0 });
+        let _ = model.act(&Action::Click("No such button".into()));
+        assert_eq!(model.confirmation(), None, "an action that changes nothing ends the confirmation that was there");
+        model.state = "alert.tx_signed".into();
+        assert!(!model.signed());
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
+    }
+
+    /// A screen that shows no row of the page is not a review: a title that takes the place
+    /// of the page leaves nothing that was read, and Confirm there confirms nothing.
+    #[test]
+    fn nothing_is_signed_where_the_screen_shows_no_row_of_the_review() {
+        let (mut model, asked) = over("sign psbt-a");
+        let confirm = Action::Click("Confirm".into());
+        assert!(model.confirmation_given("tx.confirm", &confirm).is_some());
+        let title = (0..40).map(|at| format!("0.0000000{at} tBTC\nfrom \"Wallet {at}\"")).collect::<Vec<_>>().join("\n");
+        model.set("inputs summary", Var::Str(title));
+        assert_eq!(model.confirmation_given("tx.confirm", &confirm), None, "no row of the page is on the screen");
+        model.act(&confirm).expect("refused");
+        assert_eq!(model.host_result.as_deref(), Some(format!("error: {UNCONFIRMED}").as_str()));
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
     }
 
     fn vm_of(state: &str) -> (Model, ScreenWidgets) {

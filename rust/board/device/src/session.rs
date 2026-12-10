@@ -153,15 +153,31 @@ impl Session {
         out: &mut Vec<String>,
     ) -> Option<PointerEvent> {
         let event = pointer.sample(reading)?;
-        let rows = self.screen.pages.first().map_or(1, |page| page.line_h.max(1) as i32);
-        let rows = slide.event(event, rows);
-        if rows != 0 && !self.scroll(rows) {
+        let per_row = self.screen.pages.first().map_or(1, |page| page.line_h.max(1) as i32);
+        let rows = slide.event(event, per_row);
+        if rows != 0 {
+            if !self.scroll(rows) {
+                slide.stopped();
+            }
+        } else if self.page_is_at_an_end(slide.way()) {
+            // a push past an end that is less than a row moves nothing: it is forgotten too,
+            // so that the way back starts at once and not a way and a half later
             slide.stopped();
         }
         if event.tap {
             self.tap(i64::from(event.x), i64::from(event.y), out);
         }
         Some(event)
+    }
+
+    /// Whether the page that is up is at the end the finger pushes towards (`way` above
+    /// zero: up, towards its last row; below zero: down, towards its first). A page that
+    /// has no row outside the screen is at both.
+    fn page_is_at_an_end(&self, way: i64) -> bool {
+        let Some(page) = self.screen.pages.first() else { return false };
+        page.rows.len() <= page.shown
+            || (way > 0 && page.first + page.shown >= page.rows.len())
+            || (way < 0 && page.first == 0)
     }
 
     /// The screen the device shows when its console comes up, as the first event: sequence 1.

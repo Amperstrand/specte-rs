@@ -519,7 +519,7 @@ fn a_request_the_user_did_not_confirm_signs_nothing_and_changes_nothing() {
             "{cmd}: {answer}"
         );
         assert!(
-            wallet.lock().unwrap().sign(Sighash::Provided, [0; 32]).is_err(),
+            wallet.lock().unwrap().held().is_none(),
             "{cmd}: something is left to sign"
         );
         // the key, the wallets and the label are what they were
@@ -548,7 +548,7 @@ fn what_was_read_before_a_lock_is_not_signed_after_it() {
     wallet.lock();
     wallet.unlock();
     assert!(
-        wallet.sign(Sighash::Provided, [0; 32]).is_err(),
+        wallet.held().is_none(),
         "a transaction read for the signature before the lock is not signed after it"
     );
     assert!(wallet.review(psbt, "regtest").is_ok());
@@ -559,13 +559,13 @@ fn what_was_read_before_a_lock_is_not_signed_after_it() {
         )
         .expect("a wallet is added");
     assert!(
-        wallet.sign(Sighash::Provided, [0; 32]).is_err(),
+        wallet.held().is_none(),
         "a transaction read before a wallet is added is not signed after it"
     );
     assert!(wallet.review(psbt, "regtest").is_ok());
     wallet.load_mnemonic(OTHER_WORDS).expect("another key");
     assert!(
-        wallet.sign(Sighash::Provided, [0; 32]).is_err(),
+        wallet.held().is_none(),
         "a transaction read for a key is not signed after another one is loaded"
     );
     // on the device: the popup of a request is modal, the device cannot be locked under it
@@ -587,7 +587,7 @@ fn a_request_is_over_when_the_next_one_arrives() {
     assert_eq!(answer, "Specter-DIY");
     assert!(!model.in_host_request());
     assert!(
-        wallet.lock().unwrap().sign(Sighash::Provided, [0; 32]).is_err(),
+        wallet.lock().unwrap().held().is_none(),
         "nothing of the request that is over is signed"
     );
     // the address a request answers when its screen closes is not answered for another request
@@ -609,7 +609,7 @@ fn the_answer_is_for_the_key_that_is_unlocked_now() {
     assert_ne!(other, FINGERPRINT);
     assert_ne!(asked(&mut model, "xpub m/44h/1h/0h", "Confirm").1, XPUB);
     assert!(
-        wallet.lock().unwrap().sign(Sighash::Provided, [0; 32]).is_err(),
+        wallet.lock().unwrap().held().is_none(),
         "what was read for the key before is signed by no key"
     );
     // locked: nothing of the key loaded now is answered, and nothing of the key before
@@ -667,7 +667,7 @@ fn the_way_to_another_smartcard_closes_the_device_until_the_pin() {
         "what the wallet was asked on the PIN pad"
     );
     assert!(
-        wallet.lock().unwrap().sign(Sighash::Provided, [0; 32]).is_err(),
+        wallet.lock().unwrap().held().is_none(),
         "something is left to sign"
     );
     pin(&mut model, PIN);

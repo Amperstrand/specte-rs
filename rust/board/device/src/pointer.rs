@@ -152,6 +152,12 @@ impl Slide {
     pub fn stopped(&mut self) {
         self.way = 0;
     }
+
+    /// The way since the last whole row, up positive: where the finger is going when it
+    /// moved less than a row.
+    pub fn way(&self) -> i64 {
+        self.way
+    }
 }
 
 #[cfg(test)]
