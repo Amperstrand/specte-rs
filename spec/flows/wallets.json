@@ -508,6 +508,30 @@
       "source": "src/apps/wallets/manager.py:329-332 (sign)"
     },
     {
+      "from": "tx.confirm",
+      "do": "click",
+      "arg": "toggle",
+      "arg2": "Show detailed information",
+      "when": "not details",
+      "to": "$self",
+      "set": {
+        "details": true
+      },
+      "source": "src/gui/screens/transaction.py:248-254 (toggle_details: the switch on shows the page of the inputs)"
+    },
+    {
+      "from": "tx.confirm",
+      "do": "click",
+      "arg": "toggle",
+      "arg2": "Show detailed information",
+      "when": "details",
+      "to": "$self",
+      "set": {
+        "details": false
+      },
+      "source": "src/gui/screens/transaction.py:248-254 (toggle_details: the switch off shows the page of the outputs)"
+    },
+    {
       "from": "alert.tx_signed",
       "do": "click",
       "arg": "Close",

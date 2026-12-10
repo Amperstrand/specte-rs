@@ -55,7 +55,7 @@ use linked_list_allocator::LockedHeap;
 use serde_json::{json, Value as J};
 use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::{LineBuf, LineReader, EOL};
-use specte_device::pointer::{Phase, Pointer, Sample};
+use specte_device::pointer::{Phase, Pointer, Sample, Slide};
 use specte_device::timed::Stats;
 #[cfg(feature = "wallet")]
 use specte_device::timed::TimedCrypto;
@@ -545,6 +545,7 @@ async fn main(_spawner: Spawner) {
     // the lines one step of the loop has to send, reused
     let mut out: Vec<String> = Vec::new();
     let mut pointer = Pointer::new(MOVE_THRESHOLD_PX);
+    let mut slide = Slide::new();
     let mut ticker = Ticker::every(TOUCH_POLL);
     let mut ticks = 0u32;
     let mut events = 0u64;
@@ -571,7 +572,9 @@ async fn main(_spawner: Spawner) {
                     x: t.x as i32,
                     y: t.y as i32,
                 });
-                if let Some(ev) = pointer.sample(reading) {
+                // a slide of the finger scrolls the page that is up, a tap is the command of
+                // the widget it lands on: what the device does with a finger is the device's
+                if let Some(ev) = session.touch(&mut pointer, &mut slide, reading, &mut out) {
                     events += 1;
                     console
                         .line(format_args!(
@@ -583,12 +586,8 @@ async fn main(_spawner: Spawner) {
                             events,
                         ))
                         .await;
-                    // a tap is the command of the widget it lands on
-                    if ev.tap {
-                        session.tap(ev.x as i64, ev.y as i64, &mut out);
-                        console.lines(&out).await;
-                        out.clear();
-                    }
+                    console.lines(&out).await;
+                    out.clear();
                 }
             }
         }
