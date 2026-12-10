@@ -112,6 +112,13 @@ run_step() {
 }
 
 cases=0; bad=0
+# what the suites of the copy hold, counted from their files (a test case is a line of the test
+# cases that starts at the first column), and what the first Robot is dealt in the order of the suites
+whole=0
+for file in "$tmp"/work/tests/robot/generated/*.robot; do
+  whole=$((whole + $(sed -n '/^\*\*\* Test Cases \*\*\*/,$p' "$file" | grep -cE '^[^[:space:]#*]')))
+done
+first=$((whole / 4 + (whole % 4 > 0 ? 1 : 0)))
 check() {  # check NAME MODE STATUS-WANTED(0 = the gate passes) THE-GATE'S-LOG-SAYS [VAR=value...]
   local name="$1" mode="$2" wanted="$3" said="$4"
   shift 4
@@ -130,19 +137,19 @@ check() {  # check NAME MODE STATUS-WANTED(0 = the gate passes) THE-GATE'S-LOG-S
   fi
 }
 
-check "the whole suite passed on four Robots" "pass" 0 "72 tests, 72 passed, 0 failed"
-if [[ -f "$tmp/work/build/robot-legacy/output.xml" ]] && [[ $(grep -o '<test ' "$tmp/work/build/robot-legacy/output.xml" | wc -l) == 72 ]] \
-    && grep -qF "shard 0 of 4: 18 tests, 18 passed, 0 failed; exit 0" "$tmp/gate.log"; then
-  echo "ok   one output stands for the run: 72 tests in build/robot-legacy/output.xml, and the log says what each Robot came to"
+check "the whole suite passed on four Robots" "pass" 0 "$whole tests, $whole passed, 0 failed"
+if [[ -f "$tmp/work/build/robot-legacy/output.xml" ]] && [[ $(grep -o '<test ' "$tmp/work/build/robot-legacy/output.xml" | wc -l) == "$whole" ]] \
+    && grep -qF "shard 0 of 4: $first tests, $first passed, 0 failed; exit 0" "$tmp/gate.log"; then
+  echo "ok   one output stands for the run: $whole tests in build/robot-legacy/output.xml, and the log says what each Robot came to"
 else
   bad=$((bad + 1)); echo "FAIL one output stands for the run"
 fi
 cases=$((cases + 1))
-check "one story failed" "fail:crawl.003" 1 "71 passed, 1 failed"
+check "one story failed" "fail:crawl.003" 1 "$((whole - 1)) passed, 1 failed"
 check "a Robot was killed before it wrote its output" "die:crawl.003" 1 "wrote nothing there"
 check "a Robot left a story of its deal out" "drop:crawl.003" 1 "lost: crawl.003"
 check "a Robot ran what it was not dealt" "runall" 1 "run twice"
-check "GATE_ROBOTS=1: the leg on one Robot" "pass" 0 "72 tests, 72 passed, 0 failed" GATE_ROBOTS=1
+check "GATE_ROBOTS=1: the leg on one Robot" "pass" 0 "$whole tests, $whole passed, 0 failed" GATE_ROBOTS=1
 grep -qF "shard 0 of 1:" "$tmp/gate.log" || { bad=$((bad + 1)); echo "FAIL GATE_ROBOTS=1: the leg ran on more than one Robot"; }
 
 echo "$((cases - bad)) of $cases pass"
