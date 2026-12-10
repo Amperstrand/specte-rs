@@ -376,6 +376,15 @@ fn a_qr_code_and_a_switch() {
             on.at(knob_x as i32, (s.y + s.h / 2) as i32),
             parse_color(&s.knob)
         );
+        // The knob stays in the box: the row under the box, across the knob, is the screen.
+        let knob = if s.on { s.x + s.w - s.h..s.x + s.w } else { s.x..s.x + s.h };
+        for y in [s.y as i32 - 1, (s.y + s.h) as i32] {
+            let drawn = knob
+                .clone()
+                .filter(|x| on.at(*x as i32, y) != parse_color(&on.vm.background))
+                .count();
+            assert_eq!(drawn, 0, "the switch at ({}, {}) draws on row {y}", s.x, s.y);
+        }
     }
 }
 

@@ -201,7 +201,7 @@ impl Crypto for Fake {
         self.log.push(format!("review {psbt} {network}"));
         self.review.clone()
     }
-    fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
+    fn sign(&mut self, sighash: Sighash, _confirmed: [u8; 32]) -> Result<String, String> {
         self.ready()?;
         self.log.push(format!("sign {sighash:?}"));
         self.signature.clone()
@@ -999,8 +999,9 @@ fn what_the_wallet_refuses_to_sign_is_not_signed() {
 }
 
 /// The confirmation screen shows what the wallet read: the amounts in the title, the
-/// first page of the transaction; with the `details` variable up (no row of the spec
-/// flips it: the stories and this test set it) the second page is shown instead.
+/// first page of the transaction as rows, and every row of it (not only those a screen
+/// holds). The switch of the details (`toggle`) shows the second page in its place, and
+/// the next tap the first again.
 #[test]
 fn the_confirmation_shows_what_the_wallet_read() {
     let read = Review {
@@ -1020,29 +1021,94 @@ fn the_confirmation_shows_what_the_wallet_read() {
         .expect("the confirmation");
     assert_eq!(snap.state, "tx.confirm");
     assert_eq!(snap.title, "Inputs:\n0.00100000 tBTC\nfrom \"Default\"");
-    let texts = |model: &Model| {
+    let pages = |model: &Model| {
         snapshot_widgets(&model.spec, model, &snap)
-            .labels
+            .pages
             .into_iter()
-            .map(|l| l.text)
+            .map(|page| {
+                page.rows
+                    .into_iter()
+                    .map(|row| row.text)
+                    .collect::<Vec<_>>()
+            })
             .collect::<Vec<_>>()
     };
-    let shown = texts(&model);
-    assert!(
-        shown.contains(&"Fee: 1000 satoshi (1.00%)".to_string()),
-        "{shown:?}"
+    let shown = pages(&model);
+    assert_eq!(
+        shown,
+        [vec![
+            "bcrt1q somewhere".to_string(),
+            "Fee: 1000 satoshi (1.00%)".to_string()
+        ]],
+        "the details are down"
     );
-    assert!(
-        !shown.contains(&"2 INPUTS".to_string()),
-        "the details are down: {shown:?}"
+    // the switch of the details shows the second page, and again the first
+    assert_eq!(
+        model.act(&Action::Click("toggle".into())).expect("toggled").state,
+        "tx.confirm"
     );
-    model.vars.insert("details".into(), Var::Bool(true));
-    let shown = texts(&model);
-    assert!(shown.contains(&"2 INPUTS".to_string()), "{shown:?}");
-    assert!(
-        !shown.contains(&"Fee: 1000 satoshi (1.00%)".to_string()),
-        "the summary is down: {shown:?}"
+    assert_eq!(pages(&model), [vec!["2 INPUTS".to_string()]]);
+    assert_eq!(model.vars.get("details"), Some(&Var::Bool(true)));
+    assert!(model.in_host_request(), "the request is still open");
+    model.act(&Action::Click("toggle".into())).expect("toggled back");
+    assert_eq!(
+        pages(&model),
+        [vec![
+            "bcrt1q somewhere".to_string(),
+            "Fee: 1000 satoshi (1.00%)".to_string()
+        ]]
     );
+}
+
+/// A page longer than its box gives every row to the renderer and a window of them to the
+/// screen; the window moves by the rows of the page and stops at its last row. What the
+/// model lays out is what the box holds, and what stands below is reached by scrolling.
+#[test]
+fn a_long_page_is_scrolled_by_rows_and_never_loses_a_line() {
+    let lines: Vec<String> = (0..60).map(|i| format!("line {i}")).collect();
+    let read = Review {
+        inputs: 1,
+        summary: "0.00100000 tBTC\nfrom \"Default\"".into(),
+        page: lines.clone(),
+        page2: lines.clone(),
+        ..Review::default()
+    };
+    let log = Log::default();
+    let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), Ok(read), true));
+    model.host_begin(&format!("sign {PSBT}")).expect("the confirmation");
+    let page = |model: &Model| {
+        snapshot_widgets(&model.spec, model, &model.snapshot()).pages.remove(0)
+    };
+    let texts = |page: &PageVm| {
+        page.visible()
+            .iter()
+            .map(|row| row.text.clone())
+            .collect::<Vec<_>>()
+    };
+    let first = page(&model);
+    assert_eq!(first.rows.len(), 60, "every line is a row of the page");
+    assert!(first.shown < 60, "the box holds {} rows", first.shown);
+    assert_eq!(first.first, 0);
+    assert_eq!(texts(&first)[0], "line 0");
+    // a screen with three lines of title: the page ends where the template puts it
+    assert_eq!(first.y + first.h, 114 + 576);
+    assert!(first.y > 114, "the page stands under the title that grew");
+
+    // the last screenful: the last line is on it, and nothing moves it further
+    while model.scroll(first.shown as i64) {}
+    let last = page(&model);
+    assert_eq!(last.first, 60 - last.shown);
+    assert_eq!(texts(&last).last().map(String::as_str), Some("line 59"));
+    assert!(!model.scroll(1), "at the end of the page");
+
+    // the page of the details has a position of its own
+    model.act(&Action::Click("toggle".into())).expect("toggled");
+    assert_eq!(page(&model).first, 0, "the other page starts at its top");
+    assert!(model.scroll(3));
+    assert_eq!(page(&model).first, 3);
+    // a screen with no page does not scroll
+    model.act(&Action::Click("Cancel".into())).expect("cancelled");
+    assert!(!model.scroll(3), "{}", model.state);
 }
 
 /// The recorded answers read nothing, so the title of the confirmation is the one of the
@@ -1716,6 +1782,9 @@ fn what_the_wallet_read_does_not_outlive_the_request() {
         "page2 lines",
         "custom sighash list",
         "signed_inputs",
+        "page scroll",
+        "page2 scroll",
+        "details",
     ] {
         assert!(
             !model.vars.contains_key(var),

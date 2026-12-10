@@ -223,6 +223,12 @@
       }
     },
     "switches": {
+      "transaction": {
+        "details_switch": {
+          "on": false,
+          "label": "Show detailed information"
+        }
+      },
       "xpub": {
         "prefix_switch": {
           "on": true,
