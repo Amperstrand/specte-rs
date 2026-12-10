@@ -1,0 +1,4 @@
+The traces the fixed runner wrote for the three suites on the loopback (loopback.suites.log),
+against those of the board (2026-12-10-m2-story-suites-on-the-board/traces.tar.gz):
+
+101 stories with a trace of the board; 101 identical step for step (JSON equal)
