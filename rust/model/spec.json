@@ -6085,6 +6085,308 @@
    "title": "Main menu and Settings menu on regtest: exactly these entries, no Blinding key and nothing else"
   },
   {
+   "id": "wipe.confirm",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Settings"
+    },
+    {
+     "action": "click",
+     "label": "Device settings"
+    },
+    {
+     "action": "click",
+     "label": "Wipe the device"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ],
+      "message": "This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?",
+      "screen": "prompt",
+      "title": "Wiping the device will erase everything in the internal storage!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Confirm"
+    },
+    {
+     "expect": {
+      "note": "Remember these words,they will stay the same on this device.",
+      "screen": "pin",
+      "title": "Choose your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "settings",
+    "wipe",
+    "test-quality"
+   ],
+   "title": "Wipe the device: Confirm erases the storage; the device boots into the PIN setup and has no key"
+  },
+  {
+   "id": "pin.wrong_until_wipe",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Enter recovery phrase"
+    },
+    {
+     "action": "mnemonic",
+     "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "click",
+     "label": "Lock device"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "OK"
+      ],
+      "message": "Invalid PIN!\n9 of 10 attempts left...",
+      "screen": "alert",
+      "title": "PIN error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "expect": {
+      "message": "Invalid PIN!\n1 of 10 attempts left...",
+      "screen": "alert",
+      "title": "PIN error"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Enter your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "0000"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "OK"
+      ],
+      "message": "Critical error, the device will be wiped.\n\nNo more PIN attempts!\nWipe!",
+      "screen": "alert",
+      "title": "Error!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "note": "Remember these words,they will stay the same on this device.",
+      "screen": "pin",
+      "title": "Choose your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons_exact": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu"
+     }
+    }
+   ],
+   "tags": [
+    "pin",
+    "wipe",
+    "test-quality"
+   ],
+   "title": "Ten wrong PINs wipe the device: the alerts count down from 9, the tenth wipes and reboots into the PIN setup"
+  },
+  {
    "id": "crawl.001",
    "setup": {
     "state": "boot",
@@ -19937,7 +20239,13 @@
    "host_result": null,
    "pipeline": null,
    "push": "settings",
-   "set": [],
+   "set": [
+    {
+     "key": "passphrase",
+     "op": "set",
+     "value": ""
+    }
+   ],
    "source": "src/specter.py:420 (get_input)",
    "to": "input.passphrase",
    "when": true
@@ -20074,6 +20382,11 @@
      "key": "settings.is_current",
      "op": "set",
      "value": true
+    },
+    {
+     "key": "passphrase",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/specter.py:423 (set_mnemonic(password) -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
@@ -20094,6 +20407,11 @@
      "key": "settings.is_current",
      "op": "set",
      "value": true
+    },
+    {
+     "key": "passphrase",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/specter.py:421 (pwd None -> settingsmenu); src/specter.py:437, :212-214 (a settings item is done and the main loop shows the menu again: it is the current menu)",
@@ -22083,6 +22401,11 @@
      "from": "label",
      "key": "wallet.type",
      "op": "set_from"
+    },
+    {
+     "key": "new wallet name",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/apps/xpubs/xpubs.py:353-377",
@@ -22663,7 +22986,13 @@
    "host_result": null,
    "pipeline": null,
    "push": "storage.flash",
-   "set": [],
+   "set": [
+    {
+     "key": "seed name",
+     "op": "set",
+     "value": ""
+    }
+   ],
    "source": "src/keystore/flash.py:223 (FlashKeyStore.save_mnemonic -> get_input); keystore told apart by storage_button: flash.py:33 'Flash storage', sdcard.py:25 'Flash & SD card storage'",
    "to": "storage.name",
    "when": [
@@ -22744,6 +23073,11 @@
      "from": "value",
      "key": "media",
      "op": "set_from"
+    },
+    {
+     "key": "seed name",
+     "op": "set",
+     "value": ""
     }
    ],
    "source": "src/keystore/sdcard.py:66",
@@ -23445,7 +23779,13 @@
    "host_result": null,
    "pipeline": null,
    "push": "wallets.list",
-   "set": [],
+   "set": [
+    {
+     "key": "rename_text",
+     "op": "set",
+     "value": ""
+    }
+   ],
    "source": "src/apps/wallets/screens.py:79 (rename -> EDIT)",
    "to": "wallet.rename",
    "when": true
@@ -23527,7 +23867,13 @@
    "host_result": null,
    "pipeline": null,
    "push": "wallets.list",
-   "set": [],
+   "set": [
+    {
+     "key": "rename_text",
+     "op": "set",
+     "value": ""
+    }
+   ],
    "source": "src/apps/wallets/wallet.py:51 (EDIT)",
    "to": "wallet.rename",
    "when": true
