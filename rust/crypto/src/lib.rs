@@ -36,11 +36,11 @@ use bip39::{Language, Mnemonic};
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::Secp256k1;
 use bitcoin::ScriptBuf;
-use specte_model::{Crypto, Review, ShownAddress, ShownMessage, Sighash};
-use specte_wallet::descriptor::Descriptor;
+use specte_model::{Crypto, Review, Saved, ShownAddress, ShownMessage, Sighash};
+use specte_wallet::descriptor::{self, Descriptor};
 use specte_wallet::network::{p2pkh, p2sh, p2wpkh};
 use specte_wallet::path::{self, HARDENED};
-use specte_wallet::{mnemonic, HdKey};
+use specte_wallet::{bip85, mnemonic, xpub, HdKey};
 use zeroize::Zeroizing;
 
 /// The network a wallet is on, as the wallet crate names them.
@@ -839,6 +839,66 @@ impl Crypto for RealCrypto {
             return Err(refused("Nothing to sign"));
         };
         sign::sign(self.key()?, pending, sighash)
+    }
+
+    /// The files of the legacy as its wallet makes them, for the card (`Crypto::saved`):
+    /// the descriptor with the checksum the legacy adds (`add_checksum` of embit), every
+    /// key of an account in either format (`_dump_account`, src/apps/xpubs/xpubs.py:208-255),
+    /// and the four derivations of BIP-85 as the firmware makes them (`crate` `specte-wallet`,
+    /// `bip85`). The JSON is that of `json.dump`: `, ` and `: `, and no newline at the end.
+    fn saved(&self, what: Saved, _network: &str) -> Result<String, String> {
+        // every string of the files goes as `json.dump` writes it
+        let quote = specte_model::json_string;
+        match what {
+            Saved::WalletDescriptor { wallet } => {
+                // src/apps/wallets/wallet.py:75-84
+                let wallet = self
+                    .wallets
+                    .iter()
+                    .find(|held| held.name == wallet)
+                    .ok_or_else(|| refused("Unknown error"))?;
+                let checked = |branch: u32| {
+                    wallet
+                        .descriptor
+                        .branch(branch)
+                        .and_then(|branch| descriptor::add_checksum(&branch))
+                        .map_err(|_| refused("Unknown error"))
+                };
+                let first = checked(0)?;
+                if wallet.descriptor.num_branches() <= 2 {
+                    return Ok(format!("{{\"descriptor\": {}, \"label\": {}}}", quote(&first), quote(&wallet.name)));
+                }
+                let branches: Vec<String> = (0..wallet.descriptor.num_branches() as u32)
+                    .map(checked)
+                    .collect::<Result<Vec<String>, String>>()?
+                    .iter()
+                    .map(|branch| quote(branch))
+                    .collect();
+                Ok(format!(
+                    "{{\"descriptor\": {}, \"label\": {}, \"branches\": [{}]}}",
+                    quote(&first),
+                    quote(&wallet.name),
+                    branches.join(", ")
+                ))
+            }
+            Saved::AccountKeys { format, account } => {
+                let key = self.key()?;
+                let made = if format == "specter-diy" {
+                    xpub::account_file_text(&key.root, self.network, account, key.fingerprint())
+                } else {
+                    xpub::coldcard_file(&key.root, self.network, account, key.fingerprint())
+                };
+                made.map_err(|_| refused("Unknown error"))
+            }
+            Saved::Bip85Mnemonic { words, index } => {
+                bip85::derive_mnemonic(&self.key()?.root, words, index).map_err(|_| refused("Unknown error"))
+            }
+            Saved::Bip85Wif { index } => bip85::derive_wif(&self.key()?.root, index).map_err(|_| refused("Unknown error")),
+            Saved::Bip85Xprv { index } => bip85::derive_xprv(&self.key()?.root, index).map_err(|_| refused("Unknown error")),
+            Saved::Bip85Entropy { bytes, index } => {
+                bip85::derive_hex(&self.key()?.root, bytes, index).map(|raw| bip85::hex_text(&raw)).map_err(|_| refused("Unknown error"))
+            }
+        }
     }
 
     fn cancel(&mut self) {

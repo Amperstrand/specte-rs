@@ -1,0 +1,20 @@
+[package]
+name = "specte-card"
+description = "The card behind the model's Storage seam: the FAT filesystem of the card over a block device, the same code on the host (an image file) and on a board"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+specte-model = { workspace = true }
+# Pinned: the version the doc comment of the crate names. Without `chrono` (no clock on a
+# device); with `alloc` for the long file names of the card; `std` is the build of the host.
+fatfs = { version = "=0.3.6", default-features = false, features = ["alloc", "std"] }
+
+[features]
+default = ["std"]
+# The build of the host: the journal of the stand-ins of the model exists, and the errors
+# of the filesystem are those of the standard library.
+std = ["specte-model/std"]

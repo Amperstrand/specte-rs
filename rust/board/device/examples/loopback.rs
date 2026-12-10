@@ -21,6 +21,18 @@
 //! shown: the format goes through `decode_frame` and `frame_to_image` of the harness and comes
 //! out as the renderer's picture. It is not what a panel shows; nothing here is a panel.
 //!
+//! `--sd=<image>` puts a card in the slot: the file is a raw FAT volume (`mkfs.vfat -I`, as
+//! the legacy mounts its card, raw), read and written in place through the `Storage` seam
+//! of the model, and `!status` answers `"sd": true`. Without the flag there is no card,
+//! `!status` answers `"sd": false`, and a save shows the error the legacy shows for a
+//! missing card. A file that is not a volume is a card that cannot be used: every save
+//! fails with the error of the legacy. `!identity` says which of the two stands behind
+//! the seam in `"storage"`.
+//!
+//! `--sd-fail=<n>` is for the tests alone, with `--sd=<image>`: the card fails from the
+//! `n`-th block it is asked to write, and for every one after it, like a card that gives
+//! up between the question and the write. The blocks before it are written.
+//!
 //! A request of the host is a line too, the USB side of the device:
 //! `{"cmd":"host","request":"fingerprint"}` is answered with `{"event":"host",..}` and the
 //! acknowledgement; `{"cmd":"host","request":"sign cHNi..."}` shows the confirmation and
@@ -34,12 +46,13 @@ use std::time::Instant;
 use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
 use embedded_graphics::prelude::Size;
 use serde_json::{json, Value as J};
+use specte_card::{BlockDevice, Fat, FileBlocks};
 use specte_crypto::{Entropy, Network, RealCrypto};
 use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::LineReader;
 use specte_device::timed::{Stats, TimedCrypto};
 use specte_device::{Board, Flow, Session};
-use specte_model::{Clock, Model, Spec, Var};
+use specte_model::{Clock, Model, Spec, Storage, Var};
 use specte_render::{draw as draw_screen, Canvas};
 
 /// The panel the firmware draws on is 480 by 800.
@@ -54,15 +67,18 @@ struct Panel {
     spec: String,
     /// the wallet the device has: what it is fed by, and the figures of its calls
     wallet: Option<(&'static str, &'static Stats)>,
+    /// the card in the slot, as `!identity` names it: `image` or `absent`
+    card: &'static str,
 }
 
 impl Panel {
-    fn new(spec: String, wallet: Option<(&'static str, &'static Stats)>) -> Panel {
+    fn new(spec: String, wallet: Option<(&'static str, &'static Stats)>, card: &'static str) -> Panel {
         Panel {
             pixels: vec![0; WIDTH * HEIGHT * 4],
             started: Instant::now(),
             spec,
             wallet,
+            card,
         }
     }
 
@@ -82,10 +98,11 @@ impl Panel {
 
 impl Board for Panel {
     fn status(&mut self) -> J {
-        // no SD card, as a board without one reports it; and the wallet's figures, said as
-        // the board says them: `null` where there is no wallet
+        // a card only where one was attached with `--sd=<image>`, as a board reports its
+        // slot; and the wallet's figures, said as the board says them: `null` where there
+        // is no wallet
         json!({
-            "sd": false,
+            "sd": self.card == "image",
             "crypto": Stats::status_field(self.wallet.map(|(_, stats)| stats)),
         })
     }
@@ -99,6 +116,7 @@ impl Board for Panel {
             "crypto": if self.wallet.is_some() { "specte-wallet" } else { "recorded" },
             "renderer": "embedded-graphics",
             "entropy": self.wallet.map(|(said, _)| said).unwrap_or("not built in"),
+            "storage": self.card,
         })
     }
 
@@ -118,6 +136,38 @@ impl Board for Panel {
 
     fn now_ms(&mut self) -> u64 {
         self.started.elapsed().as_millis() as u64
+    }
+}
+
+/// A card that fails from one of its writes on, for the tests (`--sd-fail=<n>`).
+struct Failing<B> {
+    card: B,
+    from: u64,
+    writes: u64,
+}
+
+impl<B: BlockDevice<Error = std::io::Error>> BlockDevice for Failing<B> {
+    type Error = std::io::Error;
+
+    fn block_size(&self) -> u32 {
+        self.card.block_size()
+    }
+
+    fn blocks(&mut self) -> Result<u64, Self::Error> {
+        self.card.blocks()
+    }
+
+    fn read(&mut self, block: u64, into: &mut [u8]) -> Result<(), Self::Error> {
+        self.card.read(block, into)
+    }
+
+    fn write(&mut self, block: u64, from: &[u8]) -> Result<(), Self::Error> {
+        self.writes += 1;
+        if self.writes >= self.from {
+            // a card that gives up: nothing is written, and the call says it failed
+            return Err(std::io::Error::other(format!("the card failed at its write {}", self.writes)));
+        }
+        self.card.write(block, from)
     }
 }
 
@@ -154,6 +204,28 @@ fn main() {
         .cloned()
         .unwrap_or_else(|| "regtest".to_string());
     let real = args.iter().any(|arg| arg == "--wallet=real");
+    // `--sd=<image>`: the card of the device is a raw FAT volume in that file
+    let image = args.iter().find_map(|arg| arg.strip_prefix("--sd="));
+    // `--sd-fail=<n>`: the card of the tests, which fails from its n-th written block on
+    let fail_from = args.iter().find_map(|arg| arg.strip_prefix("--sd-fail=")).map(|said| {
+        said.parse::<u64>().unwrap_or_else(|_| {
+            eprintln!("--sd-fail={said}: the number of the write the card fails from is wanted");
+            std::process::exit(2);
+        })
+    });
+    let card = match image {
+        None => None,
+        Some(path) => match FileBlocks::open(path) {
+            Err(why) => {
+                eprintln!("--sd={path}: {why}");
+                std::process::exit(2);
+            }
+            // the card of the tests around it in every case: it fails from no write where
+            // `--sd-fail` said none
+            Ok(blocks) => Some(Fat::new(Failing { card: blocks, from: fail_from.unwrap_or(u64::MAX), writes: 0 })),
+        },
+    };
+    let storage = if card.is_some() { "image" } else { "absent" };
     let mut vars = BTreeMap::new();
     vars.insert("network".to_string(), Var::Str(network.clone()));
     vars.insert("pin_set".to_string(), Var::Bool(false));
@@ -164,23 +236,31 @@ fn main() {
     let mut panel = Panel::new(
         spec.legacy_commit.clone(),
         stats.map(|stats| ("host-urandom", stats)),
+        storage,
     );
-    let mut session = Session::new(if let Some(stats) = stats {
-        let wallet = Network::from_name(&network)
-            .map(|network| RealCrypto::with_entropy(network, Box::new(HostEntropy)))
-            .unwrap_or_else(|| {
-                panic!("a network the device knows (main, test, signet, regtest), not {network:?}")
-            });
-        let began = Instant::now();
-        let wallet = Box::new(TimedCrypto::new(
-            Box::new(wallet),
-            Box::new(move || began.elapsed().as_micros() as u64),
-            stats,
-        ));
-        Model::with_crypto(spec, "boot", vars, Box::new(Wallclock), wallet)
-    } else {
-        Model::with_clock(spec, "boot", vars, Box::new(Wallclock))
-    });
+    // the card of the seam: the image where one was attached, none otherwise
+    let card: Box<dyn Storage> = match card {
+        Some(card) => Box::new(card),
+        None => Box::new(specte_model::AbsentCard::new()),
+    };
+    // the wallet: the real one where `--wallet=real` says so, else the recorded answers
+    let wallet: Box<dyn specte_model::Crypto> = match stats {
+        Some(stats) => {
+            let real = Network::from_name(&network)
+                .map(|network| RealCrypto::with_entropy(network, Box::new(HostEntropy)))
+                .unwrap_or_else(|| {
+                    panic!("a network the device knows (main, test, signet, regtest), not {network:?}")
+                });
+            let began = Instant::now();
+            Box::new(TimedCrypto::new(
+                Box::new(real),
+                Box::new(move || began.elapsed().as_micros() as u64),
+                stats,
+            ))
+        }
+        None => Box::new(specte_model::VectorCrypto::new(&spec)),
+    };
+    let mut session = Session::new(Model::with_storage(spec, "boot", vars, Box::new(Wallclock), wallet, card));
     let mut out = Vec::new();
     panel.show(&session);
 
