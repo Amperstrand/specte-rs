@@ -1,0 +1,100 @@
+{
+ "target": "rust_sim",
+ "steps": [
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Generate new key"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Done"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "setlabel",
+   "response": "error: Device label cannot be empty"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "getlabel",
+   "response": "Specter-DIY"
+  },
+  {
+   "screen": "Prompt",
+   "popup": true,
+   "title": "\n\nSet device label to: Foo\n",
+   "note": "",
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Confirm"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "setlabel Foo",
+   "response": "Foo"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "getlabel",
+   "response": "Foo"
+  },
+  {
+   "screen": "Prompt",
+   "popup": true,
+   "title": "\n\nSet device label to: Bar\n",
+   "note": "",
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Cancel"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "setlabel Bar",
+   "response": "error: User cancelled"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "getlabel",
+   "response": "Foo"
+  }
+ ]
+}

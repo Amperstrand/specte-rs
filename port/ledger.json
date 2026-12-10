@@ -1,0 +1,1415 @@
+{
+  "$comment": "The hand-written half of the obligations ledger (tools/obligations.py): the security invariants and their proofs, the divergences, the runs, the journeys, and a note per obligation. Everything else the ledger says is taken from the tree. A proof is a test function the file has (the tool refuses one that is not there) or `none`. A run counts when its record is in the tree and its commit was on main when it was made. A note says `in course` (with who) or `waived` (with a reason and who): never `done`, which the tree says by no longer giving the obligation.",
+  "journal": "docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv",
+  "command_table": "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md",
+  "invariants": [
+    {
+      "id": "INV.review-read-whole",
+      "statement": "What the user confirms as read is on the panel whole: every line of the review of a transaction (each input, each output and its destination, the amounts, the fee, what is change and what is not, the warnings on mixed and unknown inputs, the version and the locktime) is shown, or is reached by a scroll, before Confirm can be pressed.",
+      "tier": "C",
+      "executors": [
+        "cargo test (the host renderer of rust/board/render)",
+        "loopback",
+        "board"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "**The transaction is not shown whole.**"
+        },
+        {
+          "file": "rust/model/src/lib.rs",
+          "find": "let plain_row = "
+        }
+      ],
+      "proof": "none",
+      "partial": "the wallet builds the two pages (`review_shows_what_the_request_does`, rust/wallet/src/signing/tests.rs) and the session drives the request to its end; the panel draws the lines of the first page that fit the box, and nothing scrolls (rust/crypto/README.md, Known limits)"
+    },
+    {
+      "id": "INV.confirmation-names-the-reviewed-transaction",
+      "statement": "The confirmation on the panel is bound to the transaction that was shown: the session keeps the digest of the request it showed and of what it showed of it; another request, the lock, a reset or a cancellation voids the confirmation; and the signing path answers no signature when the confirmation names another transaction, or none.",
+      "tier": "C",
+      "executors": [
+        "cargo test -p specte-model",
+        "cargo host-test",
+        "loopback",
+        "board"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": "none",
+      "partial": "the wallet crate binds its authorization to the bytes it read (`authorization_is_bound_to_the_bytes_and_signs_the_wallets_inputs`, rust/wallet/src/signing/tests.rs); the session binds nothing to what the panel showed: change 3 of #144, not started"
+    },
+    {
+      "id": "INV.host-off-until-pin",
+      "statement": "Before the PIN is set or entered, the host is not answered: no host command runs, and nothing loads a key. The legacy keeps its hosts off until the main menu enables them.",
+      "tier": "C",
+      "executors": [
+        "cargo test -p specte-model",
+        "cargo host-test",
+        "loopback",
+        "board"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "The hosts of the legacy are off from the boot until the PIN is set or entered"
+        }
+      ],
+      "proof": "none",
+      "partial": "the lock after the first unlock: `a_locked_device_answers_nothing_until_it_is_unlocked` (rust/crypto/src/lib.rs). At the boot there is nothing: the port answers the host from its first screen, and the Confirm of a request loads a key before any PIN is entered (rust/crypto/README.md, Known limits; #143)"
+    },
+    {
+      "id": "INV.entropy-whole-or-none",
+      "statement": "A key the device makes comes from the entropy of the chip, whole or not at all: a generator without a clock, one that reports an error, or one that gives a word of zeroes refuses the key, instead of giving words that are not random.",
+      "tier": "D",
+      "executors": [
+        "board"
+      ],
+      "source": [
+        {
+          "file": "rust/board/firmware/src/entropy.rs",
+          "find": "Everything here waits a bounded time."
+        }
+      ],
+      "proof": "none",
+      "partial": "the wallet refuses a new key without a source (`a_new_key_needs_a_source_and_a_count_of_bip39`, rust/crypto/src/lib.rs) and the session a source that gives nothing (rust/board/device/src/timed.rs: `no(wallet.generate(24), \"no entropy\")`). The generator of the chip itself (rust/board/firmware/src/entropy.rs: hardware registers) has no test; a zero word was taken as entropy until #108 (#59)"
+    },
+    {
+      "id": "INV.no-byte-left",
+      "statement": "After the unload of a key, the wipe or the lock, no byte of the words, of the seed, of the key or of the master blinding key is left where a later session, or a dump of the memory, can read it.",
+      "tier": "C",
+      "executors": [
+        "cargo test -p specte-crypto",
+        "cargo host-test",
+        "board"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "find": "wipes the key, and `lock` refuses everything for it until `unlock`"
+        }
+      ],
+      "proof": "none",
+      "partial": "the key and its copies are `Zeroizing` (rust/crypto/src/lib.rs); `unload_forgets_everything` and `nothing_is_kept` check what is answered afterwards, not what stays in memory"
+    },
+    {
+      "id": "INV.framebuffer-inside-sdram",
+      "statement": "`!fb` reads the framebuffer only from inside the SDRAM: an address from the register that would wrap, or a length that runs past the end, is an error, and nothing outside is ever read.",
+      "tier": "D",
+      "executors": [
+        "cargo host-test",
+        "board"
+      ],
+      "source": [
+        {
+          "file": "rust/board/firmware/src/main.rs",
+          "find": "an address from the register"
+        }
+      ],
+      "proof": "none",
+      "partial": "the session answers an error when the read fails (`fb_that_cannot_be_read_is_an_error_not_an_acknowledgement`, rust/board/device/src/session.rs); the arithmetic that decides whether the range lies inside is in the firmware (rust/board/firmware/src/main.rs) and has no test"
+    },
+    {
+      "id": "INV.identity-refused-when-the-unit-disagrees",
+      "statement": "When the CRC unit of the chip disagrees with its software model, the board says that it cannot say which image it runs, and no host takes its figure for an identity.",
+      "tier": "D",
+      "executors": [
+        "cargo host-test",
+        "board"
+      ],
+      "source": [
+        {
+          "file": "rust/board/firmware/src/image.rs",
+          "find": "pub unit_agrees: bool"
+        }
+      ],
+      "proof": "none",
+      "partial": "the unit is checked against the model first (rust/board/firmware/src/image.rs: `digest`), but a unit that disagrees still sees its figure published beside `image_unit: FAIL` (#59, row 1)"
+    },
+    {
+      "id": "INV.locked-answers-nothing",
+      "statement": "A locked device answers nothing of the key until it is unlocked: no fingerprint, no xpub, no address, no signature, no words; and the lock closes a transaction read for the signature.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto",
+        "rust_sim+wallet"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "a_locked_device_answers_nothing_until_it_is_unlocked"
+        },
+        {
+          "file": "rust/crypto/tests/recorded.rs",
+          "test": "a_lock_closes_the_transaction_read_for_the_signature"
+        }
+      ]
+    },
+    {
+      "id": "INV.confirm-bound-to-bytes",
+      "statement": "Nothing is signed without the authorization of the wallet crate, bound to the bytes of the request that was read: a request changed after its review, and a request refused after one accepted, sign nothing.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "authorization of the wallet crate, bound to the bytes that were read"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "authorization_is_bound_to_the_bytes_and_signs_the_wallets_inputs"
+        },
+        {
+          "file": "rust/crypto/tests/recorded.rs",
+          "test": "nothing_stale_is_signed"
+        }
+      ]
+    },
+    {
+      "id": "INV.signs-its-own-inputs",
+      "statement": "The device signs the inputs of its own wallets only: an input of another wallet, an input that claims one of its wallets with another script or another key, and an input of a watch-only wallet are shown and left alone.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/crypto/tests/recorded.rs",
+          "test": "two_wallets_of_one_device_sign_their_own_inputs"
+        },
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "foreign_input_is_denied_unless_allowed"
+        },
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "input_claiming_the_wallet_with_another_script_is_denied"
+        },
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "input_claiming_the_wallet_with_another_key_is_denied"
+        },
+        {
+          "file": "rust/crypto/tests/recorded.rs",
+          "test": "a_watch_only_wallet_is_shown_and_not_signed"
+        }
+      ]
+    },
+    {
+      "id": "INV.nothing-of-its-own-nothing-signed",
+      "statement": "A request with nothing of the wallet in it is denied, and a signer that can sign nothing of the request signs nothing and says so.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "request_with_nothing_of_the_wallet_is_denied"
+        },
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "a_signer_of_another_wallet_signs_nothing_and_says_so"
+        },
+        {
+          "file": "rust/crypto/tests/recorded.rs",
+          "test": "an_input_of_no_wallet_is_shown_and_left_alone"
+        }
+      ]
+    },
+    {
+      "id": "INV.change-not-diverted",
+      "statement": "An output that claims to be change and pays somewhere else is denied, and change is found by its script where it carries no derivation.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "output_claiming_change_and_paying_elsewhere_is_denied"
+        },
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "change_without_a_derivation_is_recognised_by_its_script"
+        }
+      ]
+    },
+    {
+      "id": "INV.sighash-and-fee-by-policy",
+      "statement": "A sighash type the policy did not allow, an input no default covers and a fee over the limit of the policy are denied or left unsigned, as the policy says.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "unusual_sighash_is_denied_unless_allowed"
+        },
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "fee_limits_are_enforced"
+        },
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "only_sign_all_with_no_default_input_is_nothing_to_sign"
+        },
+        {
+          "file": "rust/crypto/tests/recorded.rs",
+          "test": "the_sighash_choice_decides_what_is_signed"
+        }
+      ]
+    },
+    {
+      "id": "INV.request-read-whole-or-refused",
+      "statement": "A request the wallet cannot read whole is refused, never half-signed: amounts that do not add up, an input without its UTXO or without its scripts, an input that spends what cannot be spent.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "amounts_that_do_not_add_up_are_denied"
+        },
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "an_input_missing_its_scripts_is_denied"
+        },
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "an_input_spending_another_transaction_is_denied"
+        },
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "without_a_utxo_the_request_is_denied"
+        }
+      ]
+    },
+    {
+      "id": "INV.review-reads-the-request",
+      "statement": "What the review shows is read from the request itself, and the spend it shows is the wallet's own: a derivation of the seed outside the descriptor is denied.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "review_shows_what_the_request_does"
+        },
+        {
+          "file": "rust/wallet/src/signing/tests.rs",
+          "test": "a_derivation_of_the_seed_outside_the_descriptor_is_denied"
+        }
+      ]
+    },
+    {
+      "id": "INV.message-bound-to-key-and-text",
+      "statement": "A message signature is the key's proof of the message the panel showed, at the path the panel named, in the form Electrum wallets check.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/crypto/src/message.rs",
+          "test": "a_message_signature_is_the_key_s_proof"
+        },
+        {
+          "file": "rust/crypto/src/message.rs",
+          "test": "the_screen_of_a_message_signature_shows_the_message"
+        },
+        {
+          "file": "rust/crypto/src/message.rs",
+          "test": "the_request_is_read_as_the_legacy_reads_it"
+        }
+      ]
+    },
+    {
+      "id": "INV.words-are-a-key-first",
+      "statement": "The words are a key, or the request is refused, before any panel is shown.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "words_are_a_key_or_not_before_any_prompt"
+        },
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "an_invalid_mnemonic_is_refused"
+        }
+      ]
+    },
+    {
+      "id": "INV.key-needs-entropy-and-word-count",
+      "statement": "A new key needs a source of entropy and a count of words that is one of BIP-39; without either the device refuses before any panel.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "a_new_key_needs_a_source_and_a_count_of_bip39"
+        }
+      ]
+    },
+    {
+      "id": "INV.nothing-kept",
+      "statement": "Without a key loaded nothing of the key is answered, and the unload of a key forgets the key and the wallets of the session.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "unload_forgets_everything"
+        },
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "nothing_is_kept"
+        },
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "without_a_key_nothing_of_the_key_is_answered"
+        }
+      ]
+    },
+    {
+      "id": "INV.address-is-the-key-s",
+      "statement": "An address shown is the address of the key at the path asked for, found through the wallet that owns it, and shown as the legacy shows it.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "showaddr_answers_the_address_of_the_key_at_the_path"
+        },
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "verify_address_finds_the_wallet_at_the_index"
+        },
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "showaddr_refuses_what_the_legacy_refuses"
+        },
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "the_address_screen_shows_what_the_legacy_shows"
+        }
+      ]
+    },
+    {
+      "id": "INV.wallet-added-is-checked",
+      "statement": "A wallet the host adds is checked before it is kept: one the device cannot place at its key is refused.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "a_wallet_the_host_adds_is_checked"
+        }
+      ]
+    },
+    {
+      "id": "INV.random-within-limits",
+      "statement": "`getrandom` answers hex within the limits of the legacy, and a request outside the table of the host is refused with the line of the legacy.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "getrandom_answers_hex_within_the_limits"
+        },
+        {
+          "file": "rust/crypto/src/lib.rs",
+          "test": "the_requests_outside_the_table_are_refused"
+        }
+      ]
+    },
+    {
+      "id": "INV.signature-is-the-legacy-s",
+      "statement": "For the example of the spec, the signature of the device is the signature of the legacy signer, and every story plays the same with the real wallet as with the recorded answers.",
+      "tier": "B",
+      "executors": [
+        "cargo test -p specte-crypto",
+        "rust_sim+wallet"
+      ],
+      "source": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "## Known limits"
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/crypto/tests/recorded.rs",
+          "test": "the_example_is_reviewed_and_signed_as_recorded"
+        },
+        {
+          "file": "rust/crypto/tests/recorded.rs",
+          "test": "the_examples_of_the_key_are_answered_as_recorded"
+        },
+        {
+          "file": "rust/crypto/tests/stories.rs",
+          "test": "the_stories_play_the_same_with_the_real_wallet"
+        }
+      ]
+    },
+    {
+      "id": "INV.console-line-bounded",
+      "statement": "A line of the console longer than its buffer is dropped whole and counted; a line that is not JSON, and a command the model refuses, are answered once and the sequence stays; nothing a line held stays in the reader or its Debug; and what the session keeps is bounded.",
+      "tier": "C",
+      "executors": [
+        "cargo host-test"
+      ],
+      "source": [
+        "file",
+        "find"
+      ],
+      "proof": [
+        {
+          "file": "rust/board/device/src/lines.rs",
+          "test": "a_line_too_long_is_dropped_whole_and_counted"
+        },
+        {
+          "file": "rust/board/device/src/lines.rs",
+          "test": "the_bytes_of_a_line_do_not_stay_in_the_reader"
+        },
+        {
+          "file": "rust/board/device/src/lines.rs",
+          "test": "the_debug_of_a_reader_does_not_show_what_it_received"
+        },
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "a_command_the_model_refuses_answers_once_and_the_sequence_stays"
+        },
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "a_line_that_is_not_json_is_answered_not_ignored"
+        },
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "an_unknown_command_is_refused"
+        },
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "the_way_the_model_keeps_is_bounded"
+        }
+      ]
+    },
+    {
+      "id": "INV.tap-is-a-command",
+      "statement": "A tap on the panel does what the command of the harness does, and nothing else: a tap that lands on nothing is silent, a button that cannot be pressed takes none, and a label turned down on the panel is not the label.",
+      "tier": "C",
+      "executors": [
+        "cargo host-test"
+      ],
+      "source": [
+        "file",
+        "find"
+      ],
+      "proof": [
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "a_tap_on_a_button_does_what_the_command_does"
+        },
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "a_tap_that_lands_on_nothing_is_silent"
+        },
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "a_label_turned_down_on_the_panel_is_not_the_label"
+        },
+        {
+          "file": "rust/board/device/src/tap.rs",
+          "test": "a_button_that_cannot_be_pressed_takes_no_tap"
+        }
+      ]
+    },
+    {
+      "id": "INV.a-request-needs-its-panel",
+      "statement": "A request the harness sends with a label to confirm is answered only after the panel that offers the label was driven to its end: a label no screen offers is refused and the request waits; a request without one waits for the user.",
+      "tier": "C",
+      "executors": [
+        "cargo host-test"
+      ],
+      "source": [
+        "file",
+        "find"
+      ],
+      "proof": [
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "a_request_with_a_confirm_label_is_driven_to_its_end"
+        },
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "a_request_without_a_confirm_label_waits_for_the_user"
+        },
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "a_request_that_only_the_user_decides_is_answered_when_the_user_is_done"
+        },
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "a_confirm_label_no_screen_offers_is_refused_and_the_request_waits"
+        }
+      ]
+    },
+    {
+      "id": "INV.wipe-starts-over",
+      "statement": "The wipe is asked for before it runs, it starts the device over with nothing of the session left, and it forgets the line under way.",
+      "tier": "C",
+      "executors": [
+        "cargo host-test"
+      ],
+      "source": [
+        "file",
+        "find"
+      ],
+      "proof": [
+        {
+          "file": "rust/board/device/src/session.rs",
+          "test": "reset_is_asked_for_and_wipe_starts_the_device_over"
+        },
+        {
+          "file": "rust/board/device/src/lines.rs",
+          "test": "wipe_forgets_the_line_under_way_too"
+        }
+      ]
+    },
+    {
+      "id": "INV.image-says-itself",
+      "statement": "The identity the board gives of its image is computed by the chip from its own flash, as the CRC unit of the manual does it, and the unit is checked against its software model first.",
+      "tier": "C, D",
+      "executors": [
+        "cargo host-test",
+        "board"
+      ],
+      "source": [
+        {
+          "file": "rust/board/firmware/src/image.rs",
+          "find": "//! The image in the flash, as its own chip tells it from itself."
+        }
+      ],
+      "proof": [
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "the_crc_is_the_one_of_the_manual"
+        },
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "the_image_is_read_as_the_file_lays_it_out"
+        }
+      ]
+    }
+  ],
+  "divergences": [
+    {
+      "id": "review-not-whole",
+      "what": "The transaction is not shown whole: the lines below the box of the page are not drawn, nothing scrolls, the second page is never up, and the warnings on inputs of several wallets and on unknown inputs are not shown. The legacy scrolls. The README of the wallet says it: until this is recorded and ported, the firmware wallet is not for funds that matter.",
+      "between": [
+        "the legacy TransactionScreen",
+        "the panel of the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The review is recorded and ported: every line is on the panel or reached by a slide, the warnings are shown, and `INV.review-read-whole` has its test (#144).",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "**The transaction is not shown whole.**"
+        }
+      ],
+      "issue": "#144",
+      "about": [
+        "INV.review-read-whole",
+        "UI.transaction.input.toggle-details",
+        "UI.transaction.input.scroll"
+      ],
+      "tier": "C, D"
+    },
+    {
+      "id": "hosts-before-pin",
+      "what": "The hosts of the legacy are off from the boot until the PIN is set or entered; the port answers the host from its first screen: a request opens its screen over the PIN pad of the boot, and its Confirm loads a key before any PIN is entered.",
+      "between": [
+        "the hosts of the legacy",
+        "the host session of the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "`INV.host-off-until-pin` holds and has its test (#143): the table of every command in every session state, with negative assertions.",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "The hosts of the legacy are off from the boot until the PIN is set or entered"
+        }
+      ],
+      "issue": "#143",
+      "about": [
+        "INV.host-off-until-pin"
+      ],
+      "tier": "C"
+    },
+    {
+      "id": "bc-ur-refused",
+      "what": "A PSBT in BC-UR (the QR encoding) is refused with `Invalid PSBT magic!`; the legacy decodes it.",
+      "between": [
+        "the wallet crate of the port",
+        "the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "A PSBT in BC-UR is decoded, reviewed and signed, with a test on a vector of the format (milestone 4, #57).",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "A PSBT in BC-UR (the QR encoding) is refused"
+        }
+      ],
+      "issue": "",
+      "about": [
+        "CAP.qr-scanner"
+      ],
+      "tier": "B"
+    },
+    {
+      "id": "error-text-of-a-parsing",
+      "what": "A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds.",
+      "between": [
+        "the wallet crate of the port",
+        "the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The refusal carries the text of the error where the legacy carries it, or the difference is recorded as accepted by the owner.",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "A PSBT the wallet crate cannot decode is refused"
+        }
+      ],
+      "issue": "",
+      "about": [],
+      "tier": "B"
+    },
+    {
+      "id": "no-alert-after-a-failed-signature",
+      "what": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
+      "between": [
+        "the legacy",
+        "the model of the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The alert is recorded from the legacy and ported, or the difference is accepted by the owner.",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "A signature that fails after the confirmation"
+        }
+      ],
+      "issue": "",
+      "about": [],
+      "tier": "C, D"
+    },
+    {
+      "id": "no-fee-limit",
+      "what": "The device flow sets no fee limit: its policy takes every input of another wallet (`allow_foreign_inputs`), and no limit of fee by policy is in this build. Limits of fee are the owner's decision (D5).",
+      "between": [
+        "the device flow of the legacy",
+        "the policy of the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "decision",
+      "closes_when": "The owner decides D5: a limit is set, with `fee_limits_are_enforced` behind a test on the flow; or the absence of a limit is recorded as the decision.",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "The device flow sets no fee limit"
+        }
+      ],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "other-import-forms",
+      "what": "The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88).",
+      "between": [
+        "the import of the legacy",
+        "both models of the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "unsupported",
+      "closes_when": "Ported with a test on the legacy's vectors, or the refusal is recorded as a decision of the owner.",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "The other forms its import"
+        }
+      ],
+      "issue": "#88",
+      "about": [
+        "CMD.import_mnemonic"
+      ],
+      "tier": ""
+    },
+    {
+      "id": "exports-by-file",
+      "what": "Wallet exports by file (Coldcard, Specter, BlueWallet): neither model names the command; the request is tried as a mnemonic and refused (#88).",
+      "between": [
+        "the hosts of the legacy",
+        "both models of the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "unsupported",
+      "closes_when": "A story sends the request and judges the file the legacy answers, or the refusal is recorded as a decision of the owner.",
+      "evidence": [],
+      "issue": "#88",
+      "about": [
+        "CMD.coldcard-specter-bluewallet-exports"
+      ],
+      "tier": ""
+    },
+    {
+      "id": "ur-prefix",
+      "what": "The legacy's wallets app claims a request that begins with `UR:BYTES/` only; the Rust model claims any `UR:` (#88).",
+      "between": [
+        "the wallets app of the legacy",
+        "the Rust model"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The Rust model claims what the legacy claims, with a story on a request that begins with `UR:` and is not `UR:BYTES/`.",
+      "evidence": [],
+      "issue": "#88",
+      "about": [],
+      "tier": "A"
+    },
+    {
+      "id": "import-answer",
+      "what": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150).",
+      "between": [
+        "the Rust model",
+        "the USB host of the legacy"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The answer is seen once on the legacy simulator, and the three say the same, or the difference is recorded as accepted (#150).",
+      "evidence": [],
+      "issue": "#150",
+      "about": [],
+      "tier": "A"
+    },
+    {
+      "id": "nothing-stored",
+      "what": "Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device.",
+      "between": [
+        "the storage of the legacy",
+        "the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The owner's decision record on seed storage is written, the persistence that is safe to build is built (non-secret settings first), and `CAP.storage` is closed.",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "Nothing is stored: `load_kept` refuses."
+        }
+      ],
+      "issue": "",
+      "about": [
+        "CAP.storage"
+      ],
+      "tier": "C, D"
+    },
+    {
+      "id": "not-in-this-build",
+      "what": "`set_mnemonic`, Liquid (`addasset`, `dumpassets`) and taproot are not in this build; the host's commands for them are refused with `not in this build` (taproot by D6).",
+      "between": [
+        "the legacy",
+        "the port"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "decision",
+      "closes_when": "The owner decides for each: ported with stories, or the refusal is recorded as the scope of the port (D6 does it for taproot).",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "nor `set_mnemonic`, Liquid (`addasset`, `dumpassets`) and taproot"
+        }
+      ],
+      "issue": "",
+      "about": [
+        "CMD.set_mnemonic",
+        "CMD.addasset",
+        "CMD.dumpassets"
+      ],
+      "tier": ""
+    },
+    {
+      "id": "rename-to-empty",
+      "what": "The Rust model renamed a wallet to the empty string when Done was pressed on the rename screen without typing; the legacy firmware leaves the name unchanged.",
+      "between": [
+        "the Rust model",
+        "the legacy firmware"
+      ],
+      "status": "closed",
+      "registry": "EXP-E finding: the Rust model renames a wallet to the empty string",
+      "kind": "finding",
+      "closes_when": "Closed on main: #84 sets `rename_text` to the empty string on the way to the rename screen, and Done with nothing typed renames nothing (the note of the transition, spec/flows/wallets.json). The registry still carries the finding: the research's to clean.",
+      "evidence": [
+        {
+          "file": "spec/flows/wallets.json",
+          "find": "Done with nothing typed renames nothing"
+        }
+      ],
+      "issue": "",
+      "about": [],
+      "tier": "A"
+    },
+    {
+      "id": "row-title-unreached",
+      "what": "The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title.",
+      "between": [
+        "the legacy launcher",
+        "the Rust model"
+      ],
+      "status": "open",
+      "registry": "is reached by no executor",
+      "kind": "decision",
+      "closes_when": "Decided: a way to press a label in the launcher, or the row marked hardware-only (a finger can); then a story fires it, or it is waived with that reason.",
+      "evidence": [],
+      "issue": "",
+      "about": [
+        "TRANS.wallet-address.click.title"
+      ],
+      "tier": "A, D"
+    },
+    {
+      "id": "amplified-variants",
+      "what": "Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests?",
+      "between": [
+        "tools/research/amplify_story.py",
+        "the gate"
+      ],
+      "status": "open",
+      "registry": "may the three amplified variants",
+      "kind": "decision",
+      "closes_when": "The owner says yes: they are committed and generated; or no: the tool and its output are said to be outside the gate.",
+      "evidence": [],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "mnemonic-spaces",
+      "what": "`specte_wallet::mnemonic::is_valid` accepts a mnemonic with double, leading or trailing spaces that the legacy's `embit.bip39.mnemonic_is_valid` rejects (114 of 455 generated vectors differ, 379 agree).",
+      "between": [
+        "rust/wallet/src/mnemonic.rs",
+        "the embit of the legacy"
+      ],
+      "status": "open",
+      "registry": "accepts a mnemonic with double, leading or trailing spaces",
+      "kind": "finding",
+      "closes_when": "Decided and done one way: the port is strict (single spaces, as the firmware) with a test; or the leniency is recorded as a divergence the owner accepted.",
+      "evidence": [
+        {
+          "file": "rust/wallet/src/mnemonic.rs",
+          "find": "Mnemonic::parse_in(Language::English, mnemonic)"
+        },
+        {
+          "file": "rust/crypto/README.md",
+          "find": "refuses a leading, trailing or doubled one"
+        }
+      ],
+      "issue": "#88",
+      "about": [],
+      "tier": "B"
+    },
+    {
+      "id": "vectors-without-port",
+      "what": "572 `embit.descriptor.checksum.polymod` and 7 `apps.wallets.app.is_liquid` vectors from the story trace have no Rust port.",
+      "between": [
+        "the story trace of the legacy",
+        "the Rust crates"
+      ],
+      "status": "open",
+      "registry": "572 embit.descriptor.checksum.polymod",
+      "kind": "coverage",
+      "closes_when": "A line in docs/research/exp/a/counterparts.json for each, and tools/research/contracts_from_trace.py replay passes.",
+      "evidence": [],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "keyword-arguments",
+      "what": "The vector dispatcher carries positional arguments only: 86 traced calls of `gui.common.separate` and `format_addr` pass keywords.",
+      "between": [
+        "the story trace of the legacy",
+        "the vector dispatcher"
+      ],
+      "status": "open",
+      "registry": "carries positional arguments only",
+      "kind": "coverage",
+      "closes_when": "Keywords merged into positions by the legacy signature in contracts_from_trace.py emit, or left as they are by a decision written in the registry.",
+      "evidence": [],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "platform-functions",
+      "what": "The 12 platform, device and file functions with serialisable calls (`platform.*`, `specter.get_*`, `hosts.qr.file_exists`, `apps.wallets.liquid.wallet.*`, `helpers.gen_mnemonic`) have no counterpart entry: the model answers them as flags, not as functions.",
+      "between": [
+        "the legacy",
+        "the spec model"
+      ],
+      "status": "open",
+      "registry": "have no counterpart entry",
+      "kind": "coverage",
+      "closes_when": "Each has a counterpart entry, or is named as answered by a flag on purpose.",
+      "evidence": [],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "mutants-alive",
+      "what": "294 mutants of rust/model stay alive under the stories of the time, 134 of them in the QR encoder and the widget projection: the story expectations do not observe them, and pixels are not a gate.",
+      "between": [
+        "the stories",
+        "rust/model"
+      ],
+      "status": "open",
+      "registry": "294 mutants of rust/model stay alive",
+      "kind": "oracle",
+      "closes_when": "Decided: a trace or pixel assertion for those paths, stories on them, or they are accepted as outside the story oracle.",
+      "evidence": [],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "crate-replay-weaker",
+      "what": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator.",
+      "between": [
+        "the replay of the crate",
+        "rust_sim in the gate"
+      ],
+      "status": "open",
+      "registry": "is a weaker oracle than the gate's rust_sim run",
+      "kind": "oracle",
+      "closes_when": "The 369 viable mutants are judged through specte-sim, and the baseline is read as the mutation score of the gate.",
+      "evidence": [],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "amplified-rename-kills-none",
+      "what": "The amplified variants of `wallets.rename` kill no mutant (0 of 298).",
+      "between": [
+        "the amplified variants",
+        "the mutants"
+      ],
+      "status": "open",
+      "registry": "kill no mutant (0 of 298)",
+      "kind": "oracle",
+      "closes_when": "A story is amplified on a path where the alive mutants are (a QR display, a host command with a PSBT) and the count is taken again.",
+      "evidence": [],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "cargo-mutants",
+      "what": "cargo-mutants 27.1.0 lists 1,114 mutants for specte-model, three times the hand-made set; it was not run.",
+      "between": [
+        "cargo-mutants",
+        "tools/research/mutate_model.py"
+      ],
+      "status": "open",
+      "registry": "cargo-mutants 27.1.0 is installable from source",
+      "kind": "decision",
+      "closes_when": "The owner's word: installed into the shared bin and run, or refused.",
+      "evidence": [],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    }
+  ],
+  "runs": [
+    {
+      "id": "B-2026-12-10-simulator-real-wallet",
+      "tier": "B",
+      "wallet": "real",
+      "commit": "d5b3af9",
+      "date": "2026-12-10",
+      "on_main": "`main` at `d5b3af9` when the run was made",
+      "executor": "rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot, the generated and the nightly suites)",
+      "suites": [
+        "legacy_v1",
+        "divergences_v1",
+        "wallet_types_v1",
+        "recorded",
+        "recorded_edges"
+      ],
+      "stories": {
+        "passed": "all"
+      },
+      "record": "docs/research/experiments/2026-12-10-obligations-ledger/README.md"
+    },
+    {
+      "id": "C-2026-12-10-loopback-real-wallet",
+      "tier": "C",
+      "wallet": "real",
+      "commit": "cd4e6de",
+      "date": "2026-12-10",
+      "on_main": "`origin/main` at `cd4e6de`, a plain copy (git archive)",
+      "executor": "the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2)",
+      "suites": [
+        "recorded",
+        "recorded_edges"
+      ],
+      "stories": {
+        "passed": "all",
+        "skipped": {
+          "crawl.013": "the loopback has no SD card (the card stories skip before their \"Save to SD\" step)",
+          "crawl.019": "the loopback has no SD card (the card stories skip before their \"Save to SD\" step)",
+          "crawl.020": "the loopback has no SD card (the card stories skip before their \"Save to SD\" step)",
+          "edge.007": "the loopback has no SD card (the card stories skip before their \"Save to SD\" step)",
+          "edge.036": "the loopback has no SD card (the card stories skip before their \"Save to SD\" step)"
+        }
+      },
+      "record": "docs/research/experiments/2026-12-10-virtual-board.md"
+    },
+    {
+      "id": "D-2026-12-09-board-report-5",
+      "tier": "D",
+      "wallet": "real",
+      "commit": "66d823a",
+      "date": "2026-12-09",
+      "on_main": "the image `main` built at `66d823a` (report 5)",
+      "executor": "the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py)",
+      "suites": [
+        "recorded",
+        "recorded_edges"
+      ],
+      "stories": {
+        "passed": "all",
+        "skipped": {
+          "crawl.013": "the board has no SD card in its slot",
+          "crawl.019": "the board has no SD card in its slot",
+          "crawl.020": "the board has no SD card in its slot",
+          "edge.007": "the board has no SD card in its slot",
+          "edge.036": "the board has no SD card in its slot"
+        }
+      },
+      "record": "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "spend",
+      "primary": true,
+      "title": "Spend: unlock, register the wallet, read the transaction, sign",
+      "goal": "From the home menu, with the key on the device: register the wallet the host sends, receive a PSBT over USB, read on the panel what it spends and where it pays, confirm, and let the host broadcast the signed transaction.",
+      "today": "By USB it runs end to end with the real wallet: on the board `sign` was answered and Bitcoin Core mined the transaction (report 5), and the twelve journeys pass on the image of `cd4e6de` (the ledger of the window of 2026-12-10). But the review is read by a console line, not by an eye: the panel shows the lines of the first page that fit, nothing scrolls, the second page never comes up, the confirmation is not bound to what was shown, and no hand has tapped the panel.",
+      "blocked_by": [
+        "INV.review-read-whole",
+        "INV.confirmation-names-the-reviewed-transaction",
+        "UI.transaction.input.toggle-details",
+        "UI.transaction.input.scroll",
+        "CAP.touch"
+      ],
+      "acceptance": "`tools/journey.py spend` passes on the board with every line of the review seen on the panel or reached by a slide, the signature the one Bitcoin Core finalizes, and the steps taken by a tap on the panel.",
+      "verification": "D (C first: the host renderer reads what it drew); the steps a hand must take are on #39.",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "**The transaction is not shown whole.**"
+        },
+        {
+          "file": "rust/board/README.md",
+          "find": "a tap on the panel by a hand"
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "title": "Keep: turn it off and on, and find everything as left",
+      "goal": "Set a PIN, make or recover a key, register wallets, set a label, power off and on: the PIN unlocks, and the key, the wallets and the label are there.",
+      "today": "Every boot is a fresh device: the wallets and the label of a session are gone at the next start, and the key is recovered from words or imported again. Nothing is stored (`load_kept` refuses).",
+      "blocked_by": [
+        "CAP.storage"
+      ],
+      "acceptance": "A journey resets the device (through hw_worker.py on the board) and finds the key, the wallets and the label as left, with the words never on the wire.",
+      "verification": "C first (the loopback over a file image), then D.",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "Nothing is stored: `load_kept` refuses."
+        }
+      ]
+    },
+    {
+      "id": "spend-qr",
+      "title": "Spend by QR: scan the PSBT, sign, show the signed PSBT",
+      "goal": "With a QR rig: the user shows the PSBT as a QR code to the scanner, reads the review on the panel, confirms, and the panel shows the signed PSBT as a QR code that the phone reads.",
+      "today": "The port refuses a PSBT in BC-UR, and the board has no scanner: the journey is not one of the twelve.",
+      "blocked_by": [
+        "CAP.qr-scanner",
+        "DIV.bc-ur-refused",
+        "INV.review-read-whole"
+      ],
+      "acceptance": "A journey by QR passes on the board with the rig of #57, and the phone reads the signed PSBT.",
+      "verification": "B for the decoding of BC-UR, D for the rig.",
+      "evidence": [
+        {
+          "file": "rust/crypto/README.md",
+          "find": "A PSBT in BC-UR (the QR encoding) is refused"
+        }
+      ]
+    },
+    {
+      "id": "backup-to-card",
+      "title": "Keep a copy: save the key to a card, and load it back",
+      "goal": "From the menu, save the wallet (or the words) to an SD card or a smart card, and on a device set over, load it back.",
+      "today": "The port has no card: `!status` says `sd` is false, and the five card stories are skipped on the loopback and on the board.",
+      "blocked_by": [
+        "CAP.sd",
+        "CAP.smartcard"
+      ],
+      "acceptance": "The five card stories (`crawl.013`, `crawl.019`, `crawl.020`, `edge.007`, `edge.036`) pass where a card is, and a journey saves to a card and loads back on the board.",
+      "verification": "C over a file image (the loopback), then D with a card the owner names.",
+      "evidence": [
+        {
+          "file": "docs/research/experiments/2026-12-10-virtual-board.md",
+          "find": "The five skips are the card"
+        }
+      ]
+    },
+    {
+      "id": "recover",
+      "title": "Recover: bring a key back from words, with a passphrase",
+      "goal": "Recover a key from 12 or 24 words, with and without a passphrase, and find the same fingerprint, xpubs and addresses as before.",
+      "today": "Twelve of twelve journeys pass on the board on the image of `9beb203` (`rust/board/README.md`), passphrase included; on `66d823a` the passphrase journey said KNOWN FAIL (report 5).",
+      "blocked_by": [],
+      "acceptance": "Stays so: the journey passes on the image of every `main` that reaches the board.",
+      "verification": "D",
+      "evidence": [
+        {
+          "file": "rust/board/README.md",
+          "find": "twelve of twelve journeys"
+        }
+      ]
+    }
+  ],
+  "elsewhere": {
+    "$comment": "Where a value a story cannot see (its stand-in is a placeholder) is judged instead: a test, or a table of the board tools.",
+    "wallet_address": [
+      {
+        "file": "rust/crypto/src/lib.rs",
+        "test": "the_address_screen_shows_what_the_legacy_shows"
+      },
+      {
+        "file": "rust/crypto/src/lib.rs",
+        "test": "showaddr_answers_the_address_of_the_key_at_the_path"
+      },
+      {
+        "file": "rust/board/tools/commands.py",
+        "find": "- `showaddr` by the address derived here"
+      }
+    ],
+    "sign_message": [
+      {
+        "file": "rust/crypto/src/message.rs",
+        "test": "a_message_signature_is_the_key_s_proof"
+      },
+      {
+        "file": "rust/board/tools/commands.py",
+        "find": "- the signature of a message (`signmessage`) by the key it recovers to"
+      }
+    ],
+    "show_message": [
+      {
+        "file": "rust/crypto/src/message.rs",
+        "test": "the_screen_of_a_message_signature_shows_the_message"
+      }
+    ],
+    "check_wallet": [
+      {
+        "file": "rust/crypto/src/lib.rs",
+        "test": "a_wallet_the_host_adds_is_checked"
+      },
+      {
+        "file": "rust/board/tools/commands.py",
+        "find": "- the wallet the device is asked to add"
+      }
+    ],
+    "mnemonic_is_valid": [
+      {
+        "file": "rust/crypto/src/lib.rs",
+        "test": "an_invalid_mnemonic_is_refused"
+      },
+      {
+        "file": "rust/wallet/src/mnemonic.rs",
+        "test": "an_invalid_mnemonic_gives_no_key"
+      }
+    ]
+  },
+  "notes": {
+    "INV.review-read-whole": {
+      "status": "in course",
+      "who": "the lane tx-review (change 1 of #144)",
+      "issue": "#144"
+    },
+    "DIV.review-not-whole": {
+      "status": "in course",
+      "who": "the lane tx-review (change 1 of #144)",
+      "issue": "#144"
+    },
+    "INV.host-off-until-pin": {
+      "status": "in course",
+      "who": "the lane session-authz",
+      "issue": "#143"
+    },
+    "DIV.hosts-before-pin": {
+      "status": "in course",
+      "who": "the lane session-authz",
+      "issue": "#143"
+    },
+    "CAP.sd": {
+      "status": "in course",
+      "who": "the Hermes session (the loopback as the virtual board)",
+      "issue": "#136"
+    },
+    "CAP.smartcard": {
+      "status": "in course",
+      "who": "the Hermes session (the card seat)",
+      "issue": "#137"
+    }
+  }
+}
