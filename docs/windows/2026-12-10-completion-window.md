@@ -1,7 +1,7 @@
 # Unattended window: 2026-12-10, the completion window (specte-rs)
 
 Written 2026-12-10T07:10Z (clock read in the turn that started the window: 07:04Z), with its
-checkpoint 1 of 07:40Z, by the coordinator session: opencode, Herdr agent `specte-rs-coordinator`
+checkpoint 2 of 11:30Z, by the coordinator session: opencode, Herdr agent `specte-rs-coordinator`
 (pane `w16:p41`).
 
 ## Mission
@@ -135,10 +135,10 @@ the coordinator adds lines at each wake from what the lanes find.
 | # | unit | owner (lane) | claim |
 |---|---|---|---|
 | 1 | Milestone 1 on the image of the current `main`: the image built at fixed paths, the twelve journeys on the board; the result on #53 | coordinator, by hand (`build_image.py`, `hw_worker.py`) | #53. **Done 07:22Z**: twelve of twelve (`docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md`) |
-| 2 | Milestone 2: both story suites on the board, from the image of `main`, with the wallet; unsupported, skipped and failed kept apart; the stories that assume recorded answers named | `specte-rs-board-stories` | #54 |
-| 3 | P0: the review of a transaction is complete and can be read (every output and its destination, amounts, fee, change, the inputs, the warnings of mixed wallets and unknown inputs, locktime and version, cancellation, a confirmation bound to the transaction that was reviewed); slides scroll | `specte-rs-tx-review` | new issue |
-| 4 | P0: boot, lock and what the host may ask: the table of every command in every session state, with tests and negative assertions | `specte-rs-session-authz` | new issue |
-| 5 | P0: characterization apart from genuine verification: a story and a port-map row say what they rest on; the obligations ledger is generated and feeds the work | `specte-rs-obligations` | #79, #82 |
+| 2 | Milestone 2: both story suites on the board, from the image of `main`, with the wallet; unsupported, skipped and failed kept apart; the stories that assume recorded answers named | coordinator, by hand (`hw_worker.py`, `run_stories.py`) | #54. **The proof run is made 07:46Z to 08:24Z**: 96 pass, 0 fail, 5 skipped at a step of the SD card, of 101 stories (`docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md`); the five of the card stay open |
+| 3 | P0: the review of a transaction is complete and can be read (every output and its destination, amounts, fee, change, the inputs, the warnings of mixed wallets and unknown inputs, locktime and version, cancellation, a confirmation bound to the transaction that was reviewed); slides scroll | `specte-rs-tx-review` | #144. In course: one commit and the pictures of the review on main; no pull request yet |
+| 4 | P0: boot, lock and what the host may ask: the table of every command in every session state, with tests and negative assertions | `specte-rs-session-authz` | #143. In course: #147 (the Rust model refuses the host until the PIN is set or entered), #148 for the owner's word, #149 a decision, #150 a divergence |
+| 5 | P0: characterization apart from genuine verification: a story and a port-map row say what they rest on; the obligations ledger is generated and feeds the work | `specte-rs-obligations` | #145. In course: the generator is written and not run; no pull request yet |
 | 6 | Evidence manifest of every authoritative run (candidate tree, legacy revision, simulator hash, spec revision, toolchain, lock, suites, executor, crypto backend) | `specte-rs-evidence` | #82 |
 | 7 | Gate correctness: bounded false-green regression tests for the Robot step, counts, stale outputs, skips, timeouts, build status, stale binaries, the integrated tree | `specte-rs-gate-tests` | #90, #110 |
 | 8 | The second host as a deterministic worker, measured; a persisted job queue with immutable inputs | `specte-rs-second-host` | #55, #58 |
@@ -225,3 +225,41 @@ the next units.
   lanes. Decisions for the owner: none new. Next: the gate of this pull request and its merge;
   #53; unit 2 (the story suites on this image) and a fourth lane (`specte-rs-evidence`, unit 6)
   as memory permits.
+- 2026-12-10T11:30Z, checkpoint 2 (4 h 35 min in). **`main` at `26ea44d`** (#146 of the Hermes
+  lane, 07:55Z; nothing since). The board: the image of `7d4bf6e`, which is the bytes of the image
+  of `cd4e6de` (`88ac4f67…`, 1,617,932 bytes; `build_image.py --expect` says "the image is the one
+  expected"), up; the place free. **Milestones: 1 done and closed (#53, 07:45Z); 2: the proof run
+  is made (unit 2, 07:46Z to 08:24Z, one command of the worker, no write: 96 pass, 0 fail, 5
+  skipped at a step that needs an SD card, of 101 stories in three suites); its record goes on
+  #54, where the five stories of the card stay open; 3 and 4 not begun.**
+  - **What went wrong in between.** The coordinator's session was cut off from 07:47Z to 11:21Z
+    (3 h 34 min); the run of unit 2 on the board went on by itself and ended by itself. At
+    08:55Z the usage limit of five hours of the provider fell on every lane at once: three lanes,
+    the coordinator, the Hermes lane and the research lane on one plan spent it in two hours.
+    The three lanes stopped with the exit status 1, none with a pull request ready.
+  - **What the lanes left.** `specte-rs-session-authz`: four commits pushed; **#147** (draft,
+    mergeable): the Rust model asked only the wallet whether the device is locked, and nothing
+    set that lock before a key was loaded, so a request of the host opened its screen over the
+    PIN pad of the boot and the request after it signed: reproduced with the real wallet and
+    closed in `dc6f60e`; the table of every command in every place of a session in the tree
+    (`809d4e3`, `ea7bd2c`); #148 for the owner's word (D1: the rule of the Python model and the
+    step of the gate); #149 a decision for the owner (four points); #150 a divergence. The gate
+    on the head of #147 (`617164e`, union `1c082f5`): PASS at 11:27Z. The lane is resumed at
+    11:24Z for its independent review. `specte-rs-tx-review`: one commit (`84a9240`: the
+    confirmation complete where the renderer gets it, a test that reads the pixels) and the
+    pictures of the review on `main`, banked by the coordinator (`c27d45e`); no pull request.
+    `specte-rs-obligations`: the generator written and not run, banked (`678c598`); no pull
+    request.
+  - **Rule from this, for the rest of the window:** one lane of the model at a time beside the
+    coordinator; the board, the gate and the merges are the coordinator's, by tool; the
+    coordinator's turns few and batched.
+  - Genuine functionality added: none merged yet (#147 is the first, security). Simulator
+    results: the gate of #142 and of #147, both PASS. Independent verification: the journeys and
+    the stories on the board, the signatures judged by Bitcoin Core. Open failures: none.
+    Active lanes: `specte-rs-session-authz` (resumed); `specte-rs-tx-review` and
+    `specte-rs-obligations` stopped, their work pushed. Queues: none. Memory: 7 GB available.
+  - Decisions for the owner: **#149** (what the host gets from a device that is not unlocked: four
+    points) and **#148** (the word for two files that judge the work).
+  - Next: the review and the merge of #147; the image of the new `main`; the board (the journeys,
+    then the story suites: 9 and 38 minutes); `specte-rs-obligations` and `specte-rs-tx-review`
+    resumed one after the other.
