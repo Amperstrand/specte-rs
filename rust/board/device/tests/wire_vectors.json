@@ -30,9 +30,11 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "hello"
+     "command": "hello",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
     }
-   ]
+   ],
+   "issue": "#176"
   },
   {
    "name": "a command ended by a line feed alone",
@@ -44,9 +46,11 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "hello"
+     "command": "hello",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
     }
-   ]
+   ],
+   "issue": "#176"
   },
   {
    "name": "a command ended by a carriage return alone",
@@ -58,9 +62,11 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "hello"
+     "command": "hello",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
     }
-   ]
+   ],
+   "issue": "#176"
   },
   {
    "name": "the client's form: the start-over and the command in one write",
@@ -201,9 +207,11 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "getlabel\n\ngetlabel"
+     "command": "getlabel\n\ngetlabel",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'getlabel\\n\\ngetlabel'\r\n"
     }
-   ]
+   ],
+   "issue": "#176"
   },
   {
    "name": "CRLF is looked for before two carriage returns start over",
@@ -215,9 +223,11 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "getlabel\r\rgetlabel"
+     "command": "getlabel\r\rgetlabel",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'getlabel\\r\\rgetlabel'\r\n"
     }
-   ]
+   ],
+   "issue": "#176"
   },
   {
    "name": "of two commands in one read the second is thrown away",
@@ -229,9 +239,11 @@
      "after": 1,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "hello"
+     "command": "hello",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
     }
-   ]
+   ],
+   "issue": "#176"
   },
   {
    "name": "an end that comes in two reads ends two commands",
@@ -288,9 +300,11 @@
      "after": 4,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     "command": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'\r\n"
     }
-   ]
+   ],
+   "issue": "#176"
   },
   {
    "name": "over 240 bytes the legacy echoes the hundred bytes that follow them",
@@ -309,9 +323,11 @@
      "after": 8,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'\r\n",
-     "command": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+     "command": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'\r\n"
     }
-   ]
+   ],
+   "issue": "#176"
   },
   {
    "name": "the wallets of the device",
@@ -338,9 +354,11 @@
      "tap": null,
      "reply": "ACK\r\nc5edb8dd212bfd63a99235e93d8b0aff813b1054891d4a471285c0461b379498ba05cd92e30276b254228512e93e704f6c258d52507312f1d0d7de5e28dd56e2776a3874bd446b3c5674215f050bdc7d2a896cc6034c055abf6cd92e398a2c92b3a21b2015dca084b0bf1ca2b51082efbd9e0da2c7885871bdc31f50c5cc3f91dc184ba779681c80a7b587be64c8f095b5634bba3600b70d123f00e992e501e80c2a6156b7270c86cd858abde1c5979011b796f4e3bf52c58afebbec9296bb0bf8065880c3aa953b\r\n",
      "command": "getrandom 200",
-     "shape": "[0-9a-f]{400}\\r\\n"
+     "shape": "[0-9a-f]{400}\\r\\n",
+     "the_port": "ACK\r\nsuccess\r\n"
     }
-   ]
+   ],
+   "issue": "the recorded wallet answers success to a valid getrandom count: its stories hold the two refusals alone (a difference of the recorded answer, said and not fixed)"
   },
   {
    "name": "the words of a mnemonic the host sends, refused by the user",
@@ -371,9 +389,11 @@
      "after": 3,
      "tap": null,
      "reply": "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n",
-     "command": "set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+     "command": "set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+     "the_port": "ACK\r\nerror: Can't find matching app for this request:\n\n b'set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon'\r\n"
     }
-   ]
+   ],
+   "issue": "#176"
   },
   {
    "name": "the acknowledgement comes before the user is asked",

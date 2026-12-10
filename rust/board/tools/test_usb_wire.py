@@ -1,0 +1,378 @@
+#!/usr/bin/env python3
+"""The wire of Specter-DIY at the port of the Rust device (#138, the serial road).
+
+  .venv/bin/python -m unittest discover -s rust/board/tools -p 'test_usb_wire.py'
+
+The port is the loopback of the device crate with `--usb` (`usb_wire.Port`). What is held
+against it:
+
+- the vectors of the oracle (`rust/board/device/tests/wire_vectors.json`): the same writes, and
+  the bytes the legacy simulator wrote, case by case. Where the port writes something else it
+  is a known difference with its issue, said in the vectors; a difference that is new fails;
+- the wire cannot confirm: a `sign` over it is acknowledged and then waits for a tap on the
+  console, answers `error: User cancelled` on `Cancel` and the PSBT on `Confirm`, and a line
+  that carries a confirm label is a request like any other;
+- the console is not on the wire: `!fb`, `!identity`, `!wipe`, `quit`, a JSON line and
+  `set_mnemonic` are commands no app of the legacy knows, and the device stays as it was;
+- a closed device answers what the model answers (#147), in the legacy's framing;
+- the legacy's own serial client (`hwidevice.py` of the oracle tree) speaks to the port through
+  a pseudo-terminal that `socat` bridges to it.
+
+The first class needs no device. The others need the loopback (built, or cargo on the PATH);
+the two that sign need a node of Bitcoin Core too (`bitcoind`, `bitcoin-cli` on the PATH); each
+is skipped with what it needs when that is not there. The serial-port test needs `socat`,
+`pyserial` (requirements.txt), the oracle tree (`SPECTER_LEGACY_ROOT`, or
+`~/specte-virt/ref/simulator-root` on ai-legion-small) and `hwilib`, which comes with the `hwi`
+package of PyPI and is not in requirements.txt: this test alone imports it, through
+`hwidevice.py`.
+
+Every key is the test mnemonic of the stories, every transaction is made by a regtest node of
+the test and dies with it. No board is touched.
+"""
+
+from __future__ import annotations
+
+import importlib
+import importlib.util
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import journey  # noqa: E402
+import loopback_console  # noqa: E402
+import usb_wire  # noqa: E402
+
+ROOT = HERE.parents[2]
+EXAMPLE = HERE.parents[0] / "device" / "examples" / "loopback.rs"
+VECTORS = HERE.parents[0] / "device" / "tests" / "wire_vectors.json"
+FINGERPRINT = journey.TEST_FINGERPRINT
+# a second mnemonic of twelve words (a public vector): the key must not become it
+OTHER_WORDS = "legal winner thank year wave sausage worth useful legal winner thank yellow"
+ACK = usb_wire.text(usb_wire.ACK)
+
+
+def vectors() -> dict:
+    return json.loads(VECTORS.read_text(encoding="utf-8"))
+
+
+def legacy_root() -> Path | None:
+    """The oracle tree: the one named, the one of ai-legion-small, the one of the harness."""
+    named = os.environ.get("SPECTER_LEGACY_ROOT")
+    places = (named, os.path.expanduser("~/specte-virt/ref/simulator-root"), "/root/src/specter-diy")
+    return next((Path(place) for place in places if place and (Path(place) / "hwidevice.py").is_file()), None)
+
+
+def what_came(sock: socket.socket, seconds: float) -> bytes:
+    """All that is on the connection, waited for `seconds` at most; the connection stays open."""
+    came = b""
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        try:
+            data = sock.recv(65536)
+            if not data:
+                break
+            came += data
+        except BlockingIOError:
+            time.sleep(0.02)
+    return came
+
+
+class TheConsoleTool(unittest.TestCase):
+    """`loopback_console.py --usb`: one argument, one call."""
+
+    def test_usb_adds_the_address_after_the_wallet_flag(self) -> None:
+        self.assertEqual(
+            loopback_console.command_for(Path("/x/loopback"), True, usb="127.0.0.1:8789"),
+            ["/x/loopback", "--wallet=real", "--usb=127.0.0.1:8789"],
+        )
+        self.assertEqual(
+            loopback_console.command_for(None, False, usb="127.0.0.1:8790", build=lambda: ["/built"]),
+            ["/built", "--usb=127.0.0.1:8790"],
+        )
+        self.assertEqual(loopback_console.command_for(Path("/x/loopback"), False), ["/x/loopback"])
+
+    def test_the_example_reads_the_flag_the_tool_writes(self) -> None:
+        self.assertIn(f'arg.strip_prefix("{loopback_console.USB_FLAG}=")', EXAMPLE.read_text())
+
+    def test_an_address_in_use_is_told_apart_from_a_free_one(self) -> None:
+        with socket.socket() as held:
+            held.bind(("127.0.0.1", 0))
+            held.listen(1)
+            address = f"127.0.0.1:{held.getsockname()[1]}"
+            self.assertTrue(loopback_console.usb_taken(address))
+        self.assertFalse(loopback_console.usb_taken(address))
+
+
+class WithAPort:
+    """A port of the loopback, at its main menu unless the test says otherwise."""
+
+    real = False
+    to_the_menu = True
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.loopback = usb_wire.the_loopback()
+        cls.scratch = tempfile.TemporaryDirectory(prefix="usb-wire-test-")
+        cls.port = usb_wire.Port(usb_wire.a_free_port(), real=cls.real, out=Path(cls.scratch.name))
+        if cls.to_the_menu:
+            cls.port.to_the_menu()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.port.close()
+        cls.scratch.cleanup()
+
+    def asks(self, request: bytes, tap: str | None = None) -> list[str]:
+        """The request on the wire; said: the exchanges, each with its ACK."""
+        return usb_wire.answers(self.port.asks([request], tap))
+
+
+class ThePortOnTheWire(WithAPort, unittest.TestCase):
+    """The vectors of the oracle against the port: the same writes, the same bytes."""
+
+    def test_every_case_of_the_oracle_is_answered_as_the_oracle_did(self) -> None:
+        same = 0
+        for case in vectors()["cases"]:
+            with self.subTest(case=case["name"]):
+                writes = [usb_wire.bytes_of(data) for data in case["writes"]]
+                tap = next((exchange.get("tap") for exchange in case["exchanges"] if exchange.get("tap")), None)
+                got = usb_wire.exchanges_of(self.port.asks(writes, tap))
+                marks = usb_wire.verdicts(case, got)
+                same += max(marks, key=usb_wire.WORST.get) == "same"
+                self.assertNotIn(
+                    "new", marks,
+                    f"{case['name']}: the port wrote {[e['reply'] for e in got]!r}, "
+                    f"the oracle {[e['reply'] for e in case['exchanges']]!r}",
+                )
+        self.assertEqual(same, len(vectors()["cases"]) - self.held_as_known(), "every other case is "
+                                                                               "the same bytes")
+
+    @staticmethod
+    def held_as_known() -> int:
+        return sum(bool(case.get("issue")) for case in vectors()["cases"])
+
+    def test_a_known_difference_still_differs(self) -> None:
+        """The day the port writes the oracle's bytes for a case held as a known difference,
+        the entry of the vectors is stale: this says so."""
+        stale = []
+        for case in vectors()["cases"]:
+            if not case.get("issue"):
+                continue
+            writes = [usb_wire.bytes_of(data) for data in case["writes"]]
+            got = usb_wire.exchanges_of(self.port.asks(writes))
+            if all(mine["reply"] == exchange["reply"] for mine, exchange in zip(case["exchanges"], got)):
+                stale.append(case["name"])
+        self.assertEqual(stale, [], "the port answers as the oracle does now: drop `the_port` and "
+                                    "`issue` of these cases in wire_vectors.json")
+
+    def test_the_vectors_are_the_oracles(self) -> None:
+        names = [case["name"] for case in vectors()["cases"]]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(len(names), 31)
+        self.assertEqual(vectors()["oracle"]["application"]["commit"][:7], "fa39eb7")
+
+
+def a_sign_waiting(port: usb_wire.Port, request: bytes, seconds: float = 1.5) -> socket.socket:
+    """The request on a connection of its own. Nothing but the ACK may come in `seconds`:
+    the wire confirms nothing by itself."""
+    sock = socket.create_connection(port.address, timeout=5)
+    sock.setblocking(False)
+    sock.sendall(request)
+    came = what_came(sock, seconds)
+    if came != usb_wire.ACK:
+        sock.close()
+        raise AssertionError(f"the device wrote {came[:200]!r} before anyone tapped")
+    return sock
+
+
+def a_psbt_of_the_device(core: journey.Core) -> bytes:
+    """A transaction of the device's account, as the journeys make one."""
+    return (journey.a_transaction_of_the_device(core) or "").encode("ascii")
+
+
+class WithTheRealWallet(WithAPort):
+    """The port with the real wallet behind the model's `Crypto` seam, and a node of Core."""
+
+    real = True
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        if any(shutil.which(tool) is None for tool in ("bitcoind", "bitcoin-cli")):
+            raise unittest.SkipTest("the device signs for real and Core judges it: bitcoind and "
+                                    "bitcoin-cli are not on the PATH")
+        super().setUpClass()
+        cls.core = journey.Core(shutil.which("bitcoind"))
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        super().tearDownClass()
+        cls.core.stop()
+
+
+class TheWireCannotConfirm(WithTheRealWallet, unittest.TestCase):
+    """Production communication does not bypass the user: the wire has no confirm label.
+
+    A connection is closed by the test that opened it, whatever comes: the port serves one
+    connection at a time, and one left open would hold every test after it."""
+
+    def test_a_sign_waits_for_a_tap_and_is_refused_on_cancel(self) -> None:
+        sock = a_sign_waiting(self.port, b"sign " + a_psbt_of_the_device(self.core) + b"\r\n")
+        self.addCleanup(sock.close)
+        shown = self.port.console_says()
+        templates = [event.get("template") for event in shown if event.get("event") == "screen"]
+        self.assertIn("transaction", templates, shown)
+        self.assertNotIn("alert", templates, "nothing was signed before the user tapped")
+        self.port.tap("Cancel")
+        self.assertEqual(what_came(sock, 10), b"error: User cancelled\r\n")
+
+    def test_a_sign_is_answered_with_the_psbt_once_confirmed(self) -> None:
+        sock = a_sign_waiting(self.port, b"sign " + a_psbt_of_the_device(self.core) + b"\r\n")
+        self.addCleanup(sock.close)
+        self.port.console_says()
+        for _ in range(8):
+            self.port.device.command(json.dumps({"cmd": "click", "text": "Confirm"}))
+            came = what_came(sock, 1.5)
+            if came:
+                self.assertTrue(came.startswith(b"cHNi"), came[:80])
+                self.assertTrue(came.endswith(b"\r\n"), came[-20:])
+                judged = usb_wire.judge(self.core, came[:-2])
+                self.assertTrue(judged.get("complete"), judged)
+                self.assertTrue(judged.get("signatures"), judged)
+                return
+        self.fail("eight taps of Confirm, and the request is still waiting")
+
+    def test_a_line_that_carries_a_confirm_label_confirms_nothing(self) -> None:
+        psbt = a_psbt_of_the_device(self.core).decode("ascii")
+        # the console line of the harness, sign and its label, sent as a command of the wire
+        line = json.dumps({"cmd": "host", "request": "sign " + psbt, "confirm": "Confirm"})
+        answer = self.asks(line.encode("ascii") + b"\r\n")
+        self.assertEqual(len(answer), 1, answer)
+        self.assertTrue(answer[0].startswith(ACK + "error: Can't find matching app"), answer[0][:120])
+        self.assertLess(len(answer[0]), 200, "no PSBT came back: only the line of the error")
+        # and the device waits for nobody
+        self.assertEqual(self.asks(b"fingerprint\r\n"), [f"{ACK}{FINGERPRINT}\r\n"])
+
+
+class TheConsoleIsNotOnTheWire(WithTheRealWallet, unittest.TestCase):
+    """The wire has the commands of the legacy's table and nothing of the console."""
+
+    LINES = [
+        b"!fb\r\n", b"!identity\r\n", b"!wipe\r\n", b"!reset\r\n", b"quit\r\n",
+        b'{"cmd":"wipe"}\r\n',
+        b'{"cmd":"host","request":"fingerprint"}\r\n',
+        b'{"cmd":"host","request":"fingerprint","confirm":"Confirm"}\r\n',
+        b'{"cmd":"mnemonic","value":"' + OTHER_WORDS.encode() + b'"}\r\n',
+        b'{"cmd":"click","text":"Lock device"}\r\n',
+        b"set network main\r\n",
+    ]
+
+    def test_every_line_of_the_console_is_a_request_no_app_knows(self) -> None:
+        before = self.asks(b"fingerprint\r\n")
+        self.assertEqual(before, [f"{ACK}{FINGERPRINT}\r\n"])
+        for line in self.LINES:
+            with self.subTest(line=line[:48]):
+                answer = self.asks(line)
+                self.assertEqual(len(answer), 1, answer)
+                self.assertTrue(answer[0].startswith(ACK + "error: "), answer[0][:120])
+                self.assertEqual(self.asks(b"fingerprint\r\n"), before, "the device is as it was")
+
+    def test_set_mnemonic_from_a_host_is_refused_and_the_key_stays(self) -> None:
+        before = self.asks(b"fingerprint\r\n")
+        self.assertEqual(before, [f"{ACK}{FINGERPRINT}\r\n"])
+        answer = self.asks(b"set_mnemonic " + OTHER_WORDS.encode() + b"\r\n")
+        self.assertEqual(len(answer), 1, answer)
+        self.assertTrue(answer[0].startswith(ACK + "error: Can't find matching app for this request:"), answer[0])
+        self.assertEqual(self.asks(b"fingerprint\r\n"), before, "the words did not become the key")
+
+
+class AClosedDevice(WithAPort, unittest.TestCase):
+    """What a host gets from a device that is not unlocked: what the model answers since #147,
+    in the legacy's framing. The policy is the owner's (#149): the bytes are pinned, not chosen."""
+
+    to_the_menu = False
+    LOCKED = f"{ACK}error: Device is locked\r\n"
+
+    def test_a_fresh_device_refuses_before_its_pin(self) -> None:
+        self.assertEqual(self.asks(b"fingerprint\r\n"), [self.LOCKED])
+        self.assertEqual(self.asks(b"xpub m/84h/1h/0h\r\n"), [self.LOCKED])
+        self.assertEqual(self.asks(b"setlabel Name\r\n"), [self.LOCKED], "no screen opens for it")
+        self.assertEqual(self.asks(b"\r\n"), [f"{ACK}\r\n"], "the empty command is framing, not a request")
+
+    def test_a_locked_device_refuses_as_a_fresh_one_does(self) -> None:
+        self.port.to_the_menu()
+        self.assertEqual(self.asks(b"fingerprint\r\n"), [f"{ACK}{FINGERPRINT}\r\n"])
+        self.port.device.command(json.dumps({"cmd": "click", "text": "Lock device"}))
+        self.assertEqual(self.asks(b"fingerprint\r\n"), [self.LOCKED])
+
+
+class OneRequestAtATime(WithAPort, unittest.TestCase):
+
+    def test_the_wire_is_answered_busy_while_the_console_holds_a_request(self) -> None:
+        self.port.device.ask(json.dumps({"cmd": "host", "request": "setlabel Busy"}))
+        self.assertEqual(self.asks(b"getlabel\r\n"), [f"{ACK}error: Device is busy\r\n"])
+        events, _ = self.port.device.ask(json.dumps({"cmd": "click", "text": "Cancel"}))
+        refused = [event for event in events if event.get("event") == "host"]
+        self.assertEqual([event["result"] for event in refused], ["error: User cancelled"])
+        self.assertEqual(self.asks(b"getlabel\r\n"), [f"{ACK}Specter-DIY\r\n"], "the wire is free again")
+
+
+class TheLegacyClientOverASerialPort(WithAPort, unittest.TestCase):
+
+    def test_the_legacy_serial_client_speaks_to_the_port_through_a_pty(self) -> None:
+        socat = shutil.which("socat")
+        if socat is None:
+            raise unittest.SkipTest("socat is not on the PATH (apt install socat)")
+        tree = legacy_root()
+        if tree is None:
+            raise unittest.SkipTest("the oracle tree is not here: name it in SPECTER_LEGACY_ROOT "
+                                    "(hwidevice.py is the legacy's own client)")
+        try:
+            import serial  # noqa: F401  (pyserial: requirements.txt)
+
+            importlib.import_module("hwilib")
+        except ImportError as error:
+            raise unittest.SkipTest(f"pyserial and hwilib are needed (uv pip install hwi): {error}") from None
+        spec = importlib.util.spec_from_file_location("hwidevice", tree / "hwidevice.py")
+        assert spec is not None and spec.loader is not None
+        hwidevice = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(hwidevice)
+        host, port = self.port.address
+        with tempfile.TemporaryDirectory(prefix="specte-usb-") as tmp:
+            link = os.path.join(tmp, "specter-usb")
+            # the README of the board's tools: a pseudo-terminal bridged to the port of the loopback
+            bridge = subprocess.Popen(
+                [socat, "-d", "-d", f"pty,raw,echo=0,link={link}", f"tcp:{host}:{port}"],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                start_new_session=True)
+            try:
+                deadline = time.monotonic() + 10
+                while not os.path.exists(link) and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                self.assertTrue(os.path.exists(link), "socat made no pseudo-terminal")
+                device = hwidevice.SpecterUSBDevice(link)
+                self.assertEqual(device.query("getlabel", 5), "Specter-DIY")
+                self.assertEqual(device.query("fingerprint", 5), FINGERPRINT)
+                unknown = device.query("hello there", 5)
+                self.assertTrue(unknown.startswith("error: Can't find matching app for this request:"), unknown)
+                self.assertEqual(device.query("", 5), "", "an empty command answers an empty line")
+            finally:
+                bridge.terminate()
+                try:
+                    bridge.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    bridge.kill()
+                    bridge.wait()
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

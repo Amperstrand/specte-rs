@@ -159,11 +159,12 @@ CASES: list[tuple[str, list[bytes], list[tuple[int, str | None, object]]]] = [
 
 
 def ask(address: tuple[str, int], writes: list[bytes], tap=None, pause: float = PAUSE,
-        settle: float = SETTLE) -> dict:
+        settle: float = SETTLE, tap_name: str | None = None) -> dict:
     """One connection: the writes with a pause after each, and all that came back.
 
     Said: when each read came (seconds after the first write), how many bytes had come after
-    each write, and when the user was asked, if it was: after the ACK, never before."""
+    each write, and when the user was asked (`tap`, asked by the name of what was tapped), if
+    it was: after the ACK, never before."""
     sock = socket.create_connection(address, timeout=5)
     sock.setblocking(False)
     reads: list[tuple[float, bytes]] = []
@@ -203,7 +204,8 @@ def ask(address: tuple[str, int], writes: list[bytes], tap=None, pause: float = 
         drain(settle)
     finally:
         sock.close()
-    return {"writes": [bytes(data) for data in writes], "reads": reads, "marks": marks, "tapped": tapped}
+    return {"writes": [bytes(data) for data in writes], "reads": reads, "marks": marks,
+            "tapped": tapped, "tap": tap_name if tapped is not None else None}
 
 
 def exchanges_of(answer: dict) -> list[dict]:
@@ -231,6 +233,7 @@ def exchanges_of(answer: dict) -> list[dict]:
         exchange["after"] = after[0]
     if answer["tapped"] is not None:
         out[0]["tapped"] = answer["tapped"]
+        out[0]["tap"] = answer["tap"]
     return out
 
 
@@ -321,7 +324,7 @@ class Oracle:
         return {key: info.get(key) for key in ("code", "application", "tree", "binary")}
 
     def asks(self, writes: list[bytes], tap: str | None = None, **how) -> dict:
-        return ask(ORACLE, writes, tap=(lambda: self.tap(tap)) if tap else None, **how)
+        return ask(ORACLE, writes, tap=(lambda: self.tap(tap)) if tap else None, tap_name=tap, **how)
 
     def close(self) -> None:
         self.session.close()
@@ -373,7 +376,7 @@ class Port:
         return self.device.control("!identity")
 
     def asks(self, writes: list[bytes], tap: str | None = None, **how) -> dict:
-        answer = ask(self.address, writes, tap=(lambda: self.tap(tap)) if tap else None, **how)
+        answer = ask(self.address, writes, tap=(lambda: self.tap(tap)) if tap else None, tap_name=tap, **how)
         self.console_says()
         return answer
 
@@ -386,6 +389,40 @@ def a_free_port() -> tuple[str, int]:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         return "127.0.0.1", probe.getsockname()[1]
+
+
+def loopback_program() -> str | None:
+    """The loopback, built already: the one SPECTER_LOOPBACK names, or the example cargo put in
+    a build directory it uses here. `None` leaves the port to `cargo host-run`
+    (`console.LoopbackPort`), which builds it."""
+    named = os.environ.get("SPECTE_LOOPBACK")
+    if named:
+        return named
+    import platform
+    homes = [os.environ.get("CARGO_TARGET_DIR"), str(BOARD / "target"), str(ROOT / "rust" / "target")]
+    machine = platform.machine()
+    triple = {"x86_64": "x86_64-unknown-linux-gnu", "aarch64": "aarch64-unknown-linux-gnu"}.get(machine)
+    if triple is None:
+        return None
+    for home in homes:
+        if not home:
+            continue
+        built = Path(home) / triple / "debug" / "examples" / "loopback"
+        if built.is_file():
+            return str(built)
+    return None
+
+
+def the_loopback() -> str:
+    """The loopback program for a test: built already, or through cargo when cargo is there.
+    `unittest.SkipTest` when neither is."""
+    import unittest
+    program = loopback_program()
+    if program is None and shutil.which("cargo") is None:
+        raise unittest.SkipTest("no loopback is built and cargo is not on the PATH: build it with "
+                                "`cd rust/board && cargo host-test -p specte-device --no-run`, or name "
+                                "one in SPECTE_LOOPBACK")
+    return program or "cargo host-run"
 
 
 # record: the oracle makes the vectors.
@@ -455,11 +492,14 @@ def the_body(reply: str) -> str:
 
 def verdicts(case: dict, got: list[dict]) -> list[str]:
     """Of each exchange: `same`, `shape`, `known` (the port's reply is the one the vectors hold
-    for it, with its issue) or `new`."""
-    if [(e["after"], e.get("tap")) for e in got] != [(e["after"], e.get("tap")) for e in case["exchanges"]]:
+    for it, with its issue) or `new`. A case with no exchange is `same` when the port made none."""
+    meant = case["exchanges"]
+    if not meant:
+        return ["same"] if not got else ["new"]
+    if [(e["after"], e.get("tap")) for e in got] != [(e["after"], e.get("tap")) for e in meant]:
         return ["new"]
     out = []
-    for expected, exchange in zip(case["exchanges"], got):
+    for expected, exchange in zip(meant, got):
         if expected["reply"] == exchange["reply"]:
             out.append("same")
         elif expected.get("shape") and Shape(expected["shape"]).holds(the_body(exchange["reply"])):
@@ -494,14 +534,15 @@ def replay(args) -> int:
                          "port": [e["reply"] for e in got], "verdict": worst, "exchanges": marks})
             print("\n".join(lines_of(case["name"], answer)))
             print(f"    {worst}" + (f" ({case['issue']})" if worst == "known" else ""), flush=True)
-            if args.pin and worst in ("known", "new"):
+            if args.pin and worst in ("known", "new") and (not args.only or case["name"] in args.only):
                 for expected, exchange in zip(case["exchanges"], got):
                     if expected["reply"] != exchange["reply"]:
                         expected["the_port"] = exchange["reply"]
                 case["issue"] = args.pin
         if args.pin:
             VECTORS.write_text(json.dumps(vectors, indent=1) + "\n", encoding="utf-8")
-            print(f"pinned in {VECTORS}: the port's replies where they differ, as {args.pin}")
+            said = f"the cases named by --only: {sorted(args.only)}" if args.only else "every case"
+            print(f"pinned in {VECTORS}: the port's replies where they differ, as {args.pin!r} ({said})")
         report = {"began": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "identity": port.say(),
                   "cases": rows}
         (out / "port.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
@@ -542,12 +583,14 @@ def a_psbt(core: journey.Core) -> bytes:
 
 def judge(core: journey.Core, signed: bytes) -> dict:
     """Core on what a device signed, as the journeys judge it (journey.Core.judge), and the
-    signature of every input as Core reads it back from the transaction it finalized."""
+    signature of every input as Core reads it back from the transaction it finalized. The node
+    of a run has no index of its transactions: the raw one is read through the block the
+    miner's wallet names."""
     said = core.judge(text(signed))
     if not said.get("complete"):
         return said
-    raw = core.call("getrawtransaction", said["txid"])
-    transaction = core.ask("decoderawtransaction", raw)
+    block = core.ask("gettransaction", said["txid"], wallet="miner").get("blockhash")
+    transaction = core.ask("decoderawtransaction", core.call("getrawtransaction", said["txid"], "false", block))
     said["signatures"] = [vin.get("txinwitness", []) or [vin.get("scriptSig", {}).get("hex", "")]
                           for vin in transaction["vin"]]
     return said
@@ -658,6 +701,8 @@ def main() -> int:
     parser.add_argument("--pin", metavar="ISSUE",
                         help="replay: write the port's replies into the vectors where they differ, "
                              "as a known difference of that issue")
+    parser.add_argument("--only", action="append", default=[], metavar="CASE",
+                        help="replay --pin: pin these cases alone")
     parser.add_argument("--port", type=int, default=BESIDE_THE_ORACLE,
                         help="prove: where the port listens beside the oracle")
     parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
