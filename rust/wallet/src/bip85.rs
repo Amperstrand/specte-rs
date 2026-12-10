@@ -1,20 +1,19 @@
-//! BIP-85 the way the legacy firmware derives it: the `bip85` of the embit vendored in the
-//! firmware (f469-disco/libs/common/embit/src/embit/bip85.py, at eb6104fd), which is the
-//! draft BIP-85 was before it was finished, and **not** BIP-85 as published.
-//!
-//! The two do not give the same words for any key and index. The published one derives
-//! `HMAC-SHA512(key = the root key, "bip-entropy-from-k" ‖ index)`. The firmware derives
-//! `m/83696968h/<application>h/…h` first, and takes `HMAC-SHA512(key = "bip-entropy-from-k",
-//! the private key there)` (`derive_entropy`, :14-21). For the test mnemonic of the spec, a
-//! 12-word mnemonic at index 1: the firmware gives `sing slogan bar group …`, the published
-//! BIP-85 `mirror gap margin pear …`. The firmware is the oracle, so this is what the
-//! device derives.
+//! BIP-85, as published (bip-0085.mediawiki) and as the legacy firmware derives it. The
+//! `bip85` of the embit vendored in the firmware
+//! (f469-disco/libs/common/embit/src/embit/bip85.py, at eb6104fd) is the published one: the
+//! private key at `m/83696968h/<application>h/…h`, then `HMAC-SHA512(key =
+//! "bip-entropy-from-k", message = that key)` (`derive_entropy`, :14-21). This module is
+//! held to the test vectors of the BIP and to the answers of the firmware's own module for
+//! the test mnemonic of the spec: the same words, keys and bytes.
 //!
 //! **Why code of our own** (AGENTS.md: a crate in use before code of our own, and an issue
-//! that says why): the crates of the ecosystem that derive BIP-85 (`bip85`, `bip85_extended`)
-//! derive the published one, and none derives the firmware's. Issue: #171. The primitives
-//! are the crates': BIP-32 is [`HdKey`], HMAC-SHA512 is `bitcoin::hashes`, the words are the
-//! `bip39` crate's, the text of a key is base58.
+//! that says why): #171. The crates of the ecosystem that derive BIP-85 need an operating
+//! system: `bip85_extended` 1.1.0 uses `std::fmt` and `FromStr` and does not build for
+//! `thumbv7em-none-eabihf`, and `bip85` 0.1.1 is on another `bitcoin` than this crate. The
+//! firmware has no operating system, so the composition stays, about sixty lines over the
+//! crates' BIP-32 ([`HdKey`]), HMAC-SHA512 (`bitcoin::hashes`), words (`bip39`) and base58.
+//! Where the tests run it is held to `bip85_extended` 1.1.0 (MIT): the host and the board
+//! derive with the same lines, and the lines are asked to agree with the crate.
 //!
 //! Four derivations, as the BIP-85 app of the legacy saves them (`src/apps/bip85.py`): a
 //! mnemonic of 12, 18 or 24 words (:107-109), a WIF private key (:146), a master private
@@ -51,8 +50,8 @@ const XPRV: [u8; 4] = [0x04, 0x88, 0xad, 0xe4];
 /// (`PrivateKey.network`, ec.py:129-139).
 const WIF_MAIN: u8 = 0x80;
 
-/// `derive_entropy` of the firmware (:14-21): 64 bytes of HMAC-SHA512, keyed with
-/// `bip-entropy-from-k` itself, over the 32 bytes of the private key at
+/// `derive_entropy` of the BIP and of the firmware (:14-21): 64 bytes of HMAC-SHA512,
+/// keyed with `bip-entropy-from-k` itself, over the 32 bytes of the private key at
 /// `m/83696968h/<app>h/…h`. A step of the path from 2^31 on is a `ValueError`, as it is
 /// there.
 fn derive_entropy(root: &HdKey, app: u32, path: &[u32]) -> Result<Zeroizing<[u8; 64]>, Error> {
@@ -124,17 +123,57 @@ mod tests {
 
     /// The test mnemonic of the spec: public test material.
     const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+    /// The root key of the first test vector of BIP-32: the key of every test vector of BIP-85.
+    const BIP_ROOT: &str = "xprv9s21ZrQH143K2LBWUUQRFXhucrQqBpKdRRxNVq2zBqsx8HVqFk2uYo8kmbaLLHRdqtQpUm98uKfu3vca1LqdGhUtyoFnCNkfmXRyPXLjbKb";
 
     fn root() -> HdKey {
         mnemonic::root_key(WORDS, "").expect("root key")
     }
 
-    /// What `embit.bip85` of the firmware gives for the test mnemonic. Each line was taken
-    /// by running the module of the legacy's tree under CPython, not from this crate
-    /// (`rust/board/tools/legacy_files.py`, which writes them with `--out`): the oracle of
-    /// this module.
+    fn bip_root() -> HdKey {
+        HdKey::parse(BIP_ROOT).expect("the root of the vectors of the BIP")
+    }
+
+    /// The test vectors of BIP-85 itself (bip-0085.mediawiki, v2.1.1): the entropy of its
+    /// two first cases, and the four applications the app of the legacy saves.
     #[test]
-    fn the_words_are_the_firmware_s_not_the_published_bip85() {
+    fn the_vectors_of_the_bip() {
+        let root = bip_root();
+        for (index, entropy) in [
+            (0, "efecfbccffea313214232d29e71563d941229afb4338c21f9517c41aaa0d16f00b83d2a09ef747e7a64e8e2bd5a14869e693da66ce94ac2da570ab7ee48618f7"),
+            (1, "70c6e3e8ebee8dc4c0dbba66076819bb8c09672527c4277ca8729532ad711872218f826919f6b67218adde99018a6df9095ab2b58d803b5b93ec9802085a690e"),
+        ] {
+            let found = derive_entropy(&root, 0, &[index]).expect("entropy");
+            assert_eq!(hex_text(&found[..]), entropy, "the entropy of the BIP at m/83696968h/0h/{index}h");
+        }
+        for (words, mnemonic) in [
+            (12, "girl mad pet galaxy egg matter matrix prison refuse sense ordinary nose"),
+            (18, "near account window bike charge season chef number sketch tomorrow excuse sniff circle vital hockey outdoor supply token"),
+            (24, "puppy ocean match cereal symbol another shed magic wrap hammer bulb intact gadget divorce twin tonight reason outdoor destroy simple truth cigar social volcano"),
+        ] {
+            assert_eq!(derive_mnemonic(&root, words, 0).expect("mnemonic"), mnemonic, "{words} words at index 0");
+        }
+        assert_eq!(derive_wif(&root, 0).expect("wif"), "Kzyv4uF39d4Jrw2W7UryTHwZr1zQVNk4dAFyqE6BuMrMh1Za7uhp", "the WIF of the BIP");
+        assert_eq!(
+            derive_xprv(&root, 0).expect("xprv"),
+            "xprv9s21ZrQH143K2srSbCSg4m4kLvPMzcWydgmKEnMmoZUurYuBuYG46c6P71UGXMzmriLzCCBvKQWBUv3vPB3m1SATMhp3uEjXHJ42jFg7myX",
+            "the xprv of the BIP"
+        );
+        assert_eq!(
+            derive_hex(&root, 64, 0).as_ref().map(|found| hex_text(found)),
+            Ok(String::from(
+                "492db4698cf3b73a5a24998aa3e9d7fa96275d85724a91e71aa2d645442f878555d078fd1f1f67e368976f04137b1f7a0d19232136ca50c44614af72b5582a5c"
+            )),
+            "the 64 bytes of the BIP"
+        );
+    }
+
+    /// What `embit.bip85` of the firmware gives for the test mnemonic of the spec: the
+    /// published BIP-85, as the vectors above say. Each line was taken by running the
+    /// module of the legacy's tree under CPython, not from this crate
+    /// (`rust/board/tools/legacy_files.py`, which writes them with `--out`).
+    #[test]
+    fn the_answers_of_the_firmware_for_the_test_mnemonic() {
         let root = root();
         for (words, index, expected) in [
             (12, 0, "prosper short ramp prepare exchange stove life snack client enough purpose fold"),
@@ -146,28 +185,19 @@ mod tests {
         ] {
             assert_eq!(derive_mnemonic(&root, words, index).expect("mnemonic"), expected, "{words} words at {index}");
         }
-        // the published BIP-85 gives other words for the same key and index: the module
-        // does not derive that one
-        let published = |index: u32| {
-            let mut engine = HmacEngine::<sha512::Hash>::new(
-                &root.secret_key().expect("private").secret_bytes(),
-            );
-            HashEngine::input(&mut engine, b"bip-entropy-from-k");
-            HashEngine::input(&mut engine, &index.to_be_bytes());
-            let hmac = Hmac::from_engine(engine);
-            let entropy = hmac.as_byte_array();
-            Mnemonic::from_entropy_in(Language::English, &entropy[..16]).expect("mnemonic").to_string()
-        };
-        assert_eq!(
-            published(1),
-            "mirror gap margin pear dignity robot property amount depend slim casino idle"
-        );
-        assert_ne!(published(1), derive_mnemonic(&root, 12, 1).expect("mnemonic"));
+        // the key of the xprv is the second half of the entropy, its chain code the first
+        let entropy = derive_entropy(&root, APP_XPRV, &[1]).expect("entropy");
+        let mut raw = [0u8; 78];
+        raw[..4].copy_from_slice(&XPRV);
+        raw[13..45].copy_from_slice(&entropy[..32]);
+        raw[46..78].copy_from_slice(&entropy[32..]);
+        assert_eq!(HdKey::from_raw(raw).expect("key"), HdKey::parse(&derive_xprv(&root, 1).expect("xprv")).expect("parsed"));
     }
 
     /// The WIF, the master private key and the entropy the firmware derives from the test
-    /// mnemonic: its own shapes, with the prefixes of main on any network. Taken like the
-    /// words.
+    /// mnemonic: the shapes of the BIP, with the prefixes of main on any network, as the
+    /// firmware writes them (`HDKey.key` without a version, bip32.py:33-37;
+    /// `PrivateKey.network`, ec.py:129-139). Taken like the words.
     #[test]
     fn the_key_the_xprv_and_the_entropy_are_the_firmware_s() {
         let root = root();
@@ -192,13 +222,6 @@ mod tests {
                 "{bytes} bytes at {index}"
             );
         }
-        // the key of the xprv is the second half of the entropy, its chain code the first
-        let entropy = derive_entropy(&root, APP_XPRV, &[1]).expect("entropy");
-        let mut raw = [0u8; 78];
-        raw[..4].copy_from_slice(&XPRV);
-        raw[13..45].copy_from_slice(&entropy[..32]);
-        raw[46..78].copy_from_slice(&entropy[32..]);
-        assert_eq!(HdKey::from_raw(raw).expect("key"), HdKey::parse(&derive_xprv(&root, 1).expect("xprv")).expect("parsed"));
     }
 
     /// What the firmware refuses: a count of words BIP-39 has no mnemonic for, less than
@@ -221,5 +244,62 @@ mod tests {
         }
         assert_eq!(derive_wif(&root, HARDENED), Err(Error::ValueError));
         assert_eq!(derive_mnemonic(&root, 12, HARDENED), Err(Error::ValueError));
+    }
+
+    /// The crate of the ecosystem derives the same: `bip85_extended` 1.1.0 (MIT), on the
+    /// two roots, every count of words, four lengths and four indices, and the entropy
+    /// under each application read through the crate's own `derive` (which takes the path
+    /// from the application on). It refuses what the
+    /// module refuses. The crate needs an operating system, so this holds the composition
+    /// to it where the tests run; the firmware links the composition alone (#171).
+    #[cfg(feature = "std")]
+    #[test]
+    fn the_crate_of_the_ecosystem_derives_the_same() {
+        use bitcoin::bip32::{ChildNumber, DerivationPath, Xpriv};
+        use bitcoin::key::Secp256k1;
+        use std::str::FromStr;
+
+        let secp = Secp256k1::new();
+        let hardened = |path: &[u32]| DerivationPath::from(path.iter().map(|i| ChildNumber::from_hardened_idx(*i).expect("below 2^31")).collect::<Vec<_>>());
+        for root in [root(), bip_root()] {
+            let theirs = Xpriv::from_str(&root.to_base58(None).expect("xprv")).expect("the root, for the crate");
+            for words in [12u32, 18, 24] {
+                for index in 0..4u32 {
+                    let mnemonic = bip85_extended::to_mnemonic(&secp, &theirs, words, index).expect("the crate's mnemonic").to_string();
+                    assert_eq!(derive_mnemonic(&root, words as usize, index).expect("ours"), mnemonic, "{words} words at {index}");
+                }
+            }
+            for index in 0..4u32 {
+                let wif = bip85_extended::to_wif(&secp, &theirs, index).expect("the crate's wif").to_string();
+                assert_eq!(derive_wif(&root, index).expect("ours"), wif, "wif at {index}");
+                let xprv = bip85_extended::to_xprv(&secp, &theirs, index).expect("the crate's xprv").to_string();
+                assert_eq!(derive_xprv(&root, index).expect("ours"), xprv, "xprv at {index}");
+                for bytes in [16u32, 24, 32, 64] {
+                    let hex = bip85_extended::to_hex(&secp, &theirs, bytes, index).expect("the crate's hex");
+                    assert_eq!(derive_hex(&root, bytes as usize, index).as_ref().map(|found| hex_text(found)), Ok(hex), "{bytes} bytes at {index}");
+                }
+            }
+            for (application, path) in [(39u32, vec![0, 12, 3]), (2, vec![3]), (32, vec![3]), (128169, vec![32, 3])] {
+                let entropy = match application {
+                    39 => derive_entropy(&root, APP_MNEMONIC, &path),
+                    2 => derive_entropy(&root, APP_WIF, &path),
+                    32 => derive_entropy(&root, APP_XPRV, &path),
+                    _ => derive_entropy(&root, APP_HEX, &path),
+                }
+                .expect("entropy");
+                // the crate's `derive` takes the path from the application on: m/<app>h/…h
+                let full = [vec![application], path.clone()].concat();
+                assert_eq!(bip85_extended::derive(&secp, &theirs, &hardened(&full)).expect("the crate's entropy"), entropy.to_vec(), "application {application}");
+            }
+        }
+        // what the firmware refuses, the crate refuses
+        let root = root();
+        let theirs = Xpriv::from_str(&root.to_base58(None).expect("xprv")).expect("the root, for the crate");
+        assert!(bip85_extended::to_mnemonic(&secp, &theirs, 15, 0).is_err(), "15 words");
+        for bytes in [15u32, 65] {
+            assert!(bip85_extended::to_hex(&secp, &theirs, bytes, 0).is_err(), "{bytes} bytes");
+        }
+        assert!(bip85_extended::to_wif(&secp, &theirs, HARDENED).is_err(), "an index from 2^31 on");
+        assert!(bip85_extended::to_mnemonic(&secp, &theirs, 12, HARDENED).is_err(), "an index from 2^31 on");
     }
 }

@@ -153,9 +153,11 @@ asked before anything is written; Cancel keeps the old bytes.
 3. **The suites alone cannot tell a storage from its screen** (A and B pass alike). What tells
    is a test that reads the card with a tool that is not the port. The journey of the card and
    the tests of the card are that, and they fail under every mutation above.
-4. **The BIP-85 of the firmware is not the published BIP-85** (#171): the words in
-   `bip85-…-mnemonic-12-1.txt` are those of the draft kept in the embit the firmware vendors.
-   The port mirrors the firmware.
+4. **The BIP-85 of the firmware is the published BIP-85** (#171; the first version of this
+   note and of the issue said otherwise, and was wrong): the words in
+   `bip85-…-mnemonic-12-1.txt` are what the embit the firmware vendors derives, and what the
+   vectors of `bip-0085.mediawiki` say for their key. The module of the port is held to the
+   vectors of the BIP, to the firmware's answers and to `bip85_extended` 1.1.0 by its tests.
 
 ## What it does not say
 

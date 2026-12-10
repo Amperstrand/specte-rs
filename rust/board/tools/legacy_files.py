@@ -12,7 +12,8 @@ itself, run under CPython.
   (src/apps/xpubs/xpubs.py:208-255), called with a keystore that answers what the legacy's
   keystore answers for the words: `get_xpub(derivation)` and `fingerprint`.
 - BIP-85: `derive_mnemonic`, `derive_wif`, `derive_xprv` and `derive_hex` of the embit the
-  firmware vendors, which is the draft of BIP-85, not the published one (#171).
+  firmware vendors, which derives the published BIP-85 (#171 says what was believed
+  otherwise for a day, and what holds the module of the port to it).
 - One key: what the screen of the legacy shows, as `show_xpub` and `XPubScreen.__init__` make
   it (src/apps/xpubs/xpubs.py:282-297, src/apps/xpubs/screens.py:19-24): the origin, then the
   key in the version SLIP-132 gives its account type where that differs from the plain one.
@@ -50,9 +51,17 @@ class Legacy:
         if not (embit / "embit" / "bip85.py").is_file() or not (source / "apps" / "xpubs" / "xpubs.py").is_file():
             raise FileNotFoundError(f"the tree of the legacy is not at {root}: its embit and its apps are needed")
         if str(embit) not in sys.path:
-            sys.path.append(str(embit))
+            sys.path.insert(0, str(embit))
         # by name, once the tree is on the path: `embit` is not a package of requirements.txt,
-        # it is the tree of the legacy (as the harness takes its bip39)
+        # it is the tree of the legacy (as the harness takes its bip39). An embit installed on
+        # the host would answer first, by the path or because it is loaded already (one is, on
+        # ai-legion-small): the expectations are those of the tree the firmware vendors, so an
+        # embit that is not from the tree is dropped from the cache before anything is asked
+        # of it, and an import from anywhere else is refused.
+        tree = embit.resolve()
+        for name in [n for n in sys.modules if n == "embit" or n.startswith("embit.")]:
+            if not Path(getattr(sys.modules[name], "__file__", "") or ".").resolve().is_relative_to(tree):
+                del sys.modules[name]
         try:
             self.bip32 = importlib.import_module("embit.bip32")
             self.bip39 = importlib.import_module("embit.bip39")
@@ -63,6 +72,8 @@ class Legacy:
         except (ImportError, OSError) as error:
             # not there, or not to be read by this user
             raise FileNotFoundError(f"the tree of the legacy is not read at {root}: {error}") from error
+        if not Path(self.bip85.__file__).resolve().is_relative_to(tree):
+            raise FileNotFoundError(f"embit was imported from {self.bip85.__file__}, not from the tree of the legacy at {embit}")
         self.xpubs = self._app(source)
 
     @staticmethod

@@ -214,7 +214,7 @@ class TheTools(unittest.TestCase):
         self.assertEqual(files["specter-diy-73c5da0a-0-all.txt"].count(b"\n"), 6)
         self.assertEqual(json.loads(files["Default.json"])["label"], "Default")
         self.assertTrue(json.loads(files["Default.json"])["descriptor"].endswith("/0/*)#evh9fu0w"))
-        # BIP-85 as the firmware derives it (#171): the draft of its embit
+        # BIP-85 as the firmware derives it (#171): the published one, through its embit
         self.assertEqual(files["bip85-73c5da0a-mnemonic-12-1.txt"],
                          b"sing slogan bar group gauge sphere rescue fossil loyal vital model desert")
         # the one key is the text of the screen: the origin, then the key in the version of
