@@ -38,7 +38,8 @@ board. Whoever runs it holds the seat, and says so by naming the three.
 
 A step that has no action is a look: it sends nothing and asserts the screen
 the device is on. An action without an expectation of its own waits for the
-screen of the look that follows it, as one step would.
+screen of the look that follows it, as one step would; not before a look in
+place, which is given the screen the action leaves at once.
 
 A step that is a request of the host goes the way its target carries it: over
 USB for the simulators, and over the console line for a port of the legacy
@@ -46,11 +47,12 @@ firmware ({"cmd":"host","request":..,"confirm":..}: the device taps the confirm
 label on every screen of the request, as the stories do, and sends the screens
 on the way). The screens the request went through are what the step's
 expectation of the screen is judged against: one of them has to satisfy it. The
-answer of the request is what the step's `response` is judged against. A story
-that names a confirm label is held to it: a request that ends on a screen of
-its own did not get past the label, and the step fails. --stories FILE runs the
-stories of a file in the format of a suite (the tier that tools/specgen builds)
-instead of --suite. Without a board, the
+answer of the request is what the step's `response` is judged against, and the
+answer of a `sign` by its partial signatures (`response_psbt_sigs_like`), as the
+Robot keyword judges it. A story that names a confirm label is held to it: a
+request that ends on a screen of its own did not get past the label, and the
+step fails. --stories FILE runs the stories of a file in the format of a suite
+(the tier that tools/specgen builds) instead of --suite. Without a board, the
 port's own loopback stands in for it: rust/board/tools/loopback_console.py
 prints a console URL for it.
 
@@ -84,6 +86,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from specter_harness.expectations import check_expectation, snapshot_buttons  # noqa: E402
 from specter_harness.spec import SYMBOL_ALIASES, normalize_label  # noqa: E402
+from specter_harness.spec_driver import PLACEHOLDER_SIGNED  # noqa: E402
 
 SUITES = {
     "recorded": ROOT / "spec" / "stories" / "recorded.json",
@@ -178,7 +181,8 @@ def count_steps(stories: list[dict]) -> dict[str, int]:
 
 
 def same_screen(a: dict, b: dict) -> bool:
-    """Two events tell of one screen, as the harness pairs the screens of two traces."""
+    """Two snapshots tell of one screen: same class, popup, title, note and buttons (the harness's
+    own _same_screen, which no tool imports)."""
     return (all(a.get(k) == b.get(k) for k in ("screen", "popup", "title", "note"))
             and snapshot_buttons(a) == snapshot_buttons(b))
 
@@ -210,16 +214,65 @@ def confirm_missed(screens: list[dict], before: dict | None, label: str) -> str 
     return None
 
 
+PSBT_LIKE = "response_psbt_sigs_like"
+
+
+def signatures_differ(resp, expect: dict) -> str | None:
+    """Why the answer of a `sign` fails `response_psbt_sigs_like`; None when it does not.
+
+    check_expectation does not read that key. The Robot keyword judges it on the partial
+    signatures of the signed PSBT (the reader of specter_harness.keywords), whatever else the two
+    PSBTs say, and skips it for the placeholder the spec model answers; so does this. What cannot
+    be compared does not pass.
+    """
+    like = expect.get(PSBT_LIKE)
+    if like is None:
+        return None
+    got = resp.decode("utf-8", "replace") if isinstance(resp, bytes) else (resp or "")
+    if got in (like, PLACEHOLDER_SIGNED):
+        return None
+    try:
+        import specter_harness.keywords as K
+        mine, ref = K._psbt_signatures(got), K._psbt_signatures(like)
+    except Exception as ex:  # the reader's own AssertionError when embit is missing; a PSBT it cannot read
+        return f"{PSBT_LIKE}: cannot compare the signatures: {ex}"
+    if mine != ref:
+        return f"{PSBT_LIKE}: the partial signatures of the answer differ from those of the story"
+    return None
+
+
+def failures(snap: dict, expect: dict, resp) -> list[str]:
+    """What a screen and the answer of a request fail of an expectation: check_expectation, and
+    what it does not read of the answer."""
+    differ = signatures_differ(resp, expect)
+    return check_expectation(snap, expect, response=resp) + ([differ] if differ else [])
+
+
+def screen_part(expect: dict) -> dict:
+    """The part of an expectation that is about the screen shown. Not what it expects of the answer
+    of a request: that is not known before the request was made, and no screen shows it."""
+    return {k: v for k, v in expect.items() if not k.startswith("response")}
+
+
+def look_ahead(expect: dict, after: dict) -> dict:
+    """The expectation an action without one of its own borrows from the look that follows it,
+    which waits for a screen of its own. Nothing when there is none: the action has its own
+    expectation, nothing follows, or the next step is not a look or is a look in place."""
+    if expect or not after or step_kind(after) != LOOK or after.get("in_place"):
+        return {}
+    return after.get("expect") or {}
+
+
 def judge_host(screens: list[dict], expect: dict, resp: bytes | str | None, before: dict | None,
                label: str | None) -> tuple[dict, list[str]]:
     """How a request of the host is judged: on the screens its request went through, in order.
 
-    The step passes when one of them satisfies every expectation with the answer of the request.
-    When none does, the errors are those of the screen that comes closest, and what confirm_missed
-    says of a step that names a label comes first. What comes back is the screen the errors are
-    about.
+    The step passes when one of them fails none of the expectation (failures), and the confirm
+    label, when the story names one, is not missed (confirm_missed). When it does not pass, the
+    errors are those of the screen that comes closest, and what the confirm label is held to comes
+    first. What comes back is the screen the errors are about.
     """
-    tried = [(s, check_expectation(s, expect, response=resp)) for s in screens]
+    tried = [(s, failures(s, expect, resp)) for s in screens]
     missed = confirm_missed(screens, before, label) if label is not None else None
     for shown, errs in tried:
         if not errs and missed is None:
@@ -237,7 +290,9 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
 
     A step without an action is a look: it sends nothing and asserts the screen the device is on.
     A request of the host is judged on the screens its request went through (judge_host). Every
-    other step is judged on the screen its action leaves.
+    other step is judged on the screen its action leaves. A step that fails waits up to LOAD_WAIT
+    more for a later screen when an action was made for it, or comes just before it (a look after
+    an action may wait for the screen that action is still loading).
     """
     import crawl_legacy as C
 
@@ -247,7 +302,7 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
         cur = d.current_screen(timeout=60)
         res["ok"] = True
         steps = story["steps"]
-        before = None
+        before, after_action = None, False
         for i, step in enumerate(steps):
             kind = step_kind(step)
             expect = step.get("expect") or {}
@@ -259,13 +314,15 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
             resp = None
             late = 0
             if kind == LOOK:
-                screens, shown, errs = [cur], cur, check_expectation(cur, expect)
+                # a failing look waits for a late screen only when an action comes just before it: that
+                # action may still be loading the screen; a first look, or one after another look, does not
+                before = before if after_action else None
+                screens, shown, errs = [cur], cur, failures(cur, expect, None)
             else:
-                # the wait for the first screen is long only when the expected screen is not the one shown: an
-                # action without an expectation of its own expects the screen of the look that follows it
                 after = steps[i + 1] if i + 1 < len(steps) else {}
-                ahead = (after.get("expect") or {}) if not expect and step_kind(after) == LOOK and not after.get("in_place") else {}
-                pending = bool(check_expectation(cur, expect or ahead))
+                # the wait for the first screen is long only when the expected screen is not the one shown:
+                # an action without an expectation of its own expects the screen of the look that follows it
+                pending = bool(check_expectation(cur, screen_part(expect) or look_ahead(expect, after)))
                 before = cur
                 if kind == HOST:
                     # the request goes the way each target carries it (USB for the simulators, the
@@ -280,9 +337,9 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
                 if kind == HOST:
                     shown, errs = judge_host(screens, expect, resp, before, step.get("confirm"))
                 else:
-                    errs = check_expectation(cur, expect, response=resp)
+                    errs = failures(cur, expect, resp)
             # a screen that did not satisfy may be one on the way to the one that does
-            while errs and cur.get("seq", 0) > (before or {}).get("seq", 0):
+            while errs and before is not None and cur.get("seq", 0) > before.get("seq", 0):
                 ev = d.gui.wait_screen(None, timeout=LOAD_WAIT, after_seq=cur["seq"])
                 if ev is None:
                     break
@@ -293,7 +350,8 @@ def run_story(d, story: dict, absent: list[str] | None = None) -> dict:
                 if kind == HOST:
                     shown, errs = judge_host(screens, expect, resp, before, step.get("confirm"))
                 else:
-                    errs = check_expectation(cur, expect, response=resp)
+                    errs = failures(cur, expect, resp)
+            after_action = kind != LOOK
             if late:
                 res["late_screens"] = res.get("late_screens", 0) + late
             res["steps_passed"] = i + 1

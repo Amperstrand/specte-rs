@@ -1,5 +1,5 @@
-The runner of the stories on the loopback and on the simulator, 2026-12-10, lane stories-runner (#54).
-No board was touched. The tree is a4b6f86 (origin/main) plus the fix of tools/run_stories.py.
+The runner of the stories on the loopback and on the simulator, 2026-12-10, lane stories-runner (#54, #187).
+No board was touched. The tree is a4b6f86 (origin/main) plus the change of tools/run_stories.py.
 
 The tool of main, unchanged:
   git archive origin/main tools python spec | tar -x -C <main>
@@ -8,16 +8,16 @@ The loopback, built once (14 s, through heavy):
   cd rust/board && CARGO_TARGET_DIR=<target dir> \
       heavy cargo build -j 4 --offline -p specte-device --example loopback --target x86_64-unknown-linux-gnu
   .venv/bin/python rust/board/tools/loopback_console.py --real --loopback <that binary> --port 7154 --quiet
-  .venv/bin/python rust/board/tools/loopback_console.py --real --loopback <that binary> --port 7155 --quiet
 
 loopback.legacy_v1.before.log, the tool of main:
   .venv/bin/python <main>/tools/run_stories.py --target serial --console socket://127.0.0.1:7154 --spec 8eab8c3d \
       --stories spec/stories/legacy_v1.json --wipe --out <out>/before
-loopback.legacy_v1.after.log, the fix, the same stories on the other loopback:
-  .venv/bin/python tools/run_stories.py --target serial --console socket://127.0.0.1:7155 --spec 8eab8c3d \
-      --stories spec/stories/legacy_v1.json --wipe --out <out>/after
+loopback.legacy_v1.after.log, and loopback.legacy_v1.traces.tar.gz (the 24 traces of that run, its traces/),
+the change:
+  .venv/bin/python tools/run_stories.py --target serial --console socket://127.0.0.1:7154 --spec 8eab8c3d \
+      --stories spec/stories/legacy_v1.json --wipe --out <out>/legacy-v1
 
-loopback.suites.log, the three suites with the fix on four loopbacks (the tool starts and stops them):
+loopback.suites.log, the three suites with the change on four loopbacks (the tool starts and stops them):
   .venv/bin/python rust/board/tools/loopback_shard.py --loopback <that binary> --spec 8eab8c3d --shards 4 --real \
       --base-port 7254 --out <out>/suites
 traces.txt, the traces of that run against those of the board:
@@ -25,5 +25,9 @@ traces.txt, the traces of that run against those of the board:
   .venv/bin/python docs/research/experiments/2026-12-10-stories-runner-look-and-confirm/compare_traces.py \
       <out>/suites <board>
 
-simulator.recorded.log, the default target with the fix (the simulator of /root/src/specter-diy, read only):
+simulator.recorded.log, the default target with the change (the simulator of /root/src/specter-diy, read only):
   tools/netns-exec .venv/bin/python tools/run_stories.py --suite recorded --out <out>/sim
+
+The answer of the `sign` of host.sign_confirm on the loopback, read with the reader of the harness
+(specter_harness.keywords._psbt_signatures): 516 characters against 312 in the story, one partial signature,
+the same 142 characters in both. The answer is in tools/test_run_stories.py as PORT_ANSWER.
