@@ -16,7 +16,7 @@ is the first step on each?
 Read: the harness of this repository (`python/specter_harness/legacy_sim.py`: the USB protocol
 of the firmware on a TCP port, its QR camera on another), `tools/run_stories.py`,
 `rust/board/tools/journey.py` and `console.py`, the board README; Sparrow's guides for airgapped
-hardware wallets and its `Hwi.java` (web, 2026-12-10); the list of devices of HWI 0.1 (PyPI, in
+hardware wallets and its `Hwi.java` (web, 2026-12-10); the list of devices of HWI 3.2.0 (PyPI, in
 a scratch environment); `command -v` for the tools of this hub.
 
 ## Result
