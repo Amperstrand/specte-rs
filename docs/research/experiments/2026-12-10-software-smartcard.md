@@ -89,3 +89,34 @@ pcsc_scan opensc-tool`, `systemctl is-active pcscd`.
 2. Transcripts from a vpcd or a cardman run of the legacy simulator, once one of the two is
    available; the story tool gets a card flag as it has `SPECTER_LEGACY_SD`.
 3. vpcd on this hub or in the job-VM image: the owner's word.
+
+## Later on 2026-12-10: the card exists, as a labgrid resource
+
+The owner gave the word for the install and asked that it go through labgrid. Read and run
+after that:
+
+- **The hub had more than the first reading saw.** `vsmartcard-vpcd` was installed (the
+  PC/SC reader driver, `/usr/lib/pcsc/drivers/serial/libifdvpcd.so`; `command -v vpcd` finds
+  no daemon, because the package has none). jCardSim 2.2.2 was in the Maven cache. The lane
+  pcscd instance `pcscd-lane@vjavacard` and its reader stanza existed since 2026-10-30, and
+  ccid-firmware-rs had the bridge: `tests/hardware/host/vjavacard`, jCardSim behind a vpcd
+  listener, with a runbook of its own (`VIRTUAL_CARD_CI.md`).
+- **The bridge is the card side that connects out.** It takes a TCP connection to the
+  reader-side listener of the lane instance's driver (server mode, the only stable mode on
+  this hub, as `VPCD_WIFI_RUNBOOK.md` says) and connects again every half second. So the
+  resource is a pair: the card process, and a pcscd instance whose driver listens for it.
+- **Deployed:** `vcard-javacard.service` (the card), `pcscd-lane@vjavacard.socket` (enabled),
+  exporter `ai-legion-vcard` and the place `vcard-javacard`, kept by a timer. Source of
+  truth, deploy script and runbook: `tools/labgrid/vcard/README.md`. The tool that takes the
+  seat is `rust/board/tools/vcard.py`.
+- **Under the lease:** ATR `3B858131FE458073C8211084`; the echo applet answers with its mark;
+  the AID of the legacy's MemoryCard applet (`B00B5111CB01`) is `6A82`. The card runs no
+  applet the legacy keystore can use yet: no CAP or Java source of that applet is in the fork
+  (no branch has one).
+
+## Next, after that
+
+The applet is the unit that matters now: a MemoryCard-compatible applet on jCardSim (the
+client side of the legacy tells the protocol: `secureapplet.py`, `securechannel.py`,
+`memorycard.py`), or the open-source applets of SatoChip for the fork's m2 line. Then the
+transcripts, then the `Card` seam in the port with a backend that reaches this card.
