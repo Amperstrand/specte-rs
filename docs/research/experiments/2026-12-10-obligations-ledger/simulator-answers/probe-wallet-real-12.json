@@ -1,6 +1,6 @@
 {
  "binary": "build/obligations/specte-sim-wallet",
- "binary_sha256": "2acb80394aaf10cb58022c4e82f68bbf656d13f8156b6ece107bad76cc4625bf",
+ "binary_sha256": "00f1fe79c65a8695e6fed2fdeee8d52bb3bc975e0117e080d612287e9aa0551a",
  "SPECTER_WALLET": "real",
  "words": 12,
  "answers": {
@@ -16,7 +16,7 @@
    "request": "xpub m/84h/1h/0h",
    "answer": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
    "error": null,
-   "milliseconds": 40,
+   "milliseconds": 42,
    "verdict": "ok",
    "expected": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
   },
@@ -48,7 +48,7 @@
   },
   "getrandom 8": {
    "request": "getrandom 8",
-   "answer": "e7cd7ec713996bdf",
+   "answer": "3e89617d7de78180",
    "error": null,
    "milliseconds": 42,
    "verdict": "ok",
@@ -83,7 +83,7 @@
    "request": "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAF",
    "answer": "cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6VHMEQCIA3/NHbkTs3IqOYj0P0W04ZVx869rZqhWiB0dUjjBx0/AiAxlMEyDS5JiJOqJzhrZRUkGIm0H44SJEcZsdSyWtDTRgEiBgNdSezNVNAJnkNnYnfHptRiXWEdqIpd9Jv5UXp3kad3pRhzxdoKVAAAgAEAAIAAAACAAQAAAAAAAAAAIgIDOtrv8Bg4e/Uodc/QqC/yloDwQuFQEMtbcWspdnNmmDYYc8XaClQAAIABAACAAAAAgAEAAAACAAAAAAA=",
    "error": null,
-   "milliseconds": 1792,
+   "milliseconds": 1803,
    "verdict": "not judged",
    "a_psbt": true,
    "the_placeholder_of_the_simulator": false,

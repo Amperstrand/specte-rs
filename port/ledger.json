@@ -1165,9 +1165,9 @@
       "id": "B-2026-12-10-simulator-real-wallet",
       "tier": "B",
       "wallet": "real",
-      "commit": "d5b3af9",
+      "commit": "3c821f8",
       "date": "2026-12-10",
-      "on_main": "`main` at `d5b3af9` when the run was made (the commit its scripts name)",
+      "on_main": "the merge of `origin/main` `45821a3` into the branch (the crates, the harness and the spec are those of `main` at `45821a3`: the branch changes none of them)",
       "executor": "rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites)",
       "suites": [
         "legacy_v1",

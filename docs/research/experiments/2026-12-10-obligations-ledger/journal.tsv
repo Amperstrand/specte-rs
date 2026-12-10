@@ -36,6 +36,7 @@ host.backup	6	rule	mnemonic_is_valid
 host.signmessage	5	placeholder	show_message	m/84h/1h/0h/0/0
 host.signmessage	5	shaped	sign_message	
 host.signmessage	6	placeholder	show_message	m/84h/1h/0h/0/0
+host.getrandom	2	recorded	generate	
 host.addwallet	5	rule	check_wallet	Legacy
 host.addwallet	7	rule	check_wallet	Legacy
 host.sign_cancel	5	recorded	review	psbt

@@ -1,6 +1,6 @@
 {
  "binary": "build/obligations/specte-sim-wallet",
- "binary_sha256": "2acb80394aaf10cb58022c4e82f68bbf656d13f8156b6ece107bad76cc4625bf",
+ "binary_sha256": "00f1fe79c65a8695e6fed2fdeee8d52bb3bc975e0117e080d612287e9aa0551a",
  "SPECTER_WALLET": "real",
  "words": 24,
  "answers": {
@@ -16,7 +16,7 @@
    "request": "xpub m/84h/1h/0h",
    "answer": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
    "error": null,
-   "milliseconds": 41,
+   "milliseconds": 40,
    "verdict": "ok",
    "expected": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB"
   },
@@ -48,7 +48,7 @@
   },
   "getrandom 8": {
    "request": "getrandom 8",
-   "answer": "ea790e33b806e6b3",
+   "answer": "5d45a57b65c42033",
    "error": null,
    "milliseconds": 41,
    "verdict": "ok",
@@ -58,7 +58,7 @@
    "request": "signmessage m/84h/1h/0h/0/0 ascii:hello from the host",
    "answer": "H8AIE/4US8MYMv0AUX6a+6/PMif04Pbw+sqVxfqVXfsnbsU9OsxiLaWJF8F2b1clYA5PkUhHWmzvff0noYy0DG0=",
    "error": null,
-   "milliseconds": 1602,
+   "milliseconds": 1603,
    "verdict": "not judged",
    "shape": "88 characters",
    "the_placeholder_of_87_A": false

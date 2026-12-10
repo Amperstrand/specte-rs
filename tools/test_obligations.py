@@ -497,11 +497,15 @@ class TheRepository(unittest.TestCase):
     def test_no_generated_file_names_the_checkout(self) -> None:
         self.assertNotIn(str(ob.ROOT), self.page)
         self.assertNotIn(str(ob.ROOT), json.dumps(self.ledger))
-        by_id = {e["id"]: e for e in self.ledger["obligations"]}
-        self.assertEqual({k: [m["verdict"] for m in by_id[k]["measured_with_the_real_wallet"]]
-                          for k in ("CMD.getrandom", "CMD.showaddr", "CMD.slip77")},
-                         {"CMD.getrandom": ["ok", "ok"], "CMD.showaddr": ["ok", "ok"], "CMD.slip77": ["not judged", "not judged"]})
         self.assertTrue(all(not e["evidence"] or all(not x.startswith("/") for x in e["evidence"]) for e in self.ledger["obligations"]))
+
+    def test_the_real_wallet_s_measured_answer_is_on_every_row_a_probe_asked(self) -> None:
+        owed = [e for e in self.ledger["obligations"] if e["category"] == "host-command"]
+        carried = {e["command"]: [m["verdict"] for m in e["measured_with_the_real_wallet"]] for e in owed if "measured_with_the_real_wallet" in e}
+        asked = {n.split(" ")[0] for p in self.ledger["simulator"]["probes"] if p["wallet"] == "real" for n in p["answers"]}
+        self.assertEqual(set(carried), asked & {e["command"] for e in owed})
+        self.assertEqual(carried.get("showaddr"), ["ok", "ok"])
+        self.assertIn("`slip77` not judged", self.page)
 
     def test_the_committed_ledger_and_page_are_what_the_tree_gives(self) -> None:
         for path, text in ob.texts(self.ledger).items():

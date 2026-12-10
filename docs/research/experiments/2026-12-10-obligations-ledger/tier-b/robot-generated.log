@@ -46,6 +46,8 @@ host.backup :: bip39: words that make no key are refused before an... | PASS |
 ------------------------------------------------------------------------------
 host.signmessage :: signmessage shows the text and path, confirm r... | PASS |
 ------------------------------------------------------------------------------
+host.getrandom :: getrandom with a negative count, or one over a t... | PASS |
+------------------------------------------------------------------------------
 host.addwallet :: addwallet asks for confirmation; decline is 'err... | PASS |
 ------------------------------------------------------------------------------
 host.sign_cancel :: sign: the transaction confirmation appears; Ca... | PASS |
@@ -67,7 +69,7 @@ wipe.confirm :: Wipe the device: Confirm erases the storage; the d... | PASS |
 pin.wrong_until_wipe :: Ten wrong PINs wipe the device: the alerts... | PASS |
 ------------------------------------------------------------------------------
 Generated.Legacy V1 :: Generated from spec/stories/legacy_v1.json ... | PASS |
-23 tests, 23 passed, 0 failed
+24 tests, 24 passed, 0 failed
 ==============================================================================
 Generated.Recorded :: Generated from spec/stories/recorded.json by tools/ge...
 ==============================================================================
@@ -164,6 +166,6 @@ Generated.Wallet Types V1 :: Generated from spec/stories/wallet_ty... | PASS |
 4 tests, 4 passed, 0 failed
 ==============================================================================
 Generated                                                             | PASS |
-71 tests, 71 passed, 0 failed
+72 tests, 72 passed, 0 failed
 ==============================================================================
 Output:  /root/src/worktrees/specte-rs-obligations/build/obligations/robot-tier-b-generated/output.xml

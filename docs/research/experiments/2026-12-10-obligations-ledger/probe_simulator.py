@@ -162,7 +162,7 @@ def main() -> int:
 
         gui.command({"cmd": "pin", "value": PIN})
         gui.command({"cmd": "pin", "value": PIN})
-        menu = screen()
+        screen()
         tap("Enter recovery phrase")
         screen()
         gui.command({"cmd": "mnemonic", "value": words})
