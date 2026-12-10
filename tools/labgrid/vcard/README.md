@@ -114,5 +114,7 @@ was missing. What happened, in the order that keeps a card safe:
   `rc=0` in half a second and loaded nothing. An install is proven by a SELECT afterwards,
   never by the exit code.
 
-Five authenticated sessions on that card that day, none refused; the record is on
+Five GlobalPlatform invocations on that card that day: four authenticated sessions, none
+refused, and the one that loaded nothing, which ended at once on the path it was given,
+before anything reached the card that can be read from its output. The record is on
 ccid-firmware-rs #127, where attempts per card are ledgered.
