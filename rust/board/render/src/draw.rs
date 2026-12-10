@@ -6,7 +6,7 @@ use embedded_graphics::prelude::{DrawTarget, Drawable, Primitive};
 use embedded_graphics::primitives::{
     Arc, Circle, CornerRadii, PrimitiveStyle, Rectangle, RoundedRectangle,
 };
-use specte_model::{ArcVm, BtnVm, KeyVm, Lbl, MboxVm, QrVm, ScreenWidgets, SwVm, TaVm};
+use specte_model::{ArcVm, BtnVm, KeyVm, Lbl, MboxVm, PageVm, QrVm, ScreenWidgets, SwVm, TaVm};
 
 use crate::canvas::{Canvas, TrueColor};
 use crate::text::{draw_text, Align, TextStyle, VAlign, Wrap};
@@ -24,6 +24,10 @@ const MESSAGE_MARGIN: i32 = 20;
 const SPINNER_BOX: i32 = 200;
 const SPINNER_RADIUS: i32 = 90;
 const SPINNER_SWEEP: i32 = 30;
+/// The width of the thumb of a page, its least height, and its distance from the lines.
+const THUMB: i32 = 6;
+const THUMB_LEAST: i32 = 40;
+const THUMB_GAP: i32 = 8;
 
 /// The colour of a `#RRGGBB` of the theme; black when the text is not one, as in the simulator.
 pub fn parse_color(hex: &str) -> Rgb888 {
@@ -74,6 +78,9 @@ pub fn draw<C: TrueColor>(canvas: &mut Canvas<'_, C>, vm: &ScreenWidgets) {
     for l in &vm.labels {
         label(canvas, l);
     }
+    for p in &vm.pages {
+        page(canvas, p);
+    }
     for q in &vm.qrs {
         code(canvas, q);
     }
@@ -122,6 +129,45 @@ fn label<C: TrueColor>(canvas: &mut Canvas<'_, C>, l: &Lbl) {
     );
 }
 
+/// A page: the rows in its window from the top of its box, one line of the font each, each
+/// row whole (the model cut the lines to the width of the page); and where the page has rows
+/// outside the window, a thumb at the right of the box for the part of the page that is on
+/// the screen.
+fn page<C: TrueColor>(canvas: &mut Canvas<'_, C>, p: &PageVm) {
+    for (i, row) in p.visible().iter().enumerate() {
+        draw_text(
+            canvas,
+            rect(p.x, p.y + i as i64 * p.line_h, p.w, p.line_h),
+            TextStyle {
+                text: &row.text,
+                size: p.size as i32,
+                color: parse_color(if row.warning { &p.warned } else { &p.color }),
+                align: Align::Left,
+                valign: VAlign::Top,
+                wrap: Wrap::None,
+                spacing: 0,
+                alpha: u8::MAX,
+            },
+        );
+    }
+    let total = p.rows.len();
+    if total <= p.shown || p.h <= 0 {
+        return;
+    }
+    let height = p.h as i32;
+    let thumb = (height as u64 * p.shown as u64 / total as u64 as u64) as i32;
+    let thumb = thumb.max(THUMB_LEAST).min(height);
+    let room = (height - thumb) as i64;
+    let y = p.y + room * p.first as i64 / (total - p.shown) as i64;
+    canvas.fill(
+        Rectangle::new(
+            Point::new((p.x + p.w + THUMB_GAP as i64) as i32, y as i32),
+            Size::new(THUMB as u32, thumb.max(0) as u32),
+        ),
+        parse_color(&p.thumb).into(),
+    );
+}
+
 /// A QR code: its card, then the dark modules, whole pixels each.
 fn code<C: TrueColor>(canvas: &mut Canvas<'_, C>, q: &QrVm) {
     panel(
@@ -162,7 +208,10 @@ fn switch<C: TrueColor>(canvas: &mut Canvas<'_, C>, s: &SwVm) {
     } else {
         x + h as i32 / 2
     };
-    let _ = Circle::with_center(Point::new(knob_x, y + h as i32 / 2), h)
+    // a circle as tall as the box would stand one row over its bottom edge (a circle of an
+    // even diameter around a whole centre is one row taller than its diameter): the knob
+    // keeps a row free at the top and at the bottom, and the switch draws in its box
+    let _ = Circle::with_center(Point::new(knob_x, y + h as i32 / 2), h.saturating_sub(1))
         .into_styled(PrimitiveStyle::with_fill(parse_color(&s.knob).into()))
         .draw(canvas);
 }

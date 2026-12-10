@@ -50,7 +50,7 @@
   "stories": 131,
   "states": 108,
   "states_exercised": 73,
-  "transitions": 272,
+  "transitions": 274,
   "transitions_exercised": 123,
   "renderer": {
    "templates": 23,
@@ -1530,14 +1530,16 @@
      ],
      "menus": [],
      "states": [],
-     "transitions": [],
+     "transitions": [
+      "tx.confirm: click toggle"
+     ],
      "stories": [
       "host.sign_cancel",
       "host.sign_confirm"
      ]
     },
     "new": {
-     "model": null,
+     "model": "rust/model",
      "modules": [],
      "renderer": {
       "slint": "rendered",

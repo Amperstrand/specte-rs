@@ -36,7 +36,7 @@ use bip39::{Language, Mnemonic};
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::Secp256k1;
 use bitcoin::ScriptBuf;
-use specte_model::{Crypto, Review, ShownAddress, ShownMessage, Sighash};
+use specte_model::{Crypto, Review, ShownAddress, ShownMessage, Sighash, ANOTHER_TRANSACTION};
 use specte_wallet::descriptor::Descriptor;
 use specte_wallet::network::{p2pkh, p2sh, p2wpkh};
 use specte_wallet::path::{self, HARDENED};
@@ -224,6 +224,14 @@ impl RealCrypto {
     /// Whether the user locked the device and the PIN was not entered again.
     pub fn is_locked(&self) -> bool {
         self.locked
+    }
+
+    /// The digest of the transaction the wallet holds for the signature, as the review of
+    /// it gave it ([`Review::digest`]): `None` where it holds none (nothing was read, a
+    /// lock, a cancellation). A caller that shows no confirmation of its own, the tests of
+    /// the wallet, names what it read with this.
+    pub fn held(&self) -> Option<[u8; 32]> {
+        self.pending.as_ref().map(sign::Pending::digest)
     }
 
     /// The names of the wallets, in the order the device lists them.
@@ -829,15 +837,23 @@ impl Crypto for RealCrypto {
         // a transaction read before is not the one read now
         self.pending = None;
         let key = self.key()?;
-        let (review, pending) = sign::review(&self.wallets, key, self.network_of(network), psbt)?;
+        let (mut review, pending) = sign::review(&self.wallets, key, self.network_of(network), psbt)?;
+        // the confirmation of the user names the transaction by this
+        review.digest = pending.digest();
         self.pending = Some(pending);
         Ok(review)
     }
 
-    fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
-        let Some(pending) = self.pending.take() else {
+    fn sign(&mut self, sighash: Sighash, confirmed: [u8; 32]) -> Result<String, String> {
+        let Some(pending) = self.pending.as_ref() else {
             return Err(refused("Nothing to sign"));
         };
+        // the signature is for the transaction the user confirmed and for no other: what
+        // is read is signed where the confirmation names it, and the reading stays for it
+        if pending.digest() != confirmed {
+            return Err(refused(ANOTHER_TRANSACTION));
+        }
+        let pending = self.pending.take().expect("read above");
         sign::sign(self.key()?, pending, sighash)
     }
 
