@@ -217,8 +217,6 @@ fn to_main_menu(model: &mut Model, spec: &Spec) {
 fn the_saves_write_the_files_of_the_legacy() {
     let spec = Spec::load();
     let phrase = spec.test_mnemonic["phrase"].clone();
-    // the plain key the host reads is not what the file holds: ONE_KEY is
-    let _ = spec.test_mnemonic["xpub_m44h1h0h"].clone();
     let cases = [
         ("crawl.013", "alert.wallet_exported", "Default.json", DESCRIPTOR, "Success!", "Wallet descriptor is written to\n\nDefault.json"),
         ("crawl.019", "alert.bip85_saved", "bip85-73c5da0a-mnemonic-12-1.txt", phrase.as_str(), "Success", "is saved as\n\nbip85-73c5da0a-mnemonic-12-1.txt"),
@@ -271,7 +269,6 @@ fn without_a_card_the_legacy_refuses_as_it_does() {
         assert_eq!(shown.buttons.iter().map(|button| button.text.clone()).collect::<Vec<_>>(), vec!["OK"], "{id}");
         click(&mut model, "OK");
         assert_eq!(model.state, "menu.main", "{id}: OK leaves the error");
-        let _ = all(&mut model, &steps_of(&spec, id)[..0]);
         let journal = model.fallbacks();
         // the card is asked whether it is there only where a guard reads it, and then
         // says in the journal that it is the absent one
@@ -493,6 +490,143 @@ fn a_range_of_accounts() {
     assert_eq!(model.state, "alert.xpubs_saved_all_cc");
     assert_eq!(held.names(), vec!["None-73c5da0a-1-all.json".to_string(), "None-73c5da0a-2-all.json".to_string(), "None-73c5da0a-3-all.json".to_string()]);
     assert!(held.bytes("None-73c5da0a-2-all.json").starts_with("{\"xpub\": \"<xpub>\", \"xfp\": \"73c5da0a\", \"account\": 2"));
+}
+
+/// The rest of the ways of a range with files there: a Confirm is followed by the question
+/// for the next file that is there; the alert comes whatever was left, as the legacy shows
+/// it (src/apps/xpubs/xpubs.py:196-206); its Close ends the app (:139, `return False`); the
+/// one file of Specter-DIY asks once (:180-184); Back gives the format None, and its files
+/// ask too (:175, :196-199 through `save_all_to_sd`).
+#[test]
+fn the_ways_of_a_range_with_files_there() {
+    let spec = Spec::load();
+    let first = "ckcc-73c5da0a-1-all.json";
+    let second = "ckcc-73c5da0a-2-all.json";
+    let third = "ckcc-73c5da0a-3-all.json";
+    // a Confirm, then the question for the next file that is there, then the alert
+    let (mut model, held) = to_the_format_menu(&spec, Told::holding(&[(second, "old second"), (third, "old third")]));
+    click(&mut model, "Cold Card (json)");
+    assert_eq!((model.state.as_str(), model.str_var("file").as_str()), ("prompt.xpubs_overwrite_sd", second));
+    let shown = click(&mut model, CONFIRM);
+    assert_eq!((model.state.as_str(), model.str_var("file").as_str()), ("prompt.xpubs_overwrite_sd", third), "the question comes back for the third");
+    assert_eq!(shown.message, format!("File {third} already exists on the SD card. Overwrite?"));
+    click(&mut model, CONFIRM);
+    assert_eq!(model.state, "alert.xpubs_saved_all_cc");
+    assert_eq!(held.writes().len(), 3, "the first, the second after its Confirm, the third after its own");
+    assert_ne!(held.bytes(second), "old second");
+    assert_ne!(held.bytes(third), "old third");
+    click(&mut model, "OK");
+    assert_eq!(model.state, "menu.main", "the alert's OK ends the app, as in the legacy");
+
+    // three files there and three Cancels: nothing is written, and the alert comes all the
+    // same, with what was left
+    let (mut model, held) = to_the_format_menu(&spec, Told::holding(&[(first, "old first"), (second, "old second"), (third, "old third")]));
+    click(&mut model, "Cold Card (json)");
+    for asked in [first, second, third] {
+        assert_eq!((model.state.as_str(), model.str_var("file").as_str()), ("prompt.xpubs_overwrite_sd", asked), "{asked}");
+        click(&mut model, CANCEL);
+    }
+    assert_eq!((model.state.as_str(), last_alert(&model).message.as_str()), ("alert.xpubs_saved_all_cc", "All accounts are saved to corresponding files."));
+    assert!(held.writes().is_empty(), "three files left as they were");
+    click(&mut model, "OK");
+    assert_eq!(model.state, "menu.main");
+
+    // the one file of Specter-DIY: one question; Cancel leaves the file and ends the app
+    // (:183-184, `return`, then :139)
+    let one = "specter-diy-73c5da0a-1-3.txt";
+    let (mut model, held) = to_the_format_menu(&spec, Told::holding(&[(one, "old")]));
+    let shown = click(&mut model, "Specter-DIY (plaintext)");
+    assert_eq!((model.state.as_str(), shown.message.as_str()), ("prompt.xpubs_overwrite_sd", format!("File {one} already exists on the SD card. Overwrite?").as_str()));
+    click(&mut model, CANCEL);
+    assert_eq!((model.state.as_str(), held.bytes(one).as_str()), ("menu.main", "old"), "Cancel: no file, no alert");
+    let (mut model, held) = to_the_format_menu(&spec, Told::holding(&[(one, "old")]));
+    click(&mut model, "Specter-DIY (plaintext)");
+    click(&mut model, CONFIRM);
+    assert_eq!(model.state, "alert.xpubs_saved_all");
+    assert_eq!(held.bytes(one), account(1) + &account(2) + &account(3), "Confirm: the whole range in the one file");
+    click(&mut model, "OK");
+    assert_eq!(model.state, "menu.main");
+
+    // Back: no format; the files of Cold Card ask too
+    let none_second = "None-73c5da0a-2-all.json";
+    let (mut model, held) = to_the_format_menu(&spec, Told::holding(&[(none_second, "old")]));
+    click(&mut model, BACK);
+    assert_eq!((model.state.as_str(), model.str_var("file").as_str()), ("prompt.xpubs_overwrite_sd", none_second));
+    assert_eq!(held.names(), vec!["None-73c5da0a-1-all.json".to_string(), none_second.to_string()], "the first was written before the question; the second is the old one");
+    click(&mut model, CONFIRM);
+    assert_eq!(model.state, "alert.xpubs_saved_all_cc");
+    assert_eq!(held.names(), vec!["None-73c5da0a-1-all.json".to_string(), none_second.to_string(), "None-73c5da0a-3-all.json".to_string()]);
+    assert_ne!(held.bytes(none_second), "old");
+}
+
+/// What the legacy refuses, nothing is written for: an account number from 2^31 on and an
+/// index of BIP-85 from 2^31 on. The spec has no row for the two checks the legacy makes
+/// there (they raise in its apps), so the model refuses at the save, with the line of the
+/// legacy. A number is never cut to what fits: an index of 2^32+1 was written as the file
+/// of the index 1 under its own name.
+#[test]
+fn what_the_legacy_refuses_writes_nothing() {
+    let spec = Spec::load();
+    // the alert of the error: the state, the title, the message
+    fn error<'a>(model: &'a Model, shown: &'a Snapshot) -> (&'a str, &'a str, &'a str) {
+        (model.state.as_str(), shown.title.as_str(), shown.message.as_str())
+    }
+    // a range: refused after the format is chosen, before anything is written
+    // (src/apps/xpubs/xpubs.py:172-173); the larger of the two is the last, in the order
+    // they were typed or the other (:170-171)
+    for (from, to, choice) in [("0", "2147483648", "Cold Card (json)"), ("4294967297", "1", "Specter-DIY (plaintext)"), ("2147483648", "2147483647", BACK)] {
+        let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), from, to);
+        let shown = click(&mut model, choice);
+        assert_eq!(error(&model, &shown), ("dyn.error", "Application error", "Account number too large"), "{from} to {to}, {choice}");
+        assert!(held.writes().is_empty(), "{from} to {to}: nothing is written");
+        click(&mut model, "OK");
+        assert_eq!(model.state, "menu.main");
+    }
+    // the last account below 2^31 is not refused as too large: the range is walked from its
+    // first account until the end of its own that the model has (`FILES_OF_ONE_SAVE`), as
+    // a card that is full ends it
+    let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), "0", "2147483647");
+    let shown = click(&mut model, "Cold Card (json)");
+    assert_eq!(error(&model, &shown), ("dyn.error", "Unknown error", "the card is full"));
+    assert_eq!(held.names().len(), FILES_OF_ONE_SAVE, "the files are the first 1024 accounts, and no more");
+    assert!(held.names().contains(&"ckcc-73c5da0a-1023-all.json".to_string()) && !held.names().contains(&"ckcc-73c5da0a-1024-all.json".to_string()));
+
+    // an index of BIP-85 from 2^31 on: the app checks nothing and the embit raises
+    let (mut model, held) = model_with(&spec, "boot", Told::default());
+    to_main_menu(&mut model, &spec);
+    click(&mut model, "Deterministic derivation (BIP-85)");
+    click(&mut model, "12-word mnemonic");
+    assert_eq!(model.state, "numeric.bip85_index");
+    for digit in "4294967297".chars() {
+        model.act(&Action::Digits(digit.to_string())).expect("a digit");
+    }
+    model.act(&Action::Key(OK.to_string())).expect("the key of the entry");
+    assert_eq!(model.state, "bip85.mnemonic");
+    let shown = click(&mut model, "Save to SD card");
+    assert_eq!(error(&model, &shown), ("dyn.error", "Unknown error", "ValueError: Path elements must be less than 2^31"));
+    assert!(held.writes().is_empty(), "no file for an index the legacy cannot derive");
+
+    // a count of bytes outside 16 to 64 is refused by the spec on its own screen, where
+    // the app raises (src/apps/bip85.py:162-166; the row is recorded, `alert.bip85_bytes`):
+    // nothing reaches the save. The model refuses it there too, before it asks the wallet
+    for (entry, lands) in [("65", "alert.bip85_bytes"), ("64", "bip85.entropy"), ("15", "alert.bip85_bytes"), ("16", "bip85.entropy")] {
+        let (mut model, held) = model_with(&spec, "boot", Told::default());
+        to_main_menu(&mut model, &spec);
+        click(&mut model, "Deterministic derivation (BIP-85)");
+        click(&mut model, "Raw entropy (16-64 bytes)");
+        for entry in ["1", entry] {
+            assert!(model.state.starts_with("numeric."), "{}", model.state);
+            for digit in entry.chars() {
+                model.act(&Action::Digits(digit.to_string())).expect("a digit");
+            }
+            model.act(&Action::Key(OK.to_string())).expect("the key of the entry");
+        }
+        assert_eq!(model.state, lands, "{entry} bytes");
+        if lands == "alert.bip85_bytes" {
+            assert_eq!((last_alert(&model).title.as_str(), last_alert(&model).message.as_str()), ("Application error", "Only 16-64 bytes can be generated with BIP-85"));
+        }
+        assert!(held.writes().is_empty());
+    }
 }
 
 /// The mnemonic in plaintext: "Are you sure?" comes first, the file is the first word of

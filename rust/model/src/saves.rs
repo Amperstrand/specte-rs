@@ -198,12 +198,17 @@ impl Save {
         match self {
             // src/apps/wallets/wallet.py:90
             Save::WalletDescriptor => "Wallet error: SD card is not present",
-            // src/apps/xpubs/xpubs.py:150-151
-            Save::Account { .. } => "Application error: Please insert SD card",
+            // src/apps/xpubs/xpubs.py:150-151: the save of one account, and that of every
+            // account of a range in the format of Cold Card, which goes through it
+            // (`save_all_to_sd`, :196-199)
+            Save::Account { .. } | Save::Accounts { format: Format::ColdCard | Format::None } => {
+                "Application error: Please insert SD card"
+            }
             // src/keystore/ram.py:398-399
             Save::Mnemonic => "Keystore error: SD card is not present",
-            // no check of the app: the mount raises
-            Save::Accounts { .. } | Save::SingleKey | Save::Bip85Mnemonic | Save::Bip85Data => {
+            // no check of the app: the mount raises (the range of Specter-DIY is one file,
+            // `export_multiple_accounts_xpubs`, src/apps/xpubs/xpubs.py:180-181)
+            Save::Accounts { format: Format::SpecterDiy } | Save::SingleKey | Save::Bip85Mnemonic | Save::Bip85Data => {
                 "Unknown error: SD card is not present"
             }
         }
@@ -259,6 +264,45 @@ const ONE_FILE: usize = 1 << 20;
 /// (`KeyStoreError("Recovery phrase is not loaded")`, src/keystore/ram.py).
 fn not_loaded() -> String {
     String::from("Keystore error: Recovery phrase is not loaded")
+}
+
+/// An account number from 2^31 on: the app of the xpubs refuses it with its own error,
+/// for one account on its numeric screen (src/apps/xpubs/xpubs.py:93-95) and for a range
+/// before anything is written, after the format was chosen (:172-173).
+fn account_too_large() -> String {
+    String::from("Application error: Account number too large")
+}
+
+/// An index of BIP-85 from 2^31 on: the app checks nothing, and the embit it uses raises
+/// before a screen shows anything (`ValueError("Path elements must be less than 2^31")`,
+/// f469-disco/libs/common/embit/src/embit/bip85.py:20-21): an error the legacy did not
+/// expect.
+fn index_too_large() -> String {
+    String::from("Unknown error: ValueError: Path elements must be less than 2^31")
+}
+
+/// A count of bytes outside 16 to 64: refused by the app on its numeric screen
+/// (`AppError("Only 16-64 bytes can be generated with BIP-85")`, src/apps/bip85.py:162-166).
+fn bytes_outside() -> String {
+    String::from("Application error: Only 16-64 bytes can be generated with BIP-85")
+}
+
+/// The first number an index or an account number cannot be (`0x80000000`).
+const TOO_LARGE: u32 = 0x8000_0000;
+
+/// An account number as the app of the xpubs takes it, or the line of the legacy.
+fn account_number(value: i64) -> Result<u32, String> {
+    u32::try_from(value).ok().filter(|value| *value < TOO_LARGE).ok_or_else(account_too_large)
+}
+
+/// An index of BIP-85 as its embit takes it, or the line of the legacy.
+fn bip85_index(value: i64) -> Result<u32, String> {
+    u32::try_from(value).ok().filter(|value| *value < TOO_LARGE).ok_or_else(index_too_large)
+}
+
+/// A count of bytes of BIP-85, 16 to 64, or the line of the legacy.
+fn bip85_bytes(value: i64) -> Result<u32, String> {
+    u32::try_from(value).ok().filter(|value| (16..=64).contains(value)).ok_or_else(bytes_outside)
 }
 
 /// The line for a row of the spec that ends on a save the model knows no file for: the port
@@ -403,27 +447,41 @@ impl Model {
         }))
     }
 
+    /// What the wallet answers for a file ([`Saved`]), or the line of the legacy for an
+    /// error it did not expect: the wallet answers the host `error: …` with the message
+    /// alone, and the device shows it under the alert of an unknown error (`raised`).
+    fn saved(&self, what: Saved<'_>, network: &str) -> Result<String, String> {
+        self.crypto.saved(what, network).map_err(raised)
+    }
+
     /// The content of the file at `which` among those of the save, from the wallet
     /// ([`Saved`]) or from what the screen shows.
     fn content_of(&mut self, save: Save, which: usize, screen: &str) -> Result<String, String> {
         let network = self.str_var("network");
-        let count = |value: i64| value.max(0) as u32;
-        Ok(match save {
+        // What the legacy refuses, the model refuses, with the line of the legacy, and
+        // nothing is written. A number is never cut to what fits: an index of 2^32+1 was
+        // derived as the index 1 and written under the name of 2^32+1.
+        match save {
             Save::WalletDescriptor => {
                 let wallet = self.str_var("wallet.name");
-                self.crypto.saved(Saved::WalletDescriptor { wallet: &wallet }, &network)?
+                self.saved(Saved::WalletDescriptor { wallet: &wallet }, &network)
             }
             Save::Account { format } => {
-                self.crypto.saved(Saved::AccountKeys { format: format.asked(), account: count(self.int_var("account")) }, &network)?
+                self.saved(Saved::AccountKeys { format: format.asked(), account: account_number(self.int_var("account"))? }, &network)
             }
             // one file per account, or every account of the range appended to one file
             // (`for account in range(...)`, src/apps/xpubs/xpubs.py:186-188, :197-199)
             Save::Accounts { format } => {
                 if format == Format::SpecterDiy {
                     let (from, to) = self.range();
+                    // the last account was refused before the first file was asked of the
+                    // card (`card_write`); the first is not above it
                     let mut text = String::new();
                     for account in from..=to {
-                        text.push_str(&self.crypto.saved(Saved::AccountKeys { format: "specter-diy", account: count(account) }, &network)?);
+                        text.push_str(&self.saved(
+                            Saved::AccountKeys { format: "specter-diy", account: account_number(account)? },
+                            &network,
+                        )?);
                         // The legacy writes its lines to the card until the card is full and
                         // leaves the file cut. The file is made whole here before the card is
                         // asked for it, so a range too large for one file of this device is
@@ -433,10 +491,10 @@ impl Model {
                             return Err(Self::card_failed(save, &StorageError::NoRoom));
                         }
                     }
-                    text
+                    Ok(text)
                 } else {
                     let account = self.account_at(which).ok_or_else(|| Self::card_failed(save, &StorageError::NotFound))?;
-                    self.crypto.saved(Saved::AccountKeys { format: "ckcc", account: count(account) }, &network)?
+                    self.saved(Saved::AccountKeys { format: "ckcc", account: account_number(account)? }, &network)
                 }
             }
             // the key as its screen shows it: the text of the message is what is saved
@@ -444,22 +502,22 @@ impl Model {
             // the key, as the wallet composes them for the screen of the legacy
             Save::SingleKey => {
                 let derivation = template(&self.str_var("derivation"), &self.vars, &self.spec);
-                self.crypto.saved(Saved::SingleKey { derivation: derivation.trim_end_matches('/') }, &network)?
+                self.saved(Saved::SingleKey { derivation: derivation.trim_end_matches('/') }, &network)
             }
-            Save::Bip85Mnemonic => self.crypto.saved(
-                Saved::Bip85Mnemonic { words: count(self.int_var("n")) as usize, index: count(self.int_var("index")) },
-                &network,
-            )?,
+            Save::Bip85Mnemonic => {
+                self.saved(Saved::Bip85Mnemonic { words: self.int_var("n") as usize, index: bip85_index(self.int_var("index"))? }, &network)
+            }
             Save::Bip85Data => {
-                let index = count(self.int_var("index"));
+                let index = bip85_index(self.int_var("index"))?;
                 match screen {
-                    "bip85.wif" => self.crypto.saved(Saved::Bip85Wif { index }, &network)?,
-                    "bip85.xprv" => self.crypto.saved(Saved::Bip85Xprv { index }, &network)?,
-                    _ => self.crypto.saved(Saved::Bip85Entropy { bytes: count(self.int_var("bytes")) as usize, index }, &network)?,
+                    "bip85.wif" => self.saved(Saved::Bip85Wif { index }, &network),
+                    "bip85.xprv" => self.saved(Saved::Bip85Xprv { index }, &network),
+                    _ => self.saved(Saved::Bip85Entropy { bytes: bip85_bytes(self.int_var("bytes"))? as usize, index }, &network),
                 }
             }
-            Save::Mnemonic => self.mnemonic_words()?,
-        })
+            // the words are the device's own: nothing to refuse
+            Save::Mnemonic => self.mnemonic_words(),
+        }
     }
 
     /// The line of the legacy for a save that did not reach the card.
@@ -516,6 +574,12 @@ impl Model {
     /// the state the save began on. `Ok(None)` when every file is written.
     fn card_write(&mut self, save: Save, first: usize, confirmed: Option<usize>, screen: &str) -> Result<Option<Gone>, String> {
         let mut which = first;
+        // a range is refused whole before its first file is asked of the card, as the
+        // legacy refuses it (src/apps/xpubs/xpubs.py:172-173): its last account is the
+        // larger of the two (:170-171)
+        if let Save::Accounts { .. } = save {
+            account_number(self.range().1)?;
+        }
         while let Some(name) = self.file_at(save, which, screen).map_err(raised)? {
             // the end of the loop is the model's own too ([`FILES_OF_ONE_SAVE`])
             if which >= FILES_OF_ONE_SAVE {
@@ -563,17 +627,25 @@ mod tests {
         assert_eq!(Save::WalletDescriptor.absent(), "Wallet error: SD card is not present");
         assert_eq!(Save::Account { format: Format::SpecterDiy }.absent(), "Application error: Please insert SD card");
         assert_eq!(Save::Mnemonic.absent(), "Keystore error: SD card is not present");
+        // a range in the format of Cold Card is saved account by account through the
+        // save of one account, which checks (src/apps/xpubs/xpubs.py:150-151, :196-199)
+        for save in [Save::Accounts { format: Format::ColdCard }, Save::Accounts { format: Format::None }] {
+            assert_eq!(save.absent(), "Application error: Please insert SD card", "{save:?}");
+        }
         // where no app checks, the mount raises, and the legacy shows an error it did
-        // not expect
+        // not expect: the one file of a range in the format of Specter-DIY among them
         for save in [
-            Save::Accounts { format: Format::ColdCard },
-            Save::Accounts { format: Format::None },
+            Save::Accounts { format: Format::SpecterDiy },
             Save::SingleKey,
             Save::Bip85Mnemonic,
             Save::Bip85Data,
         ] {
             assert_eq!(save.absent(), "Unknown error: SD card is not present", "{save:?}");
         }
+        // what the apps refuse before they write
+        assert_eq!(account_too_large(), "Application error: Account number too large");
+        assert_eq!(index_too_large(), "Unknown error: ValueError: Path elements must be less than 2^31");
+        assert_eq!(bytes_outside(), "Application error: Only 16-64 bytes can be generated with BIP-85");
         // every other failure of the card is an error the legacy did not expect, and it
         // says what the card said
         for (failed, said) in [

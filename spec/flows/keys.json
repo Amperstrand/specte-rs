@@ -613,7 +613,10 @@
       "arg": " Back",
       "when": "xpubs.export == 'range' and not sd_absent and not file_exists",
       "to": "alert.xpubs_saved_all_cc",
-      "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded. Guard: not sd_absent, see the Back row above"
+      "set": {
+        "format": "ckcc"
+      },
+      "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None), :175 (None is not the specter-diy format) -> :196-206: one Cold Card json per account, then 'All accounts are saved to corresponding files.'. From the source, not recorded. Guard: not sd_absent, see the Back row above. The row sets the format of Cold Card, as the row above does: where a later file of the range is on the card already, the model asks the question again before the alert, and the rows of the question read the format (without it they took the one file of Specter-DIY for the alert)"
     },
     {
       "from": "xpubs.save_format",

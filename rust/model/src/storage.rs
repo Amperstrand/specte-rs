@@ -169,7 +169,6 @@ impl MemoryCard {
     fn key(name: &str) -> String {
         name.to_ascii_lowercase()
     }
-
 }
 
 impl Storage for MemoryCard {
