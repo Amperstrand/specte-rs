@@ -47,7 +47,7 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 130,
+  "stories": 131,
   "states": 108,
   "states_exercised": 73,
   "transitions": 272,
@@ -70,8 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 93,
-   "no test": 54,
+   "done": 94,
+   "no test": 53,
    "no ui element": 1
   }
  },
@@ -762,6 +762,7 @@
       "host.addwallet",
       "host.addwallet_foreign",
       "host.backup",
+      "host.getrandom",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",
@@ -1014,6 +1015,7 @@
       "edge.059",
       "edge.060",
       "host.backup",
+      "host.getrandom",
       "host.setlabel",
       "onboarding.new_key",
       "onboarding.recover_wrong_pin",
@@ -1235,6 +1237,7 @@
       "host.addwallet",
       "host.addwallet_foreign",
       "host.backup",
+      "host.getrandom",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",
@@ -2438,6 +2441,7 @@
       "host.addwallet",
       "host.addwallet_foreign",
       "host.backup",
+      "host.getrandom",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",
@@ -2593,6 +2597,7 @@
       "host.addwallet",
       "host.addwallet_foreign",
       "host.backup",
+      "host.getrandom",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",

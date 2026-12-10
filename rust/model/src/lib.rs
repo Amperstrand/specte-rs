@@ -1933,6 +1933,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
                     }
                 }
             }
+            _ if cmd_id == "getrandom" && self.refuses_random_count() => None,
             _ => {
                 self.host_result = Some(self.table_answer(&cmd_id));
                 // what was asked is not kept past its answer
@@ -1942,6 +1943,29 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
         };
         self.words_leave_with_their_screens();
         first
+    }
+
+    /// Whether the app of the legacy refuses the count of a `getrandom` request before anything
+    /// is shown, and if so, with the line written to the answer: the count after the prefix,
+    /// one that is no number leaving the default of 32 bytes; a negative count, or one over
+    /// 1000, raises, and the line of a negative count carries the count
+    /// (src/apps/getrandom.py:31-40). The USB host answers "error: " and the message of the
+    /// error alone (src/hosts/usb.py:169-170). A count that does not fit in an `i64` is the
+    /// default here, where the runtime of the simulator parses it and the app refuses it
+    /// (#88); the build of the device may differ from the simulator's.
+    fn refuses_random_count(&mut self) -> bool {
+        let count: i64 = self.host_args.trim().parse().unwrap_or(32);
+        if (0..=1000).contains(&count) {
+            return false;
+        }
+        self.host_result = Some(if count < 0 {
+            format!("error: Seriously? {count} bytes? No...")
+        } else {
+            String::from("error: Sorry, 1k bytes max.")
+        });
+        // what was asked is not kept past its answer
+        self.host_args.clear();
+        true
     }
 
     /// A host request driven to its end by always tapping `confirm`, as the stories do.
@@ -2945,6 +2969,33 @@ mod view_model_tests {
             assert_eq!(model.state, "menu.main", "{request:?}");
             assert!(model.stack.is_empty(), "{request:?}");
             assert_eq!(model.str_var("label"), label_before, "{request:?}: the label is not touched");
+        }
+    }
+
+    /// A count of bytes that the legacy refuses is refused before any screen, and the line of a
+    /// negative count carries the count (src/apps/getrandom.py:31-40: negative, or over 1000;
+    /// a count that is no number leaves the default of 32 bytes). The USB host answers "error: "
+    /// and the message of the error alone (src/hosts/usb.py:169-170).
+    #[test]
+    fn a_count_of_bytes_the_app_refuses_is_refused_before_any_screen() {
+        let refused = [
+            ("getrandom -1", "error: Seriously? -1 bytes? No..."),
+            ("getrandom -5", "error: Seriously? -5 bytes? No..."),
+            ("getrandom 1001", "error: Sorry, 1k bytes max."),
+        ];
+        for (request, line) in refused {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            assert!(model.host_begin(request).is_none(), "{request:?}: no screen opens");
+            assert_eq!(model.host_result.as_deref(), Some(line), "{request:?}");
+            assert_eq!(model.state, "menu.main", "{request:?}");
+            assert!(model.stack.is_empty(), "{request:?}");
+        }
+        // what the app does not refuse is not refused by the model
+        for request in ["getrandom", "getrandom 32", "getrandom 1000", "getrandom 0", "getrandom abc"] {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            assert!(model.host_begin(request).is_none(), "{request:?}");
+            let answered = model.host_result.unwrap_or_default();
+            assert!(!answered.starts_with("error:"), "{request:?}: {answered}");
         }
     }
 

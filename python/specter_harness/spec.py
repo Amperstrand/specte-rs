@@ -818,6 +818,22 @@ class SpecModel:
             self.as_popup = False
             self.host_result = self.spec["commands"]["setlabel"]["errors"]["empty"]
             return {"event": "host", "screen": None, "host_result": self.host_result}
+        if cmd_id == "getrandom":
+            # src/apps/getrandom.py:31-40: the count after the prefix; one that is no number
+            # leaves the default of 32 bytes; a negative count, or one over 1000, raises before
+            # anything is shown, and the line of a negative count carries the count;
+            # src/hosts/usb.py:169-170 answers the error as it prints itself
+            try:
+                num_bytes = int(request.partition(" ")[2].strip())
+            except ValueError:
+                num_bytes = 32
+            if num_bytes < 0 or num_bytes > 1000:
+                self.as_popup = False
+                if num_bytes < 0:
+                    self.host_result = "error: Seriously? %d bytes? No..." % num_bytes
+                else:
+                    self.host_result = self.spec["commands"]["getrandom"]["errors"]["too many"]
+                return {"event": "host", "screen": None, "host_result": self.host_result}
         cmd = self.spec["commands"].get(cmd_id, {})
         gui = cmd.get("gui", [])
         first_screen = None

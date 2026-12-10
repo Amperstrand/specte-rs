@@ -280,6 +280,19 @@ host.signmessage
     Host Request And Confirm    signmessage m/84h/1h/0h/0/0 ascii\:hello specter    Confirm    screen=prompt    title=Sign message with private key at m/84h/1h/0h/0/0?    response_regex=^[A-Za-z0-9+/\=]{88}\$
     Host Request And Confirm    signmessage m/84h/1h/0h/0/0 ascii\:hello specter    Cancel    response=error\: User cancelled
 
+host.getrandom
+    [Documentation]    getrandom with a negative count, or one over a thousand, is refused before any screen; the line of a negative count carries the count
+    [Tags]    host    usb
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/host.getrandom.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Generate new key
+    Click Button    <DONE>
+    Host Request Should Return    getrandom -1    error\: Seriously? -1 bytes? No...
+    Host Request Should Return    getrandom 1001    error\: Sorry, 1k bytes max.
+
 host.addwallet
     [Documentation]    addwallet asks for confirmation; decline is 'error: User cancelled', accept lists the wallet
     [Tags]    host    usb    wallets
