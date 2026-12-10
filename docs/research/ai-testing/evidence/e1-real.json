@@ -1,0 +1,1545 @@
+{
+ "mode": "real",
+ "depth": 3,
+ "aborted": "lost navigation after '12-word mnemonic'",
+ "walk_seconds": 138.4,
+ "fallback": [
+  [
+   [
+    "DerivationScreen",
+    "Enter derivation path"
+   ],
+   "Back"
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   ""
+  ]
+ ],
+ "toggles": {},
+ "root": [
+  "Menu",
+  "What do you want to do?"
+ ],
+ "screens": [
+  [
+   [
+    "Menu",
+    "What do you want to do?"
+   ],
+   [
+    {
+     "path": [],
+     "buttons": [
+      {
+       "text": "Wallets",
+       "g": [
+        20,
+        105,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Master public keys",
+       "g": [
+        20,
+        190,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Deterministic derivation (BIP-85)",
+       "g": [
+        20,
+        275,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Scan QR code",
+       "g": [
+        20,
+        405,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Open SD card file",
+       "g": [
+        20,
+        490,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Lock device",
+       "g": [
+        20,
+        620,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Settings",
+       "g": [
+        20,
+        705,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      }
+     ],
+     "popup": false
+    },
+    {
+     "path": [
+      "Wallets"
+     ],
+     "buttons": [
+      {
+       "text": "Default",
+       "g": [
+        20,
+        105,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Back",
+       "g": [
+        20,
+        700,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      }
+     ],
+     "popup": false
+    }
+   ]
+  ],
+  [
+   [
+    "WalletScreen",
+    "    Default  #708092 "
+   ],
+   [
+    {
+     "path": [
+      "Wallets",
+      "Default"
+     ],
+     "buttons": [
+      {
+       "text": "Close",
+       "g": [
+        20,
+        700,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "",
+       "g": [
+        0,
+        253,
+        70,
+        70
+       ],
+       "ina": true,
+       "key": false
+      },
+      {
+       "text": "",
+       "g": [
+        410,
+        253,
+        70,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Settings",
+       "g": [
+        20,
+        610,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      }
+     ],
+     "popup": false
+    }
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Default"
+   ],
+   [
+    {
+     "path": [
+      "Wallets",
+      "Default",
+      " Settings"
+     ],
+     "buttons": [
+      {
+       "text": "Show detailed information",
+       "g": [
+        20,
+        78,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Export wallet descriptor",
+       "g": [
+        20,
+        163,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Change the name",
+       "g": [
+        20,
+        248,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Delete wallet",
+       "g": [
+        20,
+        333,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Back",
+       "g": [
+        20,
+        700,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      }
+     ],
+     "popup": false
+    }
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select the key"
+   ],
+   [
+    {
+     "path": [
+      "Master public keys"
+     ],
+     "buttons": [
+      {
+       "text": "Single key",
+       "g": [
+        20,
+        123,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Multisig",
+       "g": [
+        20,
+        208,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Show more keys",
+       "g": [
+        20,
+        338,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Change account number",
+       "g": [
+        20,
+        423,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Enter custom derivation",
+       "g": [
+        20,
+        508,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Export all keys for this account",
+       "g": [
+        20,
+        593,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Export multiple accounts",
+       "g": [
+        20,
+        678,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Back",
+       "g": [
+        20,
+        700,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      }
+     ],
+     "popup": false
+    },
+    {
+     "path": [
+      "Master public keys",
+      "Show more keys"
+     ],
+     "buttons": [
+      {
+       "text": "Single Native Segwit\nm/84h/1h/0h",
+       "g": [
+        20,
+        123,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Multisig Native Segwit\nm/48h/1h/0h/2h",
+       "g": [
+        20,
+        208,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Single Taproot\nm/86h/1h/0h",
+       "g": [
+        20,
+        338,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Single Nested Segwit\nm/49h/1h/0h",
+       "g": [
+        20,
+        423,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Multisig Nested Segwit\nm/48h/1h/0h/1h",
+       "g": [
+        20,
+        508,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Back",
+       "g": [
+        20,
+        700,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      }
+     ],
+     "popup": false
+    }
+   ]
+  ],
+  [
+   [
+    "XPubScreen",
+    "Your master public key"
+   ],
+   [
+    {
+     "path": [
+      "Master public keys",
+      "Single key"
+     ],
+     "buttons": [
+      {
+       "text": "Close",
+       "g": [
+        20,
+        700,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Save to SD",
+       "g": [
+        20,
+        610,
+        210,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Create wallet",
+       "g": [
+        250,
+        610,
+        210,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Save to SD",
+       "g": [
+        20,
+        610,
+        210,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Create wallet",
+       "g": [
+        250,
+        610,
+        210,
+        70
+       ],
+       "ina": false,
+       "key": false
+      }
+     ],
+     "popup": false
+    }
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select wallet type to create"
+   ],
+   [
+    {
+     "path": [
+      "Master public keys",
+      "Single key",
+      " Create wallet"
+     ],
+     "buttons": [
+      {
+       "text": "Native Segwit",
+       "g": [
+        20,
+        105,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Nested Segwit",
+       "g": [
+        20,
+        235,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Legacy",
+       "g": [
+        20,
+        320,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Taproot",
+       "g": [
+        20,
+        405,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Back",
+       "g": [
+        20,
+        700,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      }
+     ],
+     "popup": false
+    }
+   ]
+  ],
+  [
+   [
+    "DerivationScreen",
+    "Enter derivation path"
+   ],
+   [
+    {
+     "path": [
+      "Master public keys",
+      "Enter custom derivation"
+     ],
+     "buttons": [
+      {
+       "text": "1",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "2",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "3",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "4",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "5",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "6",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "h",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "7",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "8",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "9",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "/",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "Back",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "0",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "",
+       "g": null,
+       "ina": false,
+       "key": true
+      }
+     ],
+     "popup": false
+    }
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select a format"
+   ],
+   [
+    {
+     "path": [
+      "Master public keys",
+      "Export all keys for this account"
+     ],
+     "buttons": [
+      {
+       "text": "Specter-DIY (plaintext)",
+       "g": [
+        20,
+        60,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Cold Card (json)",
+       "g": [
+        20,
+        145,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Back",
+       "g": [
+        20,
+        700,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      }
+     ],
+     "popup": false
+    }
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "What do you want to derive?"
+   ],
+   [
+    {
+     "path": [
+      "Deterministic derivation (BIP-85)"
+     ],
+     "buttons": [
+      {
+       "text": "12-word mnemonic",
+       "g": [
+        20,
+        123,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "18-word mnemonic",
+       "g": [
+        20,
+        208,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "24-word mnemonic",
+       "g": [
+        20,
+        293,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "WIF key (single private key)",
+       "g": [
+        20,
+        423,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Master private key (xprv)",
+       "g": [
+        20,
+        508,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": "Raw entropy (16-64 bytes)",
+       "g": [
+        20,
+        593,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      },
+      {
+       "text": " Back",
+       "g": [
+        20,
+        700,
+        440,
+        70
+       ],
+       "ina": false,
+       "key": false
+      }
+     ],
+     "popup": false
+    }
+   ]
+  ],
+  [
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ],
+   [
+    {
+     "path": [
+      "Deterministic derivation (BIP-85)",
+      "12-word mnemonic"
+     ],
+     "buttons": [
+      {
+       "text": "1",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "2",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "3",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "4",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "5",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "6",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "7",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "8",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "9",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "0",
+       "g": null,
+       "ina": false,
+       "key": true
+      },
+      {
+       "text": "",
+       "g": null,
+       "ina": false,
+       "key": true
+      }
+     ],
+     "popup": false
+    }
+   ]
+  ]
+ ],
+ "edges": [
+  [
+   [
+    "Menu",
+    "What do you want to do?"
+   ],
+   "Wallets",
+   [
+    "Menu",
+    "What do you want to do?"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "What do you want to do?"
+   ],
+   "Default",
+   [
+    "WalletScreen",
+    "    Default  #708092 "
+   ]
+  ],
+  [
+   [
+    "WalletScreen",
+    "    Default  #708092 "
+   ],
+   "Close",
+   [
+    "Menu",
+    "What do you want to do?"
+   ]
+  ],
+  [
+   [
+    "WalletScreen",
+    "    Default  #708092 "
+   ],
+   "",
+   [
+    "WalletScreen",
+    "    Default  #708092 "
+   ]
+  ],
+  [
+   [
+    "WalletScreen",
+    "    Default  #708092 "
+   ],
+   " Settings",
+   [
+    "Menu",
+    "Default"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "What do you want to do?"
+   ],
+   "Master public keys",
+   [
+    "Menu",
+    "Select the key"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select the key"
+   ],
+   "Single key",
+   [
+    "XPubScreen",
+    "Your master public key"
+   ]
+  ],
+  [
+   [
+    "XPubScreen",
+    "Your master public key"
+   ],
+   "Close",
+   [
+    "Menu",
+    "Select the key"
+   ]
+  ],
+  [
+   [
+    "XPubScreen",
+    "Your master public key"
+   ],
+   " Save to SD",
+   [
+    "Alert",
+    "Saved!"
+   ]
+  ],
+  [
+   [
+    "XPubScreen",
+    "Your master public key"
+   ],
+   " Create wallet",
+   [
+    "Menu",
+    "Select wallet type to create"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select the key"
+   ],
+   "Multisig",
+   [
+    "XPubScreen",
+    "Your master public key"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select the key"
+   ],
+   "Show more keys",
+   [
+    "Menu",
+    "Select the key"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select the key"
+   ],
+   "Single Native Segwit\nm/84h/1h/0h",
+   [
+    "XPubScreen",
+    "Your master public key"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select the key"
+   ],
+   "Multisig Native Segwit\nm/48h/1h/0h/2h",
+   [
+    "XPubScreen",
+    "Your master public key"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select the key"
+   ],
+   "Single Taproot\nm/86h/1h/0h",
+   [
+    "XPubScreen",
+    "Your master public key"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select the key"
+   ],
+   "Single Nested Segwit\nm/49h/1h/0h",
+   [
+    "XPubScreen",
+    "Your master public key"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select the key"
+   ],
+   "Multisig Nested Segwit\nm/48h/1h/0h/1h",
+   [
+    "XPubScreen",
+    "Your master public key"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select the key"
+   ],
+   "Enter custom derivation",
+   [
+    "DerivationScreen",
+    "Enter derivation path"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select the key"
+   ],
+   "Export all keys for this account",
+   [
+    "Menu",
+    "Select a format"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select a format"
+   ],
+   "Specter-DIY (plaintext)",
+   [
+    "Alert",
+    "Saved!"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "Select a format"
+   ],
+   "Cold Card (json)",
+   [
+    "Alert",
+    "Saved!"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "What do you want to do?"
+   ],
+   "Deterministic derivation (BIP-85)",
+   [
+    "Menu",
+    "What do you want to derive?"
+   ]
+  ],
+  [
+   [
+    "Menu",
+    "What do you want to derive?"
+   ],
+   "12-word mnemonic",
+   [
+    "NumericScreen",
+    "Enter derivation index"
+   ]
+  ]
+ ],
+ "offscreen": []
+}

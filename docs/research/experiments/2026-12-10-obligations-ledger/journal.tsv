@@ -1,0 +1,226 @@
+# recorded by tools/obligations.py --journal: the crate's replay of the Rust model with the recorded answers (cargo test -p specte-model --test stories -- --nocapture), one line per answer nothing computed; the last column is the first word of the request of that step, from the spec at the recording (-: no request)
+story	step	kind	call	what	request
+divergence.bip85_bytes_refused	2	recorded	generate		-
+divergence.bip85_wif_title	2	recorded	generate		-
+divergence.bip85_xprv_title	2	recorded	generate		-
+divergence.storage_delete_cancel	2	recorded	generate		-
+divergence.settings_usb_error_with_key	2	recorded	generate		-
+divergence.wallet_address_after_info	2	recorded	generate		-
+divergence.wallet_address_after_info	9	placeholder	wallet_address	Default	-
+divergence.wallet_address_after_info	10	placeholder	wallet_address	Default	-
+divergence.wallet_address_after_info	13	placeholder	wallet_address	Default	-
+onboarding.new_key	5	recorded	generate		-
+onboarding.recover	8	recorded	answer	fingerprint	fingerprint
+onboarding.recover	9	recorded	answer	xpub	xpub
+onboarding.recover_wrong_pin	2	recorded	generate		-
+settings.navigate	12	recorded	generate		-
+settings.change_pin	12	recorded	generate		-
+wallets.browse_default	2	recorded	generate		-
+wallets.browse_default	6	placeholder	wallet_address	Default	-
+wallets.browse_default	8	placeholder	wallet_address	Default	-
+wallets.browse_default	10	placeholder	wallet_address	Default	-
+wallets.browse_default	16	placeholder	wallet_address	Default	-
+wallets.browse_default	21	placeholder	wallet_address	Default	-
+wallets.rename	2	recorded	generate		-
+wallets.rename	5	placeholder	wallet_address	Default	-
+wallets.rename	12	placeholder	wallet_address	Savings	-
+xpubs.single_key	2	recorded	generate		-
+xpubs.single_key	6	recorded	answer	xpub	-
+xpubs.single_key	6	recorded	answer	fingerprint	-
+bip85.derive_mnemonic	2	recorded	generate		-
+host.setlabel	2	recorded	generate		-
+host.backup	2	recorded	generate		-
+host.backup	4	rule	mnemonic_is_valid		bip39:
+host.backup	5	rule	mnemonic_is_valid		bip39:
+host.backup	6	rule	mnemonic_is_valid		bip39:
+host.signmessage	5	placeholder	show_message	m/84h/1h/0h/0/0	signmessage
+host.signmessage	5	shaped	sign_message		signmessage
+host.signmessage	6	placeholder	show_message	m/84h/1h/0h/0/0	signmessage
+host.getrandom	2	recorded	generate		-
+host.addwallet	5	rule	check_wallet	Legacy	addwallet
+host.addwallet	7	rule	check_wallet	Legacy	addwallet
+host.sign_cancel	5	recorded	review	psbt	sign
+host.sign_confirm	5	recorded	review	psbt	sign
+host.sign_confirm	5	recorded	sign		sign
+host.addwallet_foreign	5	rule	check_wallet	Foreign	addwallet
+settings.network_label	12	recorded	generate		-
+wipe.cancel	12	recorded	answer	fingerprint	fingerprint
+crawl.001	2	recorded	generate		-
+crawl.001	5	placeholder	wallet_address	Default	-
+crawl.002	2	recorded	generate		-
+crawl.003	2	recorded	generate		-
+crawl.004	2	recorded	generate		-
+crawl.006	2	recorded	generate		-
+crawl.006	5	recorded	answer	xpub	-
+crawl.006	5	recorded	answer	fingerprint	-
+crawl.007	2	recorded	generate		-
+crawl.008	2	recorded	generate		-
+crawl.008	5	placeholder	wallet_address	Default	-
+crawl.009	2	recorded	generate		-
+crawl.009	5	placeholder	wallet_address	Default	-
+crawl.009	6	placeholder	wallet_address	Default	-
+crawl.009	7	placeholder	wallet_address	Default	-
+crawl.011	2	recorded	generate		-
+crawl.013	2	recorded	generate		-
+crawl.013	5	placeholder	wallet_address	Default	-
+crawl.014	2	recorded	generate		-
+crawl.014	5	placeholder	wallet_address	Default	-
+crawl.015	2	recorded	generate		-
+crawl.015	5	placeholder	wallet_address	Default	-
+crawl.016	2	recorded	generate		-
+crawl.017	2	recorded	generate		-
+crawl.018	2	recorded	generate		-
+crawl.019	2	recorded	generate		-
+crawl.020	2	recorded	generate		-
+crawl.020	5	recorded	answer	xpub	-
+crawl.020	5	recorded	answer	fingerprint	-
+crawl.021	2	recorded	generate		-
+crawl.022	2	recorded	generate		-
+crawl.023	2	recorded	generate		-
+crawl.024	2	recorded	generate		-
+crawl.025	2	recorded	generate		-
+crawl.026	2	recorded	generate		-
+crawl.027	2	recorded	generate		-
+crawl.028	2	recorded	generate		-
+crawl.029	2	recorded	generate		-
+crawl.032	2	recorded	generate		-
+edge.003	2	recorded	generate		-
+edge.003	5	placeholder	wallet_address	Default	-
+edge.003	6	placeholder	wallet_address	Default	-
+edge.003	7	placeholder	wallet_address	Default	-
+edge.004	2	recorded	generate		-
+edge.004	5	placeholder	wallet_address	Default	-
+edge.004	8	placeholder	wallet_address	Default	-
+edge.005	2	recorded	generate		-
+edge.005	5	placeholder	wallet_address	Default	-
+edge.006	2	recorded	generate		-
+edge.007	2	recorded	generate		-
+edge.007	5	recorded	answer	xpub	-
+edge.007	5	recorded	answer	fingerprint	-
+edge.008	2	recorded	generate		-
+edge.008	5	recorded	answer	xpub	-
+edge.008	5	recorded	answer	fingerprint	-
+edge.021	2	recorded	generate		-
+edge.022	2	recorded	generate		-
+edge.023	2	recorded	generate		-
+edge.024	2	recorded	generate		-
+edge.025	2	recorded	generate		-
+edge.026	2	recorded	generate		-
+edge.027	2	recorded	generate		-
+edge.028	2	recorded	generate		-
+edge.029	2	recorded	generate		-
+edge.030	2	recorded	generate		-
+edge.034	2	recorded	generate		-
+edge.034	6	recorded	answer	xpub	-
+edge.034	6	recorded	answer	fingerprint	-
+edge.035	2	recorded	generate		-
+edge.035	5	recorded	answer	xpub	-
+edge.035	5	recorded	answer	fingerprint	-
+edge.036	2	recorded	generate		-
+edge.037	2	recorded	generate		-
+edge.039	2	recorded	generate		-
+edge.039	8	recorded	answer	xpub	-
+edge.039	8	recorded	answer	fingerprint	-
+edge.040	2	recorded	generate		-
+edge.041	2	recorded	generate		-
+edge.042	2	recorded	generate		-
+edge.043	2	recorded	generate		-
+edge.044	2	recorded	generate		-
+edge.045	2	recorded	generate		-
+edge.046	2	recorded	generate		-
+edge.047	2	recorded	generate		-
+edge.048	2	recorded	generate		-
+edge.048	6	recorded	phrase		-
+edge.049	2	recorded	generate		-
+edge.050	2	recorded	generate		-
+edge.050	6	recorded	answer	xpub	-
+edge.050	6	recorded	answer	fingerprint	-
+edge.051	2	recorded	generate		-
+edge.051	6	recorded	answer	xpub	-
+edge.051	6	recorded	answer	fingerprint	-
+edge.052	2	recorded	generate		-
+edge.052	6	recorded	answer	xpub	-
+edge.052	6	recorded	answer	fingerprint	-
+edge.053	2	recorded	generate		-
+edge.053	6	recorded	answer	xpub	-
+edge.053	6	recorded	answer	fingerprint	-
+edge.054	2	recorded	generate		-
+edge.055	2	recorded	generate		-
+edge.056	2	recorded	generate		-
+edge.057	2	recorded	generate		-
+edge.058	2	recorded	generate		-
+edge.059	2	recorded	generate		-
+edge.060	2	recorded	generate		-
+edge.xpub-repeat	2	recorded	generate		-
+edge.xpub-repeat	5	recorded	answer	xpub	-
+edge.xpub-repeat	5	recorded	answer	fingerprint	-
+edge.xpub-repeat	9	recorded	answer	xpub	-
+edge.xpub-repeat	9	recorded	answer	fingerprint	-
+edge.xpub-repeat	13	recorded	answer	xpub	-
+edge.xpub-repeat	13	recorded	answer	fingerprint	-
+edge.xpub-repeat	17	recorded	answer	xpub	-
+edge.xpub-repeat	17	recorded	answer	fingerprint	-
+edge.xpub-repeat	21	recorded	answer	xpub	-
+edge.xpub-repeat	21	recorded	answer	fingerprint	-
+edge.xpub-repeat	25	recorded	answer	xpub	-
+edge.xpub-repeat	25	recorded	answer	fingerprint	-
+edge.xpub-repeat	29	recorded	answer	xpub	-
+edge.xpub-repeat	29	recorded	answer	fingerprint	-
+edge.xpub-repeat	33	recorded	answer	xpub	-
+edge.xpub-repeat	33	recorded	answer	fingerprint	-
+edge.xpub-repeat	37	recorded	answer	xpub	-
+edge.xpub-repeat	37	recorded	answer	fingerprint	-
+edge.xpub-repeat	41	recorded	answer	xpub	-
+edge.xpub-repeat	41	recorded	answer	fingerprint	-
+edge.xpub-repeat	45	recorded	answer	xpub	-
+edge.xpub-repeat	45	recorded	answer	fingerprint	-
+edge.xpub-repeat	49	recorded	answer	xpub	-
+edge.xpub-repeat	49	recorded	answer	fingerprint	-
+edge.xpub-repeat	53	recorded	answer	xpub	-
+edge.xpub-repeat	53	recorded	answer	fingerprint	-
+edge.xpub-repeat	57	recorded	answer	xpub	-
+edge.xpub-repeat	57	recorded	answer	fingerprint	-
+edge.xpub-repeat	61	recorded	answer	xpub	-
+edge.xpub-repeat	61	recorded	answer	fingerprint	-
+edge.xpub-repeat	65	recorded	answer	xpub	-
+edge.xpub-repeat	65	recorded	answer	fingerprint	-
+edge.xpub-repeat	69	recorded	answer	xpub	-
+edge.xpub-repeat	69	recorded	answer	fingerprint	-
+edge.xpub-repeat	73	recorded	answer	xpub	-
+edge.xpub-repeat	73	recorded	answer	fingerprint	-
+edge.xpub-repeat	77	recorded	answer	xpub	-
+edge.xpub-repeat	77	recorded	answer	fingerprint	-
+edge.xpub-repeat	81	recorded	answer	xpub	-
+edge.xpub-repeat	81	recorded	answer	fingerprint	-
+edge.xpub-repeat	85	recorded	answer	xpub	-
+edge.xpub-repeat	85	recorded	answer	fingerprint	-
+edge.xpub-repeat	89	recorded	answer	xpub	-
+edge.xpub-repeat	89	recorded	answer	fingerprint	-
+edge.xpub-repeat	93	recorded	answer	xpub	-
+edge.xpub-repeat	93	recorded	answer	fingerprint	-
+edge.xpub-repeat	97	recorded	answer	xpub	-
+edge.xpub-repeat	97	recorded	answer	fingerprint	-
+edge.xpub-repeat	101	recorded	answer	xpub	-
+edge.xpub-repeat	101	recorded	answer	fingerprint	-
+edge.xpub-repeat	105	recorded	answer	xpub	-
+edge.xpub-repeat	105	recorded	answer	fingerprint	-
+edge.xpub-repeat	109	recorded	answer	xpub	-
+edge.xpub-repeat	109	recorded	answer	fingerprint	-
+edge.xpub-repeat	113	recorded	answer	xpub	-
+edge.xpub-repeat	113	recorded	answer	fingerprint	-
+edge.xpub-repeat	117	recorded	answer	xpub	-
+edge.xpub-repeat	117	recorded	answer	fingerprint	-
+edge.xpub-repeat	121	recorded	answer	xpub	-
+edge.xpub-repeat	121	recorded	answer	fingerprint	-
+wallet_type.taproot_recommended	2	recorded	generate		-
+wallet_type.taproot_recommended	6	recorded	answer	xpub	-
+wallet_type.taproot_recommended	6	recorded	answer	fingerprint	-
+wallet_type.nested_segwit_recommended	2	recorded	generate		-
+wallet_type.nested_segwit_recommended	6	recorded	answer	xpub	-
+wallet_type.nested_segwit_recommended	6	recorded	answer	fingerprint	-
+wallet_type.legacy_custom_derivation	2	recorded	generate		-
+wallet_type.legacy_custom_derivation	7	recorded	answer	xpub	-
+wallet_type.legacy_custom_derivation	7	recorded	answer	fingerprint	-
+wallet_type.multisig_no_recommendation	2	recorded	generate		-
+wallet_type.multisig_no_recommendation	5	recorded	answer	xpub	-
+wallet_type.multisig_no_recommendation	5	recorded	answer	fingerprint	-

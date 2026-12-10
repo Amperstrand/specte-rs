@@ -1,0 +1,129 @@
+{
+ "target": "rust_sim",
+ "steps": [
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Confirm your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Generate new key",
+    "Enter recovery phrase",
+    "Import recovery phrase",
+    "Load key",
+    "Device settings"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Device settings"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "Device settings",
+   "note": "Firmware version 1.10.5",
+   "buttons": [
+    "Communication",
+    "About this device",
+    "Change PIN code",
+    "Reboot",
+    "Wipe the device",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Communication"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "Communication settings",
+   "note": "Firmware version 1.10.5",
+   "buttons": [
+    "USB communication",
+    "QR scanner",
+    "SD card",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "USB communication"
+  },
+  {
+   "screen": "HostSettings",
+   "popup": false,
+   "title": "USB communication",
+   "note": "",
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Confirm"
+  },
+  {
+   "screen": "Alert",
+   "popup": false,
+   "title": "Error!",
+   "note": "",
+   "buttons": [
+    "OK"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Generate new key",
+    "Enter recovery phrase",
+    "Import recovery phrase",
+    "Load key",
+    "Device settings"
+   ]
+  }
+ ]
+}

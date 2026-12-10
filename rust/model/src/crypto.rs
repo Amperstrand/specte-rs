@@ -215,6 +215,9 @@ pub struct Review {
     pub page: Vec<String>,
     /// The lines of the second page: the inputs.
     pub page2: Vec<String>,
+    /// The warnings of the transaction, one per line, as the legacy `add_warnings` makes
+    /// them: the pages start with them under a line "WARNING!".
+    pub warnings: Vec<String>,
     /// An input carries a sighash type other than the default.
     pub custom_sighash: bool,
     /// Every input carries one, so "only sign ALL" has nothing left to sign.
@@ -223,6 +226,9 @@ pub struct Review {
     pub sighash_list: String,
     /// An input belongs to no wallet of the device.
     pub unknown_wallet: bool,
+    /// The transaction, by the digest of the bytes the wallet read and will sign (SHA-256
+    /// of them): what the confirmation of the user names ([`Crypto::sign`]).
+    pub digest: [u8; 32],
 }
 
 impl Review {
@@ -245,6 +251,21 @@ impl Review {
         flags
     }
 }
+
+/// The mark of a line of the pages of a [`Review`] that the legacy draws in its warning
+/// style: the LVGL warning symbol (`lv.SYMBOL.WARNING`, the icon of a prompt that warns,
+/// prompt.py:34), which no font outside LVGL has. The view model drops the mark and keeps
+/// the colour of the warning (common.py:118-120).
+pub const WARNED: &str = "\u{F071}";
+
+/// What the host is answered where the signing path finds no confirmation to sign for:
+/// none was given at the confirmation of the transaction, or it was voided since (a lock,
+/// the end of the request).
+pub const UNCONFIRMED: &str = "unconfirmed: the transaction was not confirmed on the device";
+
+/// What the host is answered where the confirmation names a transaction other than the
+/// one the wallet holds for the signature.
+pub const ANOTHER_TRANSACTION: &str = "unconfirmed: the confirmation names another transaction";
 
 /// What the user decided on the prompt about sighash flags, for the signature that
 /// follows it.
@@ -404,7 +425,10 @@ pub trait Crypto: Send {
     fn review(&mut self, psbt: &str, network: &str) -> Result<Review, String>;
     /// Signs what was read, after the user confirmed: the PSBT with the signatures,
     /// base64. `sighash` is what the user chose on the prompt about sighash flags.
-    fn sign(&mut self, sighash: Sighash) -> Result<String, String>;
+    /// `confirmed` is the digest of the transaction the user confirmed at its review
+    /// ([`Review::digest`]): what was read is signed where it is that transaction, and
+    /// nothing is where it is another ([`ANOTHER_TRANSACTION`]) or nothing was read.
+    fn sign(&mut self, sighash: Sighash, confirmed: [u8; 32]) -> Result<String, String>;
     /// The whole of a file the legacy saves to the card ([`Saved`]), on the network
     /// `network` names. Nothing is written here: the model writes what this answers
     /// through [`crate::Storage`]. A wallet that cannot make the file says so: `Err` is
@@ -619,7 +643,7 @@ impl Crypto for VectorCrypto {
         })
     }
 
-    fn sign(&mut self, _sighash: Sighash) -> Result<String, String> {
+    fn sign(&mut self, _sighash: Sighash, _confirmed: [u8; 32]) -> Result<String, String> {
         // USB answers with the PSBT itself: the model declares the legacy vector
         self.record(FallbackKind::Recorded, "sign", "");
         self.examples
@@ -770,16 +794,17 @@ mod tests {
             })
         );
         // the recorded PSBT either way: what the user chose is not the vector's
+        let digest = Review::default().digest;
         assert_eq!(
-            crypto.sign(Sighash::Provided),
+            crypto.sign(Sighash::Provided, digest),
             Ok(spec.commands["sign"]["example"]["response"]
                 .as_str()
                 .unwrap()
                 .to_string())
         );
         assert_eq!(
-            crypto.sign(Sighash::DefaultOnly),
-            crypto.sign(Sighash::Provided)
+            crypto.sign(Sighash::DefaultOnly, digest),
+            crypto.sign(Sighash::Provided, digest)
         );
     }
 

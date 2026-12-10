@@ -405,8 +405,8 @@ impl Crypto for TimedCrypto {
         self.timed_mut(Method::Review, |wallet| wallet.review(psbt, network))
     }
 
-    fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
-        self.timed_mut(Method::Sign, |wallet| wallet.sign(sighash))
+    fn sign(&mut self, sighash: Sighash, confirmed: [u8; 32]) -> Result<String, String> {
+        self.timed_mut(Method::Sign, |wallet| wallet.sign(sighash, confirmed))
     }
 
     fn saved(&self, what: Saved, network: &str) -> Result<String, String> {
@@ -532,7 +532,7 @@ mod tests {
             self.told(format!("review {psbt:?} {network:?}"));
             Ok(Review::default())
         }
-        fn sign(&mut self, sighash: Sighash) -> Result<String, String> {
+        fn sign(&mut self, sighash: Sighash, _confirmed: [u8; 32]) -> Result<String, String> {
             Ok(self.told(format!("sign {sighash:?}")))
         }
         fn cancel(&mut self) {
@@ -651,7 +651,7 @@ mod tests {
             ok(wallet.review("cHNidP8BAAA=", "regtest"), Review::default())
         }),
         (r#"sign Provided"#, |wallet| {
-            ok(wallet.sign(Sighash::Provided), "sign".into())
+            ok(wallet.sign(Sighash::Provided, [0; 32]), "sign".into())
         }),
         (r#"cancel"#, |wallet| wallet.cancel()),
     ];
@@ -725,7 +725,7 @@ mod tests {
             wallet.wallet_address("Registered", 0, 0, "regtest"),
             Ok(None)
         );
-        assert_eq!(wallet.sign(Sighash::Provided), Ok("sign".into()));
+        assert_eq!(wallet.sign(Sighash::Provided, [0; 32]), Ok("sign".into()));
         assert_eq!(stats.get(Method::ShowAddress).last_us, 11);
         assert_eq!(stats.get(Method::WalletAddress).calls, 1);
         assert_eq!(

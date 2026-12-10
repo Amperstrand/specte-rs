@@ -47,10 +47,10 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 131,
+  "stories": 132,
   "states": 111,
   "states_exercised": 73,
-  "transitions": 291,
+  "transitions": 293,
   "transitions_exercised": 123,
   "renderer": {
    "templates": 23,
@@ -763,6 +763,7 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "edge.xpub-repeat",
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
@@ -1019,6 +1020,7 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "edge.xpub-repeat",
       "host.backup",
       "host.getrandom",
       "host.setlabel",
@@ -1238,6 +1240,7 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "edge.xpub-repeat",
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
@@ -1535,14 +1538,16 @@
      ],
      "menus": [],
      "states": [],
-     "transitions": [],
+     "transitions": [
+      "tx.confirm: click toggle"
+     ],
      "stories": [
       "host.sign_cancel",
       "host.sign_confirm"
      ]
     },
     "new": {
-     "model": null,
+     "model": "rust/model",
      "modules": [],
      "renderer": {
       "slint": "rendered",
@@ -1825,6 +1830,7 @@
       "edge.051",
       "edge.052",
       "edge.053",
+      "edge.xpub-repeat",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
@@ -1941,6 +1947,7 @@
       "edge.053",
       "edge.054",
       "edge.055",
+      "edge.xpub-repeat",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
@@ -2446,6 +2453,7 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "edge.xpub-repeat",
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
@@ -2602,6 +2610,7 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "edge.xpub-repeat",
       "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
@@ -3042,6 +3051,7 @@
       "edge.053",
       "edge.054",
       "edge.055",
+      "edge.xpub-repeat",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
