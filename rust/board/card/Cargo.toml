@@ -7,14 +7,19 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
-[dependencies]
+# For the targets that have the standard library, the host, and for those alone.
+#
+# `specte-model`, without default features: the seam (`Storage`) is what the card answers,
+# and nothing else of the model is needed for it.
+#
+# `fatfs`, pinned, is the filesystem of the card. Without `chrono` (no clock on a device);
+# with `alloc` for the long file names of the card. `fatfs` without `std` reads and writes
+# through the `core_io` crate, which builds on a nightly toolchain alone (its README,
+# "no_std usage"), and the firmware is built on the stable toolchain of
+# rust-toolchain.toml: so the card is the host's alone until that is decided (#172), and
+# the crate has no backend at all where `target_os` is `none`. The dependencies are left
+# out there, not switched off: a feature of them (`std`) would reach the other members of
+# the workspace for the target of the board, and the firmware would not build.
+[target.'cfg(not(target_os = "none"))'.dependencies]
 specte-model = { workspace = true }
-# Pinned: the version the doc comment of the crate names. Without `chrono` (no clock on a
-# device); with `alloc` for the long file names of the card; `std` is the build of the host.
 fatfs = { version = "=0.3.6", default-features = false, features = ["alloc", "std"] }
-
-[features]
-default = ["std"]
-# The build of the host: the journal of the stand-ins of the model exists, and the errors
-# of the filesystem are those of the standard library.
-std = ["specte-model/std"]

@@ -16,11 +16,14 @@
 //!
 //! - `alloc`: the long file names of the card (`Default.json`, `bip85-…-mnemonic-12-1.txt`):
 //!   without it `fatfs` reads and writes 8.3 names alone;
-//! - `std`: the build of the host. `fatfs` without `std` reads and writes through the
-//!   `core_io` crate, which builds on a nightly toolchain alone (the README of `fatfs`,
-//!   "no_std usage"); the firmware is built on the stable toolchain of
-//!   `rust/board/rust-toolchain.toml`. So the build for the board is not enabled in this
-//!   crate: it waits for that decision (#172);
+//! - `std`: for the targets that have the standard library, the host. `fatfs` without `std`
+//!   reads and writes through the `core_io` crate, which builds on a nightly toolchain alone
+//!   (the README of `fatfs`, "no_std usage"); the firmware is built on the stable toolchain
+//!   of `rust/board/rust-toolchain.toml`. So the crate is empty where `target_os` is
+//!   `none`: the backend of the slot of a board is not built, and waits for that decision
+//!   (#172). The dependency is left out there rather than switched off by a feature: a
+//!   feature of it would reach the other members of the workspace for the target of the
+//!   board, and the firmware would not build;
 //! - not `chrono`: no clock and no calendar on a device; the timestamps are those of the
 //!   `TimeProvider` of `fatfs` by default.
 //!
@@ -34,14 +37,20 @@
 //! A card that fails between the question and the write is a device told to fail: the
 //! tests do it with a block device in memory, and nothing is written.
 
-#![cfg_attr(not(feature = "std"), no_std)]
+#![no_std]
 extern crate alloc;
+// The standard library where there is one: the host. Named for the paths of it the crate
+// uses (`std::io`), since there is no prelude of it under `no_std`.
+#[cfg(not(target_os = "none"))]
+extern crate std;
 
-#[cfg(not(feature = "std"))]
-compile_error!("specte-card builds with its `std` feature alone for now: fatfs without `std` needs a nightly toolchain (see the doc comment of the crate)");
-
+// The host, where the standard library is: the card over its image file.
+#[cfg(not(target_os = "none"))]
 mod blocks;
+#[cfg(not(target_os = "none"))]
 mod fat;
 
+#[cfg(not(target_os = "none"))]
 pub use blocks::{BlockDevice, FileBlocks, NotAnImage, Stream};
+#[cfg(not(target_os = "none"))]
 pub use fat::Fat;

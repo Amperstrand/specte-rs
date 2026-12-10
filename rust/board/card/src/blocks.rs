@@ -7,9 +7,11 @@
 //! device through [`Stream`], which turns its reads, writes and seeks into calls on the
 //! blocks.
 
+use alloc::vec::Vec;
 use core::fmt::Debug;
 
-#[cfg(feature = "std")]
+/// The errors and the traits of the standard library, as `fatfs` reads and writes through
+/// them where it has `std`.
 mod io {
     pub use std::io::{Error, ErrorKind, Read, Seek, SeekFrom, Write};
     pub type Result<T> = std::io::Result<T>;
@@ -112,7 +114,6 @@ impl<B: BlockDevice> Drop for Stream<B> {
     }
 }
 
-#[cfg(feature = "std")]
 impl<B: BlockDevice> io::Read for Stream<B> {
     fn read(&mut self, into: &mut [u8]) -> io::Result<usize> {
         let mut done = 0;
@@ -135,7 +136,6 @@ impl<B: BlockDevice> io::Read for Stream<B> {
     }
 }
 
-#[cfg(feature = "std")]
 impl<B: BlockDevice> io::Write for Stream<B> {
     fn write(&mut self, from: &[u8]) -> io::Result<usize> {
         let mut done = 0;
@@ -164,7 +164,6 @@ impl<B: BlockDevice> io::Write for Stream<B> {
     }
 }
 
-#[cfg(feature = "std")]
 impl<B: BlockDevice> io::Seek for Stream<B> {
     fn seek(&mut self, to: io::SeekFrom) -> io::Result<u64> {
         let at = match to {
@@ -178,8 +177,8 @@ impl<B: BlockDevice> io::Seek for Stream<B> {
     }
 }
 
-// `fatfs` reads and writes through the traits of the standard library under `std`, and a
-// type that reads, writes and seeks is its `ReadWriteSeek` by its own blanket impl.
+// `fatfs` reads and writes through the traits of the standard library, and a type that
+// reads, writes and seeks is its `ReadWriteSeek` by its own blanket impl.
 
 /// What the device failed with, as the error of the stream.
 fn failed<E: Debug>(error: E) -> io::Error {
@@ -187,7 +186,6 @@ fn failed<E: Debug>(error: E) -> io::Error {
 }
 
 /// The card as a file on the host: the image.
-#[cfg(feature = "std")]
 pub mod host {
     use super::BlockDevice;
     use std::fs::{File, OpenOptions};
@@ -265,5 +263,4 @@ pub mod host {
     }
 }
 
-#[cfg(feature = "std")]
 pub use host::{FileBlocks, NotAnImage};
