@@ -112,6 +112,105 @@ class TheConsoleTool(unittest.TestCase):
             self.assertTrue(loopback_console.usb_taken(address))
         self.assertFalse(loopback_console.usb_taken(address))
 
+    def test_an_address_a_device_left_closing_is_not_taken(self) -> None:
+        """After a device starts over, the connection a host held is still closing on the
+        device's side (TIME_WAIT, a minute on Linux). The address must read as free then, as it
+        does to the listener of the loopback itself, or the next device comes up without its
+        wire (the finding of the review of #178)."""
+        listener = socket.socket()
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        address = f"127.0.0.1:{listener.getsockname()[1]}"
+        host = socket.create_connection(listener.getsockname())
+        device, _ = listener.accept()
+        device.close()  # the device closes first: its side is the one that lingers
+        listener.close()
+        time.sleep(0.3)
+        with socket.socket() as plain:
+            with self.assertRaises(OSError, msg="the address is still in use for a plain bind"):
+                plain.bind((address.rsplit(":", 1)[0], int(address.rsplit(":", 1)[1])))
+        self.assertFalse(loopback_console.usb_taken(address), "free for the next device")
+        host.close()
+
+    def test_a_device_that_finds_the_wire_taken_comes_up_without_it_and_says_so(self) -> None:
+        with socket.socket() as held, tempfile.TemporaryDirectory(prefix="usb-wire-tool-") as tmp:
+            held.bind(("127.0.0.1", 0))
+            held.listen(1)
+            address = f"127.0.0.1:{held.getsockname()[1]}"
+            stand_in = Path(tmp) / "says-its-arguments-and-waits.py"
+            stand_in.write_text("import json, sys, time\n"
+                                "print(json.dumps(sys.argv[1:]), flush=True)\n"
+                                "sys.stdin.buffer.read(1)\ntime.sleep(30)\n")
+            dev = loopback_console.Device([sys.executable, str(stand_in), "--wallet=real",
+                                           f"{loopback_console.USB_FLAG}={address}"])
+            try:
+                said: list[str] = []
+                loopback_console.up(dev, "device up", said.append)
+                self.assertEqual(dev.without_wire, f"without its wire, {address} is taken by another device")
+                self.assertEqual(said, [f"device up (1), {dev.without_wire}"])
+                line = b""
+                deadline = time.monotonic() + 10
+                while b"\n" not in line and time.monotonic() < deadline:
+                    chunk = dev.read()
+                    line += chunk if chunk else b""
+                    time.sleep(0.02)
+                self.assertEqual(json.loads(line.decode()), ["--wallet=real"], "no flag of the wire")
+            finally:
+                dev.end()
+            # and the address is the one that listens on it
+            self.assertTrue(loopback_console.usb_taken(address))
+
+    def test_the_wire_is_back_after_the_device_starts_over(self) -> None:
+        """The console tool as the README gives it, with a host that holds its connection of
+        the wire across a `!reset`: the device that comes after listens on the same address.
+        Before the probe of the address took `SO_REUSEADDR`, the connection still closing read
+        as a listener, and the next device came up without its wire (the review of #178)."""
+        loopback = usb_wire.the_loopback()
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            console_port = probe.getsockname()[1]
+        wire_port = usb_wire.a_free_port()[1]
+        wire_address = ("127.0.0.1", wire_port)
+        tool = subprocess.Popen(
+            [sys.executable, loopback_console.__file__, "--loopback", loopback, "--usb",
+             f"127.0.0.1:{wire_port}", "--port", str(console_port)],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        console = held = again = None
+        try:
+            self.assertEqual([tool.stdout.readline().decode() for _ in range(2)],
+                             [f"socket://127.0.0.1:{console_port}\n", f"usb=127.0.0.1:{wire_port}\n"])
+
+            def up_to_a_screen(console: socket.socket) -> bytes:
+                came = b""
+                while b'"event":"screen"' not in came:
+                    came += console.recv(65536)
+                return came
+
+            console = socket.create_connection(("127.0.0.1", console_port), timeout=20)
+            self.assertIn(b"console up", up_to_a_screen(console))
+            held = socket.create_connection(wire_address, timeout=20)  # the host that holds it
+            held.sendall(b"\r\n")  # the empty command: answered on a closed device too
+            self.assertEqual(what_came(held, 5), b"ACK\r\n\r\n")
+            console.sendall(b"!reset\n")
+            self.assertIn(b'"cmd":"!reset"', up_to_a_screen(console))
+            again = socket.create_connection(wire_address, timeout=20)  # the device that came after
+            again.sendall(b"\r\n")
+            self.assertEqual(what_came(again, 5), b"ACK\r\n\r\n")
+        finally:
+            for open_ in (again, held, console):
+                if open_ is not None:
+                    open_.close()
+            tool.terminate()
+            try:
+                rest = tool.stdout.read()
+                tool.wait(timeout=10)
+            except (subprocess.TimeoutExpired, ValueError, OSError):
+                tool.kill()
+                tool.wait()
+                rest = b"(the tool did not end on SIGTERM)"
+        self.assertNotIn(b"without its wire", rest, rest.decode("utf-8", "replace"))
+
 
 class WithAPort:
     """A port of the loopback, at its main menu unless the test says otherwise."""
@@ -121,7 +220,7 @@ class WithAPort:
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.loopback = usb_wire.the_loopback()
+        usb_wire.the_loopback()  # says SkipTest when there is none
         cls.scratch = tempfile.TemporaryDirectory(prefix="usb-wire-test-")
         cls.port = usb_wire.Port(usb_wire.a_free_port(), real=cls.real, out=Path(cls.scratch.name))
         if cls.to_the_menu:
@@ -200,10 +299,15 @@ def a_psbt_of_the_device(core: journey.Core) -> bytes:
     return (journey.a_transaction_of_the_device(core) or "").encode("ascii")
 
 
-class WithTheRealWallet(WithAPort):
-    """The port with the real wallet behind the model's `Crypto` seam, and a node of Core."""
+class WithTheRealKey(WithAPort):
+    """The port with the real wallet behind the model's `Crypto` seam: what it says of its key
+    is its own, so a test that the key stays means something. No node of Core."""
 
     real = True
+
+
+class WithTheRealWallet(WithTheRealKey):
+    """The port with the real wallet, and a node of Core to judge what it signs."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -263,7 +367,7 @@ class TheWireCannotConfirm(WithTheRealWallet, unittest.TestCase):
         self.assertEqual(self.asks(b"fingerprint\r\n"), [f"{ACK}{FINGERPRINT}\r\n"])
 
 
-class TheConsoleIsNotOnTheWire(WithTheRealWallet, unittest.TestCase):
+class TheConsoleIsNotOnTheWire(WithTheRealKey, unittest.TestCase):
     """The wire has the commands of the legacy's table and nothing of the console."""
 
     LINES = [

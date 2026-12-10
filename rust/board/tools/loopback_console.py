@@ -55,9 +55,12 @@ USB_FLAG = "--usb"
 
 
 def usb_taken(address: str) -> bool:
-    """Whether nothing can listen on `HOST:PORT` of the wire any more."""
+    """Whether nothing can listen on `HOST:PORT` of the wire any more. Asked as the loopback
+    asks the same address when it binds (`SO_REUSEADDR`): a connection of the device before,
+    still closing, does not keep the next one from listening; a device that listens does."""
     host, _, port = address.rpartition(":")
     with socket.socket() as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             probe.bind((host or "127.0.0.1", int(port)))
             return False
@@ -150,11 +153,19 @@ class Device:
             self.master = -1
 
 
+def up(dev: Device, what: str, log) -> None:
+    """Says a device is up. When it came up without its wire, standard output says so as well as
+    the log: the address printed at the start is then nobody's for the connection."""
+    log(f"{what} ({dev.starts})" + (f", {dev.without_wire}" if dev.without_wire else ""))
+    if dev.without_wire:
+        print(f"usb: a device came up {dev.without_wire}", flush=True)
+
+
 def serve(conn: socket.socket, command: list[str], log) -> None:
     """One connection: what comes from the client goes to the device, a line at a time; what the
     device says goes to the client. A device that ended is started again at once."""
     dev = Device(command)
-    log(f"device up ({dev.starts})" + (f", {dev.without_wire}" if dev.without_wire else ""))
+    up(dev, "device up")
     pending = b""
     try:
         while True:
@@ -183,8 +194,7 @@ def serve(conn: socket.socket, command: list[str], log) -> None:
                         # it said all it had to; the next device's first screen is what the harness waits for
                         dev.end()
                         dev.start()
-                        log(f"device started over ({dev.starts})"
-                            + (f", {dev.without_wire}" if dev.without_wire else ""))
+                        up(dev, "device started over")
                     continue
                 conn.sendall(data)
     except OSError:

@@ -16,6 +16,8 @@
 //!   `ACK\r\n` first, then the answer: a stream in pieces of 32 bytes and then an empty line
 //!   (`_send_data`), `success`, `error: User cancelled` or `error: <message>`, each as its
 //!   data and then `\r\n` (`respond`).
+//! - The empty command is answered with an empty line before the manager is asked (usb.py:70-73):
+//!   [`take`] says which a command is.
 //!
 //! The answers the simulator wrote for a list of commands are recorded in
 //! `tests/wire_vectors.json` and replayed against this codec by `tests/wire.rs`.
@@ -63,7 +65,10 @@ fn after_last<'a>(haystack: &'a [u8], part: &[u8]) -> Option<&'a [u8]> {
 
 /// The receiving side: what the port brought of the command under way.
 ///
-/// It is the legacy's file `<path>/data` (usb.py:117): empty when no command is under way.
+/// It is the legacy's file `<path>/data` (usb.py:117): empty when no command is under way. As
+/// the file, it keeps the whole command and has no bound of its own: on a board the transport
+/// bounds it (the console's `LineReader` drops a line over 4,096 bytes), or a host that sends
+/// bytes with no end grows it until the allocator fails.
 #[derive(Debug, Default)]
 pub struct Receiver {
     data: Vec<u8>,
@@ -100,7 +105,8 @@ impl Receiver {
             for eol in ENDS {
                 // check if we have two EOL at once: the host wants to start over
                 // (eol * 2, usb.py:128)
-                let mut twice = [0u8; 2 * 2];
+                const LONGEST: usize = 2;
+                let mut twice = [0u8; LONGEST * 2];
                 twice[..eol.len()].copy_from_slice(eol);
                 twice[eol.len()..2 * eol.len()].copy_from_slice(eol);
                 let twice = &twice[..2 * eol.len()];
@@ -128,7 +134,9 @@ impl Receiver {
     }
 }
 
-/// Where the device writes: the legacy's `self.usb.write`, called once for each of its calls.
+/// Where the device writes: the legacy's `self.usb.write`, called once for each of its calls
+/// in [`Sender::ack`](Sender::ack), [`respond`](Sender::respond) and
+/// [`send_data`](Sender::send_data).
 pub trait Port {
     fn write(&mut self, bytes: &[u8]);
 }
@@ -162,17 +170,40 @@ impl<'a> Sender<'a> {
         self.respond(b"");
     }
 
-    /// What the device came to for a command (usb.py:77-89): `success`, or data.
+    /// What the device came to for a command, in the form the device gives it (as on the
+    /// console line, `{"event":"host","result":..}`): `success` (usb.py:81), `error: <message>`
+    /// (usb.py:79 for the user's refusal, :170 for an error of the legacy's own types), each
+    /// written by [`respond`](Self::respond); or data, a stream (usb.py:83-89).
     ///
-    /// The result is in the form the device gives it, as on the console line
-    /// (`{"event":"host","result":..}`): the text of an error is already `error: <message>`,
-    /// and is written as any data is.
+    /// The form is told by its text, as a host tells it on the wire. Data that begins with
+    /// `error: ` (a label, say) is then written as an error is, in one piece where the legacy
+    /// would write it in pieces of 32: the same bytes either way.
     pub fn answer(&mut self, result: &str) {
-        if result == "success" {
-            self.respond(b"success");
+        if result == "success" || result.starts_with("error: ") {
+            self.respond(result.as_bytes());
         } else {
             self.send_data(result.as_bytes());
         }
+    }
+}
+
+/// What a command the device took is, before anyone is asked (usb.py:66-77): the device reads
+/// its first bytes, and when there are none it answers an empty line itself.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Command<'a> {
+    /// The empty command: answered with an empty line, and the manager is asked nothing.
+    Empty,
+    /// A command for the manager (`process_host_request`): its bytes, without their end.
+    ForTheManager(&'a [u8]),
+}
+
+/// Says of the bytes of a command which they are (usb.py:70-73: "if empty command - return
+/// \r\n back").
+pub fn take(command: &[u8]) -> Command<'_> {
+    if command.is_empty() {
+        Command::Empty
+    } else {
+        Command::ForTheManager(command)
     }
 }
 
@@ -239,16 +270,14 @@ mod tests {
         );
     }
 
+    /// A command is ready when the read that holds its end comes, and a read of nothing is
+    /// not a command (usb.py:112-113, :140-149).
     #[test]
-    fn a_command_is_ready_only_once() {
+    fn a_command_is_ready_when_its_end_comes_and_an_empty_read_gives_nothing() {
         let mut receiver = Receiver::new();
         assert_eq!(receiver.push(b"finger"), None);
         assert_eq!(receiver.push(b"print\r"), Some(b"fingerprint".to_vec()));
-        assert_eq!(
-            receiver.push(b""),
-            None,
-            "an empty read gives nothing (usb.py:112-113)"
-        );
+        assert_eq!(receiver.push(b""), None);
     }
 
     #[test]
@@ -261,6 +290,20 @@ mod tests {
     fn carriage_return_ends_a_command() {
         // usb.py:124, second in the list
         assert_eq!(ready(&[b"fingerprint\r"]), Some(b"fingerprint".to_vec()));
+    }
+
+    /// A carriage return is looked for before a line feed (usb.py:124: `\r\n`, then `\r`, then
+    /// `\n`): it ends the command where it is, and the line feeds inside stay in the command.
+    /// With the two apart in that list a doubled line feed would start over first, and nothing
+    /// would be ready.
+    #[test]
+    fn a_carriage_return_ends_a_command_that_holds_line_feeds() {
+        assert_eq!(
+            ready(&[b"hello\n\ngetlabel\r"]),
+            Some(b"hello\n\ngetlabel".to_vec())
+        );
+        // with a line feed alone at its end, the doubled one starts over as anywhere
+        assert_eq!(ready(&[b"hello\n\ngetlabel\n"]), Some(b"getlabel".to_vec()));
     }
 
     #[test]
@@ -464,6 +507,7 @@ mod tests {
         assert_eq!(written.bytes().len(), 72, "70 bytes and the end of a line");
     }
 
+    /// A stream shorter than a piece is one write, then the empty line (usb.py:93-97).
     #[test]
     fn a_stream_shorter_than_a_piece_is_one_write_and_an_empty_line() {
         let written = sent(|s| s.send_data(b"73c5da0a"));
@@ -473,6 +517,7 @@ mod tests {
         );
     }
 
+    /// A stream of exactly a piece is one piece, then the empty line (usb.py:93-97).
     #[test]
     fn a_stream_of_32_bytes_is_one_piece_and_an_empty_line() {
         let written = sent(|s| s.send_data(&[b'z'; 32]));
@@ -482,8 +527,8 @@ mod tests {
         );
     }
 
-    /// `success` and an error are the data and the end of a line (usb.py:79-81); any other
-    /// result is a stream.
+    /// `success` and an error are the data and the end of a line, two writes (usb.py:79-81,
+    /// :170); any other result is a stream (usb.py:83-89).
     #[test]
     fn an_answer_is_success_a_line_of_error_or_a_stream() {
         let written = sent(|s| s.answer("success"));
@@ -496,6 +541,18 @@ mod tests {
 
         let written = sent(|s| s.answer("error: User cancelled"));
         assert_eq!(written.bytes(), b"error: User cancelled\r\n");
+        assert_eq!(
+            written.writes.len(),
+            2,
+            "an error is responded to, in one piece"
+        );
+        let long = format!("error: {}", "m".repeat(100));
+        let written = sent(|s| s.answer(&long));
+        assert_eq!(
+            written.writes.len(),
+            2,
+            "a long error too: respond, not a stream"
+        );
 
         let written = sent(|s| s.answer("73c5da0a"));
         assert_eq!(written.bytes(), b"73c5da0a\r\n");
@@ -510,12 +567,24 @@ mod tests {
     }
 
     /// The empty command is answered with an empty line before the manager is asked
-    /// (usb.py:71-73): the data is empty, so the answer is the end of a line alone.
+    /// (usb.py:70-73): `take` says it is the empty one, and the answer is the end of a line.
     #[test]
     fn the_empty_command_is_answered_with_an_empty_line() {
+        assert_eq!(take(b""), Command::Empty);
+        assert_eq!(
+            take(b"fingerprint"),
+            Command::ForTheManager(b"fingerprint".as_slice())
+        );
+        assert_eq!(
+            take(b" "),
+            Command::ForTheManager(b" ".as_slice()),
+            "a space is not nothing: the device asks the manager (label.py:33-35)"
+        );
         let written = sent(|s| {
             s.ack();
-            s.respond(b"");
+            if take(b"") == Command::Empty {
+                s.respond(b"");
+            }
         });
         assert_eq!(written.bytes(), b"ACK\r\n\r\n");
     }

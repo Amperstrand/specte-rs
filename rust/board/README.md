@@ -348,32 +348,44 @@ ended by `\r\n`, `\r` or `\n`, the device answers `ACK\r\n` first and then the a
 console's log, and one that needs the user waits for a tap on the console: nothing confirms
 over this wire. It has the commands of the legacy's table (`fingerprint`, `xpub`, `sign`,
 `signmessage`, `showaddr`, `getrandom`, `addwallet`, `getlabel`, `setlabel`, `listwallets`,
-and what the legacy detects: the words of a mnemonic, a wallet file, an address to verify) and
-nothing of the console: `!fb`, `!identity`, `!wipe`, `quit` and a line of JSON are, to it,
-requests no app knows. The console line is for developing; this port is what a wallet speaks
-to. Its vectors are the bytes the legacy simulator wrote (`device/tests/wire_vectors.json`),
-and `tools/usb_wire.py` records, replays and proves them against the port.
+`slip77`, the backup by its prefix `bip39:`, and what the legacy detects: the words of a
+mnemonic, a wallet file, an address to verify) and nothing of the console: `!fb`, `!identity`,
+`!wipe`, `quit` and a line of JSON are, to it, requests no app knows. The console line is for
+developing; this port is what a wallet speaks to. Its vectors are the bytes the legacy
+simulator wrote (`device/tests/wire_vectors.json`), and `tools/usb_wire.py` records, replays
+and proves them against the port.
+
+One of two commands puts a device on the address. Run both and the second device finds the
+address taken: it comes up without its wire, and the console tool says so on its standard
+output:
 
 ```
 cd rust/board && cargo host-run -p specte-device --example loopback -- regtest --wallet=real --usb=127.0.0.1:8789
 python3 rust/board/tools/loopback_console.py --real --usb 127.0.0.1:8789    # prints socket://… and usb=127.0.0.1:8789
 ```
 
+The device answers a key only once it is unlocked, with a PIN set or entered and a key on it;
+until then it answers `ACK\r\nerror: Device is locked\r\n` to everything but an empty command.
+With the console tool every connection to `socket://…` gets a device of its own, and the wire
+is the first device's: it comes up with the first connection to the console and again after
+that device starts over (a `!wipe`, a `!reset`).
+
 A wallet on a computer reaches the device through a serial port. `socat` makes one, a
-pseudo-terminal under a temporary directory bridged to the port of the loopback, and the
-legacy's own client (`hwidevice.py` in the tree of the legacy, which needs `pyserial` and the
-`hwi` package of PyPI for `hwilib`) speaks to the port as it speaks to a board through a cable:
+pseudo-terminal in a temporary directory bridged to the port of the loopback, and the legacy's
+own client (`hwidevice.py` in the tree of the legacy, which needs `pyserial` and the `hwi`
+package of PyPI for `hwilib`) speaks to the port as it speaks to a board through a cable:
 
 ```
-socat -d -d pty,raw,echo=0,link=/tmp/specter-usb tcp:127.0.0.1:8789
+D=$(mktemp -d) && export D
+socat -d -d pty,raw,echo=0,link=$D/specter-usb tcp:127.0.0.1:8789
 ```
 
 ```python
-import importlib.util
+import importlib.util, os
 spec = importlib.util.spec_from_file_location("hwidevice", "<the tree of the legacy>/hwidevice.py")
 hwidevice = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hwidevice)
-wallet = hwidevice.SpecterClient("/tmp/specter-usb")
+wallet = hwidevice.SpecterClient(os.environ["D"] + "/specter-usb")
 print(wallet.get_master_fingerprint().hex())     # 73c5da0a for the test mnemonic of the stories
 ```
 

@@ -18,7 +18,7 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::mpsc::Sender;
 
 use serde_json::{json, Value as J};
-use specte_device::wire::{Port, Receiver, Sender as OnTheWire, READ};
+use specte_device::wire::{take, Command, Port, Receiver, Sender as OnTheWire, READ};
 
 use crate::Incoming;
 
@@ -50,16 +50,19 @@ fn serve_one(mut stream: TcpStream, incoming: &Sender<Incoming>) {
         let Some(command) = receiver.push(&read[..count]) else {
             continue;
         };
-        {
+        if take(&command) == Command::Empty {
+            // the empty command is answered with an empty line, before the session is asked
+            // (usb.py:70-73)
             let mut socket = Socket(&mut stream);
             let mut on_the_wire = OnTheWire::new(&mut socket);
-            // first send the host that we are processing data (usb.py:161-162)
             on_the_wire.ack();
-            // if empty command - return \r\n back (usb.py:71-73)
-            if command.is_empty() {
-                on_the_wire.respond(b"");
-                continue;
-            }
+            on_the_wire.respond(b"");
+            continue;
+        }
+        {
+            // first send the host that we are processing data (usb.py:161-162)
+            let mut socket = Socket(&mut stream);
+            OnTheWire::new(&mut socket).ack();
         }
         // the request waits for the user as long as it takes; nothing is read from this
         // connection until it is answered
@@ -88,8 +91,15 @@ impl Port for Socket<'_> {
     }
 }
 
-/// The line the legacy's host answers when it cannot take a command (`HostError("Device is
-/// busy")`, usb.py:67-68): the session has a request of the host waiting for the user.
+/// The line the legacy's host has for a device that cannot take a command
+/// (`HostError("Device is busy")`, usb.py:67-68).
+///
+/// The legacy raises it only when it has no manager at all: while a command is processed it
+/// reads nothing, so a second command waits in its buffer until the first is done. The port has
+/// the console as a second way in, which the legacy has not: when a request of the console
+/// waits for the user and one comes on the wire, this line is the wire's answer at once, where
+/// the legacy would have let it wait. That is a choice of the port, said in the note of
+/// `docs/research/experiments/2026-12-10-usb-wire-protocol.md`, not a behaviour of the legacy.
 pub const BUSY: &str = "error: Device is busy";
 
 /// Carries what the session said to the connection that asked.

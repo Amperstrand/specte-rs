@@ -10,10 +10,10 @@
 use std::collections::HashSet;
 
 use serde_json::Value as J;
-use specte_device::wire::{Receiver, Sender, Written, ACK, EOL};
+use specte_device::wire::{take, Command, Receiver, Sender, Written, ACK, EOL};
 
 const VECTORS: &str = include_str!("wire_vectors.json");
-const CASES: usize = 31;
+const CASES: usize = 32;
 
 #[test]
 fn the_codec_makes_of_every_case_what_the_oracle_made() {
@@ -90,8 +90,8 @@ fn replay(case: &J) -> Result<(), String> {
         {
             let mut sender = Sender::new(&mut written);
             sender.ack();
-            if command.is_empty() {
-                // the empty command is answered before the manager is asked (usb.py:71-73)
+            if take(&command) == Command::Empty {
+                // the empty command is answered before the manager is asked (usb.py:70-73)
                 sender.respond(b"");
             } else {
                 sender.answer(answer_of(&reply));
