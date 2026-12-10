@@ -6,11 +6,12 @@ executables (nothing is built, and no test of the crate runs here).
 
 Each test is a rule of the tool (#61), and fails on the tool as it was before them:
 `MUTATE_MODEL_UNDER_TEST=<the old file> .venv/bin/python tools/research/test_mutate_model.py`.
-The fake cargo answers from `FAKE_CARGO` (`ok`, `error`, `hang`, `docfail`); the fake test
-executables answer from `FAKE_MUT` once the sources of the worker differ from the checkout
-(`pass`, `fail`, `fail-story`, `panic`, `hang`, `crash`), and from `FAKE_CONTROL` on the
-unmutated model (`FAKE_END_CONTROL` for its second run, the last). A fake Robot writes what
-the harness writes against its working directory (`MUTATE_MODEL_PROBE/`).
+The fake cargo answers from `FAKE_CARGO` (`ok`, `error`, `error-on-mutant`, `hang`, `hang-on-mutant`,
+`killed-on-mutant`: the host killed the compiler, `docfail`); the fake test executables answer from
+`FAKE_MUT` once the sources of the worker differ from the checkout (`pass`, `fail`, `fail-story`,
+`standin`, `panic`, `hang`, `crash`), and from `FAKE_CONTROL` on the unmutated model
+(`FAKE_END_CONTROL` for its second run, the last). A fake Robot writes what the harness writes
+against its working directory (`MUTATE_MODEL_PROBE/`).
 """
 from __future__ import annotations
 
@@ -57,6 +58,8 @@ if mode == "error-on-mutant":
     mode = "error" if mutated() else "ok"
 if mode == "hang-on-mutant":
     mode = "hang" if mutated() else "ok"
+if mode == "killed-on-mutant":
+    mode = "killed" if mutated() else "ok"
 ERROR = {"reason": "compiler-message", "message": {"level": "error",
         "rendered": "error[E0308]: mismatched types\n --> rust/model/src/lib.rs:9:5\n  |\n9 |     let x: bool = 1;\n  |                 ^ expected `bool`, found integer\n"}}
 if a[0] == "build":
@@ -74,6 +77,11 @@ if "--doc" in a:
     sys.exit(0)
 if mode == "error":
     print(json.dumps(ERROR)); sys.exit(101)
+if mode == "killed":
+    # the compiler died by the hand of the host, as cargo says it
+    print("   Compiling specte-model v0.1.0\nerror: could not compile `specte-model` (lib test)\n\nCaused by:\n"
+          "  process didn't exit successfully: `rustc --crate-name specte_model` (signal: 9, SIGKILL: kill)", file=sys.stderr)
+    sys.exit(101)
 if mode == "hang":
     time.sleep(60)
 names = [a[i + 1] for i, x in enumerate(a) if x == "--test"] + (["specte_model"] if "--lib" in a else [])
@@ -349,12 +357,17 @@ class WritesNothingIntoTheCheckout(Tool):
         self.assertEqual(len(base["commit"]), 40)
         self.assertEqual(len(base["model_sha256"]), 64)
         self.assertEqual(self.the(self.scratch / "results.jsonl", m["id"])["base"], base["model_sha256"], "each row says of which tree it is")
-        (self.scratch / "base.json").write_text(json.dumps(dict(base, model_sha256="0" * 64)))
-        before = (self.scratch / "results.jsonl").read_text()
+        (self.scratch / "base.json").write_text(json.dumps(dict(base, commit="f" * 40)))
         m2 = self.mutants(2)[1]
         path = self.write_mutants([m, m2])
         rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
-        self.assertEqual(rc, 2, "a copy of another tree than the checkout's must be refused")
+        self.assertEqual((rc, self.the(self.scratch / "results.jsonl", m2["id"])["base"]), (0, base["model_sha256"]), "the head moved on a commit of anything but the model: the copy is still of this model")
+        (self.scratch / "base.json").write_text(json.dumps(dict(base, model_sha256="0" * 64)))
+        before = (self.scratch / "results.jsonl").read_text()
+        m3 = self.mutants(3)[2]
+        path = self.write_mutants([m, m2, m3])
+        rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
+        self.assertEqual(rc, 2, "a copy of another `rust/model` than the checkout's must be refused")
         self.assertEqual((self.scratch / "results.jsonl").read_text(), before, "nothing was judged on the stale copy")
 
 
@@ -473,6 +486,24 @@ class AKillIsAFail(Tool):
         d = json.loads(j.read_text())
         self.assertEqual((d["classes"]["no-story"], d["classes"]["killed-other"], d["mutation_score"]["all_stories"]), (1, 0, 1.0))
 
+    def test_a_build_the_host_killed_is_no_verdict_and_is_taken_again(self):
+        """a compiler the host killed for its memory says nothing of the mutant: `no-end`, never
+        `unviable`; the next call judges the mutant again, and its last row has the last word."""
+        a = self.mutants(1)[0]
+        path = self.write_mutants([a])
+        self.set_env("FAKE_CARGO", "killed-on-mutant")
+        rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
+        self.assertEqual(rc, 0, err)
+        r = self.the(self.scratch / "results.jsonl", a["id"])
+        self.assertEqual((r["outcome"], "SIGKILL" in r["detail"]), ("no-end", True))
+        self.set_env("FAKE_CARGO", "ok")
+        rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
+        self.assertEqual(rc, 0, err)
+        j = self.tmp / "r.json"
+        self.tool("report", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        d = json.loads(j.read_text())
+        self.assertEqual((d["classes"]["alive"], d["classes"]["no-end"], d["mutants_judged"]), (1, 0, 1), "judged again, and one row counts")
+
     def test_the_report_keeps_the_killed_rows_and_the_first_line_of_a_build_error(self):
         """#61 defect 6: the killed rows and the build error were not in the JSON, and a build
         timeout was filed as unviable."""
@@ -499,9 +530,9 @@ class AKillIsAFail(Tool):
         self.assertEqual(rc, 0, err)
         d = json.loads(j.read_text())
         self.assertEqual([r["id"] for r in d["by_class"]["killed-gate"]], [b["id"]])
-        self.assertEqual([r["id"] for r in d["by_class"]["unviable"]], [a["id"], b["id"]])
+        self.assertEqual([r["id"] for r in d["by_class"]["unviable"]], [a["id"]])
         self.assertEqual(d["by_class"]["unviable"][0]["detail"], "error[E0308]: mismatched types")
-        self.assertEqual((d["classes"]["build-timeout"], d["classes"]["unviable"]), (1, 2))
+        self.assertEqual((d["classes"]["build-timeout"], d["classes"]["unviable"]), (1, 1), "the row of b that was appended last has the last word")
 
     def test_a_variant_that_times_out_or_never_ran_kills_nothing(self):
         """#61 defect 4: in `vreport` a hang, or a run that never was, was a kill."""

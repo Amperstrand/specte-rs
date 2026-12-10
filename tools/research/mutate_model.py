@@ -93,6 +93,9 @@ FILTER = (
 )
 FAIL_LINE = re.compile(r"^  - (\S+) step \d+: ", re.M)
 STANDIN_LINE = re.compile(r"^  - (\S+) passes through \d+ stand-ins", re.M)
+KILLED_BUILD = re.compile(r"signal: *\d+|SIGKILL|SIGTERM|out of memory", re.I)
+# what a second call takes again: the outcomes that say nothing of the mutant
+AGAIN = ["no-end", "build-timeout"]
 TEST_LINE = re.compile(r"^test (.*) \.\.\. (ok|FAILED|ignored)\s*$")
 LIST_LINE = re.compile(r"^(\S+): test$", re.M)
 RESULT_LINE = re.compile(r"^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored", re.M)
@@ -141,6 +144,25 @@ def first_line(text: str) -> str:
     """The first line of an error: the first that begins with `error`, else the first there is."""
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     return next((ln for ln in lines if ln.startswith("error")), lines[0] if lines else "")
+
+
+def build_class(err: str) -> str:
+    """What a build that built nothing is: `build-timeout` over its time, `no-end` where the host
+    killed it (its memory ran short: no verdict on the mutant, and a second call takes it again),
+    else `unviable`."""
+    if "build timeout" in err:
+        return "build-timeout"
+    if KILLED_BUILD.search(err):
+        return "no-end"
+    return "unviable"
+
+
+def build_detail(err: str) -> str:
+    """The first line of a build error (the first that says `error`), and the line that says the
+    compiler was killed, if it was."""
+    lines = [ln.strip() for ln in err.splitlines() if ln.strip()]
+    first = next((ln for ln in lines if ln.startswith("error")), lines[0] if lines else "")
+    return " | ".join(dict.fromkeys([first] + [ln for ln in lines if KILLED_BUILD.search(ln)]))[:300]
 
 
 # ----------------------------------------------------------------------------------------------
@@ -426,16 +448,17 @@ def base_of() -> dict:
 
 def prepare_sources(S: Path) -> dict:
     """The copy of `rust/` in `S/rust-src`, made once for one tree. `S/base.json` keeps the tree
-    (the head commit and the hash of `rust/model`); a copy of another tree than the checkout's is
-    refused, and so is a copy that says of which tree it is not."""
+    (the head commit and the hash of `rust/model`); a copy of another `rust/model` than the
+    checkout's is refused (the head may have moved: a commit of anything else does not change the
+    model the copy is of), and so is a copy that says of which tree it is not."""
     base = base_of()
     mark = S / "base.json"
     src_dir = S / "rust-src"
     if mark.exists():
         kept = json.loads(mark.read_text(encoding="utf-8"))
-        if kept != base:
+        if kept.get("model_sha256") != base["model_sha256"]:
             raise Refused(f"{src_dir} is a copy of {kept} and the checkout is {base}: use another scratch, or remove base.json, rust-src and the w* directories to take a new copy")
-        return base
+        return kept
     if src_dir.exists():
         raise Refused(f"{src_dir} is there without base.json: it is not known of which tree it is a copy; use another scratch")
     shutil.copytree(RUST, src_dir, ignore=shutil.ignore_patterns("target"))
@@ -503,7 +526,8 @@ def build(cwd: Path, env: dict, args: list[str], package: str = PACKAGE):
             exes[m["target"]["name"]] = m["executable"]
         if m.get("reason") == "compiler-message" and m["message"].get("level") == "error" and not err:
             err = m["message"].get("rendered") or m["message"].get("message") or ""
-    return p.returncode, exes, (err or p.stderr)[-400:]
+    # no message of the compiler (the compiler was killed, or cargo itself gave up): its last lines
+    return p.returncode, exes, err or "\n".join(p.stderr.splitlines()[-15:])
 
 
 def run_test(exe: str, env: dict, timeout: int, story: str | None = None) -> dict:
@@ -588,8 +612,13 @@ def story_ids(rust_src: Path) -> list[str]:
 
 
 def judged_rows(S: Path) -> list[dict]:
-    """The rows of a results file that are mutants (the rows of the controls are not)."""
-    return [r for r in read_jsonl(S) if not r["id"].startswith(CONTROL)]
+    """The rows of a results file that are mutants (the rows of the controls are not), the last
+    row of each: a mutant taken again has the last word."""
+    last: dict[str, dict] = {}
+    for r in read_jsonl(S):
+        if not r["id"].startswith(CONTROL):
+            last[r["id"]] = r
+    return list(last.values())
 
 
 def cmd_run(a: argparse.Namespace) -> int:
@@ -597,7 +626,7 @@ def cmd_run(a: argparse.Namespace) -> int:
     S.mkdir(parents=True, exist_ok=True)
     base = prepare_sources(S)
     mutants, files = load_mutants(a)
-    done = {r["id"] for r in judged_rows(S / "results.jsonl")}
+    done = {r["id"] for r in judged_rows(S / "results.jsonl") if r["outcome"] not in a.again}
     todo = [m for m in mutants if m["id"] not in done]
     if a.limit:
         todo = todo[: a.limit]
@@ -632,7 +661,7 @@ def cmd_run(a: argparse.Namespace) -> int:
                 rc, exes, err = 1, {}, "build timeout"
             rec["build_s"] = round(time.time() - t0, 1)
             if rc != 0 or STORIES not in exes:
-                rec.update(outcome="build-timeout" if "build timeout" in err else "unviable", detail=first_line(err))
+                rec.update(outcome=build_class(err), detail=build_detail(err))
                 return rec
             got = run_test(exes[STORIES], env, a.test_timeout)
             rec["run_s"] = round(got["seconds"], 2)
@@ -915,7 +944,7 @@ def cmd_others(a: argparse.Namespace) -> int:
     classify(recs, gate_ids(a.gate_stories))
     under_stories = {r["id"]: r["class"] for r in recs}
     targets = test_targets(src_dir)
-    taken = {r["id"] for r in judged_rows(S / "oresults.jsonl")}
+    taken = {r["id"] for r in judged_rows(S / "oresults.jsonl") if r["outcome"] not in a.again}
     cands = [m for m in mutants if under_stories.get(m["id"]) in a.classes and m["id"] not in taken]
     if a.limit:
         cands = cands[: a.limit]
@@ -952,7 +981,7 @@ def cmd_others(a: argparse.Namespace) -> int:
                 rc, exes, err = 1, {}, "build timeout"
             rec["build_s"] = round(time.time() - t0, 1)
             if rc != 0 or "specte_model" not in exes or any(t not in exes for t in targets):
-                rec.update(build="failed", outcome="build-timeout" if "build timeout" in err else "unviable", detail=first_line(err))
+                rec.update(build="failed", outcome=build_class(err), detail=build_detail(err))
                 return rec
             rec["build"] = "ok"
             binaries = {"lib": judge_binary(exes["specte_model"], env, a.test_timeout, a.alone_timeout)}
@@ -1048,6 +1077,7 @@ def cmd_oreport(a: argparse.Namespace) -> int:
                 "tests_ran": r.get("ran"), "tests_total": r.get("total"), "tests_ignored": r.get("ignored"),
                 "first_fail": r.get("first"), "failed": r.get("failed", []), "timed_out": r.get("timed_out", []),
                 "never_ran": r.get("never_ran", []), "binaries": r.get("binaries"), "detail": " ".join(str(r.get("detail", "")).split())[:200],
+                "seconds": {"build": r.get("build_s"), "run": r.get("run_s")},
             }
         )
 
@@ -1091,7 +1121,7 @@ def cmd_oreport(a: argparse.Namespace) -> int:
             "counts_by_function": dict(sorted(by_function.items(), key=lambda kv: (-kv[1].get("alive", 0), kv[0]))),
             "tests_that_fail": dict(sorted(killing.items(), key=lambda kv: (-kv[1], kv[0]))),
             "tests_the_only_one_failing": dict(sorted(only.items(), key=lambda kv: (-kv[1], kv[0]))),
-            "seconds": {"build_sum": round(sum(r.get("build_s", 0) for r in rows), 1), "run_sum": round(sum(r.get("run_s", 0) for r in rows), 1)},
+            "seconds": {"build_sum": round(sum(r.get("build_s") or 0 for r in orows), 1), "run_sum": round(sum(r.get("run_s") or 0 for r in orows), 1)},
             "rows": rows,
         }
         Path(a.json).write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
@@ -1318,6 +1348,7 @@ def main() -> int:
     p.add_argument("--jobs", type=int, default=4, help="mutants judged at the same time, one build directory each")
     p.add_argument("--build-jobs", type=int, default=4)
     p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--again", nargs="*", default=AGAIN, help="the outcomes a second call takes again: those that say nothing of the mutant")
     p.add_argument("--test-timeout", type=int, default=90)
     p.add_argument("--story-timeout", type=int, default=5)
     p.set_defaults(fn=cmd_run)
@@ -1338,6 +1369,7 @@ def main() -> int:
     p.add_argument("--jobs", type=int, default=4, help="mutants run at the same time, one build directory each")
     p.add_argument("--build-jobs", type=int, default=4)
     p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--again", nargs="*", default=AGAIN, help="the outcomes a second call takes again: those that say nothing of the mutant")
     p.add_argument("--test-timeout", type=int, default=60, help="seconds one test executable may take")
     p.add_argument("--alone-timeout", type=int, default=10, help="seconds one test may take when it is run alone")
     p.set_defaults(fn=cmd_others)
