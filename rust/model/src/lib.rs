@@ -1233,7 +1233,7 @@ impl Model {
         self.host_result = self.map_host_result(t.host_result.as_deref());
         let mut target = t.to.clone().unwrap_or_default();
         let mut error = t.error.clone();
-        let mut push = t.push.clone();
+        let push = t.push.clone();
         // the card: a row that saves writes here, under the name and with the content of
         // the legacy, or stops on its prompt; a save that fails shows the error of the
         // legacy and no success (`saves`)
@@ -1242,14 +1242,9 @@ impl Model {
                 target = String::from("error");
                 error = Some(line);
             }
-            Ok(Some(Gone::Prompt { state, again })) => {
-                target = state;
-                // the prompt follows an answer to the same save: what its first row
-                // pushed for the screen after the prompt is on the stack already
-                if again {
-                    push = None;
-                }
-            }
+            // the next file of a range is there already after an answer to the same save:
+            // the question again, instead of where the row says
+            Ok(Some(Gone::Prompt { state })) => target = state,
             Ok(None) => {}
         }
         let depth = self.depth_of(&t);

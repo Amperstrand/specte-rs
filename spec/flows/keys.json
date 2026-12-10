@@ -979,7 +979,7 @@
       "arg": "Save to SD card",
       "when": "file_exists",
       "to": "prompt.bip85_overwrite_sd",
-      "push": "bip85.menu",
+      "push": null,
       "source": "src/apps/bip85.py:118-127 (the card mounted with no check of its own: :122, then Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename) of :124). The file is the one the row without the prompt writes. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
@@ -1065,7 +1065,7 @@
       "do": "click",
       "arg": "Confirm",
       "to": "alert.bip85_saved",
-      "push": "bip85.menu",
+      "push": null,
       "source": "src/apps/bip85.py:128-136. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {

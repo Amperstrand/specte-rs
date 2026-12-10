@@ -356,6 +356,69 @@ fn a_file_that_is_there_already_is_asked_about() {
     }
 }
 
+/// The way back after the question of a file that is there shows the screen under it once,
+/// as after a save that asked nothing. The three rows of the questions had the shape of
+/// #177: each pushed a name that the row entering the screen had put on the stack already,
+/// and the screen under showed twice. #190 took the push out of the rows of a save; these
+/// rows were not on `main` then.
+#[test]
+fn the_way_back_after_the_question_shows_the_screen_under_once() {
+    let spec = Spec::load();
+    // the mnemonic of BIP-85: Cancel and Close both land on the menu of the app, once
+    // (src/apps/bip85.py:126-127 and :130-136: `return True` both)
+    let steps = steps_of(&spec, "crawl.019");
+    for answer in [CANCEL, CONFIRM] {
+        let (mut model, _held) = model_with(&spec, "boot", Told::holding(&[("bip85-73c5da0a-mnemonic-12-1.txt", "old")]));
+        up_to(&mut model, &steps, "Save to SD card");
+        click(&mut model, "Save to SD card");
+        assert_eq!(model.state, "prompt.bip85_overwrite_sd", "{answer}");
+        click(&mut model, answer);
+        if answer == CONFIRM {
+            assert_eq!(model.state, "alert.bip85_saved");
+            click(&mut model, "Close");
+        }
+        assert_eq!(model.state, "bip85.menu", "{answer}: the menu of the app once");
+        click(&mut model, BACK);
+        assert_eq!(model.state, "menu.main", "{answer}: Back on it ends the app, as the legacy does");
+    }
+    // every key of an account: the question, then the main menu either way
+    // (src/apps/xpubs/xpubs.py:156-161, then :139: `return False`)
+    for answer in [CANCEL, CONFIRM] {
+        let (mut model, _held) = model_with(&spec, "boot", Told::holding(&[("specter-diy-73c5da0a-0-all.txt", "old")]));
+        up_to(&mut model, &steps_of(&spec, "edge.036"), "Specter-DIY (plaintext)");
+        click(&mut model, "Specter-DIY (plaintext)");
+        assert_eq!(model.state, "prompt.xpubs_overwrite_sd", "{answer}");
+        click(&mut model, answer);
+        if answer == CONFIRM {
+            assert_eq!(model.state, "alert.xpub_saved");
+            click(&mut model, "Close");
+        }
+        assert_eq!(model.state, "menu.main", "{answer}: the app ends");
+    }
+    // the mnemonic in plaintext: Cancel on the question leaves `show_mnemonic` for the
+    // settings (src/keystore/ram.py:404-406); after the alert the phrase is shown once
+    // more, and OK on it returns to the settings (:375-411)
+    let (mut model, held) = model_with(&spec, "boot", Told::holding(&[("abandon.txt", "old")]));
+    to_mnemonic_export(&mut model, &spec);
+    click(&mut model, "Save to SD card (plaintext)");
+    click(&mut model, CONFIRM);
+    assert_eq!(model.state, "prompt.mnemonic_overwrite_sd");
+    click(&mut model, CANCEL);
+    assert_eq!(model.state, "settings", "Cancel on the question returns to the settings");
+    assert_eq!(held.bytes("abandon.txt"), "old");
+    let (mut model, held) = model_with(&spec, "boot", Told::holding(&[("abandon.txt", "old")]));
+    to_mnemonic_export(&mut model, &spec);
+    click(&mut model, "Save to SD card (plaintext)");
+    click(&mut model, CONFIRM);
+    click(&mut model, CONFIRM);
+    assert_eq!(model.state, "alert.mnemonic_saved");
+    click(&mut model, BACK);
+    assert_eq!(model.state, "mnemonic.export", "the phrase once more");
+    click(&mut model, "OK");
+    assert_eq!(model.state, "settings", "OK on it returns to the settings, not to the phrase again");
+    assert_ne!(held.bytes("abandon.txt"), "old");
+}
+
 /// The device with its key, on the export of its recovery phrase, by the way of the
 /// settings: the screen under it is the settings menu.
 fn to_mnemonic_export(model: &mut Model, spec: &Spec) {

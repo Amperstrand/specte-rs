@@ -229,10 +229,11 @@ pub fn reads(expr: &J, flag: &str) -> bool {
 /// Where the device goes instead of where the row says, because of the card.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Gone {
-    /// A file is there already and the legacy asks before it writes. `again` when this
-    /// prompt follows an answer to the same save: what the first row pushed for the
-    /// screen after the prompt is on the stack already.
-    Prompt { state: String, again: bool },
+    /// A file is there already and the legacy asks before it writes. The prompt pushes
+    /// nothing and its rows push nothing: the name the way back takes is the one the row
+    /// that entered the screen of the save put on the stack (rows that pushed it a second
+    /// time showed the screen under twice: #177, taken out by #190).
+    Prompt { state: String },
 }
 
 /// The most files one save writes. In the legacy a range in the format of Cold Card is a
@@ -480,7 +481,10 @@ impl Model {
     /// asked of, or leaves it as it is and goes on with the rest of the range, as the
     /// legacy does (`if not confirm: return`, src/apps/xpubs/xpubs.py:183-184, :156-157).
     /// `Ok(None)` when the row goes where it says. `Err` is the line of the legacy for a
-    /// save that failed: nothing further is written and no success is shown.
+    /// save that failed: nothing further is written and no success is shown. In a range of
+    /// Cold Card the question comes back for the next file that is there already: then the
+    /// row is answered with the prompt again, and the row goes where it says only when every
+    /// file is written or left.
     pub(crate) fn card_step(&mut self, row: &Transition) -> Result<Option<Gone>, String> {
         if PROMPTS.contains(&row.from.as_str()) {
             // what the prompt that is up asked is the model's: one prompt serving several
@@ -495,7 +499,7 @@ impl Model {
                 // every other save is one file, or one for the range: the user backed out
                 _ => return Ok(None),
             };
-            return self.card_write(save, first, confirmed, "", true);
+            return self.card_write(save, first, confirmed, "");
         }
         let to = row.to.as_deref().unwrap_or("");
         let Some(save) = Save::of(row, &self.str_var("xpubs.export")) else {
@@ -503,14 +507,14 @@ impl Model {
             // said for nothing written: the error of the legacy instead
             return if SAVED.contains(&to) { Err(not_a_save()) } else { Ok(None) };
         };
-        self.card_write(save, 0, None, &row.from, false)
+        self.card_write(save, 0, None, &row.from)
     }
 
     /// The files from `first` on, each named as it is come to ([`Self::file_at`]). The one at
     /// `confirmed` is written without a question, because the user said so; any other that
     /// is on the card already is asked of the user, and the save stops there. `screen` is
     /// the state the save began on. `Ok(None)` when every file is written.
-    fn card_write(&mut self, save: Save, first: usize, confirmed: Option<usize>, screen: &str, again: bool) -> Result<Option<Gone>, String> {
+    fn card_write(&mut self, save: Save, first: usize, confirmed: Option<usize>, screen: &str) -> Result<Option<Gone>, String> {
         let mut which = first;
         while let Some(name) = self.file_at(save, which, screen).map_err(raised)? {
             // the end of the loop is the model's own too ([`FILES_OF_ONE_SAVE`])
@@ -529,7 +533,7 @@ impl Model {
                 self.set("file", Var::Str(name));
                 self.card_ask = Some((save, which));
                 let state = save.prompt().expect("a save that asks has a prompt");
-                return Ok(Some(Gone::Prompt { state: state.to_string(), again }));
+                return Ok(Some(Gone::Prompt { state: state.to_string() }));
             }
             let content = self.content_of(save, which, screen)?;
             self.storage.write(&name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;
