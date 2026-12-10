@@ -517,6 +517,13 @@ pub struct Model {
     /// src/gui/screens/input.py:109-135), which the passphrase screen has none of (`get_input`,
     /// src/gui/async_gui.py:85-97)
     typed_on: BTreeSet<String>,
+    /// True while the device is closed to its host: from its start until the PIN is set
+    /// or entered, from "Lock device" until the PIN is entered again, and for as long as
+    /// the way to the export of the key asks for it. The legacy enables its hosts from its
+    /// menus once the keystore is unlocked (`initmenu`, `mainmenu`, src/specter.py:243-247, :334-338)
+    /// and disables them when the device is locked (`lock`, :629-635); until then nothing
+    /// of the host reaches an app.
+    host_closed: bool,
 }
 
 impl Model {
@@ -573,9 +580,35 @@ impl Model {
             answer_signed: None,
             wallet_under: None,
             typed_on: BTreeSet::new(),
+            host_closed: Model::waits_for_pin(start),
         };
         m.enter(start, 1, "", None);
         m
+    }
+
+    /// Whether a screen is one where the device waits for the PIN that opens it to its
+    /// host: its start, and the screens the PIN flow of the boot and of the lock is made
+    /// of, the ones a wrong PIN leads to included. Not the screen that changes the PIN of
+    /// a device already open (`change_pin`, src/keystore/ram.py:351-365, which locks
+    /// nothing).
+    fn waits_for_pin(state: &str) -> bool {
+        matches!(
+            state,
+            "boot"
+                | "pin.setup.choose"
+                | "pin.setup.confirm"
+                | "alert.pin_mismatch"
+                | "pin.enter"
+                | "alert.pin_error"
+                | "alert.pin_attempts_warning"
+                | "alert.critical_wipe"
+        )
+    }
+
+    /// Whether the device is closed to its host: no request of it is answered and no
+    /// screen of it opens until the PIN is set or entered.
+    pub fn host_closed(&self) -> bool {
+        self.host_closed
     }
 
     /// The clock the model asks for the seed of a shuffled keypad (see [`Clock`]).
@@ -1031,6 +1064,13 @@ impl Model {
         if let Some(push) = &t.push {
             self.stack.push(if push == "$from" { prev_state.clone() } else { push.clone() });
         }
+        if target == "boot" {
+            // the device starts over (a wipe, a reboot): closed to its host as at its
+            // first start, where every host of the legacy is disabled (src/hosts/core.py:44).
+            // No request can be open here: the three rows to `boot` start from alerts and
+            // prompts of the device that no command of the host opens
+            self.host_closed = true;
+        }
         if target == "$next" {
             let snap = self.next_stage();
             let signed = self.signed();
@@ -1223,6 +1263,7 @@ impl Model {
         // it until the PIN is entered again
         if t.from == "menu.main" && t.arg.as_deref() == Some("Lock device") {
             self.crypto.lock();
+            self.host_closed = true;
         }
         // the way to the export asks for the PIN with the key locked, as the keystore of
         // the legacy locks itself before it asks (`show_mnemonic`, src/keystore/ram.py):
@@ -1230,11 +1271,28 @@ impl Model {
         // the lock as below
         if t.from == "prompt.mnemonic_warning" && t.to.as_deref() == Some("pin.enter") {
             self.crypto.lock();
+            self.host_closed = true;
+        }
+        // the way to another smartcard asks for the PIN of the card that is in place with the
+        // keystore locked: `lock`, `unlock`, `lock` again (src/keystore/memorycard.py:415-417),
+        // so nothing is answered for the key until the PIN is right
+        if t.from == "prompt.card_switch" && t.to.as_deref() == Some("pin.enter") {
+            self.crypto.lock();
+            self.host_closed = true;
         }
         // the PIN was right: the key of a device the user locked is back (on a device that
-        // was not locked the call changes nothing)
+        // was not locked the call changes nothing), and the device is open to its host
+        // again, as the main menu of the legacy enables it after `lock` and `unlock`
+        // (src/specter.py:367-370, :334-338)
         if t.from == "pin.enter" && t.do_.as_deref() == Some("pin") && t.arg.as_deref() == Some("correct") {
             self.crypto.unlock();
+            self.host_closed = false;
+        }
+        // the PIN is set: the keystore is unlocked from here (`setup_pin`, `_set_pin`,
+        // src/keystore/ram.py:289-294) and the init menu that follows enables the hosts.
+        // The other row of the screen leads to the alert of a PIN that does not match
+        if t.from == "pin.setup.confirm" && t.to.as_deref() != Some("alert.pin_mismatch") {
+            self.host_closed = false;
         }
         for op in &t.set {
             if op["op"].as_str() != Some("set") || op["key"].as_str() != Some("mnemonic_loaded") {
@@ -1704,13 +1762,16 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
         self.host_flags.clear();
         self.in_host_request = false;
         self.as_popup = false;
-        // a locked device is asked nothing of the host, not even what the model would show
-        // or answer by itself (the words of an import or of a backup, a label, the list of
-        // the wallets): the legacy disables its hosts for as long as the lock lasts
-        // (`Specter.lock`, src/specter.py), and its apps refuse with their line
-        // (src/apps/xpubs/xpubs.py). Asked before the first screen, where every request of
-        // the host begins
-        if self.crypto.is_locked() {
+        // a device closed to its host is asked nothing of it, not even what the model
+        // would show or answer by itself (the words of an import or of a backup, a
+        // label, the list of the wallets): the legacy disables its hosts until the PIN is
+        // set or entered and for as long as a lock lasts (`Host.enabled`,
+        // src/hosts/core.py:44, `enable` from the menus, src/specter.py:243-247, :334-338, `disable`
+        // from `Specter.lock`, :629-635), and its apps refuse with their line
+        // (src/apps/xpubs/xpubs.py:258-259). Asked before the first screen, where every
+        // request of the host begins: the lock of the model covers every wallet, the one
+        // of the recorded answers included, and `is_locked` what a wallet knows of it
+        if self.host_closed || self.crypto.is_locked() {
             self.host_result = Some(String::from("error: Device is locked"));
             return None;
         }
@@ -1872,6 +1933,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
                     }
                 }
             }
+            _ if cmd_id == "getrandom" && self.refuses_random_count() => None,
             _ => {
                 self.host_result = Some(self.table_answer(&cmd_id));
                 // what was asked is not kept past its answer
@@ -1881,6 +1943,29 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
         };
         self.words_leave_with_their_screens();
         first
+    }
+
+    /// Whether the app of the legacy refuses the count of a `getrandom` request before anything
+    /// is shown, and if so, with the line written to the answer: the count after the prefix,
+    /// one that is no number leaving the default of 32 bytes; a negative count, or one over
+    /// 1000, raises, and the line of a negative count carries the count
+    /// (src/apps/getrandom.py:31-40). The USB host answers "error: " and the message of the
+    /// error alone (src/hosts/usb.py:169-170). A count that does not fit in an `i64` is the
+    /// default here, where the runtime of the simulator parses it and the app refuses it
+    /// (#88); the build of the device may differ from the simulator's.
+    fn refuses_random_count(&mut self) -> bool {
+        let count: i64 = self.host_args.trim().parse().unwrap_or(32);
+        if (0..=1000).contains(&count) {
+            return false;
+        }
+        self.host_result = Some(if count < 0 {
+            format!("error: Seriously? {count} bytes? No...")
+        } else {
+            String::from("error: Sorry, 1k bytes max.")
+        });
+        // what was asked is not kept past its answer
+        self.host_args.clear();
+        true
     }
 
     /// A host request driven to its end by always tapping `confirm`, as the stories do.
@@ -2884,6 +2969,33 @@ mod view_model_tests {
             assert_eq!(model.state, "menu.main", "{request:?}");
             assert!(model.stack.is_empty(), "{request:?}");
             assert_eq!(model.str_var("label"), label_before, "{request:?}: the label is not touched");
+        }
+    }
+
+    /// A count of bytes that the legacy refuses is refused before any screen, and the line of a
+    /// negative count carries the count (src/apps/getrandom.py:31-40: negative, or over 1000;
+    /// a count that is no number leaves the default of 32 bytes). The USB host answers "error: "
+    /// and the message of the error alone (src/hosts/usb.py:169-170).
+    #[test]
+    fn a_count_of_bytes_the_app_refuses_is_refused_before_any_screen() {
+        let refused = [
+            ("getrandom -1", "error: Seriously? -1 bytes? No..."),
+            ("getrandom -5", "error: Seriously? -5 bytes? No..."),
+            ("getrandom 1001", "error: Sorry, 1k bytes max."),
+        ];
+        for (request, line) in refused {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            assert!(model.host_begin(request).is_none(), "{request:?}: no screen opens");
+            assert_eq!(model.host_result.as_deref(), Some(line), "{request:?}");
+            assert_eq!(model.state, "menu.main", "{request:?}");
+            assert!(model.stack.is_empty(), "{request:?}");
+        }
+        // what the app does not refuse is not refused by the model
+        for request in ["getrandom", "getrandom 32", "getrandom 1000", "getrandom 0", "getrandom abc"] {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            assert!(model.host_begin(request).is_none(), "{request:?}");
+            let answered = model.host_result.unwrap_or_default();
+            assert!(!answered.starts_with("error:"), "{request:?}: {answered}");
         }
     }
 
