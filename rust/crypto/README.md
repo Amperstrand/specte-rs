@@ -70,8 +70,10 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 - **The signature is for what the user confirmed.** The review names the transaction by
   the digest of the bytes that will be signed (`Review::digest`); the model asks for the
   signature with the digest the user confirmed at the review (`Crypto::sign`), and the
-  wallet signs only where it holds that transaction (#144). Without a confirmation, or
-  for another transaction, it answers `error: unconfirmed: ...` and keeps what it read.
+  wallet signs only where it holds that transaction (#144). Without a confirmation (none
+  was given, the screen did not show the lines of the review, or it showed no row of its
+  page), or for another transaction, it answers `error: unconfirmed: ...` and keeps what it
+  read.
 - **Who spends what.** An input is a wallet's when that wallet places it, the way the
   legacy `fill_scope` decides: a derivation of the input follows one of its keys and the
   script spent is the one derived there. The wallets that placed an input before are
@@ -199,8 +201,10 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   the finger moves the window, a row for a row (`Session::touch`, `Slide`; #144). The
   switch shows the second page (the inputs in detail, the outputs with their addresses,
   the fee, the version and the locktime), and the warnings of the legacy on inputs of
-  several wallets and on unknown inputs are on both pages. The pictures are in
-  `docs/research/experiments/2026-12-10-tx-review/`.
+  several wallets and on unknown inputs are on both pages. The title names at most four
+  wallets and counts the rest (`... and 2 more wallets`): a title of many wallets would
+  push the rows of the page off the screen, and every input is on the second page with its
+  wallet. The pictures are in `docs/research/experiments/2026-12-10-tx-review/`.
 - **What the review does not do yet.** The slide moves by whole rows, with no animation
   (unit 11). It was read from pixels on the host and not yet tried on the board's own
   panel: until it is, the firmware wallet is not for funds that matter. The simulator's
