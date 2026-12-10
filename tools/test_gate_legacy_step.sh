@@ -64,10 +64,12 @@ def every_test():
 
 
 for part in mode.split(","):
-    if part.startswith("die:") and part[4:] in names:
-        sys.exit(137)              # killed before it wrote anything
-    if part.startswith("drop:") and part[4:] in names:
-        names.remove(part[4:])     # not in the output
+    if ":" in part:
+        what, test = part.split(":", 1)
+        if what == "die" and test in names:
+            sys.exit(137)          # killed before it wrote anything
+        if what == "drop" and test in names:
+            names.remove(test)     # not in the output
 if "runall" in mode:
     names = every_test()
 verdicts = {name: "FAIL" if f"fail:{name}" in mode else "PASS" for name in names}
@@ -129,7 +131,7 @@ check() {  # check NAME MODE STATUS-WANTED(0 = the gate passes) THE-GATE'S-LOG-S
 }
 
 check "the whole suite passed on four Robots" "pass" 0 "72 tests, 72 passed, 0 failed"
-if [[ -f "$tmp/work/build/robot-legacy/output.xml" ]] && [[ $(grep -c '<test ' "$tmp/work/build/robot-legacy/output.xml") == 72 ]] \
+if [[ -f "$tmp/work/build/robot-legacy/output.xml" ]] && [[ $(grep -o '<test ' "$tmp/work/build/robot-legacy/output.xml" | wc -l) == 72 ]] \
     && grep -qF "shard 0 of 4: 18 tests, 18 passed, 0 failed; exit 0" "$tmp/gate.log"; then
   echo "ok   one output stands for the run: 72 tests in build/robot-legacy/output.xml, and the log says what each Robot came to"
 else

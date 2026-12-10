@@ -361,7 +361,8 @@ def run(robots: int, outdir: Path, last: Path | None, paths, command: list[str])
         return 1
     refused: Exception | None = None
     for at, (work, code, failures) in enumerate(ended):
-        print(*failures, sep="\n")
+        if failures:
+            print("\n".join(failures))
         try:
             shard = read_shard(Path(f"{work}.xml"))
             status = shard["suite"].find("status")
