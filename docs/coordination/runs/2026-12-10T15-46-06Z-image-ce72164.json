@@ -44,7 +44,7 @@
   "oracle": {
     "spec_names": {
       "value": null,
-      "why": "no file of the run says which legacy commit the spec names (a device says it in identity.spec; nothing under build/ does)"
+      "why": "no file of the run says which legacy commit the spec names (a device says it in identity.spec, and the log of a gate in the line of its legacy map)"
     },
     "simulator_names": {
       "value": null,
@@ -126,10 +126,12 @@
       ]
     }
   },
+  "not_of_this_run": [],
+  "refused": [],
   "directory": "/tmp/opencode/specte-coord/m7-ce72164",
   "made_in": {
     "value": null,
     "why": "/tmp/opencode/specte-coord/m7-ce72164 is in no git checkout"
   },
-  "made": "2026-12-10T16:21:31Z"
+  "made": "2026-12-10T16:50:42Z"
 }

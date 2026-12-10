@@ -28,15 +28,27 @@ Three rules, and the tool is worth nothing without them:
   line of a log); this counts them. A skipped test is counted as skipped, never as passed, and
   files that say two things give no value and say so (`readings` holds each).
 
-A directory that holds nothing of a run is refused (exit 2): a manifest of nulls would read as
-a record. So is a file that carries the name of a record and not its shape.
+A directory where no record of a run can be read is refused (exit 2): a manifest of nulls would
+read as a record. A file that carries the name of a record and not its shape is named under
+`refused` and reads no further; the rest of the run is read all the same, so that a red gate
+gets its record too.
+
+`tools/gate.sh` writes its log into `build/` and removes only what it writes again. A gate.log
+says what is its own under its directory: a Robot output is of the gate when the log names its
+target and the output began after the log, and nothing else under that directory is (an
+`image.json` that `build_image.py` put there, the output of a target the gate did not run). The
+rest is named under `not_of_this_run`. A Robot suite is never said complete: Robot prints a
+summary line after each suite of a step, so one it left early ends like a whole one; where the
+executors of one gate ran the same generated suites, the one with fewer tests is said so.
 
 `--record` appends one line of JSON and rewrites nothing (the manner of `tools/timings.py`).
 `--check` compares the manifest with a checkout (`--tree`, `.` by default) and, with
 `--legacy-root`, with the legacy tree and its simulator binary, and with `--image`, with the
 SHA-256 of an image file: it names each fact that agrees,
-each that differs, and each the manifest does not state. Exit 1 when one differs, 2 when nothing
-could be compared or an input is refused. That the running simulator names another commit than
+each that differs, each the manifest does not state, and each that could not be compared because
+the tree, the root or the file is not there. Exit 1 when one differs, 2 when nothing could be
+compared or an input is refused. Where the manifest was made is a note (`note`), and counts for
+nothing: it is no fact of the run. That the running simulator names another commit than
 the spec is a difference like any other here (#82 measured it): which of the two is the
 reference is the owner's decision, not this tool's.
 
@@ -62,6 +74,7 @@ HEX = re.compile(r"^[0-9a-f]+$")
 GATE_HEAD = re.compile(r"^gate run mode=(\w+) at=(\S+)")
 ROBOT_STEP = re.compile(r"^== Robot: target=(\w+)")
 ROBOT_SUMMARY = re.compile(r"^(\d+) tests, (\d+) passed, (?:(\d+) skipped, )?(\d+) failed$")
+LEGACY_LINE = re.compile(r"^legacy ([0-9a-f]{40}): \d+ UX items")
 COVERAGE = {"stories": re.compile(r"^stories: (\d+)"),
             "transitions": re.compile(r"^transitions: \d+/(\d+) fired"),
             "states": re.compile(r"^states: \d+/(\d+) seen")}
@@ -86,7 +99,7 @@ WHY = {
                  "tools/gate.sh writes none into build/)",
     "tree.differs": "no file of the run says whether the checkout differed from its commit (image.json does)",
     "oracle.spec_names": "no file of the run says which legacy commit the spec names (a device says it "
-                         "in identity.spec; nothing under build/ does)",
+                         "in identity.spec, and the log of a gate in the line of its legacy map)",
     "oracle.simulator_names": "no file of the run says which commit the frozen application of the "
                               "simulator names (the harness keeps identity_info, and the gate's legacy "
                               "suite writes none of it)",
@@ -127,6 +140,16 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def when(text) -> dt.datetime | None:
+    """A moment as a file of the run writes it (`date -Is`, or the start of a suite of Robot),
+    without its zone; None where it is not a moment."""
+    try:
+        moment = dt.datetime.fromisoformat(str(text))
+    except ValueError:
+        return None
+    return moment.astimezone().replace(tzinfo=None) if moment.tzinfo else moment
+
+
 def git(where: Path, *args: str) -> str:
     done = subprocess.run(["git", "-C", str(where), *args], capture_output=True, text=True)
     if done.returncode:
@@ -143,9 +166,24 @@ class Readings:
         self.kinds: list[str] = []
         self.suites: dict[str, dict] = {}
         self.executors: dict[str, dict] = {}
+        self.gates: list[dict] = []      # every gate.log: its directory, when it began, the targets of its Robot steps
+        self.beside: list[dict] = []     # files under the directory that another run left
+        self.refused: list[dict] = []    # files with the name of a record and not its shape
 
     def source(self, path: Path, where: str) -> str:
         return f"{path.relative_to(self.directory)}:{where}"
+
+    def named(self, path: Path, why: str) -> dict:
+        name = path.relative_to(self.directory).as_posix()
+        for prefix in (f"{path}: ", f"{path.name}: "):
+            if why.startswith(prefix):
+                why = why[len(prefix):]
+        return {"file": name, "why": why}
+
+    def gate_of(self, path: Path) -> dict | None:
+        """The gate log in the nearest directory up from `path`; None where there is none."""
+        found = [gate for gate in self.gates if gate["directory"] in path.parents]
+        return max(found, key=lambda gate: len(gate["directory"].parts), default=None)
 
     def state(self, name: str, value, source: str) -> None:
         """One file says that the fact `name` has this value. A file that says nothing of it
@@ -168,16 +206,40 @@ class Readings:
         readings = [{"value": value, "from": source} for value, source in self.facts.get(name, [])]
         return {"value": readings} if readings else {"value": None, "why": WHY[name]}
 
-    def suite(self, name: str, kind: str, source: str, counts: dict, **more) -> None:
-        """One reading of the counts of one suite. A second file that speaks of the same suite
-        is a second reading: counts that agree give one entry with both files, and counts that
-        differ give no counts."""
-        entry = self.suites.setdefault(name, {"name": name, "kind": kind, "from": [], "readings": []})
+    def suite(self, key: str, name: str, kind: str, source: str, counts: dict, **more) -> None:
+        """One reading of the counts of one suite (`key` tells suites of one name apart). A
+        second file that speaks of the same suite is a second reading: counts that agree give
+        one entry with both files, and counts that differ give no counts. `complete` is said
+        by a reading that can say it; a `why` is that of the last reading that gave one."""
+        entry = self.suites.setdefault(key, {"name": name, "kind": kind, "from": [], "readings": []})
         if kind != entry["kind"]:
             raise Refused(f"{source}: a {kind} here, and a {entry['kind']} under the same name")
         entry["from"].append(source)
         entry["readings"].append(counts)
-        entry.update(more)
+        entry.pop("why", None)
+        complete = more.pop("complete", None)
+        if complete is not None and (complete or "complete" not in entry):
+            entry["complete"] = complete
+        for field, value in more.items():
+            if value is None:
+                entry.pop(field, None)
+            else:
+                entry[field] = value
+
+    def settle_robot(self) -> None:
+        """The Robot suites of one gate run the same generated suites on their executors: one
+        with fewer tests than another did not run to its end."""
+        for gate in self.gates:
+            keys = [key for key in gate["targets"] if key in self.suites]
+            sizes = {key: self.settled(self.suites[key])["tests"] for key in keys}
+            top = max((size for size in sizes.values() if size is not None), default=None)
+            if top is None:
+                continue
+            for key, size in sizes.items():
+                if size is not None and size < top:
+                    others = " and ".join(other for other in keys if sizes[other] == top)
+                    self.suites[key].update(complete=False, why=f"{size} tests here and {top} on {others}: the same "
+                                                               f"generated suites, so this one did not run to its end")
 
     def executor(self, name: str, source: str, **said) -> None:
         entry = self.executors.setdefault(name, {"name": name, "from": []})
@@ -206,6 +268,8 @@ class Readings:
             "executors": [self.executors[name] for name in sorted(self.executors)],
             "crypto": {"backend": self.one("crypto.backend")},
             "image": {name: self.one(f"image.{name}") for name in ("sha256", "crc32", "bytes")},
+            "not_of_this_run": self.beside,
+            "refused": self.refused,
         }
 
     @staticmethod
@@ -216,6 +280,8 @@ class Readings:
         said = [{key: reading.get(key) for key in COUNTS} for reading in entry["readings"]]
         if all(reading == said[0] for reading in said) and None not in said[0].values():
             out.update(said[0])
+            if out.get("complete") is True:
+                out.pop("why", None)
         else:
             out.update({key: None for key in COUNTS})
             out["why"] = "the readings disagree" if len({json.dumps(s, sort_keys=True) for s in said}) > 1 \
@@ -276,6 +342,9 @@ def read_gate_log(run: Readings, path: Path) -> None:
     if head is None:
         raise Refused(f"{path.name}: the first line does not say when the gate ran")
     run.kinds.append("gate")
+    gate = {"file": path.relative_to(run.directory).as_posix(), "directory": path.parent,
+            "began": when(head.group(2)), "targets": {}}
+    run.gates.append(gate)
     run.state("run.began", head.group(2), run.source(path, "1"))
     run.state("run.mode", head.group(1), run.source(path, "1"))
     results = [number for number, line in enumerate(lines, 1) if line.startswith("== gate result: ")]
@@ -288,6 +357,10 @@ def read_gate_log(run: Readings, path: Path) -> None:
         for key, pattern in COVERAGE.items():
             if key not in shape and pattern.match(line):
                 shape[key], numbers = int(pattern.match(line).group(1)), numbers + [number]
+        inventory = LEGACY_LINE.match(line)
+        if inventory:
+            run.state("oracle.spec_names", inventory.group(1),
+                      run.source(path, f"{number}: the commit of the legacy inventory of the tree"))
     if shape:
         run.state("spec.shape", shape, run.source(path, f"lines {', '.join(map(str, numbers))}"))
     target = summary = None
@@ -296,8 +369,9 @@ def read_gate_log(run: Readings, path: Path) -> None:
         """A Robot step ends at the next step of the gate: what its last summary line said is its verdict."""
         nonlocal target, summary
         if target and summary:
-            run.suite(target, "robot", run.source(path, f"{summary[1]}: the last summary line of the step"),
-                      summary_counts(summary[0]), complete=True)
+            run.suite(target, target, "robot", run.source(path, f"{summary[1]}: the last summary line of the step"),
+                      summary_counts(summary[0]), note="counted from the last summary line of the step: Robot prints one "
+                          "after each suite of the step, so a step it left early ends like a whole one")
         target, summary = None, None
 
     for number, line in enumerate(lines, 1):
@@ -305,6 +379,7 @@ def read_gate_log(run: Readings, path: Path) -> None:
         if step:
             close()
             target = step.group(1)
+            gate["targets"][target] = number
             run.executor(target, run.source(path, str(number)))
         elif line.startswith("== "):
             close()
@@ -319,22 +394,31 @@ def read_robot(run: Readings, path: Path) -> None:
     try:
         root = ET.parse(path).getroot()
     except (OSError, ET.ParseError) as error:
-        raise Refused(f"{path}: not the output of Robot ({error})") from None
+        raise Refused(f"{path.name}: not the output of Robot ({error})") from None
     suite = root.find("suite")
     if suite is None or suite.find("status") is None:
-        raise Refused(f"{path}: no suite with a status")
+        raise Refused(f"{path.name}: no suite with a status")
     tests = list(root.iter("test"))
     targets = Counter(match.group(1) for match in
                       (re.search(r"Starting device target=(\S+)", message.text or "") for message in root.iter("msg"))
                       if match)
     if len(targets) != 1:
-        raise Refused(f"{path}: its devices were started with the targets {dict(targets) or 'none'}")
+        raise Refused(f"{path.name}: its devices were started with the targets {dict(targets) or 'none'}")
     name = targets.most_common(1)[0][0]
+    start = suite.find("status").get("start")
+    gate = run.gate_of(path)
+    if gate is not None:      # gate.sh removes only what it writes again: the rest is of an earlier gate
+        if name not in gate["targets"]:
+            run.beside.append(run.named(path, f"not a step of {gate['file']}: the gate ran no Robot suite of {name}"))
+            return
+        if gate["began"] is not None and when(start) is not None and when(start) < gate["began"]:
+            run.beside.append(run.named(path, f"older than {gate['file']} ({start[:19]} is before "
+                                              f"{gate['began'].isoformat(timespec='seconds')}): an earlier gate left it"))
+            return
     run.kinds.append("robot")
     statuses = [test.find("status").get("status") if test.find("status") is not None else "?" for test in tests]
-    run.suite(name, "robot", run.source(path, "the status of every test"), robot_counts(statuses), complete=True,
-              start=suite.find("status").get("start"), robot=root.get("generator"),
-              statuses=dict(sorted(Counter(statuses).items())))
+    run.suite(name, name, "robot", run.source(path, "the status of every test"), robot_counts(statuses),
+              start=start, robot=root.get("generator"), statuses=dict(sorted(Counter(statuses).items())), note=None)
     run.executor(name, run.source(path, "the messages 'Starting device target=…'"))
 
 
@@ -367,14 +451,17 @@ def read_journey(run: Readings, path: Path) -> None:
         raise Refused(f"{path.name}: journeys or probes is not a list")
     run.kinds.append("journeys")
     said_device(run, path, data)
+    stopped = {"complete": False, "why": f"the run stopped at an error: {str(data['error'])[:160]}"} \
+        if "error" in data else {"complete": True}
     journeys = [journey for journey in data["journeys"] + data.get("probes", []) if isinstance(journey, dict)]
     verdicts = Counter(VERDICT.get(journey.get("ok"), "other") if "known" not in journey else "known"
                        for journey in journeys)
     checks = Counter(str(value) for journey in journeys for value in (journey.get("checks") or {}).values())
-    run.suite("journeys", "journeys", run.source(path, "journeys"),
-              {"tests": len(journeys), "passed": verdicts["PASS"], "failed": verdicts["FAIL"],
-               "skipped": 0, "other": verdicts["other"] + verdicts["known"]},
-              complete=True, known_fail=verdicts["known"], checks=dict(sorted(checks.items())),
+    run.suite("journeys", "journeys", "journeys", run.source(path, "journeys"),
+                             {"tests": len(journeys), "passed": verdicts["PASS"], "failed": verdicts["FAIL"],
+                "skipped": 0, "other": verdicts["other"] + verdicts["known"]},
+               known_fail=verdicts["known"], checks=dict(sorted(checks.items())), **stopped,
+
               note="other: journeys with no verdict of their own, and those that fail as known (a defect "
                    "the port still has: journey.py counts them against no exit code); a journey is never skipped")
 
@@ -389,13 +476,21 @@ def read_commands(run: Readings, path: Path) -> None:
     said_device(run, path, {**data, "target": data["target_kind"]})
     requests = data["requests"]
     checks = Counter(str(value) for request in requests for value in (request.get("checks") or {}).values())
-    verdicts = Counter("failed" if "False" in {str(value) for value in (request.get("checks") or {}).values()}
-                       else "passed" if request.get("checks") else "other" for request in requests)
-    run.suite("host commands", "host table", run.source(path, "requests"),
+    verdicts = Counter(verdict_of(request.get("checks")) for request in requests)
+    run.suite("host commands", "host commands", "host table", run.source(path, "requests"),
               {"tests": len(requests), "passed": verdicts["passed"], "failed": verdicts["failed"],
                "skipped": 0, "other": verdicts["other"]},
-              complete=True, checks=dict(sorted(checks.items())),
+              checks=dict(sorted(checks.items())),
               note="other: requests with no check of the host (a scan, a file of wallet software)")
+
+
+def verdict_of(checks) -> str:
+    """What the checks of one request of the host came to: passed only where every check is
+    true, failed where one is false, and anything else (a check not judged) is neither."""
+    values = list((checks or {}).values()) if isinstance(checks, dict) else []
+    if any(value is False for value in values):
+        return "failed"
+    return "passed" if values and all(value is True for value in values) else "other"
 
 
 def read_worker(run: Readings, path: Path) -> None:
@@ -408,7 +503,11 @@ def read_worker(run: Readings, path: Path) -> None:
     run.executor("board", say("console"), before=(before.get("identity") or {}).get("image"),
                  boots=data.get("boots"))
     run.state("run.began", data["began"], say("began"))
-    run.state("run.result", "FAIL" if data.get("error") else "PASS", say("error" if data.get("error") else "no error"))
+    journey = data.get("journey") if isinstance(data.get("journey"), dict) else {}
+    if data.get("error"):                 # the worker writes board.json in a finally: no error is no pass
+        run.state("run.result", "FAIL", say("error"))
+    elif "ok" in journey:
+        run.state("run.result", VERDICT.get(journey["ok"], "UNFINISHED"), say("journey.ok"))
     run.state("image.sha256", data["image"].get("sha256"), say("image.sha256"))
 
 
@@ -449,30 +548,38 @@ def read_suite_log(run: Readings, path: Path) -> None:
         return
     say = lambda where: run.source(path, where)  # noqa: E731
     summary, lines = log["summary"], log["lines"]
+    if summary is not None and (not is_summary(summary) or not isinstance(summary["stories"], dict)):
+        raise Refused(f"{path.name}: its last line is not the summary of tools/run_stories.py")
     run.kinds.append("story suite")
     by_line = Counter(line["verdict"] for line in lines)
     from_lines = {"tests": len(lines), "passed": by_line["PASS"], "failed": by_line["FAIL"],
                   "skipped": by_line["SKIP"], "other": by_line["NONE"]}
+    name = path.stem if summary is None else str(summary["suite"])
+    target = "the log" if summary is None else str(summary["target"])
+    key = f"{target}:{name}"
     if summary is None:
-        run.suite(path.stem, "story suite", say("its lines"), from_lines, complete=False,
+        run.suite(key, name, "story suite", say("its lines"), from_lines, complete=False, target=target,
                   why="no summary line: the run did not end here, or its end is not in this file")
         return
-    if not is_summary(summary) or not isinstance(summary["stories"], dict):
-        raise Refused(f"{path.name}: its last line is not the summary of tools/run_stories.py")
-    name, stories = str(summary["suite"]), summary["stories"]
+    stories = summary["stories"]
     by = Counter(STORY_OK.get(story.get("ok"), "other") for story in stories.values())
-    traces = path.parent / "traces"
-    kept = len([item for item in traces.glob("*.json") if not item.name.endswith(".layout.json")]) \
-        if traces.is_dir() else None
+    traces = next((folder for folder in (path.parent / "traces", path.parent / path.stem / "traces")
+                   if folder.is_dir()), None)
+    kept = {"files": len([item for item in traces.glob("*.json") if not item.name.endswith(".layout.json")]),
+            "in": traces.relative_to(run.directory).as_posix()} if traces is not None else None
     said = {"tests": len(stories), "passed": by["passed"], "failed": by["failed"], "skipped": by["skipped"],
             "other": by["other"]}
-    run.suite(name, "story suite", say("summary.stories: the ok of every story"), said, complete=True, traces=kept)
-    run.suite(name, "story suite", say("summary: passed, failed, skipped, not_judged"),
-              {"tests": len(stories), "passed": summary.get("passed"), "failed": summary.get("failed"),
-               "skipped": summary.get("skipped"), "other": summary.get("not_judged")}, complete=True, traces=kept)
-    run.suite(name, "story suite", say("the lines of the log"), from_lines, complete=True, traces=kept,
-              note="traces: the files *.json of traces/ beside the log, without the layouts; null where the run "
-                   "kept none there")
+    if "verdict" in summary:            # what tools/run_stories.py says when it ran nothing (exit 2)
+        run.state("run.result", str(summary["verdict"]), say("summary.verdict"))
+    ended = {"complete": True} if "verdict" not in summary else {"complete": False, "why": str(summary["verdict"])}
+    said_more = {"summary.stories: the ok of every story": said,
+                 "summary: passed, failed, skipped, not_judged": {"tests": len(stories), "passed": summary.get("passed"),
+                                                                  "failed": summary.get("failed"),
+                                                                  "skipped": summary.get("skipped"),
+                                                                  "other": summary.get("not_judged")},
+                 "the lines of the log": from_lines}
+    for where, counts in said_more.items():
+        run.suite(key, name, "story suite", say(where), counts, target=target, traces=kept, **ended)
     identity = summary.get("identity") if isinstance(summary.get("identity"), dict) else {}
     run.executor(str(summary["target"]), say("summary.target"),
                  **({"board": identity["board"]} if "board" in identity else {}))
@@ -501,19 +608,51 @@ def files_under(directory: Path) -> list[Path]:
     return found
 
 
+def reader_of(path: Path):
+    """The reader of a file, by its name; None where the file is no record of a run."""
+    if path.name in READERS:
+        return READERS[path.name]
+    if path.suffix == ".json" and "journey" in path.name:
+        return read_journey
+    if path.suffix == ".log" and suite_log(path) is not None:
+        return read_suite_log
+    return None
+
+
+def read(run: Readings, path: Path, reader) -> None:
+    """One record. One that carries the name of a record and not its shape is named under
+    `refused`, and the rest of the run is read all the same."""
+    try:
+        reader(run, path)
+    except Refused as error:
+        run.refused.append(run.named(path, str(error)))
+
+
 def collect(directory: Path) -> Readings:
-    """Every record under the directory. A directory with none in it is refused."""
+    """Every record of the run under the directory. What another run left there is named
+    under `not_of_this_run`, and is read no further. A directory where no record could be
+    read is refused."""
     run = Readings(directory)
-    for path in files_under(directory):
-        if path.name in READERS:
-            READERS[path.name](run, path)
-        elif path.suffix == ".json" and "journey" in path.name:
-            read_journey(run, path)
-        elif path.suffix == ".log":
-            read_suite_log(run, path)
+    files = files_under(directory)
+    for path in files:                  # the gate logs first: they say what else under their directory is theirs
+        if path.name == "gate.log":
+            read(run, path, read_gate_log)
+    for path in files:
+        if path.name == "gate.log":
+            continue
+        reader = reader_of(path)
+        if reader is None:
+            continue
+        gate = run.gate_of(path)
+        if gate is not None and reader is not read_robot:
+            run.beside.append(run.named(path, f"under the directory of {gate['file']}, and the gate writes no {path.name}"))
+            continue
+        read(run, path, reader)
     if not run.kinds:
-        raise ValueError(f"{directory}: no file of a run here (looked for gate.log, output.xml, image.json, "
-                         "journey.json, commands.json, board.json and the log of a story suite)")
+        named = "; ".join(f"{entry['file']}: {entry['why']}" for entry in run.refused)
+        raise ValueError(f"{directory}: no file of a run here could be read (looked for gate.log, output.xml, "
+                         f"image.json, journey.json, commands.json, board.json and the log of a story suite{'; ' + named if named else ''})")
+    run.settle_robot()
     return run
 
 
@@ -587,7 +726,7 @@ def check(manifest: dict, tree: Path | None, legacy_root: Path | None, image: Pa
     nothing. A fact whose own files disagree is compared reading by reading."""
     rows: list[str] = []
 
-    def compare(label: str, fact: dict | None, against, where: str, pick=itself) -> None:
+    def compare(label: str, fact: dict | None, against, where: str, pick=itself, note=False) -> None:
         if not isinstance(fact, dict):
             return
         found = fact["readings"] if fact.get("readings") else [fact]
@@ -598,7 +737,10 @@ def check(manifest: dict, tree: Path | None, legacy_root: Path | None, image: Pa
             if said is None:
                 rows.append(f"not said  {name}: {fact.get('why') or 'null in the manifest'}")
             elif now is None:
-                rows.append(f"DIFFERS   {name}: the manifest says {said}; {where}")
+                rows.append(f"not compared  {name}: {where}")
+            elif note:                    # where the manifest was made is no fact of the run
+                rows.append(f"note      {name}: the manifest was made in {said}" + ("" if alike(said, now)
+                             else f"; {where} {now}"))
             elif alike(said, now):
                 rows.append(f"agree     {name}: {said}")
             else:
@@ -606,8 +748,9 @@ def check(manifest: dict, tree: Path | None, legacy_root: Path | None, image: Pa
 
     if tree is not None:
         head, tree_hash = git(tree, "rev-parse", "HEAD", "HEAD^{tree}").splitlines()
-        compare("made_in.commit", fact_at(manifest, "made_in"), head, f"{tree} is at", field("commit"))
-        compare("made_in.tree", fact_at(manifest, "made_in"), tree_hash, f"the tree of {tree} is", field("tree"))
+        compare("made_in.commit", fact_at(manifest, "made_in"), head, f"{tree} is at", field("commit"), note=True)
+        compare("made_in.tree", fact_at(manifest, "made_in"), tree_hash, f"the tree of {tree} is", field("tree"),
+                note=True)
         compare("tree.commit", fact_at(manifest, "tree", "commit"), head, f"{tree} is at")
         compare("tree.tree", fact_at(manifest, "tree", "tree"), tree_hash, f"the tree of {tree} is")
         pins = the_pins(tree)
@@ -660,6 +803,12 @@ def check(manifest: dict, tree: Path | None, legacy_root: Path | None, image: Pa
 
 
 def make(directory: Path, out: Path | None, record: Path | None) -> int:
+    if record is not None and out is not None and out.resolve() == record.resolve():
+        raise Refused("--out and --record name the same file: the ledger would be rewritten")
+    if record is not None and record.is_file() and record.stat().st_size \
+            and not record.read_bytes().endswith(b"\n"):
+        raise Refused(f"{record}: its last line has no end of line, so a writer left it mid-line: "
+                      "nothing is appended to a ledger that another hand has to look at")
     run = collect(directory)
     manifest = {**run.manifest(), "directory": str(directory), "made_in": made_in(directory),
                 "made": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")}
@@ -679,9 +828,9 @@ def make(directory: Path, out: Path | None, record: Path | None) -> int:
 
 def run_check(path: Path, tree: Path | None, legacy_root: Path | None, image: Path | None) -> int:
     rows = check(load_manifest(path), tree, legacy_root, image)
-    compared = [row for row in rows if not row.startswith("not said")]
+    compared = [row for row in rows if row.startswith(("agree", "DIFFERS"))]
     if not compared:
-        print("nothing to compare: the manifest states no fact that this tree and this root answer")
+        print("nothing to compare: no fact the manifest states could be held against this tree, this root or this image")
     print("\n".join(rows))
     return 1 if any(row.startswith("DIFFERS") for row in compared) else 0 if compared else 2
 

@@ -33,22 +33,25 @@ SHA = "f" * 64
 COUNTS = ("tests", "passed", "failed", "skipped", "other")
 
 
-def robot(target: str, statuses: list[str]) -> str:
+def robot(target: str, statuses: list[str], start=START) -> str:
     """The output of a Robot suite whose every test starts a device of `target`."""
     tests = "".join(
         f'<test id="t{n}" name="story.{n}"><kw name="Start Device"><msg level="INFO">'
         f'Starting device target={target} network=regtest</msg></kw>'
-        f'<status status="{status}" start="{START}" elapsed="0.5"></status></test>'
+        f'<status status="{status}" start="{start}" elapsed="0.5"></status></test>'
         for n, status in enumerate(statuses))
     return ('<robot generator="Robot 7.5.1 (Python 3.12.3 on linux)"><suite name="Generated" id="s1">'
-            f'<status status="PASS" start="{START}" elapsed="1.0"></status>{tests}</suite></robot>')
+            f'<status status="PASS" start="{start}" elapsed="1.0"></status>{tests}</suite></robot>')
 
 
-def gate_log(steps: list[tuple[str, str]], shape=(132, 274, 108)) -> str:
-    """The log of a gate: when it ran, what it counted of the spec, its Robot steps with the
-    last summary line of each, and its result."""
+def gate_log(steps: list[tuple[str, str]], shape=(132, 274, 108), legacy=None) -> str:
+    """The log of a gate: when it ran, what it counted of the spec, the line of its legacy map,
+    its Robot steps with the summary lines of each, and its result."""
     text = "gate run mode=all at=2026-12-10T16:42:24+01:00\n\n== compiled spec is up to date\n"
     text += f"stories: {shape[0]}\ntransitions: 123/{shape[1]} fired\nstates: 75/{shape[2]} seen\n\n"
+    if legacy is not None:
+        text += "== legacy map is what the tree gives\n"
+        text += f"legacy {legacy}: 47 UX items -> ported 6, stubbed 30, specified 5, hardware-only 0, missing 6\n\n"
     for target, summary in steps:
         text += f"== Robot: target={target}\n{summary}\n\n"
     return text + "== port map rows are what this gate run proves\n== gate result: PASS\n"
@@ -72,7 +75,7 @@ def journey(target="rfc2217://ai-legion-small:59523", verdicts=(True, False)) ->
 
 
 def suite_log(target: str, suite: str, stories: dict, said: dict | None = None, simulator: dict | None = None,
-              summary=True) -> str:
+              summary=True, verdict: str | None = None) -> str:
     """The log of a run of the story suites: a line per story, and the summary at the end
     unless the run did not end."""
     word = {True: "PASS", False: "FAIL", "skip": "SKIP", None: "NONE"}
@@ -93,6 +96,8 @@ def suite_log(target: str, suite: str, stories: dict, said: dict | None = None, 
         data["board"], data["identity"] = {"sd": False}, {"spec": PIN, "board": "STM32F469I-DISCO", "firmware": None}
     if simulator:
         data["simulator"] = simulator
+    if verdict is not None:
+        data["verdict"] = verdict
     return text + json.dumps(data) + "\n"
 
 
@@ -161,8 +166,8 @@ class Tool(unittest.TestCase):
         self.assertEqual(out, "")
         return err
 
-    def suite(self, data: dict, name: str) -> dict:
-        return next(entry for entry in data["suites"] if entry["name"] == name)
+    def suite(self, data: dict, name: str, target=None) -> dict:
+        return next(entry for entry in data["suites"] if entry["name"] == name and target in (None, entry.get("target")))
 
     def at(self, data: dict, fact: str):
         for part in fact.split("."):
@@ -201,6 +206,7 @@ class Tool(unittest.TestCase):
         self.assertEqual([entry["name"] for entry in data["executors"]], ["legacy_sim", "rust_sim", "spec"])
         for target in ("spec", "rust_sim", "legacy_sim"):
             entry = self.suite(data, target)
+            self.assertNotIn("complete", entry)       # nothing says that a Robot suite ran to its end
             self.assertEqual(counts(entry), {"tests": 72, "passed": 72, "failed": 0, "skipped": 0, "other": 0})
             sources = sorted(entry["from"])
             self.assertTrue(sources[0].startswith("build/gate.log:"), sources)
@@ -221,6 +227,60 @@ class Tool(unittest.TestCase):
             self.assertTrue(self.at(data, fact)["why"], fact)
         self.assertIn("tools/gate.sh writes none", data["tree"]["commit"]["why"])
         self.assertIn("writes none of it", data["oracle"]["simulator_names"]["why"])
+        self.assertNotIn("nothing under build/ does", data["oracle"]["spec_names"]["why"])
+
+    def test_the_line_of_the_legacy_map_names_the_commit_of_the_inventory_of_the_tree(self):
+        self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")], legacy=PIN))
+        self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 6))
+        self.assertEqual(self.manifest()["oracle"]["spec_names"],
+                         {"value": PIN, "from": ["build/gate.log:9: the commit of the legacy inventory of the tree"]})
+
+    def test_what_an_earlier_gate_left_under_build_is_not_read_as_this_gate(self):
+        steps = [("spec", "6 tests, 6 passed, 0 failed"), ("rust_sim", "6 tests, 6 passed, 0 failed")]
+        self.write("build/gate.log", gate_log(steps))
+        self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 6))
+        self.write("build/robot-rust/output.xml", robot("rust_sim", ["PASS"] * 6))
+        self.write("build/robot-legacy/output.xml", robot("legacy_sim", ["PASS", "FAIL"]))        # a target not run
+        self.write("build/old/robot-spec/output.xml", robot("spec", ["FAIL"], start="2026-12-10T10:00:00.000000"))
+        self.write("build/board-image/image.json", image("a" * 40, "b" * 40, "c" * 64))
+        self.write("build/gate-cargo-test.log", "running 12 tests\ntest result: ok. 12 passed; 0 failed\n")   # the gate's own
+        data = self.manifest()
+        self.assertEqual([(entry["name"], entry["tests"]) for entry in data["suites"]], [("rust_sim", 6), ("spec", 6)])
+        self.assertEqual(data["refused"], [])
+        self.assertEqual([entry["file"] for entry in data["not_of_this_run"]],
+                         ["build/board-image/image.json", "build/old/robot-spec/output.xml",
+                          "build/robot-legacy/output.xml"])
+        for entry, words in zip(data["not_of_this_run"], ("the gate writes no image.json", "older than build/gate.log",
+                                                           "not a step of build/gate.log")):
+            self.assertIn(words, entry["why"])
+        self.assertIsNone(data["tree"]["commit"]["value"])
+
+    def test_a_robot_step_that_stopped_early_is_said_to_have_fewer_tests_than_the_others(self):
+        lines = "6 tests, 6 passed, 0 failed\n24 tests, 24 passed, 0 failed\n38 tests, 38 passed, 0 failed"
+        self.write("build/gate.log", gate_log([("spec", lines), ("rust_sim", "72 tests, 72 passed, 0 failed"),
+                                               ("legacy_sim", "72 tests, 72 passed, 0 failed")]))
+        self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 38))
+        self.write("build/robot-rust/output.xml", robot("rust_sim", ["PASS"] * 72))
+        self.write("build/robot-legacy/output.xml", robot("legacy_sim", ["PASS"] * 72))
+        entry = self.suite(self.manifest(), "spec")
+        self.assertEqual(counts(entry), {"tests": 38, "passed": 38, "failed": 0, "skipped": 0, "other": 0})
+        self.assertEqual((entry["complete"], entry["why"]), (False, "38 tests here and 72 on rust_sim and legacy_sim: the "
+                         "same generated suites, so this one did not run to its end"))
+
+    def test_a_step_read_from_the_log_alone_is_said_to_be(self):
+        self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")]))
+        entry = self.suite(self.manifest(), "spec")
+        self.assertEqual(counts(entry), {"tests": 6, "passed": 6, "failed": 0, "skipped": 0, "other": 0})
+        self.assertNotIn("complete", entry)
+        self.assertIn("last summary line", entry["note"])
+
+    def test_a_file_that_is_no_record_is_named_and_the_rest_of_the_run_is_read(self):
+        self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")]))
+        self.write("build/robot-spec/output.xml", "<robot><suite name='Generated'></suite></robot>")
+        data = self.manifest()
+        self.assertEqual([(entry["file"], entry["why"][:22]) for entry in data["refused"]],
+                         [("build/robot-spec/output.xml", "no suite with a status")])
+        self.assertEqual(self.suite(data, "spec")["tests"], 6)
 
     def test_a_journey_on_the_board_names_the_chip_the_spec_the_crypto_and_the_image(self):
         self.write("board/journey.json", journey())
@@ -238,7 +298,7 @@ class Tool(unittest.TestCase):
                                                                               "board/journey.json:image_expected.crc32"]})
         entry = self.suite(data, "journeys")
         self.assertEqual(counts(entry), {"tests": 2, "passed": 1, "failed": 1, "skipped": 0, "other": 0})
-        self.assertEqual((entry["checks"], entry["known_fail"]), ({"False": 1, "True": 3}, 0))
+        self.assertEqual((entry["checks"], entry["known_fail"], entry["complete"]), ({"False": 1, "True": 3}, 0, True))
         self.assertEqual(data["run"]["result"], {"value": [{"value": "FAIL", "from": "board/journey.json:ok"}]})
         self.assertIsNone(data["tree"]["commit"]["value"])
 
@@ -264,6 +324,13 @@ class Tool(unittest.TestCase):
         self.assertEqual(counts(entry), {"tests": 3, "passed": 2, "failed": 0, "skipped": 0, "other": 1})
         self.assertEqual((entry["known_fail"], entry["checks"]), (1, {"False": 1, "True": 4}))
 
+    def test_a_journey_whose_run_stopped_at_an_error_is_not_complete(self):
+        data = journey(verdicts=(True,))
+        data["error"] = "JourneyError: the console closed"
+        self.write("journey.json", data)
+        entry = self.suite(self.manifest(), "journeys")
+        self.assertEqual((entry["complete"], entry["why"]), (False, "the run stopped at an error: JourneyError: the console closed"))
+
     def test_a_file_that_says_nothing_of_a_fact_is_no_reading_and_no_disagreement(self):
         self.write("board/journey.json", journey(verdicts=(True,)))
         self.write("loop/journey.json", {**journey(target="loopback", verdicts=(True,)), "identity": {"spec": None}})
@@ -288,6 +355,14 @@ class Tool(unittest.TestCase):
         self.assertEqual(data["executors"][0]["chip"], IDENTITY["chip"])
         self.assertEqual(data["run"]["result"]["value"], [{"value": "FAIL", "from": "table/commands.json:ok"}])
 
+    def test_a_check_that_is_not_judged_is_no_pass(self):
+        requests = [{"name": "a", "checks": {"x": None}}, {"name": "b", "checks": {"x": 0}}, {"name": "c", "checks": {"x": True}},
+                    {"name": "d", "checks": {"x": False}}, {"name": "e", "checks": {"x": True, "y": None}}]
+        self.write("commands.json", {"requests": requests, "identity": IDENTITY, "target_kind": "board"})
+        entry = self.suite(self.manifest(), "host commands")
+        self.assertEqual(counts(entry), {"tests": 5, "passed": 1, "failed": 1, "skipped": 0, "other": 3})
+        self.assertNotIn("complete", entry)
+
     def test_the_worker_that_says_nothing_of_the_board_before_states_no_such_field(self):
         self.write("board.json", {"began": "2026-12-10T15:18:20Z", "console": "rfc2217://h:1", "image": {"crc32": "0x1"}})
         data = self.manifest()
@@ -299,12 +374,23 @@ class Tool(unittest.TestCase):
     def test_the_worker_says_what_the_board_ran_before(self):
         self.write("board.json", {"began": "2026-12-10T15:18:20Z", "console": "rfc2217://h:1", "image": EXPECTED,
                                   "before": {"identity": {"image": {"bytes": 1619596, "crc32": "0xc283e623"}}},
-                                  "boots": 2})
+                                  "boots": 2, "journey": {"ok": True}})
         data = self.manifest()
         self.assertEqual([(e["before"], e["boots"], e["from"]) for e in data["executors"]],
                          [({"bytes": 1619596, "crc32": "0xc283e623"}, 2, ["board.json:console"])])
         self.assertEqual(data["image"]["sha256"], {"value": SHA, "from": ["board.json:image.sha256"]})
-        self.assertEqual(data["run"]["result"]["value"], [{"value": "PASS", "from": "board.json:no error"}])
+        self.assertEqual(data["run"]["result"]["value"], [{"value": "PASS", "from": "board.json:journey.ok"}])
+
+    def test_the_worker_does_not_pass_a_board_because_nothing_went_wrong_with_it(self):
+        base = {"began": "2026-12-10T15:18:20Z", "console": "rfc2217://h:1", "image": EXPECTED}
+        for said, result in (({"journey": {"ok": False}}, [("FAIL", "board.json:journey.ok")]),
+                             ({"error": "RuntimeError: no board"}, [("FAIL", "board.json:error")]),
+                             ({"journey": {"ok": False}, "error": "JourneyError: x"}, [("FAIL", "board.json:error")]),
+                             ({}, None)):
+            with self.subTest(said=said):
+                self.write("board.json", {**base, **said})
+                found = self.manifest()["run"]["result"]["value"]
+                self.assertEqual([(r["value"], r["from"]) for r in found] if result else None, result)
 
     def test_a_suite_on_the_board_counts_the_skipped_stories_as_skipped(self):
         stories = {"crawl.001": {"ok": True, "steps": 9}, "crawl.002": {"ok": "skip", "steps": 9},
@@ -316,7 +402,8 @@ class Tool(unittest.TestCase):
         data = self.manifest()
         entry = self.suite(data, "recorded")
         self.assertEqual(counts(entry), {"tests": 4, "passed": 2, "failed": 0, "skipped": 2, "other": 0})
-        self.assertEqual(entry["traces"], 3)
+        self.assertEqual(entry["traces"], {"files": 3, "in": "recorded/traces"})
+        self.assertEqual(entry["target"], "serial")
         self.assertEqual(data["oracle"]["spec_names"],
                          {"value": PIN, "from": ["recorded/recorded.log:summary.identity.spec"]})
         self.assertEqual(data["executors"], [{"name": "serial", "from": ["recorded/recorded.log:summary.target"],
@@ -324,6 +411,37 @@ class Tool(unittest.TestCase):
         self.assertIsNone(data["crypto"]["backend"]["value"])
         self.assertIsNone(data["run"]["result"]["value"])
         self.assertIsNone(data["image"]["sha256"]["value"])
+
+    def test_a_suite_the_board_refused_to_run_is_no_suite_of_zero_stories_that_passed(self):
+        verdict = "the board does not run the image given: nothing ran"
+        self.write("recorded.log", suite_log("serial", "recorded", {}, verdict=verdict))
+        data = self.manifest()
+        entry = self.suite(data, "recorded")
+        self.assertEqual((counts(entry), entry["complete"], entry["why"]),
+                         ({"tests": 0, "passed": 0, "failed": 0, "skipped": 0, "other": 0}, False, verdict))
+        self.assertEqual(data["run"]["result"]["value"], [{"value": verdict, "from": "recorded.log:summary.verdict"}])
+
+    def test_one_suite_on_two_targets_is_two_suites(self):
+        stories = {name: {"ok": True, "steps": 4} for name in ("a", "b", "c", "d")}
+        self.write("sim/recorded.log", suite_log("legacy_sim", "recorded", stories))
+        stories["d"]["ok"] = "skip"
+        self.write("board/recorded.log", suite_log("serial", "recorded", stories))
+        data = self.manifest()
+        self.assertEqual([(entry["name"], entry["target"], entry["passed"], entry["skipped"]) for entry in data["suites"]],
+                         [("recorded", "legacy_sim", 4, 0), ("recorded", "serial", 3, 1)])
+
+    def test_the_traces_are_looked_for_beside_the_log_and_under_a_directory_of_its_name(self):
+        stories = {name: {"ok": True, "steps": 4} for name in ("a", "b", "c")}
+        self.write("recorded.log", suite_log("serial", "recorded", stories))
+        self.write("recorded/traces/a.serial.json", "{}")
+        self.assertEqual(self.suite(self.manifest(), "recorded")["traces"], {"files": 1, "in": "recorded/traces"})
+
+    def test_a_run_whole_and_the_same_run_cut_beside_it_read_as_whole(self):
+        stories = {name: {"ok": True, "steps": 4} for name in ("a", "b", "c")}
+        self.write("edges/edges.log", suite_log("serial", "edges", stories))
+        self.write("edges.log", suite_log("serial", "edges", {"a": stories["a"]}, summary=False))
+        entry = self.suite(self.manifest(), "edges")
+        self.assertEqual((entry["complete"], "why" in entry), (True, False))
 
     def test_a_suite_on_the_simulator_names_the_application_the_tree_and_the_binary(self):
         simulator = {"code": "frozen", "application": {"commit": "d" * 40}, "tree": {"head": "d" * 12, "src": "clean"},
@@ -438,6 +556,15 @@ class Tool(unittest.TestCase):
         self.assertEqual(lines[0] + "\n", first)
         self.assertEqual(json.loads(lines[1])["executors"][0]["chip"], IDENTITY["chip"])
 
+    def test_a_ledger_whose_last_line_was_not_ended_is_refused_and_left_as_it_is(self):
+        self.write("image.json", image("a" * 40, "b" * 40, "c" * 64))
+        ledger = self.home / "runs.jsonl"
+        ledger.write_text('{"manifest": 1, "tree": {"commit')
+        self.assertIn("no end of line", self.refused("--record", str(ledger)))
+        self.assertEqual(ledger.read_text(), '{"manifest": 1, "tree": {"commit')
+        self.assertIn("same file", self.refused("--out", str(ledger), "--record", str(ledger)))
+        self.assertEqual(ledger.read_text(), '{"manifest": 1, "tree": {"commit')
+
     # --check against a tree
 
     def tree(self, lock="lock one", pin=PIN) -> Path:
@@ -464,15 +591,16 @@ class Tool(unittest.TestCase):
         return path
 
     def labels(self, out: str, word: str) -> list[str]:
-        return [line.split()[1].rstrip(":") for line in out.splitlines() if line.startswith(word)]
+        return [line[len(word):].strip().split(":")[0].split(" [")[0]
+                for line in out.splitlines() if line.startswith(word + " ")]
 
     def test_a_manifest_that_agrees_with_its_tree_agrees_on_every_field(self):
         tree = self.tree()
         code, out = self.check(str(self.manifest_of_image_in(tree)), "--tree", str(tree))
         self.assertEqual(code, 0, out)
-        self.assertEqual(self.labels(out, "agree"), ["made_in.commit", "made_in.tree", "tree.commit", "tree.tree",
-                                                     "lock", "toolchain.pin"])
+        self.assertEqual(self.labels(out, "agree"), ["tree.commit", "tree.tree", "lock", "toolchain.pin"])
         self.assertEqual(self.labels(out, "DIFFERS"), [])
+        self.assertEqual(self.labels(out, "note"), ["made_in.commit", "made_in.tree"])
         self.assertEqual(out.count("not said"), 5, out)
         self.assertIn("not said  oracle.spec_names: no file of the run says which legacy commit", out)
 
@@ -480,17 +608,19 @@ class Tool(unittest.TestCase):
         tree = self.tree()
         path = self.manifest_of_image_in(tree)
         code, out = self.check(str(path), "--tree", str(self.tree(lock="lock two")))
-        self.assertEqual((code, self.labels(out, "DIFFERS")), (1, ["made_in.commit", "made_in.tree", "tree.commit",
-                                                                   "tree.tree", "lock"]))
+        self.assertEqual((code, self.labels(out, "DIFFERS")), (1, ["tree.commit", "tree.tree", "lock"]))
         self.assertIn(f"DIFFERS   tree.commit: the manifest says {git(tree, 'rev-parse', 'HEAD')};", out)
         (tree / "rust" / "board" / "Cargo.lock").write_text("moved")
         code, out = self.check(str(path), "--tree", str(tree))
         self.assertEqual((code, self.labels(out, "DIFFERS")), (1, ["lock"]))
         self.assertIn("the sha256 of", out)
         git(tree, "commit", "-q", "--allow-empty", "-m", "the tree moved on")
-        code, out = self.check(str(path), "--tree", str(tree))
-        self.assertEqual(self.labels(out, "DIFFERS"), ["made_in.commit", "tree.commit", "lock"])
-        self.assertEqual(self.labels(out, "agree"), ["made_in.tree", "tree.tree", "toolchain.pin"])
+        (tree / "rust" / "board" / "Cargo.lock").write_text("lock one")
+        code, out = self.check(str(path), "--tree", str(tree))     # where the manifest was made fills nothing: HEAD moved on
+        self.assertEqual((code, self.labels(out, "DIFFERS"), self.labels(out, "agree")),
+                         (1, ["tree.commit"], ["tree.tree", "lock", "toolchain.pin"]))
+        self.assertEqual(self.labels(out, "note"), ["made_in.commit", "made_in.tree"])
+        self.assertIn("note      made_in.commit: the manifest was made in", out)
 
     def test_a_toolchain_the_tree_does_not_pin_is_named(self):
         tree = self.tree()
@@ -583,8 +713,13 @@ class Tool(unittest.TestCase):
         self.assertEqual((code, self.labels(out, "DIFFERS")), (1, ["image.sha256"]))
         self.assertIn(f"the sha256 of {binary} is {sha256(binary)}", out)
         code, out = self.check(str(path), "--tree", str(tree), "--image", str(self.home / "elsewhere.bin"))
-        self.assertEqual((code, self.labels(out, "DIFFERS")), (1, ["image.sha256"]))
-        self.assertIn(f"there is no {self.home / 'elsewhere.bin'}:", out)
+        self.assertEqual((code, self.labels(out, "DIFFERS"), self.labels(out, "not compared")), (0, [], ["image.sha256"]))
+        self.assertIn(f"not compared  image.sha256: there is no {self.home / 'elsewhere.bin'}:", out)
+        binary.write_bytes(b"the image")
+        (tree / "rust" / "board" / "Cargo.lock").unlink()
+        code, out = self.check(str(path), "--tree", str(tree), "--image", str(binary))
+        self.assertEqual((code, self.labels(out, "not compared"), self.labels(out, "agree")),
+                         (0, ["lock"], ["tree.commit", "tree.tree", "toolchain.pin", "image.sha256"]))
 
     def test_nothing_to_compare_is_refused(self):
         self.write("robot-spec/output.xml", robot("spec", ["PASS"]))

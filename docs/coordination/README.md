@@ -69,31 +69,38 @@ with its chip), the crypto backend and the digest of the image. For every field 
 the file the value was read from. What a run did not leave is `null` with the reason: a
 manifest takes no value from another run, and none from the checkout it is made in
 (`made_in` names that checkout and fills nothing). A skipped test is never a pass, and two
-files of the run that disagree give no value.
+files of the run that disagree give no value. What another run left under the same
+directory is named under `not_of_this_run` and is not read; a file that carries the name of
+a record and not its shape is named under `refused`, and the rest of the run is read.
 
 The next run is recorded so:
 
-    tools/manifest.py build --out docs/coordination/runs/<time the run began, UTC>-<what ran>-<commit>.json
-    tools/manifest.py --check docs/coordination/runs/<file>.json --tree <checkout> [--legacy-root <legacy tree>]
+    tools/manifest.py build --out docs/coordination/runs/<time the run began, UTC>-<what ran>[-<commit>].json
+    tools/manifest.py --check docs/coordination/runs/<file>.json --tree <checkout> [--legacy-root <legacy tree>] [--image <image file>]
     tools/manifest.py build --record <ledger>.jsonl
 
 The first line is run once the run has ended, and its file is committed with the pull
-request it is evidence for. The second names each fact that agrees with a checkout, each
-that differs, and each the manifest does not state; it exits 1 on a difference and 2 when
-nothing could be compared. The third appends one line to a ledger and rewrites none.
+request it is evidence for; the tool makes it, and no hand edits it. The second names each
+fact that agrees with a checkout, an image file or a legacy tree with its simulator, each
+that differs, each the manifest does not state, and each that could not be compared; it
+exits 1 on a difference and 2 when nothing could be compared. The third appends one line to
+a ledger and rewrites none.
 
-The runs of 2026-12-10 whose files the coordinator had kept (`directory` in each file is
-where they were):
+The runs of 2026-12-10 whose files the coordinator had kept. The tool made each file from
+those files; `directory` in each says where they were.
 
-- `2026-12-10T15-15-25Z-board-6ae223f.json`: the image built at `6ae223f` and what ran
-  with it on the board `STM32F469I-DISCO`: 12 journeys passed, 23 requests of the host's
-  table (22 passed, 1 with no check: it asks for a scan), and on the board the suites `recorded` (38
-  stories: 35 passed, 3 skipped), `edges` (59: 57 passed, 2 skipped) and `wallet_types`
-  (4 passed).
-- `2026-12-10T15-42-24Z-gate-165.json`: the gate of #165, `PASS`: 72 tests on each of the
-  spec model, `rust_sim` and `legacy_sim`; 132 stories, 274 transitions, 108 states. It
-  names no commit, no toolchain, no lock and no oracle: the gate writes none of them into
-  `build/` (#82).
+- `2026-12-10T15-15-25Z-board-6ae223f.json`: the image built at `6ae223f` (`image.json`
+  names the commit) and, in the same directory, on the board `STM32F469I-DISCO`: 12
+  journeys passed, 23 requests of the host's table (22 passed, 1 with no check: it asks for
+  a scan), and the suites `recorded` (38 stories: 35 passed, 3 skipped), `edges` (59: 57
+  passed, 2 skipped) and `wallet_types` (4 passed). The logs of the suites name the board
+  and the spec, not the image: nothing in the files says it was this image.
+- `2026-12-10T15-42-24Z-gate-165.json`: the gate the coordinator kept as `build-gate-165`
+  (by its name, the gate of #165), `PASS`: 72 tests on each of the spec model, `rust_sim`
+  and `legacy_sim`; 132 stories, 274 transitions, 108 states. It names no commit of its
+  checkout, no toolchain, no lock and no simulator: which binary ran the legacy suite, and
+  which commit its frozen application names, nothing under `build/` says (#82). The legacy
+  commit the spec names it does say, in the line of its legacy map.
 - `2026-12-10T15-46-06Z-image-ce72164.json`: the image built at `ce72164`; the directory
   holds nothing else.
 

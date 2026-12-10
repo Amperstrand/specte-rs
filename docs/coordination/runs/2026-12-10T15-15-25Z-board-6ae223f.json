@@ -32,7 +32,7 @@
       "value": [
         {
           "value": "PASS",
-          "from": "board/board.json:no error"
+          "from": "board/board.json:journey.ok"
         },
         {
           "value": "PASS",
@@ -140,29 +140,11 @@
   },
   "suites": [
     {
-      "name": "edges",
-      "kind": "story suite",
-      "from": [
-        "edges.log:summary.stories: the ok of every story",
-        "edges.log:summary: passed, failed, skipped, not_judged",
-        "edges.log:the lines of the log"
-      ],
-      "complete": true,
-      "traces": null,
-      "note": "traces: the files *.json of traces/ beside the log, without the layouts; null where the run kept none there",
-      "tests": 59,
-      "passed": 57,
-      "failed": 0,
-      "skipped": 2,
-      "other": 0
-    },
-    {
       "name": "host commands",
       "kind": "host table",
       "from": [
         "table/table/commands.json:requests"
       ],
-      "complete": true,
       "checks": {
         "True": 32
       },
@@ -192,6 +174,26 @@
       "other": 0
     },
     {
+      "name": "edges",
+      "kind": "story suite",
+      "from": [
+        "edges.log:summary.stories: the ok of every story",
+        "edges.log:summary: passed, failed, skipped, not_judged",
+        "edges.log:the lines of the log"
+      ],
+      "complete": true,
+      "target": "serial",
+      "traces": {
+        "files": 59,
+        "in": "edges/traces"
+      },
+      "tests": 59,
+      "passed": 57,
+      "failed": 0,
+      "skipped": 2,
+      "other": 0
+    },
+    {
       "name": "recorded",
       "kind": "story suite",
       "from": [
@@ -200,8 +202,11 @@
         "recorded.log:the lines of the log"
       ],
       "complete": true,
-      "traces": null,
-      "note": "traces: the files *.json of traces/ beside the log, without the layouts; null where the run kept none there",
+      "target": "serial",
+      "traces": {
+        "files": 38,
+        "in": "recorded/traces"
+      },
       "tests": 38,
       "passed": 35,
       "failed": 0,
@@ -217,8 +222,11 @@
         "wallet_types.log:the lines of the log"
       ],
       "complete": true,
-      "traces": null,
-      "note": "traces: the files *.json of traces/ beside the log, without the layouts; null where the run kept none there",
+      "target": "serial",
+      "traces": {
+        "files": 4,
+        "in": "wallet_types/traces"
+      },
       "tests": 4,
       "passed": 4,
       "failed": 0,
@@ -296,10 +304,12 @@
       ]
     }
   },
+  "not_of_this_run": [],
+  "refused": [],
   "directory": "/tmp/opencode/specte-coord/m6-6ae223f",
   "made_in": {
     "value": null,
     "why": "/tmp/opencode/specte-coord/m6-6ae223f is in no git checkout"
   },
-  "made": "2026-12-10T16:21:31Z"
+  "made": "2026-12-10T16:50:42Z"
 }

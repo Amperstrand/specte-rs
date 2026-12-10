@@ -44,8 +44,10 @@
   },
   "oracle": {
     "spec_names": {
-      "value": null,
-      "why": "no file of the run says which legacy commit the spec names (a device says it in identity.spec; nothing under build/ does)"
+      "value": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+      "from": [
+        "gate.log:15: the commit of the legacy inventory of the tree"
+      ]
     },
     "simulator_names": {
       "value": null,
@@ -102,7 +104,6 @@
         "gate.log:202: the last summary line of the step",
         "robot-legacy/output.xml:the status of every test"
       ],
-      "complete": true,
       "start": "2026-12-10T16:43:02.310596",
       "robot": "Robot 7.5.1 (Python 3.12.3 on linux)",
       "statuses": {
@@ -121,7 +122,6 @@
         "gate.log:194: the last summary line of the step",
         "robot-rust/output.xml:the status of every test"
       ],
-      "complete": true,
       "start": "2026-12-10T16:42:55.357114",
       "robot": "Robot 7.5.1 (Python 3.12.3 on linux)",
       "statuses": {
@@ -140,7 +140,6 @@
         "gate.log:169: the last summary line of the step",
         "robot-spec/output.xml:the status of every test"
       ],
-      "complete": true,
       "start": "2026-12-10T16:42:25.356612",
       "robot": "Robot 7.5.1 (Python 3.12.3 on linux)",
       "statuses": {
@@ -196,10 +195,12 @@
       "why": "no file of the run carries the length of the image"
     }
   },
+  "not_of_this_run": [],
+  "refused": [],
   "directory": "/tmp/opencode/specte-coord/evidence-samples/build-gate-165",
   "made_in": {
     "value": null,
     "why": "/tmp/opencode/specte-coord/evidence-samples/build-gate-165 is in no git checkout"
   },
-  "made": "2026-12-10T16:21:31Z"
+  "made": "2026-12-10T16:50:42Z"
 }
