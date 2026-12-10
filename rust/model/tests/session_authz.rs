@@ -299,6 +299,30 @@ fn in_the_open_places_the_host_is_answered() {
     }
 }
 
+#[test]
+fn the_device_is_not_locked_under_an_open_request() {
+    // the popup of a request is modal: "Lock device" cannot be tapped under it, so no lock comes
+    // while a request waits. What the user asks for once the request is over closes the device
+    // as usual
+    let mut model = at(Place::Unlocked, &recorded, clock);
+    assert!(model.host_begin(SIGN).is_some());
+    assert_eq!(model.state, "tx.confirm");
+    assert!(
+        model.act(&Action::Click("Lock device".into())).is_err(),
+        "tapped under the popup"
+    );
+    assert_eq!(model.state, "tx.confirm");
+    assert!(model.in_host_request());
+    assert!(!model.host_closed());
+    // the next request ends the one that waits
+    assert!(!model.host_begin("getlabel").is_some());
+    assert!(!model.in_host_request());
+    assert_eq!(model.state, "menu.main");
+    tap(&mut model, "Lock device");
+    assert!(model.host_closed());
+    assert_eq!(asked(&mut model, "fingerprint", "Confirm").1, REFUSAL);
+}
+
 /// A wallet without a key that writes down every call of the model.
 #[derive(Clone, Default)]
 struct Pen(Arc<Mutex<Vec<String>>>);
