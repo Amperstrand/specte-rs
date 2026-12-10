@@ -217,13 +217,30 @@ class ATreeMadeForTheTest(unittest.TestCase):
 
     def test_a_generated_file_never_names_the_checkout(self) -> None:
         n = note(self.root)
-        n["elsewhere"]["wallet_address"] = [str(self.root / "e/tests.rs") + ":2"]
+        n["divergences"][0]["what"] = f"the tree at {self.root / 'e/tests.rs'} says so"
         save_note(self.root, n)
         code, said = self.main("--write")
         self.assertEqual(code, 2)
         self.assertIn("names the checkout it was made in", said)
         written = self.root / ob.LEDGER
         self.assertTrue(not written.is_file() or str(self.root) not in written.read_text(encoding="utf-8"))
+        # the path of another machine is no evidence either, wherever it is written
+        n["divergences"][0]["what"] = "the tree at /home/someone/elsewhere/tests.rs says so"
+        save_note(self.root, n)
+        code, said = self.main("--write")
+        self.assertEqual((code, "names an absolute path (/home/someone/elsewhere/tests.rs)" in said), (2, True))
+        # a reference is a file of the tree, not a path of this machine and not two words standing for one
+        n["divergences"][0]["what"] = "They differ."
+        n["elsewhere"]["wallet_address"] = [str(self.root / "e/tests.rs") + ":2"]
+        save_note(self.root, n)
+        self.refused("a reference is a file of the tree")
+        n["elsewhere"]["wallet_address"] = [{"file": "e/README.md", "find": "# the record"}]
+        n["invariants"][0]["source"] = ["file", "find"]
+        save_note(self.root, n)
+        self.refused("cites 'file': a reference is a file of the tree")
+        n["invariants"][0]["source"] = ["e/README.md"]
+        save_note(self.root, n)
+        self.assertEqual(ob.build(self.root)["invariants"][0]["sources"], ["e/README.md"])
 
     def test_a_proof_is_a_test_the_file_has(self) -> None:
         put(self.root, "e/tests.rs", "fn not_a_test() {\n    let plain_row = 1;\n}\n\n#[test]\nfn the_value_is_judged() {\n    assert!(true);\n}\n")

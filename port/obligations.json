@@ -23705,8 +23705,10 @@
     "cargo host-test"
    ],
    "source": [
-    "file",
-    "find"
+    {
+     "file": "rust/board/device/src/lines.rs",
+     "find": "A line longer than the buffer is dropped whole"
+    }
    ],
    "proof": [
     {
@@ -23740,8 +23742,7 @@
    ],
    "proof_where": "rust/board/device/src/lines.rs:256 (`a_line_too_long_is_dropped_whole_and_counted`); rust/board/device/src/lines.rs:286 (`the_bytes_of_a_line_do_not_stay_in_the_reader`); rust/board/device/src/lines.rs:351 (`the_debug_of_a_reader_does_not_show_what_it_received`); rust/board/device/src/session.rs:617 (`a_command_the_model_refuses_answers_once_and_the_sequence_stays`); rust/board/device/src/session.rs:675 (`a_line_that_is_not_json_is_answered_not_ignored`); rust/board/device/src/session.rs:635 (`an_unknown_command_is_refused`); rust/board/device/src/session.rs:1100 (`the_way_the_model_keeps_is_bounded`)",
    "sources": [
-    "file",
-    "find"
+    "rust/board/device/src/lines.rs:17"
    ]
   },
   {
@@ -23752,8 +23753,10 @@
     "cargo host-test"
    ],
    "source": [
-    "file",
-    "find"
+    {
+     "file": "rust/board/device/src/session.rs",
+     "find": "A tap on the panel is the command of the widget it lands on"
+    }
    ],
    "proof": [
     {
@@ -23775,8 +23778,7 @@
    ],
    "proof_where": "rust/board/device/src/session.rs:884 (`a_tap_on_a_button_does_what_the_command_does`); rust/board/device/src/session.rs:894 (`a_tap_that_lands_on_nothing_is_silent`); rust/board/device/src/session.rs:1249 (`a_label_turned_down_on_the_panel_is_not_the_label`); rust/board/device/src/tap.rs:141 (`a_button_that_cannot_be_pressed_takes_no_tap`)",
    "sources": [
-    "file",
-    "find"
+    "rust/board/device/src/session.rs:25"
    ]
   },
   {
@@ -23787,8 +23789,10 @@
     "cargo host-test"
    ],
    "source": [
-    "file",
-    "find"
+    {
+     "file": "rust/board/device/src/session.rs",
+     "find": "With a `confirm` label the request is driven to its end by tapping that label"
+    }
    ],
    "proof": [
     {
@@ -23810,8 +23814,7 @@
    ],
    "proof_where": "rust/board/device/src/session.rs:1141 (`a_request_with_a_confirm_label_is_driven_to_its_end`); rust/board/device/src/session.rs:1174 (`a_request_without_a_confirm_label_waits_for_the_user`); rust/board/device/src/session.rs:1208 (`a_request_that_only_the_user_decides_is_answered_when_the_user_is_done`); rust/board/device/src/session.rs:1279 (`a_confirm_label_no_screen_offers_is_refused_and_the_request_waits`)",
    "sources": [
-    "file",
-    "find"
+    "rust/board/device/src/session.rs:333"
    ]
   },
   {
@@ -23822,8 +23825,10 @@
     "cargo host-test"
    ],
    "source": [
-    "file",
-    "find"
+    {
+     "file": "rust/board/device/src/session.rs",
+     "find": "it answers `wiping` as the legacy board does and starts over"
+    }
    ],
    "proof": [
     {
@@ -23837,8 +23842,7 @@
    ],
    "proof_where": "rust/board/device/src/session.rs:861 (`reset_is_asked_for_and_wipe_starts_the_device_over`); rust/board/device/src/lines.rs:334 (`wipe_forgets_the_line_under_way_too`)",
    "sources": [
-    "file",
-    "find"
+    "rust/board/device/src/session.rs:22"
    ]
   },
   {

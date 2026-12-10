@@ -239,7 +239,9 @@ def test_line(path: Path, test: str) -> int:
 
 def cite(root: Path, ref) -> str:
     """A reference of port/ledger.json as the ledger cites it: a file and a line, checked."""
-    if isinstance(ref, str):
+    if isinstance(ref, str):   # a file of the tree, as the tree names it
+        if not (root / ref).is_file():
+            raise Refused(f"{NOTES} cites {ref!r}: a reference is a file of the tree, or says `file` with `test` or `find`")
         return ref
     path = root / ref["file"]
     if not path.is_file():
@@ -1569,13 +1571,19 @@ def probe_request(a: OrderedDict, name: str) -> str:
     return f"`{text[:40]}`" + (" ..." if len(text) > 40 else "")
 
 
+ABSOLUTE = re.compile(r"(?<![\w:/])/(?:[A-Za-z0-9_.+-]+/)+[A-Za-z0-9_.+-]+")   # `/a/b`: the path of some machine, this one or another
+
+
 def texts(ledger: OrderedDict, root: Path = ROOT) -> dict[str, str]:
-    """The two generated files. Neither names the checkout it was made in: the path of one
-    machine is no evidence in another."""
+    """The two generated files. Neither names an absolute path: the path of one machine
+    is no evidence in another."""
     out = {LEDGER: json.dumps(ledger, indent=1, ensure_ascii=False) + "\n", DOC: render(ledger)}
     for path, text in out.items():
         if str(root) in text:
             raise Refused(f"the generated {path} names the checkout it was made in ({root}): a path is cited as the tree names it")
+        absolute = ABSOLUTE.search(text)
+        if absolute:
+            raise Refused(f"the generated {path} names an absolute path ({absolute.group(0)}): a path is cited as the tree names it")
     return out
 
 

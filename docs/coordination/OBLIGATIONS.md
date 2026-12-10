@@ -453,10 +453,10 @@ The sources of the invariants:
 - `INV.wallet-added-is-checked`: rust/crypto/README.md:169
 - `INV.random-within-limits`: rust/crypto/README.md:169
 - `INV.signature-is-the-legacy-s`: rust/crypto/README.md:169
-- `INV.console-line-bounded`: file; find
-- `INV.tap-is-a-command`: file; find
-- `INV.a-request-needs-its-panel`: file; find
-- `INV.wipe-starts-over`: file; find
+- `INV.console-line-bounded`: rust/board/device/src/lines.rs:17
+- `INV.tap-is-a-command`: rust/board/device/src/session.rs:25
+- `INV.a-request-needs-its-panel`: rust/board/device/src/session.rs:333
+- `INV.wipe-starts-over`: rust/board/device/src/session.rs:22
 - `INV.image-says-itself`: rust/board/firmware/src/image.rs:1
 
 In course: `INV.review-read-whole` the lane tx-review (change 1 of #144) (#144); `INV.host-off-until-pin` a test of the tree, in part (#149)
