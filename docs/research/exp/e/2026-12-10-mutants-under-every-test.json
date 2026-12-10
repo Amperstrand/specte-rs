@@ -7,6 +7,220 @@
  "bases_of_the_rows": [
   "d734d608dee36310b4fe7f783bb7f6642b5854886de2ebd466d14905afe1add9"
  ],
+ "controls": {
+  "under_the_stories": [
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w2:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w3:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w1:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w0:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w2:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w1:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w0:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w3:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   }
+  ],
+  "under_every_test": [
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": 137,
+    "total": 137
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": 137,
+    "total": 137
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": 137,
+    "total": 137
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": 137,
+    "total": 137
+   },
+   {
+    "id": "control:w2:end",
+    "outcome": "alive",
+    "ran": 137,
+    "total": 137
+   },
+   {
+    "id": "control:w3:end",
+    "outcome": "alive",
+    "ran": 137,
+    "total": 137
+   },
+   {
+    "id": "control:w0:end",
+    "outcome": "alive",
+    "ran": 137,
+    "total": 137
+   },
+   {
+    "id": "control:w1:end",
+    "outcome": "alive",
+    "ran": 137,
+    "total": 137
+   }
+  ]
+ },
+ "unviable": [
+  {
+   "id": "crypto.rs:473:35:false_to_true",
+   "file": "crypto.rs",
+   "line": 473,
+   "col": 35,
+   "orig": "false",
+   "repl": "true",
+   "detail": "ttern `(None, false)` not covered"
+  },
+  {
+   "id": "crypto.rs:474:20:true_to_false",
+   "file": "crypto.rs",
+   "line": 474,
+   "col": 20,
+   "orig": "true",
+   "repl": "false",
+   "detail": "attern `(None, true)` not covered"
+  },
+  {
+   "id": "lib.rs:1926:24:true_to_false",
+   "file": "lib.rs",
+   "line": 1926,
+   "col": 24,
+   "orig": "true",
+   "repl": "false",
+   "detail": "\"rust1\", since = \"1.0.0\")] T),"
+  },
+  {
+   "id": "lib.rs:1927:24:false_to_true",
+   "file": "lib.rs",
+   "line": 1927,
+   "col": 24,
+   "orig": "false",
+   "repl": "true",
+   "detail": "\"rust1\", since = \"1.0.0\")] T),"
+  }
+ ],
+ "story_kills_through_a_stand_in": 12,
+ "mutants_of_the_list_without_a_verdict_under_the_stories": 0,
  "unmutated_model": {
   "start": "alive",
   "ran": 137,

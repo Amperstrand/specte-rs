@@ -334,6 +334,25 @@ class WritesNothingIntoTheCheckout(Tool):
         self.assertEqual(rc, 0)
         self.assertIn("mutants in 1 file", out_)
 
+    def test_a_report_is_not_written_into_the_checkout(self):
+        """the path of `--json` was written where it was told, a source file included."""
+        m = self.mutants(1)[0]
+        path = self.write_mutants([m])
+        rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
+        self.assertEqual(rc, 0, err)
+        orow = dict(self.row(m, "alive"), col=m["col"], orig=m["orig"], repl=m["repl"], under_stories="alive", ran=6, total=6, ignored=0,
+                    first=None, failed=[], timed_out=[], never_ran=[])
+        self.write_results([orow], "oresults.jsonl")
+        passed = {t: ["PASS", ""] for t in ROBOT_TESTS}
+        self.write_results([dict(self.row(m, "alive"), build="ok", tests=passed), {"id": "control", "build": "ok", "tests": passed}], "vresults.jsonl")
+        out = mm.ROOT / "mutants-refused.json"
+        for sub in ("report", "oreport", "vreport"):
+            rc, _, err = self.tool(sub, "--scratch", self.scratch, "--mutants", path, "--json", out)
+            self.assertEqual((rc, out.exists()), (2, False), f"{sub}: {err}")
+        j = self.tmp / "o.json"
+        rc, _, err = self.tool("oreport", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        self.assertEqual((rc, j.exists()), (0, True), "the same report outside the checkout is written")
+
     def test_a_mutant_whose_file_or_id_is_not_a_bare_name_is_refused(self):
         """#61 defect 2: a file need not be a bare name (a mutant can be written outside the copy),
         and an id with `/` names a directory outside the run's."""
@@ -384,6 +403,7 @@ class StopsAreSeen(Tool):
         rc, _, err = self.run_one(("FAKE_CONTROL", "hang"))
         self.assertEqual(rc, 1)
         self.assertIn("stopped", err)
+        self.assertIn("keep their verdict", err, "the message says what a second call does: it takes the mutants without a verdict")
         self.assertTrue(any(r["outcome"] == "abort" for r in self.rows_of(self.scratch / "results.jsonl")))
 
     def test_the_exit_status_is_nonzero_when_no_test_ran(self):
@@ -411,6 +431,35 @@ class StopsAreSeen(Tool):
         self.assertEqual(rc, 1)
         self.assertEqual(self.robot_calls, [], "nothing was built, so nothing ran")
 
+    def test_the_reports_exit_nonzero_on_the_record_of_a_stopped_worker(self):
+        """a record with the row of a worker that stopped is not complete: the reports write it and say so."""
+        m = self.mutants(1)[0]
+        path = self.write_mutants([m])
+        abort = {"id": "control:w0", "outcome": "abort", "detail": "the unmutated model was not alive at the end in this worker: killed"}
+        self.write_results([self.row(m, "alive"), abort])
+        j = self.tmp / "r.json"
+        rc, _, err = self.tool("report", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        self.assertEqual((rc, j.exists(), json.loads(j.read_text())["mutants_judged"]), (1, True, 1), "written, and not a success")
+        self.assertIn("not complete", err)
+        orow = dict(self.row(m, "alive"), col=m["col"], orig=m["orig"], repl=m["repl"], under_stories="alive", ran=6, total=6, ignored=0, first=None, failed=[], timed_out=[], never_ran=[])
+        self.write_results([orow, abort], "oresults.jsonl")
+        j = self.tmp / "o.json"
+        rc, _, err = self.tool("oreport", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        self.assertEqual((rc, j.exists()), (1, True), err)
+        self.assertIn("not complete", err)
+
+    def test_a_mutant_of_a_file_called_control_is_a_mutant_and_an_unfinished_last_line_is_not_read(self):
+        """only the rows of the controls are left out (`control`, `control:w0:end`), not a mutant of a
+        file whose name begins with `control`; a last line a stopped process left unfinished is no row."""
+        self.scratch.mkdir(parents=True)
+        results = self.scratch / "results.jsonl"
+        rows = [dict(self.row({"id": "control.rs:7:3:eq_to_ne", "file": "control.rs", "line": 7, "kind": "eq_to_ne"}, "alive"),
+                     base="0" * 64), {"id": "control", "outcome": "alive"}, {"id": "control:w0:end", "outcome": "alive"}]
+        results.write_text("".join(json.dumps(r) + "\n" for r in rows) + '{"id": "lib.rs:9:9:ne_to_eq", "file": "lib.rs", "outcome": "al')
+        self.assertEqual([r["id"] for r in mm.judged_rows(results)], ["control.rs:7:3:eq_to_ne"])
+        self.assertEqual([r["id"] for r in mm.control_rows(results)], ["control", "control:w0:end"])
+        self.assertEqual((mm.stopped_workers(results), mm.record_stopped(results)), (0, 0))
+
     def test_the_reports_exit_nonzero_without_a_record(self):
         """#61 defect 3: `report` returned 0 on no record."""
         self.scratch.mkdir()
@@ -427,12 +476,12 @@ class StopsAreSeen(Tool):
 
 
 class AKillIsAFail(Tool):
-    def story_run(self, mode: str) -> Path:
+    def story_run(self, mode: str, rc_wanted: int = 0) -> Path:
         m = self.mutants(1)[0]
         path = self.write_mutants([m])
         self.set_env("FAKE_MUT", mode)
         rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1", "--test-timeout", "1", "--story-timeout", "1")
-        self.assertEqual(rc, 0, err)
+        self.assertEqual(rc, rc_wanted, err)
         return path
 
     def test_a_story_that_fails_is_a_kill_and_names_the_story(self):
@@ -456,9 +505,10 @@ class AKillIsAFail(Tool):
 
     def test_a_run_that_never_was_is_not_a_kill(self):
         """#61 defect 4: a process that dies without the harness judging the test counted as a kill."""
-        path = self.story_run("crash")
+        path = self.story_run("crash", rc_wanted=1)  # one mutant, and it got no verdict: not a success
         m = json.loads(path.read_text())[0]
-        self.assertEqual(self.the(self.scratch / "results.jsonl", m["id"])["outcome"], "no-end")
+        r = self.the(self.scratch / "results.jsonl", m["id"])
+        self.assertEqual(r["outcome"], "no-end")
         j = self.tmp / "r.json"
         self.tool("report", "--scratch", self.scratch, "--mutants", path, "--json", j)
         d = json.loads(j.read_text())
@@ -493,7 +543,8 @@ class AKillIsAFail(Tool):
         path = self.write_mutants([a])
         self.set_env("FAKE_CARGO", "killed-on-mutant")
         rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
-        self.assertEqual(rc, 0, err)
+        self.assertEqual(rc, 1, "no mutant got a verdict: the call is not a success")
+        self.assertIn("no mutant got a verdict (no-end)", err)
         r = self.the(self.scratch / "results.jsonl", a["id"])
         self.assertEqual((r["outcome"], "SIGKILL" in r["detail"]), ("no-end", True))
         self.set_env("FAKE_CARGO", "ok")
@@ -588,7 +639,8 @@ class EveryOtherTest(Tool):
         self.assertEqual(r["timed_out"], ["lib::lib_beta", "crypto::crypto_beta", "session_authz::authz_beta"])
         self.assertEqual((r["first"], r["ran"]), (None, 3))
         rc, r, err = self.others("crash", "scratch-crash")
-        self.assertEqual((rc, r["outcome"]), (0, "no-end"))
+        self.assertEqual((rc, r["outcome"]), (1, "no-end"), "the one mutant got no verdict: not a success")
+        self.assertIn("no mutant got a verdict (no-end)", err)
         self.assertEqual((r["first"], r["never_ran"]), (None, ["lib::lib_beta", "crypto::crypto_beta", "session_authz::authz_beta"]))
 
     def test_a_build_error_and_a_build_that_hangs_are_apart(self):
@@ -601,7 +653,7 @@ class EveryOtherTest(Tool):
         patcher.start()
         self.addCleanup(patcher.stop)
         rc, r, err = self.others("pass", "scratch-hang")
-        self.assertEqual((rc, r["outcome"]), (0, "build-timeout"))
+        self.assertEqual((rc, r["outcome"]), (1, "build-timeout"), "the one mutant got no verdict: not a success")
 
     def test_the_unmutated_model_is_judged_before_and_after(self):
         self.set_env("FAKE_CONTROL", "fail")

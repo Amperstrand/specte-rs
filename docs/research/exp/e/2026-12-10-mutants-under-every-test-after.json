@@ -7,6 +7,148 @@
  "bases_of_the_rows": [
   "ebdbfb91dedaf41b4afce8940864d3c1d79603a10e84128ab6334c350b97e99e"
  ],
+ "controls": {
+  "under_the_stories": [
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w3:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w0:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w2:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   },
+   {
+    "id": "control:w1:end",
+    "outcome": "alive",
+    "ran": null,
+    "total": null
+   }
+  ],
+  "under_every_test": [
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": 144,
+    "total": 144
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": 144,
+    "total": 144
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": 144,
+    "total": 144
+   },
+   {
+    "id": "control",
+    "outcome": "alive",
+    "ran": 144,
+    "total": 144
+   },
+   {
+    "id": "control:w0:end",
+    "outcome": "alive",
+    "ran": 144,
+    "total": 144
+   },
+   {
+    "id": "control:w3:end",
+    "outcome": "alive",
+    "ran": 144,
+    "total": 144
+   },
+   {
+    "id": "control:w1:end",
+    "outcome": "alive",
+    "ran": 144,
+    "total": 144
+   },
+   {
+    "id": "control:w2:end",
+    "outcome": "alive",
+    "ran": 144,
+    "total": 144
+   }
+  ]
+ },
+ "unviable": [
+  {
+   "id": "crypto.rs:473:35:false_to_true",
+   "file": "crypto.rs",
+   "line": 473,
+   "col": 35,
+   "orig": "false",
+   "repl": "true",
+   "detail": "error[E0004]: non-exhaustive patterns: `(None, false)` not covered"
+  },
+  {
+   "id": "crypto.rs:474:20:true_to_false",
+   "file": "crypto.rs",
+   "line": 474,
+   "col": 20,
+   "orig": "true",
+   "repl": "false",
+   "detail": "error[E0004]: non-exhaustive patterns: `(None, true)` not covered"
+  },
+  {
+   "id": "lib.rs:1926:24:true_to_false",
+   "file": "lib.rs",
+   "line": 1926,
+   "col": 24,
+   "orig": "true",
+   "repl": "false",
+   "detail": "error[E0004]: non-exhaustive patterns: `Ok(true)` not covered"
+  },
+  {
+   "id": "lib.rs:1927:24:false_to_true",
+   "file": "lib.rs",
+   "line": 1927,
+   "col": 24,
+   "orig": "false",
+   "repl": "true",
+   "detail": "error[E0004]: non-exhaustive patterns: `Ok(false)` not covered"
+  }
+ ],
+ "story_kills_through_a_stand_in": 92,
+ "mutants_of_the_list_without_a_verdict_under_the_stories": 0,
  "unmutated_model": {
   "start": "alive",
   "ran": 144,

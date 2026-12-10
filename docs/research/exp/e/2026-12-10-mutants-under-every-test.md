@@ -37,16 +37,20 @@ export PYTHONDONTWRITEBYTECODE=1
 .venv/bin/python tools/research/mutate_model.py run --scratch $S --mutants $S/mutants.json --jobs 4 --build-jobs 1
 .venv/bin/python tools/research/mutate_model.py report --scratch $S --mutants $S/mutants.json --json $S/report-stories.json
 .venv/bin/python tools/research/mutate_model.py others --scratch $S --mutants $S/mutants.json --jobs 4 --build-jobs 1
-.venv/bin/python tools/research/mutate_model.py oreport --scratch $S --mutants $S/mutants.json \
-    --json docs/research/exp/e/2026-12-10-mutants-under-every-test.json
+.venv/bin/python tools/research/mutate_model.py oreport --scratch $S --mutants $S/mutants.json --json /tmp/x/before.json
+cp /tmp/x/before.json docs/research/exp/e/2026-12-10-mutants-under-every-test.json   # the tool writes nothing inside the checkout
 # the seven tests, then the same five commands with $S2, the last one writing
-# docs/research/exp/e/2026-12-10-mutants-under-every-test-after.json
+# docs/research/exp/e/2026-12-10-mutants-under-every-test-after.json the same way
 ```
 
-Each worker judges the unmutated model at its start and at its end, and stops if it is not alive. The second
-measurement wrote 8 control rows (the unmutated model at the start and at the end of each worker: 8 alive of 8) and
-0 rows of a stopped worker; the first 8, 8 alive of them, and 0. The unmutated model ran the 144 tests (alive). The builds of the second
-measurement took 375.2 s in sum and the runs 1623.2 s, four workers at a time.
+Each worker judges the unmutated model at its start and at its end, and stops if it is not alive. In the second
+measurement the unmutated model was judged 8 times against the other tests (at the start and at the end of each worker:
+8 alive of 8) and 8 times under the stories (8 alive), with 0 rows of a stopped worker; in the
+first 8 (8 alive), 20 under the stories (20 alive; two story runs, the second after the fix of the
+tool), and 0. It ran the 144 tests (alive). The builds of the second
+measurement took 375.2 s in sum and the runs 1623.2 s, four workers at a time. Every number and table of
+sections 1 to 6, the controls, the rows of the unviable and the count of the stand-in kills among them, is read from the
+two JSON files beside this record; the reasons in section 7 are the lane's, each with how it was tried.
 
 ## Numbers
 
@@ -150,7 +154,9 @@ Every one of the 23 is `alive` under every test on `main` and `failed` after the
 seen by the new tests only. The proof of each is its row in the second JSON: the tool ran the tests of the crate on
 that mutant, and `failed` names the new test. Before the measurement each test was also run on its mutant alone, on
 a scratch copy, and failed there; on the tree without a mutant the tests of the crate pass (`cargo test -p
-specte-model`, run at the stop, #179).
+specte-model`, run at the stop, #179). The second measurement is of `5b0e012`. After the review the
+comparison test gained four cases (null against a value of another kind), which change no count: the eight mutants of
+`cmp` fail it as before, tried one by one.
 
 | test, in `view_model_tests` | mutants it sees |
 |---|---|
@@ -253,8 +259,8 @@ question for the stories, not for a unit test:
   everything. After the seven tests 248 are seen and 79 pass everything. The stories alone are not a mutation score
   of the model, and the tests of the crate alone are not either: 23 mutants were seen by nothing before the seven tests.
 - A story that goes through a stand-in the journal of `tests/fallbacks.json` does not keep kills the mutant too: 92 of the 117
-  mutants killed under the stories are killed that way (counted in the run after the seven tests, whose rows all come
-  from the fixed tool). Before the fix of the tool ten of them were filed as `no story named`.
+  mutants killed under the stories are killed that way in the second run, whose rows all come from the fixed tool; in the
+  first run the tool did not keep the line yet, and its JSON counts 12.
 - A test that hangs is neither a kill nor a pass: 4 mutants hang a test of the crate (loops without a bound).
 
 ## Not done

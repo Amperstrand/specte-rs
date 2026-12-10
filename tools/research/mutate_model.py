@@ -27,7 +27,9 @@ copy of `rust/`, judged by the tests of the crate itself.
   `no-story` where the assertion names none; over the time limit is `timeout`; a process that ends
   without the harness judging the test is `no-end`). A hang and a run that never was are never a
   kill. Each worker judges the unmutated model before its first mutant and after its last one, and
-  stops if it is not `alive`. Results are appended to `DIR/results.jsonl`; a second call resumes.
+  stops if it is not `alive`. Results are appended to `DIR/results.jsonl`; a second call judges the
+  mutants that have no verdict, and those whose verdict says nothing of them (`--again`). The verdicts
+  a stopped worker wrote before it stopped stand.
 - `report` classifies every mutant: killed by a story of the gate suite, killed only by another
   story, killed with no story named, timeout, no end, build timeout, alive, unviable; counts per
   file and per operator; which stories kill what.
@@ -54,8 +56,9 @@ it is told (a record under `docs/`). `rust/model`, `tools/gate.sh` and `python/s
 are not changed. The copy keeps the head commit and a hash of `rust/model` (`DIR/base.json`); a copy
 of another tree than the checkout's is refused.
 
-Exit status: 0 when every mutant was judged and no worker stopped; 1 when a worker stopped, no test
-ran, or there is no record to report; 2 when a path or a name was refused.
+Exit status: 0 when a mutant got a verdict, no worker stopped in the call and the record a report
+reads holds no row of a stopped worker; 1 when a worker stopped (in the call, or in the record), no
+mutant got a verdict, or there is no record to report; 2 when a path or a name was refused.
 
 Tests: `tools/research/test_mutate_model.py`.
 """
@@ -491,9 +494,21 @@ def load_mutants(a: argparse.Namespace) -> tuple[list[dict], dict]:
 # run: the story replay on every mutant
 # ----------------------------------------------------------------------------------------------
 def read_jsonl(path: Path) -> list[dict]:
+    """The rows of a results file; a last line that a stopped process left unfinished is not read."""
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    lines = path.read_text(encoding="utf-8").splitlines()
+    rows = []
+    for k, line in enumerate(lines):
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            if k != len(lines) - 1:
+                raise
+            # the last line, a process that was stopped left unfinished: no verdict is read in it
+    return rows
 
 
 def cargo_env(w: Path, jobs: int) -> dict:
@@ -611,14 +626,30 @@ def story_ids(rust_src: Path) -> list[str]:
     return [s["id"] for s in spec["stories"]]
 
 
+def is_control(ident: str) -> bool:
+    """The id of a row of the controls (`control`, `control:w0:end`); a mutant of a file whose
+    name begins with `control` is not one."""
+    return ident == CONTROL or ident.startswith(CONTROL + ":")
+
+
 def judged_rows(S: Path) -> list[dict]:
     """The rows of a results file that are mutants (the rows of the controls are not), the last
     row of each: a mutant taken again has the last word."""
     last: dict[str, dict] = {}
     for r in read_jsonl(S):
-        if not r["id"].startswith(CONTROL):
+        if not is_control(r["id"]):
             last[r["id"]] = r
     return list(last.values())
+
+
+def stopped_workers(path: Path) -> int:
+    """The rows of the controls of a worker that stopped (they are not rows of mutants)."""
+    return sum(1 for r in read_jsonl(path) if is_control(r["id"]) and r.get("outcome") == "abort")
+
+
+def control_rows(path: Path) -> list[dict]:
+    """The rows of the controls of a results file, as the report keeps them."""
+    return [{k: r.get(k) for k in ("id", "outcome", "ran", "total")} for r in read_jsonl(path) if is_control(r["id"])]
 
 
 def cmd_run(a: argparse.Namespace) -> int:
@@ -692,12 +723,9 @@ def cmd_run(a: argparse.Namespace) -> int:
         list(ex.map(work, range(a.jobs)))
     out.close()
     if stops:
-        print(f"{len(stops)} worker(s) stopped; their mutants are not judged, and a second call resumes them", file=sys.stderr)
+        print(f"{len(stops)} worker(s) stopped; the mutants they judged before keep their verdict, those they did not reach have no row, and a second call takes those", file=sys.stderr)
         return 1
-    if not judged_rows(S / "results.jsonl"):
-        print("no mutant was judged", file=sys.stderr)
-        return 1
-    return 0
+    return judged_or_not(judged_rows(S / "results.jsonl"), a.again, "no mutant was judged")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -729,6 +757,15 @@ def classify(recs: list[dict], gate: set[str]) -> None:
 
 def mutants_path(a: argparse.Namespace) -> Path:
     return Path(a.mutants or a.scratch / "mutants.json")
+
+
+def record_stopped(*paths: Path) -> int:
+    """1 when a record the report read holds a row of a worker that stopped: it is not complete."""
+    n = sum(stopped_workers(p) for p in paths)
+    if n:
+        print(f"{n} row(s) of a worker that stopped in {', '.join(p.name for p in paths)}: the record is not complete", file=sys.stderr)
+        return 1
+    return 0
 
 
 def cmd_report(a: argparse.Namespace) -> int:
@@ -763,7 +800,11 @@ def cmd_report(a: argparse.Namespace) -> int:
     print(f"  gate stories that fail on no mutant: {len(idle)}")
     top = sorted(kills.items(), key=lambda kv: -kv[1])[:5]
     print("  most failing stories: " + ", ".join(f"{s}={k}" for s, k in top))
+    judged = {r["id"] for r in recs}
+    if [i for i in mutants if i not in judged]:
+        print(f"  {sum(1 for i in mutants if i not in judged)} mutant(s) of the list have no verdict here: {len(recs)} of {len(mutants)} do", file=sys.stderr)
     if a.json:
+        a.json = outside_root(a.json, "--json")
         viable = len(recs) - total["unviable"] - total["build-timeout"]
         build_s = [r["build_s"] for r in recs if "build_s" in r]
         run_s = [r["run_s"] for r in recs if "run_s" in r]
@@ -823,7 +864,7 @@ def cmd_report(a: argparse.Namespace) -> int:
         }
         Path(a.json).write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
         print(f"written {a.json}")
-    return 0
+    return record_stopped(S / "results.jsonl")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -1035,11 +1076,23 @@ def cmd_others(a: argparse.Namespace) -> int:
         list(ex.map(work, range(a.jobs)))
     out.close()
     if stops:
-        print(f"{len(stops)} worker(s) stopped; their mutants are not judged, and a second call resumes them", file=sys.stderr)
+        print(f"{len(stops)} worker(s) stopped; the mutants they judged before keep their verdict, those they did not reach have no row, and a second call takes those", file=sys.stderr)
         return 1
-    if not judged_rows(S / "oresults.jsonl"):
-        print("no mutant was run against the other tests", file=sys.stderr)
+    return judged_or_not(judged_rows(S / "oresults.jsonl"), a.again, "no mutant was run against the other tests")
+
+
+def judged_or_not(rows: list[dict], again: list[str], empty: str) -> int:
+    """0 when a mutant got a verdict, 1 when none did: a run where every build was killed or hung
+    over its time says nothing, and is not a success."""
+    if not rows:
+        print(empty, file=sys.stderr)
         return 1
+    silent = [r for r in rows if r["outcome"] in again]
+    if len(silent) == len(rows):
+        print(f"no mutant got a verdict ({', '.join(sorted({r['outcome'] for r in silent}))}); a second call takes them again", file=sys.stderr)
+        return 1
+    if silent:
+        print(f"{len(silent)} mutant(s) got no verdict ({', '.join(sorted({r['outcome'] for r in silent}))}); a second call takes them again", file=sys.stderr)
     return 0
 
 
@@ -1109,9 +1162,19 @@ def cmd_oreport(a: argparse.Namespace) -> int:
     top = sorted(killing.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
     print("  tests that fail on the most mutants: " + ", ".join(f"{t}={k}" for t, k in top))
     if a.json:
+        a.json = outside_root(a.json, "--json")
         summary = {
             "base": json.loads((S / "base.json").read_text(encoding="utf-8")) if (S / "base.json").exists() else None,
             "bases_of_the_rows": sorted({r.get("base", "") for r in orows if r.get("base")}),
+            "controls": {"under_the_stories": control_rows(S / "results.jsonl"), "under_every_test": control_rows(S / "oresults.jsonl")},
+            "unviable": [
+                {"id": r["id"], "file": r["file"], "line": r["line"], "col": r.get("col"),
+                 "orig": mutants.get(r["id"], {}).get("orig"), "repl": mutants.get(r["id"], {}).get("repl"),
+                 "detail": " ".join(str(r.get("detail", "")).split())[:200]}
+                for r in sorted(recs, key=lambda r: (r["file"], r["line"], r.get("col", 0), r["kind"])) if r["class"] == "unviable"
+            ],
+            "story_kills_through_a_stand_in": sum(1 for r in recs if r.get("standins")),
+            "mutants_of_the_list_without_a_verdict_under_the_stories": len(mutants) - len(recs),
             "unmutated_model": {"start": (control or {}).get("outcome"), "ran": (control or {}).get("ran"), "total": (control or {}).get("total")},
             "tests_beside_the_stories": {"total": (control or {}).get("total"), "ignored": (control or {}).get("ignored"), "binaries": list((rows[0].get("binaries") or {}).keys())},
             "mutants": {"enumerated": len(mutants), "under_the_stories": story_total, "taken": len(rows), "taken_from": sorted({r["under_stories"] for r in rows})},
@@ -1126,7 +1189,7 @@ def cmd_oreport(a: argparse.Namespace) -> int:
         }
         Path(a.json).write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
         print(f"written {a.json}")
-    return 0
+    return record_stopped(S / "results.jsonl", S / "oresults.jsonl")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -1240,7 +1303,7 @@ def cmd_variants(a: argparse.Namespace) -> int:
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:
         list(ex.map(work, range(a.jobs)))
     out.close()
-    ran = [r for r in read_jsonl(vpath) if not r["id"].startswith(CONTROL) and any(k != "_s" for k in r.get("tests", {}))]
+    ran = [r for r in read_jsonl(vpath) if not is_control(r["id"]) and any(k != "_s" for k in r.get("tests", {}))]
     if stops:
         print(f"{len(stops)} worker(s) stopped", file=sys.stderr)
         return 1
@@ -1258,7 +1321,7 @@ def cmd_vreport(a: argparse.Namespace) -> int:
         print("no control run of the unmutated model on the suite", file=sys.stderr)
         return 1
     bt = {k: v for k, v in base["tests"].items() if k != "_s"}
-    runs = [r for r in recs if not r["id"].startswith(CONTROL)]
+    runs = [r for r in recs if not is_control(r["id"])]
     if not runs:
         print(f"no record: {S / 'vresults.jsonl'} holds no mutant", file=sys.stderr)
         return 1
@@ -1302,6 +1365,7 @@ def cmd_vreport(a: argparse.Namespace) -> int:
             per[v] = per.get(v, 0) + 1
     print("  per variant, counted or not: " + ", ".join(f"{k}={per.get(k, 0)}" for k in variants))
     if a.json:
+        a.json = outside_root(a.json, "--json")
         rs = [r["robot_s"] for r in rows if "robot_s" in r]
         bs = [r["build_s"] for r in rows if "build_s" in r]
         Path(a.json).write_text(
