@@ -206,7 +206,10 @@ class Refused(Exception):
 def load(path: Path):
     if not path.is_file():
         raise Refused(f"{path} is not in the tree")
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        raise Refused(f"{path} is not JSON: {e}") from None
 
 
 def quoted(text) -> str:

@@ -606,6 +606,16 @@ class ATreeMadeForTheTest(unittest.TestCase):
         save_note(self.root, n)
         self.assertEqual(ob.build(self.root)["images"][0]["bytes"], 10)
 
+    def test_a_file_of_the_tree_that_is_not_json_is_refused_not_crashed(self) -> None:
+        n = note(self.root)
+        put(self.root, "port/ledger.json", "{\n")
+        code, said = self.main("--check")
+        self.assertEqual((code, "refused" in said and "port/ledger.json is not JSON" in said), (2, True))
+        save_note(self.root, n)
+        put(self.root, "port/map.json", "")
+        code, said = self.main("--write")
+        self.assertEqual((code, "refused" in said and "port/map.json is not JSON" in said), (2, True))
+
     def test_check_fails_when_the_generated_files_are_not_what_the_tree_gives(self) -> None:
         self.assertEqual(self.main("--write")[0], 0)
         self.assertEqual(self.main("--check")[0], 0)
