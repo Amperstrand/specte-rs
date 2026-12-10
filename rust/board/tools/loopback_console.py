@@ -10,6 +10,13 @@ it on a local socket, so that the harness reaches it through a pyserial URL:
     tools/run_stories.py --target serial --console socket://127.0.0.1:7100 --spec <legacy commit> \
         --wipe --suite recorded
 
+`--real` gives the device the real wallet behind the model's `Crypto` seam, as `journey.py
+--real` does for the journeys: the story suites then run against the wallet, on the host:
+
+    python3 rust/board/tools/loopback_console.py --real
+    tools/run_stories.py --target serial --console socket://127.0.0.1:7100 --spec <legacy commit> \
+        --wipe --suite recorded
+
 Every connection gets a device of its own. The loopback ends when it is wiped ("the device
 starts over; this loopback ends here"), so it is started again at once, and the first screen
 of the new device follows the answer of the wipe on the same connection: what a board does.
@@ -36,6 +43,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 BOARD = ROOT / "rust" / "board"
+# the flag the example reads for the real wallet (rust/board/device/examples/loopback.rs); the
+# test of this tool holds the three places that name it against each other
+WALLET_FLAG = "--wallet=real"
 
 
 def host_triple() -> str:
@@ -58,6 +68,15 @@ def build_loopback() -> list[str]:
     if not binary.is_file():
         raise SystemExit(f"the loopback was not built where cargo says: {binary}")
     return [str(binary)]
+
+
+def command_for(loopback: Path | None, real: bool, build=build_loopback) -> list[str]:
+    """What is started behind a pty for every connection: the program given, or the example
+    built here; then the wallet flag when the device is to have the real wallet."""
+    command = [str(loopback)] if loopback is not None else list(build())
+    if real:
+        command.append(WALLET_FLAG)
+    return command
 
 
 class Device:
@@ -154,13 +173,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--port", type=int, default=7100, help="the local port the console is served on")
     ap.add_argument("--loopback", type=Path, help="the loopback program, built already (default: build it)")
+    ap.add_argument("--real", action="store_true",
+                    help="the device has the real wallet behind the model's Crypto seam (--wallet=real)")
     ap.add_argument("--quiet", action="store_true", help="only the URL is printed")
     args = ap.parse_args()
 
-    if args.loopback is not None:
-        command = [str(args.loopback)]
-    else:
-        command = build_loopback()
+    command = command_for(args.loopback, args.real)
 
     srv = socket.socket()
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

@@ -56,7 +56,11 @@ host: it reads the lines the harness sends the way the firmware's loop reads the
 what the firmware writes. It is what a host-side driver can be written against before there
 is a board. With `--wallet=real` the loopback has the real wallet behind the model's
 `Crypto` seam (`rust/crypto`) instead of the recorded answers: it comes up without a key
-and takes one from the words the `mnemonic` command sends.
+and takes one from the words the `mnemonic` command sends. `rust/board/tools/loopback_console.py`
+serves that loopback to the story tool as a console (`tools/run_stories.py --target serial
+--console socket://…`), and its `--real` gives it the real wallet: both story suites then run
+against the wallet on the host, with no board, which is where a board run of the suites shows
+its failures first (#136).
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
