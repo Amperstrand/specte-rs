@@ -3,6 +3,7 @@
 
     python3 tools/coordinator_watch.py status --pane w16:p41
     python3 tools/coordinator_watch.py watch --pane w16:p41 --until 2026-12-10T18:55:00Z
+    python3 tools/coordinator_watch.py census
 
 When the provider's plan runs out, every session on the host stops at once: the lanes and
 the coordinator with them. A lane that stops is resumed by its runner or by the coordinator;
@@ -15,7 +16,9 @@ names what to check and asserts nothing about the state of the repository. The c
 own protocol does the rest.
 
 It never prompts a coordinator that is working, it sends at most three prompts a `--retry`
-apart, and it ends when the coordinator works again.
+apart, and it ends when the coordinator works again. `census` reads every OpenCode agent pane
+of the workspace and says of each whether it works, waits, or stopped on a refusal of the
+provider; it prompts nothing.
 """
 
 from __future__ import annotations
@@ -110,6 +113,33 @@ def send_prompt(pane: str, text: str) -> str:
     return run(["herdr", "agent", "prompt", pane, text], timeout=60)
 
 
+def listing() -> list[dict]:
+    """Every agent pane of the workspace, as herdr lists them."""
+    return json.loads(run(["herdr", "agent", "list"])).get("result", {}).get("agents", [])
+
+
+def census(panes: list[dict], tail_of_pane=tail_of) -> tuple[list[dict], dict[str, int]]:
+    """The OpenCode agent panes of the workspace: the status of each, and what it stopped on.
+
+    It reads; it prompts nothing. The second value is how many panes are in each state, as
+    `status/stopped on`, so that it shows at a glance which lanes wait on the plan.
+    """
+    rows = []
+    for pane in panes:
+        if pane.get("agent") != "opencode":
+            continue
+        state = pane.get("agent_status")
+        row = {"pane": pane.get("pane_id"), "status": state, "cwd": pane.get("cwd")}
+        if state and state != "working":
+            row["stopped_on"] = refusal(state, tail_of_pane(row["pane"]))
+        rows.append(row)
+    counted: dict[str, int] = {}
+    for row in rows:
+        key = "%s/%s" % (row["status"], row.get("stopped_on") or "-")
+        counted[key] = counted.get(key, 0) + 1
+    return rows, counted
+
+
 class Watch:
     """One coordinator's pane, looked at again and again until it works after a stop."""
 
@@ -201,9 +231,9 @@ class Watch:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="the coordinator's watchdog: no model, no tokens")
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("status", "watch", "prompt"):
+    for name in ("status", "watch", "prompt", "census"):
         sub = commands.add_parser(name)
-        sub.add_argument("--pane", required=True, help="the coordinator's pane, as herdr names it (w16:p41)")
+        sub.add_argument("--pane", required=name != "census", help="the coordinator's pane, as herdr names it (w16:p41)")
         sub.add_argument("--log", type=Path, help="where every event is appended, as one JSON object a line")
         if name == "watch":
             sub.add_argument("--until", required=True, help="when the watch ends, ISO time in UTC")
@@ -221,6 +251,13 @@ def main(argv=None) -> int:
             args.log.parent.mkdir(parents=True, exist_ok=True)
             with args.log.open("a") as ledger:
                 ledger.write(line + "\n")
+
+    if args.command == "census":
+        rows, counted = census(listing())
+        for row in rows:
+            note(json.dumps({"event": "pane", **row}))
+        note(json.dumps({"at": stamp(time.time()), "event": "census", "panes": len(rows), "counted": counted}))
+        return 0
 
     watch = Watch(args.pane, note=note, retry=getattr(args, "retry", 1200), dry_run=getattr(args, "dry_run", False))
     status = watch.status(args.pane)
