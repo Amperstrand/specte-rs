@@ -6,20 +6,20 @@
 #
 #   docs/research/experiments/2026-12-10-storage/growth.sh . at-the-fix 2G
 #
-# Why: on 2026-12-10 at 20:31Z this binary grew to 19.9 GB on the host (see README.md,
-# "The growth"). A run that grows is killed by the ceiling, alone: the log is then the
-# evidence, and the host is not thrashed to get it. Without a user manager (see
-# ~/specte-virt/lanes/bounded.sh) the binary would run unbounded, so the script refuses.
+# Why: on 2026-12-10 this binary grew to 19.9 GB on the host (growth/README.md). A run that
+# grows is killed by the ceiling, alone: the log is then the evidence, and the host is not
+# thrashed to get it. Where no ceiling can be made the binary would run unbounded, so the
+# script refuses (ceiling.sh).
 set -u
 CHECKOUT=$(readlink -f "${1:?checkout}")
 LABEL=${2:?label}
 MEM=${3:-2G}
+. "$(dirname "$0")/ceiling.sh"
 BOUNDED=${BOUNDED:-$HOME/specte-virt/lanes/bounded.sh}
 KEEP=${KEEP:-$HOME/specte-virt/lanes/storage-scratch}
 export PATH=$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.opencode/bin:$PATH
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/specte-virt/target/storage} CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4}
-[ -x "$BOUNDED" ] || { echo "no bounded.sh at $BOUNDED: the run would not be bounded" >&2; exit 2; }
-[ -d /run/user/$(id -u) ] || { echo "no user manager: bounded.sh would run the test UNBOUNDED" >&2; exit 2; }
+ceiling_needed
 mkdir -p "$KEEP"
 cd "$CHECKOUT" || exit 1
 {
@@ -31,7 +31,7 @@ cd "$CHECKOUT" || exit 1
   echo "ceiling $MEM, swap 0, one thread of test"
   echo "started $(date -u +%FT%TZ)"
 }
-BIN=$(cd rust && "$BOUNDED" env BOUNDED_MEM=6G cargo test -q -p specte-model --test storage --no-run --message-format=json 2>/dev/null | python3 -c "
+BIN=$(cd rust && under 6G cargo test -q -p specte-model --test storage --no-run --message-format=json 2>/dev/null | python3 -c "
 import json, sys
 for line in sys.stdin:
     try:
@@ -43,10 +43,13 @@ for line in sys.stdin:
 " | tail -1)
 [ -n "$BIN" ] || { echo "THE TESTS DO NOT BUILD: no evidence"; exit 1; }
 # two checkouts share a build directory, and cargo names a test by its package, not by its
-# content: the binary is kept under its label before the next build replaces it
+# content: the binary is kept under its label before the next build replaces it. It is a
+# test binary that may grow without end (that is what is measured): it is removed at the end,
+# started by hand it would run unbounded.
 cp "$BIN" "$KEEP/storage-test-$LABEL"
 BIN="$KEEP/storage-test-$LABEL"
 chmod +x "$BIN"
+trap 'rm -f "$BIN"' EXIT INT TERM HUP
 echo "binary $BIN $(stat -c %s "$BIN") bytes, sha256 $(sha256sum "$BIN" | cut -c1-64)"
 # The most the binary held is read from outside the ceiling: when the ceiling kills it, the
 # unit of the ceiling is stopped whole (OOMPolicy=stop), and a `time` inside it is stopped
@@ -69,4 +72,10 @@ grep -v "^$" "$KEEP/growth-$LABEL.out" | grep -E "^test |^running|test result|pa
 echo "most memory the binary held: $(( PEAK / 1024 )) MiB (ceiling $MEM), read from outside every fifth of a second"
 # what the kernel says of the kill, where the journal of the kernel can be read
 journalctl -k --since "$SINCE" --no-pager 2>/dev/null | grep -i "out of memory" | sed 's/^.*kernel: //' | cut -c1-240
+# bounded.sh says on stderr when it could not make the ceiling and ran the binary unbounded
+if grep -q "UNBOUNDED" "$KEEP/growth-$LABEL.out"; then
+  echo "REFUSED: the binary ran UNBOUNDED: its ceiling was not made, and its growth is no evidence" >&2
+  exit 97
+fi
+ceiling_kept
 echo "ended $(date -u +%FT%TZ) after $(( $(date +%s) - T0 )) s, exit $RC"

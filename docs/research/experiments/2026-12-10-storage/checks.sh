@@ -6,19 +6,20 @@
 #
 # Needs on the host: SPECTER_LEGACY_ROOT (a root with `src` of the oracle and the embit of
 # f469-disco: legacy_root.sh makes one), mkfs.vfat, the mtools and fsck.fat (the tests of
-# the card), and ~/specte-virt/lanes/bounded.sh (or $BOUNDED). Without a ceiling it refuses:
+# the card), and $HOME/specte-virt/lanes/bounded.sh (or $BOUNDED). Without a ceiling it refuses:
 # on 2026-12-10 a test of this lane grew to 19.9 GB and thrashed its host (growth/README.md).
 # Every command runs from the root of the checkout, with its output kept under $KEEP
 # (~/.specte-virt/lanes/storage-scratch by default) and summed up here; the last 60 lines
 # are printed for a check that fails.
 set -u
+. "$(dirname "$0")/ceiling.sh"
 BOUNDED=${BOUNDED:-$HOME/specte-virt/lanes/bounded.sh}
 KEEP=${KEEP:-$HOME/specte-virt/lanes/storage-scratch}
 export PATH=$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.opencode/bin:$PATH
 export PYTHONDONTWRITEBYTECODE=1 CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4}
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/specte-virt/target/storage}
-[ -x "$BOUNDED" ] || { echo "REFUSED: no bounded.sh at \$BOUNDED ($BOUNDED): every check runs under a ceiling" >&2; exit 2; }
-[ -d /run/user/$(id -u) ] || { echo "REFUSED: no user manager: bounded.sh would run UNBOUNDED" >&2; exit 2; }
+ceiling_needed
+[ -n "${SPECTER_LEGACY_ROOT:-}" ] || { echo "REFUSED: SPECTER_LEGACY_ROOT is not set (legacy_root.sh makes a root): the tools and validate_spec read the tree of the legacy" >&2; exit 2; }
 ROOT=$(git rev-parse --show-toplevel)
 cd "$ROOT" || exit 1
 mkdir -p "$KEEP"
@@ -31,7 +32,7 @@ run() {
   t0=$(date +%s)
   N=$((N + 1))
   log="$KEEP/check-$N.log"
-  BOUNDED_MEM=$mem "$BOUNDED" "$@" > "$log" 2>&1
+  under "$mem" "$@" > "$log" 2>&1
   rc=$?
   echo "   (exit $rc, $(( $(date +%s) - t0 )) s, $(grep -c "" "$log") lines in $log)"
   [ "$rc" = 0 ] || { FAILED="$FAILED [$N]"; tail -60 "$log" | cut -c1-220; }
@@ -89,4 +90,4 @@ tail -2 "$KEEP/check-$N.log" | cut -c1-200
 # the brackets keep the pattern from matching this script's own command line
 echo "== nothing left running of the lane: $(pgrep -f "[t]arget/storage/.*loopback" | wc -l) loopback(s), $(pgrep -f "[b]in/micropython_unix" | wc -l) legacy simulator(s)"
 echo "== $(date -u +%FT%TZ) failed checks:${FAILED:- none}"
-[ -z "$FAILED" ]
+ceiling_kept && [ -z "$FAILED" ]

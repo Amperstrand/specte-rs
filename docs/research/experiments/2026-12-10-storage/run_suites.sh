@@ -1,36 +1,94 @@
 #!/bin/bash
-# Both story suites on the loopback with the real wallet and a card: one console per suite,
+# The story suites on the loopback with the real wallet and a card: one console per suite,
 # each connection (each story) with a fresh copy of the seed image, kept to be read back with
 # verify_run.py afterwards.
 #
-#     run_suites.sh <checkout> <where to keep the run> <label of the run>
+#     run_suites.sh <checkout> <where to keep the run> <label of the run> [suite ...]
 #
+# The suites: recorded, edges and wallet_types (the three of tools/run_stories.py), and
+# ways_back (the stories of #190, by their file). One console per suite, on 127.0.0.1 alone,
+# on the ports 7101 and up; every console is ended with the run, at a signal too: nothing
+# stays running.
 # SPECTER_LEGACY_ROOT names the tree of the legacy (the harness reads its bip39),
-# CARGO_TARGET_DIR the build directory. The consoles are started on ports 7101 and 7102 and
-# ended with the run; nothing stays running.
+# CARGO_TARGET_DIR the build directory. The example is built here; SPECTE_LOOPBACK is not
+# read. Every build and every run is under a memory ceiling (ceiling.sh): without one the
+# script refuses.
 set -u
+CHECKOUT=$(readlink -f "$1"); KEEP=$2; LABEL=$3; shift 3
+. "$(dirname "$0")/ceiling.sh"
+BOUNDED=${BOUNDED:-$HOME/specte-virt/lanes/bounded.sh}
+SUITES=${*:-recorded edges wallet_types ways_back}
+FIRST_PORT=${FIRST_PORT:-7101}
 export PATH=$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.opencode/bin:$PATH
-export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/specte-virt/target/storage} CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-8}
-export PYTHONDONTWRITEBYTECODE=1 SPECTER_LEGACY_ROOT=${SPECTER_LEGACY_ROOT:-/root/src/specter-diy}
-CHECKOUT=$1; KEEP=$2; LABEL=$3
+export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/specte-virt/target/storage} CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4}
+export PYTHONDONTWRITEBYTECODE=1
+ceiling_needed
+: "${SPECTER_LEGACY_ROOT:?set SPECTER_LEGACY_ROOT (legacy_root.sh makes a root)}"
+if ss -ltn 2>/dev/null | awk '{ print $4 }' | grep -q -E "[:.]($FIRST_PORT)\$"; then
+  echo "REFUSED: port $FIRST_PORT is taken on this host (FIRST_PORT= chooses another)"; ss -ltn | grep -E ":$FIRST_PORT\b"; exit 2
+fi
 cd "$CHECKOUT/rust/board" || exit 1
-cargo build -q -p specte-device --example loopback --target x86_64-unknown-linux-gnu || exit 1
+under 6G cargo build -q -p specte-device --example loopback --target x86_64-unknown-linux-gnu || exit 1
 BIN=$CARGO_TARGET_DIR/x86_64-unknown-linux-gnu/debug/examples/loopback
-mkdir -p "$KEEP/recorded" "$KEEP/edges"
+PY=$CHECKOUT/.venv/bin/python
+mkdir -p "$KEEP"
+# the binary is kept under its label: it is what was driven, and the next build replaces the other
 cp "$BIN" "$KEEP/loopback-$LABEL"
-"$CHECKOUT/.venv/bin/python" "$CHECKOUT/rust/board/tools/sdcard.py" make "$KEEP/seed.img" --size 8 || exit 1
-"$CHECKOUT/.venv/bin/python" "$CHECKOUT/rust/board/tools/loopback_console.py" --loopback "$KEEP/loopback-$LABEL" --real --sd "$KEEP/seed.img" --sd-keep "$KEEP/recorded/images" --port 7101 --quiet > "$KEEP/recorded/console.out" 2>&1 &
-C1=$!
-"$CHECKOUT/.venv/bin/python" "$CHECKOUT/rust/board/tools/loopback_console.py" --loopback "$KEEP/loopback-$LABEL" --real --sd "$KEEP/seed.img" --sd-keep "$KEEP/edges/images" --port 7102 --quiet > "$KEEP/edges/console.out" 2>&1 &
-C2=$!
-sleep 2
+sha256sum "$KEEP/loopback-$LABEL" | cut -c1-64 > "$KEEP/loopback-$LABEL.sha256"
 cd "$CHECKOUT" || exit 1
 SPEC=8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf
-( .venv/bin/python tools/run_stories.py --target serial --console socket://127.0.0.1:7101 --spec $SPEC --wipe --suite recorded --out "$KEEP/recorded/out" > "$KEEP/recorded/run.log" 2>&1; echo "exit $?" >> "$KEEP/recorded/run.log" ) &
-R1=$!
-( .venv/bin/python tools/run_stories.py --target serial --console socket://127.0.0.1:7102 --spec $SPEC --wipe --suite edges --out "$KEEP/edges/out" 2>&1 | tee "$KEEP/edges/run.log" > /dev/null; echo "exit ${PIPESTATUS[0]}" >> "$KEEP/edges/run.log" ) &
-R2=$!
-wait $R1 $R2
-kill $C1 $C2 2>/dev/null
-wait $C1 $C2 2>/dev/null
-echo "done $LABEL: $(tail -1 "$KEEP/recorded/run.log") / $(tail -1 "$KEEP/edges/run.log")"
+how() { case $1 in ways_back) echo "--stories spec/stories/ways_back_v1.json" ;; *) echo "--suite $1" ;; esac; }
+CONSOLES=()
+RUNS=()
+# the consoles end with the run, at a signal too
+stop_consoles() {
+  for PID in "${CONSOLES[@]}"; do kill "$PID" 2>/dev/null; done
+  for PID in "${CONSOLES[@]}"; do wait "$PID" 2>/dev/null; done
+}
+trap 'stop_consoles; exit 130' INT TERM HUP
+trap stop_consoles EXIT
+PORT=$FIRST_PORT
+for SUITE in $SUITES; do
+  mkdir -p "$KEEP/$SUITE/images"
+  ( under 6G "$PY" rust/board/tools/loopback_console.py --loopback "$KEEP/loopback-$LABEL" --real --sd "$KEEP/seed.img" --sd-keep "$KEEP/$SUITE/images" --port "$PORT" --quiet > "$KEEP/$SUITE/console.out" 2>&1 ) &
+  CONSOLES+=($!)
+  PORT=$((PORT + 1))
+done
+# shellcheck disable=SC2046
+"$PY" "$CHECKOUT/rust/board/tools/sdcard.py" make "$KEEP/seed.img" --size 8 || { echo "REFUSED: the seed image was not made"; exit 1; }
+sleep 2
+PORT=$FIRST_PORT
+for SUITE in $SUITES; do
+  # shellcheck disable=SC2046
+  ( under 6G "$PY" tools/run_stories.py --target serial --console "socket://127.0.0.1:$PORT" $(how "$SUITE") --spec $SPEC --wipe --out "$KEEP/$SUITE/out" > "$KEEP/$SUITE/run.log" 2>&1; echo "exit $?" >> "$KEEP/$SUITE/run.log" ) &
+  RUNS+=($!)
+  PORT=$((PORT + 1))
+done
+FAILED=0
+i=0
+for SUITE in $SUITES; do
+  wait "${RUNS[$i]}"
+  RC=$?
+  [ "$RC" = 0 ] || FAILED=1
+  # a run that could not have its ceiling leaves it in its log (`under` says so)
+  [ "$RC" != 97 ] || echo "REFUSED: the run of $SUITE was not under a ceiling: no evidence" | tee -a "$KEEP/$SUITE/run.log"
+  "$PY" - "$KEEP/$SUITE/run.log" "$SUITE" <<'PY'
+import json, sys
+lines = open(sys.argv[1], encoding="utf-8", errors="replace").read().splitlines()
+summary = next((json.loads(line) for line in reversed(lines) if line.startswith("{") and '"stories"' in line), None)
+if summary is None:
+    print(f"{sys.argv[2]}: NO SUMMARY ({lines[-1][:120] if lines else 'an empty log'})")
+else:
+    stories = summary["stories"]
+    ok = lambda v: v.get("ok") if isinstance(v, dict) else v  # noqa: E731
+    counts = {"pass": sum(ok(v) is True for v in stories.values()), "skip": sum(ok(v) == "skip" for v in stories.values()),
+              "fail": sum(ok(v) is False for v in stories.values())}
+    print(f"{sys.argv[2]}: {len(stories)} stories, {counts['pass']} pass, {counts['skip']} skipped, {counts['fail']} fail; "
+          f"board: {summary.get('board')}; {sys.argv[1].split('/')[-2]}/run.log")
+PY
+  i=$((i + 1))
+done
+stop_consoles
+trap - EXIT INT TERM HUP
+echo "done $LABEL (some run ended otherwise than well: $FAILED)"
+ceiling_kept && [ "$FAILED" = 0 ]

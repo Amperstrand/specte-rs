@@ -48,6 +48,13 @@ SAVES = {
     "crawl.020": ("one key", re.compile(r"^[0-9a-f]{8}-84h-1h-0h\.txt$")),
     "edge.007": ("one key", re.compile(r"^[0-9a-f]{8}-84h-1h-0h\.txt$")),
     "edge.036": ("every key of the account", re.compile(r"^specter-diy-[0-9a-f]{8}-0-all\.txt$")),
+    # the stories of the ways back (#190, spec/stories/ways_back_v1.json): the key is made on
+    # the device, the index is typed there, so the form of the name is all that is fixed
+    "ways_back.bip85_mnemonic_saved": ("mnemonic of BIP-85", re.compile(r"^bip85-[0-9a-f]{8}-mnemonic-12-1\.txt$")),
+    "ways_back.bip85_wif_saved": ("WIF of BIP-85", re.compile(r"^bip85-[0-9a-f]{8}-wif-1\.txt$")),
+    "ways_back.bip85_xprv_saved": ("xprv of BIP-85", re.compile(r"^bip85-[0-9a-f]{8}-xprv-1\.txt$")),
+    "ways_back.bip85_entropy_saved": ("entropy of BIP-85", re.compile(r"^bip85-[0-9a-f]{8}-hex-32-0\.txt$")),
+    "ways_back.mnemonic_saved": ("mnemonic in plaintext", re.compile(r"^[a-z]+\.txt$")),
 }
 DERIVATIONS = ["84h", "86h", "49h", "44h", "48h", "48h"]
 HARDENED = 0x80000000
@@ -126,6 +133,42 @@ def check_file(kind: str, name: str, content: bytes, embit) -> list[str]:
             words = content.decode("ascii").split(" ")
             if len(words) != 12 or not embit.bip39.mnemonic_is_valid(" ".join(words)):
                 wrong.append(f"{len(words)} words, and not a mnemonic BIP-39 accepts")
+        elif kind == "WIF of BIP-85":
+            # the first 32 bytes of the entropy of application 2' as a compressed key, with
+            # the prefix of main whatever the network of the device (ec.py:129-139)
+            if content.endswith(b"\n"):
+                wrong.append("a newline at the end, where the legacy writes none")
+            key = embit.ec.PrivateKey.from_string(content.decode("ascii"))
+            if not key.compressed:
+                wrong.append("not compressed")
+            if key.network is not embit.networks.NETWORKS["main"]:
+                wrong.append("not the network of main")
+        elif kind == "xprv of BIP-85":
+            # the last 32 bytes of the entropy of application 32' are the key and the first
+            # 32 its chain code, a master key (bip32.py:94-102)
+            if content.endswith(b"\n"):
+                wrong.append("a newline at the end, where the legacy writes none")
+            key = embit.bip32.HDKey.from_string(content.decode("ascii"))
+            if (key.is_private, key.depth, key.child_number) != (True, 0, 0):
+                wrong.append(f"not a master private key: private {key.is_private}, depth {key.depth}, index {key.child_number}")
+            if key.version != embit.networks.NETWORKS["main"]["xprv"]:
+                wrong.append("not the version of main")
+        elif kind == "entropy of BIP-85":
+            # lowercase hex (`hexlify(raw).decode()`, src/apps/bip85.py:168), 32 bytes here
+            if content.endswith(b"\n"):
+                wrong.append("a newline at the end, where the legacy writes none")
+            text = content.decode("ascii")
+            if not re.fullmatch(r"[0-9a-f]{64}", text):
+                wrong.append("not 64 characters of lowercase hex")
+        elif kind == "mnemonic in plaintext":
+            # the words, and the file is named after the first (src/keystore/ram.py:400-409)
+            if content.endswith(b"\n"):
+                wrong.append("a newline at the end, where the legacy writes none")
+            words = content.decode("ascii").split(" ")
+            if not embit.bip39.mnemonic_is_valid(" ".join(words)):
+                wrong.append("not a mnemonic BIP-39 accepts")
+            if name != words[0] + ".txt":
+                wrong.append("the name of the file is not its first word")
     except Exception as error:  # a file that cannot be read as its form is the finding
         wrong.append(f"{type(error).__name__}: {error}")
     return wrong
@@ -134,7 +177,7 @@ def check_file(kind: str, name: str, content: bytes, embit) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--keep", type=Path, required=True, help="where the console kept the cards: DIR/images and DIR/run.log")
-    ap.add_argument("--suite", required=True, choices=["recorded", "edges"])
+    ap.add_argument("--suite", required=True, choices=["recorded", "edges", "wallet_types", "ways_back"])
     ap.add_argument("--out", type=Path, help="the report, as JSON")
     ap.add_argument("--listing", type=Path, help="the listing of every card by mdir, as text")
     args = ap.parse_args()
@@ -145,7 +188,11 @@ def main() -> int:
     # the embit of the legacy, under CPython: its keys, its descriptors and its checksum
     root = Path(os.environ.get("SPECTER_LEGACY_ROOT", "/root/src/specter-diy"))
     sys.path.insert(0, str(root / "f469-disco" / "libs" / "common" / "embit" / "src"))
-    from embit import bip32, bip39  # noqa: E402
+    # the embit of the tree, never one installed on the host (the path is first, and a
+    # module of another embit loaded already is dropped)
+    for name in [n for n in sys.modules if n == "embit" or n.startswith("embit.")]:
+        del sys.modules[name]
+    from embit import bip32, bip39, ec, networks  # noqa: E402
     from embit.descriptor import Descriptor  # noqa: E402
     from embit.descriptor.checksum import add_checksum  # noqa: E402
 
@@ -153,7 +200,11 @@ def main() -> int:
         pass
 
     embit = Embit()
-    embit.bip32, embit.bip39, embit.Descriptor, embit.add_checksum = bip32, bip39, Descriptor, add_checksum
+    embit.bip32, embit.bip39, embit.ec, embit.networks = bip32, bip39, ec, networks
+    embit.Descriptor, embit.add_checksum = Descriptor, add_checksum
+    if not Path(bip32.__file__).resolve().is_relative_to(root.resolve()):
+        print(f"embit was imported from {bip32.__file__}, not from the tree of the legacy", file=sys.stderr)
+        return 2
     order, summary = stories_of(args.keep)
     report = {"suite": args.suite, "passed": summary.get("passed"), "failed": summary.get("failed"), "skipped": summary.get("skipped"),
               "board": summary.get("board"), "stories": []}
