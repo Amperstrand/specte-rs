@@ -1,7 +1,7 @@
 {
  "counts": {
-  "not_waived": 344,
-  "open": 338,
+  "not_waived": 349,
+  "open": 343,
   "in_course": 6,
   "waived": 0,
   "by_category": {
@@ -60,8 +60,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 22,
-    "open": 20,
+    "total": 27,
+    "open": 25,
     "in_course": 2,
     "waived": 0
    }
@@ -69,12 +69,19 @@
   "stories": {
    "total": 131,
    "on_a_stand_in": 37,
-   "blind": 16,
-   "comparing": 7,
+   "in_the_gate": 24,
+   "in_the_nightly": 13,
+   "blind": 12,
+   "comparing": 6,
    "comparing_a_shape": 1,
-   "judged_by_the_story": 7,
-   "judged_elsewhere": 29,
-   "judged_nowhere": 0
+   "judged_by_the_story": 5,
+   "judged_elsewhere": 31,
+   "judged_nowhere": 0,
+   "judged_at": {
+    "B": 6,
+    "C": 0,
+    "D": 0
+   }
   },
   "port_map": {
    "rows": 148,
@@ -252,11 +259,11 @@
    "n": 2
   },
   {
-   "title": "the test of: Before the PIN is set or entered, the host is not answered: no host command runs, and nothing loads a key. The legacy keeps its hosts off until the main menu enables them.",
+   "title": "what stays of: Before the PIN is set or entered, the host is not answered: no host command runs, and nothing loads a key. The legacy keeps its hosts off until the main menu enables them.",
    "closes": [
     "INV.host-off-until-pin"
    ],
-   "why": "the lock after the first unlock: `a_locked_device_answers_nothing_until_it_is_unlocked` (rust/crypto/src/lib.rs). At the boot there is nothing: the port answers the host from its first screen, and the Confirm of a request loads a key before any PIN is entered (rust/crypto/README.md, Known limits; #143)",
+   "why": "Two differences stay, each a decision for the owner (#149): the port serves USB in the init menu, where the PIN is entered and no key is loaded, and a closed device answers the line of a locked device where the legacy answers nothing at all.",
    "acceptance": "the test that would prove the invariant is in the tree, passes, and fails when the property is broken",
    "verification": "the tier the invariant names",
    "tier": "C",
@@ -266,7 +273,7 @@
     "loopback",
     "board"
    ],
-   "claimed": "#143",
+   "claimed": "#149",
    "kind": "invariant",
    "n": 3
   },
@@ -552,7 +559,7 @@
    "n": 16
   },
   {
-   "title": "12 stories that pass the gate on a placeholder for `wallet_address`: make them see it, or say why the other evidence is enough",
+   "title": "12 stories that pass at tier A on `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
    "closes": [
     "STANDIN.divergence.wallet_address_after_info",
     "STANDIN.wallets.browse_default",
@@ -581,13 +588,30 @@
    "n": 17
   },
   {
-   "title": "21 stories that pass the gate on a recorded answer only: make them compare it",
+   "title": "3 stories that pass at tier A on `a recorded answer` and compare it: keep the comparison where the answer is computed, with the real wallet",
    "closes": [
     "STANDIN.onboarding.recover",
-    "STANDIN.xpubs.single_key",
     "STANDIN.host.sign_cancel",
+    "STANDIN.wipe.cancel"
+   ],
+   "why": "in the gate `fingerprint` is a recorded; `xpub` is a recorded",
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "claimed": "",
+   "kind": "stand-in",
+   "n": 18
+  },
+  {
+   "title": "18 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
+   "closes": [
+    "STANDIN.xpubs.single_key",
     "STANDIN.host.sign_confirm",
-    "STANDIN.wipe.cancel",
     "STANDIN.crawl.006",
     "STANDIN.crawl.020",
     "STANDIN.edge.007",
@@ -616,10 +640,10 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 18
+   "n": 19
   },
   {
-   "title": "1 story that pass the gate on a placeholder for `mnemonic_is_valid`: make them see it, or say why the other evidence is enough",
+   "title": "1 story that pass at tier A on `mnemonic_is_valid` and compare it: keep the comparison where the answer is computed, with the real wallet",
    "closes": [
     "STANDIN.host.backup"
    ],
@@ -634,10 +658,10 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 19
+   "n": 20
   },
   {
-   "title": "1 story that pass the gate on a placeholder for `show_message`, `sign_message`: make them see it, or say why the other evidence is enough",
+   "title": "1 story that pass at tier A on `show_message`, `sign_message` and compare it: keep the comparison where the answer is computed, with the real wallet",
    "closes": [
     "STANDIN.host.signmessage"
    ],
@@ -652,10 +676,10 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 20
+   "n": 21
   },
   {
-   "title": "2 stories that pass the gate on a placeholder for `check_wallet`: make them see it, or say why the other evidence is enough",
+   "title": "2 stories that pass at tier A on `check_wallet` and compare it: keep the comparison where the answer is computed, with the real wallet",
    "closes": [
     "STANDIN.host.addwallet",
     "STANDIN.host.addwallet_foreign"
@@ -671,7 +695,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 21
+   "n": 22
   },
   {
    "title": "8 host commands no story sends: a story for each, judging its answer and its panel",
@@ -697,7 +721,7 @@
    ],
    "claimed": "",
    "kind": "host-command",
-   "n": 22
+   "n": 23
   },
   {
    "title": "the 17 label rows the view model never draws: draw them, or take them out of the template",
@@ -730,7 +754,7 @@
    ],
    "claimed": "",
    "kind": "renderer",
-   "n": 23
+   "n": 24
   },
   {
    "title": "the 4 inputs with no transition behind them: a transition each, and a story that drives it",
@@ -750,7 +774,7 @@
    ],
    "claimed": "",
    "kind": "renderer",
-   "n": 24
+   "n": 25
   },
   {
    "title": "stories for the 1 transitions of `boot` no story fires",
@@ -769,7 +793,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 25
+   "n": 26
   },
   {
    "title": "stories for the 1 transitions of `alert-pin` no story fires",
@@ -788,7 +812,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 26
+   "n": 27
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-new` no story fires",
@@ -808,7 +832,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 27
+   "n": 28
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-recover` no story fires",
@@ -828,7 +852,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 28
+   "n": 29
   },
   {
    "title": "stories for the 2 transitions of `modal-mnemonic` no story fires",
@@ -848,7 +872,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 29
+   "n": 30
   },
   {
    "title": "stories for the 2 transitions of `mnemonic-imported` no story fires",
@@ -868,7 +892,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 30
+   "n": 31
   },
   {
    "title": "stories for the 1 transitions of `storage-select` no story fires",
@@ -887,7 +911,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 31
+   "n": 32
   },
   {
    "title": "stories for the 4 transitions of `alert-key` no story fires",
@@ -909,7 +933,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 32
+   "n": 33
   },
   {
    "title": "stories for the 3 transitions of `input-passphrase` no story fires",
@@ -930,7 +954,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 33
+   "n": 34
   },
   {
    "title": "stories for the 1 transitions of `prompt-mnemonic` no story fires",
@@ -949,7 +973,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 34
+   "n": 35
   },
   {
    "title": "stories for the 1 transitions of `mnemonic-export` no story fires",
@@ -968,7 +992,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 35
+   "n": 36
   },
   {
    "title": "stories for the 1 transitions of `alert-mnemonic` no story fires",
@@ -987,7 +1011,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 36
+   "n": 37
   },
   {
    "title": "stories for the 1 transitions of `host-settings-usb` no story fires",
@@ -1006,7 +1030,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 37
+   "n": 38
   },
   {
    "title": "stories for the 2 transitions of `pin-change-old` no story fires",
@@ -1026,7 +1050,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 38
+   "n": 39
   },
   {
    "title": "stories for the 1 transitions of `prompt-reboot` no story fires",
@@ -1045,7 +1069,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 39
+   "n": 40
   },
   {
    "title": "stories for the 2 transitions of `prompt-setlabel` no story fires",
@@ -1065,7 +1089,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 40
+   "n": 41
   },
   {
    "title": "stories for the 2 transitions of `prompt-slip77` no story fires",
@@ -1085,7 +1109,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 41
+   "n": 42
   },
   {
    "title": "stories for the 1 transitions of `numeric-account` no story fires",
@@ -1104,7 +1128,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 42
+   "n": 43
   },
   {
    "title": "stories for the 1 transitions of `derivation-input` no story fires",
@@ -1123,7 +1147,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 43
+   "n": 44
   },
   {
    "title": "stories for the 1 transitions of `xpubs-save` no story fires",
@@ -1142,7 +1166,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 44
+   "n": 45
   },
   {
    "title": "stories for the 1 transitions of `alert-xpub` no story fires",
@@ -1161,7 +1185,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 45
+   "n": 46
   },
   {
    "title": "stories for the 2 transitions of `alert-xpubs` no story fires",
@@ -1181,7 +1205,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 46
+   "n": 47
   },
   {
    "title": "stories for the 1 transitions of `xpubs-create` no story fires",
@@ -1200,7 +1224,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 47
+   "n": 48
   },
   {
    "title": "stories for the 3 transitions of `wallet-name` no story fires",
@@ -1221,7 +1245,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 48
+   "n": 49
   },
   {
    "title": "stories for the 3 transitions of `bip85-entropy` no story fires",
@@ -1242,7 +1266,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 49
+   "n": 50
   },
   {
    "title": "stories for the 1 transitions of `bip85-wif` no story fires",
@@ -1261,7 +1285,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 50
+   "n": 51
   },
   {
    "title": "stories for the 1 transitions of `bip85-xprv` no story fires",
@@ -1280,7 +1304,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 51
+   "n": 52
   },
   {
    "title": "stories for the 1 transitions of `alert-bip85` no story fires",
@@ -1299,7 +1323,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 52
+   "n": 53
   },
   {
    "title": "stories for the 2 transitions of `prompt-set` no story fires",
@@ -1319,7 +1343,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 53
+   "n": 54
   },
   {
    "title": "stories for the 1 transitions of `storage-flash` no story fires",
@@ -1338,7 +1362,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 54
+   "n": 55
   },
   {
    "title": "stories for the 1 transitions of `storage-media` no story fires",
@@ -1357,7 +1381,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 55
+   "n": 56
   },
   {
    "title": "stories for the 3 transitions of `storage-name` no story fires",
@@ -1378,7 +1402,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 56
+   "n": 57
   },
   {
    "title": "stories for the 2 transitions of `prompt-file` no story fires",
@@ -1398,7 +1422,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 57
+   "n": 58
   },
   {
    "title": "stories for the 1 transitions of `menu-main` no story fires",
@@ -1417,7 +1441,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 58
+   "n": 59
   },
   {
    "title": "stories for the 1 transitions of `blinding-key` no story fires",
@@ -1436,7 +1460,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 59
+   "n": 60
   },
   {
    "title": "stories for the 1 transitions of `wallet-address` no story fires",
@@ -1455,7 +1479,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 60
+   "n": 61
   },
   {
    "title": "stories for the 1 transitions of `wallet-menu` no story fires",
@@ -1474,7 +1498,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 61
+   "n": 62
   },
   {
    "title": "stories for the 1 transitions of `alert-wallet` no story fires",
@@ -1493,7 +1517,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 62
+   "n": 63
   },
   {
    "title": "stories for the 1 transitions of `wallet-rename` no story fires",
@@ -1512,7 +1536,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 63
+   "n": 64
   },
   {
    "title": "stories for the 2 transitions of `prompt-wallet` no story fires",
@@ -1532,7 +1556,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 64
+   "n": 65
   },
   {
    "title": "stories for the 3 transitions of `prompt-sighash` no story fires",
@@ -1553,7 +1577,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 65
+   "n": 66
   },
   {
    "title": "stories for the 2 transitions of `prompt-already` no story fires",
@@ -1573,7 +1597,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 66
+   "n": 67
   },
   {
    "title": "stories for the 2 transitions of `prompt-unknown` no story fires",
@@ -1593,7 +1617,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 67
+   "n": 68
   },
   {
    "title": "stories for the 1 transitions of `alert-tx` no story fires",
@@ -1612,7 +1636,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 68
+   "n": 69
   },
   {
    "title": "stories for the 8 states of `alert` no story reaches",
@@ -1638,7 +1662,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 69
+   "n": 70
   },
   {
    "title": "stories for the 1 states of `blinding` no story reaches",
@@ -1657,7 +1681,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 70
+   "n": 71
   },
   {
    "title": "stories for the 1 states of `mnemonic` no story reaches",
@@ -1676,7 +1700,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 71
+   "n": 72
   },
   {
    "title": "stories for the 1 states of `modal` no story reaches",
@@ -1695,7 +1719,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 72
+   "n": 73
   },
   {
    "title": "stories for the 6 states of `prompt` no story reaches",
@@ -1719,7 +1743,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 73
+   "n": 74
   },
   {
    "title": "port/map.json: the 53 rows that are `no test`: a story in each row's `tests`",
@@ -1789,7 +1813,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 74
+   "n": 75
   },
   {
    "title": "port/map.json: the 1 rows that are `no ui element`: a story in each row's `tests`",
@@ -1807,7 +1831,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 75
+   "n": 76
   },
   {
    "title": "the legacy's `gui/screens/alert`: 1 screen stubbed, specified or missing",
@@ -1825,7 +1849,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 76
+   "n": 77
   },
   {
    "title": "the legacy's `apps/label`: 1 screen stubbed, specified or missing",
@@ -1843,7 +1867,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 77
+   "n": 78
   },
   {
    "title": "the legacy's `apps/blindingkeys/app`: 1 screen stubbed, specified or missing",
@@ -1861,7 +1885,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 78
+   "n": 79
   },
   {
    "title": "the legacy's `gui/screens/input`: 4 screens stubbed, specified or missing",
@@ -1882,7 +1906,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 79
+   "n": 80
   },
   {
    "title": "the legacy's `gui/screens/settings`: 2 screens stubbed, specified or missing",
@@ -1901,7 +1925,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 80
+   "n": 81
   },
   {
    "title": "the legacy's `gui/screens/mnemonic`: 4 screens stubbed, specified or missing",
@@ -1922,7 +1946,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 81
+   "n": 82
   },
   {
    "title": "the legacy's `apps/wallets/liquid/manager`: 1 screen stubbed, specified or missing",
@@ -1940,7 +1964,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 82
+   "n": 83
   },
   {
    "title": "the legacy's `gui/screens/menu`: 1 screen stubbed, specified or missing",
@@ -1958,7 +1982,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 83
+   "n": 84
   },
   {
    "title": "the legacy's `apps/signmessage/signmessage`: 1 screen stubbed, specified or missing",
@@ -1976,7 +2000,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 84
+   "n": 85
   },
   {
    "title": "the legacy's `gui/screens/progress`: 1 screen stubbed, specified or missing",
@@ -1994,7 +2018,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 85
+   "n": 86
   },
   {
    "title": "the legacy's `gui/screens/prompt`: 1 screen stubbed, specified or missing",
@@ -2012,7 +2036,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 86
+   "n": 87
   },
   {
    "title": "the legacy's `gui/screens/qralert`: 1 screen stubbed, specified or missing",
@@ -2030,7 +2054,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 87
+   "n": 88
   },
   {
    "title": "the legacy's `apps/bip85`: 1 screen stubbed, specified or missing",
@@ -2048,7 +2072,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 88
+   "n": 89
   },
   {
    "title": "the legacy's `gui/screens/transaction`: 1 screen stubbed, specified or missing",
@@ -2066,7 +2090,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 89
+   "n": 90
   },
   {
    "title": "the legacy's `apps/wallets/manager`: 1 screen stubbed, specified or missing",
@@ -2084,7 +2108,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 90
+   "n": 91
   },
   {
    "title": "the legacy's `apps/wallets/app`: 1 screen stubbed, specified or missing",
@@ -2102,7 +2126,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 91
+   "n": 92
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs`: 1 screen stubbed, specified or missing",
@@ -2120,7 +2144,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 92
+   "n": 93
   },
   {
    "title": "the legacy's `gui/async_gui/AsyncGUI`: 1 screen stubbed, specified or missing",
@@ -2138,7 +2162,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 93
+   "n": 94
   },
   {
    "title": "the legacy's `apps/blindingkeys/app/BlindingKeysApp`: 1 screen stubbed, specified or missing",
@@ -2156,7 +2180,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 94
+   "n": 95
   },
   {
    "title": "the legacy's `keystore/flash/FlashKeyStore`: 1 screen stubbed, specified or missing",
@@ -2174,7 +2198,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 95
+   "n": 96
   },
   {
    "title": "the legacy's `hosts/core/Host`: 1 screen stubbed, specified or missing",
@@ -2192,7 +2216,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 96
+   "n": 97
   },
   {
    "title": "the legacy's `keystore/memorycard/MemoryCard`: 1 screen stubbed, specified or missing",
@@ -2210,7 +2234,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 97
+   "n": 98
   },
   {
    "title": "the legacy's `hosts/qr/QRHost`: 1 screen stubbed, specified or missing",
@@ -2228,7 +2252,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 98
+   "n": 99
   },
   {
    "title": "the legacy's `keystore/sdcard/SDKeyStore`: 1 screen stubbed, specified or missing",
@@ -2246,7 +2270,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 99
+   "n": 100
   },
   {
    "title": "the legacy's `specter/Specter`: 3 screens stubbed, specified or missing",
@@ -2266,7 +2290,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 100
+   "n": 101
   },
   {
    "title": "the legacy's `hosts/usb/USBHost`: 1 screen stubbed, specified or missing",
@@ -2284,7 +2308,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 101
+   "n": 102
   },
   {
    "title": "the legacy's `apps/wallets/wallet/Wallet`: 1 screen stubbed, specified or missing",
@@ -2302,7 +2326,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 102
+   "n": 103
   },
   {
    "title": "the legacy's `apps/wallets/manager/WalletManager`: 1 screen stubbed, specified or missing",
@@ -2320,7 +2344,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 103
+   "n": 104
   },
   {
    "title": "the legacy's `apps/wallets/screens/WalletScreen`: 1 screen stubbed, specified or missing",
@@ -2338,7 +2362,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 104
+   "n": 105
   },
   {
    "title": "the legacy's `apps/wallets/app/WalletsApp`: 1 screen stubbed, specified or missing",
@@ -2356,7 +2380,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 105
+   "n": 106
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs/XpubApp`: 2 screens stubbed, specified or missing",
@@ -2375,7 +2399,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 106
+   "n": 107
   },
   {
    "title": "The transaction is not shown whole: the lines below the box of the page are not drawn, nothing scrolls, the second page is never up, and the warnings on inputs of several wallets and on unknown inputs are not shown. The legacy scrolls. The README of the wallet says it: until this is recorded and ported, the firmware wallet is not for funds that matter.",
@@ -2389,21 +2413,21 @@
    "executors": [],
    "claimed": "#144",
    "kind": "divergence",
-   "n": 107
+   "n": 108
   },
   {
-   "title": "The hosts of the legacy are off from the boot until the PIN is set or entered; the port answers the host from its first screen: a request opens its screen over the PIN pad of the boot, and its Confirm loads a key before any PIN is entered.",
+   "title": "The hosts of the legacy are off from the boot until the PIN is set or entered. The port is closed to its host for as long, by the model, and two differences stay: the port serves USB in the init menu, where the PIN is entered and no key is loaded (the legacy enables its QR and SD hosts there only), and a closed device answers the line of a locked device where the legacy answers nothing at all.",
    "closes": [
     "DIV.hosts-before-pin"
    ],
    "why": "between the hosts of the legacy and the host session of the port",
-   "acceptance": "`INV.host-off-until-pin` holds and has its test (#143): the table of every command in every session state, with negative assertions.",
+   "acceptance": "The owner's word on each of the two differences: the port does as the legacy, or the difference is written down as accepted.",
    "verification": "as the entry says",
    "tier": "C",
    "executors": [],
    "claimed": "#143",
    "kind": "divergence",
-   "n": 108
+   "n": 109
   },
   {
    "title": "A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds.",
@@ -2417,7 +2441,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 109
+   "n": 110
   },
   {
    "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
@@ -2431,7 +2455,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 110
+   "n": 111
   },
   {
    "title": "The device flow sets no fee limit: its policy takes every input of another wallet (`allow_foreign_inputs`), and no limit of fee by policy is in this build. Limits of fee are the owner's decision (D5).",
@@ -2445,7 +2469,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 111
+   "n": 112
   },
   {
    "title": "The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88).",
@@ -2459,7 +2483,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 112
+   "n": 113
   },
   {
    "title": "Wallet exports by file (Coldcard, Specter, BlueWallet): neither model names the command; the request is tried as a mnemonic and refused (#88).",
@@ -2473,7 +2497,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 113
+   "n": 114
   },
   {
    "title": "The legacy's wallets app claims a request that begins with `UR:BYTES/` only; the Rust model claims any `UR:` (#88).",
@@ -2487,7 +2511,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 114
+   "n": 115
   },
   {
    "title": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150).",
@@ -2501,7 +2525,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 115
+   "n": 116
   },
   {
    "title": "Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device.",
@@ -2515,7 +2539,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 116
+   "n": 117
   },
   {
    "title": "`set_mnemonic`, Liquid (`addasset`, `dumpassets`) and taproot are not in this build; the host's commands for them are refused with `not in this build` (taproot by D6).",
@@ -2529,7 +2553,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 117
+   "n": 118
   },
   {
    "title": "The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title.",
@@ -2543,7 +2567,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 118
+   "n": 119
   },
   {
    "title": "Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests?",
@@ -2557,7 +2581,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 119
+   "n": 120
   },
   {
    "title": "`specte_wallet::mnemonic::is_valid` accepts a mnemonic with double, leading or trailing spaces that the legacy's `embit.bip39.mnemonic_is_valid` rejects (114 of 455 generated vectors differ, 379 agree).",
@@ -2571,7 +2595,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 120
+   "n": 121
   },
   {
    "title": "572 `embit.descriptor.checksum.polymod` and 7 `apps.wallets.app.is_liquid` vectors from the story trace have no Rust port.",
@@ -2585,7 +2609,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 121
+   "n": 122
   },
   {
    "title": "The vector dispatcher carries positional arguments only: 86 traced calls of `gui.common.separate` and `format_addr` pass keywords.",
@@ -2599,7 +2623,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 122
+   "n": 123
   },
   {
    "title": "The 12 platform, device and file functions with serialisable calls (`platform.*`, `specter.get_*`, `hosts.qr.file_exists`, `apps.wallets.liquid.wallet.*`, `helpers.gen_mnemonic`) have no counterpart entry: the model answers them as flags, not as functions.",
@@ -2613,7 +2637,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 123
+   "n": 124
   },
   {
    "title": "294 mutants of rust/model stay alive under the stories of the time, 134 of them in the QR encoder and the widget projection: the story expectations do not observe them, and pixels are not a gate.",
@@ -2627,7 +2651,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 124
+   "n": 125
   },
   {
    "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator.",
@@ -2641,7 +2665,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 125
+   "n": 126
   },
   {
    "title": "The amplified variants of `wallets.rename` kill no mutant (0 of 298).",
@@ -2655,7 +2679,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 126
+   "n": 127
   },
   {
    "title": "cargo-mutants 27.1.0 lists 1,114 mutants for specte-model, three times the hand-made set; it was not run.",
@@ -2669,7 +2693,77 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 127
+   "n": 128
+  },
+  {
+   "title": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
+   "closes": [
+    "DIV.exp-c-step-2"
+   ],
+   "why": "between the harness with the skeleton in its prompt and the harness as it is (the baseline)",
+   "acceptance": "The run is made, and its attempts, tokens, time and changed lines are written beside the baseline.",
+   "verification": "as the entry says",
+   "tier": "",
+   "executors": [],
+   "claimed": "",
+   "kind": "divergence",
+   "n": 129
+  },
+  {
+   "title": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
+   "closes": [
+    "DIV.exp-c-third-arm"
+   ],
+   "why": "between the skeleton alone and the skeleton with a replay of the recorded calls",
+   "acceptance": "The third arm is run against the skeleton alone, after the owner's decision on the oracle (the divergence `exp-c-oracle`).",
+   "verification": "as the entry says",
+   "tier": "",
+   "executors": [],
+   "claimed": "",
+   "kind": "divergence",
+   "n": 130
+  },
+  {
+   "title": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
+   "closes": [
+    "DIV.exp-c-methods-untyped"
+   ],
+   "why": "between the signatures the generator emits and the methods of the legacy's modules",
+   "acceptance": "The generator gives a method its signature, or the experiment says what share of the port it leaves without one.",
+   "verification": "as the entry says",
+   "tier": "",
+   "executors": [],
+   "claimed": "",
+   "kind": "divergence",
+   "n": 131
+  },
+  {
+   "title": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
+   "closes": [
+    "DIV.exp-c-calls-of-the-others"
+   ],
+   "why": "between the 19 module-level signatures that stayed incomplete and the calls of the other six modules",
+   "acceptance": "The calls are recorded and the count is written in the experiment's note.",
+   "verification": "as the entry says",
+   "tier": "",
+   "executors": [],
+   "claimed": "",
+   "kind": "divergence",
+   "n": 132
+  },
+  {
+   "title": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
+   "closes": [
+    "DIV.exp-c-oracle"
+   ],
+   "why": "between the rule of the harness (the model never sees a recorded result) and the paper's placeholder with its input-output steps",
+   "acceptance": "The owner's word on the oracle held out, before the third arm runs.",
+   "verification": "as the entry says",
+   "tier": "",
+   "executors": [],
+   "claimed": "",
+   "kind": "divergence",
+   "n": 133
   }
  ],
  "journeys": [
@@ -4315,12 +4409,14 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust/crypto/README.md:179"
+    "rust/model/tests/session_authz.rs:71 (`the_device_is_closed_to_its_host_until_the_pin_is_set`); rust/model/tests/session_authz.rs:63 (`every_command_is_refused_while_the_device_is_closed_and_no_screen_opens`); rust/crypto/tests/session_authz.rs:275 (`every_command_is_refused_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:428 (`the_wallet_is_asked_nothing_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:450 (`no_key_is_loaded_and_nothing_is_signed_before_the_pin`); rust/board/device/tests/session_authz.rs:103 (`from_its_pin_pad_the_device_answers_the_host_with_the_refusal_alone`)",
+    "rust/crypto/README.md:145"
    ],
-   "partial": "the lock after the first unlock: `a_locked_device_answers_nothing_until_it_is_unlocked` (rust/crypto/src/lib.rs). At the boot there is nothing: the port answers the host from its first screen, and the Confirm of a request loads a key before any PIN is entered (rust/crypto/README.md, Known limits; #143)",
+   "proof": "rust/model/tests/session_authz.rs:71 (`the_device_is_closed_to_its_host_until_the_pin_is_set`); rust/model/tests/session_authz.rs:63 (`every_command_is_refused_while_the_device_is_closed_and_no_screen_opens`); rust/crypto/tests/session_authz.rs:275 (`every_command_is_refused_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:428 (`the_wallet_is_asked_nothing_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:450 (`no_key_is_loaded_and_nothing_is_signed_before_the_pin`); rust/board/device/tests/session_authz.rs:103 (`from_its_pin_pad_the_device_answers_the_host_with_the_refusal_alone`)",
+   "partial": "Two differences stay, each a decision for the owner (#149): the port serves USB in the init menu, where the PIN is entered and no key is loaded, and a closed device answers the line of a locked device where the legacy answers nothing at all.",
    "in_course": {
-    "who": "the lane session-authz",
-    "issue": "#143"
+    "who": "a test of the tree, in part",
+    "issue": "#149"
    }
   },
   {
@@ -4568,6 +4664,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    9
+   ],
+   "most": [
+    9
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "judged_elsewhere": {
     "Default": [
      "rust/crypto/src/lib.rs:1513 (`the_address_screen_shows_what_the_legacy_shows`)",
@@ -4640,6 +4752,19 @@
     "value",
     "value"
    ],
+   "seen": [
+    "value",
+    "value"
+   ],
+   "least": [
+    8,
+    9
+   ],
+   "most": [
+    8,
+    9
+   ],
+   "blind": [],
    "judged_elsewhere": {},
    "nowhere": [],
    "kind_today": "genuine",
@@ -4685,6 +4810,22 @@
    "judged": "elsewhere",
    "level": [
     "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    6
+   ],
+   "most": [
+    6
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
    ],
    "judged_elsewhere": {
     "Default": [
@@ -4754,6 +4895,30 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    12
+   ],
+   "most": [
+    5,
+    12
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Savings"
+    ]
+   ],
    "judged_elsewhere": {
     "Default": [
      "rust/crypto/src/lib.rs:1513 (`the_address_screen_shows_what_the_legacy_shows`)",
@@ -4813,6 +4978,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -4882,6 +5060,16 @@
    "level": [
     "value"
    ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    4
+   ],
+   "most": [
+    4
+   ],
+   "blind": [],
    "judged_elsewhere": {},
    "nowhere": [],
    "kind_today": "genuine",
@@ -4935,14 +5123,27 @@
     "signmessage"
    ],
    "compares_how": {
-    "signmessage": "value"
+    "signmessage": "shape"
    },
    "compares_value": [],
-   "judged": "the story, a shape of it",
+   "judged": "elsewhere",
    "level": [
-    "shape",
+    "nothing",
     "shape"
    ],
+   "seen": [
+    "value",
+    "shape"
+   ],
+   "least": [
+    6,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "m/84h/1h/0h/0/0": [
      "rust/crypto/src/message.rs:321 (`the_screen_of_a_message_signature_shows_the_message`)"
@@ -5009,6 +5210,16 @@
    "level": [
     "value"
    ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [],
    "judged_elsewhere": {},
    "nowhere": [],
    "kind_today": "genuine",
@@ -5042,24 +5253,29 @@
     ]
    ],
    "cannot_see": [],
-   "compares": [
-    "sign"
-   ],
-   "compares_how": {
-    "sign": "value"
-   },
-   "compares_value": [
-    [
-     "recorded",
-     "review",
-     "psbt"
-    ]
-   ],
-   "judged": "the story",
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [],
+   "judged": "the story, a shape of it",
    "level": [
-    "value"
+    "shape"
    ],
-   "judged_elsewhere": {},
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "psbt": [
+     "rust/crypto/tests/recorded.rs:255 (`the_example_is_reviewed_and_signed_as_recorded`)",
+     "journey `register` on `cd4e6de`: `core_mined`"
+    ]
+   },
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `psbt` is a recorded"
@@ -5106,21 +5322,34 @@
    "compares_value": [
     [
      "recorded",
-     "review",
-     "psbt"
-    ],
-    [
-     "recorded",
      "sign",
      ""
     ]
    ],
-   "judged": "the story",
+   "judged": "elsewhere",
    "level": [
-    "signatures",
+    "nothing",
     "signatures"
    ],
-   "judged_elsewhere": {},
+   "seen": [
+    "nothing",
+    "signatures"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "psbt": [
+     "rust/crypto/tests/recorded.rs:255 (`the_example_is_reviewed_and_signed_as_recorded`)",
+     "journey `register` on `cd4e6de`: `core_mined`"
+    ]
+   },
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `psbt` is a recorded; `sign` is a recorded"
@@ -5160,11 +5389,9 @@
     ]
    ],
    "compares": [
-    "addwallet",
     "listwallets"
    ],
    "compares_how": {
-    "addwallet": "value",
     "listwallets": "value"
    },
    "compares_value": [
@@ -5178,6 +5405,16 @@
    "level": [
     "value"
    ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [],
    "judged_elsewhere": {},
    "nowhere": [],
    "kind_today": "genuine",
@@ -5228,6 +5465,16 @@
    "level": [
     "value"
    ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    12
+   ],
+   "most": [
+    12
+   ],
+   "blind": [],
    "judged_elsewhere": {},
    "nowhere": [],
    "kind_today": "genuine",
@@ -5276,6 +5523,22 @@
    "judged": "elsewhere",
    "level": [
     "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
    ],
    "judged_elsewhere": {
     "Default": [
@@ -5333,6 +5596,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -5395,6 +5671,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "judged_elsewhere": {
     "Default": [
      "rust/crypto/src/lib.rs:1513 (`the_address_screen_shows_what_the_legacy_shows`)",
@@ -5450,6 +5742,22 @@
    "judged": "elsewhere",
    "level": [
     "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
    ],
    "judged_elsewhere": {
     "Default": [
@@ -5507,6 +5815,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "judged_elsewhere": {
     "Default": [
      "rust/crypto/src/lib.rs:1513 (`the_address_screen_shows_what_the_legacy_shows`)",
@@ -5562,6 +5886,22 @@
    "judged": "elsewhere",
    "level": [
     "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
    ],
    "judged_elsewhere": {
     "Default": [
@@ -5619,6 +5959,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "judged_elsewhere": {
     "Default": [
      "rust/crypto/src/lib.rs:1513 (`the_address_screen_shows_what_the_legacy_shows`)",
@@ -5675,6 +6031,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -5737,6 +6106,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "judged_elsewhere": {
     "Default": [
      "rust/crypto/src/lib.rs:1513 (`the_address_screen_shows_what_the_legacy_shows`)",
@@ -5792,6 +6177,22 @@
    "judged": "elsewhere",
    "level": [
     "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
    ],
    "judged_elsewhere": {
     "Default": [
@@ -5849,6 +6250,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "judged_elsewhere": {
     "Default": [
      "rust/crypto/src/lib.rs:1513 (`the_address_screen_shows_what_the_legacy_shows`)",
@@ -5905,6 +6322,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -5967,6 +6397,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -6029,6 +6472,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -6091,6 +6547,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -6153,6 +6622,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    8,
+    8
+   ],
+   "most": [
+    8,
+    8
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -6209,6 +6691,16 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    6
+   ],
+   "most": [
+    6
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "phrase": [
      "rust/model/tests/crypto.rs:1449 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
@@ -6263,6 +6755,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -6325,6 +6830,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -6387,6 +6905,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -6449,6 +6980,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -6509,6 +7053,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -6569,6 +7126,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -6629,6 +7199,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    7,
+    7
+   ],
+   "most": [
+    7,
+    7
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -6689,6 +7272,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "judged_elsewhere": {
     "fingerprint": [
      "rust/crypto/tests/recorded.rs:239 (`the_examples_of_the_key_are_answered_as_recorded`)",
@@ -13266,23 +13862,23 @@
   {
    "id": "DIV.hosts-before-pin",
    "category": "divergence",
-   "title": "The hosts of the legacy are off from the boot until the PIN is set or entered; the port answers the host from its first screen: a request opens its screen over the PIN pad of the boot, and its Confirm loads a key before any PIN is entered.",
+   "title": "The hosts of the legacy are off from the boot until the PIN is set or entered. The port is closed to its host for as long, by the model, and two differences stay: the port serves USB in the init menu, where the PIN is entered and no key is loaded (the legacy enables its QR and SD hosts there only), and a closed device answers the line of a locked device where the legacy answers nothing at all.",
    "status": "in course",
    "tier": "C",
    "executors": [],
-   "acceptance": "`INV.host-off-until-pin` holds and has its test (#143): the table of every command in every session state, with negative assertions.",
+   "acceptance": "The owner's word on each of the two differences: the port does as the legacy, or the difference is written down as accepted.",
    "verification": "as the entry says",
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/crypto/README.md:179"
+    "rust/crypto/README.md:183"
    ],
-   "kind": "finding",
+   "kind": "decision",
    "between": [
     "the hosts of the legacy",
     "the host session of the port"
    ],
-   "issue": "#143",
+   "issue": "#149",
    "about": [
     "INV.host-off-until-pin"
    ],
@@ -13423,7 +14019,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: "
+    "issue #88"
    ],
    "kind": "unsupported",
    "between": [
@@ -13448,7 +14044,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: "
+    "issue #88"
    ],
    "kind": "finding",
    "between": [
@@ -13471,7 +14067,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: "
+    "issue #150"
    ],
    "kind": "finding",
    "between": [
@@ -13546,7 +14142,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: is reached by no executor"
+    "docs/research/registry.json:1646"
    ],
    "kind": "decision",
    "between": [
@@ -13571,7 +14167,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: may the three amplified variants"
+    "docs/research/registry.json:1888"
    ],
    "kind": "decision",
    "between": [
@@ -13618,7 +14214,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: 572 embit.descriptor.checksum.polymod"
+    "docs/research/registry.json:1890"
    ],
    "kind": "coverage",
    "between": [
@@ -13641,7 +14237,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: carries positional arguments only"
+    "docs/research/registry.json:1891"
    ],
    "kind": "coverage",
    "between": [
@@ -13664,7 +14260,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: have no counterpart entry"
+    "docs/research/registry.json:1892"
    ],
    "kind": "coverage",
    "between": [
@@ -13687,7 +14283,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: 294 mutants of rust/model stay alive"
+    "docs/research/registry.json:1893"
    ],
    "kind": "oracle",
    "between": [
@@ -13710,7 +14306,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: is a weaker oracle than the gate's rust_sim run"
+    "docs/research/registry.json:1894"
    ],
    "kind": "oracle",
    "between": [
@@ -13733,7 +14329,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: kill no mutant (0 of 298)"
+    "docs/research/registry.json:1895"
    ],
    "kind": "oracle",
    "between": [
@@ -13756,7 +14352,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "docs/research/registry.json: cargo-mutants 27.1.0 is installable from source"
+    "docs/research/registry.json:1896"
    ],
    "kind": "decision",
    "between": [
@@ -13766,6 +14362,121 @@
    "issue": "",
    "about": [],
    "why": "between cargo-mutants and tools/research/mutate_model.py"
+  },
+  {
+   "id": "DIV.exp-c-step-2",
+   "category": "divergence",
+   "title": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
+   "status": "open",
+   "tier": "",
+   "executors": [],
+   "acceptance": "The run is made, and its attempts, tokens, time and changed lines are written beside the baseline.",
+   "verification": "as the entry says",
+   "dependencies": [],
+   "source": "an open finding or decision of the research registry",
+   "evidence": [
+    "docs/research/exp/c/2026-12-10-skeleton-rng.md:23"
+   ],
+   "kind": "step",
+   "between": [
+    "the harness with the skeleton in its prompt",
+    "the harness as it is (the baseline)"
+   ],
+   "issue": "",
+   "about": [],
+   "why": "between the harness with the skeleton in its prompt and the harness as it is (the baseline)"
+  },
+  {
+   "id": "DIV.exp-c-third-arm",
+   "category": "divergence",
+   "title": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
+   "status": "open",
+   "tier": "",
+   "executors": [],
+   "acceptance": "The third arm is run against the skeleton alone, after the owner's decision on the oracle (the divergence `exp-c-oracle`).",
+   "verification": "as the entry says",
+   "dependencies": [],
+   "source": "an open finding or decision of the research registry",
+   "evidence": [
+    "docs/research/exp/c/2026-12-10-skeleton-rng.md:232"
+   ],
+   "kind": "step",
+   "between": [
+    "the skeleton alone",
+    "the skeleton with a replay of the recorded calls"
+   ],
+   "issue": "",
+   "about": [],
+   "why": "between the skeleton alone and the skeleton with a replay of the recorded calls"
+  },
+  {
+   "id": "DIV.exp-c-methods-untyped",
+   "category": "divergence",
+   "title": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
+   "status": "open",
+   "tier": "",
+   "executors": [],
+   "acceptance": "The generator gives a method its signature, or the experiment says what share of the port it leaves without one.",
+   "verification": "as the entry says",
+   "dependencies": [],
+   "source": "an open finding or decision of the research registry",
+   "evidence": [
+    "docs/research/exp/c/2026-12-10-skeleton-rng.md:104"
+   ],
+   "kind": "finding",
+   "between": [
+    "the signatures the generator emits",
+    "the methods of the legacy's modules"
+   ],
+   "issue": "",
+   "about": [],
+   "why": "between the signatures the generator emits and the methods of the legacy's modules"
+  },
+  {
+   "id": "DIV.exp-c-calls-of-the-others",
+   "category": "divergence",
+   "title": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
+   "status": "open",
+   "tier": "",
+   "executors": [],
+   "acceptance": "The calls are recorded and the count is written in the experiment's note.",
+   "verification": "as the entry says",
+   "dependencies": [],
+   "source": "an open finding or decision of the research registry",
+   "evidence": [
+    "docs/research/exp/c/2026-12-10-skeleton-rng.md:223"
+   ],
+   "kind": "step",
+   "between": [
+    "the 19 module-level signatures that stayed incomplete",
+    "the calls of the other six modules"
+   ],
+   "issue": "",
+   "about": [],
+   "why": "between the 19 module-level signatures that stayed incomplete and the calls of the other six modules"
+  },
+  {
+   "id": "DIV.exp-c-oracle",
+   "category": "divergence",
+   "title": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
+   "status": "open",
+   "tier": "",
+   "executors": [],
+   "acceptance": "The owner's word on the oracle held out, before the third arm runs.",
+   "verification": "as the entry says",
+   "dependencies": [],
+   "source": "an open finding or decision of the research registry",
+   "evidence": [
+    "docs/research/exp/c/2026-12-10-skeleton-rng.md:232"
+   ],
+   "kind": "decision",
+   "between": [
+    "the rule of the harness (the model never sees a recorded result)",
+    "the paper's placeholder with its input-output steps"
+   ],
+   "issue": "",
+   "about": [],
+   "why": "between the rule of the harness (the model never sees a recorded result) and the paper's placeholder with its input-output steps"
   }
  ],
  "stories": {
@@ -13785,6 +14496,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -13810,6 +14525,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -13835,6 +14554,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -13860,6 +14583,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -13885,6 +14612,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -13924,6 +14655,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    9
+   ],
+   "most": [
+    9
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
@@ -13956,6 +14703,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -13981,6 +14732,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14035,6 +14790,19 @@
     "value",
     "value"
    ],
+   "seen": [
+    "value",
+    "value"
+   ],
+   "least": [
+    8,
+    9
+   ],
+   "most": [
+    8,
+    9
+   ],
+   "blind": [],
    "compares_how": {
     "fingerprint": "value",
     "listwallets": "value",
@@ -14064,6 +14832,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14089,6 +14861,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14114,6 +14890,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14152,6 +14932,22 @@
    "judged": "elsewhere",
    "level": [
     "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    6
+   ],
+   "most": [
+    6
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
    ],
    "compares_how": {},
    "judged_elsewhere": {
@@ -14212,6 +15008,30 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    12
+   ],
+   "most": [
+    5,
+    12
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "placeholder",
+     "wallet_address",
+     "Savings"
+    ]
+   ],
    "compares_how": {
     "listwallets": "value"
    },
@@ -14266,6 +15086,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -14304,6 +15137,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14332,6 +15169,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {
     "getlabel": "value",
     "setlabel": "value"
@@ -14382,6 +15223,16 @@
    "level": [
     "value"
    ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    4
+   ],
+   "most": [
+    4
+   ],
+   "blind": [],
    "compares_how": {
     "backup": "value"
    },
@@ -14431,13 +15282,26 @@
     "signmessage"
    ],
    "compares_value": [],
-   "judged": "the story, a shape of it",
+   "judged": "elsewhere",
    "level": [
-    "shape",
+    "nothing",
     "shape"
    ],
+   "seen": [
+    "value",
+    "shape"
+   ],
+   "least": [
+    6,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "compares_how": {
-    "signmessage": "value"
+    "signmessage": "shape"
    },
    "judged_elsewhere": {
     "m/84h/1h/0h/0/0": [
@@ -14473,6 +15337,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {
     "getrandom": "value"
    },
@@ -14523,6 +15391,16 @@
    "level": [
     "value"
    ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [],
    "compares_how": {
     "addwallet": "value",
     "listwallets": "value"
@@ -14553,24 +15431,29 @@
    ],
    "key_fixture": false,
    "cannot_see": [],
-   "compares": [
-    "sign"
-   ],
-   "compares_value": [
-    [
-     "recorded",
-     "review",
-     "psbt"
-    ]
-   ],
-   "judged": "the story",
+   "compares": [],
+   "compares_value": [],
+   "judged": "the story, a shape of it",
    "level": [
-    "value"
+    "shape"
    ],
-   "compares_how": {
-    "sign": "value"
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [],
+   "compares_how": {},
+   "judged_elsewhere": {
+    "psbt": [
+     "rust/crypto/tests/recorded.rs:255 (`the_example_is_reviewed_and_signed_as_recorded`)",
+     "journey `register` on `cd4e6de`: `core_mined`"
+    ]
    },
-   "judged_elsewhere": {},
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -14607,24 +15490,37 @@
    "compares_value": [
     [
      "recorded",
-     "review",
-     "psbt"
-    ],
-    [
-     "recorded",
      "sign",
      ""
     ]
    ],
-   "judged": "the story",
+   "judged": "elsewhere",
    "level": [
-    "signatures",
+    "nothing",
     "signatures"
    ],
+   "seen": [
+    "nothing",
+    "signatures"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "compares_how": {
     "sign": "signatures"
    },
-   "judged_elsewhere": {},
+   "judged_elsewhere": {
+    "psbt": [
+     "rust/crypto/tests/recorded.rs:255 (`the_example_is_reviewed_and_signed_as_recorded`)",
+     "journey `register` on `cd4e6de`: `core_mined`"
+    ]
+   },
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -14657,7 +15553,6 @@
     ]
    ],
    "compares": [
-    "addwallet",
     "listwallets"
    ],
    "compares_value": [
@@ -14671,8 +15566,17 @@
    "level": [
     "value"
    ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [],
    "compares_how": {
-    "addwallet": "value",
     "listwallets": "value"
    },
    "judged_elsewhere": {},
@@ -14699,6 +15603,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14740,6 +15648,16 @@
    "level": [
     "value"
    ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    12
+   ],
+   "most": [
+    12
+   ],
+   "blind": [],
    "compares_how": {
     "fingerprint": "value"
    },
@@ -14767,6 +15685,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14792,6 +15714,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14817,6 +15743,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14842,6 +15772,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14881,6 +15815,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
@@ -14916,6 +15866,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14944,6 +15898,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -14972,6 +15930,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15000,6 +15962,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15042,6 +16008,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -15083,6 +16062,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15124,6 +16107,22 @@
    "judged": "elsewhere",
    "level": [
     "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
    ],
    "compares_how": {},
    "judged_elsewhere": {
@@ -15174,6 +16173,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
@@ -15209,6 +16224,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15237,6 +16256,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15278,6 +16301,22 @@
    "judged": "elsewhere",
    "level": [
     "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
    ],
    "compares_how": {},
    "judged_elsewhere": {
@@ -15331,6 +16370,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
@@ -15380,6 +16435,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
@@ -15415,6 +16486,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15443,6 +16518,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15471,6 +16550,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15499,6 +16582,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15544,6 +16631,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -15588,6 +16688,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15616,6 +16720,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15644,6 +16752,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15672,6 +16784,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15700,6 +16816,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15728,6 +16848,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15756,6 +16880,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15784,6 +16912,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15812,6 +16944,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15840,6 +16976,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15868,6 +17008,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15896,6 +17040,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15924,6 +17072,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15952,6 +17104,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -15980,6 +17136,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16008,6 +17168,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16036,6 +17200,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16064,6 +17232,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16092,6 +17264,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16120,6 +17296,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16148,6 +17328,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16189,6 +17373,22 @@
    "judged": "elsewhere",
    "level": [
     "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
    ],
    "compares_how": {},
    "judged_elsewhere": {
@@ -16239,6 +17439,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
@@ -16288,6 +17504,22 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    5
+   ],
+   "most": [
+    5
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
@@ -16323,6 +17555,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16365,6 +17601,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -16423,6 +17672,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -16464,6 +17726,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16492,6 +17758,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16520,6 +17790,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16548,6 +17822,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16576,6 +17854,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16604,6 +17886,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16632,6 +17918,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16660,6 +17950,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16688,6 +17982,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16716,6 +18014,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16744,6 +18046,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16772,6 +18078,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16800,6 +18110,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16828,6 +18142,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16856,6 +18174,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16884,6 +18206,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16912,6 +18238,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16940,6 +18270,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16968,6 +18302,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -16996,6 +18334,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17024,6 +18366,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17052,6 +18398,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17080,6 +18430,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17108,6 +18462,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17136,6 +18494,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17178,6 +18540,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -17233,6 +18608,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -17274,6 +18662,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17305,6 +18697,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17347,6 +18743,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    8,
+    8
+   ],
+   "most": [
+    8,
+    8
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -17388,6 +18797,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17416,6 +18829,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17444,6 +18861,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17472,6 +18893,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17500,6 +18925,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17528,6 +18957,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17556,6 +18989,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17584,6 +19021,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17620,6 +19061,16 @@
    "level": [
     "nothing"
    ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    6
+   ],
+   "most": [
+    6
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "phrase": [
@@ -17653,6 +19104,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17695,6 +19150,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -17750,6 +19218,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -17805,6 +19286,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -17860,6 +19354,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -17901,6 +19408,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17929,6 +19440,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17957,6 +19472,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -17985,6 +19504,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -18013,6 +19536,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -18041,6 +19568,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -18069,6 +19600,10 @@
    "compares_value": [],
    "judged": "",
    "level": [],
+   "seen": [],
+   "least": [],
+   "most": [],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
    "nowhere": [],
@@ -18111,6 +19646,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -18164,6 +19712,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    6
+   ],
+   "most": [
+    6,
+    6
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -18217,6 +19778,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    7,
+    7
+   ],
+   "most": [
+    7,
+    7
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -18270,6 +19844,19 @@
     "nothing",
     "nothing"
    ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    5,
+    5
+   ],
+   "most": [
+    5,
+    5
+   ],
+   "blind": [],
    "compares_how": {},
    "judged_elsewhere": {
     "fingerprint": [
@@ -21350,10 +22937,11 @@
     ]
    ],
    "own_answer_compared_by": [
-    "host.sign_cancel",
     "host.sign_confirm"
    ],
-   "own_answer_compared_by_shape": [],
+   "own_answer_compared_by_shape": [
+    "host.sign_cancel"
+   ],
    "own_answer_computed_in": [
     "B"
    ],
@@ -21532,14 +23120,40 @@
    "source": [
     {
      "file": "rust/crypto/README.md",
-     "find": "The hosts of the legacy are off from the boot until the PIN is set or entered"
+     "find": "The device is closed to its host until the PIN is set or entered"
     }
    ],
-   "proof": "none",
-   "partial": "the lock after the first unlock: `a_locked_device_answers_nothing_until_it_is_unlocked` (rust/crypto/src/lib.rs). At the boot there is nothing: the port answers the host from its first screen, and the Confirm of a request loads a key before any PIN is entered (rust/crypto/README.md, Known limits; #143)",
-   "proof_where": "none",
+   "proof": [
+    {
+     "file": "rust/model/tests/session_authz.rs",
+     "test": "the_device_is_closed_to_its_host_until_the_pin_is_set"
+    },
+    {
+     "file": "rust/model/tests/session_authz.rs",
+     "test": "every_command_is_refused_while_the_device_is_closed_and_no_screen_opens"
+    },
+    {
+     "file": "rust/crypto/tests/session_authz.rs",
+     "test": "every_command_is_refused_while_the_device_is_closed"
+    },
+    {
+     "file": "rust/crypto/tests/session_authz.rs",
+     "test": "the_wallet_is_asked_nothing_while_the_device_is_closed"
+    },
+    {
+     "file": "rust/crypto/tests/session_authz.rs",
+     "test": "no_key_is_loaded_and_nothing_is_signed_before_the_pin"
+    },
+    {
+     "file": "rust/board/device/tests/session_authz.rs",
+     "test": "from_its_pin_pad_the_device_answers_the_host_with_the_refusal_alone"
+    }
+   ],
+   "partial": "Two differences stay, each a decision for the owner (#149): the port serves USB in the init menu, where the PIN is entered and no key is loaded, and a closed device answers the line of a locked device where the legacy answers nothing at all.",
+   "issue": "#149",
+   "proof_where": "rust/model/tests/session_authz.rs:71 (`the_device_is_closed_to_its_host_until_the_pin_is_set`); rust/model/tests/session_authz.rs:63 (`every_command_is_refused_while_the_device_is_closed_and_no_screen_opens`); rust/crypto/tests/session_authz.rs:275 (`every_command_is_refused_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:428 (`the_wallet_is_asked_nothing_while_the_device_is_closed`); rust/crypto/tests/session_authz.rs:450 (`no_key_is_loaded_and_nothing_is_signed_before_the_pin`); rust/board/device/tests/session_authz.rs:103 (`from_its_pin_pad_the_device_answers_the_host_with_the_refusal_alone`)",
    "sources": [
-    "rust/crypto/README.md:179"
+    "rust/crypto/README.md:145"
    ]
   },
   {
@@ -22319,19 +23933,19 @@
   },
   {
    "id": "hosts-before-pin",
-   "what": "The hosts of the legacy are off from the boot until the PIN is set or entered; the port answers the host from its first screen: a request opens its screen over the PIN pad of the boot, and its Confirm loads a key before any PIN is entered.",
+   "what": "The hosts of the legacy are off from the boot until the PIN is set or entered. The port is closed to its host for as long, by the model, and two differences stay: the port serves USB in the init menu, where the PIN is entered and no key is loaded (the legacy enables its QR and SD hosts there only), and a closed device answers the line of a locked device where the legacy answers nothing at all.",
    "between": [
     "the hosts of the legacy",
     "the host session of the port"
    ],
    "status": "open",
    "registry": "",
-   "kind": "finding",
-   "closes_when": "`INV.host-off-until-pin` holds and has its test (#143): the table of every command in every session state, with negative assertions.",
+   "kind": "decision",
+   "closes_when": "The owner's word on each of the two differences: the port does as the legacy, or the difference is written down as accepted.",
    "evidence": [
-    "rust/crypto/README.md:179"
+    "rust/crypto/README.md:183"
    ],
-   "issue": "#143",
+   "issue": "#149",
    "about": [
     "INV.host-off-until-pin"
    ],
@@ -22443,7 +24057,7 @@
    "kind": "unsupported",
    "closes_when": "A story sends the request and judges the file the legacy answers, or the refusal is recorded as a decision of the owner.",
    "evidence": [
-    "docs/research/registry.json: "
+    "issue #88"
    ],
    "issue": "#88",
    "about": [
@@ -22463,7 +24077,7 @@
    "kind": "finding",
    "closes_when": "The Rust model claims what the legacy claims, with a story on a request that begins with `UR:` and is not `UR:BYTES/`.",
    "evidence": [
-    "docs/research/registry.json: "
+    "issue #88"
    ],
    "issue": "#88",
    "about": [],
@@ -22481,7 +24095,7 @@
    "kind": "finding",
    "closes_when": "The answer is seen once on the legacy simulator, and the three say the same, or the difference is recorded as accepted (#150).",
    "evidence": [
-    "docs/research/registry.json: "
+    "issue #150"
    ],
    "issue": "#150",
    "about": [],
@@ -22545,7 +24159,8 @@
    ],
    "issue": "",
    "about": [],
-   "tier": "A"
+   "tier": "A",
+   "closed_by": "the fix of #84, on main (the note of the transition of the rename screen)"
   },
   {
    "id": "row-title-unreached",
@@ -22559,7 +24174,7 @@
    "kind": "decision",
    "closes_when": "Decided: a way to press a label in the launcher, or the row marked hardware-only (a finger can); then a story fires it, or it is waived with that reason.",
    "evidence": [
-    "docs/research/registry.json: is reached by no executor"
+    "docs/research/registry.json:1646"
    ],
    "issue": "",
    "about": [
@@ -22579,7 +24194,7 @@
    "kind": "decision",
    "closes_when": "The owner says yes: they are committed and generated; or no: the tool and its output are said to be outside the gate.",
    "evidence": [
-    "docs/research/registry.json: may the three amplified variants"
+    "docs/research/registry.json:1888"
    ],
    "issue": "",
    "about": [],
@@ -22616,7 +24231,7 @@
    "kind": "coverage",
    "closes_when": "A line in docs/research/exp/a/counterparts.json for each, and tools/research/contracts_from_trace.py replay passes.",
    "evidence": [
-    "docs/research/registry.json: 572 embit.descriptor.checksum.polymod"
+    "docs/research/registry.json:1890"
    ],
    "issue": "",
    "about": [],
@@ -22634,7 +24249,7 @@
    "kind": "coverage",
    "closes_when": "Keywords merged into positions by the legacy signature in contracts_from_trace.py emit, or left as they are by a decision written in the registry.",
    "evidence": [
-    "docs/research/registry.json: carries positional arguments only"
+    "docs/research/registry.json:1891"
    ],
    "issue": "",
    "about": [],
@@ -22652,7 +24267,7 @@
    "kind": "coverage",
    "closes_when": "Each has a counterpart entry, or is named as answered by a flag on purpose.",
    "evidence": [
-    "docs/research/registry.json: have no counterpart entry"
+    "docs/research/registry.json:1892"
    ],
    "issue": "",
    "about": [],
@@ -22670,7 +24285,7 @@
    "kind": "oracle",
    "closes_when": "Decided: a trace or pixel assertion for those paths, stories on them, or they are accepted as outside the story oracle.",
    "evidence": [
-    "docs/research/registry.json: 294 mutants of rust/model stay alive"
+    "docs/research/registry.json:1893"
    ],
    "issue": "",
    "about": [],
@@ -22688,7 +24303,7 @@
    "kind": "oracle",
    "closes_when": "The 369 viable mutants are judged through specte-sim, and the baseline is read as the mutation score of the gate.",
    "evidence": [
-    "docs/research/registry.json: is a weaker oracle than the gate's rust_sim run"
+    "docs/research/registry.json:1894"
    ],
    "issue": "",
    "about": [],
@@ -22706,7 +24321,7 @@
    "kind": "oracle",
    "closes_when": "A story is amplified on a path where the alive mutants are (a QR display, a host command with a PSBT) and the count is taken again.",
    "evidence": [
-    "docs/research/registry.json: kill no mutant (0 of 298)"
+    "docs/research/registry.json:1895"
    ],
    "issue": "",
    "about": [],
@@ -22724,7 +24339,97 @@
    "kind": "decision",
    "closes_when": "The owner's word: installed into the shared bin and run, or refused.",
    "evidence": [
-    "docs/research/registry.json: cargo-mutants 27.1.0 is installable from source"
+    "docs/research/registry.json:1896"
+   ],
+   "issue": "",
+   "about": [],
+   "tier": ""
+  },
+  {
+   "id": "exp-c-step-2",
+   "what": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
+   "between": [
+    "the harness with the skeleton in its prompt",
+    "the harness as it is (the baseline)"
+   ],
+   "status": "open",
+   "registry": "EXP-C step 2: one run of src/rng.py",
+   "kind": "step",
+   "closes_when": "The run is made, and its attempts, tokens, time and changed lines are written beside the baseline.",
+   "evidence": [
+    "docs/research/exp/c/2026-12-10-skeleton-rng.md:23"
+   ],
+   "issue": "",
+   "about": [],
+   "tier": ""
+  },
+  {
+   "id": "exp-c-third-arm",
+   "what": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
+   "between": [
+    "the skeleton alone",
+    "the skeleton with a replay of the recorded calls"
+   ],
+   "status": "open",
+   "registry": "EXP-C, a third arm after Table 4",
+   "kind": "step",
+   "closes_when": "The third arm is run against the skeleton alone, after the owner's decision on the oracle (the divergence `exp-c-oracle`).",
+   "evidence": [
+    "docs/research/exp/c/2026-12-10-skeleton-rng.md:232"
+   ],
+   "issue": "",
+   "about": [],
+   "tier": ""
+  },
+  {
+   "id": "exp-c-methods-untyped",
+   "what": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
+   "between": [
+    "the signatures the generator emits",
+    "the methods of the legacy's modules"
+   ],
+   "status": "open",
+   "registry": "EXP-C: methods get no signature",
+   "kind": "finding",
+   "closes_when": "The generator gives a method its signature, or the experiment says what share of the port it leaves without one.",
+   "evidence": [
+    "docs/research/exp/c/2026-12-10-skeleton-rng.md:104"
+   ],
+   "issue": "",
+   "about": [],
+   "tier": ""
+  },
+  {
+   "id": "exp-c-calls-of-the-others",
+   "what": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
+   "between": [
+    "the 19 module-level signatures that stayed incomplete",
+    "the calls of the other six modules"
+   ],
+   "status": "open",
+   "registry": "EXP-C: record the calls of the other six modules",
+   "kind": "step",
+   "closes_when": "The calls are recorded and the count is written in the experiment's note.",
+   "evidence": [
+    "docs/research/exp/c/2026-12-10-skeleton-rng.md:223"
+   ],
+   "issue": "",
+   "about": [],
+   "tier": ""
+  },
+  {
+   "id": "exp-c-oracle",
+   "what": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
+   "between": [
+    "the rule of the harness (the model never sees a recorded result)",
+    "the paper's placeholder with its input-output steps"
+   ],
+   "status": "open",
+   "registry": "Decision for the owner before the third arm",
+   "kind": "decision",
+   "closes_when": "The owner's word on the oracle held out, before the third arm runs.",
+   "evidence": [
+    "docs/research/exp/c/2026-12-10-skeleton-rng.md:232"
    ],
    "issue": "",
    "about": [],

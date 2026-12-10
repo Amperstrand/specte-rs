@@ -15,9 +15,11 @@ bench or a board.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -70,12 +72,12 @@ def put(root: Path, rel: str, data) -> None:
     path.write_text(data if isinstance(data, str) else json.dumps(data, indent=1) + "\n", encoding="utf-8")
 
 
-def flows(root: Path, transitions: list[dict]) -> None:
+def flows(root: Path, transitions: list[dict], commands: list[dict] | None = None) -> None:
     put(root, "spec/flows/main.json", {
         "states": {"boot": {"screen": "home"}, "away": {"screen": "home"}},
         "transitions": transitions,
-        "commands": [{"id": "ping", "request": "ping"}, {"id": "showaddr", "request": "showaddr"},
-                     {"id": "secret", "request": "hush:", "prefix": "hush:"}],
+        "commands": commands or [{"id": "ping", "request": "ping"}, {"id": "showaddr", "request": "showaddr"},
+                                 {"id": "secret", "request": "hush:", "prefix": "hush:"}],
     })
 
 
@@ -232,11 +234,34 @@ class ATreeMadeForTheTest(unittest.TestCase):
         n["invariants"][0]["proof"] = [{"file": "e/tests.rs", "test": "no_such_test"}]
         save_note(self.root, n)
         self.refused("no test function `no_such_test`")
-        n["invariants"][0]["proof"] = [{"file": "e/tests.rs", "test": "the_value_is_judged"}]
+        n["invariants"][0]["proof"], n["invariants"][0]["partial"] = [{"file": "e/tests.rs", "test": "the_value_is_judged"}], ""
         save_note(self.root, n)
         ledger = ob.build(self.root)
         self.assertFalse(any(e["category"] == "invariant" for e in ledger["obligations"]))
         self.assertIn("e/tests.rs:6 (`the_value_is_judged`)", ob.render(ledger))
+        # proven in part: what is proven is cited, and what stays is owed, in course
+        n["invariants"][0]["partial"] = "Two differences stay."
+        save_note(self.root, n)
+        owed = [e for e in ob.build(self.root)["obligations"] if e["category"] == "invariant"]
+        self.assertEqual([(e["id"], e["status"], e["partial"], e["evidence"][0]) for e in owed],
+                         [("INV.one", "in course", "Two differences stay.", "e/tests.rs:6 (`the_value_is_judged`)")])
+        page = ob.render(ob.build(self.root))
+        self.assertIn("what stays of: One thing holds.", page)
+        self.assertIn("e/tests.rs:6 (`the_value_is_judged`)", page)
+        n["invariants"][0]["proof"] = []
+        save_note(self.root, n)
+        self.refused("invariant 'INV.one': its proof is a test the tree has, or `none`")
+        n["invariants"][0]["proof"] = "none"
+        # a divergence is not closed on a word alone
+        n["divergences"][0]["status"] = "closed"
+        save_note(self.root, n)
+        self.refused("divergence 'one': a closed one says who closed it")
+        n["divergences"][0]["closed_by"] = "the owner, on #9"
+        save_note(self.root, n)
+        self.refused("divergence 'one': a closed one says who closed it")
+        n["divergences"][0]["evidence"] = [{"file": "e/src.rs", "find": "pub fn main"}]
+        save_note(self.root, n)
+        self.assertFalse(any(e["id"] == "DIV.one" for e in ob.build(self.root)["obligations"]))
 
     def test_who_judges_the_value_a_story_cannot_see(self) -> None:
         put(self.root, "e/tests.rs", "#[test]\nfn the_address_is_the_key_s() {\n    assert!(true);\n}\n")
@@ -275,10 +300,55 @@ class ATreeMadeForTheTest(unittest.TestCase):
         save_note(self.root, n)
         ledger = ob.build(self.root)
         self.assertEqual(ledger["stories"]["s.1"]["judged"], "nowhere")
-        story(self.root, PING)  # the journal's step is not a host step any more: nothing is compared
+        story(self.root, PING + [{"action": "click", "label": "Go"}])  # the journal's step is no request of the host: nothing is compared
         self.assertEqual(ob.build(self.root)["stories"]["s.1"]["level"], ["nothing"])
         story(self.root, PING + ASK + [{"action": "host", "request": "ping", "expect": {"response": "pong"}}])  # another step's
         self.assertEqual(ob.build(self.root)["stories"]["s.1"]["level"], ["nothing"])
+        story(self.root, PING)  # the journal names a step the story has not
+        self.refused("s.1: the journal names a step the story has not")
+
+    def test_a_step_judges_a_stand_in_by_what_it_is(self) -> None:
+        flows(self.root, [{"from": "boot", "do": "click", "arg": "Start", "to": "away"}],
+              [{"id": c, "request": c} for c in ("ping", "sign", "addwallet", "signmessage")])
+        sign, add, message = ({"action": "host", "request": r} for r in ("sign cHNidP8", "addwallet Legacy", "signmessage m/84h/1h"))
+        put(self.root, "e/tests.rs", "#[test]\nfn the_review_is_shown_whole() {\n    assert!(true);\n}\n")
+        n = note(self.root)
+        n["elsewhere"]["review"] = [{"file": "e/tests.rs", "test": "the_review_is_shown_whole"}]
+        save_note(self.root, n)
+
+        def stands(*lines: tuple) -> None:
+            put(self.root, "e/journal.tsv", "# by hand\nstory\tstep\tkind\tcall\twhat\n"
+                + "".join("s.1\t%d\t%s\t%s\t%s\n" % line for line in lines))
+            put(self.root, "rust/model/tests/fallbacks.json", {"stories": {"s.1": len({line[1:] for line in lines})}})
+
+        def read() -> tuple:
+            row = ob.build(self.root)["stories"]["s.1"]
+            return row["level"], row["seen"], row["judged"], row["blind"]
+
+        # the text of the review is the panel's; the answer of a flow the user left says nothing of it
+        story(self.root, [dict(sign, expect={"screen": "transaction", "title_prefix": "Inputs:", "response": "error: User cancelled"})])
+        stands((0, "recorded", "review", "psbt"))
+        self.assertEqual(read(), (["shape"], ["shape"], "the story, a shape of it", []))
+        # the signatures are the answer of `sign`, not the text of the review
+        story(self.root, [dict(sign, expect={"screen": "transaction", "response_psbt_sigs_like": "cHNidP8/signed"})])
+        stands((0, "recorded", "review", "psbt"), (0, "recorded", "sign", ""))
+        self.assertEqual(read(), (["nothing", "signatures"], ["nothing", "signatures"], "elsewhere", []))
+        # a wallet check is answered and shown: the stronger judges it
+        story(self.root, [dict(add, expect={"title": 'Add wallet "Legacy"?', "response": "error: User cancelled"})])
+        stands((0, "placeholder", "check_wallet", "Legacy"))
+        self.assertEqual(read(), (["value"], ["value"], "the story", []))
+        story(self.root, [dict(add, expect={"response": "success"})])
+        self.assertEqual(read(), (["value"], ["value"], "the story", []))
+        story(self.root, [dict(add, expect={"response": "error: User cancelled"})])
+        self.assertEqual(read(), (["nothing"], ["nothing"], "nowhere", [["placeholder", "check_wallet", "Legacy"]]))
+        # asked at two steps and judged at one: the least says how, the most is said beside, and it is not blind
+        story(self.root, [dict(message, expect={"title": "Sign message?"}), dict(message, expect={"response": "error: User cancelled"})])
+        stands((0, "placeholder", "show_message", "m/84h/1h"), (1, "placeholder", "show_message", "m/84h/1h"))
+        self.assertEqual(read(), (["nothing"], ["value"], "nowhere", []))
+        self.assertIn("`m/84h/1h` not at all (step 1; by value at step 0)", ob.render(ob.build(self.root)))
+        # a call this tool cannot read is refused, not guessed
+        stands((0, "recorded", "mystery", ""))
+        self.refused("a stand-in this tool does not read: mystery")
 
     def test_a_command_is_sent_when_a_story_asks_it_by_its_prefix(self) -> None:
         story(self.root, PING + ASK + [{"action": "host", "request": "hush: abc def"}])
@@ -288,7 +358,7 @@ class ATreeMadeForTheTest(unittest.TestCase):
         self.assertEqual((beside["status"], beside["ledger"], beside["never_status"], beside["never_ledger"]), (2, 3, ["secret"], []))
         self.assertEqual(beside["by_prefix"], {"secret": "hush:"})
         self.assertIn("a story asks `secret` as `hush:`, the `prefix` of its row", ob.render(ledger))
-        story(self.root, [{"action": "host", "request": "nobody home"}])
+        story(self.root, [{"action": "host", "request": "nobody home"}, {"action": "click", "label": "Go"}])
         self.refused("a story sends a request whose first word names no row of the command table")
 
     def test_a_transition_that_needs_a_peripheral_is_found_in_each_of_its_fields(self) -> None:
@@ -411,6 +481,31 @@ class ATreeMadeForTheTest(unittest.TestCase):
         self.assertIn("against the committed ledger: 1 added, 0 closed", said)
         self.assertEqual(ob.build(self.root)["counts"]["not_waived"], 11)
 
+    def test_a_follow_up_the_note_does_not_name_is_owed_and_a_divergence_cites_something(self) -> None:
+        second = "EXP-TWO: another step, not yet a divergence"
+        put(self.root, "docs/research/registry.json", {"follow_up": ["EXP-ONE", second]})
+        lines = (self.root / "docs/research/registry.json").read_text(encoding="utf-8").splitlines()
+        ledger = ob.build(self.root)
+        owed = [e for e in ledger["obligations"] if e["category"] == "divergence"]
+        self.assertEqual([e["id"] for e in owed], ["DIV.one", "DIV.unwritten." + hashlib.sha1(second.encode()).hexdigest()[:10]])
+        self.assertEqual((owed[1]["title"], owed[1]["evidence"], owed[1]["acceptance"]),
+                         (second, [f"docs/research/registry.json:{[i for i, line in enumerate(lines, 1) if second in line][0]}"],
+                          "an entry of port/ledger.json says what it is, between what, and when it closes"))
+        self.assertIn(second, ob.render(ledger))
+        self.assertEqual(ledger["divergences"][0]["evidence"],
+                         [f"docs/research/registry.json:{[i for i, line in enumerate(lines, 1) if 'EXP-ONE' in line][0]}"])
+        n = note(self.root)
+        n["divergences"].append({"id": "two", "between": ["a", "b"], "what": "They differ again.", "closes_when": "They agree.",
+                                 "status": "open", "registry": "EXP-TWO: another step", "evidence": []})
+        save_note(self.root, n)
+        self.assertEqual([e["id"] for e in ob.build(self.root)["obligations"] if e["category"] == "divergence"], ["DIV.one", "DIV.two"])
+        n["divergences"][0]["registry"], n["divergences"][0]["evidence"] = "", []
+        save_note(self.root, n)
+        self.refused("divergence 'one': it cites nothing")
+        n["divergences"][0]["issue"] = "#9"
+        save_note(self.root, n)
+        self.assertEqual(ob.build(self.root)["divergences"][0]["evidence"], ["issue #9"])
+
     def test_the_journal_is_recorded_from_what_the_crate_prints(self) -> None:
         fake = self.root / "fake-bin"
         put(self.root, "fake-bin/cargo", "#!/bin/sh\nprintf 'test result: ok.\\nstand-in\\ts.1\\t3\\tplaceholder\\twallet_address\\t\\n'\n")
@@ -506,6 +601,26 @@ class TheRepository(unittest.TestCase):
         self.assertEqual(set(carried), asked & {e["command"] for e in owed})
         self.assertEqual(carried.get("showaddr"), ["ok", "ok"])
         self.assertIn("`slip77` not judged", self.page)
+
+    def test_the_page_says_of_the_stories_what_the_ledger_says(self) -> None:
+        stands = {e["story"]: e for e in self.owed("stand-in")}
+        said = re.search(r"(\d+) stories pass at tier A through a stand-in beyond the key fixture: (\d+) in the gate and (\d+) in the "
+                         r"nightly suite\. (\d+) of them through a placeholder no expectation of theirs can see", self.page)
+        self.assertIsNotNone(said)
+        total, gate, nightly, blind = map(int, said.groups())
+        self.assertEqual(total, len(stands))
+        self.assertEqual((gate, nightly), (sum(self.ledger["stories"][sid]["tiers"]["A"] == "pass" for sid in stands),
+                                           sum(self.ledger["stories"][sid]["tiers"]["A"] is None for sid in stands)))
+        self.assertEqual(blind, sum(bool(e["blind"]) for e in stands.values()))
+        for sid, e in stands.items():
+            self.assertTrue(all(ob.LEVEL[lv] <= ob.LEVEL[sv] for lv, sv in zip(e["level"], e["seen"])), sid)
+            if e["blind"]:
+                self.assertNotIn(e["judged"], ("the story", "the story, a shape of it"), sid)
+            if e["judged"] == "the story":
+                self.assertGreaterEqual(min(ob.LEVEL[lv] for lv in e["level"]), 2, sid)
+        # a flow the user left compares nothing of the answer the host is given; the review is compared by its title
+        sign = self.ledger["port_map_rows"]["commands.sign"]
+        self.assertEqual((sign["own_answer_compared_by"], sign["own_answer_compared_by_shape"]), (["host.sign_confirm"], ["host.sign_cancel"]))
 
     def test_the_committed_ledger_and_page_are_what_the_tree_gives(self) -> None:
         for path, text in ob.texts(self.ledger).items():

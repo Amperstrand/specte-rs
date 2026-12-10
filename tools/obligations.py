@@ -53,6 +53,7 @@ still gives.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -442,25 +443,51 @@ def commands_of(words: set, commands: dict) -> set[str]:
     return {c for c in commands if c in words or ((commands[c].get("prefix") or "(")[:1] != "(" and commands[c]["prefix"] in words)}
 
 
-RANK = {"response": 3, "response_psbt_sigs_like": 2, "response_regex": 1}
+RANK = {"response": 3, "response_psbt_sigs_like": 2, "response_regex": 1}   # what the host is answered
+SHOWN = {"title": 3, "message": 3, "title_prefix": 1, "title_contains": 1}  # what the panel shows
 HOW = {3: "value", 2: "signatures", 1: "shape", 0: "nothing"}
 LEVEL = {"value": 3, "signatures": 2, "shape": 1, "nothing": 0}
 SAID = {"value": "by value", "signatures": "by its signatures", "shape": "by a shape only", "nothing": "not at all"}
+ANSWERED_BY = ("answer", "sign", "sign_message", "wallet_address", "phrase")  # a stand-in that is the answer the host is given
+SHOWN_BY = ("review", "show_message")                                          # a stand-in that is the text of a screen
+BOTH = ("mnemonic_is_valid", "check_wallet")                                   # answered to the host, and shown
+FIXED_ANSWERS = ("error: User cancelled",)   # the answer of a flow the user left: nothing of the computation
+
+
+def step_ranks(expect: dict) -> tuple[int, int]:
+    """(how a step judges what the host is answered, how it judges what the panel shows): 3 by value,
+    2 by the signatures, 1 by a shape, 0 not at all. `error: User cancelled` is the answer of a flow the
+    user left: it says nothing of the computation."""
+    answered = max((rank for name, rank in RANK.items() if name in expect
+                    and not (name == "response" and expect[name] in FIXED_ANSWERS)), default=0)
+    shown = max((rank for name, rank in SHOWN.items() if name in expect), default=0)
+    return answered, shown
+
+
+def stand_rank(call: str, step: dict) -> int:
+    """How a step judges a stand-in, by what the stand-in is: the text of a screen by what the step expects of the
+    panel; the answer the host is given by what it expects of the answer, at a step that asks the host nothing;
+    both by the stronger."""
+    answered, shown = step_ranks(step.get("expect") or {})
+    if call in SHOWN_BY:
+        return shown
+    if call in BOTH:
+        return max(answered if step.get("action") == "host" else 0, shown)
+    return answered if step.get("action") == "host" else 0
 
 
 def compared_how(story: dict, commands: dict) -> OrderedDict[str, str]:
-    """{command: how the story compares the answer it gets}: `value` (a `response`), `signatures`
-    (`response_psbt_sigs_like`: the partial signatures of a signed PSBT), `shape`
-    (`response_regex` alone). Asked more than once, a command keeps the strongest."""
+    """{command: how the story compares the answer the host is given}: `value` (a `response`),
+    `signatures` (`response_psbt_sigs_like`: the partial signatures of a signed PSBT), `shape`
+    (`response_regex`). Asked more than once, a command keeps the strongest. What a screen shows
+    of the answer is not the answer the host is given: it judges a stand-in, not the row of a command."""
     how: dict[str, int] = {}
     for step in story["steps"]:
-        if step.get("action") != "host":
-            continue
-        expect = step.get("expect") or {}
-        mine = max((rank for name, rank in RANK.items() if name in expect), default=0)
-        if mine:
-            for cmd in commands_of({step["request"].split(" ")[0].split("&")[0]}, commands):
-                how[cmd] = max(how.get(cmd, 0), mine)
+        if step.get("action") == "host":
+            answered = step_ranks(step.get("expect") or {})[0]
+            if answered:
+                for cmd in commands_of({step["request"].split(" ")[0].split("&")[0]}, commands):
+                    how[cmd] = max(how.get(cmd, 0), answered)
     return OrderedDict(sorted((c, HOW[r]) for c, r in how.items()))
 
 
@@ -569,6 +596,10 @@ def build(root: Path = ROOT) -> OrderedDict:
     fallbacks = load(root / FALLBACKS)["stories"]
     journal = read_journal(root / notes["journal"])
     steps = journal_steps(root / notes["journal"])
+    unread = sorted({st[1] for stands in journal.values() for st in stands} - {KEY_FIXTURE, *ANSWERED_BY, *SHOWN_BY, *BOTH})
+    if unread:
+        raise Refused("the journal has a stand-in this tool does not read: " + ", ".join(unread)
+                      + ": say in ANSWERED_BY, SHOWN_BY or BOTH of tools/obligations.py what can judge it")
     fired, seen = replay_stories(spec)
     fired_keys = set().union(*fired.values()) if fired else set()
     seen_states = set().union(*seen.values()) if seen else set()
@@ -688,10 +719,16 @@ def build(root: Path = ROOT) -> OrderedDict:
         cannot_see = [s for s in rests if JOURNAL_KINDS[s[0]] == "placeholder"]
         how = compared_how(story, commands)
         compares = list(how)
-        step_rank = {i: max((rank for name, rank in RANK.items() if name in (st.get("expect") or {})), default=0)
-                     for i, st in enumerate(story["steps"]) if st.get("action") == "host"}
-        level = [HOW[min((step_rank.get(i, 0) for i in steps.get(sid, {}).get(s, ("setup",))), default=0)] for s in rests]
+        if any(isinstance(i, int) and i >= len(story["steps"]) for ss in steps.get(sid, {}).values() for i in ss):
+            raise Refused(f"{sid}: the journal names a step the story has not: record the journal of this tree again")
+        at = [[(i, HOW[stand_rank(s[1], story["steps"][i])] if isinstance(i, int) else "nothing")
+               for i in steps.get(sid, {}).get(s, ("setup",))] for s in rests]
+        level = [HOW[min(LEVEL[lv] for _, lv in a)] for a in at]
+        seen = [HOW[max(LEVEL[lv] for _, lv in a)] for a in at]
+        least = [min(a, key=lambda p: LEVEL[p[1]])[0] for a in at]
+        most = [max(a, key=lambda p: LEVEL[p[1]])[0] for a in at]
         compared = [s for s, lv in zip(rests, level) if LEVEL[lv] >= 2]
+        blind = [s for s, sv in zip(rests, seen) if sv == "nothing" and s in cannot_see]
         judged_elsewhere = {s[2] or s[1]: elsewhere_of(s) for s, lv in zip(rests, level) if LEVEL[lv] <= 1}
         nowhere = sorted(k for k, v in judged_elsewhere.items() if not v)
         verdict = ("" if not rests else "the story" if all(LEVEL[lv] >= 2 for lv in level) else "nowhere" if nowhere
@@ -709,7 +746,7 @@ def build(root: Path = ROOT) -> OrderedDict:
             suite=suites[sid], kind=kind, tiers=tiers, rests_on=[list(s) for s in rests],
             key_fixture=any(s[1] == KEY_FIXTURE for s in stands),
             cannot_see=[list(s) for s in cannot_see], compares=compares, compares_value=[list(s) for s in compared],
-            judged=verdict, level=level, compares_how=how,
+            judged=verdict, level=level, seen=seen, least=least, most=most, blind=[list(x) for x in blind], compares_how=how,
             judged_elsewhere=OrderedDict((k, v) for k, v in judged_elsewhere.items() if v), nowhere=nowhere,
             skipped_for={run["tier"]: run["why"][sid] for run in vouched if run["outcome"][sid] == "skipped"},
             evidence=[f"spec/stories/{story['file']}:{find_line(story_file, quoted(sid))}"]
@@ -725,9 +762,16 @@ def build(root: Path = ROOT) -> OrderedDict:
         proof = "none" if proofs == ["none"] else "; ".join(cite(root, p) for p in proofs)
         sources = [cite(root, r) for r in inv["source"]]
         invariants.append(OrderedDict(inv, proof_where=proof, sources=sources))
+        if not proofs or proofs == [""]:
+            raise Refused(f"invariant {inv['id']!r}: its proof is a test the tree has, or `none`")
         if proof == "none":
             out.append(entry("invariant", inv["id"], inv["statement"], tier=inv["tier"], executors=inv["executors"],
                              evidence=sources, partial=inv.get("partial", "nothing tests it today")))
+        elif inv.get("partial"):
+            # proven in part: what is proven is cited, and what stays is owed
+            out.append(entry("invariant", inv["id"], inv["statement"], tier=inv["tier"], executors=inv["executors"],
+                             evidence=[proof] + sources, proof=proof, partial=inv["partial"], status="in course",
+                             in_course=OrderedDict(who="a test of the tree, in part", issue=inv.get("issue", ""))))
 
     # ---- capabilities: what `!status` and `!identity` say, read from the firmware
     firmware = (root / FIRMWARE).read_text(encoding="utf-8")
@@ -754,7 +798,8 @@ def build(root: Path = ROOT) -> OrderedDict:
             out.append(entry("stand-in", f"STANDIN.{sid}", f"a story whose pass rests on a stand-in: {sid}",
                              evidence=row["evidence"], story=sid, stands=row["rests_on"], cannot_see=row["cannot_see"],
                              compares=row["compares"], compares_how=row["compares_how"], compares_value=row["compares_value"],
-                             judged=row["judged"], level=row["level"],
+                             judged=row["judged"], level=row["level"], seen=row["seen"], least=row["least"], most=row["most"],
+                             blind=row["blind"],
                              judged_elsewhere=row["judged_elsewhere"], nowhere=row["nowhere"],
                              kind_today=row["kind"],
                              why="in the gate " + "; ".join(f"`{w or c}` is a {JOURNAL_KINDS[k]}" for k, c, w in row["rests_on"])))
@@ -871,10 +916,18 @@ def build(root: Path = ROOT) -> OrderedDict:
     for div in notes["divergences"]:
         if div["status"] not in ("open", "closed") or len(div["between"]) != 2:
             raise Refused(f"divergence {div['id']!r}: status is `open` or `closed`, between names two")
+        if div["status"] == "closed" and (not div.get("closed_by") or not div.get("evidence")):
+            raise Refused(f"divergence {div['id']!r}: a closed one says who closed it (`closed_by`) and cites what closed it")
         if div["registry"] and not any(div["registry"] in f for f in follow_up):
             raise Refused(f"divergence {div['id']!r}: the registry no longer carries {div['registry']!r}: say it is closed, or drop it")
         evidence = [cite(root, r) for r in div.get("evidence", [])]
-        divergences.append(OrderedDict(div, evidence=evidence or [f"{REGISTRY}: {div['registry']}"]))
+        if not evidence and div["registry"]:
+            evidence = [f"{REGISTRY}:{find_line(root / REGISTRY, div['registry'])}"]
+        if not evidence and div.get("issue"):
+            evidence = [f"issue {div['issue']}"]   # said on the repository, not in the tree
+        if not evidence:
+            raise Refused(f"divergence {div['id']!r}: it cites nothing: an evidence in the tree, the text of the registry, or an issue")
+        divergences.append(OrderedDict(div, evidence=evidence))
         if div["status"] == "open":
             out.append(entry("divergence", f"DIV.{div['id']}", div["what"], tier=div.get("tier", ""), evidence=divergences[-1]["evidence"],
                              acceptance=div["closes_when"], verification=div.get("verification", "as the entry says"),
@@ -883,7 +936,13 @@ def build(root: Path = ROOT) -> OrderedDict:
                              why=f"between {div['between'][0]} and {div['between'][1]}"))
     for f in follow_up:
         if f.startswith("EXP-") and not any(d["registry"] and d["registry"] in f for d in notes["divergences"]):
-            raise Refused(f"a follow-up of the registry is in no divergence of {NOTES}: {f[:90]!r}")
+            # the registry moved and the note did not: owed as the registry says it, until the note says more
+            out.append(entry("divergence", "DIV.unwritten." + hashlib.sha1(f.encode("utf-8")).hexdigest()[:10], f, tier="",
+                             evidence=[f"{REGISTRY}:{find_line(root / REGISTRY, f[:40])}"],
+                             acceptance=f"an entry of {NOTES} says what it is, between what, and when it closes",
+                             verification="the entry is there, and this obligation is not", executors=[], kind="unwritten",
+                             between=["the registry", NOTES], issue="", about=[],
+                             why="the registry names it; the note does not"))
 
     # ---- the notes: a claim in course, a waiver. The tree is asked first.
     ids = [e["id"] for e in out]
@@ -994,12 +1053,16 @@ def build(root: Path = ROOT) -> OrderedDict:
                            waived=sum(e["status"] == "waived" for e in out), by_category=by_category,
                            stories=OrderedDict(
                                total=len(story_rows), on_a_stand_in=sum(bool(r["rests_on"]) for r in story_rows.values()),
-                               blind=sum(bool(r["cannot_see"]) for r in story_rows.values()),
+                               in_the_gate=sum(bool(r["rests_on"]) and r["tiers"]["A"] == "pass" for r in story_rows.values()),
+                               in_the_nightly=sum(bool(r["rests_on"]) and r["tiers"]["A"] is None for r in story_rows.values()),
+                               blind=sum(bool(r["blind"]) for r in story_rows.values()),
                                comparing=sum(bool(r["compares_value"]) for r in story_rows.values()),
                                comparing_a_shape=sum(r["judged"] == "the story, a shape of it" for r in story_rows.values()),
                                judged_by_the_story=sum(r["judged"] == "the story" for r in story_rows.values()),
                                judged_elsewhere=sum(r["judged"] == "elsewhere" for r in story_rows.values()),
-                               judged_nowhere=sum(r["judged"] == "nowhere" for r in story_rows.values())),
+                               judged_nowhere=sum(r["judged"] == "nowhere" for r in story_rows.values()),
+                               judged_at=OrderedDict((k, sum(r["judged"] in ("the story", "the story, a shape of it") and r["tiers"][k] == "pass"
+                                                                for r in story_rows.values())) for k in "BCD")),
                            port_map=OrderedDict(
                                rows=len(port_rows), done=sum(r["port_map"] == "done" for r in port_rows.values()),
                                done_on_a_stand_in=sum(r["port_map"] == "done" and bool(r["own_answer_in_the_gate"]) for r in port_rows.values()),
@@ -1062,7 +1125,7 @@ def build_units(obligations: list, journeys: list) -> list:
     taken: set = set()
     for e in owed:
         if e["category"] == "invariant":
-            u = unit(f"the test of: {e['title']}", [e["id"]], e["partial"])
+            u = unit(("what stays of: " if e.get("proof") else "the test of: ") + e["title"], [e["id"]], e["partial"])
             if u:
                 u["kind"] = "invariant"
                 units.append(u)
@@ -1083,9 +1146,12 @@ def build_units(obligations: list, journeys: list) -> list:
                 units.append(u)
     taken = {c for u in units for c in u["closes"]}
     plural = lambda n, word, words=None: f"{n} {word if n == 1 else words or word + 's'}"
-    group("stand-in", lambda e: tuple(sorted({s[1] for s in e["cannot_see"]})) or ("a recorded answer",),
-          lambda k, es: f"{plural(len(es), 'story', 'stories')} that pass the gate on a placeholder for {', '.join('`' + x + '`' for x in k)}: make them see it, or say why the other evidence is enough"
-          if k != ("a recorded answer",) else f"{plural(len(es), 'story', 'stories')} that pass the gate on a recorded answer only: make them compare it", taken)
+    group("stand-in", lambda e: (tuple(sorted({x[1] for x in e["cannot_see"]})) or ("a recorded answer",),
+                               not e["blind"] if e["cannot_see"] else e["judged"] in ("the story", "the story, a shape of it")),
+          lambda k, es: f"{plural(len(es), 'story', 'stories')} that pass at tier A on {', '.join('`' + x + '`' for x in k[0])} and compare it: "
+          "keep the comparison where the answer is computed, with the real wallet"
+          if k[1] else f"{plural(len(es), 'story', 'stories')} that pass at tier A on {', '.join('`' + x + '`' for x in k[0])} that no "
+          "expectation of theirs can see: make them see it, or say why the other evidence is enough", taken)
     group("host-command", lambda e: (), lambda k, es: f"{plural(len(es), 'host command')} no story sends: a story for each, judging its answer and its panel", taken)
     group("renderer", lambda e: e["kind"],
           lambda k, es: f"the {len(es)} label rows the view model never draws: draw them, or take them out of the template" if k == "row"
@@ -1120,6 +1186,13 @@ def stands_text(stands: list) -> str:
     return "; ".join(f"{JOURNAL_KINDS[k]} `{w or c}`" for k, c, w in stands) or "nothing of the wallet"
 
 
+def said_of_stand_ins(e: OrderedDict) -> str:
+    """How a story compares each stand-in it rests on: the least of what the steps judge it and, when the
+    steps do not judge it alike, the most beside, with both steps."""
+    return "; ".join(f"`{w or call}` {SAID[lv]}" + (f" (step {lo}; {SAID[sv]} at step {hi})" if lv != sv else "")
+                     for (k, call, w), lv, sv, lo, hi in zip(e["stands"], e["level"], e["seen"], e["least"], e["most"]))
+
+
 def render(ledger: OrderedDict) -> str:
     c, cats = ledger["counts"], ledger["categories"]
     sc, pc, b = c["stories"], c["port_map"], ledger["beside"]
@@ -1148,16 +1221,18 @@ def render(ledger: OrderedDict) -> str:
              if set(ledger["nightly"]) == {x for x, r in rows.items() if r["tiers"]["A"] is None} and ledger["nightly"] else "")
           + "The skipped, and why, are in the table of the runs.", ""]
     if sc["on_a_stand_in"]:
-        L += [f"{sc['on_a_stand_in']} stories pass the gate through a stand-in beyond the key fixture, {sc['blind']} of them through "
-              "a placeholder their expectations cannot see. "
-              f"Of the {sc['on_a_stand_in']}, {sc['judged_by_the_story']} compare the answer with a `response` or a "
-              "`response_psbt_sigs_like` expectation, so their pass at tiers B, C and D judges the computed answer against the legacy's"
-              + (f"; {sc['comparing_a_shape']} of them {'compares' if sc['comparing_a_shape'] == 1 else 'compare'} a shape of it only "
-                 "(`response_regex`), and the value is judged "
-                 "elsewhere" if sc["comparing_a_shape"] else "") + ". "
-              + (f"The other {sc['judged_elsewhere'] + sc['judged_nowhere']} compare nothing of it: for "
-                 f"{sc['judged_elsewhere']} of them an example of the kind of value is judged by a test of the tree or by a check of a "
-                 "journey on the board (named per story), which says nothing of what that story's own screens show; "
+        judged = sc["judged_by_the_story"] + sc["comparing_a_shape"]
+        where = (f" Where these {judged} were run with the real wallet, their pass judges the computed answer against the legacy's: "
+                 f"{sc['judged_at']['B']} of them at tier B, {sc['judged_at']['C']} at tier C, {sc['judged_at']['D']} at tier D." if judged else "")
+        L += [f"{sc['on_a_stand_in']} stories pass at tier A through a stand-in beyond the key fixture: {sc['in_the_gate']} in the gate and "
+              f"{sc['in_the_nightly']} in the nightly suite. {sc['blind']} of them through a placeholder no expectation of theirs can see"
+              + (f", the other {sc['on_a_stand_in'] - sc['blind']} through one they compare" if sc["on_a_stand_in"] - sc["blind"] else "") + ". "
+              f"Of the {sc['on_a_stand_in']}, {sc['judged_by_the_story']} compare every answer they rest on, by value or by its signatures"
+              + (f", and {sc['comparing_a_shape']} compare a shape of it only, the value being judged elsewhere" if sc["comparing_a_shape"] else "")
+              + "." + where + " "
+              + (f"The other {sc['judged_elsewhere'] + sc['judged_nowhere']} have a stand-in the story does not judge, at the step that judges "
+                 f"it least: for {sc['judged_elsewhere']} of them an example of the kind of value is judged by a test of the tree or by a check "
+                 "of a journey on the board (named per story), which says nothing of what that story's own screens show; "
                  if sc["judged_elsewhere"] else "")
               + (f"{sc['judged_nowhere']} have nothing that judges the value." if sc["judged_nowhere"] else
                  "none of them has a value nothing judges."), ""]
@@ -1241,7 +1316,7 @@ def render(ledger: OrderedDict) -> str:
     L += ["", "## Every story: what it rests on, and which tier vouches for it", "",
           "The columns A to D are the pass of the story at that tier (`-`: not proven at tier A, not run on it at B, C and D). The last two say what the pass rests on "
           "at its best tier, and, when a stand-in answered and the story does not compare the value, who judges that value.", ""]
-    L += table(["story", "suite", "what its answers rest on in the gate", "what it cannot see", "what it compares", "who judges the rest", "A", "B", "C", "D", "best evidence"],
+    L += table(["story", "suite", "what its answers rest on in the gate", "what rests on a placeholder", "what it compares", "who judges the rest", "A", "B", "C", "D", "best evidence"],
                [[f"`{sid}`", r["suite"], stands_text(r["rests_on"]),
                  "; ".join(f"`{w or call}`" for k, call, w in r["cannot_see"]) or " ",
                  how_compared(r["compares_how"]), who(r),
@@ -1271,7 +1346,8 @@ def render(ledger: OrderedDict) -> str:
         if waived:
             claimed.append("Waived: " + "; ".join(waived) + ".")
         if cat == "invariant":
-            L += ["The invariants and their proofs. A proof is a test function the tree has, at the line named; `none` is an obligation.", ""]
+            L += ["The invariants and their proofs. A proof is a test function the tree has, at the line named; `none` is an obligation, "
+                  "and a proof with something that stays is one in course.", ""]
             L += table(["invariant", "tier", "statement", "proof", "what there is today"],
                        [[f"`{i['id']}`", i["tier"], i["statement"], i["proof_where"] if i["proof_where"] != "none" else "**none**",
                          i.get("partial", "a test proves it")] for i in ledger["invariants"]])
@@ -1286,9 +1362,9 @@ def render(ledger: OrderedDict) -> str:
                                         "; ".join(f"`{w or call}`" for k, call, w in e["cannot_see"]) or " ",
                                         "; ".join(OrderedDict.fromkeys(x for v in e["judged_elsewhere"].values() for x in v))
                                         or {"the story": " ", "nowhere": "**nowhere**"}.get(e["judged"], " "),
-                                        "; ".join(f"`{w or call}` {SAID[lv]}" for (k, call, w), lv in zip(e["stands"], e["level"])),
+                                        said_of_stand_ins(e),
                                         e["judged"], e["kind_today"]],
-                             ["id", "what it rests on", "what the story cannot see", "how its answer is compared", "judged elsewhere",
+                             ["id", "what it rests on", "what rests on a placeholder", "how its answer is compared", "judged elsewhere",
                               "who judges the value", "best evidence today"]),
                 "host-command": (lambda e: [f"`{e['id']}`", e["title"], e["answer_in_the_gate"], e.get("needs_peripheral") or " ",
                                          "; ".join(e["sent_by_hand"]) or " ",
@@ -1307,17 +1383,21 @@ def render(ledger: OrderedDict) -> str:
             }[cat]
             L += table(heads, [pick(e) for e in es])
             if cat == "stand-in":
-                L += ["", "`how its answer is compared` is read at the step the journal names for each stand-in: by value (a "
-                      "`response` expectation; at tiers B, C and D the computed answer against the legacy's), by its signatures (a "
-                      "`response_psbt_sigs_like` expectation; skipped in the gate, where the answer is the placeholder), by a shape "
-                      "only (a `response_regex`), or not at all. A stand-in that answered at several steps is judged by its weakest. "
-                      "`who judges the value`: `the story` when every stand-in of the story is compared by value or by its "
-                      "signatures; `the story, a shape of it` when what is compared is a shape, and the value is judged elsewhere. "
-                      "`elsewhere` when the story compares "
-                      "nothing of it and an example of the kind of value is judged by a test of the tree, a line of the table of the "
-                      "board tools (`rust/board/tools/commands.py`, report 5), or a check of a journey of the board tools that a "
-                      "record of a journey run in the tree says is true (`journey NAME on COMMIT`: the records are named "
-                      "in the tiers, above). That judges the value, not what this story shows of it. **Nowhere** is a value "
+                L += ["", "`how its answer is compared` is read at the step the journal names for each stand-in, by what that stand-in is. "
+                      "A stand-in that is the answer the host is given is judged by the step's `response` (by value; at tiers B, C and D the "
+                      "computed answer against the legacy's), `response_psbt_sigs_like` (by its signatures; skipped in the gate, where the "
+                      "answer is the placeholder) or `response_regex` (by a shape only). A stand-in that is the text of a screen (`review`, "
+                      "`show_message`) is judged by the step's `title` or `message` (by value) or `title_prefix` (by a shape only); one "
+                      "that is both (`mnemonic_is_valid`, `check_wallet`) by the stronger of the two. `error: User cancelled` is the answer "
+                      "of a flow the user left, and judges nothing. At a step that is no request of the host nothing judges a stand-in but "
+                      "the text of a screen: no expectation of a story holds an address. Asked at "
+                      "more than one step, a stand-in is judged as little as the step that judges it least, and what the step that judges it "
+                      "most says is told beside. `who judges the value`: `the story` when every stand-in of the story is compared by value "
+                      "or by its signatures; `the story, a shape of it` when what is compared is a shape, and the value is judged elsewhere; "
+                      "`elsewhere` when the story leaves a stand-in unjudged and an example of the kind of value is judged by a test of the "
+                      "tree, a line of the table of the board tools (`rust/board/tools/commands.py`, report 5), or a check of a journey "
+                      "of the board tools that a record of a journey run in the tree says is true (`journey NAME on COMMIT`: the records are "
+                      "named in the tiers, above). That judges the value, not what this story shows of it. **Nowhere** is a value "
                       "nothing judges; an empty cell is a story that compares all it went through."]
             if cat == "host-command":
                 L += ["", "The last column is the run of the host's table on the board (report 5): sent by hand once, judged by "
@@ -1473,7 +1553,8 @@ def summary(ledger: OrderedDict, added: list, closed: list) -> str:
     for k, v in ledger["tiers"].items():
         L.append(f"  {k} {v['name']}: " + ", ".join(f"{n} {s}" for s, n in v["stories"].items()) + f" ({v['run']})")
     s, b = c["stories"], ledger["beside"]
-    L.append(f"stories: {s['on_a_stand_in']} pass the gate on a stand-in ({s['blind']} blind, {s['comparing']} comparing the answer, "
+    L.append(f"stories: {s['on_a_stand_in']} pass at tier A on a stand-in ({s['in_the_gate']} in the gate, {s['in_the_nightly']} in the "
+             f"nightly suite; {s['blind']} blind, {s['comparing']} comparing the answer, "
              f"{s['comparing_a_shape']} a shape of it, "
              f"{s['judged_elsewhere']} judged elsewhere, {s['judged_nowhere']} nowhere)")
     L.append(f"port map: {pc['rows']} rows, {pc['done']} done, {pc['done_on_a_stand_in']} done on a stand-in, {pc['no_evidence']} no evidence")

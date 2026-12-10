@@ -57,11 +57,37 @@
       "source": [
         {
           "file": "rust/crypto/README.md",
-          "find": "The hosts of the legacy are off from the boot until the PIN is set or entered"
+          "find": "The device is closed to its host until the PIN is set or entered"
         }
       ],
-      "proof": "none",
-      "partial": "the lock after the first unlock: `a_locked_device_answers_nothing_until_it_is_unlocked` (rust/crypto/src/lib.rs). At the boot there is nothing: the port answers the host from its first screen, and the Confirm of a request loads a key before any PIN is entered (rust/crypto/README.md, Known limits; #143)"
+      "proof": [
+        {
+          "file": "rust/model/tests/session_authz.rs",
+          "test": "the_device_is_closed_to_its_host_until_the_pin_is_set"
+        },
+        {
+          "file": "rust/model/tests/session_authz.rs",
+          "test": "every_command_is_refused_while_the_device_is_closed_and_no_screen_opens"
+        },
+        {
+          "file": "rust/crypto/tests/session_authz.rs",
+          "test": "every_command_is_refused_while_the_device_is_closed"
+        },
+        {
+          "file": "rust/crypto/tests/session_authz.rs",
+          "test": "the_wallet_is_asked_nothing_while_the_device_is_closed"
+        },
+        {
+          "file": "rust/crypto/tests/session_authz.rs",
+          "test": "no_key_is_loaded_and_nothing_is_signed_before_the_pin"
+        },
+        {
+          "file": "rust/board/device/tests/session_authz.rs",
+          "test": "from_its_pin_pad_the_device_answers_the_host_with_the_refusal_alone"
+        }
+      ],
+      "partial": "Two differences stay, each a decision for the owner (#149): the port serves USB in the init menu, where the PIN is entered and no key is loaded, and a closed device answers the line of a locked device where the legacy answers nothing at all.",
+      "issue": "#149"
     },
     {
       "id": "INV.entropy-whole-or-none",
@@ -739,22 +765,22 @@
     },
     {
       "id": "hosts-before-pin",
-      "what": "The hosts of the legacy are off from the boot until the PIN is set or entered; the port answers the host from its first screen: a request opens its screen over the PIN pad of the boot, and its Confirm loads a key before any PIN is entered.",
+      "what": "The hosts of the legacy are off from the boot until the PIN is set or entered. The port is closed to its host for as long, by the model, and two differences stay: the port serves USB in the init menu, where the PIN is entered and no key is loaded (the legacy enables its QR and SD hosts there only), and a closed device answers the line of a locked device where the legacy answers nothing at all.",
       "between": [
         "the hosts of the legacy",
         "the host session of the port"
       ],
       "status": "open",
       "registry": "",
-      "kind": "finding",
-      "closes_when": "`INV.host-off-until-pin` holds and has its test (#143): the table of every command in every session state, with negative assertions.",
+      "kind": "decision",
+      "closes_when": "The owner's word on each of the two differences: the port does as the legacy, or the difference is written down as accepted.",
       "evidence": [
         {
           "file": "rust/crypto/README.md",
-          "find": "The hosts of the legacy are off from the boot until the PIN is set or entered"
+          "find": "stay, and each is a decision for the owner"
         }
       ],
-      "issue": "#143",
+      "issue": "#149",
       "about": [
         "INV.host-off-until-pin"
       ],
@@ -986,7 +1012,8 @@
       ],
       "issue": "",
       "about": [],
-      "tier": "A"
+      "tier": "A",
+      "closed_by": "the fix of #84, on main (the note of the transition of the rename screen)"
     },
     {
       "id": "row-title-unreached",
@@ -1155,6 +1182,111 @@
       "kind": "decision",
       "closes_when": "The owner's word: installed into the shared bin and run, or refused.",
       "evidence": [],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "exp-c-step-2",
+      "what": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
+      "between": [
+        "the harness with the skeleton in its prompt",
+        "the harness as it is (the baseline)"
+      ],
+      "status": "open",
+      "registry": "EXP-C step 2: one run of src/rng.py",
+      "kind": "step",
+      "closes_when": "The run is made, and its attempts, tokens, time and changed lines are written beside the baseline.",
+      "evidence": [
+        {
+          "file": "docs/research/exp/c/2026-12-10-skeleton-rng.md",
+          "find": "done in 3 attempts"
+        }
+      ],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "exp-c-third-arm",
+      "what": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
+      "between": [
+        "the skeleton alone",
+        "the skeleton with a replay of the recorded calls"
+      ],
+      "status": "open",
+      "registry": "EXP-C, a third arm after Table 4",
+      "kind": "step",
+      "closes_when": "The third arm is run against the skeleton alone, after the owner's decision on the oracle (the divergence `exp-c-oracle`).",
+      "evidence": [
+        {
+          "file": "docs/research/exp/c/2026-12-10-skeleton-rng.md",
+          "find": "its Table 4"
+        }
+      ],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "exp-c-methods-untyped",
+      "what": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
+      "between": [
+        "the signatures the generator emits",
+        "the methods of the legacy's modules"
+      ],
+      "status": "open",
+      "registry": "EXP-C: methods get no signature",
+      "kind": "finding",
+      "closes_when": "The generator gives a method its signature, or the experiment says what share of the port it leaves without one.",
+      "evidence": [
+        {
+          "file": "docs/research/exp/c/2026-12-10-skeleton-rng.md",
+          "find": "61 methods in classes"
+        }
+      ],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "exp-c-calls-of-the-others",
+      "what": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
+      "between": [
+        "the 19 module-level signatures that stayed incomplete",
+        "the calls of the other six modules"
+      ],
+      "status": "open",
+      "registry": "EXP-C: record the calls of the other six modules",
+      "kind": "step",
+      "closes_when": "The calls are recorded and the count is written in the experiment's note.",
+      "evidence": [
+        {
+          "file": "docs/research/exp/c/2026-12-10-skeleton-rng.md",
+          "find": "19 of 43 module-level functions incomplete"
+        }
+      ],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "exp-c-oracle",
+      "what": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
+      "between": [
+        "the rule of the harness (the model never sees a recorded result)",
+        "the paper's placeholder with its input-output steps"
+      ],
+      "status": "open",
+      "registry": "Decision for the owner before the third arm",
+      "kind": "decision",
+      "closes_when": "The owner's word on the oracle held out, before the third arm runs.",
+      "evidence": [
+        {
+          "file": "docs/research/exp/c/2026-12-10-skeleton-rng.md",
+          "find": "its Table 4"
+        }
+      ],
       "issue": "",
       "about": [],
       "tier": ""
@@ -1542,11 +1674,6 @@
       "status": "in course",
       "who": "the lane tx-review (change 1 of #144)",
       "issue": "#144"
-    },
-    "INV.host-off-until-pin": {
-      "status": "in course",
-      "who": "the lane session-authz",
-      "issue": "#143"
     },
     "DIV.hosts-before-pin": {
       "status": "in course",
