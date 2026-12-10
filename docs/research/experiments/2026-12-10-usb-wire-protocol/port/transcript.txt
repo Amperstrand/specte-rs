@@ -3,33 +3,31 @@
 --- a command ended by CRLF
 > b'hello\r\n'
 < + 0.000s b'ACK\r\n'
-< + 0.013s b"error: Can't find matching app for this request:\n\n b'hello'\r\n"
+< + 0.012s b"error: Can't find matching app for this request:\n\n b'hello'\r\n"
     known (#176)
 --- a command ended by a line feed alone
 > b'hello\n'
 < + 0.000s b'ACK\r\n'
-< + 0.000s b"error: Can't find matching app for this request:\n\n b'hello'"
-< + 0.000s b'\r\n'
+< + 0.000s b"error: Can't find matching app for this request:\n\n b'hello'\r\n"
     known (#176)
 --- a command ended by a carriage return alone
 > b'hello\r'
 < + 0.000s b'ACK\r\n'
-< + 0.000s b"error: Can't find matching app for this request:\n\n b'hello'\r\n"
+< + 0.001s b"error: Can't find matching app for this request:\n\n b'hello'\r\n"
     known (#176)
 --- the client's form: the start-over and the command in one write
 > b'\r\n\r\ngetlabel\r\n'
 < + 0.000s b'ACK\r\n'
-< + 0.000s b'Specter-DIY'
-< + 0.000s b'\r\n'
+< + 0.000s b'Specter-DIY\r\n'
     same
 --- an empty command answers an empty line
 > b'\r\n'
-< + 0.000s b'ACK\r\n\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b'\r\n'
     same
 --- the client's form of an empty command
 > b'\r\n\r\n\r\n'
-< + 0.000s b'ACK\r\n'
-< + 0.000s b'\r\n'
+< + 0.000s b'ACK\r\n\r\n'
     same
 --- the start-over alone leaves an empty command under way
 > b'\r\n\r\n'
@@ -47,8 +45,7 @@
 > b'getlabel and ju'
 > b'\r\n\r\ngetlabel\r\n'
 < + 0.401s b'ACK\r\n'
-< + 0.401s b'Specter-DIY'
-< + 0.401s b'\r\n'
+< + 0.401s b'Specter-DIY\r\n'
     same
 --- what follows the start-over is kept until its end
 > b'old\r\n\r\ngetla'
@@ -59,8 +56,8 @@
 --- two line feeds start over
 > b'hello\n\ngetlabel\n'
 < + 0.000s b'ACK\r\n'
-< + 0.001s b'Specter-DIY'
-< + 0.001s b'\r\n'
+< + 0.000s b'Specter-DIY'
+< + 0.000s b'\r\n'
     same
 --- two carriage returns start over
 > b'hello\r\rgetlabel\r'
@@ -70,7 +67,7 @@
 --- a carriage return ends a command that holds two line feeds
 > b'hello\n\ngetlabel\r'
 < + 0.000s b'ACK\r\n'
-< + 0.000s b"error: Can't find matching app for this request:\n\n b'hello\\n\\ngetlabel'\r\n"
+< + 0.001s b"error: Can't find matching app for this request:\n\n b'hello\\n\\ngetlabel'\r\n"
     known (#176)
 --- CRLF ends the command before two line feeds start over
 > b'getlabel\n\ngetlabel\r\n'
@@ -85,8 +82,7 @@
 --- of two commands in one read the second is thrown away
 > b'hello\r\ngetlabel\r\n'
 < + 0.000s b'ACK\r\n'
-< + 0.000s b"error: Can't find matching app for this request:\n\n b'hello'"
-< + 0.000s b'\r\n'
+< + 0.000s b"error: Can't find matching app for this request:\n\n b'hello'\r\n"
     known (#176)
 --- an end that comes in two reads ends two commands
 > b'getlabel\r'
@@ -94,8 +90,7 @@
 < + 0.000s b'ACK\r\n'
 < + 0.000s b'Specter-DIY'
 < + 0.000s b'\r\n'
-< + 0.400s b'ACK\r\n'
-< + 0.400s b'\r\n'
+< + 0.400s b'ACK\r\n\r\n'
     same
 --- three carriage returns: a start-over, then an empty command
 > b'hello\r\r\r'
@@ -139,22 +134,20 @@
 > b'abandon abandon abandon abandon abandon abandon abandon abandon '
 > b'abandon abandon abandon about'
 > b'\r\n'
-< + 0.801s b'ACK\r\n'
-< + 1.903s b'error: User cancelled'
-< + 1.903s b'\r\n'
+< + 0.802s b'ACK\r\n'
+< + 1.904s b'error: User cancelled\r\n'
     same
 --- set_mnemonic from a host: no app takes it
 > b'set_mnemonic abandon abandon abandon abandon abandon abandon aba'
 > b'ndon abandon abandon abandon abandon about'
 > b'\r\n'
 < + 0.801s b'ACK\r\n'
-< + 0.801s b"error: Can't find matching app for this request:\n\n b'set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon'\r\n"
+< + 0.802s b"error: Can't find matching app for this request:\n\n b'set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon'\r\n"
     known (#176)
 --- the acknowledgement comes before the user is asked
 > b'setlabel Home\r\n'
 < + 0.000s b'ACK\r\n'
-< + 1.102s b'Home'
-< + 1.102s b'\r\n'
+< + 1.102s b'Home\r\n'
     same
 --- the label the user confirmed
 > b'getlabel\r\n'
@@ -182,13 +175,11 @@
 --- a label of spaces alone is nothing
 > b'setlabel   \r\n'
 < + 0.000s b'ACK\r\n'
-< + 0.000s b'error: Device label cannot be empty'
-< + 0.000s b'\r\n'
+< + 0.000s b'error: Device label cannot be empty\r\n'
     same
 --- the label is still the one confirmed
 > b'getlabel\r\n'
 < + 0.000s b'ACK\r\n'
-< + 0.000s b'Home'
-< + 0.000s b'\r\n'
+< + 0.000s b'Home\r\n'
     same
 32 cases: 21 the same bytes, 0 of the same shape, 10 a known difference with its issue, 1 a difference of the recorded stand-in, 0 a difference that is new

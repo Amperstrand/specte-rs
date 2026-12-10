@@ -1,9 +1,24 @@
 {
- "lane": "vusb, ai-legion-small, worktree ~/specte-virt/worktrees/specte-rs-vusb, branch board/usb-wire-protocol",
- "head_at_the_run": "1140957edd775aeac12c65667e2789ea09cdf2ac",
- "main_merged": "d5dba702c6abe839188d7b13653a063ebbdebfb8",
- "made_from": "2a6c24c",
- "pull_request": 178,
+ "lane": "vusb, ai-legion-small, worktree ~/specte-virt/worktrees/specte-rs-vusb, branch board/usb-wire-protocol, pull request #178",
+ "tree_the_evidence_ran_on": {
+  "commit": "8209ed37fa9bb90728186b835277cd3f3a52e979",
+  "what": "the merge of origin/main 37fb6b1 into the branch, after f1896c3 (the console tool mended); rust/board/tools/usb_wire.py is the same at the head"
+ },
+ "main_merged": {
+  "37fb6b1": "37fb6b17fd6a5bfd8e94fbf60c88c141596c19d0"
+ },
+ "made_from": {
+  "2a6c24c": "the commit of main the branch was made from"
+ },
+ "the_runs_utc": {
+  "record": "began 2026-12-10T22:26:32Z, wrote the vectors at 2026-12-10T22:27:31Z",
+  "replay": "began 2026-12-10T22:28:41Z",
+  "prove": "began 2026-12-10T22:28:47Z",
+  "ended": "2026-12-10T22:30:48Z",
+  "readme_check": "2026-12-10T22:35Z",
+  "earlier_evidence": "of 16:55Z, 17:11Z and 19:00Z, replaced by this run"
+ },
+ "under": "the memory ceiling of ~/specte-virt/lanes/bounded.sh (6G) and CARGO_BUILD_JOBS=4, since the reboot of the host at 21:52Z",
  "oracle": {
   "code": "frozen",
   "application": {
@@ -20,7 +35,7 @@
    "sha256": "38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e",
    "built": "2026-12-10 16:06"
   },
-  "recorded": "2026-12-10T16:56:46Z",
+  "recorded": "2026-12-10T22:27:31Z",
   "state": "the test mnemonic of the stories at its main menu, regtest; a label is set by one of the cases and stays for those after it"
  },
  "the_port": {
@@ -45,33 +60,43 @@
    "wallet": true
   }
  },
- "times_utc": {
-  "record_and_replay": "2026-12-10T16:55:49Z to 16:58Z (record wrote at 2026-12-10T16:56:46Z)",
-  "prove": "2026-12-10T17:11:19Z",
-  "readme_check": "2026-12-10T17:13:57Z"
- },
  "tools": {
-  "rustc": {
-   "in rust/board (the pin of rust-toolchain.toml)": "rustc 1.100.1 (20ddd0171 2026-11-25)",
-   "elsewhere on the PATH": "rustc 1.99.0 (b940084d7 2026-09-28)"
-  },
+  "rustc in rust/board (the pin of rust-toolchain.toml)": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "rustc elsewhere on the PATH": "rustc 1.99.0 (b940084d7 2026-09-28)",
   "python": "Python 3.12.3",
   "hwi": "3.2.0",
-  "socat": "socat by Gerhard Rieger and contributors - see www.dest-unreach.org socat version 1.8.0.0 on 03 Jul 2026 12:45:49",
-  "bitcoind": "Bitcoin Core version v27.1.0"
+  "socat": "socat version 1.8.0.0 on 03 Jul 2026 12:45:49",
+  "bitcoind": "Bitcoin Core version v27.1.0\nCopyright (C) 2009-2024 The Bitcoin Core developers\n\nPlease contribute if you find Bitcoin Core useful. Visit\n<https://bitcoincore.org/> for further information about the software.\nThe source code is available from <https://github.com/bitcoin/bitcoin>.\n\nThis is experimental software.\nDistributed under the MIT software license, see the accompanying file COPYING\nor <https://opensource.org/licenses/MIT>"
+ },
+ "counts": {
+  "cases_of_the_vectors": 32,
+  "replay": {
+   "same": 21,
+   "shape": 0,
+   "stand_in": 1,
+   "known": 10,
+   "new": 0
+  },
+  "checks_of_the_proof": "27 of 27 true",
+  "twelve_transactions": "5 of 12 the same bytes; the port's R of 256 bits in 7, the oracle's in 0"
  },
  "firmware_release_wallet_feature": {
-  "text": 1677828,
+  "text": 1705444,
   "data": 84,
   "bss": 8384,
-  "left_of_2097152": 419240,
-  "with_the_codec_out_of_the_crate": "the same figures; no symbol of specte_device::wire in the image",
-  "built": "cargo build --release -p specte-board --features wallet, opt-level s, plainly in the worktree"
+  "left_of_2097152": 391624,
+  "with_the_codec_out_of_the_crate": "the same figures (both built at this head); no symbol of specte_device::wire in the image",
+  "built": "cargo build --release -p specte-board --features wallet, plainly in the worktree, in rust/board: the profile of rust/board/Cargo.toml, opt-level = s (the workspace above, rust/Cargo.toml, has z and does not govern this build)"
  },
  "findings": {
   "#176": "the echo of a request no app knows",
   "#181": "high R in the signatures of the port",
-  "#182": "the signed PSBT keeps the non-witness UTXO and the derivations"
+  "#182": "the signed PSBT keeps the non-witness UTXO and the derivations",
+  "the stand-in": "the recorded wallet answers success to a valid getrandom count: said, not fixed"
  },
- "checks_of_the_proof": "27 of 27 true"
+ "not_run": [
+  "tools/gate.sh (it runs at the integration)",
+  "tools/status.py (the legacy's f469-disco submodule, where the harness takes embit, is not checked out under any reference root of this host)",
+  "Sparrow, or any wallet software"
+ ]
 }

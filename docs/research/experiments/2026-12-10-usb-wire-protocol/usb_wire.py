@@ -118,6 +118,8 @@ CASES: list[tuple[str, list[bytes], list[tuple[int, str | None, object]]]] = [
      [(2, None, LABEL)]),
     ("two line feeds start over", [b"hello\n\ngetlabel\n"], [(1, None, LABEL)]),
     ("two carriage returns start over", [b"hello\r\rgetlabel\r"], [(1, None, LABEL)]),
+    ("a carriage return ends a command that holds two line feeds", [b"hello\n\ngetlabel\r"],
+     [(1, None, UNKNOWN)]),                                                                # usb.py:124
     ("CRLF ends the command before two line feeds start over", [b"getlabel\n\ngetlabel\r\n"],
      [(1, None, UNKNOWN)]),                                                                # usb.py:124-142
     ("CRLF is looked for before two carriage returns start over", [b"getlabel\r\rgetlabel\r\n"],
@@ -131,7 +133,7 @@ CASES: list[tuple[str, list[bytes], list[tuple[int, str | None, object]]]] = [
     ("a command with no end is no command", [b"getlabel"], []),                            # usb.py:119-121
     ("a command longer than a read comes in reads of 64 bytes",
      reads_of(b"x" * 150) + [b"\r\n"], [(4, None, UNKNOWN)]),                              # usb.py:110
-    ("over 240 bytes the legacy echoes the hundred bytes that follow them",                 # specter.py:645, :707
+    ("over 240 bytes the legacy echoes the hundred bytes that follow them",                 # specter.py:653, :707
      reads_of(b"y" * 240 + b"z" * 100 + b"w" * 60) + [b"\r\n"],
      [(8, None, b"error: Can't find matching app for this request:\n\n b'" + b"z" * 100 + b"'\r\n")]),
     ("the wallets of the device", [b"listwallets\r\n"], [(1, None, ANY)]),
@@ -303,10 +305,16 @@ class Oracle:
         from specter_harness.device import DeviceSession  # the harness starts the simulator
         legacy_root = os.environ.get("SPECTER_LEGACY_ROOT")
         self.scratch = Path(tempfile.mkdtemp(prefix="usb-wire-oracle-"))
-        self.session = DeviceSession(target="legacy_sim", legacy_root=legacy_root,
-                                     artifacts=self.scratch, log_path=out / "simulator.log")
-        self.sim = self.session._backend
-        self.to_the_menu()
+        self.session = None
+        try:
+            self.session = DeviceSession(target="legacy_sim", legacy_root=legacy_root,
+                                         artifacts=self.scratch, log_path=out / "simulator.log")
+            self.sim = self.session._backend
+            self.to_the_menu()
+        except BaseException:
+            # the simulator is up from the first line on: it does not outlive a start that failed
+            self.close()
+            raise
 
     def to_the_menu(self) -> None:
         session = self.session
@@ -330,7 +338,8 @@ class Oracle:
         return ask(ORACLE, writes, tap=(lambda: self.tap(tap)) if tap else None, tap_name=tap, **how)
 
     def close(self) -> None:
-        self.session.close()
+        if self.session is not None:
+            self.session.close()
         shutil.rmtree(self.scratch, ignore_errors=True)
 
 
@@ -340,17 +349,23 @@ class Port:
     def __init__(self, address: tuple[str, int], real: bool = False, out: Path | None = None):
         more = [f"--usb={address[0]}:{address[1]}"] + (["--wallet=real"] if real else [])
         self.address = address
-        self.port = console.LoopbackPort("regtest", more=more)
-        self.port.quiet_seconds = QUIET
         self.out = out if out is not None else Path(tempfile.mkdtemp(prefix="usb-wire-port-"))
         self.out.mkdir(parents=True, exist_ok=True)
-        self.device = journey.Device(self.port, self.out, restart=None)
-        with contextlib.redirect_stdout(sys.stderr):  # the boot report is the harness's to print
-            up = console.wait_for_boot(self.port, 20)
-        if not up:
+        self.port = None
+        self.device = None
+        try:
+            self.port = console.LoopbackPort("regtest", more=more)
+            self.port.quiet_seconds = QUIET
+            self.device = journey.Device(self.port, self.out, restart=None)
+            with contextlib.redirect_stdout(sys.stderr):  # the boot report is the harness's to print
+                up = console.wait_for_boot(self.port, 20)
+            if not up:
+                raise WireError("the loopback did not come up")
+            self.device.screen = self.device.command('{"cmd":"screen"}')
+        except BaseException:
+            # the loopback is a process from its first line on: it does not outlive a failed start
             self.close()
-            raise WireError("the loopback did not come up")
-        self.device.screen = self.device.command('{"cmd":"screen"}')
+            raise
 
     def to_the_menu(self) -> None:
         journey.unlock_with(self.device, WORDS)
@@ -384,8 +399,10 @@ class Port:
         return answer
 
     def close(self) -> None:
-        self.device.log.close()
-        self.port.close()
+        if self.device is not None:
+            self.device.log.close()
+        if self.port is not None:
+            self.port.close()
 
 
 def a_free_port() -> tuple[str, int]:
@@ -485,8 +502,9 @@ def same_answer(was: dict, exchange: dict) -> bool:
 
 
 def carry_the_pins(vectors: dict, path: Path) -> int:
-    """What `replay --pin` wrote before stays: the port's reply and the issue of a case, for
-    every case whose name and oracle's answers are what they were. Said: how many were kept."""
+    """What `replay --pin` or `replay --stand-in` wrote before stays: the port's reply, and the
+    issue or the word of the stand-in, for every case whose name and oracle's answers are what
+    they were. Said: how many were kept."""
     if not path.is_file():
         return 0
     try:
@@ -496,14 +514,19 @@ def carry_the_pins(vectors: dict, path: Path) -> int:
     kept = 0
     for case in vectors["cases"]:
         old = before.get(case["name"])
-        if old is None or not old.get("issue") or len(old["exchanges"]) != len(case["exchanges"]):
+        held = old is not None and (is_an_issue(old.get("issue")) or old.get("stand_in")) \
+            and len(old["exchanges"]) == len(case["exchanges"])
+        if not held:
             continue
         if not all(same_answer(was, exchange) for was, exchange in zip(old["exchanges"], case["exchanges"])):
             continue
         for was, exchange in zip(old["exchanges"], case["exchanges"]):
             if "the_port" in was:
                 exchange["the_port"] = was["the_port"]
-        case["issue"] = old["issue"]
+        if is_an_issue(old.get("issue")):
+            case["issue"] = old["issue"]
+        else:
+            case["stand_in"] = old["stand_in"]
         kept += 1
     return kept
 
@@ -528,7 +551,9 @@ def the_body(reply: str) -> str:
 
 def verdicts(case: dict, got: list[dict]) -> list[str]:
     """Of each exchange: `same`, `shape`, `known` (the port's reply is the one the vectors hold
-    for it, with its issue) or `new`. A case with no exchange is `same` when the port made none."""
+    for it, and an issue's number says why), `stand_in` (the same, of a difference of the
+    recorded stand-in that is said and not fixed) or `new`. A case with no exchange is `same`
+    when the port made none."""
     meant = case["exchanges"]
     if not meant:
         return ["same"] if not got else ["new"]
@@ -540,14 +565,25 @@ def verdicts(case: dict, got: list[dict]) -> list[str]:
             out.append("same")
         elif expected.get("shape") and Shape(expected["shape"]).holds(the_body(exchange["reply"])):
             out.append("shape")
-        elif expected.get("the_port") == exchange["reply"] and case.get("issue"):
+        elif expected.get("the_port") == exchange["reply"] and is_an_issue(case.get("issue")):
             out.append("known")
+        elif expected.get("the_port") == exchange["reply"] and case.get("stand_in"):
+            out.append("stand_in")
         else:
             out.append("new")
     return out
 
 
-WORST = {"same": 0, "shape": 1, "known": 2, "new": 3}
+AN_ISSUE = re.compile(r"#\d+")
+
+
+def is_an_issue(text: object) -> bool:
+    """Only an issue's number speaks for a difference of the port (`#176`)."""
+    return isinstance(text, str) and AN_ISSUE.fullmatch(text) is not None
+
+
+WORST = {"same": 0, "shape": 1, "stand_in": 2, "known": 3, "new": 4}
+HELD = ("stand_in", "known")
 
 
 def replay(args) -> int:
@@ -569,22 +605,35 @@ def replay(args) -> int:
             rows.append({"name": case["name"], "oracle": [e["reply"] for e in case["exchanges"]],
                          "port": [e["reply"] for e in got], "verdict": worst, "exchanges": marks})
             print("\n".join(lines_of(case["name"], answer)))
-            print(f"    {worst}" + (f" ({case['issue']})" if worst == "known" else ""), flush=True)
-            if args.pin and worst in ("known", "new") and (not args.only or case["name"] in args.only):
+            why = f" ({case['issue']})" if worst == "known" else ""
+            why = f" (a difference of the recorded stand-in: {case['stand_in']})" if worst == "stand_in" else why
+            print(f"    {worst}{why}", flush=True)
+            if (args.pin or args.stand_in) and worst not in ("same", "shape") \
+                    and (not args.only or case["name"] in args.only):
                 for expected, exchange in zip(case["exchanges"], got):
                     if expected["reply"] != exchange["reply"]:
                         expected["the_port"] = exchange["reply"]
-                case["issue"] = args.pin
-        if args.pin:
+                case.pop("issue", None)
+                case.pop("stand_in", None)
+                if args.pin:
+                    case["issue"] = args.pin
+                else:
+                    case["stand_in"] = args.stand_in
+        if args.pin or args.stand_in:
             VECTORS.write_text(json.dumps(vectors, indent=1) + "\n", encoding="utf-8")
             said = f"the cases named by --only: {sorted(args.only)}" if args.only else "every case"
-            print(f"pinned in {VECTORS}: the port's replies where they differ, as {args.pin!r} ({said})")
+            if args.pin:
+                print(f"pinned in {VECTORS}: the port's replies where they differ, as {args.pin!r} ({said})")
+            else:
+                print(f"pinned in {VECTORS}: the port's replies where they differ ({said}), a "
+                      f"difference of the recorded stand-in: {args.stand_in!r}")
         report = {"began": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "identity": port.say(),
                   "cases": rows}
         (out / "port.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
         count = {name: sum(row["verdict"] == name for row in rows) for name in WORST}
         print(f"{len(rows)} cases: {count['same']} the same bytes, {count['shape']} of the same shape, "
-              f"{count['known']} a known difference, {count['new']} a difference that is new")
+              f"{count['known']} a known difference with its issue, {count['stand_in']} a difference "
+              f"of the recorded stand-in, {count['new']} a difference that is new")
         return 1 if count["new"] else 0
     finally:
         port.close()
@@ -618,6 +667,17 @@ def body(side: dict) -> bytes:
 
 def a_psbt(core: journey.Core) -> bytes:
     return (journey.a_transaction_of_the_device(core) or "").encode("ascii")
+
+
+def reads_as_an_account_key(answer: bytes) -> bool:
+    """Whether an answer is an account key of the test network, as the journey reads one
+    (`journey.xpub_of`: 111 characters of base58, a compressed key), with the version of testnet
+    in front (`tpub`, 0x043587CF on testnet and on regtest alike)."""
+    try:
+        journey.xpub_of(answer.decode("ascii"))
+    except (journey.JourneyError, UnicodeDecodeError, ValueError):
+        return False
+    return answer.startswith(b"tpub")
 
 
 # Where the port differs from the oracle on a signed transaction, and why: the issues of the
@@ -682,12 +742,17 @@ def prove(args) -> int:
     out: Path = args.out
     out.mkdir(parents=True, exist_ok=True)
     address = ("127.0.0.1", args.port)
-    oracle = Oracle(out)
-    port = Port(address, real=True, out=out)
-    core = journey.Core(args.bitcoind)
     checks: dict[str, bool] = {}
     transcript: list[dict] = []
-    try:
+    # nothing that is started outlives the proof, whatever fails after it: each is closed as
+    # soon as the next line is reached, and all of them are closed on the way out, in reverse
+    with contextlib.ExitStack() as started:
+        oracle = Oracle(out)
+        started.callback(oracle.close)
+        port = Port(address, real=True, out=out)
+        started.callback(port.close)
+        core = journey.Core(args.bitcoind)
+        started.callback(core.stop)
         port.to_the_menu()
         report = {"began": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                   "oracle": oracle.say(), "port": port.say(), "the_port_listens_on": list(address),
@@ -718,7 +783,7 @@ def prove(args) -> int:
             row = ask_both(f"xpub {path}", f"xpub {path}\r\n".encode())
             a, b = body(row["oracle"]), body(row["port"])
             same(f"the_xpub_is_equal_{path}", a, b)
-            checks[f"the_xpub_is_an_xpub_{path}"] = len(a) == 111
+            checks[f"the_xpub_reads_as_an_account_key_{path}"] = reads_as_an_account_key(a)
 
         # 3. a transaction of the device's account, confirmed on both: the two answers are
         #    parsed by Core, the signature of every input is the same, and Core takes each to
@@ -817,10 +882,6 @@ def prove(args) -> int:
         for key, value in checks.items():
             print(f"{'ok  ' if value else 'FAIL'} {key}")
         return 0 if all(checks.values()) else 1
-    finally:
-        port.close()
-        core.stop()
-        oracle.close()
 
 
 def main() -> int:
@@ -829,16 +890,29 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True, help="where the transcripts go")
     parser.add_argument("--vectors", type=Path, default=VECTORS,
                         help="record: the file the vectors are written to")
-    parser.add_argument("--pin", metavar="ISSUE",
-                        help="replay: write the port's replies into the vectors where they differ, "
-                             "as a known difference of that issue")
+    held = parser.add_mutually_exclusive_group()
+    held.add_argument("--pin", metavar="ISSUE", type=an_issue,
+                      help="replay: write the port's replies into the vectors where they differ, "
+                           "as a known difference of that issue (#NNN)")
+    held.add_argument("--stand-in", metavar="TEXT",
+                      help="replay: the same, for a difference of the recorded stand-in that is said "
+                           "and not fixed; needs --only, and names why in TEXT")
     parser.add_argument("--only", action="append", default=[], metavar="CASE",
-                        help="replay --pin: pin these cases alone")
+                        help="replay --pin or --stand-in: hold these cases alone")
     parser.add_argument("--port", type=int, default=BESIDE_THE_ORACLE,
                         help="prove: where the port listens beside the oracle")
     parser.add_argument("--bitcoind", default=shutil.which("bitcoind") or "bitcoind")
     args = parser.parse_args()
+    if args.stand_in is not None and not args.only:
+        parser.error("--stand-in names its cases with --only: a difference of the stand-in is held case by case")
     return {"record": record, "replay": replay, "prove": prove}[args.what](args)
+
+
+def an_issue(text: str) -> str:
+    """An issue's number, or argparse's refusal: no other text speaks for a difference."""
+    if not is_an_issue(text):
+        raise argparse.ArgumentTypeError(f"an issue's number, #NNN, not {text!r}")
+    return text
 
 
 if __name__ == "__main__":
