@@ -68,3 +68,13 @@ otherwise in that session. An improvement session uses `docs/prompts/process-imp
   device) are fine and need no issue.
 - Report in English. A session ends with six headings: Outcome, State, Validation, Blockers,
   Next, Cleanup.
+
+## The reasoning effort of a session
+
+The default is the maximum: design, security and anything that touches a file which judges
+the work need it. A simple session goes to the `simple` subagent instead (`opencode.json` in
+this repository: the default model with a low reasoning effort; `--agent simple` on a
+one-shot run, or the subagent `simple` from a session). Simple means short and mechanical:
+the review of one diff, rows of a ledger, a formatting pass, a rename. On 2026-12-10
+reasoning ran at 1.1 to 2.1 times the output of the sessions of this host, all of them on
+one plan.
