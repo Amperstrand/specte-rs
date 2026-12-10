@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# tools/gate.sh from its first line to its last, on a tree where every tool it calls is a
+# stand-in: does the gate say PASS in its three modes when every stand-in answers well, and FAIL
+# when one of them does not? (#166)
+#
+#   tools/test_gate_end_to_end.sh
+#
+# Nothing here is the real gate: no cargo, no Robot and no simulator is started. The stand-ins
+# print what the real ones print at their best, or what a case tells them to, and keep what they
+# were asked. The script is the one of the checkout, copied; so this checks it as it stands.
+# Bash and the coreutils are all it needs.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+# the gate under test: that of the checkout, or the one GATE names (a gate of main, to see a case fail)
+gate=${GATE:-tools/gate.sh}
+[[ -f $gate ]] || { echo "test_gate_end_to_end: $gate is not there"; exit 2; }
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+work="$tmp/work"
+mkdir -p "$work/tools" "$work/.venv/bin" "$work/build" "$work/rust" "$work/target/debug" "$tmp/bin"
+cp "$gate" "$work/tools/gate.sh"
+printf '#!/usr/bin/env bash\nexec "$@"\n' > "$work/tools/netns-exec"   # without the namespace
+cat > "$work/.venv/bin/python" <<'EOF'
+#!/usr/bin/env bash
+# the interpreter of the checkout, answering for every tool the gate calls by its name
+printf '%s\n' "$*" >> "$FAKE_PY_ASKED"
+for a in "$@"; do
+  case "$a" in
+    *compile_spec.py) echo "rust/model/spec.json up to date" ;;
+    *legacy_map.py) echo "legacy 8eab8c3db924: 47 UX items -> ported 6, stubbed 30, specified 5, hardware-only 0, missing 6" ;;
+    *coverage.py) echo "stories: 130" ;;
+    *validate_spec.py) printf '%s\n' "$FAKE_VALIDATE_OUT"; exit "${FAKE_VALIDATE_EXIT:-0}" ;;
+    *sim_identity.py) printf '%s\n' "$FAKE_IDENTITY_OUT"; exit "${FAKE_IDENTITY_EXIT:-0}" ;;
+  esac
+done
+exit 0
+EOF
+cat > "$work/.venv/bin/robot" <<'EOF'
+#!/usr/bin/env bash
+# Robot: keeps what it was asked, prints what a case tells it to
+printf '%s\n' "$*" >> "$FAKE_ROBOT_ASKED"
+if [[ " $* " == *" --dryrun "* ]]; then printf '%s\n' "$FAKE_ROBOT_DRY"; exit "${FAKE_ROBOT_DRY_EXIT:-0}"; fi
+case " $* " in
+  *" SPECTER_TARGET:legacy_sim "*) printf '%s\n' "$FAKE_ROBOT_LEGACY"; exit "${FAKE_ROBOT_LEGACY_EXIT:-0}" ;;
+esac
+printf '%s\n' "$FAKE_ROBOT_OUT"
+exit 0
+EOF
+cat > "$tmp/bin/cargo" <<'EOF'
+#!/usr/bin/env bash
+# cargo: keeps what it was asked, prints what a case tells it to, ends as told
+case " $* " in
+  *" test "*) printf '%s\n' "$FAKE_CARGO_TEST"; exit "${FAKE_CARGO_TEST_EXIT:-0}" ;;
+  *" build "*) printf '%s\n' "$FAKE_CARGO_BUILD"; exit "${FAKE_CARGO_BUILD_EXIT:-0}" ;;
+esac
+echo "cargo: not asked for this: $*" >&2
+exit 2
+EOF
+chmod +x "$work/.venv/bin/python" "$work/.venv/bin/robot" "$tmp/bin/cargo" "$work/tools/netns-exec"
+printf '#!/bin/sh\necho stand-in for the simulator the build made\n' > "$work/target/debug/specte-sim"
+chmod +x "$work/target/debug/specte-sim"
+
+# what the real ones print at their best, from the run of 2026-12-10T15:01 (build/gate.log)
+SUITES=$'6 tests, 6 passed, 0 failed\n24 tests, 24 passed, 0 failed\n38 tests, 38 passed, 0 failed\n4 tests, 4 passed, 0 failed'
+GOOD_RUN=$(printf '%s\n72 tests, 72 passed, 0 failed\n' "$SUITES")
+export FAKE_ROBOT_DRY="$GOOD_RUN" FAKE_ROBOT_OUT="$GOOD_RUN" FAKE_ROBOT_LEGACY="$GOOD_RUN"
+export FAKE_ROBOT_LEGACY_EXIT=0 FAKE_ROBOT_DRY_EXIT=0
+export FAKE_VALIDATE_OUT='spec: 108 states, 272 transitions, 22 menus, 23 screen templates, 18 host commands, 130 stories
+integrity errors: 0, stories failed: 0/130' FAKE_VALIDATE_EXIT=0
+export FAKE_CARGO_TEST=$'test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s\ntest result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s' FAKE_CARGO_TEST_EXIT=0
+export FAKE_CARGO_BUILD="{\"reason\":\"compiler-artifact\",\"package_id\":\"specte-sim\",\"target\":{\"kind\":[\"bin\"],\"name\":\"specte-sim\"},\"executable\":\"$work/target/debug/specte-sim\",\"fresh\":true}" FAKE_CARGO_BUILD_EXIT=0
+export FAKE_IDENTITY_OUT='legacy simulator: /root/src/specter-diy, frozen application
+binary: sha256 38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e, 2588088 bytes
+firmware: fa39eb7f9787, the commit the frozen application names
+spec names: 8eab8c3db924: drift' FAKE_IDENTITY_EXIT=0
+
+# run_gate MODE : the exit status of the gate; its log in $tmp/work/build/gate.log
+run_gate() {
+  (
+    cd "$work" || exit 2
+    export PATH="$tmp/bin:$PATH" FAKE_PY_ASKED="$tmp/py.asked" FAKE_ROBOT_ASKED="$tmp/robot.asked"
+    : > "$tmp/py.asked"; : > "$tmp/robot.asked"
+    bash tools/gate.sh "$1" > "$tmp/console" 2>&1
+  )
+}
+asked() { grep -cF -- "$1" "$tmp/robot.asked"; }   # how many Robot runs were asked for this
+
+cases=0; bad=0
+# ask_of TARGET : what a Robot run of that target is asked. spec is the default of the suites, so
+# its run names no variable: it is known by its output directory.
+ask_of() { case "$1" in spec) echo "build/robot-spec" ;; *) echo "SPECTER_TARGET:$1 " ;; esac; }
+check() {  # check NAME MODE STATUS-WANTED RESULT-WANTED [TARGET | -TARGET]...
+  #   TARGET: Robot ran on it; -TARGET: Robot was not asked to
+  local name="$1" mode="$2" wanted="$3" result="$4" target got last problems=()
+  cases=$((cases + 1))
+  if run_gate "$mode"; then got=0; else got=$?; fi
+  last=$(grep -E '^== gate result:' "$work/build/gate.log" | tail -1)
+  [[ $got -eq $wanted ]] || problems+=("the gate ends with status $got, it must end with $wanted")
+  [[ $last == "== gate result: $result" ]] || problems+=("the last result line of its log is '${last:-none}', it must be '== gate result: $result'")
+  for target in "${@:5}"; do
+    if [[ $target == -?* ]]; then
+      [[ $(asked "$(ask_of "${target#-}")") -eq 0 ]] || problems+=("Robot was asked for target ${target#-}")
+    else
+      [[ $(asked "$(ask_of "$target")") -ge 1 ]] || problems+=("Robot was not asked for target $target")
+    fi
+  done
+  if (( ${#problems[@]} )); then
+    bad=$((bad + 1)); echo "FAIL $name: ${problems[*]}"
+  else
+    echo "ok   $name: $last, status $got"
+  fi
+}
+check "mode all, every stand-in answers well" all 0 PASS spec rust_sim legacy_sim
+check "mode quick, every stand-in answers well" quick 0 PASS spec rust_sim -legacy_sim
+check "mode legacy, every stand-in answers well" legacy 0 PASS -spec -rust_sim legacy_sim
+FAKE_ROBOT_LEGACY=${SUITES}$'\n72 tests, 71 passed, 1 failed' check "a story fails on legacy_sim" all 1 FAIL spec rust_sim legacy_sim
+if grep -qF "GATE FAILED: robot legacy_sim" "$work/build/gate.log"; then
+  echo "ok   the log of the gate names the step that failed"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name the step that failed"
+fi
+cases=$((cases + 1))
+echo "$((cases - bad)) of $cases cases"
+[[ $bad -eq 0 ]]
