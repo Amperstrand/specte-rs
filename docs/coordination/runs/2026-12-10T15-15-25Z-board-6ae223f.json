@@ -1,0 +1,302 @@
+{
+  "manifest": 1,
+  "kinds": [
+    "host table",
+    "image",
+    "journeys",
+    "story suite",
+    "worker"
+  ],
+  "run": {
+    "began": {
+      "value": [
+        {
+          "value": "2026-12-10T15:15:25Z",
+          "from": "image.json:built"
+        },
+        {
+          "value": "2026-12-10T15:18:07Z",
+          "from": "board/board.json:began"
+        },
+        {
+          "value": "2026-12-10T15:19:58Z",
+          "from": "board/journey.json:began"
+        },
+        {
+          "value": "2026-12-10T15:27:01Z",
+          "from": "table/table/commands.json:began"
+        }
+      ]
+    },
+    "result": {
+      "value": [
+        {
+          "value": "PASS",
+          "from": "board/board.json:no error"
+        },
+        {
+          "value": "PASS",
+          "from": "board/journey.json:ok"
+        },
+        {
+          "value": "PASS",
+          "from": "table/table/commands.json:ok"
+        }
+      ]
+    },
+    "mode": {
+      "value": null,
+      "why": "no file of the run says in which mode it ran"
+    }
+  },
+  "tree": {
+    "commit": {
+      "value": "6ae223fb046bc32b8ac3556b653d523fe3bb9a5f",
+      "from": [
+        "image.json:commit"
+      ]
+    },
+    "tree": {
+      "value": "6f6a8ec12c73f89e25f4b2998203fb9aaa483c3a",
+      "from": [
+        "image.json:tree"
+      ]
+    },
+    "differs": {
+      "value": [],
+      "from": [
+        "image.json:differs"
+      ]
+    }
+  },
+  "oracle": {
+    "spec_names": {
+      "value": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+      "from": [
+        "edges.log:summary.identity.spec",
+        "recorded.log:summary.identity.spec",
+        "wallet_types.log:summary.identity.spec",
+        "board/journey.json:identity.spec",
+        "table/table/commands.json:identity.spec"
+      ]
+    },
+    "simulator_names": {
+      "value": null,
+      "why": "no file of the run says which commit the frozen application of the simulator names (the harness keeps identity_info, and the gate's legacy suite writes none of it)"
+    },
+    "legacy_tree": {
+      "value": null,
+      "why": "no file of the run says at which commit the tree of the legacy simulator is"
+    },
+    "binary": {
+      "value": null,
+      "why": "no file of the run says the digest of the simulator binary (bin/micropython_unix)"
+    }
+  },
+  "spec": {
+    "revision": {
+      "value": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+      "from": [
+        "edges.log:summary.identity.spec",
+        "recorded.log:summary.identity.spec",
+        "wallet_types.log:summary.identity.spec",
+        "board/journey.json:identity.spec",
+        "table/table/commands.json:identity.spec"
+      ]
+    },
+    "shape": {
+      "value": null,
+      "why": "no file of the run counts the states, the transitions and the stories of the spec (the gate's log does, in the lines of tools/coverage.py)"
+    }
+  },
+  "toolchain": {
+    "rustc": {
+      "value": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "from": [
+        "image.json:toolchain"
+      ]
+    },
+    "cargo": {
+      "value": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "from": [
+        "image.json:cargo"
+      ]
+    },
+    "pin": {
+      "value": "1.100.1",
+      "from": [
+        "image.json:pin.channel"
+      ]
+    }
+  },
+  "lock": {
+    "value": {
+      "file": "rust/board/Cargo.lock",
+      "sha256": "61f826a909e7da0a480c93c7792be867cfe02b3a4ded3d40d323db6fb505813d"
+    },
+    "from": [
+      "image.json:lock"
+    ]
+  },
+  "suites": [
+    {
+      "name": "edges",
+      "kind": "story suite",
+      "from": [
+        "edges.log:summary.stories: the ok of every story",
+        "edges.log:summary: passed, failed, skipped, not_judged",
+        "edges.log:the lines of the log"
+      ],
+      "complete": true,
+      "traces": null,
+      "tests": 59,
+      "passed": 57,
+      "failed": 0,
+      "skipped": 2,
+      "other": 0
+    },
+    {
+      "name": "host commands",
+      "kind": "host table",
+      "from": [
+        "table/table/commands.json:requests"
+      ],
+      "complete": true,
+      "checks": {
+        "True": 32
+      },
+      "note": "other: requests with no check of the host (a scan, a file of wallet software)",
+      "tests": 23,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "other": 1
+    },
+    {
+      "name": "journeys",
+      "kind": "journeys",
+      "from": [
+        "board/journey.json:journeys"
+      ],
+      "complete": true,
+      "known_fail": 0,
+      "checks": {
+        "True": 56
+      },
+      "note": "other: journeys with no verdict of their own, and those that fail as known (a defect the port still has: journey.py counts them against no exit code); a journey is never skipped",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "other": 0
+    },
+    {
+      "name": "recorded",
+      "kind": "story suite",
+      "from": [
+        "recorded.log:summary.stories: the ok of every story",
+        "recorded.log:summary: passed, failed, skipped, not_judged",
+        "recorded.log:the lines of the log"
+      ],
+      "complete": true,
+      "traces": null,
+      "tests": 38,
+      "passed": 35,
+      "failed": 0,
+      "skipped": 3,
+      "other": 0
+    },
+    {
+      "name": "wallet_types",
+      "kind": "story suite",
+      "from": [
+        "wallet_types.log:summary.stories: the ok of every story",
+        "wallet_types.log:summary: passed, failed, skipped, not_judged",
+        "wallet_types.log:the lines of the log"
+      ],
+      "complete": true,
+      "traces": null,
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "other": 0
+    }
+  ],
+  "executors": [
+    {
+      "name": "board",
+      "from": [
+        "board/board.json:console",
+        "board/journey.json:target",
+        "table/table/commands.json:target"
+      ],
+      "before": {
+        "bytes": 1619596,
+        "crc32": "0xc283e623"
+      },
+      "boots": 1,
+      "board": "STM32F469I-DISCO",
+      "chip": "1E0036000D50315239353020",
+      "entropy": "stm32-rng",
+      "wallet": true,
+      "renderer": "embedded-graphics",
+      "profile": "release"
+    },
+    {
+      "name": "serial",
+      "from": [
+        "edges.log:summary.target",
+        "recorded.log:summary.target",
+        "wallet_types.log:summary.target"
+      ],
+      "board": "STM32F469I-DISCO"
+    }
+  ],
+  "crypto": {
+    "backend": {
+      "value": "specte-wallet",
+      "from": [
+        "board/journey.json:identity.crypto",
+        "table/table/commands.json:identity.crypto"
+      ]
+    }
+  },
+  "image": {
+    "sha256": {
+      "value": "06009610ad930085e92238243810dd6c83d1d3a906f7a991ee65414631ce1348",
+      "from": [
+        "image.json:image.sha256",
+        "board/board.json:image.sha256",
+        "board/journey.json:image_expected.sha256",
+        "table/table/commands.json:image_expected.sha256"
+      ]
+    },
+    "crc32": {
+      "value": "0xe0b03a60",
+      "from": [
+        "image.json:image.crc32",
+        "board/journey.json:identity.image.crc32",
+        "board/journey.json:image_expected.crc32",
+        "table/table/commands.json:identity.image.crc32",
+        "table/table/commands.json:image_expected.crc32"
+      ]
+    },
+    "bytes": {
+      "value": 1631612,
+      "from": [
+        "image.json:image.bytes",
+        "board/journey.json:identity.image.bytes",
+        "board/journey.json:image_expected.bytes",
+        "table/table/commands.json:identity.image.bytes",
+        "table/table/commands.json:image_expected.bytes"
+      ]
+    }
+  },
+  "directory": "/tmp/opencode/specte-coord/m6-6ae223f",
+  "made_in": {
+    "value": null,
+    "why": "/tmp/opencode/specte-coord/m6-6ae223f is in no git checkout"
+  },
+  "made": "2026-12-10T16:15:37Z"
+}

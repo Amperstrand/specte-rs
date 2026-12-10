@@ -57,6 +57,46 @@ For a pull request whose head is `H`:
    with the tree that was gated. When they differ, `main` moved under the merge: run the
    gate on `main` before the next merge and say so in the ledger.
 
+## The manifest of a run
+
+`tools/manifest.py DIR` reads what a run left in `DIR` and writes one JSON file, the
+manifest of that run. It holds the commit and the tree of the checkout, the legacy commit
+as the spec names it and as the running simulator names it, the digest of the simulator
+binary, the revision and the shape of the spec, the toolchain and its pin, the digest of a
+lock file, every suite with its counts (passed, failed, skipped, and what ran without a
+verdict), the executor (the spec model, `rust_sim`, `legacy_sim`, the loopback, the board
+with its chip), the crypto backend and the digest of the image. For every field it names
+the file the value was read from. What a run did not leave is `null` with the reason: a
+manifest takes no value from another run, and none from the checkout it is made in
+(`made_in` names that checkout and fills nothing). A skipped test is never a pass, and two
+files of the run that disagree give no value.
+
+The next run is recorded so:
+
+    tools/manifest.py build --out docs/coordination/runs/<time the run began, UTC>-<what ran>-<commit>.json
+    tools/manifest.py --check docs/coordination/runs/<file>.json --tree <checkout> [--legacy-root <legacy tree>]
+    tools/manifest.py build --record <ledger>.jsonl
+
+The first line is run once the run has ended, and its file is committed with the pull
+request it is evidence for. The second names each fact that agrees with a checkout, each
+that differs, and each the manifest does not state; it exits 1 on a difference and 2 when
+nothing could be compared. The third appends one line to a ledger and rewrites none.
+
+The runs of 2026-12-10 whose files the coordinator had kept (`directory` in each file is
+where they were):
+
+- `2026-12-10T15-15-25Z-board-6ae223f.json`: the image built at `6ae223f` and what ran
+  with it on the board `STM32F469I-DISCO`: 12 journeys passed, 23 requests of the host's
+  table (22 passed, 1 with no check: it asks for a scan), and on the board the suites `recorded` (38
+  stories: 35 passed, 3 skipped), `edges` (59: 57 passed, 2 skipped) and `wallet_types`
+  (4 passed).
+- `2026-12-10T15-42-24Z-gate-165.json`: the gate of #165, `PASS`: 72 tests on each of the
+  spec model, `rust_sim` and `legacy_sim`; 132 stories, 274 transitions, 108 states. It
+  names no commit, no toolchain, no lock and no oracle: the gate writes none of them into
+  `build/` (#82).
+- `2026-12-10T15-46-06Z-image-ce72164.json`: the image built at `ce72164`; the directory
+  holds nothing else.
+
 ## Banking
 
 Work that is finished but uncommitted in a worktree is banked, not reviewed: commit it on

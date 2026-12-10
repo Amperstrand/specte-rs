@@ -1,0 +1,135 @@
+{
+  "manifest": 1,
+  "kinds": [
+    "image"
+  ],
+  "run": {
+    "began": {
+      "value": [
+        {
+          "value": "2026-12-10T15:46:06Z",
+          "from": "image.json:built"
+        }
+      ]
+    },
+    "result": {
+      "value": null,
+      "why": "no file of the run says what it came to"
+    },
+    "mode": {
+      "value": null,
+      "why": "no file of the run says in which mode it ran"
+    }
+  },
+  "tree": {
+    "commit": {
+      "value": "ce721645daf7e84cc7771bec28206c5d9f6500a9",
+      "from": [
+        "image.json:commit"
+      ]
+    },
+    "tree": {
+      "value": "ef5ef09206686956ab73313b75a688a8ab52afc4",
+      "from": [
+        "image.json:tree"
+      ]
+    },
+    "differs": {
+      "value": [],
+      "from": [
+        "image.json:differs"
+      ]
+    }
+  },
+  "oracle": {
+    "spec_names": {
+      "value": null,
+      "why": "no file of the run says which legacy commit the spec names (a device says it in identity.spec; nothing under build/ does)"
+    },
+    "simulator_names": {
+      "value": null,
+      "why": "no file of the run says which commit the frozen application of the simulator names (the harness keeps identity_info, and the gate's legacy suite writes none of it)"
+    },
+    "legacy_tree": {
+      "value": null,
+      "why": "no file of the run says at which commit the tree of the legacy simulator is"
+    },
+    "binary": {
+      "value": null,
+      "why": "no file of the run says the digest of the simulator binary (bin/micropython_unix)"
+    }
+  },
+  "spec": {
+    "revision": {
+      "value": null,
+      "why": "no executor said which spec it ran (a device says it in identity.spec)"
+    },
+    "shape": {
+      "value": null,
+      "why": "no file of the run counts the states, the transitions and the stories of the spec (the gate's log does, in the lines of tools/coverage.py)"
+    }
+  },
+  "toolchain": {
+    "rustc": {
+      "value": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "from": [
+        "image.json:toolchain"
+      ]
+    },
+    "cargo": {
+      "value": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "from": [
+        "image.json:cargo"
+      ]
+    },
+    "pin": {
+      "value": "1.100.1",
+      "from": [
+        "image.json:pin.channel"
+      ]
+    }
+  },
+  "lock": {
+    "value": {
+      "file": "rust/board/Cargo.lock",
+      "sha256": "61f826a909e7da0a480c93c7792be867cfe02b3a4ded3d40d323db6fb505813d"
+    },
+    "from": [
+      "image.json:lock"
+    ]
+  },
+  "suites": [],
+  "executors": [],
+  "crypto": {
+    "backend": {
+      "value": null,
+      "why": "no file of the run says which crypto backend ran (a device says it in identity.crypto)"
+    }
+  },
+  "image": {
+    "sha256": {
+      "value": "3227c742511eebb5fe4871aa19fa5f78ed7bd2d9cfe80867e1844d21533b5d13",
+      "from": [
+        "image.json:image.sha256"
+      ]
+    },
+    "crc32": {
+      "value": "0xce70afa3",
+      "from": [
+        "image.json:image.crc32"
+      ]
+    },
+    "bytes": {
+      "value": 1675644,
+      "from": [
+        "image.json:image.bytes"
+      ]
+    }
+  },
+  "directory": "/tmp/opencode/specte-coord/m7-ce72164",
+  "made_in": {
+    "value": null,
+    "why": "/tmp/opencode/specte-coord/m7-ce72164 is in no git checkout"
+  },
+  "made": "2026-12-10T16:15:37Z"
+}
