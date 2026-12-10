@@ -158,7 +158,8 @@ is safe.
 | R6 | A request is answered for the key that is unlocked now, not for one that was unlocked before | `the_answer_is_for_the_key_that_is_unlocked_now` |
 
 On the panel, a popup of a request is modal: `Lock device` cannot be tapped under it (asserted
-in `what_was_read_before_a_lock_is_not_signed_after_it`). The lock under an open request is
+in `what_was_read_before_a_lock_is_not_signed_after_it` and, on the model, in
+`the_device_is_not_locked_under_an_open_request`). The lock under an open request is
 reached by the wallet alone (read, lock, unlock: nothing is left to sign). `!wipe` on the console
 is a flow of reset, on which the firmware makes a system reset (`rust/board/firmware/src/main.rs`,
 after the loop of a session); no command of the host opens the screens whose rows lead to `boot`,
