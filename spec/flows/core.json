@@ -1014,8 +1014,8 @@
       "arg": "Confirm",
       "when": "not file_exists",
       "to": "alert.mnemonic_saved",
-      "push": null,
-      "source": "src/keystore/ram.py:401-409. No push: the screen the save was made on put its own name on the stack when it was entered, and the legacy shows that screen again once the alert is closed (the loop of the export), so the Close of the alert pops to it, and the way back from it leaves it"
+      "push": "mnemonic.export",
+      "source": "src/keystore/ram.py:401-409"
     },
     {
       "from": "prompt.mnemonic_overwrite_sd",
@@ -1030,7 +1030,7 @@
       "do": "click",
       "arg": "Confirm",
       "to": "alert.mnemonic_saved",
-      "push": null,
+      "push": "mnemonic.export",
       "source": "src/keystore/ram.py:407-409. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {

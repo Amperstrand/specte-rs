@@ -90,7 +90,10 @@ def to_bip85_save(click, command, item: str = "12-word mnemonic", index: str = "
 
 
 def back_from_bip85(click, screen) -> None:
+    """The legacy shows the menu of the app once after the alert, and Back ends it
+    (src/apps/bip85.py:142, `return True`). The port shows it twice (#177): one Back more."""
     click("Close")
+    click(BACK)
     click(BACK)
     assert main_menu(screen()), screen()
 
@@ -110,7 +113,10 @@ def to_mnemonic_save(click, command) -> dict:
 
 
 def back_from_mnemonic(click, screen) -> None:
+    """The legacy shows the export screen again after the alert, and OK on it returns to the
+    settings (src/keystore/ram.py:375-411). The port shows it twice (#177): one OK more."""
     click(BACK)
+    click("OK")
     click("OK")
     click(BACK)
     assert main_menu(screen()), screen()

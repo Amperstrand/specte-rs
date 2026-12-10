@@ -186,3 +186,15 @@ def files_of(words: str = TEST_WORDS, network: str = "regtest") -> dict[str, byt
     files[name] = content
     files[f"{words.split()[0]}.txt"] = words.encode()
     return files
+
+
+if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Write the files the legacy writes for the test mnemonic.")
+    ap.add_argument("--out", type=Path, required=True, help="the directory to write them to")
+    args = ap.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    for name, content in files_of().items():
+        (args.out / name).write_bytes(content)
+        print(f"{name}\t{len(content)} bytes")

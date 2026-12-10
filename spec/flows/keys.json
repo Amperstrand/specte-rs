@@ -979,7 +979,7 @@
       "arg": "Save to SD card",
       "when": "file_exists",
       "to": "prompt.bip85_overwrite_sd",
-      "push": null,
+      "push": "bip85.menu",
       "source": "src/apps/bip85.py:118-127 (the card mounted with no check of its own: :122, then Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename) of :124). The file is the one the row without the prompt writes. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
@@ -988,8 +988,8 @@
       "arg": "Save to SD card",
       "when": "not file_exists",
       "to": "alert.bip85_saved",
-      "push": null,
-      "source": "src/apps/bip85.py:118-136. No push: the screen the save was made on put its own name on the stack when it was entered, and the legacy shows that screen again once the alert is closed (the loop of the export), so the Close of the alert pops to it, and the way back from it leaves it"
+      "push": "bip85.menu",
+      "source": "src/apps/bip85.py:118-136"
     },
     {
       "from": "bip85.wif",
@@ -1003,8 +1003,8 @@
       "do": "click",
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
-      "push": null,
-      "source": "src/apps/bip85.py:176-187. No push: the numeric screen before this one put `bip85.menu` on the stack, and the legacy shows that menu again once the alert is closed (`return True`), so the Close of the alert pops to it, and the way back from it leaves it"
+      "push": "bip85.menu",
+      "source": "src/apps/bip85.py:176-187"
     },
     {
       "from": "bip85.xprv",
@@ -1018,8 +1018,8 @@
       "do": "click",
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
-      "push": null,
-      "source": "src/apps/bip85.py:176-187. No push: the numeric screen before this one put `bip85.menu` on the stack, and the legacy shows that menu again once the alert is closed (`return True`), so the Close of the alert pops to it, and the way back from it leaves it"
+      "push": "bip85.menu",
+      "source": "src/apps/bip85.py:176-187"
     },
     {
       "from": "bip85.entropy",
@@ -1033,8 +1033,8 @@
       "do": "click",
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
-      "push": null,
-      "source": "src/apps/bip85.py:176-187. No push: the numeric screen before this one put `bip85.menu` on the stack, and the legacy shows that menu again once the alert is closed (`return True`), so the Close of the alert pops to it, and the way back from it leaves it"
+      "push": "bip85.menu",
+      "source": "src/apps/bip85.py:176-187"
     },
     {
       "from": "alert.bip85_bytes",
@@ -1065,7 +1065,7 @@
       "do": "click",
       "arg": "Confirm",
       "to": "alert.bip85_saved",
-      "push": null,
+      "push": "bip85.menu",
       "source": "src/apps/bip85.py:128-136. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
