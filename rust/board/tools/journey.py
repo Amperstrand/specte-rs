@@ -1325,7 +1325,15 @@ def run(args, port) -> dict:
         if args.card:
             if not args.loopback:
                 raise JourneyError("the journey of the card runs on the loopback alone: a board has no backend of the card")
-            done(journey_card(device, args.out / "card.img", TEST_WORDS, args.out))
+            # it goes on record whatever the card holds: a journey that cannot read it fails
+            record = {"name": "card", "checks": {}}
+            report["journeys"].append(record)
+            try:
+                record.update(journey_card(device, args.out / "card.img", TEST_WORDS, args.out))
+            except Exception as error:
+                record["error"] = f"{type(error).__name__}: {error}"
+                record["where"] = traceback.format_exc().strip().splitlines()[-3]
+            done(record)
         probe("export-more", device, core)
         probe("derivation", device, core)
         probe("passphrase", device, core)

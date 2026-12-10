@@ -20,6 +20,11 @@ signature). `list` prints one JSON object per entry. The exit code is 0 when the
 what was asked, 1 when a DOS tool failed, 2 for a file that is not a volume or a wrong use.
 
 Tests and journeys import the functions (`make`, `list_`, `cat`, `put`, `get`, `fsck`).
+`mtype` and `mcopy` give the bytes as they are: no end of line is translated. A function never
+ends the interpreter: a tool that could not do what was asked raises `DosFailed`, and a file
+that is no volume raises `NotAVolume`.
+
+Tests and journeys import the functions (`make`, `list_`, `cat`, `put`, `get`, `fsck`).
 `mtype` and `mcopy` give the bytes as they are: no end of line is translated.
 """
 
@@ -38,6 +43,12 @@ from pathlib import Path
 
 class NotAVolume(Exception):
     """The file is not a FAT volume."""
+
+
+class DosFailed(OSError):
+    """A DOS tool could not do what was asked of it: its message is the error. An `OSError`,
+    so that a tool which catches the failures of a host catches this one too: a journey ends
+    as failed, never as passed without having looked."""
 
 
 @dataclass(frozen=True)
@@ -85,7 +96,7 @@ def make(image: Path, mib: int = 32, label: str = "SPECTE") -> Path:
         empty.truncate(mib * 1024 * 1024)
     done = dos("mkfs.vfat", "-I", "-n", label, str(image))
     if done.returncode != 0:
-        raise SystemExit(f"mkfs.vfat could not make the volume: {done.stderr.decode(errors='replace')}")
+        raise DosFailed(f"mkfs.vfat could not make the volume: {done.stderr.decode(errors='replace')}")
     return image
 
 
@@ -95,7 +106,7 @@ def list_(image: Path) -> list[Entry]:
     # `-i`: the file is the volume itself, with no partition table around it
     done = dos("mdir", "-i", str(image), "::/")
     if done.returncode != 0:
-        raise SystemExit(f"mdir could not read the root of {image}: {done.stderr.decode(errors='replace')}")
+        raise DosFailed(f"mdir could not read the root of {image}: {done.stderr.decode(errors='replace')}")
     entries: list[Entry] = []
     # `hello    txt        12 2026-12-10  16:57 `, `DEFAUL~1 JSO        19 2026-12-10  16:57 Default.json`,
     # `.                   <DIR> 2026-12-10  16:57 `. The port writes no clock: `1980-00-00   0:00`.
@@ -121,7 +132,7 @@ def cat(image: Path, name: str) -> bytes:
     checked(image)
     done = dos("mtype", "-i", str(image), f"::/{name}")
     if done.returncode != 0:
-        raise SystemExit(f"mtype could not read {name} on {image}: {done.stderr.decode(errors='replace')}")
+        raise DosFailed(f"mtype could not read {name} on {image}: {done.stderr.decode(errors='replace')}")
     return done.stdout
 
 
@@ -141,7 +152,7 @@ def put(image: Path, name: str, data: bytes | os.PathLike) -> None:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
     if done.returncode != 0:
-        raise SystemExit(f"mcopy could not put {name} on {image}: {done.stderr.decode(errors='replace')}")
+        raise DosFailed(f"mcopy could not put {name} on {image}: {done.stderr.decode(errors='replace')}")
 
 
 def get(image: Path, name: str, to: os.PathLike | None = None) -> bytes:
@@ -157,7 +168,7 @@ def get(image: Path, name: str, to: os.PathLike | None = None) -> bytes:
         temporary = True
     done = dos("mcopy", "-i", str(image), f"::/{name}", str(target))
     if done.returncode != 0:
-        raise SystemExit(f"mcopy could not get {name} from {image}: {done.stderr.decode(errors='replace')}")
+        raise DosFailed(f"mcopy could not get {name} from {image}: {done.stderr.decode(errors='replace')}")
     content = target.read_bytes()
     if temporary:
         target.unlink(missing_ok=True)
@@ -207,6 +218,9 @@ def main() -> int:
     except NotAVolume as not_one:
         print(f"{not_one}", file=sys.stderr)
         return 2
+    except DosFailed as failed:
+        print(f"{failed}", file=sys.stderr)
+        return 1
     return 0
 
 

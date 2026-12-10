@@ -1,0 +1,44 @@
+=== MC1-the-file-stays-under-its-temporary-name
+  card crate:   2 passed, 5 failed
+  test_sdcard:  FAILED (failures=1, errors=1)
+  test_sdcard, by test:
+    ERROR: test_the_second_save_asks_and_cancel_keeps_the_old_bytes (test_sdcard.TheCardOfTheLoopback.test_the_second_save_asks_and_cancel_keeps_the_old_bytes)
+    FAIL: test_every_save_writes_the_file_of_the_legacy (test_sdcard.TheCardOfTheLoopback.test_every_save_writes_the_file_of_the_legacy)
+  journey card: - card: FAIL in 0 s FAIL: journey.json and console.log are in <work>/run/mutation/journey-MC1-the-file-stays-under-its-temporary-name 
+  journey, checks of the card that fail: DosFailed: mtype could not read Default.json on <work>/run/mutation/journey-MC1-the-file-stays-under-its-temporary-name/card.img: mtype: File "::/Default.json" not found
+
+DosFailed: mtype could not read Default.json on <work>/run/mutation/journey-MC1-the-file-stays-under-its-temporary-name/card.img: mtype: File "::/Default.json" not found
+  five stories: 5 of 5 pass; files in their cards: 5
+=== MU1-the-write-put-out
+  card crate:   7 passed, 0 failed
+  test_sdcard:  FAILED (failures=5)
+  test_sdcard, by test:
+    FAIL: test_a_card_that_fails_between_the_question_and_the_write (test_sdcard.TheCardOfTheLoopback.test_a_card_that_fails_between_the_question_and_the_write)
+    FAIL: test_an_image_with_no_room_shows_an_error_and_no_success (test_sdcard.TheCardOfTheLoopback.test_an_image_with_no_room_shows_an_error_and_no_success)
+    FAIL: test_every_save_writes_the_file_of_the_legacy (test_sdcard.TheCardOfTheLoopback.test_every_save_writes_the_file_of_the_legacy)
+    FAIL: test_the_second_save_asks_and_cancel_keeps_the_old_bytes (test_sdcard.TheCardOfTheLoopback.test_the_second_save_asks_and_cancel_keeps_the_old_bytes)
+    FAIL: test_without_a_card_the_saves_show_the_error_of_the_legacy (test_sdcard.TheCardOfTheLoopback.test_without_a_card_the_saves_show_the_error_of_the_legacy)
+  journey card: - card: FAIL in 0 s FAIL: journey.json and console.log are in <work>/run/mutation/journey-MU1-the-write-put-out 
+  journey, checks of the card that fail: DosFailed: mtype could not read Default.json on <work>/run/mutation/journey-MU1-the-write-put-out/card.img: mtype: File "::/Default.json" not found
+
+DosFailed: mtype could not read Default.json on <work>/run/mutation/journey-MU1-the-write-put-out/card.img: mtype: File "::/Default.json" not found
+  five stories: 5 of 5 pass; files in their cards: 0
+=== MC2-the-bytes-written-with-a-newline-at-the-end
+  card crate:   2 passed, 5 failed
+  test_sdcard:  FAILED (failures=2)
+  test_sdcard, by test:
+    FAIL: test_every_save_writes_the_file_of_the_legacy (test_sdcard.TheCardOfTheLoopback.test_every_save_writes_the_file_of_the_legacy)
+    FAIL: test_the_second_save_asks_and_cancel_keeps_the_old_bytes (test_sdcard.TheCardOfTheLoopback.test_the_second_save_asks_and_cancel_keeps_the_old_bytes)
+  journey card: - card: FAIL in 0.87 s FAIL: journey.json and console.log are in <work>/run/mutation/journey-MC2-the-bytes-written-with-a-newline-at-the-end 
+  journey, checks of the card that fail: the_files_are_the_legacy_s_under_its_names, the_bytes_are_the_legacy_s
+the_files_are_the_legacy_s_under_its_names, the_bytes_are_the_legacy_s
+  five stories: 5 of 5 pass; files in their cards: 5
+=== restored
+(no changes listed: the sources are back)
+  card crate:   7 passed, 0 failed
+  test_sdcard:  OK
+  test_sdcard, by test:
+  journey card: - card: PASS in 0.875 s PASS: journey.json and console.log are in <work>/run/mutation/journey-restored 
+  journey, checks of the card that fail: none
+none
+  five stories: 5 of 5 pass; files in their cards: 5

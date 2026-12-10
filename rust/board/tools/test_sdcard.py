@@ -189,6 +189,9 @@ class TheTools(unittest.TestCase):
         self.assertFalse(sdcard.is_volume(broken))
         with self.assertRaises(sdcard.NotAVolume):
             sdcard.list_(broken)
+        # a file that is not on a volume: said as a failure of a tool, which a journey catches
+        with self.assertRaises(sdcard.DosFailed):
+            sdcard.cat(made, "no-such.txt")
         # the command says it on its own line, and its exit code is 2
         said = subprocess.run([sys.executable, str(HERE / "sdcard.py"), "list", str(broken)], capture_output=True, text=True)
         self.assertEqual(said.returncode, 2)

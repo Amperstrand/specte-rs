@@ -1,0 +1,494 @@
+{
+ "suite": "edges",
+ "passed": 59,
+ "failed": 0,
+ "skipped": 0,
+ "board": {
+  "sd": true
+ },
+ "stories": [
+  {
+   "id": "edge.001",
+   "card": "0002.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.002",
+   "card": "0003.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.003",
+   "card": "0004.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.004",
+   "card": "0005.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.005",
+   "card": "0006.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.006",
+   "card": "0007.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.007",
+   "card": "0008.img",
+   "ok": true,
+   "files": [
+    [
+     "79834dc6-84h-1h-0h.txt",
+     111
+    ]
+   ],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.008",
+   "card": "0009.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.009",
+   "card": "0010.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.010",
+   "card": "0011.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.011",
+   "card": "0012.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.012",
+   "card": "0013.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.013",
+   "card": "0014.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.014",
+   "card": "0015.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.015",
+   "card": "0016.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.016",
+   "card": "0017.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.017",
+   "card": "0018.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.018",
+   "card": "0019.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.019",
+   "card": "0020.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.020",
+   "card": "0021.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.021",
+   "card": "0022.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.022",
+   "card": "0023.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.023",
+   "card": "0024.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.024",
+   "card": "0025.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.025",
+   "card": "0026.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.026",
+   "card": "0027.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.027",
+   "card": "0028.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.028",
+   "card": "0029.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.029",
+   "card": "0030.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.030",
+   "card": "0031.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.031",
+   "card": "0032.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.032",
+   "card": "0033.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.033",
+   "card": "0034.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.034",
+   "card": "0035.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.035",
+   "card": "0036.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.036",
+   "card": "0037.img",
+   "ok": true,
+   "files": [
+    [
+     "specter-diy-d1ec51f3-0-all.txt",
+     798
+    ]
+   ],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.037",
+   "card": "0038.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.039",
+   "card": "0039.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.040",
+   "card": "0040.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.041",
+   "card": "0041.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.042",
+   "card": "0042.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.043",
+   "card": "0043.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.044",
+   "card": "0044.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.045",
+   "card": "0045.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.046",
+   "card": "0046.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.047",
+   "card": "0047.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.048",
+   "card": "0048.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.049",
+   "card": "0049.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.050",
+   "card": "0050.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.051",
+   "card": "0051.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.052",
+   "card": "0052.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.053",
+   "card": "0053.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.054",
+   "card": "0054.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.055",
+   "card": "0055.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.056",
+   "card": "0056.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.057",
+   "card": "0057.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.058",
+   "card": "0058.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.059",
+   "card": "0059.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "edge.060",
+   "card": "0060.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  }
+ ],
+ "cards_wrong": 0
+}

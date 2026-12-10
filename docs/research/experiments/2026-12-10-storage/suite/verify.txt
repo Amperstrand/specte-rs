@@ -1,0 +1,9 @@
+recorded: 38 passed, 0 skipped, 0 failed of 38; card present: {'sd': True}; cards wrong: 0
+  crawl.013: [('Default.json', 188)] ok
+  crawl.019: [('bip85-a4c5d46d-mnemonic-12-1.txt', 74)] ok
+  crawl.020: [('b5296483-84h-1h-0h.txt', 111)] ok
+verify recorded exit 0
+edges: 59 passed, 0 skipped, 0 failed of 59; card present: {'sd': True}; cards wrong: 0
+  edge.007: [('79834dc6-84h-1h-0h.txt', 111)] ok
+  edge.036: [('specter-diy-d1ec51f3-0-all.txt', 798)] ok
+verify edges exit 0

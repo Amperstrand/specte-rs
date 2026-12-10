@@ -1,0 +1,438 @@
+{
+  "began": "2026-12-10T16:40:58Z",
+  "target": "loopback",
+  "journeys": [
+    {
+      "name": "identity",
+      "checks": {
+        "board": true,
+        "wallet": true,
+        "crypto": true,
+        "entropy": true,
+        "renderer": true,
+        "has_the_real_wallet": true
+      },
+      "seconds": 0,
+      "said": {
+        "board": "loopback",
+        "crypto": "specte-wallet",
+        "entropy": "host-urandom",
+        "event": "identity",
+        "renderer": "embedded-graphics",
+        "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+        "storage": "image",
+        "version": "0.1.0",
+        "wallet": true
+      },
+      "ok": true
+    },
+    {
+      "name": "recover",
+      "checks": {
+        "fingerprint_is_the_vectors": true,
+        "xpub_is_derived_here": true,
+        "xpub_is_the_vectors": true
+      },
+      "said": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "seconds": 0.08,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 2,
+            "last_us": 662,
+            "total_us": 669,
+            "worst_us": 662
+          },
+          "is_locked": {
+            "calls": 2,
+            "last_us": 0,
+            "total_us": 1,
+            "worst_us": 1
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 19635,
+            "total_us": 19635,
+            "worst_us": 19635
+          },
+          "phrase": {
+            "calls": 2,
+            "last_us": 2,
+            "total_us": 15,
+            "worst_us": 13
+          }
+        },
+        "event": "status",
+        "screen": "Menu",
+        "sd": true,
+        "seq": 6,
+        "template": "menu"
+      },
+      "ok": true
+    },
+    {
+      "name": "export",
+      "code": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+      "picture": "01-export.png",
+      "checks": {
+        "the_code_is_derived_here": true,
+        "the_device_says_the_same": true
+      },
+      "seconds": 0.177,
+      "ok": true
+    },
+    {
+      "name": "card",
+      "checks": {
+        "the_device_says_a_card_is_there": true,
+        "the_storage_behind_the_seam_is_an_image": true,
+        "the_files_are_the_legacy_s_under_its_names": true,
+        "the_bytes_are_the_legacy_s": true,
+        "every_alert_is_the_legacy_s_and_names_its_file": true,
+        "the_volume_is_clean": true
+      },
+      "alerts": {
+        "Default.json": [
+          "Success!",
+          "Wallet descriptor is written to\n\nDefault.json"
+        ],
+        "73c5da0a-84h-1h-0h.txt": [
+          "Saved!",
+          "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"
+        ],
+        "specter-diy-73c5da0a-0-all.txt": [
+          "Saved!",
+          "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"
+        ],
+        "ckcc-73c5da0a-0-all.json": [
+          "Saved!",
+          "Public keys are saved to the file:\n\nckcc-73c5da0a-0-all.json"
+        ],
+        "bip85-73c5da0a-mnemonic-12-1.txt": [
+          "Success",
+          "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-mnemonic-12-1.txt"
+        ],
+        "bip85-73c5da0a-wif-1.txt": [
+          "Success",
+          "{{Mnemonic|Data}} is saved as\n\nbip85-73c5da0a-wif-1.txt"
+        ],
+        "abandon.txt": [
+          "Mnemonic is saved!",
+          "You mnemonic is saved in plaintext to\n\nabandon.txt\n\nPlease keep it safe."
+        ]
+      },
+      "files": [
+        "73c5da0a-84h-1h-0h.txt",
+        "Default.json",
+        "abandon.txt",
+        "bip85-73c5da0a-mnemonic-12-1.txt",
+        "bip85-73c5da0a-wif-1.txt",
+        "ckcc-73c5da0a-0-all.json",
+        "specter-diy-73c5da0a-0-all.txt"
+      ],
+      "seconds": 0.878,
+      "ok": true
+    },
+    {
+      "name": "export-more",
+      "checks": {
+        "m/84h/1h/0h: the code is the key of that path": true,
+        "m/84h/1h/0h: the device says the same": true,
+        "m/86h/1h/0h: the code is the key of that path": true,
+        "m/86h/1h/0h: the device says the same": true,
+        "m/49h/1h/0h: the code is the key of that path": true,
+        "m/49h/1h/0h: the device says the same": true
+      },
+      "keys": [
+        {
+          "entry": "m/84h/1h/0h",
+          "code": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+          "said": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+          "derived": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+          "picture": "02-exportm-84h-1h-0h.png"
+        },
+        {
+          "entry": "m/86h/1h/0h",
+          "code": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+          "said": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+          "derived": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+          "picture": "03-exportm-86h-1h-0h.png"
+        },
+        {
+          "entry": "m/49h/1h/0h",
+          "code": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+          "said": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+          "derived": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+          "picture": "04-exportm-49h-1h-0h.png"
+        }
+      ],
+      "seconds": 0.388,
+      "ok": true
+    },
+    {
+      "name": "derivation",
+      "checks": {
+        "the_key_of_the_path_is_shown": true,
+        "the_code_is_derived_here": true,
+        "the_device_says_the_same": true
+      },
+      "screen": "Enter derivation path",
+      "typed": "84h/1h/5h/7h/",
+      "shown": "Your master public key",
+      "picture": "05-derivation.png",
+      "code": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
+      "said": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
+      "derived": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
+      "seconds": 0.209,
+      "ok": true
+    },
+    {
+      "name": "passphrase",
+      "checks": {
+        "the_key_is_the_one_of_the_words_and_the_passphrase": true,
+        "nothing_of_the_words_alone_is_answered": true,
+        "the_key_of_the_words_is_answered_again_with_no_passphrase": true
+      },
+      "before": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "after": {
+        "fingerprint": "6090b661",
+        "xpub": "tpubDDGvosuctbQjWPd2aqe1a3yR1C2LvbeUBni5DyG2mAGmJfkUdYza5RAChEruy6SoxX1V1S2DF24TanufVYPpQo8So9RsDmM1StdhrRJWxdt"
+      },
+      "taken_back": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "derived": {
+        "fingerprint": "6090b661",
+        "xpub": "tpubDDGvosuctbQjWPd2aqe1a3yR1C2LvbeUBni5DyG2mAGmJfkUdYza5RAChEruy6SoxX1V1S2DF24TanufVYPpQo8So9RsDmM1StdhrRJWxdt"
+      },
+      "seconds": 0.118,
+      "ok": true
+    },
+    {
+      "name": "session",
+      "checks": {
+        "asks_for_the_pin": true,
+        "a_locked_device_refuses_fingerprint": true,
+        "a_locked_device_refuses_xpub": true,
+        "the_same_key_after_the_pin": true,
+        "nothing_is_kept_over_a_reset": true
+      },
+      "locked_screen": "PinScreen",
+      "answered_while_locked": {
+        "fingerprint": "error: Device is locked",
+        "xpub m/84h/1h/0h": "error: Device is locked"
+      },
+      "said_after_the_pin": {
+        "fingerprint": "73c5da0a",
+        "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
+      },
+      "boot_seconds": 0.022,
+      "seconds": 0.069,
+      "ok": true
+    },
+    {
+      "name": "reset",
+      "boot_seconds": 0.022,
+      "first_screen": "PinScreen",
+      "said": {
+        "fingerprint": "error: Device is locked"
+      },
+      "the_words_of_the_host": {
+        "answer": "error: Device is locked",
+        "screens": 0,
+        "last_screen": null
+      },
+      "checks": {
+        "asks_for_a_pin": true,
+        "nothing_of_a_key_is_answered": true,
+        "the_words_of_the_host_are_refused_without_a_pin": true,
+        "no_screen_opens_over_the_pin_pad": true
+      },
+      "seconds": 0.036,
+      "ok": true
+    },
+    {
+      "name": "generate",
+      "picture": "06-recovery-phrase.png",
+      "words": [
+        "answer",
+        "cream",
+        "retire",
+        "similar",
+        "speak",
+        "satoshi",
+        "isolate",
+        "tackle",
+        "height",
+        "love",
+        "dutch",
+        "chunk"
+      ],
+      "read": [
+        "answer",
+        "cream",
+        "retire",
+        "similar",
+        "speak",
+        "satoshi",
+        "isolate",
+        "tackle",
+        "height",
+        "love",
+        "dutch",
+        "chunk"
+      ],
+      "whole": [
+        "phrase",
+        "write",
+        "never",
+        "answer",
+        "cream",
+        "retire",
+        "similar",
+        "speak",
+        "satoshi",
+        "isolate",
+        "tackle",
+        "height",
+        "love",
+        "dutch",
+        "chunk"
+      ],
+      "settled_by_the_checksum": [],
+      "export": {
+        "name": "export",
+        "code": "tpubDDjiCnYEDVE6xYh85DA2jxiBK9j2Wk9wGpcJRrHthmB3qK4qCaX3F4a81vZxVbCmNEKonJWRiunPb2gvnpCVxWRe66QCNLZgGLitYsuR67n",
+        "picture": "07-export.png",
+        "checks": {
+          "the_code_is_derived_here": true,
+          "the_device_says_the_same": true
+        },
+        "seconds": 0.114
+      },
+      "checks": {
+        "the_words_on_the_panel_are_read": true,
+        "fingerprint_is_derived_from_the_words": true,
+        "xpub_is_derived_from_the_words": true,
+        "the_code_on_the_panel_is_derived_from_the_words": true
+      },
+      "said": {
+        "fingerprint": "997dc076",
+        "xpub": "tpubDDjiCnYEDVE6xYh85DA2jxiBK9j2Wk9wGpcJRrHthmB3qK4qCaX3F4a81vZxVbCmNEKonJWRiunPb2gvnpCVxWRe66QCNLZgGLitYsuR67n"
+      },
+      "seconds": 1.558,
+      "status_after": {
+        "crypto": {
+          "answer": {
+            "calls": 5,
+            "last_us": 698,
+            "total_us": 2120,
+            "worst_us": 706
+          },
+          "generate": {
+            "calls": 1,
+            "last_us": 69,
+            "total_us": 69,
+            "worst_us": 69
+          },
+          "is_locked": {
+            "calls": 3,
+            "last_us": 1,
+            "total_us": 2,
+            "worst_us": 1
+          },
+          "load_mnemonic": {
+            "calls": 1,
+            "last_us": 20243,
+            "total_us": 20243,
+            "worst_us": 20243
+          },
+          "phrase": {
+            "calls": 3,
+            "last_us": 1,
+            "total_us": 22,
+            "worst_us": 17
+          }
+        },
+        "event": "status",
+        "screen": "Menu",
+        "sd": true,
+        "seq": 9,
+        "template": "menu"
+      },
+      "ok": true
+    },
+    {
+      "name": "again",
+      "said": {
+        "fingerprint": "47805914",
+        "xpub": "tpubDDDDj27ACrb9E88LBypQWESyT5NsNFjCukTewDumhGizfZffkGvvVZs3A1vZ2sLzc8tiB7gAFj7oENrSXbmmqdUNm4Z1VVZU3UQwVizvxyg"
+      },
+      "checks": {
+        "another_key": true
+      },
+      "seconds": 0.093,
+      "ok": true
+    },
+    {
+      "name": "words24",
+      "said": {
+        "fingerprint": "5436d724",
+        "xpub": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB"
+      },
+      "export": {
+        "name": "export",
+        "code": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+        "picture": "08-export.png",
+        "checks": {
+          "the_code_is_derived_here": true,
+          "the_device_says_the_same": true
+        },
+        "seconds": 0.113
+      },
+      "checks": {
+        "the_fingerprint_is_derived_here": true,
+        "the_master_public_key_is_derived_here": true,
+        "export: the_code_is_derived_here": true,
+        "export: the_device_says_the_same": true
+      },
+      "seconds": 0.221,
+      "ok": true
+    }
+  ],
+  "probes": [],
+  "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "storage": "image",
+    "version": "0.1.0",
+    "wallet": true
+  },
+  "status_at_start": {
+    "crypto": {
+      "phrase": {
+        "calls": 1,
+        "last_us": 13,
+        "total_us": 13,
+        "worst_us": 13
+      }
+    },
+    "event": "status",
+    "screen": "PinScreen",
+    "sd": true,
+    "seq": 1,
+    "template": "pin"
+  },
+  "ok": true
+}

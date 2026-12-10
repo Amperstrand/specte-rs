@@ -235,7 +235,8 @@ impl Board for Facts {
             "crypto": Stats::status_field(self.wallet),
             "rx_errors": self.rx_errors,
             "tx_errors": self.tx_errors,
-            // no SD card and nothing that could use one, as a board without one reports it
+            // no SD card: the board has no backend of the card yet (#172), as a board
+            // without one reports it
             "sd": false,
         })
     }
@@ -469,8 +470,14 @@ async fn main(_spawner: Spawner) {
     let entropy_said = entropy.state().err().unwrap_or("stm32-rng");
     #[cfg(not(feature = "wallet"))]
     let entropy_said = "not built in";
+    // No card: the slot of the board has no backend yet (#172), and `!status` says so. The
+    // model has the absent card, and a save shows the error the legacy shows for a missing
+    // card. The stand-in the model starts with (with_clock, with_crypto) is not for a device:
+    // it would answer a save with a success and nothing written.
+    #[cfg(not(feature = "wallet"))]
+    let recorded: Box<dyn specte_model::Crypto> = Box::new(specte_model::VectorCrypto::new(&spec));
     #[cfg(feature = "wallet")]
-    let mut session = Session::new(Model::with_crypto(
+    let model = Model::with_storage(
         spec,
         "boot",
         vars,
@@ -483,9 +490,18 @@ async fn main(_spawner: Spawner) {
             Box::new(|| Instant::now().as_micros()),
             wallet_stats,
         )),
-    ));
+        Box::new(specte_model::AbsentCard::new()),
+    );
     #[cfg(not(feature = "wallet"))]
-    let mut session = Session::new(Model::with_clock(spec, "boot", vars, Box::new(Upclock)));
+    let model = Model::with_storage(
+        spec,
+        "boot",
+        vars,
+        Box::new(Upclock),
+        recorded,
+        Box::new(specte_model::AbsentCard::new()),
+    );
+    let mut session = Session::new(model);
     let model_ms = began.elapsed().as_millis();
     let used = ALLOCATOR.lock().used();
     console

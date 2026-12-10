@@ -70,6 +70,17 @@ serves that loopback to the story tool as a console (`tools/run_stories.py --tar
 against the wallet on the host, with no board, which is where a board run of the suites shows
 its failures first (#136).
 
+The loopback takes a card: `--sd=<image>` attaches a raw FAT volume in a file to the device,
+behind the `Storage` seam of the model (`rust/model/src/storage.rs`), and `!status` answers
+`"sd": true` only then; without it there is no card, and a save shows the error the legacy
+shows for a missing card. `loopback_console.py --sd IMAGE --sd-keep DIR` gives every device a
+copy of the image and keeps the copies; `rust/board/tools/sdcard.py` makes an image and reads
+one back with the DOS tools (`mkfs.vfat`, `mtools`, `fsck.fat`), so that what reads a card is
+never the port. Both story suites run with the real wallet and a card on the host, none
+skipped (`docs/research/experiments/2026-12-10-storage/`). The filesystem is `fatfs` 0.3.6
+over a block device (`rust/board/card`), for the host alone for now: the slot of a board has
+no backend (#172).
+
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
 hash functions (`low-memory` of `specte-crypto`). The board's profile is `opt-level = "s"`

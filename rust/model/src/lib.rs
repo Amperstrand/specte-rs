@@ -666,6 +666,15 @@ impl Model {
         self.storage.as_mut()
     }
 
+    /// The card of the device is another one from now on ([`Storage`]): a device with no
+    /// slot for it, or one whose slot has no backend yet, gives it [`AbsentCard`], so that
+    /// a save shows the error the legacy shows for a missing card. A question a prompt of
+    /// the card asked is dropped with the card it was asked of.
+    pub fn set_card(&mut self, card: Box<dyn Storage>) {
+        self.storage = card;
+        self.card_ask = None;
+    }
+
     /// The answers so far that nothing computed, one line per stand-in (see [`Fallback`]);
     /// empty behind a wallet. The journal of IMP-002: a story says what it passed through.
     #[cfg(feature = "std")]
