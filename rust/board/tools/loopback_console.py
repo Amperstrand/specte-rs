@@ -21,6 +21,13 @@ Every connection gets a device of its own. The loopback ends when it is wiped ("
 starts over; this loopback ends here"), so it is started again at once, and the first screen
 of the new device follows the answer of the wipe on the same connection: what a board does.
 
+`--sd IMAGE` puts a card in every device: a raw FAT volume in a file (`sdcard.py make`).
+Every connection gets a device with a card of its own, a copy of the image, so that what one
+story wrote is not what the next one finds: a fresh device has a fresh card, as the simulator
+of the legacy gives one. `!status` then answers `"sd": true`. `--sd-keep DIR` keeps the copy
+of each connection under DIR (`0001.img`, in the order the connections came), to read what
+was written with the DOS tools after the run.
+
 `--loopback PATH` runs that program instead of building the example (a binary built from
 another checkout, with `cargo build -p specte-device --example loopback --target <host>`).
 Ends on Ctrl-C or SIGTERM, and the devices with it.
@@ -36,6 +43,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import tty
@@ -46,6 +54,8 @@ BOARD = ROOT / "rust" / "board"
 # the flag the example reads for the real wallet (rust/board/device/examples/loopback.rs); the
 # test of this tool holds the three places that name it against each other
 WALLET_FLAG = "--wallet=real"
+# the flag of the card (rust/board/device/examples/loopback.rs): the image of a raw FAT volume
+CARD_FLAG = "--sd="
 
 
 def host_triple() -> str:
@@ -70,13 +80,52 @@ def build_loopback() -> list[str]:
     return [str(binary)]
 
 
-def command_for(loopback: Path | None, real: bool, build=build_loopback) -> list[str]:
+def command_for(loopback: Path | None, real: bool, build=build_loopback, sd: Path | None = None) -> list[str]:
     """What is started behind a pty for every connection: the program given, or the example
-    built here; then the wallet flag when the device is to have the real wallet."""
+    built here; then the wallet flag when the device is to have the real wallet, and the
+    card flag with the image of the card."""
     command = [str(loopback)] if loopback is not None else list(build())
     if real:
         command.append(WALLET_FLAG)
+    if sd is not None:
+        command.append(CARD_FLAG + str(sd))
     return command
+
+
+class Cards:
+    """The card of each connection: a copy of the image the command names, wherever the run
+    keeps its files, or under a directory of the run when it says so."""
+
+    def __init__(self, command: list[str], keep: Path | None = None):
+        seed = next((Path(arg[len(CARD_FLAG):]) for arg in command if arg.startswith(CARD_FLAG)), None)
+        assert seed is not None, "cards_for gives a Cards only for a command with the card flag"
+        self.seed = seed
+        self.command = command
+        self.keep = keep
+        self.cards = 0
+        self.temporary = None if keep is not None else tempfile.TemporaryDirectory(prefix="loopback-sd-")
+
+    def for_connection(self) -> list[str]:
+        """The command of the devices of one connection, with the card that is theirs."""
+        self.cards += 1
+        folder = self.keep if self.keep is not None else Path(self.temporary.name)
+        copy = folder / f"{self.cards:04d}.img"
+        copy.write_bytes(self.seed.read_bytes())
+        return [CARD_FLAG + str(copy) if arg.startswith(CARD_FLAG) else arg for arg in self.command]
+
+    def close(self) -> None:
+        if self.temporary is not None:
+            self.temporary.cleanup()
+
+
+def cards_for(command: list[str], keep: Path | None = None) -> Cards | None:
+    """The cards of the connections when the command has the card flag: None without it."""
+    seed = next((Path(arg[len(CARD_FLAG):]) for arg in command if arg.startswith(CARD_FLAG)), None)
+    if seed is None:
+        return None
+    if not seed.is_file():
+        raise SystemExit(f"{CARD_FLAG}{seed}: no such file (make one: sdcard.py make)")
+    return Cards(command, keep)
 
 
 class Device:
@@ -122,10 +171,11 @@ class Device:
             self.master = -1
 
 
-def serve(conn: socket.socket, command: list[str], log) -> None:
+def serve(conn: socket.socket, command: list[str], log, cards: Cards | None = None) -> None:
     """One connection: what comes from the client goes to the device, a line at a time; what the
-    device says goes to the client. A device that ended is started again at once."""
-    dev = Device(command)
+    device says goes to the client. A device that ended is started again at once. The devices
+    of a connection share one card."""
+    dev = Device(cards.for_connection() if cards is not None else command)
     log(f"device up ({dev.starts})")
     pending = b""
     try:
@@ -175,10 +225,17 @@ def main() -> int:
     ap.add_argument("--loopback", type=Path, help="the loopback program, built already (default: build it)")
     ap.add_argument("--real", action="store_true",
                     help="the device has the real wallet behind the model's Crypto seam (--wallet=real)")
+    ap.add_argument("--sd", type=Path, help="the card of every device: a raw FAT volume in a file; each "
+                    "connection gets a copy of it, so a fresh device has a fresh card")
+    ap.add_argument("--sd-keep", type=Path, help="keep the card of each connection under this directory "
+                    "(0001.img, in the order of the connections), to read what was written")
     ap.add_argument("--quiet", action="store_true", help="only the URL is printed")
     args = ap.parse_args()
 
-    command = command_for(args.loopback, args.real)
+    command = command_for(args.loopback, args.real, sd=args.sd)
+    if args.sd_keep is not None:
+        args.sd_keep.mkdir(parents=True, exist_ok=True)
+    cards = cards_for(command, args.sd_keep)
 
     srv = socket.socket()
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -207,7 +264,7 @@ def main() -> int:
             conn, _ = srv.accept()
         except OSError:
             break
-        threading.Thread(target=serve, args=(conn, command, log), daemon=True).start()
+        threading.Thread(target=serve, args=(conn, command, log, cards), daemon=True).start()
     return 0
 
 

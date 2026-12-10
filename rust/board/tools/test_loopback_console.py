@@ -82,3 +82,41 @@ class BehindThePty(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TheCard(unittest.TestCase):
+    """The card flag: every connection gets a copy of the image, so a fresh device has a
+    fresh card."""
+
+    def test_the_card_flag_names_the_image_after_the_wallet_flag(self) -> None:
+        built = lambda: ["/built/examples/loopback"]  # noqa: E731
+        self.assertEqual(
+            loopback_console.command_for(None, True, build=built, sd=Path("/x/seed.img")),
+            ["/built/examples/loopback", "--wallet=real", "--sd=/x/seed.img"],
+        )
+        self.assertEqual(loopback_console.command_for(None, False, build=built), ["/built/examples/loopback"])
+
+    def test_every_connection_gets_its_own_copy_and_a_fresh_one_at_that(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            seed = Path(tmp) / "seed.img"
+            seed.write_bytes(b"the volume")
+            cards = loopback_console.cards_for(loopback_console.command_for(Path("/x/loopback"), True, sd=seed))
+            self.assertIsNotNone(cards)
+            first = cards.for_connection()
+            second = cards.for_connection()
+            self.assertEqual([arg for arg in first if not arg.startswith(loopback_console.CARD_FLAG)],
+                             ["/x/loopback", "--wallet=real"])
+            one, two = (Path(arg[len(loopback_console.CARD_FLAG):]) for arg in (first[2], second[2]))
+            self.assertNotEqual(one, two, "a connection does not find what the one before wrote")
+            self.assertEqual((one.read_bytes(), two.read_bytes()), (b"the volume", b"the volume"), "each is the image")
+            third = Path(cards.for_connection()[2][len(loopback_console.CARD_FLAG):])
+            self.assertEqual(third.name, "0003.img")
+            cards.close()
+            self.assertFalse(one.exists(), "the copies go with the run")
+
+    def test_without_the_card_flag_there_are_no_cards(self) -> None:
+        self.assertIsNone(loopback_console.cards_for(loopback_console.command_for(Path("/x/loopback"), True)))
+
+    def test_the_example_reads_the_flag_the_tool_passes(self) -> None:
+        source = EXAMPLE.read_text()
+        self.assertIn('arg.strip_prefix("--sd=")', source)
