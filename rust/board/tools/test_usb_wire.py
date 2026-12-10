@@ -32,8 +32,10 @@ the test and dies with it. No board is touched.
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -43,6 +45,7 @@ import sys
 import tempfile
 import time
 import unittest
+import warnings
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -146,9 +149,13 @@ class TheConsoleTool(unittest.TestCase):
                                            f"{loopback_console.USB_FLAG}={address}"])
             try:
                 said: list[str] = []
-                loopback_console.up(dev, "device up", said.append)
+                printed = io.StringIO()
+                with contextlib.redirect_stdout(printed):
+                    loopback_console.up(dev, "device up", said.append)
                 self.assertEqual(dev.without_wire, f"without its wire, {address} is taken by another device")
                 self.assertEqual(said, [f"device up (1), {dev.without_wire}"])
+                self.assertEqual(printed.getvalue(), f"usb: a device came up {dev.without_wire}\n",
+                                 "said where the user reads the address of the wire")
                 line = b""
                 deadline = time.monotonic() + 10
                 while b"\n" not in line and time.monotonic() < deadline:
@@ -190,11 +197,13 @@ class TheConsoleTool(unittest.TestCase):
             console = socket.create_connection(("127.0.0.1", console_port), timeout=20)
             self.assertIn(b"console up", up_to_a_screen(console))
             held = socket.create_connection(wire_address, timeout=20)  # the host that holds it
+            held.setblocking(False)
             held.sendall(b"\r\n")  # the empty command: answered on a closed device too
             self.assertEqual(what_came(held, 5), b"ACK\r\n\r\n")
             console.sendall(b"!reset\n")
             self.assertIn(b'"cmd":"!reset"', up_to_a_screen(console))
             again = socket.create_connection(wire_address, timeout=20)  # the device that came after
+            again.setblocking(False)
             again.sendall(b"\r\n")
             self.assertEqual(what_came(again, 5), b"ACK\r\n\r\n")
         finally:
@@ -204,6 +213,7 @@ class TheConsoleTool(unittest.TestCase):
             tool.terminate()
             try:
                 rest = tool.stdout.read()
+                tool.stdout.close()
                 tool.wait(timeout=10)
             except (subprocess.TimeoutExpired, ValueError, OSError):
                 tool.kill()
@@ -465,7 +475,10 @@ class TheLegacyClientOverASerialPort(WithAPort, unittest.TestCase):
         spec = importlib.util.spec_from_file_location("hwidevice", tree / "hwidevice.py")
         assert spec is not None and spec.loader is not None
         hwidevice = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(hwidevice)
+        with warnings.catch_warnings():
+            # hwi 3.2.0 imports with a DeprecationWarning on Python 3.12: the package's, not ours
+            warnings.simplefilter("ignore", DeprecationWarning)
+            spec.loader.exec_module(hwidevice)
         host, port = self.port.address
         with tempfile.TemporaryDirectory(prefix="specte-usb-") as tmp:
             link = os.path.join(tmp, "specter-usb")

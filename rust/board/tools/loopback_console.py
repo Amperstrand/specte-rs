@@ -165,7 +165,7 @@ def serve(conn: socket.socket, command: list[str], log) -> None:
     """One connection: what comes from the client goes to the device, a line at a time; what the
     device says goes to the client. A device that ended is started again at once."""
     dev = Device(command)
-    up(dev, "device up")
+    up(dev, "device up", log)
     pending = b""
     try:
         while True:
@@ -194,7 +194,7 @@ def serve(conn: socket.socket, command: list[str], log) -> None:
                         # it said all it had to; the next device's first screen is what the harness waits for
                         dev.end()
                         dev.start()
-                        up(dev, "device started over")
+                        up(dev, "device started over", log)
                     continue
                 conn.sendall(data)
     except OSError:
