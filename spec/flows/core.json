@@ -1014,7 +1014,7 @@
       "arg": "Confirm",
       "when": "not file_exists",
       "to": "alert.mnemonic_saved",
-      "push": "mnemonic.export",
+      "push": null,
       "source": "src/keystore/ram.py:401-409"
     },
     {

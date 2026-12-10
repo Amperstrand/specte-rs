@@ -988,7 +988,7 @@
       "arg": "Save to SD card",
       "when": "not file_exists",
       "to": "alert.bip85_saved",
-      "push": "bip85.menu",
+      "push": null,
       "source": "src/apps/bip85.py:118-136"
     },
     {
@@ -1003,7 +1003,7 @@
       "do": "click",
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
-      "push": "bip85.menu",
+      "push": null,
       "source": "src/apps/bip85.py:176-187"
     },
     {
@@ -1018,7 +1018,7 @@
       "do": "click",
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
-      "push": "bip85.menu",
+      "push": null,
       "source": "src/apps/bip85.py:176-187"
     },
     {
@@ -1033,7 +1033,7 @@
       "do": "click",
       "arg": "Save to SD card",
       "to": "alert.bip85_saved",
-      "push": "bip85.menu",
+      "push": null,
       "source": "src/apps/bip85.py:176-187"
     },
     {
