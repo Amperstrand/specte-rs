@@ -591,8 +591,8 @@ class ATreeMadeForTheTest(unittest.TestCase):
         code, said = self.main("--list", "transition")
         self.assertEqual(code, 0)
         self.assertEqual([l.split("\t")[0] for l in said.splitlines() if "\t" in l],
-                         ["TRANS.away.click-Back", "TRANS.boot.click-Go", "TRANS.boot.click-Start"])
-        self.assertEqual(self.main("--check")[0], 0)
+                         ["TRANS.away.click.Back", "TRANS.boot.click.Go", "TRANS.boot.click.Start"])
+        self.assertEqual(self.main("--check")[0], 1)   # the write above was refused: the committed ledger is not what the tree gives
 
     def test_a_follow_up_the_note_does_not_name_is_owed_and_a_divergence_cites_something(self) -> None:
         second = "EXP-TWO: another step, not yet a divergence"
