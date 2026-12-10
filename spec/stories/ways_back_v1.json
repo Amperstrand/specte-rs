@@ -1,0 +1,1411 @@
+{
+  "$comment": "Hand-written stories (2026-12-10) for the ways back on which the port showed a screen twice. Eight rows of the flows pushed a name that was on the stack already (#177, #132), so the `$pop` of the way back took the second name and left the first. Every expectation is the legacy simulator's own output: each path was driven on the simulator and each `expect` is what it sent after the step (`expect_from` of tools/crawl_legacy.py), on 2026-12-10. Change a step only with a new recording. The way back from the name screen entered by the `title` row of the address screen is not here: the simulators have no button for it, and tools/specgen/test_ways_back.py holds it in the spec model.",
+  "description": "The ways back that showed a screen twice: the wallets list after the rename of a wallet or the prompt of its delete, the menu of BIP-85 after an alert of a save, the recovery phrase after the alert of a save in plaintext.",
+  "stories": [
+    {
+      "id": "ways_back.bip85_mnemonic_saved",
+      "title": "BIP-85 mnemonic: Close on the alert of the save shows the menu of derivation once; Back reaches the main menu",
+      "tags": [
+        "ways_back",
+        "bip85"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "12-word mnemonic",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "1"
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "bip85_mnemonic",
+            "title_prefix": "Derived",
+            "buttons": [
+              "Use now (load to device)",
+              "Show QR code",
+              "Save to SD card",
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Save to SD card",
+          "expect": {
+            "screen": "alert",
+            "title": "Success",
+            "buttons": [
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ways_back.bip85_wif_saved",
+      "title": "BIP-85 WIF key: Close on the alert of the save shows the menu of derivation once; Back reaches the main menu",
+      "tags": [
+        "ways_back",
+        "bip85"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "WIF key (single private key)",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "1"
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "qr_with_sd",
+            "title": "Derived private key",
+            "note": "index: 1",
+            "buttons": [
+              "Save to SD card",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Save to SD card",
+          "expect": {
+            "screen": "alert",
+            "title": "Success",
+            "buttons": [
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ways_back.bip85_xprv_saved",
+      "title": "BIP-85 master private key: Close on the alert of the save shows the menu of derivation once; Back reaches the main menu",
+      "tags": [
+        "ways_back",
+        "bip85"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Master private key (xprv)",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "1"
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "qr_with_sd",
+            "title": "Derived master private key",
+            "note": "index: 1",
+            "buttons": [
+              "Save to SD card",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Save to SD card",
+          "expect": {
+            "screen": "alert",
+            "title": "Success",
+            "buttons": [
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ways_back.bip85_entropy_saved",
+      "title": "BIP-85 raw entropy: Close on the alert of the save shows the menu of derivation once; Back reaches the main menu",
+      "tags": [
+        "ways_back",
+        "bip85"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Deterministic derivation (BIP-85)",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Raw entropy (16-64 bytes)",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Enter derivation index",
+            "note": "Default: 0"
+          }
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "numeric_input",
+            "title": "Number of bytes to generate"
+          }
+        },
+        {
+          "action": "digits",
+          "value": "32"
+        },
+        {
+          "action": "key",
+          "value": "",
+          "expect": {
+            "screen": "qr_with_sd",
+            "title_prefix": "Derived",
+            "note": "index: 0",
+            "buttons": [
+              "Save to SD card",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Save to SD card",
+          "expect": {
+            "screen": "alert",
+            "title": "Success",
+            "buttons": [
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Close",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to derive?",
+            "buttons": [
+              "WIF key (single private key)",
+              "Master private key (xprv)",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ways_back.mnemonic_saved",
+      "title": "Settings: Back on the alert of the save in plaintext shows the recovery phrase once; OK reaches the settings",
+      "tags": [
+        "ways_back",
+        "settings",
+        "mnemonic"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Settings",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Show recovery phrase",
+          "expect": {
+            "screen": "prompt",
+            "title": "Warning",
+            "buttons": [
+              "Cancel",
+              "Confirm"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Confirm",
+          "expect": {
+            "screen": "pin",
+            "title": "Enter your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "mnemonic_export",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              "Show as QR code",
+              "Save to SD card (plaintext)",
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Save to SD card (plaintext)",
+          "expect": {
+            "screen": "prompt",
+            "title": "Are you sure?",
+            "buttons": [
+              "Cancel",
+              "Confirm"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Confirm",
+          "expect": {
+            "screen": "alert",
+            "title": "Mnemonic is saved!",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "mnemonic_export",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              "Show as QR code",
+              "Save to SD card (plaintext)",
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ways_back.rename_back",
+      "title": "Wallets: Back on the name screen of a wallet shows the wallets list once; Back reaches the main menu",
+      "tags": [
+        "ways_back",
+        "wallets"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Wallets",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Default",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Default",
+          "expect": {
+            "screen": "wallet_address",
+            "title_prefix": "Default  #",
+            "note": "Receiving address #0",
+            "buttons": [
+              "",
+              "",
+              " Settings",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Settings",
+          "expect": {
+            "screen": "menu",
+            "title": "Default",
+            "note": "What do you want to do?",
+            "buttons": [
+              "Show detailed information",
+              "Export wallet descriptor",
+              " Change the name",
+              " Delete wallet",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Change the name",
+          "expect": {
+            "screen": "input",
+            "title": "Enter new wallet name"
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Default",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ways_back.rename_done",
+      "title": "Wallets: Done on the name screen of a wallet shows the list with the new name once; Back reaches the main menu",
+      "tags": [
+        "ways_back",
+        "wallets"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Wallets",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Default",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Default",
+          "expect": {
+            "screen": "wallet_address",
+            "title_prefix": "Default  #",
+            "note": "Receiving address #0",
+            "buttons": [
+              "",
+              "",
+              " Settings",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Settings",
+          "expect": {
+            "screen": "menu",
+            "title": "Default",
+            "note": "What do you want to do?",
+            "buttons": [
+              "Show detailed information",
+              "Export wallet descriptor",
+              " Change the name",
+              " Delete wallet",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Change the name",
+          "expect": {
+            "screen": "input",
+            "title": "Enter new wallet name"
+          }
+        },
+        {
+          "action": "text",
+          "value": "Renamed"
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Renamed",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ways_back.delete_cancel",
+      "title": "Wallets: Cancel on the prompt of the delete shows the wallets list once; Back reaches the main menu",
+      "tags": [
+        "ways_back",
+        "wallets"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Wallets",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Default",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Default",
+          "expect": {
+            "screen": "wallet_address",
+            "title_prefix": "Default  #",
+            "note": "Receiving address #0",
+            "buttons": [
+              "",
+              "",
+              " Settings",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Settings",
+          "expect": {
+            "screen": "menu",
+            "title": "Default",
+            "note": "What do you want to do?",
+            "buttons": [
+              "Show detailed information",
+              "Export wallet descriptor",
+              " Change the name",
+              " Delete wallet",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Delete wallet",
+          "expect": {
+            "screen": "prompt",
+            "title": "Delete wallet?",
+            "buttons": [
+              "Cancel",
+              "Confirm"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Cancel",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Default",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ways_back.delete_confirm",
+      "title": "Wallets: Confirm on the prompt of the delete shows the list without the wallet once; Back reaches the main menu",
+      "tags": [
+        "ways_back",
+        "wallets"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "network": "regtest"
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "Next "
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key",
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              " Back",
+              " Done"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Done",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Wallets",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Default",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Default",
+          "expect": {
+            "screen": "wallet_address",
+            "title_prefix": "Default  #",
+            "note": "Receiving address #0",
+            "buttons": [
+              "",
+              "",
+              " Settings",
+              "Close"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Settings",
+          "expect": {
+            "screen": "menu",
+            "title": "Default",
+            "note": "What do you want to do?",
+            "buttons": [
+              "Show detailed information",
+              "Export wallet descriptor",
+              " Change the name",
+              " Delete wallet",
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Delete wallet",
+          "expect": {
+            "screen": "prompt",
+            "title": "Delete wallet?",
+            "buttons": [
+              "Cancel",
+              "Confirm"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Confirm",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              " Back"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": " Back",
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

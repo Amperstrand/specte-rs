@@ -1,0 +1,26 @@
+== rows that push a name that may be on top of the stack on the screen they start from (tree)
+   spec/flows/core.json:675   storage.select_file    -> alert.key_deleted    file                             pushes storage.flash
+   spec/flows/keys.json:1014  storage.name           -> alert.key_stored      Done                           pushes storage.flash
+   spec/flows/keys.json:1041  prompt.file_exists     -> alert.key_stored     Confirm                          pushes storage.flash
+   spec/flows/keys.json:535   xpub.show              -> xpubs.create_wallet   Create wallet                  pushes xpubs.menu
+   spec/flows/keys.json:686   xpubs.create_wallet    -> wallet.name_input    {{type}}                         pushes xpubs.menu
+   spec/flows/keys.json:709   wallet.name_input      -> wallet.confirm        Done                           pushes xpubs.menu
+   spec/flows/keys.json:823   bip85.mnemonic         -> bip85.qr             Show QR code                     pushes bip85.menu
+   7 rows
+== rows that push a name that may be on top of the stack on the screen they start from (main)
+   spec/flows/core.json:675   storage.select_file    -> alert.key_deleted    file                             pushes storage.flash
+   spec/flows/core.json:984   prompt.mnemonic_sd_warning -> alert.mnemonic_saved Confirm                          pushes mnemonic.export
+   spec/flows/keys.json:1014  storage.name           -> alert.key_stored      Done                           pushes storage.flash
+   spec/flows/keys.json:1041  prompt.file_exists     -> alert.key_stored     Confirm                          pushes storage.flash
+   spec/flows/keys.json:535   xpub.show              -> xpubs.create_wallet   Create wallet                  pushes xpubs.menu
+   spec/flows/keys.json:686   xpubs.create_wallet    -> wallet.name_input    {{type}}                         pushes xpubs.menu
+   spec/flows/keys.json:709   wallet.name_input      -> wallet.confirm        Done                           pushes xpubs.menu
+   spec/flows/keys.json:823   bip85.mnemonic         -> bip85.qr             Show QR code                     pushes bip85.menu
+   spec/flows/keys.json:838   bip85.mnemonic         -> alert.bip85_saved    Save to SD card                  pushes bip85.menu
+   spec/flows/keys.json:853   bip85.wif              -> alert.bip85_saved    Save to SD card                  pushes bip85.menu
+   spec/flows/keys.json:868   bip85.xprv             -> alert.bip85_saved    Save to SD card                  pushes bip85.menu
+   spec/flows/keys.json:883   bip85.entropy          -> alert.bip85_saved    Save to SD card                  pushes bip85.menu
+   spec/flows/wallets.json:211 wallet.address         -> wallet.rename        title                            pushes wallets.list
+   spec/flows/wallets.json:257 wallet.menu            -> wallet.rename         Change the name                pushes wallets.list
+   spec/flows/wallets.json:269 wallet.menu            -> prompt.wallet_delete  Delete wallet                  pushes wallets.list
+   15 rows

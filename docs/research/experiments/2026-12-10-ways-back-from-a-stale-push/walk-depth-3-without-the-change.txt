@@ -1,0 +1,28 @@
+seeds: 207 distinct screens with their variables, from the stories of the gate tier
+clicks: 3629, screens with variables seen: 1235, depth 3, left in the queue: 0
+
+== stay: a `$pop` of depth 1 that lands on the screen it was taken on  (5 rows)
+   bip85.menu                Back                           -> $pop  (5 paths; e.g. bip85.derive_mnemonic: Show QR code / Close /  Back)
+   mnemonic.export          OK                               -> $pop  (1 paths; e.g. ways_back.mnemonic_saved: OK)
+   storage.flash             Back                           -> $pop  (1 paths; e.g. crawl.007:  Done / OK /  Back)
+   wallets.list              Back                           -> $pop  (9 paths; e.g. crawl.008:  Back)
+   xpubs.menu                Back                           -> $pop  (25 paths; e.g. crawl.006: Legacy /  Back /  Back)
+
+== own: after the action the top of the stack is the screen shown  (17 rows)
+   alert.bip85_saved        Close                            -> $pop                   push=None  (e.g. bip85.derive_mnemonic: Save to SD card / Close | stack ('menu.main', 'bip85.menu'))
+   alert.key_stored         OK                               -> $pop                   push=None  (e.g. crawl.007:  Done / OK | stack ('menu.main', 'settings', 'storage.flash'))
+   alert.mnemonic_saved      Back                           -> $pop                   push=None  (e.g. ways_back.mnemonic_saved: Save to SD card (plaintext) / Confirm /  Back | stack ('menu.main', 'settings', 'mnemonic.export', 'mnemonic.export'))
+   bip85.qr                 Close                            -> $pop                   push=None  (e.g. bip85.derive_mnemonic: Show QR code / Close | stack ('menu.main', 'bip85.menu'))
+   mnemonic.new              Done                           -> menu.main              push=None  (e.g. pin.wrong_until_wipe: Generate new key /  Done | stack ('menu.main',))
+   mnemonic.recover          Done                           -> menu.main              push=None  (e.g. pin.wrong_until_wipe: Enter recovery phrase /  Done | stack ('menu.main',))
+   prompt.mnemonic_sd_warning Cancel                           -> $pop                   push=None  (e.g. ways_back.mnemonic_saved: Save to SD card (plaintext) / Cancel | stack ('menu.main', 'settings', 'mnemonic.export'))
+   prompt.wallet_delete     Cancel                           -> $pop                   push=None  (e.g. crawl.008: Cancel | stack ('menu.main', 'wallets.list'))
+   prompt.wallet_delete     Confirm                          -> $pop                   push=None  (e.g. crawl.008: Confirm | stack ('menu.main', 'wallets.list'))
+   qr.mnemonic              Close                            -> $pop                   push=None  (e.g. ways_back.mnemonic_saved: Show as QR code / SeedQR (digits) / Close | stack ('menu.main', 'settings', 'mnemonic.export'))
+   wallet.address           Close                            -> $pop                   push=None  (e.g. wallets.rename: Close | stack ('menu.main', 'wallets.list'))
+   wallet.name_input         Back                           -> $pop                   push=None  (e.g. crawl.006: Legacy /  Back | stack ('menu.main', 'xpubs.menu', 'xpubs.menu'))
+   wallet.rename             Done                           -> $pop                   push=None  (e.g. crawl.009:  Settings /  Change the name /  Done | stack ('menu.main', 'wallets.list'))
+   wallet.rename             Back                           -> $pop                   push=None  (e.g. crawl.009:  Settings /  Change the name /  Back | stack ('menu.main', 'wallets.list'))
+   xpub.show                Close                            -> $pop                   push=None  (e.g. crawl.006:  Back / Multisig / Close | stack ('menu.main', 'xpubs.menu'))
+   xpubs.create_wallet       Back                           -> $pop                   push=None  (e.g. crawl.006:  Back | stack ('menu.main', 'xpubs.menu'))
+   xpubs.menu                Back                           -> $pop                   push=None  (e.g. crawl.006: Legacy /  Back /  Back | stack ('menu.main', 'xpubs.menu'))
