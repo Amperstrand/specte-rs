@@ -137,12 +137,53 @@
       ],
       "source": [
         {
-          "file": "rust/board/firmware/src/entropy.rs",
+          "file": "rust/board/device/src/entropy.rs",
           "find": "Everything here waits a bounded time."
         }
       ],
-      "proof": "none",
-      "partial": "the wallet refuses a new key without a source (`a_new_key_needs_a_source_and_a_count_of_bip39`, rust/crypto/src/lib.rs) and the session a source that gives nothing (rust/board/device/src/timed.rs: `no(wallet.generate(24), \"no entropy\")`). The generator of the chip itself (rust/board/firmware/src/entropy.rs: hardware registers) has no test; a zero word was taken as entropy until #108 (#59)"
+      "proof": [
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "a_generator_without_a_clock_is_refused_in_bounded_time"
+        },
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "an_error_is_refused_before_its_word"
+        },
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "an_error_that_comes_after_the_word_refuses_it"
+        },
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "a_word_of_zeroes_is_not_entropy"
+        },
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing"
+        },
+        {
+          "file": "rust/board/device/src/entropy.rs",
+          "test": "after_a_fill_that_stopped_the_next_takes_fresh_words_alone"
+        },
+        {
+          "file": "rust/board/device/tests/entropy_whole_or_none.rs",
+          "test": "a_key_is_not_made_from_a_generator_that_gives_no_word"
+        },
+        {
+          "file": "rust/board/device/tests/entropy_whole_or_none.rs",
+          "test": "a_key_is_not_made_from_a_generator_that_reports_an_error"
+        },
+        {
+          "file": "rust/board/device/tests/entropy_whole_or_none.rs",
+          "test": "a_key_is_not_made_from_a_word_of_zeroes"
+        },
+        {
+          "file": "rust/board/device/tests/entropy_whole_or_none.rs",
+          "test": "after_a_fill_that_stopped_the_next_key_comes_from_fresh_words_alone"
+        }
+      ],
+      "partial": "the registers of the generator are the board's alone (`rust/board/firmware/src/entropy.rs` gives `Registers`): the tests drive registers a script writes, and the wait of `WORD_WAIT` ticks is kept by the clock of the chip on the board"
     },
     {
       "id": "INV.no-byte-left",
@@ -159,8 +200,29 @@
           "find": "wipes the key, and `lock` refuses everything for it until `unlock`"
         }
       ],
-      "proof": "none",
-      "partial": "the key and its copies are `Zeroizing` (rust/crypto/src/lib.rs); `unload_forgets_everything` and `nothing_is_kept` check what is answered afterwards, not what stays in memory"
+      "proof": [
+        {
+          "file": "rust/crypto/src/no_byte_left.rs",
+          "test": "the_unload_leaves_no_byte_of_the_key_in_the_memory_it_used"
+        },
+        {
+          "file": "rust/crypto/src/no_byte_left.rs",
+          "test": "a_wallet_let_go_of_with_its_key_leaves_no_byte_of_it"
+        },
+        {
+          "file": "rust/crypto/src/no_byte_left.rs",
+          "test": "the_lock_lets_go_no_byte_of_the_key"
+        },
+        {
+          "file": "rust/crypto/src/no_byte_left.rs",
+          "test": "the_entropy_a_key_is_made_of_is_let_go_wiped"
+        },
+        {
+          "file": "rust/board/device/tests/no_byte_left.rs",
+          "test": "the_wipe_lets_the_key_go_wiped"
+        }
+      ],
+      "partial": "the lock keeps the key in memory, by design (the keystore of the legacy is a flag too); what stays on the stack (the seed and the root key, in the frames of BIP-39) and the copies of the words the model keeps in plain `String`s (`rust/model`) are measured in `docs/research/experiments/2026-12-10-four-invariants-and-their-tests.md`, not tested"
     },
     {
       "id": "INV.framebuffer-inside-sdram",
@@ -172,12 +234,29 @@
       ],
       "source": [
         {
-          "file": "rust/board/firmware/src/main.rs",
+          "file": "rust/board/device/src/frame.rs",
           "find": "an address from the register"
         }
       ],
-      "proof": "none",
-      "partial": "the session answers an error when the read fails (`fb_that_cannot_be_read_is_an_error_not_an_acknowledgement`, rust/board/device/src/session.rs); the arithmetic that decides whether the range lies inside is in the firmware (rust/board/firmware/src/main.rs) and has no test"
+      "proof": [
+        {
+          "file": "rust/board/device/src/frame.rs",
+          "test": "a_framebuffer_outside_the_sdram_is_an_error_whatever_side"
+        },
+        {
+          "file": "rust/board/device/src/frame.rs",
+          "test": "nothing_of_a_framebuffer_outside_the_sdram_is_read"
+        },
+        {
+          "file": "rust/board/device/src/frame.rs",
+          "test": "a_framebuffer_inside_the_sdram_is_read_whole_and_only_it"
+        },
+        {
+          "file": "rust/board/device/src/frame.rs",
+          "test": "the_framebuffer_of_the_board_is_inside_the_sdram_whole"
+        }
+      ],
+      "partial": "the registers of the display controller are the board's (a pitch of 1920 bytes, 800 lines, the framebuffer at the start of the SDRAM): the tests drive the geometry, and the slice the firmware makes of it is read on the board only"
     },
     {
       "id": "INV.identity-refused-when-the-unit-disagrees",
@@ -189,12 +268,25 @@
       ],
       "source": [
         {
-          "file": "rust/board/firmware/src/image.rs",
+          "file": "rust/board/device/src/identity.rs",
           "find": "pub unit_agrees: bool"
         }
       ],
-      "proof": "none",
-      "partial": "the unit is checked against the model first (rust/board/firmware/src/image.rs: `digest`), but a unit that disagrees still sees its figure published beside `image_unit: FAIL` (#59, row 1)"
+      "proof": [
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "a_unit_that_disagrees_with_the_model_is_no_identity"
+        },
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "only_the_crc_of_the_example_as_the_unit_reads_it_passes"
+        },
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "a_unit_that_agrees_with_the_model_says_its_image"
+        }
+      ],
+      "partial": "the CRC unit is the board's: a unit that disagrees is what the tests give `verdict`, and the line the board publishes is read at its next run"
     },
     {
       "id": "INV.locked-answers-nothing",
