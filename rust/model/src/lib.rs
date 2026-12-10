@@ -1066,9 +1066,10 @@ impl Model {
         }
         if target == "boot" {
             // the device starts over (a wipe, a reboot): closed to its host as at its
-            // first start, and what a request left open is gone with the rest
+            // first start, where every host of the legacy is disabled (src/hosts/core.py:44).
+            // No request can be open here: the three rows to `boot` start from alerts and
+            // prompts of the device that no command of the host opens
             self.host_closed = true;
-            self.leave_request();
         }
         if target == "$next" {
             let snap = self.next_stage();
@@ -1269,6 +1270,13 @@ impl Model {
         // nothing is answered for the key until the PIN is right, and the right PIN ends
         // the lock as below
         if t.from == "prompt.mnemonic_warning" && t.to.as_deref() == Some("pin.enter") {
+            self.crypto.lock();
+            self.host_closed = true;
+        }
+        // the way to another smartcard asks for the PIN of the card that is in place with the
+        // keystore locked: `lock`, `unlock`, `lock` again (src/keystore/memorycard.py:415-417),
+        // so nothing is answered for the key until the PIN is right
+        if t.from == "prompt.card_switch" && t.to.as_deref() == Some("pin.enter") {
             self.crypto.lock();
             self.host_closed = true;
         }

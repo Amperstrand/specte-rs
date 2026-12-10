@@ -184,7 +184,9 @@ fn page() -> String {
          `SPECTE_WRITE_MATRIX=1`, compared otherwise). Do not edit: the test fails when the \
          model answers something else. The legacy column, with file and line, and the \
          differences are in `../2026-12-10-host-commands-by-session-state.md`. The places \
-         and the requests: `rust/model/tests/support/commands.rs`.\n",
+         and the requests: `rust/model/tests/support/commands.rs`. `refused` is the gate of the \
+         model; `error: Device is locked` in an open place is the answer of a wallet that has \
+         no key.\n",
     );
     for wallet in WALLETS {
         out.push_str(&format!(
@@ -208,7 +210,7 @@ fn page() -> String {
                 let (screen, answer) = cell(wallet, place, cmd, go(cmd));
                 let said = match screen {
                     Some(screen) => format!("`{screen}`: {}", kind(&answer)),
-                    None if answer == REFUSAL => String::from("refused"),
+                    None if answer == REFUSAL && CLOSED.contains(&place) => String::from("refused"),
                     None => kind(&answer),
                 };
                 out.push_str(&format!(" {said} |"));
@@ -293,13 +295,6 @@ fn every_command_is_refused_while_the_device_is_closed() {
                     "{wallet:?}, {cmd}, {}",
                     slug(place)
                 );
-                for secret in [FINGERPRINT, XPUB, WORDS, "abandon"] {
-                    assert!(
-                        !answer.contains(secret),
-                        "{wallet:?}, {cmd}, {}",
-                        slug(place)
-                    );
-                }
             }
         }
     }
@@ -505,7 +500,10 @@ fn a_request_the_user_did_not_confirm_signs_nothing_and_changes_nothing() {
     for cmd in ASKED {
         let (spy, _, wallet) = Spy::pair();
         let mut model = at(Place::Unlocked, &Spy::behind(&spy), clock);
-        let (screen, answer) = asked(&mut model, &request_of(cmd), leave(cmd));
+        // a backup and an import bring another key: had their Cancel loaded it, the
+        // fingerprint below would not be the one of the device
+        let request = request_of(cmd).replace(WORDS, OTHER_WORDS);
+        let (screen, answer) = asked(&mut model, &request, leave(cmd));
         assert!(screen.is_some(), "{cmd} opens no screen");
         assert!(!model.in_host_request(), "{cmd} is still open");
         let said = kind(&answer);
@@ -640,6 +638,41 @@ fn after_a_wipe_the_key_is_gone_and_the_device_is_closed() {
     assert!(answer.starts_with("error:"), "{answer}");
     let answer = asked(&mut model, "showaddr wpkh m/84h/1h/0h/0/0", "Close").1;
     assert!(answer.starts_with("error:"), "{answer}");
+}
+
+#[test]
+fn the_way_to_another_smartcard_closes_the_device_until_the_pin() {
+    // the keystore of a card locks itself before it asks for the PIN of the card that is in
+    // place: `lock`, `unlock`, `lock` again (src/keystore/memorycard.py:415-417). The wallet
+    // is asked that lock, and nothing else until the PIN
+    let (spy, calls, wallet) = Spy::pair();
+    let mut model = at(Place::Unlocked, &Spy::behind(&spy), clock);
+    to_card_switch(&mut model);
+    calls.lock().unwrap().clear();
+    tap(&mut model, "Confirm");
+    assert_eq!(model.state, "pin.enter");
+    assert_eq!(
+        *calls.lock().unwrap(),
+        ["lock"],
+        "what the wallet was asked"
+    );
+    for (cmd, request) in table() {
+        let (screen, answer) = asked(&mut model, &request, go(cmd));
+        assert_eq!(answer, REFUSAL, "{cmd}");
+        assert_eq!(screen, None, "{cmd}");
+    }
+    assert_eq!(
+        *calls.lock().unwrap(),
+        ["lock"],
+        "what the wallet was asked on the PIN pad"
+    );
+    assert!(
+        wallet.lock().unwrap().sign(Sighash::Provided).is_err(),
+        "something is left to sign"
+    );
+    pin(&mut model, PIN);
+    assert!(!model.host_closed());
+    assert_eq!(asked(&mut model, "fingerprint", "Confirm").1, FINGERPRINT);
 }
 
 #[test]

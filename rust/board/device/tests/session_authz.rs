@@ -180,7 +180,7 @@ fn a_locked_device_answers_the_refusal_until_the_pin_is_entered() {
 }
 
 #[test]
-fn a_request_open_refuses_the_next_and_is_gone_with_the_wipe() {
+fn a_request_open_refuses_the_next_and_the_wipe_is_a_reset() {
     let mut session = device(false, false);
     ask(&mut session, &json!({"cmd": "pin", "value": PIN}));
     ask(&mut session, &json!({"cmd": "pin", "value": PIN}));
@@ -203,7 +203,11 @@ fn a_request_open_refuses_the_next_and_is_gone_with_the_wipe() {
         out.iter().any(|l| l["event"] == "ack" && l["ok"] == false),
         "{out:?}"
     );
-    // the wipe starts the device over: nothing of the request is left in the session that follows
+    // `!wipe` is a flow of reset. On a flow that is not `Open` the firmware flushes the console
+    // and makes a system reset (`rust/board/firmware/src/main.rs`, after the loop of a session),
+    // so the request that is open ends with the session: no test drives that reset here. What is
+    // asserted is the flow, and that a session that follows starts as at the first start of the
+    // device (a new one is built for it).
     let (flow, out) = spike(&mut session, b"!wipe");
     assert_eq!(flow, Flow::Reset);
     assert!(out.iter().any(|l| l["wiping"] == true), "{out:?}");

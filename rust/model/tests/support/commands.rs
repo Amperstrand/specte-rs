@@ -52,7 +52,9 @@ pub const PLACES: [Place; 8] = [
     Place::AfterReset,
 ];
 
-/// The places where the legacy disables its hosts.
+/// The places where the port is closed to its host: the four where the legacy has its hosts
+/// disabled, and the PIN prompt of the export, where the keystore of the legacy is locked and
+/// its hosts are on.
 pub const CLOSED: [Place; 5] = [
     Place::NoPin,
     Place::PinSetLocked,
@@ -132,7 +134,7 @@ pub fn leave(cmd: &str) -> &'static str {
 
 /// A device on its first screen, with a PIN set or without one, and the clock of the caller
 /// behind it. The PIN the device has is the one of the stories: a model started with a PIN
-/// set and none stored would take no PIN.
+/// set and none stored would take only the empty PIN.
 pub fn booted(
     pin_set: bool,
     crypto: Box<dyn specte_model::Crypto>,
@@ -167,6 +169,18 @@ fn typed(model: &mut specte_model::Model, words: &str) {
     model
         .act(&specte_model::Action::Mnemonic(words.into()))
         .unwrap_or_else(|refused| panic!("words: {refused}"));
+}
+
+/// The way to another smartcard: the storage of the card, then "Use a different card". The
+/// device waits on the prompt of the switch, and nothing is closed yet.
+pub fn to_card_switch(model: &mut specte_model::Model) {
+    model.vars.insert(
+        "keystore.storage_button".to_string(),
+        specte_model::Var::Str("Smartcard storage".into()),
+    );
+    tap(model, "Settings");
+    tap(model, "Smartcard storage");
+    tap(model, "Use a different card");
 }
 
 /// The key of the stories, typed by the user on the recover screen: the device is at the init

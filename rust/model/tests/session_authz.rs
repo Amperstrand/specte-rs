@@ -1,6 +1,6 @@
 //! The gate of the device towards its host, in every place of a session: closed from the start
-//! until the PIN is set or entered, closed again by "Lock device" and by the way to the export
-//! of the key, opened by the PIN. The legacy disables its hosts meanwhile (`Host.enabled`,
+//! until the PIN is set or entered, closed again by "Lock device", by the way to the export of
+//! the key and by the way to another smartcard, opened by the PIN. The legacy disables its hosts meanwhile (`Host.enabled`,
 //! src/hosts/core.py:44; `enable` from its menus, src/specter.py:243-247, :334-338; `disable`
 //! from `lock`, :629-635).
 //!
@@ -24,60 +24,46 @@ fn clock() -> Box<dyn Clock> {
     Box::new(SystemClock)
 }
 
-/// Every command, asked of a device at `place`.
-fn ask_all(
-    place: Place,
-    wallet: &dyn Fn(&Spec) -> Box<dyn Crypto>,
-) -> Vec<(&'static str, Model, String, Option<String>)> {
+/// Every command, asked one after the other of the device `model` is on.
+fn ask_each(model: &mut Model) -> Vec<(&'static str, String, Option<String>)> {
     commands(AN_ADDRESS)
         .into_iter()
         .map(|(cmd, request)| {
-            let mut model = at(place, wallet, clock);
             let state = model.state.clone();
             let screens = model.trace.len();
-            let (screen, answer) = asked(&mut model, &request, go(cmd));
-            assert_eq!(
-                model.state,
-                state,
-                "{cmd} moved the device from {}",
-                state_of(place)
-            );
+            let (screen, answer) = asked(model, &request, go(cmd));
+            assert_eq!(model.state, state, "{cmd} moved the device from {state}");
             assert_eq!(
                 model.trace.len(),
                 screens,
-                "{cmd} drew a screen over {}",
-                state_of(place)
+                "{cmd} drew a screen over {state}"
             );
             assert!(!model.in_host_request(), "{cmd} left a request open");
-            (cmd, model, answer, screen)
+            (cmd, answer, screen)
         })
         .collect()
 }
 
-/// What every command gets in a place where the legacy has its hosts disabled.
-fn refused_everywhere(place: Place, wallet: &dyn Fn(&Spec) -> Box<dyn Crypto>) {
-    for (cmd, model, answer, screen) in ask_all(place, wallet) {
-        assert!(
-            model.host_closed(),
-            "{cmd}: the device is not closed at {}",
-            slug(place)
-        );
-        assert_eq!(answer, REFUSAL, "{cmd} at {}", slug(place));
-        assert_eq!(screen, None, "{cmd} opened a screen at {}", slug(place));
-        for secret in [FINGERPRINT, XPUB, WORDS, "abandon"] {
-            assert!(
-                !answer.contains(secret),
-                "{cmd} at {} answers {answer}",
-                slug(place)
-            );
-        }
+/// What every command gets from the device `model` is on: the refusal, and nothing else. No
+/// signature, no xpub, no fingerprint, no descriptor and no mnemonic leaves: the line of a
+/// locked device is the whole of the answer, and no screen opens.
+fn refused_everywhere(model: &mut Model) {
+    assert!(
+        model.host_closed(),
+        "the device is not closed on {}",
+        model.state
+    );
+    for (cmd, answer, screen) in ask_each(model) {
+        assert_eq!(answer, REFUSAL, "{cmd} on a closed device");
+        assert_eq!(screen, None, "{cmd} opened a screen on a closed device");
     }
 }
 
 #[test]
 fn every_command_is_refused_while_the_device_is_closed_and_no_screen_opens() {
     for place in CLOSED {
-        refused_everywhere(place, &recorded);
+        let mut model = at(place, &recorded, clock);
+        refused_everywhere(&mut model);
     }
 }
 
@@ -90,8 +76,7 @@ fn the_device_is_closed_to_its_host_until_the_pin_is_set() {
     pin(&mut model, "1111");
     pin(&mut model, "2222");
     assert_eq!(model.state, "alert.pin_mismatch");
-    assert!(model.host_closed());
-    refused_everywhere(Place::NoPin, &recorded);
+    refused_everywhere(&mut model);
     tap(&mut model, "Back");
     pin(&mut model, PIN);
     pin(&mut model, PIN);
@@ -109,11 +94,10 @@ fn a_pin_set_at_the_start_opens_the_device_only_when_it_is_entered() {
     // a wrong PIN: the device stays closed, and comes back to ask again
     pin(&mut model, "0000");
     assert_eq!(model.state, "alert.pin_error");
-    assert!(model.host_closed());
-    assert_eq!(asked(&mut model, WORDS, "Confirm").1, REFUSAL);
+    refused_everywhere(&mut model);
     tap(&mut model, "OK");
     assert_eq!(model.state, "pin.enter");
-    assert!(model.host_closed());
+    refused_everywhere(&mut model);
     pin(&mut model, PIN);
     assert_eq!(model.state, "menu.init");
     assert!(!model.host_closed());
@@ -122,13 +106,15 @@ fn a_pin_set_at_the_start_opens_the_device_only_when_it_is_entered() {
 #[test]
 fn lock_device_closes_the_device_until_the_pin_is_entered_again() {
     let mut model = at(Place::Locked, &recorded, clock);
-    refused_everywhere(Place::Locked, &recorded);
-    // a wrong PIN after the lock keeps it closed
+    refused_everywhere(&mut model);
+    // a wrong PIN after the lock keeps it closed: on its alert, and on the PIN pad it comes
+    // back to
     pin(&mut model, "0000");
     assert_eq!(model.state, "alert.pin_error");
-    assert!(model.host_closed());
-    assert_eq!(asked(&mut model, "getlabel", "Confirm").1, REFUSAL);
+    refused_everywhere(&mut model);
     tap(&mut model, "OK");
+    assert_eq!(model.state, "pin.enter");
+    refused_everywhere(&mut model);
     pin(&mut model, PIN);
     assert_eq!(model.state, "menu.main");
     assert!(!model.host_closed());
@@ -140,11 +126,11 @@ fn lock_device_closes_the_device_until_the_pin_is_entered_again() {
 fn the_way_to_the_export_closes_the_device_until_the_pin() {
     let mut model = at(Place::ExportPin, &recorded, clock);
     assert_eq!(model.state, "pin.enter");
-    refused_everywhere(Place::ExportPin, &recorded);
+    refused_everywhere(&mut model);
     pin(&mut model, PIN);
     assert_eq!(model.state, "mnemonic.export");
     assert!(!model.host_closed());
-    // Cancel on the warning leaves the device as it was: nothing is locked (src/keystore/ram.py:371)
+    // Cancel on the warning leaves the device as it was: nothing is locked (src/keystore/ram.py:368-372)
     let mut model = at(Place::Unlocked, &recorded, clock);
     tap(&mut model, "Settings");
     tap(&mut model, "Show recovery phrase");
@@ -173,10 +159,75 @@ fn a_wipe_closes_the_device_as_at_its_first_start() {
         "nothing is asked once the device is wiped"
     );
     assert_eq!(model.state, "pin.setup.choose");
-    assert!(model.host_closed());
-    refused_everywhere(Place::NoPin, &recorded);
+    refused_everywhere(&mut model);
 }
 
+#[test]
+fn the_way_to_another_smartcard_closes_the_device_until_the_pin() {
+    // the keystore of a card locks itself before it asks for the PIN of the card that is in
+    // place: `lock`, `unlock`, `lock` again (src/keystore/memorycard.py:415-417)
+    let mut model = at(Place::Unlocked, &recorded, clock);
+    to_card_switch(&mut model);
+    assert_eq!(model.state, "prompt.card_switch");
+    // while the switch is asked about, nothing is closed
+    assert!(!model.host_closed());
+    tap(&mut model, "Cancel");
+    assert_eq!(model.state, "storage.smartcard");
+    assert!(!model.host_closed());
+    assert_eq!(asked(&mut model, "fingerprint", "Confirm").1, FINGERPRINT);
+    tap(&mut model, "Use a different card");
+    tap(&mut model, "Confirm");
+    assert_eq!(model.state, "pin.enter");
+    refused_everywhere(&mut model);
+    pin(&mut model, PIN);
+    assert!(!model.host_closed());
+    assert_eq!(asked(&mut model, "fingerprint", "Confirm").1, FINGERPRINT);
+}
+
+#[test]
+fn a_wrong_old_pin_in_a_pin_change_locks_nothing() {
+    // the legacy changes the PIN without locking anything (`change_pin`,
+    // src/keystore/ram.py:351-365): a wrong old PIN brings its alert and then the PIN pad, and
+    // the device, whose keystore is not locked, still answers its host there
+    let mut model = at(Place::Unlocked, &recorded, clock);
+    tap(&mut model, "Settings");
+    tap(&mut model, "Device settings");
+    tap(&mut model, "Change PIN code");
+    assert_eq!(model.state, "pin.change.old");
+    assert!(!model.host_closed());
+    pin(&mut model, "0000");
+    assert_eq!(model.state, "alert.pin_error");
+    assert!(!model.host_closed());
+    assert_eq!(asked(&mut model, "fingerprint", "Confirm").1, FINGERPRINT);
+    tap(&mut model, "OK");
+    assert_eq!(model.state, "pin.enter");
+    assert!(!model.host_closed());
+    assert_eq!(asked(&mut model, "fingerprint", "Confirm").1, FINGERPRINT);
+}
+
+#[test]
+fn a_start_with_attempts_spent_shows_its_warning_with_the_device_closed() {
+    // the warning of the attempts left comes with the boot (`boot` to
+    // `alert.pin_attempts_warning` when a PIN is set and attempts were spent): no host of the
+    // legacy is enabled at a boot
+    let mut vars = std::collections::BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str("regtest".into()));
+    vars.insert("pin_set".to_string(), Var::Bool(true));
+    vars.insert("pin".to_string(), Var::Str(PIN.into()));
+    vars.insert("first_boot".to_string(), Var::Bool(true));
+    vars.insert("attempts_left".to_string(), Var::Int(9));
+    let spec = Spec::load();
+    let mut model = Model::with_crypto(spec, "boot", vars, clock(), recorded(&Spec::load()));
+    assert_eq!(model.state, "alert.pin_attempts_warning");
+    refused_everywhere(&mut model);
+    tap(&mut model, "OK");
+    assert_eq!(model.state, "pin.enter");
+    refused_everywhere(&mut model);
+}
+
+/// The two lists are of a model that starts on the screen. A device that comes to
+/// `alert.pin_error` and to `pin.enter` from a PIN change is unlocked and stays open: the test
+/// `a_wrong_old_pin_in_a_pin_change_locks_nothing`.
 #[test]
 fn a_model_that_starts_past_the_pin_is_open_and_one_on_its_screens_is_closed() {
     for open in [
@@ -209,7 +260,7 @@ fn a_model_that_starts_past_the_pin_is_open_and_one_on_its_screens_is_closed() {
 }
 
 #[test]
-fn the_device_is_closed_exactly_where_the_legacy_disables_its_hosts() {
+fn the_device_is_closed_in_the_five_places_and_open_in_the_three_others() {
     for place in PLACES {
         let model = at(place, &recorded, clock);
         assert_eq!(
@@ -369,8 +420,7 @@ fn nothing_is_asked_of_the_wallet_while_the_device_is_closed() {
         let mut model = at(place, &pen(&calls), clock);
         calls.0.lock().unwrap().clear();
         assert!(model.host_closed(), "{}", slug(place));
-        for (cmd, request) in commands(AN_ADDRESS) {
-            let (screen, answer) = asked(&mut model, &request, go(cmd));
+        for (cmd, answer, screen) in ask_each(&mut model) {
             assert_eq!(answer, REFUSAL, "{cmd} at {}", slug(place));
             assert_eq!(screen, None, "{cmd} at {}", slug(place));
             assert!(
