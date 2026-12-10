@@ -1,6 +1,7 @@
 # Host commands by session state: the legacy, the port, and the gate that was missing
 
-2026-12-10, the lane `session-authz`. Issue #143, pull request #147. Every statement about
+2026-12-10, the lane `session-authz`. Issue #143, the pull request #147. The same rule for the
+Python spec model is #148, for the owner's word (D1); the decision is #149. Every statement about
 the legacy cites `/root/src/specter-diy/src/` (the tree at `fa39eb7`; the spec names `8eab8c3`,
 whose `src/` differs only in `apps/xpubs/xpubs.py`).
 
@@ -84,8 +85,8 @@ itself (`VectorCrypto`), so the firmware built without the real wallet answered 
 
 The Python spec model has the same hole and keeps it: `python/specter_harness/spec.py` has no
 notion of the lock and answers all the eighteen commands in all the eight places
-(`python-spec-model.md`). That file judges the work, so closing it is proposed to the owner
-(the issue of decision, section 7).
+(`python-spec-model.md`). That file judges the work, so the same rule for it is prepared in a pull request of its
+own, #148, for the owner's word (D1).
 
 ## 4. The port now
 
@@ -114,7 +115,10 @@ refusal, for all the eighteen commands, with both wallets.
    loaded by the host is what the legacy lets the QR and SD hosts do from that menu.
 2. **A closed device answers.** The legacy answers nothing (its hosts are disabled); the port
    answers the line of a locked device. A host learns that a device is there and is locked.
-3. **The Python spec model has no gate** (section 3).
+3. **The Python spec model has no gate** (section 3); the rule that closes it is #148. It
+   has no screen for `slip77`,
+   `showaddr` and `verify_address` either, which it answers from its tables (`success`, or the
+   example): `prompt.slip77` and `wallet.address` are screens of the Rust model only.
 4. **QR and SD after `Lock device`.** The legacy leaves them off until a reboot
    (`src/specter.py:366-369`, `:334-338`); the port has no QR or SD host yet, so nothing to
    mirror or to fix today. Written here so that the hosts, when they come, are enabled by the
@@ -122,14 +126,16 @@ refusal, for all the eighteen commands, with both wallets.
 5. **The compatibility exports** (a Coldcard wallet file, a software wallet export): the
    legacy converts them and routes them to its wallets app (`src/apps/compatibility.py:1-8`,
    `:85-141`); both models of the port answer `Can't find matching app for this request`.
-   A functional gap, not an authorization one.
+   A functional gap, not an authorization one: already the second line of #88.
 6. **`addasset` and `dumpassets`** belong to the Liquid wallet manager of the legacy
    (`src/apps/wallets/liquid/manager.py:38`, `:90-92`); the real wallet of the port answers
-   `error: not in this build`.
+   `error: not in this build`. A known limit (`rust/crypto/README.md`, "Known limits").
 7. **The answer of a confirmed import.** `maybe_import_mnemonic` returns nothing when the user
-   confirms, and the USB host answers `error: User cancelled` to nothing (`src/specter.py:673-675`,
-   `src/hosts/usb.py:78-79`); the Rust model answers `success`, the Python model nothing. From
-   the source; to see once on the legacy simulator.
+   confirms (`src/specter.py:673-675`), and the USB host answers `error: User cancelled` to
+   nothing (`src/hosts/usb.py:78-79`); the Rust model answers `success`, the Python model
+   nothing, and for a cancelled import the Python model answers nothing where the legacy and
+   the Rust model answer `error: User cancelled`. From the source; to see once on the legacy
+   simulator: #150.
 
 ## 6. The requirements, and the tests that hold them
 
@@ -157,7 +163,7 @@ refusal until a PIN is set, and the same answer as before after it.
 
 ## 7. The decision for the owner
 
-The issue of decision lists the points with a proposal and a first step each: the two
-differences of section 5 that are a policy (USB in the init menu; a closed device answers), the
-gate of the Python model (one of the files that judge the work), and the step of the gate that
-would compare the page of the Python model.
+#149 lists the points with a proposal and a first step each: the two differences of section 5
+that are a policy (USB in the init menu; a closed device answers), the gate of the Python model
+(one of the files that judge the work, #148), and the step of the gate that compares the page of
+the Python model (#148).
