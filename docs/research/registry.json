@@ -1,7 +1,7 @@
 {
  "$comment": "Research registry of the standing mission (docs/research/mission.md). One entry per paper, tool or page. `status` says how far an entry was taken: listed < metadata-verified < abstract-read < full-text-read < artifact-inspected < reproduced. `basis` says where the statements of an entry come from; `applicability` is a hypothesis until an experiment records evidence. Never raise a status without writing the evidence into the entry. Validate with: python3 tools/research_registry.py check",
  "schema_version": 1,
- "updated": "2026-12-09T06:16Z",
+ "updated": "2026-12-10T06:02Z",
  "mission": "docs/research/mission.md",
  "tracks": {
   "1": "Repository-level program translation",
@@ -82,14 +82,14 @@
     "https://arxiv.org/abs/2504.07483v2"
    ],
    "artifact": null,
-   "status": "abstract-read",
-   "basis": "abstract returned by the arXiv API (author claims)",
-   "claims": "Translating software between programming languages is a challenging task, for which automated techniques have been elusive and hard to scale up to larger programs. A key difficulty in cross-language translation is that one has to re-express the intended behavior of the source program into idiomatic constructs of a different target language. This task needs abstracting away from the source language-specific details, while keeping the overall functionality the same. In this work, we propose a novel and systematic approach for making such translation amenable to automation based on a framework we call program skeletons. A program skeleton retains the high-level structure of the source program by abstracting away and effectively summarizing lower-level concrete code fragments, which can be mechanically translated to the target programming language. A skeleton, by design, permits many different ways of filling in the concrete implementation for fragments, which can work in conjunction with existing data-driven code synthesizers. Most importantly, skeletons can conceptually enable sound decomposition, i.e., if each individual fragment is correctly translated, taken together with the mechanically translated skeleton, the final translated program is deemed to be correct as a whole. We present a prototype system called Skel embodying the idea of skeleton-based translation from Python to JavaScript. Our results show promising scalability compared to prior works. For 9 real-world Python programs, some with more than about 1k lines of code, 95% of their code fragments can be automatically translated, while about 5% require manual effort. All the final translations are correct with respect to whole-program test suites.",
-   "limitations": null,
-   "applicability": "HYPOTHESIS: the skeleton is the part of a translation that can be made before any model is called. Our harness already derives typed signatures and a crate from the Python AST (tools/rewrite-harness/rewrite/contracts_rs.py, rustcrate.py); How far the authors pushed that layer (what the skeleton holds, how it is filled) is not read yet.",
+   "status": "full-text-read",
+   "basis": "abstract returned by the arXiv API (author claims); full text read 2026-12-10 in the arXiv HTML of v2: sections 1 to 10 complete, Appendices D, E and F read, Appendices A, B and C (the Eot pseudocode, the modelling of side effects, the semantics of the skeleton process) not read. Numbers below are the authors'.",
+   "claims": "Translating software between programming languages is a challenging task, for which automated techniques have been elusive and hard to scale up to larger programs. A key difficulty in cross-language translation is that one has to re-express the intended behavior of the source program into idiomatic constructs of a different target language. This task needs abstracting away from the source language-specific details, while keeping the overall functionality the same. In this work, we propose a novel and systematic approach for making such translation amenable to automation based on a framework we call program skeletons. A program skeleton retains the high-level structure of the source program by abstracting away and effectively summarizing lower-level concrete code fragments, which can be mechanically translated to the target programming language. A skeleton, by design, permits many different ways of filling in the concrete implementation for fragments, which can work in conjunction with existing data-driven code synthesizers. Most importantly, skeletons can conceptually enable sound decomposition, i.e., if each individual fragment is correctly translated, taken together with the mechanically translated skeleton, the final translated program is deemed to be correct as a whole. We present a prototype system called Skel embodying the idea of skeleton-based translation from Python to JavaScript. Our results show promising scalability compared to prior works. For 9 real-world Python programs, some with more than about 1k lines of code, 95% of their code fragments can be automatically translated, while about 5% require manual effort. All the final translations are correct with respect to whole-program test suites.\n\nFull text, 2026-12-10 (section numbers of arXiv 2504.07483v2; the authors' claims):\n- Sections 2, 3.1 and 4.1: a program skeleton keeps the lexical scopes, the function signatures and each scope's symbol table; statement-level details become placeholders. The skeleton is translated by rule (SkelCR, section 4.1); each placeholder carries a local semantic requirement, which is the input-output behaviour recorded from executing the source on its tests under the ProcEmu model (sections 3.2 and 4.2).\n- Sections 3.3 and 4.3: placeholders are synthesised one at a time in execution order (the Eot loop); the synthesizer gets the source fragment and the input-output steps that failed so far as its specification (gradual refinement), and every fragment is spot-checked before the next one is made. The retry limit is 3 (section 6).\n- Section 5: classes, decorators, keyword and default arguments are rewritten to closures and positional arguments first; APIs with opaque side effects need a shim written by hand; more than 90 % of the APIs met in the benchmark are pure or transparent.\n- Section 6.1, Table 2: 9 Python programs of 121 to 2400 LOC, 466 functions; with GPT-4-turbo 443 functions (95 %) are translated without a human fix and 4 of 9 programs pass their tests outright; with GPT-3.5-turbo 394 (85 %).\n- Section 6.1, Table 3: the baseline (the same model, each function translated on its own) needs 93 or more fixed functions and gets no program of the benchmark right; Transcrypt gets 22 of the benchmark's programs and does not run on 55.\n- Section 6.2, Table 4: with the skeleton and the source fragment alone 89 functions need a fix; with the per-fragment specification 61; with the specification and check-and-refine 23.\n- Section 7: open problems are the automatic choice of the type mapping, the modelling of APIs with opaque side effects, and constructs with no counterpart in the target; equivalence is on tests only. Section 10: the artifact is on Zenodo.",
+   "limitations": "Python to JavaScript only, both dynamically typed, with a fixed default type mapping (Figure 11, section 4.2.2). The per-fragment check needs input-output traces under the authors' own execution model, with hand-written shims for APIs that have opaque side effects (section 4.2.1). Equivalence is what the tests see (section 7). Functions were cut to 100 lines and files merged before translation (section 6).",
+   "applicability": "MEASURED 2026-12-10 for the mechanical part, on one module (EXP-C step 1, docs/research/exp/c/2026-12-10-skeleton-rng.md): signatures with types from the recorded calls, the module values, the error type and the test skeleton of src/rng.py are 14.7 % of the accepted port's code tokens (22.5 % without the tests) and 26 of its 32 named items, and they compile. HYPOTHESIS, still: that a cheap model does better on that skeleton than on a blank crate. The authors' own ablation (Table 4) says the skeleton alone moved their model little (89 against 93 or more functions to fix) and the specification with the check-and-refine loop did (61 and 23), so the arm worth running is a skeleton with a per-function replay of recorded calls.",
    "experiment": "EXP-C",
    "reproduced": false,
-   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API",
+   "evidence": "metadata fetched 2026-12-06 from the primary page or API named in urls; abstract as returned by the API; full text read 2026-12-10 (https://arxiv.org/html/2504.07483v2); used by EXP-C step 1, docs/research/exp/c/2026-12-10-skeleton-rng.md",
    "prior_coverage": "No digest on main mentions this item as of 7de5d96 (grep over docs/research/*.md).",
    "note": null,
    "metadata_source": "arXiv REST API"
@@ -1564,7 +1564,7 @@
   {
    "id": "EXP-C",
    "title": "Mechanically generate a typed Rust skeleton for one bounded subsystem, then measure what the model adds",
-   "status": "proposed",
+   "status": "running",
    "priority": 3,
    "question": "How much of a unit can be generated before any model is called (types, signatures, call order, dependency order, test skeleton), and does the model do better on a skeleton than on a blank crate?",
    "method": [
@@ -1585,8 +1585,9 @@
     "2410.24117",
     "2605.14634"
    ],
-   "evidence": null,
-   "note": "Compare with the rewrite harness as it is; the harness is the baseline, not a second system to build."
+   "evidence": "2026-12-10, step 1 (docs/research/exp/c/2026-12-10-skeleton-rng.md, numbers in 2026-12-10-skeleton-measure.json): tools/research/skeleton_rs.py emits a typed Rust skeleton of src/rng.py before any model is called: 5 of 5 signatures complete, 22 holes, 173 lines; cargo check exit 0; cargo test runs 16 tests that fail with todo!. Against the accepted port (424 lines): 380 of 2582 code tokens common (14.7%; 22.5% without the tests), 26 of 32 named items, 3 of 5 signatures equal to the letter and 5 of 5 by family. Survey of the 7 modules with tests: 24 of 43 module-level functions complete, 30 of 45 parameters typed, 61 methods not typed. The two arms with a model are not run.",
+   "note": "Compare with the rewrite harness as it is; the harness is the baseline, not a second system to build. After the paper's Table 4 the arm to run is the skeleton with a per-function replay of recorded calls, not the skeleton alone. Decide first whether a hole shows its recorded results: the harness's rule is that the model never sees one.",
+   "result": "The mechanical part of one port is small and compiles: 14.7 % of the accepted port's code tokens, 22.5 % without its tests. Whether it saves the model attempts is open (step 2)."
   },
   {
    "id": "EXP-D",
@@ -1873,7 +1874,7 @@
   {
    "id": "Q5",
    "question": "Does a skeleton measurably help the cheap model, or does it only change which errors appear?",
-   "status": "open",
+   "status": "open. EXP-C step 1 (2026-12-10) measured only the mechanical share on one module: 14.7 % of the accepted port's code tokens, 22.5 % without the tests. The two arms that would answer it are not run.",
    "experiment": "EXP-C"
   }
  ],
@@ -1892,6 +1893,11 @@
   "EXP-E: 294 mutants of rust/model stay alive under all 120 stories, 134 of them in the QR encoder and the widget projection (lib.rs lines 1800 to 2399), which the story expectations do not observe and pixels are not a gate. Decide: a trace or pixel assertion for those paths, stories on them, or accept them as outside the story oracle. Evidence: docs/research/exp/e/2026-12-09-mutation-baseline.json (per_function).",
   "EXP-E: the crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator. Before the baseline is read as the mutation score of the gate, judge the 369 viable mutants through specte-sim (tools/research/mutate_model.py variants with the generated suites).",
   "EXP-E: the amplified variants of wallets.rename kill no mutant (0 of 298). Next bounded step: amplify a story on a path where the alive mutants are (a QR display, a host command with a PSBT) and count again, with tools/research/amplify_story.py and tools/research/mutate_model.py.",
-  "EXP-E: cargo-mutants 27.1.0 is installable from source (27 s on this host) and lists 1,114 mutants for specte-model, three times the hand-made set; it was not run. Owner's word: install it into the shared bin, or a run from scratch on a copy of rust/."
+  "EXP-E: cargo-mutants 27.1.0 is installable from source (27 s on this host) and lists 1,114 mutants for specte-model, three times the hand-made set; it was not run. Owner's word: install it into the shared bin, or a run from scratch on a copy of rust/.",
+  "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt (a skeleton block in the python-rust migration of tools/rewrite-harness; tools/rewrite-harness is not one of the gate's judging tools), against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens). Measure attempts, tokens, time and which generated lines the model changed.",
+  "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled (the vector dispatcher already drives free functions one by one), against the skeleton alone.",
+  "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
+  "EXP-C: record the calls of the other six modules (`rw vectors`) and count how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
+  "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything."
  ]
 }
