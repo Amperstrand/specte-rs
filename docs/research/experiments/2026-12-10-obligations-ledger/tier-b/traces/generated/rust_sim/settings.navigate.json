@@ -1,0 +1,203 @@
+{
+ "target": "rust_sim",
+ "steps": [
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Device settings"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "Device settings",
+   "note": "Firmware version 1.10.5",
+   "buttons": [
+    "Communication",
+    "About this device",
+    "Change PIN code",
+    "Reboot",
+    "Wipe the device",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "About this device"
+  },
+  {
+   "screen": "Alert",
+   "popup": false,
+   "title": "About this device",
+   "note": "",
+   "buttons": [
+    "Close"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Close"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Generate new key",
+    "Enter recovery phrase",
+    "Import recovery phrase",
+    "Load key",
+    "Device settings"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Device settings"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "Device settings",
+   "note": "Firmware version 1.10.5",
+   "buttons": [
+    "Communication",
+    "About this device",
+    "Change PIN code",
+    "Reboot",
+    "Wipe the device",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Back"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Generate new key",
+    "Enter recovery phrase",
+    "Import recovery phrase",
+    "Load key",
+    "Device settings"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Generate new key"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Done"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Settings"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "Firmware version 1.10.5",
+   "buttons": [
+    "Switch network (Regtest)",
+    "Flash & SD card storage",
+    "Enter passphrase",
+    "Show recovery phrase",
+    "Device settings",
+    "About this device",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Switch network (Regtest)"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Bitcoin Mainnet",
+    "Liquid Mainnet",
+    "Testnet",
+    "Signet",
+    "Regtest",
+    "Liquid Testnet",
+    "Liquid Regtest",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Back"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "Firmware version 1.10.5",
+   "buttons": [
+    "Switch network (Regtest)",
+    "Flash & SD card storage",
+    "Enter passphrase",
+    "Show recovery phrase",
+    "Device settings",
+    "About this device",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Back"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Wallets",
+    "Master public keys",
+    "Deterministic derivation (BIP-85)",
+    "Scan QR code",
+    "Open SD card file",
+    "Lock device",
+    "Settings"
+   ]
+  }
+ ]
+}

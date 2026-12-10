@@ -1,0 +1,117 @@
+{
+ "target": "rust_sim",
+ "steps": [
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Generate new key"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Done"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Wallets"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Default"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Settings"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Change the name"
+  },
+  {
+   "screen": "InputScreen",
+   "popup": false,
+   "title": "Enter new wallet name",
+   "note": "",
+   "buttons": [
+    " Back",
+    " Done"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "type",
+   "value": "Savings"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Done"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Savings",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Savings"
+  },
+  {
+   "screen": "WalletScreen",
+   "popup": false,
+   "title": "    Savings  #708092 ",
+   "note": "Receiving address #0",
+   "buttons": [
+    "",
+    "",
+    " Settings",
+    "Close"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Close"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Back"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "listwallets",
+   "response": "[\"Savings\"]"
+  }
+ ]
+}

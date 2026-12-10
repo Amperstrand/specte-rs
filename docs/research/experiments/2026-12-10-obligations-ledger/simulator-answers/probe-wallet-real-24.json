@@ -1,0 +1,181 @@
+{
+ "binary": "build/obligations/specte-sim-wallet",
+ "binary_sha256": "00f1fe79c65a8695e6fed2fdeee8d52bb3bc975e0117e080d612287e9aa0551a",
+ "SPECTER_WALLET": "real",
+ "words": 24,
+ "answers": {
+  "fingerprint": {
+   "request": "fingerprint",
+   "answer": "5436d724",
+   "error": null,
+   "milliseconds": 0,
+   "verdict": "ok",
+   "expected": "5436d724"
+  },
+  "xpub m/84h/1h/0h": {
+   "request": "xpub m/84h/1h/0h",
+   "answer": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+   "error": null,
+   "milliseconds": 40,
+   "verdict": "ok",
+   "expected": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB"
+  },
+  "xpub m/44h/1h/0h": {
+   "request": "xpub m/44h/1h/0h",
+   "answer": "tpubDChpT2EEzneiFnhLNM8cTK48EJLpW3uNaARZmipHYQAdCMza8M5ZMoiY7MKv9iRC4dTTGdfZXM4dvj92XDQNKuJLXFzSWStmKo1MAYoZEE6",
+   "error": null,
+   "milliseconds": 41,
+   "verdict": "ok",
+   "expected": "tpubDChpT2EEzneiFnhLNM8cTK48EJLpW3uNaARZmipHYQAdCMza8M5ZMoiY7MKv9iRC4dTTGdfZXM4dvj92XDQNKuJLXFzSWStmKo1MAYoZEE6"
+  },
+  "xpub m/86h/1h/0h": {
+   "request": "xpub m/86h/1h/0h",
+   "answer": "tpubDCMdobiSZow5P8pZnvwv3cKeLkj76webXTcw666NauSsXKnK9S7WobhardMN5FBxzriBvZTRniEEXxPxyvn6W7FenmsVHMfoWd1Y4kJQ4er",
+   "error": null,
+   "milliseconds": 41,
+   "verdict": "not judged",
+   "characters": 111
+  },
+  "listwallets": {
+   "request": "listwallets",
+   "answer": "[\"Default\"]",
+   "error": null,
+   "milliseconds": 42,
+   "verdict": "not judged",
+   "wallets": [
+    "Default"
+   ]
+  },
+  "getrandom 8": {
+   "request": "getrandom 8",
+   "answer": "5d45a57b65c42033",
+   "error": null,
+   "milliseconds": 41,
+   "verdict": "ok",
+   "expected": "16 hexadecimal characters"
+  },
+  "signmessage": {
+   "request": "signmessage m/84h/1h/0h/0/0 ascii:hello from the host",
+   "answer": "H8AIE/4US8MYMv0AUX6a+6/PMif04Pbw+sqVxfqVXfsnbsU9OsxiLaWJF8F2b1clYA5PkUhHWmzvff0noYy0DG0=",
+   "error": null,
+   "milliseconds": 1603,
+   "verdict": "not judged",
+   "shape": "88 characters",
+   "the_placeholder_of_87_A": false
+  },
+  "slip77": {
+   "request": "slip77",
+   "answer": "cQXKpCPHuHGEzuwJyX3zQjiomg9yKj5Nw4kNiyzWJi5abC4pTAju",
+   "error": null,
+   "milliseconds": 1601,
+   "verdict": "not judged",
+   "characters": 52
+  },
+  "showaddr": {
+   "request": "showaddr wpkh m/84h/1h/0h/0/0",
+   "answer": "bcrt1qtk89me2ae95dmlp3yfl4q9ynpux8mxjus4s872",
+   "error": null,
+   "milliseconds": 1603,
+   "verdict": "ok",
+   "expected": "bcrt1qtk89me2ae95dmlp3yfl4q9ynpux8mxjus4s872"
+  }
+ },
+ "panels": [
+  {
+   "screen": "Prompt",
+   "title": "Sign message with private key at m/84h/1h/0h/0/0?",
+   "labels": [],
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ]
+  },
+  {
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "labels": [
+    "APPLICATIONS",
+    "COMMUNICATION",
+    "MORE"
+   ],
+   "buttons": [
+    "Wallets",
+    "Master public keys",
+    "Deterministic derivation (BIP-85)",
+    "Scan QR code",
+    "Open SD card file",
+    "Lock device",
+    "Settings"
+   ]
+  },
+  {
+   "screen": "Prompt",
+   "title": "Confirm the action",
+   "labels": [],
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ]
+  },
+  {
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "labels": [
+    "APPLICATIONS",
+    "COMMUNICATION",
+    "MORE"
+   ],
+   "buttons": [
+    "Wallets",
+    "Master public keys",
+    "Deterministic derivation (BIP-85)",
+    "Scan QR code",
+    "Open SD card file",
+    "Lock device",
+    "Settings"
+   ]
+  },
+  {
+   "screen": "WalletScreen",
+   "title": "    Default  #708092 ",
+   "labels": [],
+   "buttons": [
+    "",
+    "",
+    " Settings",
+    "Close"
+   ]
+  },
+  {
+   "screen": "Menu",
+   "title": "What do you want to do?",
+   "labels": [
+    "APPLICATIONS",
+    "COMMUNICATION",
+    "MORE"
+   ],
+   "buttons": [
+    "Wallets",
+    "Master public keys",
+    "Deterministic derivation (BIP-85)",
+    "Scan QR code",
+    "Open SD card file",
+    "Lock device",
+    "Settings"
+   ]
+  }
+ ],
+ "home": {
+  "screen": "Menu",
+  "title": "What do you want to do?",
+  "buttons": [
+   "Wallets",
+   "Master public keys",
+   "Deterministic derivation (BIP-85)",
+   "Scan QR code",
+   "Open SD card file",
+   "Lock device",
+   "Settings"
+  ]
+ }
+}

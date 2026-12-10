@@ -1,0 +1,113 @@
+{
+ "target": "rust_sim",
+ "steps": [
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Confirm your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Generate new key",
+    "Enter recovery phrase",
+    "Import recovery phrase",
+    "Load key",
+    "Device settings"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Generate new key"
+  },
+  {
+   "screen": "NewMnemonicScreen",
+   "popup": false,
+   "title": "Your recovery phrase:",
+   "note": "Write it down and never show it to anybody.",
+   "buttons": [
+    " Back",
+    " Done"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Done"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Wallets",
+    "Master public keys",
+    "Deterministic derivation (BIP-85)",
+    "Scan QR code",
+    "Open SD card file",
+    "Lock device",
+    "Settings"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Deterministic derivation (BIP-85)"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to derive?",
+   "note": "",
+   "buttons": [
+    "12-word mnemonic",
+    "18-word mnemonic",
+    "24-word mnemonic",
+    "WIF key (single private key)",
+    "Master private key (xprv)",
+    "Raw entropy (16-64 bytes)",
+    " Back"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Master private key (xprv)"
+  },
+  {
+   "screen": "NumericScreen",
+   "popup": false,
+   "title": "Enter derivation index",
+   "note": "Default: 0",
+   "buttons": []
+  }
+ ]
+}
