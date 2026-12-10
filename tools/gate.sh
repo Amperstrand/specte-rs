@@ -59,6 +59,11 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   rm -rf build/robot-spec
   run_robot "robot spec" 900 .venv/bin/robot --pythonpath python --log NONE --report NONE \
     --outputdir build/robot-spec tests/robot/generated
+  step "Python spec model: the table of what it answers the host is what the tree says"
+  # docs/research/experiments/2026-12-10-host-session-matrix/python-spec-model.md is written
+  # and compared by this script, which first holds what the model must answer in every place of
+  # a session: the refusal where the device is not unlocked (#143).
+  .venv/bin/python tools/host_session_matrix.py --check | tee -a "$LOG" || fail "host_session_matrix --check"
   step "Rust model replays the stories"
   # The whole output of cargo is read from its own file: not from the log of the gate,
   # where a line of an earlier step could stand for it, and not through a pipe into
