@@ -37,7 +37,7 @@ pub enum Refusal {
 }
 
 impl Refusal {
-    /// What the device says of it (the `entropy` field of `!status`).
+    /// What the device says of it (the `entropy` field of `!identity`).
     pub fn say(self) -> &'static str {
         match self {
             Refusal::Reported => "the generator reports an error",
@@ -202,6 +202,12 @@ impl<R: Registers> Generator<R> {
 #[cfg(test)]
 mod tests {
     use super::{Generator, Registers, Status, WORD_WAIT, ready, word};
+
+    /// How far the clock of a script runs, and how many times its status is read, in one
+    /// test. A generator that waits for ever fails here, in words, where on the board the
+    /// firmware would hang: it asks its clock for ever, or, if it never asks it, its status.
+    const CLOCK_LIMIT: u64 = 256 * WORD_WAIT;
+    const READINGS: usize = 8 * WORD_WAIT as usize;
     use crate::entropy::Refusal;
     use std::cell::{Cell, RefCell};
     use std::rc::{Rc, Weak};
@@ -264,6 +270,11 @@ mod tests {
         fn status(&mut self) -> Status {
             let at = self.said.min(self.script.len() - 1);
             self.said += 1;
+            assert!(
+                self.said <= READINGS,
+                "the generator asks its registers for ever: {} readings",
+                self.said
+            );
             self.script[at]
         }
 
@@ -276,6 +287,11 @@ mod tests {
 
         fn ticks(&mut self) -> u64 {
             self.ticks += self.step;
+            assert!(
+                self.ticks < CLOCK_LIMIT,
+                "the generator waits for ever: the clock was asked {} ticks",
+                self.ticks
+            );
             self.ticks
         }
 

@@ -215,8 +215,10 @@ thing it carries is the first screen. The rules are in the module docs of
   with the software model (`specte_device::identity`) on the example of the reference
   manual. When the board cannot say which image it runs, `image` is an `error` and carries
   no figure: the unit disagreed with the model (`image_unit: FAIL`), or the marks of the
-  linker say no image. `tools/firmware_queue.py` computes the same CRC from an image file:
-  a board whose `image.crc32` equals it runs that file.
+  linker say no image. The boot report says the same line after `image: `. The figure is
+  published by `verdict` alone (`specte_device::identity`): a line that holds one beside the
+  refusal of the unit does not print it. `tools/firmware_queue.py` computes the same CRC
+  from an image file: a board whose `image.crc32` equals it runs that file.
 - `!status` says `heap_bytes`, `heap_free`, `uptime_ms`, `draws`, `last_draw_ms` (drawing
   and presenting together), `last_present_ms` (the presenting alone), `worst_draw_ms`,
   `rx_errors`, `tx_errors`, `sd`, and `crypto`: for every method of the wallet that was
@@ -237,8 +239,9 @@ it the screen shows the recorded words. `!wipe` is the legacy
 board's factory reset, which the harness asks for to start from a fresh device: with
 nothing to erase it is answered with `wiping` true, as the legacy board answers it, and the
 board starts over, which leaves it as fresh as a wipe would. Before the reset the session
-is let go of, so that the key of the session wipes itself: the SDRAM keeps its bytes over
-a reset of the chip.
+is let go of (`specte_device::session::reset`, which the tests of the host read at the
+moment of the reset), so that the key of the session wipes itself: the SDRAM keeps its bytes
+over a reset of the chip.
 
 `tools/console.py` sends lines to the port and prints what comes back, each line once the
 answer to the one before it has arrived; it needs pyserial and nothing else:

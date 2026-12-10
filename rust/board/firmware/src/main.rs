@@ -284,8 +284,9 @@ impl Board for Facts {
                 geometry.pixel_format
             ));
         }
-        // whether the range lies inside the SDRAM is `specte_device::frame::inside`, where
-        // a test of the host drives it: the slice is asked for only once it was shown to
+        // whether the range lies inside the SDRAM is decided by `specte_device::frame::read`,
+        // which a test of the host drives, and which asks for the slice only once the range
+        // was shown to lie inside
         specte_device::frame::read(&geometry, SDRAM_BASE..self.sdram_end, &|base, bytes| {
             // SAFETY: the whole range was just shown to lie inside the SDRAM, which was
             // brought up and tested before anything was drawn, and the controller reads it
@@ -496,9 +497,11 @@ async fn main(_spawner: Spawner) {
     // What the chip says of the image it runs, for `!identity`: a host that computes the same
     // CRC over an image file knows that the board runs that file, and need not flash it.
     let image = image::digest(&mut Crc::new(p.CRC));
-    let mut said = LineBuf::<192>::new();
-    let _ = write!(said, "{}", image.json());
-    console.line(format_args!("image: {}", said.as_str())).await;
+    // the line is built whole, and sent as it is: `Console::line` keeps 160 bytes, and the
+    // line of a unit that disagrees is longer
+    let mut said = LineBuf::<{ specte_device::identity::LINE_BYTES }>::new();
+    let _ = write!(said, "image: {}", image.json());
+    console.text(said.as_str()).await;
 
     // The renderer draws into pixels of its own; the whole frame goes to the panel in one go.
     let mut pixels = vec![Rgb888::BLACK; FB_WIDTH as usize * FB_HEIGHT as usize];
@@ -596,8 +599,7 @@ async fn main(_spawner: Spawner) {
             console.flush().await;
             // the session is let go of before the chip starts over: SDRAM keeps its bytes
             // over a reset, and the key of a session left alive would stay in it
-            session.start_over();
-            cortex_m::peripheral::SCB::sys_reset();
+            specte_device::session::reset(session, cortex_m::peripheral::SCB::sys_reset);
         }
     }
 }

@@ -220,6 +220,14 @@
         {
           "file": "rust/board/device/tests/no_byte_left.rs",
           "test": "the_wipe_lets_the_key_go_wiped"
+        },
+        {
+          "file": "rust/crypto/src/no_byte_left.rs",
+          "test": "a_block_let_go_as_it_was_is_seen_with_what_it_held"
+        },
+        {
+          "file": "rust/board/device/tests/no_byte_left.rs",
+          "test": "the_chip_resets_only_after_the_session_is_let_go_of"
         }
       ],
       "partial": "the lock keeps the key in memory, by design (the keystore of the legacy is a flag too); what stays on the stack (the seed and the root key, in the frames of BIP-39) and the copies of the words the model keeps in plain `String`s (`rust/model`) are measured in `docs/research/experiments/2026-12-10-four-invariants-and-their-tests.md`, not tested"
@@ -254,6 +262,10 @@
         {
           "file": "rust/board/device/src/frame.rs",
           "test": "the_framebuffer_of_the_board_is_inside_the_sdram_whole"
+        },
+        {
+          "file": "rust/board/device/src/frame.rs",
+          "test": "a_geometry_of_numbers_too_big_is_refused_not_wrapped"
         }
       ],
       "partial": "the registers of the display controller are the board's (a pitch of 1920 bytes, 800 lines, the framebuffer at the start of the SDRAM): the tests drive the geometry, and the slice the firmware makes of it is read on the board only"
@@ -269,7 +281,7 @@
       "source": [
         {
           "file": "rust/board/device/src/identity.rs",
-          "find": "pub unit_agrees: bool"
+          "find": "pub fn verdict("
         }
       ],
       "proof": [
@@ -284,6 +296,18 @@
         {
           "file": "rust/board/device/src/identity.rs",
           "test": "a_unit_that_agrees_with_the_model_says_its_image"
+        },
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "a_unit_that_agrees_and_a_flash_it_cannot_measure_is_an_error_not_a_figure"
+        },
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "the_line_gives_no_figure_of_a_unit_that_disagrees_whatever_it_holds"
+        },
+        {
+          "file": "rust/board/device/src/identity.rs",
+          "test": "the_boot_line_of_the_image_fits_whole_whatever_the_unit_said"
         }
       ],
       "partial": "the CRC unit is the board's: a unit that disagrees is what the tests give `verdict`, and the line the board publishes is read at its next run"

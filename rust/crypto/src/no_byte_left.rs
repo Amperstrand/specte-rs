@@ -52,8 +52,8 @@ static DUMP: freed::Dumping = freed::Dumping;
 /// The test mnemonic of the spec: twelve words, test material.
 const WORDS: &str = crate::tests::WORDS;
 
-/// What must not stay, computed apart from the wallet: the words, the seed they give, the
-/// root key as memory holds it, and the master blinding key.
+/// What must not stay: the words, the seed they give, the root key as memory holds it, and
+/// the master blinding key, which is the wallet's own, read through `blinding()`.
 struct Secrets {
     words: String,
     seed: Zeroizing<[u8; 64]>,
@@ -186,8 +186,19 @@ fn where_it_is(wallet: &RealCrypto, secrets: &Secrets) -> WhereItIs {
     places
 }
 
+/// The dump kept all it saw: none of its places was taken from a block it had kept, whose
+/// bytes a test would not read.
+fn nothing_let_go_of_the_dump() {
+    assert_eq!(
+        Freed::evicted(),
+        0,
+        "the dump let a kept block go: what it held was not read"
+    );
+}
+
 /// The dump saw none of the four in what the thread let go.
 fn nothing_left(holding: &[Vec<(usize, usize)>]) {
+    nothing_let_go_of_the_dump();
     assert_eq!(
         holding.len(),
         Secrets::NAMED.len(),
@@ -287,6 +298,7 @@ fn a_block_let_go_as_it_was_is_seen_with_what_it_held() {
         "the words let go as they were are seen, at their address"
     );
     assert_eq!(Freed::at(at), Some(WORDS.as_bytes().to_vec()));
+    nothing_let_go_of_the_dump();
 }
 
 /// After `unload` no byte of the key is left where the key was: the block of the key and the
@@ -392,6 +404,7 @@ fn the_entropy_a_key_is_made_of_is_let_go_wiped() {
         "the entropy a key was made of is left in {} block(s) let go",
         Freed::holding()[0].len()
     );
+    nothing_let_go_of_the_dump();
 
     // the same bytes let go as they were are seen
     Freed::arm(&[&pattern], &[], &[]);

@@ -70,7 +70,6 @@ fn start_over(crc: &mut Crc<'_>) {
 /// first, and only a unit that agrees reads the whole image. What the board may say of it is
 /// `verdict`'s.
 pub fn digest(crc: &mut Crc<'_>) -> ImageSaid {
-    let began = Instant::now();
     start_over(crc);
     feed(crc, EXAMPLE);
     // the example is 9 bytes: as every group short of four, it is made up with zero bytes
@@ -78,8 +77,10 @@ pub fn digest(crc: &mut Crc<'_>) -> ImageSaid {
     // the image is read by a unit that agrees with the model alone: what a unit that
     // disagrees would read is no identity, and is not looked for
     if unit_gave != specte_device::identity::crc32_of_flash(EXAMPLE) {
-        return verdict(unit_gave, Err(CANNOT_SAY), began.elapsed().as_millis());
+        // no image was read, so nothing is said of how long one took
+        return verdict(unit_gave, Err(CANNOT_SAY), 0);
     }
+    let began = Instant::now();
     let identity = image_len().map(|bytes| {
         // SAFETY: the flash is memory-mapped at `FLASH`, read-only, and holds the running
         // image: the range was just shown to lie inside it.

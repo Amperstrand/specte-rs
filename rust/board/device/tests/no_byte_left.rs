@@ -1,7 +1,7 @@
 //! What the wipe leaves in the memory (`INV.no-byte-left`): `!wipe` is answered `wiping`
-//! and the device starts over with [`Session::start_over`], which lets the session go of
-//! first. The memory of a board keeps its bytes over a reset of the chip: the key of a
-//! session left alive would stay in it. Here the session is the firmware's, with the real
+//! and the device starts over through [`specte_device::session::reset`], which lets the
+//! session go of before the chip is told to reset. The memory of a board keeps its bytes
+//! over a reset of the chip: the key of a session left alive would stay in it. Here the session is the firmware's, with the real
 //! wallet behind the timed one, and the block of the key is read as it is let go.
 //!
 //! The dump of the memory is `rust/crypto/tests/support/freed.rs`, which the tests of the
@@ -98,6 +98,16 @@ fn device_with_a_key() -> (Session, usize, Vec<Vec<u8>>) {
     (Session::new(model), block, secrets)
 }
 
+/// The dump kept all it saw: no place of its was taken from a block it had kept, whose
+/// bytes this test would not read.
+fn nothing_let_go_of_the_dump() {
+    assert_eq!(
+        Freed::evicted(),
+        0,
+        "the dump let a kept block go: what it held was not read"
+    );
+}
+
 /// After `!wipe` the device starts over with the session let go of, and the block of the key
 /// is let go as it was wiped: nothing let go held the words, the seed, the root key or the
 /// master blinding key.
@@ -134,4 +144,38 @@ fn the_wipe_lets_the_key_go_wiped() {
             found
         );
     }
+    nothing_let_go_of_the_dump();
+}
+
+/// The chip is told to reset only after the session is let go of: read at the very moment of
+/// the reset, the block of the key is let go, and nothing let go holds one of the four. A
+/// reset that came first would leave the key in the memory, which keeps its bytes.
+#[test]
+fn the_chip_resets_only_after_the_session_is_let_go_of() {
+    let (mut session, block, secrets) = device_with_a_key();
+    let needles: Vec<&[u8]> = secrets.iter().map(|secret| &secret[..]).collect();
+
+    Freed::arm(&needles, &[], &[block]);
+    let mut out = Vec::new();
+    let flow = session.command(b"!wipe", &mut out, &mut ());
+    assert_eq!(flow, Flow::Reset, "the device starts over");
+    // what the memory is when the chip is told to reset
+    let at_the_reset = specte_device::session::reset(session, || {
+        (Freed::at(block).is_some(), Freed::holding())
+    });
+    Freed::disarm();
+
+    assert!(
+        at_the_reset.0,
+        "the block of the key was not let go before the chip was told to reset"
+    );
+    for (named, found) in NAMED.iter().zip(&at_the_reset.1) {
+        assert!(
+            found.is_empty(),
+            "{named} is left in {} block(s) let go: {:x?}",
+            found.len(),
+            found
+        );
+    }
+    nothing_let_go_of_the_dump();
 }

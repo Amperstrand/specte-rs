@@ -64,6 +64,11 @@ impl Registers for Scripted {
     fn status(&mut self) -> Status {
         let at = self.said.min(self.script.len() - 1);
         self.said += 1;
+        assert!(
+            self.said <= 8 * WORD_WAIT as usize,
+            "the generator asks its registers for ever: {} readings",
+            self.said
+        );
         self.script[at]
     }
 
@@ -75,6 +80,11 @@ impl Registers for Scripted {
 
     fn ticks(&mut self) -> u64 {
         self.ticks += WORD_WAIT;
+        assert!(
+            self.ticks < 256 * WORD_WAIT,
+            "the generator waits for ever: the clock was asked {} ticks",
+            self.ticks
+        );
         self.ticks
     }
 

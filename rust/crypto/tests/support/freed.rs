@@ -59,6 +59,9 @@ struct Bin {
     slots: [Kept; SLOTS],
     next: usize,
     wrote: usize,
+    /// How many blocks kept were let go of since, to keep the latest: what they held is no
+    /// longer read by anyone.
+    evicted: usize,
 }
 
 impl Bin {
@@ -73,6 +76,7 @@ impl Bin {
             slots: [NONE; SLOTS],
             next: 0,
             wrote: 0,
+            evicted: 0,
         }
     }
 
@@ -100,6 +104,9 @@ impl Bin {
         } else {
             self.wrote
         };
+        if self.slots[self.next].len != 0 {
+            self.evicted += 1;
+        }
         self.bytes[from..from + kept].copy_from_slice(&block[..kept]);
         self.slots[self.next] = Kept {
             hits,
@@ -199,6 +206,7 @@ impl Freed {
             bin.slots = [NONE; SLOTS];
             bin.next = 0;
             bin.wrote = 0;
+            bin.evicted = 0;
         })
         .expect("the dump of this thread");
         ARMED.with(|armed| armed.set(true));
@@ -207,6 +215,13 @@ impl Freed {
     /// Keep nothing more.
     pub fn disarm() {
         ARMED.with(|armed| armed.set(false));
+    }
+
+    /// How many blocks kept since the arming the dump let go of again, to keep the latest
+    /// ones: it keeps no more than it has places for. A test that reads what was let go and
+    /// sees any here has not read everything, and says so.
+    pub fn evicted() -> usize {
+        BIN.try_with(|bin| bin.borrow().evicted).unwrap_or(0)
     }
 
     /// What was kept since the arming, the block let go first first: the secrets the block
@@ -239,6 +254,8 @@ impl Freed {
 
     /// For each secret named to [`Self::arm`], in that order: the blocks let go that held
     /// it as they were let go, the first let go first, as where each was and how long.
+    ///
+    /// Asked once disarmed: what this lets go of itself would be kept if it were not.
     pub fn holding() -> Vec<Vec<(usize, usize)>> {
         let secrets = BIN.try_with(|bin| bin.borrow().n).unwrap_or(0);
         let mut held = vec![Vec::new(); secrets];
@@ -274,7 +291,23 @@ impl Freed {
 
 #[cfg(test)]
 mod tests {
-    use super::{Freed, LONGEST, MOST};
+    use super::{Freed, LONGEST, MOST, SLOTS};
+
+    /// The dump keeps the latest blocks let go, as many as it has places for: when it lets
+    /// one go to keep another, it says how many.
+    #[test]
+    fn a_dump_that_lets_a_kept_block_go_says_so() {
+        let secret = [0x5au8; 32];
+        Freed::arm(&[&secret], &[], &[]);
+        for _ in 0..SLOTS {
+            drop(vec![0x5au8; 32]);
+        }
+        assert_eq!(Freed::evicted(), 0, "none yet: every place was free");
+        drop(vec![0x5au8; 32]);
+        Freed::disarm();
+        assert_eq!(Freed::holding()[0].len(), SLOTS, "still no more than the places");
+        assert_eq!(Freed::evicted(), 1, "the first block let go is not read any more");
+    }
 
     /// A block let go as it was is kept as it was; one wiped before it was let go is kept
     /// as zeros; and what names nothing is not kept.

@@ -542,6 +542,17 @@ impl Session {
     }
 }
 
+/// The device starts over, as the firmware does on `quit`, `!reset` and `!wipe` ([`Flow::Quit`],
+/// [`Flow::Reset`]): the session is let go of ([`Session::start_over`]), and then `reset` is
+/// called. The order is the property: the memory of a board keeps its bytes over a reset of
+/// the chip, and a session alive when the chip resets leaves the key it had in it, where a
+/// dump of the memory reads it. The firmware resets through this, so that the order is one
+/// the tests of the host read (`tests/no_byte_left.rs`).
+pub fn reset<R>(session: Session, reset: impl FnOnce() -> R) -> R {
+    session.start_over();
+    reset()
+}
+
 fn is_digit(key: &str) -> bool {
     key.len() == 1 && key.as_bytes()[0].is_ascii_digit()
 }
