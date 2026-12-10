@@ -4276,4 +4276,259 @@ mod view_model_tests {
         assert!(qr::encode(&"a".repeat(214)).is_empty());
         assert_eq!(qr::encode(&"a".repeat(213)).len(), 57);
     }
+
+    /// What the user confirmed has to be the review, shown: where a page of the review is on
+    /// the screen as anything but a list, the confirmation names nothing, and nothing is
+    /// signed (`Model::confirmation_given` says so of a page that is not there, as of a page
+    /// that is another one).
+    #[test]
+    fn nothing_is_signed_where_a_page_of_the_review_is_not_a_list() {
+        let confirm = Action::Click("Confirm".into());
+        for (page, what) in [("page lines", Var::Str(String::new())), ("page lines", Var::Bool(false)), ("page2 lines", Var::Bool(false)), ("page2 lines", Var::Int(7))] {
+            let (mut model, asked) = over("sign psbt-a");
+            model.set(page, what.clone());
+            assert_eq!(model.confirmation_given("tx.confirm", &confirm), None, "{page} = {what:?}: no page of the review is on the screen");
+            model.act(&confirm).expect("refused");
+            assert_eq!(model.host_result.as_deref(), Some(format!("error: {UNCONFIRMED}").as_str()), "{page} = {what:?}");
+            assert!(asked.lock().unwrap().is_empty(), "{page} = {what:?}: the wallet is asked for nothing");
+        }
+    }
+
+    /// Over USB the signature comes back with the PSBT itself: the alert that says the
+    /// transaction is signed does not stay up, and the screen the request opened over is back.
+    #[test]
+    fn a_signature_asked_over_usb_leaves_no_alert_on_the_screen() {
+        let (wallet, asked) = Bound::new();
+        let mut model = model_with("menu.main", Box::new(wallet));
+        model.host("sign psbt-a", Some("Confirm")).expect("signed");
+        assert_eq!(*asked.lock().unwrap(), [digest("psbt-a")], "the wallet is asked with the digest the review gave");
+        assert_eq!(model.host_result.as_deref(), Some("signed"));
+        assert_eq!(model.state, "menu.main", "no alert of the signature stays up");
+        assert!(!model.in_host_request);
+    }
+
+    /// A signature the user backs out of over USB leaves the device as it was, and the screen
+    /// under the request is shown once: nothing is popped a second time.
+    #[test]
+    fn a_signature_backed_out_of_over_usb_shows_the_screen_under_it_once() {
+        let (wallet, asked) = Bound::new();
+        let mut model = model_with("menu.main", Box::new(wallet));
+        model.host("sign psbt-a", Some("Cancel")).expect("cancelled");
+        assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
+        assert!(asked.lock().unwrap().is_empty(), "the wallet is asked for nothing");
+        assert_eq!(model.state, "menu.main");
+        assert_eq!(model.trace.iter().map(|s| s.state.clone()).collect::<Vec<_>>(), ["menu.main", "tx.confirm", "menu.main"]);
+    }
+
+    /// The label of the device is not touched by a request the user backs out of, a
+    /// transaction's included; the label the user backs out of is not the label, and the one
+    /// confirmed is.
+    #[test]
+    fn a_request_backed_out_of_leaves_the_label_of_the_device_alone() {
+        let (wallet, _) = Bound::new();
+        let mut model = model_with("menu.main", Box::new(wallet));
+        model.set("label", Var::Str("Specter of the test".into()));
+        model.host("sign psbt-a", Some("Cancel")).expect("cancelled");
+        assert_eq!(model.str_var("label"), "Specter of the test", "a signature backed out of touches no label");
+        model.host("setlabel New", Some("Cancel")).expect("cancelled");
+        assert_eq!((model.str_var("label").as_str(), model.host_result.as_deref()), ("Specter of the test", Some("error: User cancelled")));
+        model.host("setlabel Newer", Some("Confirm")).expect("confirmed");
+        assert_eq!((model.str_var("label").as_str(), model.host_result.as_deref()), ("Newer", Some("Newer")));
+    }
+
+    /// Two values of one kind compare as the operators of that kind say, and another operator
+    /// says no; null against null is equal and nothing else; two values of two kinds are
+    /// never equal.
+    #[test]
+    fn a_comparison_of_two_values_of_a_kind_compares_and_no_other_operator_holds() {
+        use Val::*;
+        for (a, b, op, holds) in [
+            (Int(3), Int(3), "==", true),
+            (Int(3), Int(4), "==", false),
+            (Int(3), Int(4), "!=", true),
+            (Int(3), Int(3), "!=", false),
+            (Int(3), Int(3), ">=", true),
+            (Int(3), Int(4), ">=", false),
+            (Int(4), Int(3), ">", true),
+            (Int(3), Int(4), "<", true),
+            (Int(3), Int(3), "<=", true),
+            (Int(4), Int(3), "<=", false),
+            (Int(3), Int(4), "<>", false),
+            (Int(3), Int(3), "like", false),
+            (Str("a".into()), Str("a".into()), "==", true),
+            (Str("a".into()), Str("b".into()), "!=", true),
+            (Str("a".into()), Str("b".into()), "<", false),
+            (Bool(true), Bool(true), "==", true),
+            (Bool(true), Bool(false), "!=", true),
+            (Bool(true), Bool(true), "!=", false),
+            (Bool(false), Bool(false), "==", true),
+            (Bool(true), Bool(false), ">", false),
+            (Null, Null, "==", true),
+            (Null, Null, "!=", false),
+            (Null, Int(1), "==", false),
+            (Null, Int(1), "!=", true),
+            (Null, Str("".into()), "==", false),
+            (Int(1), Null, "!=", true),
+            (Int(1), Str("1".into()), "==", false),
+            (Int(1), Str("1".into()), "!=", true),
+            (Int(1), Str("1".into()), "<", false),
+        ] {
+            assert_eq!(a.cmp(&b, op), holds, "{a:?} {op} {b:?}");
+        }
+    }
+
+    /// A guard that is neither a list nor `false` holds: what says nothing keeps no row.
+    #[test]
+    fn a_guard_that_is_no_expression_holds() {
+        for said in [J::Null, J::from("page lines"), J::from(3), J::Array(Vec::new())] {
+            assert!(eval(&said, &BTreeMap::new(), &BTreeMap::new()), "{said}");
+        }
+        assert!(!eval(&J::from(false), &BTreeMap::new(), &BTreeMap::new()));
+    }
+
+    /// Whole codes, as the zbarimg decoder reads each payload back from it: version 2 (25
+    /// modules: the alignment pattern and the remainder modules), version 7 (45: the version
+    /// information), version 10 (57: a character count of 16 bits). The encoder writes a code
+    /// one way (byte mode, level M, mask 0), so the code of a payload is one.
+    #[test]
+    fn qr_encoder_draws_whole_codes_of_versions_2_7_and_10() {
+        for (payload, code) in [
+            ("bitcoin:bcrt1qtest0000000", concat!(
+            "#######.....#..#..#######\n",
+            "#.....#.###.#####.#.....#\n",
+            "#.###.#...##..###.#.###.#\n",
+            "#.###.#..##.#..##.#.###.#\n",
+            "#.###.#.#.#....#..#.###.#\n",
+            "#.....#.....##.##.#.....#\n",
+            "#######.#.#.#.#.#.#######\n",
+            "...........###.##........\n",
+            "#.#.#.#...#..##.#...#..#.\n",
+            ".#..##....#####.###.....#\n",
+            "#.###.#....##.#.#.#...###\n",
+            "#..#...#.#..##.##.##.....\n",
+            ".##.###...#####..##......\n",
+            ".#.###.#.######.#.#..#.##\n",
+            "#..##.#.#..##.#...#..#.##\n",
+            ".####..####.##.#.####..##\n",
+            "#...###...#####.#####...#\n",
+            "........##.#.##.#...#.###\n",
+            "#######...#.#.###.#.##.##\n",
+            "#.....#..#.#.#..#...#....\n",
+            "#.###.#.##...##.#####....\n",
+            "#.###.#......##.....###..\n",
+            "#.###.#.#.#.#.#.##..###.#\n",
+            "#.....#..###.#..#..##..#.\n",
+            "#######.#....##.#.##...##\n"
+        ).trim_end()),
+            ("xpub6HtL5VpeGJWqVRwUj7SywJR8uHf88D7LwyqJqebfo9u2xuC5RFGXN6QrSBXUYEJpMgQhJAehnhQzQVqcbLKdggggggggggggggggggggggg", concat!(
+            "#######..##.....##.#####.######..#..#.#######\n",
+            "#.....#.#.#####.#.....#....#...##..#..#.....#\n",
+            "#.###.#..#.##.#.##..######..##.....#..#.###.#\n",
+            "#.###.#.....#...#...#..####...#....##.#.###.#\n",
+            "#.###.#.##.#.###...#######.##.##.####.#.###.#\n",
+            "#.....#....##.#..#.##...##....#..#....#.....#\n",
+            "#######.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#######\n",
+            "............##..#..##...#....####............\n",
+            "#.#.#.#.....#...#.#.#########.#######...#..#.\n",
+            ".#.....#####.#..#..##.##....#..........####.#\n",
+            ".##.#.#..#.###.####.#.##...##..#####..###.###\n",
+            "#.......#....####...#..###.#...####...####.#.\n",
+            "#..#..##..#.#....##...##.#..##.##...#.####...\n",
+            "#..###.#.##.####.#..##.#.#..#..##.......#####\n",
+            "..#.###..#.#..#.#.#..#####.##..###.###.##.###\n",
+            ".#.##....#.#.#.####..#.##......#.#.#.###....#\n",
+            ".##...###.....#.####.##.#..###.#####...######\n",
+            ".##.##.##...#.#.#......#...##...#..#.........\n",
+            "..##.##.#..##.########.###...#.##...##.###.##\n",
+            "..###..#.#....###.#....###..#####...#..#...##\n",
+            "..#.#####.#.#..####.##############..#####...#\n",
+            "#.#.#...#..#.....##.#...##.#....#...#...##..#\n",
+            "##.##.#.#......###.##.#.###..#.##..##.#.#.#.#\n",
+            "###.#...##..###..####...###.#.###..##...#..##\n",
+            "..########.....#.#.######..##..##..#######.##\n",
+            "...#.........#.###...#...#.##.......#.#..##.#\n",
+            "...#####.####.#.##..#..#.#..#...##..####..###\n",
+            ".#.....#...##.###....#.....##..###..###.....#\n",
+            "###...##.#.##..##....###.#####.####....#..##.\n",
+            "#.#..#..##..#..#.###.#.#....#..##..###.#...##\n",
+            ".#..####..###..........######...#..#.##..####\n",
+            "###.#...####..#...##..##.#..##.#.##.#.##....#\n",
+            "..##.##.###...#...#.#############.#..##..####\n",
+            "#...##...###..###...####...........#..#....#.\n",
+            "....#.##.#...####...##......#####.######.#.##\n",
+            ".####.......#....#.####...#.#..##..##.#.....#\n",
+            "#..##.#.#.#.#.#..#..#####..#######..#####...#\n",
+            "........#..#..#.....#...#.####..#..##...#..##\n",
+            "#######....##.####.##.#.#.#.##.##...#.#.#####\n",
+            "#.....#....##...#####...#....###.#..#...#..#.\n",
+            "#.###.#.#####..####.######.##.###.#.#####....\n",
+            "#.###.#.....#..##..##.#.#..##..##..###.#...##\n",
+            "#.###.#.#..#.#.#.#.#..#.#######....##.###.###\n",
+            "#.....#....###.##....###.#.##..##...#....#.#.\n",
+            "#######.#...#...#.###..##..###.######.#..#.##\n"
+        ).trim_end()),
+            ("bitcoin:bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq", concat!(
+            "#######........##.####.######################.##..#######\n",
+            "#.....#.#.#........#.#....##..##..##..##..##...#..#.....#\n",
+            "#.###.#..########.##.##.#.##..#.#.##..##..##..##..#.###.#\n",
+            "#.###.#...###..##.#.....#.......#..............#..#.###.#\n",
+            "#.###.#.####...###.###.##.#####..#############.#..#.###.#\n",
+            "#.....#...###.#..##.#.#...#...#.#.##..##..##..#...#.....#\n",
+            "#######.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#######\n",
+            "...........#......##.###..#...#.##..##..##..##.#.........\n",
+            "#.#.#.#..#.##...#..###.#.####################..#....#..#.\n",
+            ".##.##.##....##..##..#...#...........................#..#\n",
+            ".#.#..#..#...##.#..#..#####.##..##..##..##..#..###..#####\n",
+            ".##.##.....#.####.##...#...#.#..##..##..##..##.#.#..#....\n",
+            "...#######.####....##.####.#.###################.#####..#\n",
+            "###.#..##....###.##....#.#.##........................#.##\n",
+            ".######........#...#.#######.#..##..##..##..##.###..#####\n",
+            ".#.#.#....##.####.##.#.#.#..##..##..##..##..##.#..#.#....\n",
+            "...#..###..####....##..#.#######################.#.###...\n",
+            "##...#.###.....######....#...........................#..#\n",
+            ".#.#..#..#......##..##.####.##..##..##..##..##.##...#####\n",
+            ".#..##.....#.#####....##....##..##..##..##..##.#.#.##....\n",
+            "...#..###..#.##..#.....#.#.####################..#####..#\n",
+            "##.....###..#..###.......#...#......................##..#\n",
+            "...##.####.##...##.###.####.###.##..##..##..##...#..#..##\n",
+            "##..##.##..######.#.#.##....##.#.#..##..##..##.###..#....\n",
+            ".#.#..####..###..#.....#.#.####.################.####...#\n",
+            ".........###...##........#...........................#..#\n",
+            "##.#######.#.##.###.##.##.#####.##..##..##..##.##########\n",
+            "....#...#..###.##.##..##..#...#.##..##..##..##.##...#....\n",
+            ".#..#.#.##..##...##....#..#.#.################..#.#.##..#\n",
+            "....#...#####.#..##.......#...#................##...##..#\n",
+            "....######..#.##.##.#.#########.##..##..##..##.##########\n",
+            "#..#.#..#..#####..##...#.###..#.##..##..##..##..#.##.....\n",
+            "####..##.#..###.###.....#.##..#################...##.#..#\n",
+            "...###...#####.#.##..##.###....................#.....#.#.\n",
+            "...#######..#....##.###..#.####.##..##..##..##...#######.\n",
+            "#..#.#.#..###..##.##..#.#.##..#.##..##..##..##..#.##...#.\n",
+            "####..##....##.#.####.##.#.##.#################...##.#..#\n",
+            "..#.##...####..#.##.##.....#...................#.....#..#\n",
+            "..###.#####.#....###..###..####.##..##..##..##...########\n",
+            "#..#...#.####..#.......#.#.#..#.##..##..##..##..#.##.....\n",
+            "####..##.#####.#.###..##..##..#################....#.#..#\n",
+            "..#.##.....##..#...#.##..##....................#.....##.#\n",
+            ".##########.........#.####.####.##..##..##..##...########\n",
+            "##.##..#....#..#.#.....#.###..#.##..##..##..##...###.....\n",
+            ".####.#.####.#.#.#.#..##..##.#.############.###.#.#..#..#\n",
+            "..#.....#####..#.##..##..##..##............#....#....#..#\n",
+            "#.#..##..###.#...##...####.###..##..##..##.###.#.##.#####\n",
+            "#####...#..#.###.#.#...#.###.#..##..##..##..##..#.#......\n",
+            "......#####.##.##..#..##..###################...######..#\n",
+            "........####.##...#..##..##...#.................#...##..#\n",
+            "#######..####.#.###...#####.#.#.##..##..##..##..#.#.#####\n",
+            "#.....#....##.#..#.#.###.##...#.##..##..##..##.##...#....\n",
+            "#.###.#.###.#.##...#..#########################.######..#\n",
+            "#.###.#..###.#....#..###..#.##..................##..##.#.\n",
+            "#.###.#.##.##...###..#.##.#####.##..##..##..##.########.#\n",
+            "#.....#..#.##...##.#.###........##..##..##..##.........#.\n",
+            "#######.#...#.##.....###.##.##.################.##..##.##\n"
+        ).trim_end()),
+        ] {
+            let shown: Vec<String> = qr::encode(payload).iter().map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect()).collect();
+            assert_eq!(shown.join("\n"), code, "{payload}");
+        }
+    }
 }

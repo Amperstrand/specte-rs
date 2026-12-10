@@ -1,0 +1,392 @@
+{
+ "commit": "a4b6f86b35f29f6a1eda13f93f9280b59752c6a7",
+ "baseline": {
+  "validate_rc": 0,
+  "cargo_rc": 0,
+  "validate_s": 0.2,
+  "cargo_s": 3.1
+ },
+ "plants": [
+  {
+   "id": "SD-01",
+   "defect": "missing confirmation button",
+   "change": "prompt.wipe: the Confirm button does nothing (its transition is gone)",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "wipe.confirm"
+   ],
+   "killed_by": [
+    "hand-written"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.3000000000000003,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-02",
+   "defect": "cancellation that incorrectly performs the action",
+   "change": "prompt.wipe: Cancel wipes the device, Confirm returns",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "edge.020",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm"
+   ],
+   "killed_by": [
+    "hand-written",
+    "nightly"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.4000000000000004,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-03",
+   "defect": "incorrect state after an action (wipe keeps secrets)",
+   "change": "a confirmed wipe no longer clears pin_set, key_saved, mnemonic_loaded",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "wipe.confirm"
+   ],
+   "killed_by": [
+    "hand-written"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.2,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-04",
+   "defect": "guard removed (menu item shown when it must not be)",
+   "change": "home menu: 'Blinding key' is offered on every network (guard removed)",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "home.menus_exact",
+    "wipe.cancel"
+   ],
+   "killed_by": [
+    "hand-written"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.3000000000000003,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-05",
+   "defect": "extra dangerous button",
+   "change": "home menu: an extra button 'Wipe device' the legacy firmware does not have",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "home.menus_exact",
+    "wipe.cancel"
+   ],
+   "killed_by": [
+    "hand-written"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.3000000000000003,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-06",
+   "defect": "confirmation check bypassed (PIN mismatch accepted)",
+   "change": "PIN setup: a mismatching confirmation PIN is accepted",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "onboarding.pin_mismatch"
+   ],
+   "killed_by": [
+    "hand-written"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.3000000000000003,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-07",
+   "defect": "incorrect wallet fingerprint",
+   "verdict": "not applicable",
+   "change": "rust fingerprint anchor found 0 times"
+  },
+  {
+   "id": "SD-08",
+   "defect": "cancellation that incorrectly produces a signature (PSBT)",
+   "change": "transaction confirmation: Cancel answers the host with the signed PSBT",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "host.sign_cancel"
+   ],
+   "killed_by": [
+    "hand-written"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.3000000000000003,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-09",
+   "defect": "cancellation that incorrectly produces a signature (message)",
+   "change": "signmessage prompt: Cancel answers the host with a signature",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "host.signmessage"
+   ],
+   "killed_by": [
+    "hand-written"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.3000000000000003,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-11",
+   "defect": "wrong text on a main screen",
+   "change": "home menu title 'What do you want to do?' changed",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "crawl.001",
+    "crawl.002",
+    "crawl.003",
+    "crawl.004",
+    "crawl.006",
+    "crawl.007",
+    "crawl.008",
+    "crawl.009",
+    "crawl.011",
+    "crawl.013",
+    "crawl.014",
+    "crawl.015",
+    "crawl.016",
+    "crawl.017",
+    "crawl.018",
+    "crawl.019",
+    "crawl.020",
+    "crawl.021",
+    "crawl.022",
+    "crawl.023",
+    "crawl.024",
+    "crawl.025",
+    "crawl.026",
+    "crawl.027",
+    "crawl.028",
+    "crawl.029",
+    "crawl.032",
+    "divergence.bip85_bytes_refused",
+    "divergence.bip85_wif_title",
+    "divergence.bip85_xprv_title",
+    "divergence.settings_usb_error_with_key",
+    "divergence.storage_delete_cancel",
+    "divergence.wallet_address_after_info",
+    "edge.003",
+    "edge.004",
+    "edge.005",
+    "edge.006",
+    "edge.007",
+    "edge.008",
+    "edge.021",
+    "edge.022",
+    "edge.023",
+    "edge.024",
+    "edge.025",
+    "edge.026",
+    "edge.027",
+    "edge.028",
+    "edge.029",
+    "edge.030",
+    "edge.034",
+    "edge.035",
+    "edge.036",
+    "edge.037",
+    "edge.039",
+    "edge.040",
+    "edge.041",
+    "edge.042",
+    "edge.043",
+    "edge.044",
+    "edge.045",
+    "edge.046",
+    "edge.047",
+    "edge.048",
+    "edge.049",
+    "edge.050",
+    "edge.051",
+    "edge.052",
+    "edge.053",
+    "edge.054",
+    "edge.055",
+    "edge.056",
+    "edge.057",
+    "edge.058",
+    "edge.059",
+    "edge.060",
+    "edge.xpub-repeat",
+    "home.menus_exact",
+    "onboarding.new_key",
+    "wallet_type.legacy_custom_derivation",
+    "wallet_type.multisig_no_recommendation",
+    "wallet_type.nested_segwit_recommended",
+    "wallet_type.taproot_recommended"
+   ],
+   "killed_by": [
+    "hand-written",
+    "nightly",
+    "recorded"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.2,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-12",
+   "defect": "guard removed (recovery phrase offered without a key)",
+   "verdict": "equivalent",
+   "change": "the guard 'has_show_mnemonic' is never false: nothing gives it a value and both models start it at True, so the item is offered without the guard exactly as with it"
+  },
+  {
+   "id": "SD-13",
+   "defect": "security threshold removed (no wipe after wrong PINs)",
+   "change": "the device never wipes after too many wrong PINs",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "pin.wrong_until_wipe"
+   ],
+   "killed_by": [
+    "hand-written"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.3000000000000003,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-14",
+   "defect": "button without function",
+   "change": "device settings: 'Wipe the device' does nothing",
+   "validate_rc": 1,
+   "integrity_errors": 1,
+   "stories_failed": [
+    "crawl.036",
+    "edge.020",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm"
+   ],
+   "killed_by": [
+    "hand-written",
+    "nightly",
+    "recorded"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.2,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-15",
+   "defect": "malformed request accepted (xpub path)",
+   "verdict": "not applicable",
+   "change": "anchor not found once in spec.py: 'self.host_result = xpub_path_error(request)'"
+  },
+  {
+   "id": "SD-16",
+   "defect": "malformed request accepted (unknown data treated as a mnemonic)",
+   "verdict": "not applicable",
+   "change": "anchor not found once in spec.py: '    return None if carrier else \"error: Can\\'t find'"
+  },
+  {
+   "id": "SD-17",
+   "defect": "missing warning (no key of the wallet belongs to the device)",
+   "verdict": "not applicable",
+   "change": "anchor not found once in spec.py: '        meta = self.spec[\"story_meta\"].get(\"test_m'"
+  },
+  {
+   "id": "SD-18",
+   "defect": "warning shown when it must not be",
+   "verdict": "not applicable",
+   "change": "anchor not found once in spec.py: '        meta = self.spec[\"story_meta\"].get(\"test_m'"
+  },
+  {
+   "id": "SD-19",
+   "defect": "navigation frame left behind by a host request",
+   "verdict": "not applicable",
+   "change": "anchor not found once in spec.py: '        # no popup was opened: the frame pushed ab'"
+  },
+  {
+   "id": "SD-20",
+   "defect": "cancelled request answers nothing",
+   "verdict": "not applicable",
+   "change": "anchor not found once in spec.py: '        if was_in_host and target == \"$pop\" and se'"
+  },
+  {
+   "id": "SD-21",
+   "defect": "wrong text on a confirmation prompt (wipe)",
+   "change": "the wipe prompt does not ask for confirmation",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm"
+   ],
+   "killed_by": [
+    "hand-written"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.3000000000000003,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-22",
+   "defect": "wrong number on an alert (PIN attempts left)",
+   "change": "the PIN error alert shows a wrong number of attempts left",
+   "validate_rc": 1,
+   "integrity_errors": 0,
+   "stories_failed": [
+    "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe"
+   ],
+   "killed_by": [
+    "hand-written"
+   ],
+   "cargo_rc": 101,
+   "tests_failed": {},
+   "seconds": 3.2,
+   "verdict": "killed"
+  },
+  {
+   "id": "SD-23",
+   "defect": "request claimed by the wrong app (bare wpkh descriptor)",
+   "verdict": "not applicable",
+   "change": "anchor not found once in spec.py: 'any(m in request[:40] for m in (\"&\", \"tr(\", \"wsh(\"'"
+  },
+  {
+   "id": "SD-24",
+   "defect": "wrong text on a confirmation prompt (wallet name)",
+   "verdict": "not applicable",
+   "change": "anchor not found once in spec.py: '    return \"&\".join(parts[:-1]) if len(parts) > 1 '"
+  }
+ ],
+ "restored": true,
+ "seconds": 46.5
+}
