@@ -84,10 +84,11 @@ pub const EXAMPLE: &[u8] = b"123456789";
 pub const CANNOT_SAY: &str =
     "the CRC unit of the chip disagrees with its software model: the board cannot say which image it runs";
 
-/// The bytes of the boot line of the image: `image: ` and [`ImageSaid::json`] at its
-/// longest, which is what a unit that disagrees says. The console of the firmware leaves
-/// out a piece that does not fit its line whole, so the firmware builds this line in a
-/// buffer of this many bytes.
+/// The bytes of the boot line of the image: `image: ` and the image as [`ImageSaid::json`]
+/// says it, at its longest, which is what a unit that disagrees says. The console of the
+/// firmware leaves out a piece that does not fit its line whole, and keeps 160 bytes: the
+/// line of a unit that disagrees is longer, so it is built by [`ImageSaid::boot_line`], in
+/// a buffer of this many bytes.
 pub const LINE_BYTES: usize = 192;
 
 /// What the boot found out about the image, as the identity line says it. It is made by
@@ -120,6 +121,16 @@ impl ImageSaid {
             "image_unit": if self.unit_agrees { "PASS" } else { "FAIL" },
             "image_ms": self.ms,
         })
+    }
+
+    /// The line of the boot report: `image: ` and the image as the identity line says it,
+    /// built whole in a buffer of [`LINE_BYTES`] bytes. [`LineBuf::is_truncated`] says
+    /// whether it did not fit; the longest line does, and a test holds it so.
+    pub fn boot_line(&self) -> crate::lines::LineBuf<LINE_BYTES> {
+        use core::fmt::Write as _;
+        let mut line = crate::lines::LineBuf::<LINE_BYTES>::new();
+        let _ = write!(line, "image: {}", self.json());
+        line
     }
 }
 
@@ -292,9 +303,10 @@ mod tests {
         assert!(said.json()["image"].get("crc32").is_none());
     }
 
-    /// The boot line of the image fits the buffer the firmware builds it in, at its longest:
-    /// a unit that disagrees, and the longest count of milliseconds. A line that does not
-    /// fit whole would go out without its figure or without its reason.
+    /// The boot line of the image fits the buffer it is built in, at its longest: a unit
+    /// that disagrees, and the longest count of milliseconds. A line that did not fit whole
+    /// would go out without its figure or without its reason. And the line is the identity
+    /// line's image, whole: not a piece of it.
     #[test]
     fn the_boot_line_of_the_image_fits_whole_whatever_the_unit_said() {
         let said = [
@@ -303,18 +315,17 @@ mod tests {
             verdict(agreed(), Ok(figure()), u64::MAX),
             verdict(agreed(), Err("the linker's marks are outside the flash"), u64::MAX),
         ];
-        let lines: alloc::vec::Vec<alloc::string::String> = said
-            .iter()
-            .map(|said| format!("image: {}", said.json()))
-            .collect();
-        assert!(lines[0].contains(CANNOT_SAY));
-        for line in &lines {
-            assert!(line.len() <= LINE_BYTES, "{line}");
+        for said in &said {
+            let line = said.boot_line();
+            let whole = format!("image: {}", said.json());
+            assert!(!line.is_truncated(), "the line does not fit: {whole}");
+            assert_eq!(line.as_str(), whole);
         }
+        let longest = format!("image: {}", said[0].json());
+        assert!(longest.contains(CANNOT_SAY));
         assert!(
-            lines[0].len() > 160,
-            "the line a console of 160 bytes cuts: {}",
-            lines[0]
+            longest.len() > 160,
+            "the line a console of 160 bytes cuts: {longest}"
         );
     }
 

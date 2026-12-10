@@ -159,11 +159,12 @@ fn the_chip_resets_only_after_the_session_is_let_go_of() {
     let mut out = Vec::new();
     let flow = session.command(b"!wipe", &mut out, &mut ());
     assert_eq!(flow, Flow::Reset, "the device starts over");
-    // what the memory is when the chip is told to reset
+    // what the memory is when the chip is told to reset: the dump is stopped first, so that
+    // what this reading lets go of is not kept
     let at_the_reset = specte_device::session::reset(session, || {
+        Freed::disarm();
         (Freed::at(block).is_some(), Freed::holding())
     });
-    Freed::disarm();
 
     assert!(
         at_the_reset.0,

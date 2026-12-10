@@ -27,9 +27,9 @@ board here, and nothing was (the bench was not this lane's).
   run for the checkout). Every output below was taken again after that, from the two
   directories apart.
 - **The scripts of the tests do not run for ever.** The registers a script plays fail the
-  test in words when their status has been read more than eight waits' worth of times, or
-  their clock asked past 256 waits. So a generator that waits for ever fails a test, where
-  on the board the firmware would hang.
+  test in words when their status has been read more than 64 waits' worth of times (3,200,000
+  readings), or their clock asked past 256 waits. So a generator that waits for ever fails
+  a test, where on the board the firmware would hang.
 - The line numbers in the messages of the broken runs are those of the broken copy.
 - Commands are run in `rust/` for `specte-crypto` and in `rust/board/` for the rest;
   `CARGO_TARGET_DIR` is set outside the tree.
@@ -53,7 +53,7 @@ and of the master blinding key, the words as text, and lengths and addresses of 
 blocks. While a thread is armed, every block it lets go that holds one of the secrets (whole,
 or its first 256 bytes), or that has a length or an address named, is kept with its first
 4096 bytes: the latest 64 of them, and `Freed::evicted()` says when the dump let one go to
-keep another, which every test asserts to be 0. `Freed::holding()` says, per secret, which
+keep another, which every test of the key asserts to be 0. `Freed::holding()` says, per secret, which
 blocks kept hold it; `Freed::at(address)` gives a block back to be read. The allocator has
 three tests of its own.
 
@@ -63,7 +63,8 @@ where its bytes are, and then let it go in each manner the invariant names. The 
 (`rust/board/device/tests/no_byte_left.rs`) do what the firmware does on `!wipe`: the
 session, with the wallet behind `TimedCrypto` and the model, takes the line, answers
 `Flow::Reset`, and the chip is told to reset through `session::reset`: one test reads the
-memory after, the other at the very moment of the reset.
+memory after, the other at the very moment of the reset (the dump is stopped first, so that
+the reading itself keeps nothing).
 
 
 ### The property holds
@@ -88,7 +89,7 @@ test freed::tests::the_dump_keeps_what_a_thread_lets_go_as_it_was ok
 test freed::tests::a_long_block_is_compared_whole ok
 test the_chip_resets_only_after_the_session_is_let_go_of ok
 test the_wipe_lets_the_key_go_wiped ok
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
 ```
 
 The three tests of the allocator count in each file: the support file is included by both.
@@ -215,14 +216,14 @@ test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out;
 
 ```text
 $ (in rust/board) cargo host-test -p specte-device --test no_byte_left -j 3
-test the_chip_resets_only_after_the_session_is_let_go_of ... FAILED
 test the_wipe_lets_the_key_go_wiped ... FAILED
-thread 'the_chip_resets_only_after_the_session_is_let_go_of' panicked at device/tests/no_byte_left.rs:168:5:
-the block of the key was not let go before the chip was told to reset
+test the_chip_resets_only_after_the_session_is_let_go_of ... FAILED
 thread 'the_wipe_lets_the_key_go_wiped' panicked at device/tests/no_byte_left.rs:127:26:
 the block of the key was let go: the session was left alive
+thread 'the_chip_resets_only_after_the_session_is_let_go_of' panicked at device/tests/no_byte_left.rs:169:5:
+the block of the key was not let go before the chip was told to reset
 test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-[exit 101, 2 s]
+[exit 101, 1 s]
 ```
 
 **`u4_reset_forgets_the_session`: `session::reset` forgets the session and resets with it
@@ -232,7 +233,7 @@ not let go then.
 ```text
 $ (in rust/board) cargo host-test -p specte-device --test no_byte_left -j 3
 test the_chip_resets_only_after_the_session_is_let_go_of ... FAILED
-thread 'the_chip_resets_only_after_the_session_is_let_go_of' panicked at device/tests/no_byte_left.rs:168:5:
+thread 'the_chip_resets_only_after_the_session_is_let_go_of' panicked at device/tests/no_byte_left.rs:169:5:
 the block of the key was not let go before the chip was told to reset
 test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
 [exit 101, 1 s]
@@ -364,7 +365,8 @@ start, and on any refusal starts over and lets the next fill take fresh words al
 is whole or not at all: one that stops leaves the buffer as zeros, and answers `false`.
 `rust/board/firmware/src/entropy.rs` is the adapter on the registers of the RNG now, and does
 as it did, with one thing added: a fill that stops wipes what had come into the buffer. What
-the device says of a refusal is the `entropy` field of `!identity`.
+the device says of the generator is the `entropy` field of `!identity`, and it is said once,
+at boot.
 
 The tests of the module drive registers a script writes (`Scripted`: a status and a word per
 reading, a clock that runs by a step). The tests of the chain
@@ -376,25 +378,25 @@ the firmware does, and ask for a key.
 
 ```text
 $ (in rust/board) cargo host-test -p specte-device --lib entropy -j 4
+test entropy::tests::an_error_that_comes_after_the_word_refuses_it ok
 test entropy::tests::a_word_that_is_ready_and_not_zeroes_is_entropy ok
 test entropy::tests::a_word_of_zeroes_is_not_entropy ok
-test entropy::tests::an_error_that_comes_after_the_word_refuses_it ok
 test entropy::tests::an_error_is_refused_before_its_word ok
-test entropy::tests::the_first_word_after_the_start_is_not_given_out ok
-test entropy::tests::nothing_asked_is_nothing_refused ok
 test entropy::tests::asked_while_it_is_asked_it_refuses ok
-test entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone ok
+test entropy::tests::nothing_asked_is_nothing_refused ok
+test entropy::tests::the_first_word_after_the_start_is_not_given_out ok
 test entropy::tests::a_group_short_of_four_takes_the_first_bytes_of_a_word ok
-test entropy::tests::a_generator_that_did_not_come_up_refuses_for_good ok
+test entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone ok
 test entropy::tests::a_generator_without_a_clock_is_refused_in_bounded_time ok
+test entropy::tests::a_generator_that_did_not_come_up_refuses_for_good ok
 test entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing ok
 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.00s
 ```
 
 ```text
 $ (in rust/board) cargo host-test -p specte-device --test entropy_whole_or_none -j 4
-test a_key_is_not_made_from_a_generator_that_gives_no_word ok
 test a_key_is_not_made_from_a_word_of_zeroes ok
+test a_key_is_not_made_from_a_generator_that_gives_no_word ok
 test a_key_is_not_made_from_a_generator_that_reports_an_error ok
 test after_a_fill_that_stopped_the_next_key_comes_from_fresh_words_alone ok
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -403,14 +405,15 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 ### The property is broken
 
 Each break is one edit of `rust/board/device/src/entropy.rs` in the copy. The two commands
-are run for each: the tests of the module, then those of the chain.
+are run for each, the tests of the module and those of the chain; the output of the chain is
+shown where one of its tests failed.
 
 **`u3_zero_word_taken`: `word` gives a word of zeroes out as entropy.**
 
 ```text
 $ (in rust/board) cargo host-test -p specte-device --lib entropy -j 3
 test entropy::tests::a_word_of_zeroes_is_not_entropy ... FAILED
-thread 'entropy::tests::a_word_of_zeroes_is_not_entropy' panicked at device/src/entropy.rs:370:9:
+thread 'entropy::tests::a_word_of_zeroes_is_not_entropy' panicked at device/src/entropy.rs:371:9:
 assertion `left == right` failed: and not entropy
   left: Ok(0)
  right: Err(ZeroWord)
@@ -435,14 +438,14 @@ the chain holds with either one.
 
 ```text
 $ (in rust/board) cargo host-test -p specte-device --lib entropy -j 3
-test entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone ... FAILED
 test entropy::tests::an_error_is_refused_before_its_word ... FAILED
-thread 'entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone' panicked at device/src/entropy.rs:444:9:
-the second group finds the error
-thread 'entropy::tests::an_error_is_refused_before_its_word' panicked at device/src/entropy.rs:351:9:
+test entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone ... FAILED
+thread 'entropy::tests::an_error_is_refused_before_its_word' panicked at device/src/entropy.rs:352:9:
 assertion failed: registers.given.is_empty()
+thread 'entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone' panicked at device/src/entropy.rs:445:9:
+the second group finds the error
 test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.00s
-[exit 101, 1 s]
+[exit 101, 0 s]
 ```
 
 **`u3_error_after_not_refused`: the error is not looked at after the word is taken.**
@@ -450,12 +453,12 @@ test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 98 filtered out
 ```text
 $ (in rust/board) cargo host-test -p specte-device --lib entropy -j 3
 test entropy::tests::an_error_that_comes_after_the_word_refuses_it ... FAILED
-thread 'entropy::tests::an_error_that_comes_after_the_word_refuses_it' panicked at device/src/entropy.rs:360:9:
+thread 'entropy::tests::an_error_that_comes_after_the_word_refuses_it' panicked at device/src/entropy.rs:361:9:
 assertion `left == right` failed
   left: Ok(305419896)
  right: Err(Reported)
 test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.00s
-[exit 101, 1 s]
+[exit 101, 0 s]
 
 $ (in rust/board) cargo host-test -p specte-device --test entropy_whole_or_none -j 3
 test a_key_is_not_made_from_a_generator_that_reports_an_error ... FAILED
@@ -464,7 +467,7 @@ assertion `left == right` failed: a word read just before an error makes no key
   left: Ok("captain baby mass grid creek often baby mass dust primary fetch prize")
  right: Err("error: Device has no source of entropy")
 test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-[exit 101, 1 s]
+[exit 101, 0 s]
 ```
 
 **`u3_waits_twice`: a word is waited for twice `WORD_WAIT`.**
@@ -472,27 +475,27 @@ test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 ```text
 $ (in rust/board) cargo host-test -p specte-device --lib entropy -j 3
 test entropy::tests::a_generator_without_a_clock_is_refused_in_bounded_time ... FAILED
-thread 'entropy::tests::a_generator_without_a_clock_is_refused_in_bounded_time' panicked at device/src/entropy.rs:338:9:
+thread 'entropy::tests::a_generator_without_a_clock_is_refused_in_bounded_time' panicked at device/src/entropy.rs:339:9:
 the wait is 100001 ticks
 test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.00s
-[exit 101, 2 s]
+[exit 101, 0 s]
 ```
 
 **`u3_waits_for_ever`: the deadline never passes.** On the board the firmware would hang;
-the clock of the script fails the test in words.
+the registers of the script, asked for ever, fail the test in words.
 
 ```text
 $ (in rust/board) cargo host-test -p specte-device --lib entropy -j 3
 test entropy::tests::a_generator_that_did_not_come_up_refuses_for_good ... FAILED
 test entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing ... FAILED
 test entropy::tests::a_generator_without_a_clock_is_refused_in_bounded_time ... FAILED
-thread 'entropy::tests::a_generator_that_did_not_come_up_refuses_for_good' panicked at device/src/entropy.rs:273:13:
-the generator asks its registers for ever: 400001 readings
-thread 'entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing' panicked at device/src/entropy.rs:273:13:
-the generator asks its registers for ever: 400001 readings
-thread 'entropy::tests::a_generator_without_a_clock_is_refused_in_bounded_time' panicked at device/src/entropy.rs:273:13:
-the generator asks its registers for ever: 400001 readings
-test result: FAILED. 9 passed; 3 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.01s
+thread 'entropy::tests::a_generator_that_did_not_come_up_refuses_for_good' panicked at device/src/entropy.rs:274:13:
+the generator asks its registers for ever: 3200001 readings
+thread 'entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing' panicked at device/src/entropy.rs:274:13:
+the generator asks its registers for ever: 3200001 readings
+thread 'entropy::tests::a_generator_without_a_clock_is_refused_in_bounded_time' panicked at device/src/entropy.rs:274:13:
+the generator asks its registers for ever: 3200001 readings
+test result: FAILED. 9 passed; 3 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.04s
 [exit 101, 0 s]
 ```
 
@@ -504,19 +507,19 @@ test entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone 
 test entropy::tests::asked_while_it_is_asked_it_refuses ... FAILED
 test entropy::tests::a_generator_that_did_not_come_up_refuses_for_good ... FAILED
 test entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing ... FAILED
-thread 'entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone' panicked at device/src/entropy.rs:448:9:
+thread 'entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone' panicked at device/src/entropy.rs:449:9:
 assertion `left == right` failed
   left: [34, 34, 34, 34, 170, 170, 170, 170]
  right: [0, 0, 0, 0, 0, 0, 0, 0]
-thread 'entropy::tests::asked_while_it_is_asked_it_refuses' panicked at device/src/entropy.rs:490:9:
+thread 'entropy::tests::asked_while_it_is_asked_it_refuses' panicked at device/src/entropy.rs:491:9:
 assertion `left == right` failed
   left: Some((false, [170, 170, 170, 170]))
  right: Some((false, [0, 0, 0, 0]))
-thread 'entropy::tests::a_generator_that_did_not_come_up_refuses_for_good' panicked at device/src/entropy.rs:408:9:
+thread 'entropy::tests::a_generator_that_did_not_come_up_refuses_for_good' panicked at device/src/entropy.rs:409:9:
 assertion `left == right` failed: nothing stays of a refused fill
   left: [170, 170, 170, 170]
  right: [0, 0, 0, 0]
-thread 'entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing' panicked at device/src/entropy.rs:423:9:
+thread 'entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing' panicked at device/src/entropy.rs:424:9:
 assertion `left == right` failed: the word that came before the stop is not left in the buffer
   left: [34, 34, 34, 34, 170, 170, 170, 170]
  right: [0, 0, 0, 0, 0, 0, 0, 0]
@@ -530,11 +533,11 @@ test result: FAILED. 8 passed; 4 failed; 0 ignored; 0 measured; 98 filtered out;
 $ (in rust/board) cargo host-test -p specte-device --lib entropy -j 3
 test entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone ... FAILED
 test entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing ... FAILED
-thread 'entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone' panicked at device/src/entropy.rs:450:9:
+thread 'entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone' panicked at device/src/entropy.rs:451:9:
 assertion `left == right` failed: one came in the fill, then the error; the start-over discarded one
   left: [286331153, 572662306]
  right: [286331153, 572662306, 858993459]
-thread 'entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing' panicked at device/src/entropy.rs:426:9:
+thread 'entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing' panicked at device/src/entropy.rs:427:9:
 assertion `left == right` failed: started over at its making, and once more for the next time it is asked
   left: 1
  right: 2
@@ -561,26 +564,26 @@ test entropy::tests::a_group_short_of_four_takes_the_first_bytes_of_a_word ... F
 test entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone ... FAILED
 test entropy::tests::nothing_asked_is_nothing_refused ... FAILED
 test entropy::tests::the_first_word_after_the_start_is_not_given_out ... FAILED
-thread 'entropy::tests::a_generator_that_did_not_come_up_refuses_for_good' panicked at device/src/entropy.rs:404:9:
+thread 'entropy::tests::a_generator_that_did_not_come_up_refuses_for_good' panicked at device/src/entropy.rs:405:9:
 assertion `left == right` failed
   left: Ok(())
  right: Err(NoWord)
-thread 'entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing' panicked at device/src/entropy.rs:421:9:
+thread 'entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing' panicked at device/src/entropy.rs:422:9:
 assertion failed: !generator.fill(&mut bytes)
-thread 'entropy::tests::a_group_short_of_four_takes_the_first_bytes_of_a_word' panicked at device/src/entropy.rs:388:9:
+thread 'entropy::tests::a_group_short_of_four_takes_the_first_bytes_of_a_word' panicked at device/src/entropy.rs:389:9:
 assertion `left == right` failed
   left: [17, 17, 17, 17, 34, 34]
  right: [34, 34, 34, 34, 51, 51]
-thread 'entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone' panicked at device/src/entropy.rs:446:9:
+thread 'entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone' panicked at device/src/entropy.rs:447:9:
 the second group finds the error
-thread 'entropy::tests::nothing_asked_is_nothing_refused' panicked at device/src/entropy.rs:397:9:
+thread 'entropy::tests::nothing_asked_is_nothing_refused' panicked at device/src/entropy.rs:398:9:
 assertion `left == right` failed
   left: []
  right: [286331153]
-thread 'entropy::tests::the_first_word_after_the_start_is_not_given_out' panicked at device/src/entropy.rs:379:9:
+thread 'entropy::tests::the_first_word_after_the_start_is_not_given_out' panicked at device/src/entropy.rs:380:9:
 assertion failed: generator.fill(&mut bytes)
 test result: FAILED. 6 passed; 6 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.00s
-[exit 101, 1 s]
+[exit 101, 0 s]
 
 $ (in rust/board) cargo host-test -p specte-device --test entropy_whole_or_none -j 3
 test after_a_fill_that_stopped_the_next_key_comes_from_fresh_words_alone ... FAILED
@@ -603,15 +606,15 @@ test entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone 
 test entropy::tests::asked_while_it_is_asked_it_refuses ... FAILED
 test entropy::tests::a_generator_that_did_not_come_up_refuses_for_good ... FAILED
 test entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing ... FAILED
-thread 'entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone' panicked at device/src/entropy.rs:448:9:
+thread 'entropy::tests::after_a_fill_that_stopped_the_next_takes_fresh_words_alone' panicked at device/src/entropy.rs:449:9:
 the second group finds the error
-thread 'entropy::tests::asked_while_it_is_asked_it_refuses' panicked at device/src/entropy.rs:491:9:
+thread 'entropy::tests::asked_while_it_is_asked_it_refuses' panicked at device/src/entropy.rs:492:9:
 assertion `left == right` failed
   left: Some((true, [0, 0, 0, 0]))
  right: Some((false, [0, 0, 0, 0]))
-thread 'entropy::tests::a_generator_that_did_not_come_up_refuses_for_good' panicked at device/src/entropy.rs:408:9:
+thread 'entropy::tests::a_generator_that_did_not_come_up_refuses_for_good' panicked at device/src/entropy.rs:409:9:
 assertion failed: !generator.fill(&mut bytes)
-thread 'entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing' panicked at device/src/entropy.rs:423:9:
+thread 'entropy::tests::a_generator_that_stops_in_the_middle_of_a_fill_gives_nothing' panicked at device/src/entropy.rs:424:9:
 assertion failed: !generator.fill(&mut bytes)
 test result: FAILED. 8 passed; 4 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.00s
 [exit 101, 0 s]
@@ -643,6 +646,11 @@ test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; 
 
 ### What is not covered
 
+- **What `!identity` says of the generator is said at boot.** A generator that stops later
+  in the session is not reported there: the key is refused, and the generator started over.
+  A word of zeroes met in a fill is refused in the same way, and never said: `start` looks at
+  whether a word is ready, not at the word, and after a refusal in a fill the state is that
+  of the start-over.
 - **The registers themselves.** What the RNG of the chip says and gives exists on the board
   only; the firmware's adapter is the one place the tests do not reach. In particular: that
   `WORD_WAIT` ticks are 50 ms is the clock of the chip's; that the first word after a reset is
@@ -829,14 +837,15 @@ after   "image": {"error": "the CRC unit of the chip disagrees with its software
 ```
 
 That is not a board the bench never saw: the image of `66d823a` built at `opt-level = 2`
-failed the check of the unit at every boot (`rust/board/README.md`, "Image"), before a
+failed the check of the unit at every boot (`rust/board/README.md`, "Traps"), before a
 barrier was put after the reset of the unit.
 
 **A defect of this branch, found by the review and fixed here.** The boot report sends its
 lines through a buffer of 160 bytes, and leaves out a piece that does not fit whole. The
 line above is longer: on a board whose unit disagrees, the boot report would have said
-`image: ` and nothing else. The line is now built in `identity::LINE_BYTES` bytes and sent as
-it is, and a test holds that the longest line fits there.
+`image: ` and nothing else. The line is now built by `ImageSaid::boot_line`, in a buffer of
+`identity::LINE_BYTES` bytes, the function the firmware calls; a test holds that the longest
+line fits there.
 
 `image_ms` is what it was on a good board: how long the image took the unit. When no image
 was read it is 0.
@@ -856,22 +865,25 @@ The tools that read the line, none of them changed here (`rust/board/tools/` is 
   report of a board that fails the check of the unit at every boot, which the bench saw once;
   it is named here for whoever owns the tools.
 - `firmware.py` computes the figure of an image file; it does not read the line.
+- Outside `rust/board/tools/`, three read the line too, all through `.get`, and none breaks
+  on the new one: `tools/manifest.py` (349, 539), `tools/obligations.py` (440),
+  `tools/timings.py` (258).
 
 
 ### The property holds
 
 ```text
 $ (in rust/board) cargo host-test -p specte-device --lib identity:: -j 4
-test identity::tests::a_unit_that_agrees_and_a_flash_it_cannot_measure_is_an_error_not_a_figure ok
-test identity::tests::a_unit_that_agrees_with_the_model_says_its_image ok
 test identity::tests::only_the_crc_of_the_example_as_the_unit_reads_it_passes ok
-test identity::tests::a_unit_that_disagrees_with_the_model_is_no_identity ok
 test identity::tests::the_crc_is_the_one_of_the_manual ok
-test identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said ok
-test identity::tests::the_identity_is_said_in_hex ok
 test identity::tests::the_image_ends_where_the_initial_values_do ok
 test identity::tests::the_image_is_read_as_the_file_lays_it_out ok
+test identity::tests::the_identity_is_said_in_hex ok
+test identity::tests::a_unit_that_agrees_and_a_flash_it_cannot_measure_is_an_error_not_a_figure ok
+test identity::tests::a_unit_that_agrees_with_the_model_says_its_image ok
 test identity::tests::the_line_gives_no_figure_of_a_unit_that_disagrees_whatever_it_holds ok
+test identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said ok
+test identity::tests::a_unit_that_disagrees_with_the_model_is_no_identity ok
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 100 filtered out; finished in 0.00s
 ```
 
@@ -895,13 +907,13 @@ $ (in rust/board) cargo host-test -p specte-device --lib identity:: -j 3
 test identity::tests::a_unit_that_disagrees_with_the_model_is_no_identity ... FAILED
 test identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said ... FAILED
 test identity::tests::the_line_gives_no_figure_of_a_unit_that_disagrees_whatever_it_holds ... FAILED
-thread 'identity::tests::a_unit_that_disagrees_with_the_model_is_no_identity' panicked at device/src/identity.rs:262:9:
+thread 'identity::tests::a_unit_that_disagrees_with_the_model_is_no_identity' panicked at device/src/identity.rs:273:9:
 assertion `left == right` failed
   left: Null
  right: String("the CRC unit of the chip disagrees with its software model: the board cannot say which image it runs")
-thread 'identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said' panicked at device/src/identity.rs:310:9:
-assertion failed: lines[0].contains(CANNOT_SAY)
-thread 'identity::tests::the_line_gives_no_figure_of_a_unit_that_disagrees_whatever_it_holds' panicked at device/src/identity.rs:284:9:
+thread 'identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said' panicked at device/src/identity.rs:325:9:
+assertion failed: longest.contains(CANNOT_SAY)
+thread 'identity::tests::the_line_gives_no_figure_of_a_unit_that_disagrees_whatever_it_holds' panicked at device/src/identity.rs:295:9:
 assertion `left == right` failed
   left: Null
  right: String("the CRC unit of the chip disagrees with its software model: the board cannot say which image it runs")
@@ -913,15 +925,15 @@ test result: FAILED. 7 passed; 3 failed; 0 ignored; 0 measured; 100 filtered out
 
 ```text
 $ (in rust/board) cargo host-test -p specte-device --lib identity:: -j 3
-test identity::tests::a_unit_that_disagrees_with_the_model_is_no_identity ... FAILED
 test identity::tests::only_the_crc_of_the_example_as_the_unit_reads_it_passes ... FAILED
+test identity::tests::a_unit_that_disagrees_with_the_model_is_no_identity ... FAILED
 test identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said ... FAILED
-thread 'identity::tests::a_unit_that_disagrees_with_the_model_is_no_identity' panicked at device/src/identity.rs:259:9:
-assertion failed: !said.unit_agrees
-thread 'identity::tests::only_the_crc_of_the_example_as_the_unit_reads_it_passes' panicked at device/src/identity.rs:346:9:
+thread 'identity::tests::only_the_crc_of_the_example_as_the_unit_reads_it_passes' panicked at device/src/identity.rs:357:9:
 assertion failed: !verdict(0x0376_e6e7, Ok(figure()), 0).unit_agrees
-thread 'identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said' panicked at device/src/identity.rs:310:9:
-assertion failed: lines[0].contains(CANNOT_SAY)
+thread 'identity::tests::a_unit_that_disagrees_with_the_model_is_no_identity' panicked at device/src/identity.rs:270:9:
+assertion failed: !said.unit_agrees
+thread 'identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said' panicked at device/src/identity.rs:325:9:
+assertion failed: longest.contains(CANNOT_SAY)
 test result: FAILED. 7 passed; 3 failed; 0 ignored; 0 measured; 100 filtered out; finished in 0.00s
 [exit 101, 0 s]
 ```
@@ -933,15 +945,15 @@ $ (in rust/board) cargo host-test -p specte-device --lib identity:: -j 3
 test identity::tests::a_unit_that_agrees_and_a_flash_it_cannot_measure_is_an_error_not_a_figure ... FAILED
 test identity::tests::a_unit_that_agrees_with_the_model_says_its_image ... FAILED
 test identity::tests::only_the_crc_of_the_example_as_the_unit_reads_it_passes ... FAILED
-thread 'identity::tests::a_unit_that_agrees_and_a_flash_it_cannot_measure_is_an_error_not_a_figure' panicked at device/src/identity.rs:335:9:
+thread 'identity::tests::a_unit_that_agrees_and_a_flash_it_cannot_measure_is_an_error_not_a_figure' panicked at device/src/identity.rs:346:9:
 assertion `left == right` failed
   left: Object {"error": String("the CRC unit of the chip disagrees with its software model: the board cannot say which image it runs")}
  right: Object {"error": String("the linker's marks are outside the flash")}
-thread 'identity::tests::a_unit_that_agrees_with_the_model_says_its_image' panicked at device/src/identity.rs:325:9:
+thread 'identity::tests::a_unit_that_agrees_with_the_model_says_its_image' panicked at device/src/identity.rs:336:9:
 assertion `left == right` failed
   left: Object {"error": String("the CRC unit of the chip disagrees with its software model: the board cannot say which image it runs")}
  right: Object {"bytes": Number(700084), "crc32": String("0x12345678")}
-thread 'identity::tests::only_the_crc_of_the_example_as_the_unit_reads_it_passes' panicked at device/src/identity.rs:348:9:
+thread 'identity::tests::only_the_crc_of_the_example_as_the_unit_reads_it_passes' panicked at device/src/identity.rs:359:9:
 assertion failed: verdict(agreed(), Ok(figure()), 0).unit_agrees
 test result: FAILED. 7 passed; 3 failed; 0 ignored; 0 measured; 100 filtered out; finished in 0.00s
 [exit 101, 0 s]
@@ -953,7 +965,7 @@ Made by `verdict`, nothing holds a figure beside a refusal; the test makes one b
 ```text
 $ (in rust/board) cargo host-test -p specte-device --lib identity:: -j 3
 test identity::tests::the_line_gives_no_figure_of_a_unit_that_disagrees_whatever_it_holds ... FAILED
-thread 'identity::tests::the_line_gives_no_figure_of_a_unit_that_disagrees_whatever_it_holds' panicked at device/src/identity.rs:284:9:
+thread 'identity::tests::the_line_gives_no_figure_of_a_unit_that_disagrees_whatever_it_holds' panicked at device/src/identity.rs:295:9:
 assertion `left == right` failed
   left: Null
  right: String("the CRC unit of the chip disagrees with its software model: the board cannot say which image it runs")
@@ -966,7 +978,8 @@ test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 100 filtered out
 ```text
 $ (in rust/board) cargo host-test -p specte-device --lib identity:: -j 3
 test identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said ... FAILED
-thread 'identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said' panicked at device/src/identity.rs:312:13:
+thread 'identity::tests::the_boot_line_of_the_image_fits_whole_whatever_the_unit_said' panicked at device/src/identity.rs:321:13:
+the line does not fit: image: {"image":{"error":"the CRC unit of the chip disagrees with its software model: the board cannot say which image it runs"},"image_ms":18446744073709551615,"image_unit":"FAIL"}
 test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 100 filtered out; finished in 0.00s
 [exit 101, 0 s]
 ```
@@ -994,11 +1007,12 @@ and 5, the unit for 6, the lock, the stack and the copies of the model for 4).
 The firmware changes, so the image of the union is the one to run. What it must show:
 
 - **Unit 3.** `!identity` says `"entropy":"stm32-rng"` at boot. A key made on the device has
-  words (the journeys `generate`, `again` and `reset`); on a board whose RNG gave no word in
-  50 ms, an error, or a word of zeroes, `!identity` says which (`the generator gives no
-  word`, `the generator reports an error`, `the generator gives a word of zeroes`) and no
-  key is made. A regression: no `entropy` in `!identity`, a key of words that repeat, or a
-  board that hangs waiting for the generator.
+  words (the journeys `generate`, `again` and `reset`). On a board whose generator gave no
+  word in 50 ms, or reported an error, at boot, `!identity` says which (`the generator gives
+  no word`, `the generator reports an error`). A generator that stops later, or gives a word
+  of zeroes, is not reported: the key is refused, and the wallet's error is on the panel.
+  A regression: no `entropy` in `!identity`, a key of words that repeat, or a board that
+  hangs waiting for the generator.
 - **Unit 4.** On a device with a key loaded, `!wipe` answers the acknowledgement with
   `"wiping":true`; `quit` and `!reset` answer their acknowledgement; and the boot banner
   comes again after each. Nothing on the console can show a byte left: that is for a dump of
@@ -1022,11 +1036,13 @@ the image in `identity`); the table of the host's commands (`tools/commands.py`,
 refuses a board that does not run the image, and its rows that make a key); the stories of a
 wipe of the recorded suite; the screenshot journeys that decode `!fb`.
 
-## The review
+## The reviews
 
 Before the pull request was called done, a reader apart (a subagent) read the diff against
-the brief. No finding blocked; each of these was fixed here, or is written in the pull
-request:
+the brief, twice: once the branch, once the answer to the first reading. No finding blocked.
+Each was fixed here, or is written in the pull request.
+
+**The first reading.**
 
 1. The boot line of a unit that disagrees was cut by the buffer of the console (above,
    unit 6): fixed, with the test that holds it.
@@ -1039,11 +1055,32 @@ request:
 4. The call of the firmware that lets the session go before the reset had no test: the reset
    goes through `session::reset`, which the device tests read.
 5. `entropy` is a field of `!identity`, not of `!status`: said right in three places.
-6. The dump says when it lets a kept block go, and every test asserts it does not; what it
-   looks for is said (unit 4, "what is not covered").
+6. The dump says when it lets a kept block go, and every test of the key asserts it does
+   not; what it looks for is said (unit 4, "what is not covered").
 7. The line of the image is made by `verdict` alone, and gives no figure beside a refusal
    whatever it holds.
 8. Two comments said what was not so: fixed.
-9. The gate does not run `cargo host-test` of `rust/board`: the tests of units 3, 5 and 6
-   and the device tests of 4 run by hand only. Said in the pull request; the gate is not
-   this lane's to change.
+
+**The second reading, of the answer to the first.**
+
+1. The body of the pull request was stale: written again from this record, with the checks
+   run at the head.
+2. "For the board" said more of the generator than the firmware does: it says at boot what
+   the generator is, and nothing later (unit 3, "what is not covered").
+3. The test of the reset read the dump while it was still armed: the dump is stopped first.
+4. The line of the boot report is built in the device crate (`ImageSaid::boot_line`), the
+   function the firmware calls: the test holds what runs.
+5. `image_ms` is 0 when no image was read, whoever refused it.
+6. The limits of the scripts are per script, and looser than they were (64 waits of
+   readings): said right.
+7. Three readers of the line outside `rust/board/tools/` are in the list (unit 6).
+8. **The gate runs none of it.** `tools/gate.sh` runs `cargo test` in `rust/` alone, and
+   `rust/board` is a workspace of its own: 23 of the 28 proofs the ledger names for the four
+   invariants (all those of units 3, 5 and 6, and the device tests of 4) run by hand only.
+   The gate judges the work, so it is the owner's to change: #192 asks for it.
+
+For the owner, outside this branch, found on the way by the second reading: the panic
+handler of the firmware halts for ever (`wfi`), and a session with a key loaded stays alive
+in the SDRAM with it until the chip is reset; and the `touch:` line of the boot report is
+built in 64 bytes, where the line that says the controller does not answer is 68 by the
+reading's count.

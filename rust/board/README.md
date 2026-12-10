@@ -209,9 +209,9 @@ thing it carries is the first screen. The rules are in the module docs of
   `python/specter_harness/serial_board.py`.
 - `!identity` says what runs: `board`, `chip`, `version`, `spec` (the commit of the legacy
   firmware the spec was compiled from), `wallet` (whether the real wallet is built in),
-  `crypto` (`specte-wallet` or `recorded`), `renderer`, `entropy` (`stm32-rng`, or why
-  nothing feeds the wallet), `profile`, and `image`: `bytes` and `crc32` of the image as the
-  unit read it, `image_ms` how long that took, and `image_unit`, whether the unit agreed
+  `crypto` (`specte-wallet` or `recorded`), `renderer`, `entropy` (said once, at boot:
+  `stm32-rng`, or why the generator gave no word then), `profile`, and `image`: `bytes` and
+  `crc32` of the image as the unit read it, `image_ms` how long that took, and `image_unit`, whether
   with the software model (`specte_device::identity`) on the example of the reference
   manual. When the board cannot say which image it runs, `image` is an `error` and carries
   no figure: the unit disagreed with the model (`image_unit: FAIL`), or the marks of the

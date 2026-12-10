@@ -497,11 +497,9 @@ async fn main(_spawner: Spawner) {
     // What the chip says of the image it runs, for `!identity`: a host that computes the same
     // CRC over an image file knows that the board runs that file, and need not flash it.
     let image = image::digest(&mut Crc::new(p.CRC));
-    // the line is built whole, and sent as it is: `Console::line` keeps 160 bytes, and the
-    // line of a unit that disagrees is longer
-    let mut said = LineBuf::<{ specte_device::identity::LINE_BYTES }>::new();
-    let _ = write!(said, "image: {}", image.json());
-    console.text(said.as_str()).await;
+    // built whole in the device crate, and sent as it is: `Console::line` keeps 160
+    // bytes, and the line of a unit that disagrees is longer
+    console.text(image.boot_line().as_str()).await;
 
     // The renderer draws into pixels of its own; the whole frame goes to the panel in one go.
     let mut pixels = vec![Rgb888::BLACK; FB_WIDTH as usize * FB_HEIGHT as usize];

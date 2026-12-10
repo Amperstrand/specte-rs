@@ -92,5 +92,11 @@ pub fn digest(crc: &mut Crc<'_>) -> ImageSaid {
             crc32: crc.read(),
         }
     });
-    verdict(unit_gave, identity, began.elapsed().as_millis())
+    // nothing is said of how long an image took when none was read
+    let ms = if identity.is_ok() {
+        began.elapsed().as_millis()
+    } else {
+        0
+    };
+    verdict(unit_gave, identity, ms)
 }
