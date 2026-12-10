@@ -505,7 +505,11 @@ fn a_request_told_by_its_payload_is_read_the_same() {
 }
 
 /// The wipe ends the lock, as it ends everything the wallet holds: after it the host is
-/// answered again.
+/// answered again, once a PIN is set. The device starts over with the wipe, and the legacy
+/// reboots there (`wipe`, src/specter.py:624-627, that ends in a hard reset): its hosts are
+/// off from the start of the device (`Host.enabled`, src/hosts/core.py:44) until the PIN is
+/// set or entered (`unlock`, src/keystore/ram.py:289-299) and a menu enables them again
+/// (src/specter.py:243-247). Until then the host gets the line of a locked device.
 #[test]
 fn the_wipe_ends_the_lock() {
     let log = Log::default();
@@ -524,6 +528,16 @@ fn the_wipe_ends_the_lock() {
         .insert("mnemonic_loaded".to_string(), Var::Bool(true));
     model.act(&Action::Click("Confirm".into())).expect("wiped");
     assert_eq!(log.so_far(), ["lock", "unload"]);
+    // the wallet is asked nothing anymore, and the device is closed as at its first start
+    assert!(model.host_begin("setlabel Bar").is_none());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: Device is locked")
+    );
+    assert_eq!(log.so_far(), ["lock", "unload"]);
+    for pin in ["1111", "1111"] {
+        model.act(&Action::Pin(pin.into())).expect("a PIN is set");
+    }
     let screen = model.host_begin("setlabel Bar").expect("the screen");
     assert_eq!(screen.state, "prompt.setlabel");
 }

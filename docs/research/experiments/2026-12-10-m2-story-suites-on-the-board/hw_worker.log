@@ -1,0 +1,20 @@
+- seat f469-specter-film taken as specte-rs#coord-20261210~est=2h~m2-story-suites-on-the-board
+- console rfc2217://ai-legion-small:49663
+- the board runs the image (0xabbac94a), and is reset over the console
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":10}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 289 ms, 1616632 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1617932,"crc32":"0xabbac94a"},"image_ms":41,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 54 ms to draw, 136 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- and it comes up on its own reset
+suite recorded began 2026-12-10T07:46:44Z
+suite recorded exit=0 at 2026-12-10T08:00:51Z
+suite edges began 2026-12-10T08:00:51Z
+suite edges exit=0 at 2026-12-10T08:22:43Z
+suite wallet_types began 2026-12-10T08:22:43Z
+suite wallet_types exit=0 at 2026-12-10T08:24:30Z
+- seat f469-specter-film released
