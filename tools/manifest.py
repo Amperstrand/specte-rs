@@ -1,0 +1,697 @@
+#!/usr/bin/env python3
+"""One manifest for one authoritative run, read from what the run left behind.
+
+  .venv/bin/python tools/manifest.py DIR                     the manifest of the run in DIR, as JSON
+  .venv/bin/python tools/manifest.py DIR --out FILE          and written to FILE
+  .venv/bin/python tools/manifest.py DIR --record LEDGER     and one line appended to LEDGER
+  .venv/bin/python tools/manifest.py --check MANIFEST [--tree DIR] [--legacy-root DIR]
+                                                            does the manifest say what this tree says?
+
+A gate leaves `build/gate.log`, `build/robot-*/output.xml` and `build/gate-cargo-test.log`.
+`rust/board/tools/build_image.py` leaves `image.json`. The journeys leave `journey.json`, the
+table of the host `commands.json`, `hw_worker.py` `board.json`, and a run of the story suites
+(`tools/run_stories.py`) a log whose last line is its summary. Each says part of what another
+hand needs to check a result: the tree and the commit, the revision of the legacy oracle as the
+spec names it and as the running simulator names it, the digest of the simulator binary, the
+revision of the spec, the toolchain, the lock, the suites with their counts, the executor and
+the crypto backend. This reads a directory and writes one manifest in JSON that names each.
+
+Three rules, and the tool is worth nothing without them:
+
+- Every field says the file it was read from (`from`), and where in the file. A field that
+  several files state is written once with every file, when they agree.
+- What a run did not leave is `null` with the reason (`why`). Never a guess, and never the
+  value of another run: nothing is filled from the checkout the tool runs in, from another
+  directory, or from what a run of yesterday said. `made_in` is the one fact about the checkout
+  the manifest was made in, it is named as such, and it fills no field of the run.
+- Nothing here judges anything. The verdicts are the run's own (`ok`, the status of a test, a
+  line of a log); this counts them. A skipped test is counted as skipped, never as passed, and
+  files that say two things give no value and say so (`readings` holds each).
+
+A directory that holds nothing of a run is refused (exit 2): a manifest of nulls would read as
+a record. So is a file that carries the name of a record and not its shape.
+
+`--record` appends one line of JSON and rewrites nothing (the manner of `tools/timings.py`).
+`--check` compares the manifest with a checkout (`--tree`, `.` by default) and, with
+`--legacy-root`, with the legacy tree and its simulator binary: it names each fact that agrees,
+each that differs, and each the manifest does not state. Exit 1 when one differs, 2 when nothing
+could be compared or an input is refused. That the running simulator names another commit than
+the spec is a difference like any other here (#82 measured it): which of the two is the
+reference is the owner's decision, not this tool's.
+
+No file that judges or reports the work changes here. `tools/gate.sh` is not run.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tomllib
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+HEX = re.compile(r"^[0-9a-f]+$")
+GATE_HEAD = re.compile(r"^gate run mode=(\w+) at=(\S+)")
+ROBOT_STEP = re.compile(r"^== Robot: target=(\w+)")
+ROBOT_SUMMARY = re.compile(r"^(\d+) tests, (\d+) passed, (?:(\d+) skipped, )?(\d+) failed$")
+COVERAGE = {"stories": re.compile(r"^stories: (\d+)"),
+            "transitions": re.compile(r"^transitions: \d+/(\d+) fired"),
+            "states": re.compile(r"^states: \d+/(\d+) seen")}
+STORY_LINE = re.compile(
+    r"^(?P<story>\S+)\s+(?P<verdict>PASS|FAIL|SKIP)\s+(?P<done>\d+)/(?P<steps>\d+) steps\s+(?P<seconds>[\d.]+) s"
+)
+COUNTS = ("tests", "passed", "failed", "skipped", "other")
+SKIP_DIRS = {"target", ".git", "node_modules", "__pycache__", ".venv"}
+LOG_BYTES = 5_000_000
+VERDICT = {True: "PASS", False: "FAIL"}
+STORY_OK = {True: "passed", False: "failed", "skip": "skipped"}
+
+# why a fact is null, by fact: said in the manifest, so that null never reads as "not looked for"
+WHY = {
+    "run.began": "no file of the run says when it began",
+    "run.result": "no file of the run says what it came to",
+    "run.mode": "no file of the run says in which mode it ran",
+    "tree.commit": "no file of the run names the commit of the checkout it ran in (image.json does; "
+                   "tools/gate.sh writes none into build/)",
+    "tree.tree": "no file of the run names the tree of the checkout it ran in (image.json does; "
+                 "tools/gate.sh writes none into build/)",
+    "tree.differs": "no file of the run says whether the checkout differed from its commit (image.json does)",
+    "oracle.spec_names": "no file of the run says which legacy commit the spec names (a device says it "
+                         "in identity.spec; nothing under build/ does)",
+    "oracle.simulator_names": "no file of the run says which commit the frozen application of the "
+                              "simulator names (the harness keeps identity_info, and the gate's legacy "
+                              "suite writes none of it)",
+    "oracle.legacy_tree": "no file of the run says at which commit the tree of the legacy simulator is",
+    "oracle.binary": "no file of the run says the digest of the simulator binary (bin/micropython_unix)",
+    "spec.revision": "no executor said which spec it ran (a device says it in identity.spec)",
+    "spec.shape": "no file of the run counts the states, the transitions and the stories of the spec "
+                  "(the gate's log does, in the lines of tools/coverage.py)",
+    "toolchain.rustc": "no file of the run names the compiler (image.json does; the gate writes none)",
+    "toolchain.cargo": "no file of the run names cargo (image.json does)",
+    "toolchain.pin": "no file of the run names the channel of the toolchain (image.json does, from "
+                     "rust/board/rust-toolchain.toml)",
+    "lock": "no file of the run carries the digest of a lock file (image.json does: rust/board/Cargo.lock)",
+    "crypto.backend": "no file of the run says which crypto backend ran (a device says it in identity.crypto)",
+    "image.sha256": "no file of the run carries the SHA-256 of the image (image.json and the image_expected "
+                    "of a run on a device do; a run of the story suites keeps no digest of what the board ran)",
+    "image.crc32": "no file of the run carries the CRC of the image",
+    "image.bytes": "no file of the run carries the length of the image",
+}
+
+
+class Refused(ValueError):
+    """A file that is not what its name says: no manifest is written from it."""
+
+
+def read_json(path: Path, *keys: str) -> dict:
+    """The JSON object of a file, which has to hold `keys`: a file of another shape is refused."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise Refused(f"{path.name}: not JSON ({error})") from None
+    if not isinstance(data, dict) or any(key not in data for key in keys):
+        raise Refused(f"{path.name}: not a record of this kind (no {' and no '.join(keys)})")
+    return data
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def git(where: Path, *args: str) -> str:
+    done = subprocess.run(["git", "-C", str(where), *args], capture_output=True, text=True)
+    if done.returncode:
+        raise ValueError(f"git {' '.join(args)} in {where}: {(done.stderr or done.stdout).strip()}")
+    return done.stdout.strip()
+
+
+class Readings:
+    """Every reading of every fact in one directory, each with the file it came from."""
+
+    def __init__(self, directory: Path):
+        self.directory = directory
+        self.facts: dict[str, list[tuple[object, str]]] = {}
+        self.kinds: list[str] = []
+        self.suites: dict[str, dict] = {}
+        self.executors: dict[str, dict] = {}
+
+    def source(self, path: Path, where: str) -> str:
+        return f"{path.relative_to(self.directory)}:{where}"
+
+    def state(self, name: str, value, source: str) -> None:
+        """One file says that the fact `name` has this value."""
+        self.facts.setdefault(name, []).append((value, source))
+
+    def one(self, name: str) -> dict:
+        """A fact the files agree on, once, with every file; no value where they disagree or
+        nothing says it, and why."""
+        readings = self.facts.get(name, [])
+        if not readings:
+            return {"value": None, "why": WHY[name]}
+        if len({json.dumps(value, sort_keys=True) for value, _ in readings}) > 1:
+            return {"value": None, "why": "the files disagree", "readings": self.many(name)["value"]}
+        return {"value": readings[0][0], "from": [source for _, source in readings]}
+
+    def many(self, name: str) -> dict:
+        """A fact that each file states for itself: when a part of the run began, what it came to."""
+        readings = [{"value": value, "from": source} for value, source in self.facts.get(name, [])]
+        return {"value": readings} if readings else {"value": None, "why": WHY[name]}
+
+    def suite(self, name: str, kind: str, source: str, counts: dict, **more) -> None:
+        """One reading of the counts of one suite. A second file that speaks of the same suite
+        is a second reading: counts that agree give one entry with both files, and counts that
+        differ give no counts."""
+        entry = self.suites.setdefault(name, {"name": name, "kind": kind, "from": [], "readings": []})
+        if kind != entry["kind"]:
+            raise Refused(f"{source}: a {kind} here, and a {entry['kind']} under the same name")
+        entry["from"].append(source)
+        entry["readings"].append(counts)
+        entry.update(more)
+
+    def executor(self, name: str, source: str, **said) -> None:
+        entry = self.executors.setdefault(name, {"name": name, "from": []})
+        entry["from"].append(source)
+        for key, value in said.items():
+            if key in entry and entry[key] != value:
+                entry[key] = {"disagree": [entry[key], value]}
+            else:
+                entry.setdefault(key, value)
+
+    def manifest(self) -> dict:
+        return {
+            "manifest": 1,
+            "kinds": sorted(set(self.kinds)),
+            "run": {"began": self.many("run.began"), "result": self.many("run.result"),
+                    "mode": self.one("run.mode")},
+            "tree": {name: self.one(f"tree.{name}") for name in ("commit", "tree", "differs")},
+            "oracle": {name: self.one(f"oracle.{name}")
+                       for name in ("spec_names", "simulator_names", "legacy_tree", "binary")},
+            "spec": {name: self.one(f"spec.{name}") for name in ("revision", "shape")},
+            "toolchain": {name: self.one(f"toolchain.{name}") for name in ("rustc", "cargo", "pin")},
+            "lock": self.one("lock"),
+            "suites": [self.settled(entry) for _, entry in sorted(self.suites.items())],
+            "executors": [self.executors[name] for name in sorted(self.executors)],
+            "crypto": {"backend": self.one("crypto.backend")},
+            "image": {name: self.one(f"image.{name}") for name in ("sha256", "crc32", "bytes")},
+        }
+
+    @staticmethod
+    def settled(entry: dict) -> dict:
+        """One suite: what every reading says, or that the readings differ."""
+        out = {key: value for key, value in entry.items() if key != "readings"}
+        out["from"] = entry["from"]
+        said = [{key: reading.get(key) for key in COUNTS} for reading in entry["readings"]]
+        if all(reading == said[0] for reading in said) and None not in said[0].values():
+            out.update(said[0])
+        else:
+            out.update({key: None for key in COUNTS})
+            out["why"] = "the readings disagree" if len({json.dumps(s, sort_keys=True) for s in said}) > 1 \
+                else entry["readings"][0].get("why", "no counts")
+            if len({json.dumps(s, sort_keys=True) for s in said}) > 1:
+                out["readings"] = [{"from": source, **reading} for source, reading in zip(entry["from"], said)]
+        return out
+
+
+def robot_counts(statuses) -> dict:
+    """The counts of tests from their statuses: PASS, FAIL and SKIP are counted as themselves,
+    and any other status as other. A skip is never a pass."""
+    counted = Counter(status.upper() if isinstance(status, str) else "?" for status in statuses)
+    other = sum(count for status, count in counted.items() if status not in ("PASS", "FAIL", "SKIP"))
+    return {"tests": sum(counted.values()), "passed": counted["PASS"], "failed": counted["FAIL"],
+            "skipped": counted["SKIP"], "other": other}
+
+
+def summary_counts(line: str) -> dict:
+    """The counts of a summary line of Robot. Robot prints `N skipped` only when a test was
+    skipped (`TotalStatistics.message`), so a line without it says that none was."""
+    found = ROBOT_SUMMARY.match(line)
+    if not found:
+        raise Refused(f"not a summary line of Robot: {line!r}")
+    return {"tests": int(found.group(1)), "passed": int(found.group(2)), "skipped": int(found.group(3) or 0),
+            "failed": int(found.group(4)), "other": 0}
+
+
+def said_device(run: Readings, path: Path, data: dict) -> str:
+    """What a record of a device says that the run came to, and the device itself: its identity
+    from `!identity`, the spec it names, the crypto backend, the image it was held against."""
+    say = lambda where: run.source(path, where)  # noqa: E731
+    identity = data.get("identity") if isinstance(data.get("identity"), dict) else {}
+    expected = data.get("image_expected") if isinstance(data.get("image_expected"), dict) else {}
+    if data.get("began"):
+        run.state("run.began", data["began"], say("began"))
+    if "ok" in data:
+        run.state("run.result", VERDICT.get(data["ok"], "UNFINISHED"), say("ok"))
+    run.state("oracle.spec_names", identity.get("spec"), say("identity.spec"))
+    run.state("spec.revision", identity.get("spec"), say("identity.spec"))
+    run.state("crypto.backend", identity.get("crypto"), say("identity.crypto"))
+    run.state("image.sha256", expected.get("sha256"), say("image_expected.sha256"))
+    for key in ("crc32", "bytes"):
+        run.state(f"image.{key}", (identity.get("image") or {}).get("crc32" if key == "crc32" else "bytes"),
+                  say(f"identity.image.{key}"))
+        run.state(f"image.{key}", expected.get(key), say(f"image_expected.{key}"))
+    run.executor("loopback" if data["target"] == "loopback" else
+                 "board" if str(data["target"]).startswith("rfc2217://") else str(data["target"]), say("target"),
+                 board=identity.get("board"), chip=identity.get("chip"), entropy=identity.get("entropy"),
+                 wallet=identity.get("wallet"), renderer=identity.get("renderer"), profile=identity.get("profile"))
+
+
+def read_gate_log(run: Readings, path: Path) -> None:
+    """`gate.log`: when the gate ran and in which mode, what it came to, its Robot steps, and
+    what it counted of the spec."""
+    lines = path.read_text(errors="replace").splitlines()
+    head = GATE_HEAD.match(lines[0]) if lines else None
+    if head is None:
+        raise Refused(f"{path.name}: the first line does not say when the gate ran")
+    run.kinds.append("gate")
+    run.state("run.began", head.group(2), run.source(path, "1"))
+    run.state("run.mode", head.group(1), run.source(path, "1"))
+    results = [number for number, line in enumerate(lines, 1) if line.startswith("== gate result: ")]
+    if results:
+        run.state("run.result", lines[results[-1] - 1].split(": ", 1)[1], run.source(path, str(results[-1])))
+    else:
+        run.state("run.result", "UNFINISHED", run.source(path, "no line '== gate result'"))
+    shape, numbers = {}, []
+    for number, line in enumerate(lines, 1):
+        for key, pattern in COVERAGE.items():
+            if key not in shape and pattern.match(line):
+                shape[key], numbers = int(pattern.match(line).group(1)), numbers + [number]
+    if shape:
+        run.state("spec.shape", shape, run.source(path, f"lines {', '.join(map(str, numbers))}"))
+    target = summary = None
+
+    def close(number: int) -> None:
+        """A Robot step ends at the next step of the gate: what its last summary line said is its verdict."""
+        nonlocal target, summary
+        if target and summary:
+            run.suite(target, "robot", run.source(path, f"{summary[1]}: the last summary line of the step"),
+                      summary_counts(summary[0]), complete=True)
+        target, summary = None, None
+
+    for number, line in enumerate(lines, 1):
+        step = ROBOT_STEP.match(line)
+        if step:
+            close(number)
+            target = step.group(1)
+            run.executor(target, run.source(path, str(number)))
+        elif line.startswith("== "):
+            close(number)
+        elif target and ROBOT_SUMMARY.match(line):
+            summary = (line, number)
+    close(len(lines))
+
+
+def read_robot(run: Readings, path: Path) -> None:
+    """One `output.xml` of Robot: the executor its devices were started with (the messages of
+    `Start Device`), the counts of its tests by their status, when the suite began."""
+    try:
+        root = ET.parse(path).getroot()
+    except (OSError, ET.ParseError) as error:
+        raise Refused(f"{path}: not the output of Robot ({error})") from None
+    suite = root.find("suite")
+    if suite is None or suite.find("status") is None:
+        raise Refused(f"{path}: no suite with a status")
+    tests = list(root.iter("test"))
+    targets = Counter(match.group(1) for match in
+                      (re.search(r"Starting device target=(\S+)", message.text or "") for message in root.iter("msg"))
+                      if match)
+    if len(targets) != 1:
+        raise Refused(f"{path}: its devices were started with the targets {dict(targets) or 'none'}")
+    name = targets.most_common(1)[0][0]
+    run.kinds.append("robot")
+    statuses = [test.find("status").get("status") if test.find("status") is not None else "?" for test in tests]
+    run.suite(name, "robot", run.source(path, "the status of every test"), robot_counts(statuses), complete=True,
+              start=suite.find("status").get("start"), robot=root.get("generator"),
+              statuses=dict(sorted(Counter(statuses).items())))
+    run.executor(name, run.source(path, "the messages 'Starting device target=…'"))
+
+
+def read_image(run: Readings, path: Path) -> None:
+    """`image.json` of build_image.py: the commit and the tree of the checkout, the toolchain,
+    the digest of the lock file, the figures of the image."""
+    data = read_json(path, "commit", "tree", "toolchain", "lock", "image", "built")
+    if not HEX.fullmatch(str(data["commit"])) or not HEX.fullmatch(str(data["tree"])) \
+            or not SHA256.fullmatch(str(data["lock"])):
+        raise Refused(f"{path.name}: commit, tree or lock is not a hash")
+    say = lambda where: run.source(path, where)  # noqa: E731
+    run.kinds.append("image")
+    run.state("run.began", data["built"], say("built"))
+    run.state("tree.commit", data["commit"], say("commit"))
+    run.state("tree.tree", data["tree"], say("tree"))
+    run.state("tree.differs", data.get("differs"), say("differs"))
+    run.state("toolchain.rustc", data["toolchain"], say("toolchain"))
+    run.state("toolchain.cargo", data.get("cargo"), say("cargo"))
+    run.state("toolchain.pin", (data.get("pin") or {}).get("channel"), say("pin.channel"))
+    run.state("lock", {"file": "rust/board/Cargo.lock", "sha256": data["lock"]}, say("lock"))
+    for key in ("sha256", "crc32", "bytes"):
+        run.state(f"image.{key}", data["image"].get(key), say(f"image.{key}"))
+
+
+def read_journey(run: Readings, path: Path) -> None:
+    """`journey.json` of journey.py: the device it drove, the image it held it against, and the
+    journeys with the checks of the host."""
+    data = read_json(path, "journeys", "target")
+    if not isinstance(data["journeys"], list):
+        raise Refused(f"{path.name}: journeys is not a list")
+    run.kinds.append("journeys")
+    said_device(run, path, data)
+    journeys = [journey for journey in data["journeys"] if isinstance(journey, dict)]
+    verdicts = Counter(VERDICT.get(journey.get("ok"), "other") if "known" not in journey else "known"
+                       for journey in journeys)
+    checks = Counter(str(value) for journey in journeys for value in (journey.get("checks") or {}).values())
+    run.suite("journeys", "journeys", run.source(path, "journeys"),
+              {"tests": len(journeys), "passed": verdicts["PASS"], "failed": verdicts["FAIL"],
+               "skipped": 0, "other": verdicts["other"] + verdicts["known"]},
+              complete=True, known_fail=verdicts["known"], checks=dict(sorted(checks.items())),
+              note="other: journeys with no verdict of their own, and those that fail as known (a defect "
+                   "the port still has: journey.py counts them against no exit code); a journey is never skipped")
+
+
+def read_commands(run: Readings, path: Path) -> None:
+    """`commands.json` of commands.py: the device, the image, and every request of the host
+    with the checks the host made of the answer."""
+    data = read_json(path, "requests", "identity", "target_kind")
+    if not isinstance(data["requests"], list) or not all(isinstance(r, dict) for r in data["requests"]):
+        raise Refused(f"{path.name}: requests is not a list of records")
+    run.kinds.append("host table")
+    said_device(run, path, {**data, "target": data["target_kind"]})
+    requests = data["requests"]
+    checks = Counter(str(value) for request in requests for value in (request.get("checks") or {}).values())
+    verdicts = Counter("failed" if "False" in {str(value) for value in (request.get("checks") or {}).values()}
+                       else "passed" if request.get("checks") else "other" for request in requests)
+    run.suite("host commands", "host table", run.source(path, "requests"),
+              {"tests": len(requests), "passed": verdicts["passed"], "failed": verdicts["failed"],
+               "skipped": 0, "other": verdicts["other"]},
+              complete=True, checks=dict(sorted(checks.items())),
+              note="other: requests with no check of the host (a scan, a file of wallet software)")
+
+
+def read_worker(run: Readings, path: Path) -> None:
+    """`board.json` of hw_worker.py: the console it took, the image it held the board against,
+    what the board ran before, and whether the worker came to an error."""
+    data = read_json(path, "began", "image", "console")
+    run.kinds.append("worker")
+    say = lambda where: run.source(path, where)  # noqa: E731
+    before = data.get("before") if isinstance(data.get("before"), dict) else {}
+    run.executor("board", say("console"), before=(before.get("identity") or {}).get("image"),
+                 boots=data.get("boots"))
+    run.state("run.began", data["began"], say("began"))
+    run.state("run.result", "FAIL" if data.get("error") else "PASS", say("error" if data.get("error") else "no error"))
+    run.state("image.sha256", data["image"].get("sha256"), say("image.sha256"))
+
+
+def suite_log(path: Path) -> dict | None:
+    """The log of a run of the story suites: `summary` is its last line when the run ended
+    (None where it did not, a string where the line is not JSON), and `lines` the verdict of
+    every story as the run printed it. None where the file is no such log."""
+    if path.stat().st_size > LOG_BYTES:
+        return None
+    lines = path.read_text(errors="replace").splitlines()
+    found = [match.groupdict() for match in map(STORY_LINE.match, lines) if match]
+    last = next((line for line in reversed(lines) if line.strip()), "")
+    summary = None
+    if last.startswith("{"):
+        try:
+            summary = json.loads(last)
+        except ValueError:
+            summary = None
+        if not is_summary(summary):
+            summary = None          # a run in progress ends on a story line, as a log of the console does
+    if summary is None and len(found) < 3:
+        return None
+    return {"summary": summary, "lines": found}
+
+
+def is_summary(data) -> bool:
+    """The last line of a run of the story suites: what tools/run_stories.py prints at its end."""
+    return isinstance(data, dict) and {"target", "suite", "stories", "passed"} <= set(data)
+
+
+def read_suite_log(run: Readings, path: Path) -> None:
+    """The log of `tools/run_stories.py`: its target, its counts read three ways (the `ok` of
+    every story of the summary, the four counts of the summary, the lines of the log), and the
+    identity of the board or of the simulator it ran."""
+    log = suite_log(path)
+    if log is None:
+        return
+    say = lambda where: run.source(path, where)  # noqa: E731
+    summary, lines = log["summary"], log["lines"]
+    run.kinds.append("story suite")
+    from_lines = {"tests": len(lines), "passed": sum(1 for m in lines if m["verdict"] == "PASS"),
+                  "failed": sum(1 for m in lines if m["verdict"] == "FAIL"),
+                  "skipped": sum(1 for m in lines if m["verdict"] == "SKIP"),
+                  "other": sum(1 for m in lines if m["verdict"] not in ("PASS", "FAIL", "SKIP"))}
+    if summary is None:
+        run.suite(path.stem, "story suite", say("its lines"), from_lines, complete=False,
+                  why="no summary line: the run did not end here, or its end is not in this file")
+        return
+    if not is_summary(summary) or not isinstance(summary["stories"], dict):
+        raise Refused(f"{path.name}: its last line is not the summary of tools/run_stories.py")
+    name, stories = str(summary["suite"]), summary["stories"]
+    by = Counter(STORY_OK.get(story.get("ok"), "other") for story in stories.values())
+    traces = path.parent / "traces"
+    kept = len([item for item in traces.glob("*.json") if not item.name.endswith(".layout.json")]) \
+        if traces.is_dir() else None
+    said = {"tests": len(stories), "passed": by["passed"], "failed": by["failed"], "skipped": by["skipped"],
+            "other": by["other"]}
+    run.suite(name, "story suite", say("summary.stories: the ok of every story"), said, complete=True, traces=kept)
+    run.suite(name, "story suite", say("summary: passed, failed, skipped, not_judged"),
+              {"tests": len(stories), "passed": summary.get("passed"), "failed": summary.get("failed"),
+               "skipped": summary.get("skipped"), "other": summary.get("not_judged")}, complete=True, traces=kept)
+    run.suite(name, "story suite", say("the lines of the log"), from_lines, complete=True, traces=kept)
+    identity = summary.get("identity") if isinstance(summary.get("identity"), dict) else {}
+    run.executor(str(summary["target"]), say("summary.target"), board=identity.get("board"))
+    if "spec" in identity:
+        for fact in ("oracle.spec_names", "spec.revision"):
+            run.state(fact, identity["spec"], say(f"summary.identity.spec"))
+    simulator = summary.get("simulator") if isinstance(summary.get("simulator"), dict) else {}
+    if simulator:
+        run.state("oracle.simulator_names", (simulator.get("application") or {}).get("commit"),
+                  say("summary.simulator.application.commit"))
+        run.state("oracle.legacy_tree", simulator.get("tree"), say("summary.simulator.tree"))
+        run.state("oracle.binary", simulator.get("binary"), say("summary.simulator.binary"))
+        run.executors[str(summary["target"])]["code"] = simulator.get("code")
+
+
+READERS = {"gate.log": read_gate_log, "output.xml": read_robot, "image.json": read_image,
+           "commands.json": read_commands, "board.json": read_worker}
+
+
+def files_under(directory: Path) -> list[Path]:
+    """Every file under the directory, in a fixed order, outside the directories that are no run."""
+    found = []
+    for base, dirs, names in os.walk(directory):
+        dirs[:] = sorted(name for name in dirs if name not in SKIP_DIRS)
+        found += [Path(base) / name for name in sorted(names)]
+    return found
+
+
+def collect(directory: Path) -> Readings:
+    """Every record under the directory. A directory with none in it is refused."""
+    run = Readings(directory)
+    for path in files_under(directory):
+        if path.name in READERS:
+            READERS[path.name](run, path)
+        elif path.suffix == ".json" and "journey" in path.name:
+            read_journey(run, path)
+        elif path.suffix == ".log":
+            read_suite_log(run, path)
+    if not run.kinds:
+        raise ValueError(f"{directory}: no file of a run here (looked for gate.log, output.xml, image.json, "
+                         "journey.json, commands.json, board.json and the log of a story suite)")
+    return run
+
+
+def made_in(directory: Path) -> dict:
+    """The checkout the run directory is in, read when the manifest is made: a fact about the
+    manifest, and no fact of the run."""
+    try:
+        head, tree = git(directory, "rev-parse", "HEAD", "HEAD^{tree}").splitlines()
+        return {"value": {"commit": head, "tree": tree, "dirty": git(directory, "status", "--porcelain").splitlines()},
+                "from": f"git rev-parse HEAD in {directory}, when the manifest was made"}
+    except ValueError:
+        return {"value": None, "why": f"{directory} is in no git checkout"}
+
+
+def alike(said, now) -> bool:
+    """Whether two readings of one commit say the same: the same value, or the shorter a prefix
+    of the longer where both are hexadecimal of seven characters or more (git's short ids: the
+    simulator names its tree by twelve)."""
+    if said == now:
+        return True
+    return isinstance(said, str) and isinstance(now, str) and HEX.fullmatch(said) and HEX.fullmatch(now) \
+        and min(len(said), len(now)) >= 7 and (said.startswith(now) or now.startswith(said))
+
+
+def load_manifest(path: Path) -> dict:
+    """A manifest this tool wrote; anything else is refused."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ValueError(f"{path}: not JSON ({error})") from None
+    if not isinstance(data, dict) or data.get("manifest") != 1:
+        raise ValueError(f"{path}: not a manifest of this tool (no 'manifest': 1)")
+    return data
+
+
+def fact_at(manifest: dict, *path: str) -> dict | None:
+    """The fact at a path of the manifest: a dict with a `value`, or None where there is none."""
+    node = manifest
+    for part in path:
+        if not isinstance(node, dict) or part not in node:
+            return None
+        node = node[part]
+    return node if isinstance(node, dict) and "value" in node else None
+
+
+def itself(value):
+    """A fact's value as it is."""
+    return value
+
+
+def field(name: str):
+    """The value of a key of a fact's value (a dict), or None."""
+    return lambda value: value.get(name) if isinstance(value, dict) else None
+
+
+def the_pins(tree: Path) -> list[tuple[str, str | None]]:
+    """The legacy commit the spec of a checkout names: in its source (`spec/theme.json`) and in
+    what is compiled from it (`rust/model/spec.json`)."""
+    pins = []
+    for file, key in (("spec/theme.json", "legacy_commit"), ("rust/model/spec.json", "legacy_commit")):
+        path = tree / file
+        try:
+            pins.append((str(path), json.loads(path.read_text(encoding="utf-8")).get(key) if path.is_file() else None))
+        except (OSError, ValueError):
+            pins.append((str(path), None))
+    return pins
+
+
+def check(manifest: dict, tree: Path | None, legacy_root: Path | None) -> list[str]:
+    """One line per fact compared: `agree`, `DIFFERS`, or `not said` where the manifest states
+    nothing. A fact whose own files disagree is compared reading by reading."""
+    rows: list[str] = []
+
+    def compare(label: str, fact: dict | None, against, where: str, pick=itself) -> None:
+        if not isinstance(fact, dict):
+            return
+        found = fact["readings"] if fact.get("readings") else [fact]
+        for reading in found:
+            said = pick(reading.get("value"))
+            name = label if len(found) == 1 else f"{label} [{reading.get('from')}]"
+            now = against(said) if callable(against) else against
+            if said is None:
+                rows.append(f"not said  {name}: {fact.get('why') or 'null in the manifest'}")
+            elif now is None:
+                rows.append(f"DIFFERS   {name}: the manifest says {said}; {where}")
+            elif alike(said, now):
+                rows.append(f"agree     {name}: {said}")
+            else:
+                rows.append(f"DIFFERS   {name}: the manifest says {said}; {where} {now}")
+
+    if tree is not None:
+        head, tree_hash = git(tree, "rev-parse", "HEAD", "HEAD^{tree}").splitlines()
+        compare("made_in.commit", fact_at(manifest, "made_in"), head, f"{tree} is at", field("commit"))
+        compare("made_in.tree", fact_at(manifest, "made_in"), tree_hash, f"the tree of {tree} is", field("tree"))
+        compare("tree.commit", fact_at(manifest, "tree", "commit"), head, f"{tree} is at")
+        compare("tree.tree", fact_at(manifest, "tree", "tree"), tree_hash, f"the tree of {tree} is")
+        pins = the_pins(tree)
+        for name in ("oracle.spec_names", "spec.revision"):
+            for where, pin in pins:
+                compare(name, fact_at(manifest, *name.split(".")), pin,
+                        f"{where} names" if pin is not None else f"{where} is not there or names none:")
+        spec_path = tree / "rust" / "model" / "spec.json"
+        spec = {}
+        if spec_path.is_file():
+            try:
+                spec = json.loads(spec_path.read_text(encoding="utf-8"))
+            except ValueError:
+                spec = {}
+        counts = {"states": len(spec.get("states", [])), "transitions": len(spec.get("transitions", [])),
+                  "stories": len(spec.get("stories", []))}
+        compare("spec.shape", fact_at(manifest, "spec", "shape"),
+                lambda said: {key: counts.get(key) for key in said} if spec else None,
+                f"{spec_path} counts" if spec else f"{spec_path} is not there or is not JSON:")
+        lock = fact_at(manifest, "lock")
+        if isinstance(lock, dict):
+            file = (lock.get("value") or {}).get("file") if isinstance(lock.get("value"), dict) else None
+            path = tree / str(file) if file else None
+            compare("lock", lock, {"file": file, "sha256": digest(path)} if path is not None and path.is_file() else None,
+                    f"the sha256 of {path} in {tree} is" if path is not None and path.is_file()
+                    else f"{tree} has no {file}:")
+        pin = tree / "rust" / "board" / "rust-toolchain.toml"
+        channel = tomllib.loads(pin.read_text(encoding="utf-8"))["toolchain"]["channel"] if pin.is_file() else None
+        compare("toolchain.pin", fact_at(manifest, "toolchain", "pin"), channel,
+                f"{pin} names" if channel else f"{tree} pins no toolchain:")
+    if legacy_root is not None:
+        head = git(legacy_root, "rev-parse", "HEAD")
+        binary = legacy_root / "bin" / "micropython_unix"
+        compare("oracle.legacy_tree.head", fact_at(manifest, "oracle", "legacy_tree"), head,
+                f"{legacy_root} is at", field("head"))
+        compare("oracle.simulator_names", fact_at(manifest, "oracle", "simulator_names"), head,
+                f"{legacy_root} is at")
+        compare("oracle.binary.sha256", fact_at(manifest, "oracle", "binary"),
+                digest(binary) if binary.is_file() else None,
+                f"{binary} has" if binary.is_file() else f"there is no {binary}:", field("sha256"))
+        if tree is not None:
+            for name, pick in (("oracle.legacy_tree", field("head")), ("oracle.simulator_names", itself)):
+                for where, pin in pins:
+                    compare(name, fact_at(manifest, "oracle", name.split(".")[1]), pin,
+                            f"{where} names" if pin is not None else f"{where} is not there or names none:", pick)
+    return rows
+
+
+def make(directory: Path, out: Path | None, record: Path | None) -> int:
+    run = collect(directory)
+    manifest = {**run.manifest(), "directory": str(directory), "made_in": made_in(directory),
+                "made": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    if record is not None:
+        record.parent.mkdir(parents=True, exist_ok=True)
+        with record.open("a") as handle:
+            handle.write(json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n")
+        print(f"manifest: one line appended to {record}", file=sys.stderr)
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        print(f"manifest: {out}", file=sys.stderr)
+    else:
+        sys.stdout.write(json.dumps(manifest, indent=2) + "\n")
+    return 0
+
+
+def run_check(path: Path, tree: Path | None, legacy_root: Path | None) -> int:
+    rows = check(load_manifest(path), tree, legacy_root)
+    print("\n".join(rows) if rows else "nothing to compare: the manifest states no fact a tree can answer")
+    if any(row.startswith("DIFFERS") for row in rows):
+        return 1
+    return 0 if any(not row.startswith("not said") for row in rows) else 2
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="One manifest for one authoritative run, read from what the run left behind.")
+    parser.add_argument("directory", nargs="?", type=Path, help="the directory of the run")
+    parser.add_argument("--out", type=Path, metavar="FILE", help="write the manifest to FILE (default: stdout)")
+    parser.add_argument("--record", type=Path, metavar="LEDGER", help="append one line of JSON to LEDGER; rewrite nothing")
+    parser.add_argument("--check", type=Path, metavar="MANIFEST", help="compare a manifest with a tree, and write no manifest")
+    parser.add_argument("--tree", type=Path, default=Path("."), help="the checkout to compare with (default: .)")
+    parser.add_argument("--legacy-root", type=Path, help="the legacy tree whose HEAD and simulator binary are compared")
+    args = parser.parse_args(argv)
+    try:
+        if args.check is not None:
+            return run_check(args.check, args.tree.resolve(), args.legacy_root.resolve() if args.legacy_root else None)
+        if args.directory is None:
+            parser.error("the directory of the run")
+        return make(args.directory.resolve(), args.out, args.record)
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+        print(f"manifest: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
