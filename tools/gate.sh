@@ -90,7 +90,7 @@ if [[ "$mode" == all || "$mode" == legacy ]]; then
   # The legacy oracle the gate trusts, said and held against the spec (#82): which commit the spec
   # names, which the legacy tree and its frozen application name, the digest of the binary.
   step "legacy oracle is what the spec names"
-  tools/netns-exec env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 120 .venv/bin/python \
+  tools/netns-exec env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout -k 10 120 .venv/bin/python \
     tools/oracle_identity.py | tee -a "$LOG" || fail "oracle identity"
   step "Robot: target=legacy_sim (real MicroPython firmware, private netns)"
   rm -rf build/robot-legacy
