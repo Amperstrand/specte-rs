@@ -970,7 +970,7 @@ impl Model {
     /// the card's to answer (`sd_absent`, `file_exists`), and they are answered when a
     /// guard reads them, not before: the card is asked nothing on a screen whose rows do
     /// not name it. `file_exists` asks for the name the legacy would write from this row
-    /// (`Model::file_of`), the name the write takes if the row fires.
+    /// (`Model::file_at`), the name the write takes if the row fires.
     fn find_transition(&mut self, action: &Action, pin_overlay: Option<&str>) -> Option<(Transition, BTreeMap<String, Val>, Option<J>)> {
         let mut flags: BTreeMap<String, Val> = self.host_flags.clone();
         if self.in_host_request {
@@ -1042,7 +1042,7 @@ impl Model {
 
     /// The flags of the card a guard reads, answered by the card: `sd_absent` is true when
     /// no card is there; `file_exists` asks for the name the legacy would write from the
-    /// row (`Model::file_of`), the name the write takes if the row fires. A card that
+    /// row (`Model::file_at`), the name the write takes if the row fires. A card that
     /// cannot say has no file: the write that follows answers the error.
     fn card_flags(&mut self, when: &J, row: &Transition, flags: &mut BTreeMap<String, Val>) {
         if saves::reads(when, "sd_absent") {
@@ -1051,8 +1051,7 @@ impl Model {
         }
         if saves::reads(when, "file_exists") {
             let there = Save::of(row, &self.str_var("xpubs.export"))
-                .and_then(|save| self.file_of(save, &row.from).ok())
-                .and_then(|files| files.first().cloned())
+                .and_then(|save| self.file_at(save, 0, &row.from).ok().flatten())
                 .and_then(|name| self.storage.exists(&name).ok())
                 .unwrap_or(false);
             flags.insert("file_exists".into(), Val::Bool(there));

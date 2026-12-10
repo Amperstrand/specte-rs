@@ -366,14 +366,21 @@ fn to_mnemonic_export(model: &mut Model, spec: &Spec) {
 
 /// To "Select a format" for the accounts 1 to 3.
 fn to_the_format_menu(spec: &Spec, card: Told) -> (Model, Handle) {
+    to_the_format_menu_of(spec, card, "1", "3")
+}
+
+/// To "Select a format" for the accounts `from` to `to`.
+fn to_the_format_menu_of(spec: &Spec, card: Told, from: &str, to: &str) -> (Model, Handle) {
     let (mut model, held) = model_with(spec, "boot", card);
     to_main_menu(&mut model, spec);
     for label in ["Master public keys", "Export multiple accounts"] {
         click(&mut model, label);
     }
-    for (screen, entry) in [("numeric.account_start", "1"), ("numeric.account_end", "3")] {
+    for (screen, entry) in [("numeric.account_start", from), ("numeric.account_end", to)] {
         assert_eq!(model.state, screen);
-        model.act(&Action::Digits(entry.to_string())).expect("a digit");
+        for digit in entry.chars() {
+            model.act(&Action::Digits(digit.to_string())).expect("a digit");
+        }
         model.act(&Action::Key(OK.to_string())).expect("the key of the entry");
     }
     assert_eq!(model.state, "xpubs.save_format");
@@ -459,6 +466,27 @@ fn the_mnemonic_in_plaintext_is_the_first_word() {
     to_mnemonic_export(&mut model, &spec);
     let shown = click(&mut model, "Save to SD card (plaintext)");
     assert_eq!((model.state.as_str(), shown.title.as_str()), ("dyn.error", "Keystore error"), "Keystore error: SD card is not present");
+}
+
+/// A range too large for any card is not laid out in memory: the files of Cold Card are
+/// named one at a time as the card takes them, and the one file of Specter-DIY is refused as
+/// a card without room before anything is written. The legacy writes until the card is full.
+#[test]
+fn a_range_too_large_is_refused_by_the_card() {
+    let spec = Spec::load();
+    // millions of accounts in the format of Cold Card: the card gives up at its third file
+    let (mut model, held) = to_the_format_menu_of(&spec, Told::failing(3, StorageError::NoRoom), "0", "50000000");
+    click(&mut model, "Cold Card (json)");
+    assert_eq!(model.state, "dyn.error", "the card said it had no room");
+    assert_eq!(held.writes().len(), 3, "three files were asked of the card, one at a time");
+    // the files the card took before it had no room are whole on it, as the legacy leaves them
+    assert_eq!(held.names(), vec!["ckcc-73c5da0a-0-all.json".to_string(), "ckcc-73c5da0a-1-all.json".to_string()]);
+    // the one file of Specter-DIY holds every account: it is not made beyond what a card
+    // holds (ONE_FILE), and nothing is written
+    let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), "0", "10000");
+    click(&mut model, "Specter-DIY (plaintext)");
+    assert_eq!(model.state, "dyn.error");
+    assert!(held.writes().is_empty(), "nothing was asked of the card");
 }
 
 /// The card is asked only where a guard reads it, and says what it is once.

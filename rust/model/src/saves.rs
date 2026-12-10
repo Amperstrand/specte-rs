@@ -32,8 +32,6 @@
 
 use alloc::format;
 use alloc::string::{String, ToString};
-use alloc::vec;
-use alloc::vec::Vec;
 
 use serde_json::Value as J;
 
@@ -220,6 +218,11 @@ pub enum Gone {
     Prompt { state: String, again: bool },
 }
 
+/// The most one file is laid out to be before the card is asked for it. Every file the legacy
+/// writes on the way of a save is under 2 KiB; a range of accounts in the format of
+/// Specter-DIY is one file for them all, and is cut off here where a card would be full.
+const ONE_FILE: usize = 1 << 20;
+
 /// The line of the legacy for a keystore without words
 /// (`KeyStoreError("Recovery phrase is not loaded")`, src/keystore/ram.py).
 fn not_loaded() -> String {
@@ -253,24 +256,25 @@ impl Model {
         ))
     }
 
-    /// The accounts of a range, as the legacy loops over them: the smaller first
-    /// (`if from_account > to_account`, src/apps/xpubs/xpubs.py:170-171).
-    fn accounts(&self) -> Vec<i64> {
+    /// The first and the last account of a range, as the legacy loops over them: the smaller
+    /// first (`if from_account > to_account`, src/apps/xpubs/xpubs.py:170-171).
+    fn range(&self) -> (i64, i64) {
         let (from, to) = (self.int_var("from_account"), self.int_var("to_account"));
-        (from.min(to)..=from.max(to)).collect()
+        (from.min(to), from.max(to))
+    }
+
+    /// The account of the `which`-th file of a range in the format of Cold Card; `None`
+    /// past the last.
+    fn account_at(&self, which: usize) -> Option<i64> {
+        let (from, to) = self.range();
+        from.checked_add(i64::try_from(which).ok()?).filter(|account| *account <= to)
     }
 
     /// `<format>-<fingerprint>-<from>-<to>.txt`: the one file of Specter-DIY
     /// (src/apps/xpubs/xpubs.py:177-179).
     fn accounts_file(&self, format: Format) -> Result<String, String> {
-        let accounts = self.accounts();
-        Ok(format!(
-            "{}-{}-{}-{}.txt",
-            format.prefix(),
-            self.fingerprint()?,
-            accounts.first().copied().unwrap_or(0),
-            accounts.last().copied().unwrap_or(0)
-        ))
+        let (from, to) = self.range();
+        Ok(format!("{}-{}-{}-{}.txt", format.prefix(), self.fingerprint()?, from, to))
     }
 
     /// `<fingerprint>-<derivation>.txt`: the derivation without its `m/` and with `-` for
@@ -316,31 +320,35 @@ impl Model {
         Ok(if held.is_empty() { self.recorded_phrase() } else { held })
     }
 
-    /// The names the legacy would write from the state the model is in: one function per
-    /// save, and each is the one the write uses. One file for every save but the export of
-    /// several accounts in the format of Cold Card, which has one per account
-    /// (src/apps/xpubs/xpubs.py:196-199). `screen` is the state the save was begun on: it
-    /// says which of the three BIP-85 screens saves. `Err` where the wallet gives no
-    /// fingerprint or no words: the legacy raises there too, before it opens a file.
-    pub fn file_of(&mut self, save: Save, screen: &str) -> Result<Vec<String>, String> {
+    /// The name of the file at `which` among those of the save, and `None` past the last:
+    /// one function per save, and each is the one the write uses. One file for every save
+    /// but the export of several accounts in the format of Cold Card, which has one per
+    /// account (src/apps/xpubs/xpubs.py:196-199). Asked one file at a time, as the save
+    /// goes: a range of accounts is not laid out in memory before the first file is asked
+    /// of the card. `screen` is the state the save was begun on: it says which of the three
+    /// BIP-85 screens saves. `Err` where the wallet gives no fingerprint or no words: the
+    /// legacy raises there too, before it opens a file.
+    pub fn file_at(&mut self, save: Save, which: usize, screen: &str) -> Result<Option<String>, String> {
+        let only = |name: Result<String, String>| if which == 0 { name.map(Some) } else { Ok(None) };
         Ok(match save {
-            Save::WalletDescriptor => vec![self.wallet_file()],
+            Save::WalletDescriptor => only(Ok(self.wallet_file()))?,
             // the current account (`self.account` of the app)
-            Save::Account { format } => vec![self.account_file(format, self.int_var("account"))?],
-            Save::Accounts { format: Format::SpecterDiy } => vec![self.accounts_file(Format::SpecterDiy)?],
-            Save::Accounts { format } => self
-                .accounts()
-                .iter()
-                .map(|account| self.account_file(format, *account))
-                .collect::<Result<Vec<String>, String>>()?,
-            Save::SingleKey => vec![self.single_key_file()?],
-            Save::Bip85Mnemonic => vec![self.bip85_mnemonic_file()?],
-            Save::Bip85Data => vec![self.bip85_data_file(screen)?],
+            Save::Account { format } => only(self.account_file(format, self.int_var("account")))?,
+            Save::Accounts { format: Format::SpecterDiy } => only(self.accounts_file(Format::SpecterDiy))?,
+            // the account of this file: the loop of the legacy is at the `which`-th of the
+            // range, the smaller first
+            Save::Accounts { format } => match self.account_at(which) {
+                Some(account) => Some(self.account_file(format, account)?),
+                None => return Ok(None),
+            },
+            Save::SingleKey => only(self.single_key_file())?,
+            Save::Bip85Mnemonic => only(self.bip85_mnemonic_file())?,
+            Save::Bip85Data => only(self.bip85_data_file(screen))?,
             Save::Mnemonic => {
                 // `fname = "%s.txt" % self.mnemonic.split()[0]`
                 let words = self.mnemonic_words()?;
                 let first = words.split_whitespace().next().ok_or_else(not_loaded)?;
-                vec![format!("{first}.txt")]
+                only(Ok(format!("{first}.txt")))?
             }
         })
     }
@@ -361,18 +369,24 @@ impl Model {
             // one file per account, or every account of the range appended to one file
             // (`for account in range(...)`, src/apps/xpubs/xpubs.py:186-188, :197-199)
             Save::Accounts { format } => {
-                let accounts = self.accounts();
                 if format == Format::SpecterDiy {
+                    let (from, to) = self.range();
                     let mut text = String::new();
-                    for account in &accounts {
-                        text.push_str(&self.crypto.saved(Saved::AccountKeys { format: "specter-diy", account: count(*account) }, &network)?);
+                    for account in from..=to {
+                        text.push_str(&self.crypto.saved(Saved::AccountKeys { format: "specter-diy", account: count(account) }, &network)?);
+                        // The legacy writes its lines to the card until the card is full and
+                        // leaves the file cut. The file is made whole here before the card is
+                        // asked for it, so a range too large for one file of this device is
+                        // refused as a card without room: nothing is written, and the error is
+                        // the one the legacy shows when the card is full
+                        if text.len() > ONE_FILE {
+                            return Err(Self::card_failed(save, &StorageError::NoRoom));
+                        }
                     }
                     text
                 } else {
-                    self.crypto.saved(
-                        Saved::AccountKeys { format: "ckcc", account: count(accounts.get(which).copied().unwrap_or(0)) },
-                        &network,
-                    )?
+                    let account = self.account_at(which).ok_or_else(|| Self::card_failed(save, &StorageError::NotFound))?;
+                    self.crypto.saved(Saved::AccountKeys { format: "ckcc", account: count(account) }, &network)?
                 }
             }
             // the key as its screen shows it: the text of the message is what is saved
@@ -416,11 +430,10 @@ impl Model {
     /// save that failed: nothing further is written and no success is shown.
     pub(crate) fn card_step(&mut self, row: &Transition) -> Result<Option<Gone>, String> {
         if PROMPTS.contains(&row.from.as_str()) {
-            // what the prompt that is up asked is the model's: one prompt serves several
+            // what the prompt that is up asked is the model's: one prompt serving several
             // saves. Nothing (a model set on the prompt by hand): nothing is written, and
             // the row goes where it says
             let Some((save, asked)) = self.card_ask.take() else { return Ok(None) };
-            let files = self.file_of(save, "")?;
             let confirm = row.arg.as_deref() == Some("Confirm");
             let (first, confirmed) = match (save, confirm) {
                 // a cancel in a range of Cold Card leaves that file; the loop goes on
@@ -429,44 +442,35 @@ impl Model {
                 // every other save is one file, or one for the range: the user backed out
                 _ => return Ok(None),
             };
-            return self.card_write(save, &files, first, confirmed, "", true);
+            return self.card_write(save, first, confirmed, "", true);
         }
         let Some(save) = Save::of(row, &self.str_var("xpubs.export")) else { return Ok(None) };
-        let files = self.file_of(save, &row.from)?;
-        self.card_write(save, &files, 0, None, &row.from, false)
+        self.card_write(save, 0, None, &row.from, false)
     }
 
-    /// The files from `first` on. The one at `confirmed` is written without a question,
-    /// because the user said so; any other that is on the card already is asked of the
-    /// user, and the save stops there. `screen` is the state the save began on.
-    /// `Ok(None)` when every file is written.
-    fn card_write(
-        &mut self,
-        save: Save,
-        files: &[String],
-        first: usize,
-        confirmed: Option<usize>,
-        screen: &str,
-        again: bool,
-    ) -> Result<Option<Gone>, String> {
-        for which in first..files.len() {
-            let name = &files[which];
+    /// The files from `first` on, each named as it is come to ([`Self::file_at`]). The one at
+    /// `confirmed` is written without a question, because the user said so; any other that
+    /// is on the card already is asked of the user, and the save stops there. `screen` is
+    /// the state the save began on. `Ok(None)` when every file is written.
+    fn card_write(&mut self, save: Save, first: usize, confirmed: Option<usize>, screen: &str, again: bool) -> Result<Option<Gone>, String> {
+        let mut which = first;
+        while let Some(name) = self.file_at(save, which, screen)? {
             // a file that is there already is asked about where the legacy asks
             // ("File %s already exists on the SD card. Overwrite?"), and replaced without a
             // word where it does not
             let there = if save.prompt().is_some() {
-                self.storage.exists(name).map_err(|failed| Self::card_failed(save, &failed))?
+                self.storage.exists(&name).map_err(|failed| Self::card_failed(save, &failed))?
             } else {
                 false
             };
             if there && confirmed != Some(which) {
-                self.set("file", Var::Str(name.clone()));
+                self.set("file", Var::Str(name));
                 self.card_ask = Some((save, which));
                 let state = save.prompt().expect("a save that asks has a prompt");
                 return Ok(Some(Gone::Prompt { state: state.to_string(), again }));
             }
             let content = self.content_of(save, which, screen)?;
-            self.storage.write(name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;
+            self.storage.write(&name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;
             // the alert of the legacy names the file
             self.set("file", Var::Str(name.clone()));
             if save == Save::Mnemonic {
@@ -474,6 +478,7 @@ impl Model {
                 let first = name.trim_end_matches(".txt").to_string();
                 self.set("first word", Var::Str(first));
             }
+            which += 1;
         }
         self.card_ask = None;
         Ok(None)
