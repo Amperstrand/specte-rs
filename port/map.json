@@ -3,7 +3,7 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-10T15:18:36+01:00",
+  "gate_run": "2026-12-10T16:19:05+01:00",
   "stories": 132,
   "proven_stories": 72,
   "rows_by_status": {
