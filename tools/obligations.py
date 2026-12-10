@@ -81,6 +81,7 @@ FALLBACKS = "rust/model/tests/fallbacks.json"
 FIRMWARE = "rust/board/firmware/src/main.rs"
 VIEW_MODEL = "rust/model/src/lib.rs"
 WALLET = "rust/crypto/src/lib.rs"
+MODEL_CRYPTO = "rust/model/src/crypto.rs"
 
 # How a story or a row gets its answers, in the words of the owner. The last is not a kind of
 # answer: it says that no run says anything.
@@ -160,7 +161,7 @@ TIERS = OrderedDict([
                rests_on="recorded expectations and recorded answers: a pass says the port behaves as the legacy did, not that it computes")),
     ("B", dict(name="the simulator with the real wallet",
                executors="rust_sim built with the feature `wallet`, SPECTER_WALLET=real",
-               command="cargo build -p specte-sim --features wallet; SPECTER_RUST_SIM=<binary> SPECTER_WALLET=real tools/netns-exec .venv/bin/robot --pythonpath python --variable SPECTER_TARGET:rust_sim tests/robot/generated",
+               command="cargo build -p specte-sim --features wallet; SPECTER_RUST_SIM=<binary> SPECTER_WALLET=real tools/netns-exec .venv/bin/robot --pythonpath python --variable SPECTER_TARGET:rust_sim tests/robot/generated, and the same for tests/robot/nightly",
                rests_on="the recorded expectations of the stories; the answers are computed")),
     ("C", dict(name="the firmware compiled, and the device crate on the host",
                executors="the image of the board; the loopback example of specte-device with --wallet=real",
@@ -312,8 +313,9 @@ def counted(path: Path, block: dict, judged: dict[str, list], want: dict[str, st
     refused: a record is read for what it judges, not for what it sums up."""
     said = OrderedDict((k, v) for k, v in block.items() if isinstance(v, int) and not isinstance(v, bool))
     for name, outcome in want.items():
-        if name in said and said[name] != sum(o[0] == outcome for o in judged.values()):
-            raise Refused(f"{path}: it says {said[name]} {name}, and judges {sum(o[0] == outcome for o in judged.values())} so")
+        here = len(judged) if name == "tests" else sum(o[0] == outcome for o in judged.values())
+        if name in said and said[name] != here:
+            raise Refused(f"{path}: it says {said[name]} {name}, and judges {here} so")
     return said
 
 
@@ -332,12 +334,13 @@ def read_robot(path: Path) -> OrderedDict:
             if sid in out:
                 raise Refused(f"{path}: {sid} is judged in two suites")
             judged[sid] = out[sid] = [OUTCOME[verdict], ""]
-        counters[suite] = counted(path, block, judged, {"passed": "pass", "failed": "failed"})
+        counters[suite] = counted(path, block, judged, {"passed": "pass", "failed": "failed", "skipped": "skipped", "tests": ""})
     return OrderedDict(stories=out, counters=counters)
 
 
 def read_run_stories(path: Path) -> OrderedDict:
-    """The summary line of a log of tools/run_stories.py: {story: [outcome, why]}, and its counts."""
+    """The summary line of a log of tools/run_stories.py: {story: [outcome, why]}, and its counts.
+    The last one is read: a run appends one per suite, and the last ended last."""
     lines = [l for l in path.read_text(encoding="utf-8").splitlines() if l.startswith('{"target":')]
     if not lines:
         raise Refused(f"{path}: no summary line of tools/run_stories.py")
@@ -435,14 +438,9 @@ def refused_commands(src: str) -> list[str]:
     return sorted(set(out))
 
 
-def asked(story: dict, compared: bool = False) -> set[str]:
-    """The first word of every host request a story sends (only of those whose answer it
-    compares, when asked so)."""
-    out = set()
-    for step in story["steps"]:
-        if step.get("action") == "host" and (not compared or any(k.startswith("response") for k in (step.get("expect") or {}))):
-            out.add(step["request"].split(" ")[0].split("&")[0])
-    return out
+def asked(story: dict) -> set[str]:
+    """The first word of every host request a story sends."""
+    return {step["request"].split(" ")[0].split("&")[0] for step in story["steps"] if step.get("action") == "host"}
 
 
 def commands_of(words: set, commands: dict) -> set[str]:
@@ -695,10 +693,14 @@ def build(root: Path = ROOT) -> OrderedDict:
             raise Refused(f"journey run {jr['record']} is not in the tree")
         if not re.fullmatch(r"[0-9a-f]{7,40}", jr["commit"]):
             raise Refused(f"journey run {jr['record']}: commit is a hash")
+        if jr.get("note") and not (root / jr["note"]).is_file():
+            raise Refused(f"journey run {jr['record']}: its note {jr['note']} is not in the tree")
         journey_runs.append(OrderedDict(jr, **read_journeys(root / jr["record"])))
     for im in notes.get("images", []):
         if not (root / im["record"]).is_file():
             raise Refused(f"image {im['record']} is not in the tree")
+        if im.get("note") and not (root / im["note"]).is_file():
+            raise Refused(f"image {im['record']}: its note {im['note']} is not in the tree")
         built = read_image(root / im["record"])
         if not built["commit"].startswith(im["commit"]):
             raise Refused(f"image {im['record']}: the record says it was built at {str(built['commit'])[:7]}, not {im['commit']}")
@@ -848,13 +850,15 @@ def build(root: Path = ROOT) -> OrderedDict:
         c, need = commands[cmd], command_peripheral(cmd)
         cpath = root / "spec" / "flows" / command_file[cmd]
         at = f"spec/flows/{command_file[cmd]}:{find_line(cpath, quoted('id') + ': ' + quoted(cmd))}"
-        evidence = [at] + ([f"{WALLET}:{find_line(root / WALLET, 'refused(' + quoted('not in this build') + ')')}"] if cmd in not_in_build else [])
+        rule = f"{MODEL_CRYPTO}:{find_line(root / MODEL_CRYPTO, 'a command the spec gives no example for gets')}"
+        evidence = [at, rule] + ([f"{WALLET}:{find_line(root / WALLET, 'refused(' + quoted('not in this build') + ')')}"] if cmd in not_in_build else [])
         evidence += by_hand.get(cmd, [])
         out.append(entry("host-command", f"CMD.{slug(cmd)}", f"no story sends `{c.get('request', cmd)}`", evidence=evidence,
                          needs_peripheral=PERIPHERAL.get(need), waits_on=waits_on(need), command=cmd,
                          kind="unsupported" if cmd in not_in_build else "never sent", sent_by_hand=by_hand.get(cmd, []),
-                         answer_in_the_gate="the real wallet refuses it: not in this build" if cmd in not_in_build else
-                         "`success`, the rule of the table" if "response" not in (c.get("example") or {}) else "the example of the spec"))
+                         answer_in_the_gate="the example of the spec" if "response" in (c.get("example") or {})
+                         else "`success`, the rule of the table",
+                         refused_by_the_real_wallet="not in this build" if cmd in not_in_build else ""))
     # ---- the renderer: a row never drawn, an input with nothing behind it
     switches = spec["theme"].get("layout", {}).get("switches", {})
     screens_path, view_model = root / "spec" / "screens.json", root / VIEW_MODEL
@@ -932,7 +936,8 @@ def build(root: Path = ROOT) -> OrderedDict:
                                                   for s in passed[k] for x in story_rows[s]["rests_on"])]
             evidence = [f"{PORT_MAP}:{row_line(root, table, rid)}"] + (story_rows[exercise[0]]["evidence"][1:] if exercise else [])
             port_rows[name] = OrderedDict(port_map=status, kind=kind, tiers=OrderedDict((k, len(v)) for k, v in passed.items()),
-                                          own_answer_in_the_gate=[list(x) for x in own], own_answer_compared_by=compared,
+                                          own_answer_in_the_gate=[list(x) for x in own], asked_of_the_wallet=bool(own),
+                                          own_answer_compared_by=compared,
                                           own_answer_compared_by_shape=by_shape,
                                           own_answer_computed_in=computed, exercised_by=len(exercise), source=e.get("source", ""),
                                           evidence=evidence)
@@ -1073,6 +1078,7 @@ def build(root: Path = ROOT) -> OrderedDict:
     def said_of(p: OrderedDict) -> dict:
         return {n: (a["verdict"], a.get("answer")) for n, a in p["answers"].items()}
 
+
     builds = OrderedDict()  # per word count: which builds were probed, and what each one changes
     for count in sorted({p["words"] for p in probes}):
         ps = [p for p in probes if p["words"] == count]
@@ -1089,6 +1095,7 @@ def build(root: Path = ROOT) -> OrderedDict:
             if same and bare else [])
 
     ledger = OrderedDict(
+        keywords_at=f"{KEYWORDS}:{find_line(root / KEYWORDS, 'SIGNED-PSBT-PLACEHOLDER')}",
         counts=OrderedDict(not_waived=len(owed), open=sum(e["status"] == "open" for e in owed),
                            in_course=sum(e["status"] == "in course" for e in owed),
                            waived=sum(e["status"] == "waived" for e in out), by_category=by_category,
@@ -1247,8 +1254,17 @@ def render(ledger: OrderedDict) -> str:
           "obligation is one thing the port owes: work that needs doing, a gap in the verification, or a decision to take. "
           "Each one is taken from what the tree says (the port map, the legacy map, the journal of the stand-ins, the spec, "
           "the firmware's source, the research registry), and what a pass proves is read through the tiers below.", ""]
+    ids = {e["id"] for e in ledger["obligations"] if e["status"] != "waived"}
+    twice = OrderedDict([("a host command", sorted(i[4:] for i in ids if i.startswith("CMD.") and f"PORT.commands.{i[4:]}" in ids)),
+                         ("a state", sorted(i[6:] for i in ids if i.startswith("STATE.") and f"PORT.states.{i[6:]}" in ids))])
+    twice = OrderedDict((k, v) for k, v in twice.items() if v)
     L += [f"**{c['not_waived']} obligations are owed** ({c['open']} open, {c['in_course']} in course); {c['waived']} waived. "
           f"They give {len(units)} work units.", ""]
+    if twice:
+        under_two = sum(len(v) for v in twice.values())
+        L += [f"{under_two} of them {'is' if under_two == 1 else 'are'} one gap under two ids: "
+              + "; ".join(f"{len(v)} owed for {kind} and for its row of the port map ({', '.join(f'`{x}`' for x in v)})" for kind, v in twice.items())
+              + f": {c['not_waived'] - sum(len(v) for v in twice.values())} things are owed.", ""]
     L += ["Of the "
           f"{sc['total']} stories, {t['A']['stories'].get('pass', 0)} are proven in the gate (tier A), "
           f"{t['B']['stories'].get('pass', 0)} pass with the real wallet on the simulator (tier B), "
@@ -1256,7 +1272,7 @@ def render(ledger: OrderedDict) -> str:
           f"{t['D']['stories'].get('pass', 0)} on the board (tier D). "
           + "; ".join(f"{t[k]['stories'].get('not run', 0)} are not proven at tier {k}" if k == "A" else f"{t[k]['stories'].get('not run', 0)} were not run at tier {k}"
                       for k in "ACD" if t[k]["stories"].get("not run"))
-          + (f"; {t['D']['stories'].get('skipped', 0)} are skipped at tier D" if t["D"]["stories"].get("skipped") else "") + ". "
+          + "".join(f"; {t[k]['stories'].get('skipped', 0)} are skipped at tier {k}" for k in "CD" if t[k]["stories"].get("skipped")) + ". "
           + ("The stories not proven at tier A are the nightly tier: tagged `edge`, run outside the gate, so no gate run proves "
              "a port-map row with them (`tools/gen_robot.py`). "
              if set(ledger["nightly"]) == {x for x, r in rows.items() if r["tiers"]["A"] is None} and ledger["nightly"] else "")
@@ -1308,7 +1324,7 @@ def render(ledger: OrderedDict) -> str:
           "answer against itself, and at tiers B, C and D it is the computed answer against the legacy's. A story with a "
           "placeholder and no such expectation proves the screens and nothing of the value. A `response_psbt_sigs_like` expectation "
           "compares the partial signatures of a signed PSBT; when the answer is the placeholder `SIGNED-PSBT-PLACEHOLDER` the "
-          f"comparison is skipped with a warning (`{KEYWORDS}:{find_line(ROOT / KEYWORDS, 'SIGNED-PSBT-PLACEHOLDER')}`): in the gate "
+          f"comparison is skipped with a warning (`{ledger['keywords_at']}`): in the gate "
           "nothing is compared of " + (", ".join(f"`{x}`" for x in by_signature) or "any story")
           + ". What a run compared is in what its record counted, under the runs.", ""]
     L += table(["tier", "name", "executors", "what a pass rests on", "command", "stories it vouches for"],
@@ -1365,6 +1381,17 @@ def render(ledger: OrderedDict) -> str:
                  *[MARK[r["tiers"][k]] for k in TIERS], r["kind"]] for sid, r in rows.items()])
 
     reached = [r for r in ledger["port_map_rows"].values() if r["port_map"] != "done" and r["kind"] != "no evidence"]
+    def own_answer(r: OrderedDict, name: str) -> str:
+        """What a row's own answer rests on; a row of the command table that no story asks of the wallet says so."""
+        if r["own_answer_in_the_gate"]:
+            return stands_text(r["own_answer_in_the_gate"])
+        return "nothing: no story asks the wallet for it" if name.startswith("commands.") else "nothing of the wallet"
+
+    unasked = sorted(name for name, r in ledger["port_map_rows"].items()
+                     if r.get("asked_of_the_wallet") is False and name.startswith("commands.") and r["port_map"] == "done")
+    unasked = (f" {len(unasked)} rows of the command table are `done` by stories that never ask the wallet for their answer "
+               f"({', '.join(f'`{n}`' for n in unasked)}): their pass says the handler answers, not what the wallet computes."
+               if unasked else "")
     L += ["", "## Every row of the port map: what its own answer rests on", "",
           f"{len(ledger['port_map_rows'])} rows, all of them. A row's own answer is the answer a stand-in of the journal gives for that "
           "row itself (`commands.fingerprint`, `states.wallet_address`, ...), not for a screen on the way to it. The four numbers "
@@ -1372,11 +1399,17 @@ def render(ledger: OrderedDict) -> str:
           f"{sum(1 for r in ledger['port_map_rows'].values() if r['port_map'] == 'done')} rows are `done` and "
           f"{sum(1 for r in ledger['port_map_rows'].values() if r['port_map'] != 'done')} are not: of those, "
           f"{len(reached)} are reached by a story that passes at tier B, C or D and wait for a gate run or for their element, and "
-          f"{pc['no_evidence']} are reached by no story: no evidence.", ""]
+          f"{pc['no_evidence']} are reached by no story: no evidence." + unasked, ""]
     L += table(["row", "port map", "own answer in the gate", "computed at", "compared by", "A", "B", "C", "D", "best evidence"],
-               [[f"`{name}`", r["port_map"], stands_text(r["own_answer_in_the_gate"]),
+               [[f"`{name}`", r["port_map"], own_answer(r, name),
                  ", ".join(r["own_answer_computed_in"]) or " ", compared_text(r),
                  *[r["tiers"][k] for k in TIERS], r["kind"]] for name, r in ledger["port_map_rows"].items()])
+
+    def with_the_real_wallet(e: OrderedDict) -> str:
+        said = [f"refuses it: {e['refused_by_the_real_wallet']}"] if e.get("refused_by_the_real_wallet") else []
+        said += [f"`{m['request'][:60]}` {m['verdict']} `{str(m['answer'])[:24]}` ({m['words']} words)"
+                 for m in e.get("measured_with_the_real_wallet", [])]
+        return "; ".join(said) or "not measured"
 
     L += ["", "## By category", ""]
     for cat in cats:
@@ -1408,12 +1441,10 @@ def render(ledger: OrderedDict) -> str:
                                         e["judged"], e["kind_today"]],
                              ["id", "what it rests on", "what rests on a placeholder", "how its answer is compared", "judged elsewhere",
                               "who judges the value", "best evidence today"]),
-                "host-command": (lambda e: [f"`{e['id']}`", e["title"], e["answer_in_the_gate"], e.get("needs_peripheral") or " ",
-                                         "; ".join(e["sent_by_hand"]) or " ",
-                                         "; ".join(f"`{m['request'][:60]}` {m['verdict']} `{str(m['answer'])[:24]}` ({m['words']} words)"
-                                                   for m in e.get("measured_with_the_real_wallet", [])) or "not probed"],
-                                 ["id", "command", "answer in the gate", "needs", "sent by hand on the board (report 5)",
-                                  "measured with the real wallet"]),
+                "host-command": (lambda e: [f"`{e['id']}`", e["title"], e["answer_in_the_gate"], with_the_real_wallet(e),
+                                         e.get("needs_peripheral") or " ", "; ".join(e["sent_by_hand"]) or " "],
+                                 ["id", "command", "answer in the gate", "with the real wallet", "needs",
+                                  "sent by hand on the board (report 5)"]),
                 "renderer": (lambda e: [f"`{e['id']}`", e["title"], e["evidence"][0], e["evidence"][1]], ["id", "what", "template", "the view model"]),
                 "transition": (lambda e: [f"`{e['id']}`", e["title"], f"{e['ways']}" if e["ways"] > 1 else "1", e.get("needs_peripheral") or " ", e["evidence"][0]],
                                ["id", "transition", "ways", "needs", "where"]),
@@ -1442,8 +1473,10 @@ def render(ledger: OrderedDict) -> str:
                       "named in the tiers, above). That judges the value, not what this story shows of it. **Nowhere** is a value "
                       "nothing judges; an empty cell is a story that compares all it went through."]
             if cat == "host-command":
-                L += ["", "The last column is the run of the host's table on the board (report 5): sent by hand once, judged by "
-                      "the host; the gate never sends it again."]
+                L += ["", "`answer in the gate` is what the model of the gate answers: the recorded example of the spec, or `success` "
+                      "by the rule of the table (rust/model/src/crypto.rs). `with the real wallet` is its refusal of a command not in "
+                      "this build, and what a probe measured. The last column is the run of the host's table on the board (report 5): "
+                      "sent by hand once, judged by the host; the gate never sends it again."]
             if cat == "transition":
                 L += ["", "`ways` is how many transitions share the key (from, do, arg): they differ by their guards, and the "
                       "replay says which key a story fired, not which way it took."]
@@ -1644,23 +1677,15 @@ def main(argv=None) -> int:
     except Refused as e:
         print(f"obligations: refused: {e}", file=sys.stderr)
         return 2
-    if args.list is not None:
-        if [x for x in args.list if x not in CATEGORIES]:
-            print("obligations: categories are " + ", ".join(CATEGORIES), file=sys.stderr)
-            return 2
-        for e in ledger["obligations"]:
-            if e["status"] != "waived" and (not args.list or e["category"] in args.list):
-                print(f"{e['id']}\t{e['status']}\t{e['title']}")
-        return 0
     old: set[str] = set()
     if (root / LEDGER).is_file():
         old = owed(json.loads((root / LEDGER).read_text(encoding="utf-8")))
     new = owed(ledger)
     added, closed = sorted(new - old), sorted(old - new)
     if args.write:
-        if old and added and len(added) > len(closed) and not args.accept_additions:
-            print(f"obligations: refused: {len(added)} added for {len(closed)} closed: the count rises. "
-                  "--accept-additions says that is meant.", file=sys.stderr)
+        if old and added and not args.accept_additions:
+            print(f"obligations: refused: {len(added)} added for {len(closed)} closed: nothing is added without "
+                  "--accept-additions, whatever was closed.", file=sys.stderr)
             print("\n".join("  + " + i for i in added), file=sys.stderr)
             return 1
         for path, text in written.items():
@@ -1674,8 +1699,16 @@ def main(argv=None) -> int:
             print(f"obligations: not what the tree gives: {', '.join(stale)} (tools/obligations.py --write)", file=sys.stderr)
             return 1
         print(f"obligations: {LEDGER} and {DOC} are what the tree gives")
+    if args.list is not None:
+        if [x for x in args.list if x not in CATEGORIES]:
+            print("obligations: categories are " + ", ".join(CATEGORIES), file=sys.stderr)
+            return 2
+        for e in sorted((e for e in ledger["obligations"] if e["status"] != "waived" and (not args.list or e["category"] in args.list)),
+                        key=lambda e: e["id"]):
+            print(f"{e['id']}\t{e['status']}\t{e['title']}")
         return 0
-    print(summary(ledger, added, closed))
+    if not args.check:
+        print(summary(ledger, added, closed))
     return 0
 
 

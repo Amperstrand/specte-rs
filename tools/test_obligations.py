@@ -106,6 +106,8 @@ def make(root: Path) -> None:
     put(root, "docs/research/registry.json", {"follow_up": ["EXP-ONE"]})
     put(root, "rust/board/firmware/src/main.rs", FIRMWARE)
     put(root, "rust/model/src/lib.rs", "fn draw() {\n    let plain_row = 1;\n}\n")
+    put(root, "rust/model/src/crypto.rs", "// a command the spec gives no example for gets `success`: the rule of its table\n")
+    put(root, "python/specter_harness/keywords.py", "SIGNED-PSBT-PLACEHOLDER = \"!\"\n")
     put(root, "rust/crypto/src/lib.rs", "pub fn refused(reason: &str) {}\n")
     put(root, "port/ledger.json", {
         "$comment": "the tree made for the test",
@@ -378,6 +380,22 @@ class ATreeMadeForTheTest(unittest.TestCase):
         story(self.root, [{"action": "host", "request": "nobody home"}, {"action": "click", "label": "Go"}])
         self.refused("a story sends a request whose first word names no row of the command table")
 
+    def test_the_gate_s_answer_and_the_real_wallet_s_are_apart_and_a_row_says_when_no_story_asks_the_wallet(self) -> None:
+        ledger = ob.build(self.root)
+        owed = [e for e in ledger["obligations"] if e["category"] == "host-command"]
+        self.assertEqual([(e["id"], e["answer_in_the_gate"], e["refused_by_the_real_wallet"]) for e in owed],
+                         [("CMD.secret", "`success`, the rule of the table", "")])
+        self.assertTrue(all("rust/model/src/crypto.rs:" in e["evidence"][1] for e in owed))
+        page = ob.render(ledger)
+        self.assertIn("| id | command | answer in the gate | with the real wallet | needs | sent by hand on the board (report 5) |", page)
+        row = ledger["port_map_rows"]["commands.ping"]
+        self.assertEqual((row["port_map"], row["asked_of_the_wallet"]), ("done", False))
+        self.assertIn("nothing: no story asks the wallet for it", page)
+        self.assertIn("1 rows of the command table are `done` by stories that never ask the wallet for their answer (`commands.ping`)", page)
+        # one gap under two ids is said once, under the count
+        self.assertIn("1 of them is one gap under two ids: 1 owed for a state and for its row of the port map (`away`): "
+                      "9 things are owed.", page)
+
     def test_a_transition_and_an_input_are_cited_in_their_own_block_and_a_click_on_toggle_serves_a_toggle(self) -> None:
         flows(self.root, [{"from": "boot", "do": "click", "arg": "Start", "to": "away"},
                           {"from": "away", "do": "click", "arg": "Start", "to": "boot"}])
@@ -415,6 +433,12 @@ class ATreeMadeForTheTest(unittest.TestCase):
         n["runs"] = [run_of(results=[{"file": "e/b.json", "reader": "robot"}])]
         save_note(self.root, n)
         self.refused("it says 5 passed, and judges 1 so")
+        put(self.root, "e/b.json", {"$comment": "read", "generated": {"by_test": {"s.1": "PASS"}, "passed": 1, "failed": 0, "skipped": 40, "tests": 3,
+                                                                        "devices_started": 1, "psbt_signatures_match": 0, "psbt_comparison_skipped": 0}})
+        self.refused("it says 40 skipped, and judges 0 so")
+        put(self.root, "e/b.json", {"$comment": "read", "generated": {"by_test": {"s.1": "PASS"}, "passed": 1, "failed": 0, "tests": 3,
+                                                                        "devices_started": 1, "psbt_signatures_match": 0, "psbt_comparison_skipped": 0}})
+        self.refused("it says 3 tests, and judges 1 so")
         put(self.root, "e/b.json", {"$comment": "read", "generated": {"by_test": {"s.1": "PASS"}, "passed": 1, "failed": 0,
                                                                         "devices_started": 1, "psbt_signatures_match": 0, "psbt_comparison_skipped": 0}})
         n["runs"] = [run_of(results=[{"file": "e/b.json", "reader": "robot"}], stories={"passed": "all"})]
@@ -545,12 +569,30 @@ class ATreeMadeForTheTest(unittest.TestCase):
                           {"from": "away", "do": "click", "arg": "Back", "to": "boot"}])
         code, said = self.main("--write")
         self.assertEqual(code, 1)
-        self.assertIn("refused: 1 added for 0 closed: the count rises", said)
+        self.assertIn("refused: 1 added for 0 closed: nothing is added without --accept-additions", said)
         self.assertNotIn("TRANS.away.click.Back", (self.root / ob.LEDGER).read_text(encoding="utf-8"))
         code, said = self.main("--write", "--accept-additions")
         self.assertEqual(code, 0)
         self.assertIn("against the committed ledger: 1 added, 0 closed", said)
         self.assertEqual(ob.build(self.root)["counts"]["not_waived"], 11)
+        # a closure never hides an addition
+        flows(self.root, [{"from": "boot", "do": "click", "arg": "Start", "to": "away"},
+                          {"from": "away", "do": "click", "arg": "Back", "to": "boot"},
+                          {"from": "boot", "do": "click", "arg": "Go", "to": "away"}])
+        put(self.root, "spec/legacy-map.json", {"areas": {"core": []}})
+        n = note(self.root)
+        n["divergences"][0]["status"] = "closed"
+        n["divergences"][0]["closed_by"] = "the owner"
+        n["divergences"][0]["evidence"] = [{"file": "e/src.rs", "find": "pub fn main"}]
+        save_note(self.root, n)
+        code, said = self.main("--write")
+        self.assertEqual((code, "refused: 1 added for 2 closed" in said), (1, True))
+        # --list says what is owed after what --check says
+        code, said = self.main("--list", "transition")
+        self.assertEqual(code, 0)
+        self.assertEqual([l.split("\t")[0] for l in said.splitlines() if "\t" in l],
+                         ["TRANS.away.click-Back", "TRANS.boot.click-Go", "TRANS.boot.click-Start"])
+        self.assertEqual(self.main("--check")[0], 0)
 
     def test_a_follow_up_the_note_does_not_name_is_owed_and_a_divergence_cites_something(self) -> None:
         second = "EXP-TWO: another step, not yet a divergence"
