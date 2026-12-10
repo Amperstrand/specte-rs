@@ -10,6 +10,7 @@ last line of the gate's log; a record of the journeys on the board; the log of a
 from __future__ import annotations
 
 import contextlib
+import datetime as dt
 import io
 import json
 import sys
@@ -66,6 +67,21 @@ class Reads(unittest.TestCase):
         self.assertAlmostEqual(run["keywords"]["Run Keywords"], 0.2)
         self.assertAlmostEqual(run["keywords"]["Stop Device"], 2.0)
         self.assertAlmostEqual(sum(run["keywords"].values()), 6.5)  # the parts add up to the suite
+        self.assertEqual(run["robots"], 1)
+
+    def test_a_leg_on_several_robots_is_one_run(self):
+        several = output(START, 25.1, [("a", "PASS", 20.0, [("Click Button", 5.0), ("Device Should Show", 15.0)])])
+        path = self.write("robot-legacy/output.xml", several.replace(
+            '<robot generator="Robot 7.0">', f'<robot generator="Robot 7.0" shards="4">'))
+        run = timings.read_robot(path)
+        self.assertEqual((run["robots"], run["seconds"], run["count"]), (4, 25.1, 1))
+        gate = {"mode": "all", "at": START, "result": "PASS", "began": dt.datetime.fromisoformat(START),
+                "executors": {"legacy_sim": run}, "cargo": None}
+        lines = timings.report(gate, 5)
+        self.assertTrue(lines[1].endswith("   1 stories, 0 failed,    25.10 s on 4 Robots at once   median 20.000 s"), lines[1])
+        # the share of a keyword is of the sum of the stories (they ran at once), not of the leg
+        self.assertIn("Device Should Show 15.0 s (75%)", lines[3])
+        self.assertTrue(lines[0].endswith("PASS, about 25.1 s to the end of its last Robot suite"))
 
     def test_cargo_and_the_gate(self):
         self.write("gate-cargo-test.log", "noise\n"

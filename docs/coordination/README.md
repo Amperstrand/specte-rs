@@ -120,6 +120,28 @@ those files; `directory` in each says where they were.
   know the line of a story that could not be judged, so it counts 8 stories where the summary
   counts 24; the three readings are kept under `readings` (#82).
 
+## The nightly tier
+
+The gate keeps one story per screen; the other recorded paths exist only in the nightly tier
+(`tests/robot/nightly`), which `tools/gate.sh` does not run and a change to a file that judges
+the work runs by hand before its merge. The three invocations are those of the gate with
+`tests/robot/nightly` in place of `tests/robot/generated` (each writes under `build/`, as the
+gate's do). Judge each by its last summary line (60 tests on 2026-12-10) and by the executor its
+output names (`tools/manifest.py build` says it under `executors`): a run without
+`--variable SPECTER_TARGET:legacy_sim` is a run on the spec model, which passes the 60 in a
+second; and every option must come before the path, because Robot takes what follows a path
+for a path:
+
+    .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-nightly-spec tests/robot/nightly
+    tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-nightly-rust --variable SPECTER_TARGET:rust_sim tests/robot/nightly
+    env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-nightly-legacy --variable SPECTER_TARGET:legacy_sim tests/robot/nightly
+
+The third is the leg on one Robot, as the gate ran it before #186; it still runs. On several
+Robots at once, as the gate runs it since #186 (the tool clears the directory it is given, and
+refuses a run in which a story did not run exactly once):
+
+    .venv/bin/python tools/robot_shards.py run --executor legacy_sim --outputdir build/robot-nightly-legacy tests/robot/nightly -- env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --variable SPECTER_TARGET:legacy_sim
+
 ## Banking
 
 Work that is finished but uncommitted in a worktree is banked, not reviewed: commit it on
