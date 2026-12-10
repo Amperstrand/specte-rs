@@ -6,7 +6,9 @@ directory. What it feeds is `docs/coordination/OBLIGATIONS.md` and `port/obligat
 
 Everything here was made a second time when `main` had moved (the merge of `origin/main` `45821a3`, commit
 `3c821f8`: the crates, the harness and the spec are those of `main` at `45821a3`). The figures below are
-of that head; where the first time, on `d5b3af9`, said something else, it is said.
+of that head; where the first time, on `d5b3af9`, said something else, it is said. A second merge
+(`5a200cc`, commit `73b60ce`) changed no crate, no harness and no spec: the run of tier B and the probes
+are those of `3c821f8`. The journal was taken again on the merged head, and the page is of it.
 
 ## Question
 
@@ -17,7 +19,8 @@ for a computation, and who judges what a story cannot see?
 
 1. The journal of the stand-ins (`journal.tsv`): what the Rust model answered through while it replayed
    the stories with the recorded answers. Taken by `tools/obligations.py --journal` (it runs
-   `cargo test -p specte-model --test stories -- --nocapture` and keeps the `stand-in` lines).
+   `cargo test -p specte-model --test stories -- --nocapture` and keeps the `stand-in` lines). Its
+   sixth column is the first word of the request of the step, written from the spec at the recording.
 2. Tier B (`tier-b/`): the two Robot suites of the generated tree against one simulator built with the
    feature `wallet`, `SPECTER_WALLET=real` in its environment (`tier-b/tier-b.sh`). `results.json` is
    read from the `output.xml` of the two runs by `tier-b/results_from_output.py`.
@@ -30,8 +33,8 @@ for a computation, and who judges what a story cannot see?
 
 ## Result
 
-- **The journal**: 163 lines, 98 stories, 148 stand-ins distinct per story: 130 `recorded`, 26
-  `placeholder`, 6 `rule`, 1 `shaped`. It agrees with `rust/model/tests/fallbacks.json` (98 stories,
+- **The journal**: 163 lines, 98 stories: 130 `recorded`, 26 `placeholder`, 6 `rule`, 1 `shaped`; 148
+  stand-ins distinct per story. It agrees with `rust/model/tests/fallbacks.json` (98 stories,
   148 stand-ins). `tools/obligations.py` refuses a journal that does not: with the journal of `d5b3af9`
   it refused the merged tree (`host.getrandom` has a stand-in there), which is how the journal came to
   be taken again.
@@ -52,11 +55,14 @@ for a computation, and who judges what a story cannot see?
   The requests, the answers and the verdicts are in the two tables of the page ("The simulator with the
   real wallet"). Against the first time: the same answers in all six probes, but for the bytes of
   `getrandom 8`, which are random.
-- **The page**: 344 obligations are owed (338 open, 6 in course), none waived; they give 127 work units.
+- **The page**: 347 obligations are owed (341 open, 6 in course), none waived; they give 133 work units.
+  42 of them are one gap under two ids (finding 12): 305 things.
   By tier: 72 stories proven in the gate (tier A), 131 with the real wallet on the simulator (B), 92 on
   the device crate of the host (C, 5 skipped, 34 not run), 96 on the board (D, 5 skipped, 30 not run).
   On `d5b3af9` it owed 346: `main` then added the story `host.getrandom`, which closes
-  `CMD.getrandom` and `PORT.commands.getrandom`.
+  `CMD.getrandom` and `PORT.commands.getrandom`. The second merge brought five follow-ups of the
+  research registry (`EXP-C`), each owed as a divergence; the rules of the ledger changed under the
+  review of the PR (findings 5, 6, 10 and 11), and two obligations of the renderer closed.
 
 ## Findings
 
@@ -82,12 +88,21 @@ for a computation, and who judges what a story cannot see?
    `response` on the cancel answer and a `response_regex` (88 base64 characters) on the signature: the
    page says "a shape of it", and names where the value is judged
    (`rust/crypto/src/message.rs:240`, `a_message_signature_is_the_key_s_proof`). The journal's own
-   `step` column says which step a stand-in answered; the page reads it there.
-6. **Of the 37 stories that pass the gate through a stand-in, 16 go through a placeholder their
-   expectations cannot see.** 7 compare the answer by value or by its signatures; 1 compares a shape
-   only; 29 compare nothing of it, and for those an example of the kind is judged by a test of the
-   tree or by a check of a journey on the board. None has a value nothing judges. That judges the
-   value, not what the story's own screens show of it.
+   `step` column says which step a stand-in answered, and the page reads it there; the `request`
+   column beside it says what was asked at that step, and a build refuses a journal where it is not
+   what the story asks there.
+6. **A stand-in is judged by what it is, at the step the journal names.** 37 stories pass at tier A
+   through a stand-in beyond the key fixture (24 in the gate, 13 in the nightly suite); 12 of them go
+   through a placeholder no expectation of theirs can see. Of the 37, 5 compare every answer they rest
+   on, by value or by its signatures, and 1 compares a shape of it only; the other 31 leave a stand-in
+   unjudged at the step that judges it least, and for those an example of the kind is judged by a test
+   of the tree or by a check of a journey on the board. None has a value nothing judges. That judges
+   the value, not what the story's own screens show of it. Where the 6 were run with the real wallet,
+   their pass judges the computed answer against the legacy's: 6 at tier B, none at tier C or D. The
+   text of a panel (`review`, `show_message`) is judged by what the step expects of the panel, and the
+   answer the host is given by `response` at a step that asks the host; `error: User cancelled` judges
+   nothing. So `host.sign_cancel` compares a shape of the review and nothing of `sign`. The first count
+   (16 blind, 7 comparing, 29 elsewhere) credited every expectation of a story to every stand-in of it.
 7. **The suites prove the screens, not the storage.** Read in the record of tier C, not measured here:
    the five card stories pass as soon as the loopback says a card is present, and nothing is written
    anywhere (`2026-12-10-virtual-board.md`, runs 3 and 4). They are the five stories skipped at tiers C
@@ -98,6 +113,20 @@ for a computation, and who judges what a story cannot see?
    page names the states and the command, and why.
 9. **A figure of a note that its record does not have.** `2026-12-10-m1-on-the-image-of-main.md` says
    "46 checks"; `journey.json` beside it has 54, all true. The page reads the record.
+10. **Four rows of the command table are `done` by stories that never ask the wallet for their
+    answer.** `commands.getlabel`, `commands.getrandom`, `commands.listwallets` and `commands.setlabel`
+    are `done` by the rule of the port map, and the journal has no line for any of them: the model of
+    the gate answers without the wallet (`host.getrandom` sends `getrandom -1` and `getrandom 1001`).
+    Their pass says the handler answers, not what the wallet computes. The page names them above the
+    table of the rows.
+11. **The gate answers `success` to three commands the real wallet refuses.** `addasset`, `dumpassets`
+    and `set_mnemonic` are `not in this build` for the real wallet (`rust/crypto/src/lib.rs`); in the
+    gate the model answers them by the rule of its table (`rust/model/src/crypto.rs`: a command the spec
+    gives no example for gets `success`). The table of the page says the two apart.
+12. **One gap under two ids.** 42 of the 347 owed are one gap as an obligation of a category and again
+    as a row of the port map: 7 host commands (`CMD.addasset` and `PORT.commands.addasset`, ...) and 35
+    states (`STATE.boot` and `PORT.states.boot`, ...). 305 things are owed. The page says so under its
+    count; the ids stay, each category being read by its own rule.
 
 ## Limits
 
@@ -111,6 +140,11 @@ for a computation, and who judges what a story cannot see?
   records name; none was made by this lane.
 - The journal says what the gate's simulator went through, on the head named above. A story added
   since is not in it.
+- The names of the probes are the note's (`probes` of `port/ledger.json`); what a probe measured is its
+  record's. The page prints the sha256 of each binary from the record.
+- What the gate answers and what the real wallet answers are two measurements of two things: the first
+  is read from the source, the second was probed on the simulator only. No run of tier C or D of this
+  lane asked a command no story sends.
 
 ## Reproduce
 
@@ -128,6 +162,10 @@ In a checkout of the branch:
         --binary build/obligations/specte-sim-wallet --real --words 12 --out answers.json
     .venv/bin/python tools/test_obligations.py
     .venv/bin/python tools/obligations.py --check
-
+    .venv/bin/python docs/research/experiments/2026-12-10-obligations-ledger/mutation_check.py
 `tier-b.sh` was run from `build/obligations/`, and finds the root of the checkout from there. The keys
 are those of the public vectors; nobody's.
+
+The last command is the mutation check, from the root of the tree: 47 changes to `tools/obligations.py`,
+one at a time, each of which must make the tests fail; the file is written back after each and the
+restore is checked by hash. Not two at a time.

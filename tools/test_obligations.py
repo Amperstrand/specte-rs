@@ -333,6 +333,10 @@ class ATreeMadeForTheTest(unittest.TestCase):
         story(self.root, PING + ASK + [{"action": "host", "request": "ping", "expect": {"response": "pong"}}])  # another step's
         journal(self.root, (1, "placeholder", "wallet_address", "", "showaddr"))
         self.assertEqual(ob.build(self.root)["stories"]["s.1"]["level"], ["nothing"])
+        # at a step that is no request of the host nothing judges the answer the host is given, whatever the step expects
+        story(self.root, PING + [{"action": "click", "label": "Go", "expect": {"response": "pong"}}])
+        journal(self.root, (1, "recorded", "answer", "ping", "-"))
+        self.assertEqual(ob.build(self.root)["stories"]["s.1"]["level"], ["nothing"])
         story(self.root, PING)  # the journal names a step the story has not
         self.refused("s.1: the journal names a step the story has not")
 
@@ -408,6 +412,22 @@ class ATreeMadeForTheTest(unittest.TestCase):
         # one gap under two ids is said once, under the count
         self.assertIn("1 of them is one gap under two ids: 1 owed for a state and for its row of the port map (`away`): "
                       "9 things are owed.", page)
+
+    def test_a_command_the_real_wallet_refuses_is_answered_by_the_gate_and_said_to_be_refused(self) -> None:
+        flows(self.root, [{"from": "boot", "do": "click", "arg": "Start", "to": "away"}],
+              [{"id": "ping", "request": "ping"}, {"id": "showaddr", "request": "showaddr"},
+               {"id": "addasset", "request": "addasset"},
+               {"id": "dumpasset", "request": "dumpasset", "example": {"request": "dumpasset", "response": "ok"}}])
+        put(self.root, "rust/crypto/src/lib.rs", 'pub fn answer(c: &str) {\n    "addasset" | "dumpasset" => refused("not in this build"),\n}\n')
+        ledger = ob.build(self.root)
+        owed = {e["command"]: e for e in ledger["obligations"] if e["category"] == "host-command"}
+        self.assertEqual({c: (e["kind"], e["answer_in_the_gate"], e["refused_by_the_real_wallet"]) for c, e in owed.items()},
+                         {"addasset": ("unsupported", "`success`, the rule of the table", "not in this build"),
+                          "dumpasset": ("unsupported", "the example of the spec", "not in this build")})
+        self.assertTrue(all("rust/crypto/src/lib.rs:2" in e["evidence"] for e in owed.values()))
+        page = ob.render(ledger)
+        self.assertIn("| `CMD.addasset` | no story sends `addasset` | `success`, the rule of the table | refuses it: not in this build |", page)
+        self.assertIn("| `CMD.dumpasset` | no story sends `dumpasset` | the example of the spec | refuses it: not in this build |", page)
 
     def test_a_transition_and_an_input_are_cited_in_their_own_block_and_a_click_on_toggle_serves_a_toggle(self) -> None:
         flows(self.root, [{"from": "boot", "do": "click", "arg": "Start", "to": "away"},
@@ -568,8 +588,8 @@ class ATreeMadeForTheTest(unittest.TestCase):
         self.refused("run 'B-one': it lacks wallet")
         # two runs of a tier: the one of the latest date is the latest
         n["runs"] = [run_of(results=[{"file": "e/b.json", "reader": "robot"}]),
-                     dict(run_of(), id="D-earlier", tier="D", date="2026-01-01", results=[{"file": "e/b.json", "reader": "robot"}]),
-                     dict(run_of(), id="D-later", tier="D", date="2026-01-03", results=[{"file": "e/b.json", "reader": "robot"}])]
+                     dict(run_of(), id="D-later", tier="D", date="2026-01-03", results=[{"file": "e/b.json", "reader": "robot"}]),
+                     dict(run_of(), id="D-earlier", tier="D", date="2026-01-01", results=[{"file": "e/b.json", "reader": "robot"}])]
         save_note(self.root, n)
         self.assertEqual(ob.build(self.root)["tiers"]["D"]["run"], "D-later")
         n["runs"].append(dict(run_of(), id="D-same-day", tier="D", date="2026-01-03", results=[{"file": "e/b.json", "reader": "robot"}]))

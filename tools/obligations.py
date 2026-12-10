@@ -88,7 +88,9 @@ MODEL_CRYPTO = "rust/model/src/crypto.rs"
 KINDS = OrderedDict([
     ("synthetic", "a predictable synthetic test input (the test mnemonic, the PIN 1234, regtest): not a problem in itself"),
     ("recorded", "a recorded fixture: the legacy's own answer, copied, where a computation would be"),
-    ("placeholder", "a placeholder: nothing computed (a made-up shape, or a rule of the tables in place of the request)"),
+    ("placeholder", "a placeholder: nothing computed (a made-up shape where the legacy showed a value, a signed PSBT or a "
+                    "signature; the text of a name or of a path where `wallet_address` and `show_message` would be computed; "
+                    "or a rule of the tables in place of the request)"),
     ("genuine", "a genuine computation of the real wallet (rust/crypto), in a run of tier B, C or D"),
     ("navigation", "nothing of the wallet is asked: screens and navigation only"),
     ("unsupported", "functionality the port does not have"),
