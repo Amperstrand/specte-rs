@@ -4,7 +4,7 @@
   .venv/bin/python tools/manifest.py DIR                     the manifest of the run in DIR, as JSON
   .venv/bin/python tools/manifest.py DIR --out FILE          and written to FILE
   .venv/bin/python tools/manifest.py DIR --record LEDGER     and one line appended to LEDGER
-  .venv/bin/python tools/manifest.py --check MANIFEST [--tree DIR] [--legacy-root DIR]
+  .venv/bin/python tools/manifest.py --check MANIFEST [--tree DIR] [--legacy-root DIR] [--image FILE]
                                                             does the manifest say what this tree says?
 
 A gate leaves `build/gate.log`, `build/robot-*/output.xml` and `build/gate-cargo-test.log`.
@@ -33,7 +33,8 @@ a record. So is a file that carries the name of a record and not its shape.
 
 `--record` appends one line of JSON and rewrites nothing (the manner of `tools/timings.py`).
 `--check` compares the manifest with a checkout (`--tree`, `.` by default) and, with
-`--legacy-root`, with the legacy tree and its simulator binary: it names each fact that agrees,
+`--legacy-root`, with the legacy tree and its simulator binary, and with `--image`, with the
+SHA-256 of an image file: it names each fact that agrees,
 each that differs, and each the manifest does not state. Exit 1 when one differs, 2 when nothing
 could be compared or an input is refused. That the running simulator names another commit than
 the spec is a difference like any other here (#82 measured it): which of the two is the
@@ -147,8 +148,10 @@ class Readings:
         return f"{path.relative_to(self.directory)}:{where}"
 
     def state(self, name: str, value, source: str) -> None:
-        """One file says that the fact `name` has this value."""
-        self.facts.setdefault(name, []).append((value, source))
+        """One file says that the fact `name` has this value. A file that says nothing of it
+        is no reading, and no disagreement."""
+        if value is not None:
+            self.facts.setdefault(name, []).append((value, source))
 
     def one(self, name: str) -> dict:
         """A fact the files agree on, once, with every file; no value where they disagree or
@@ -180,6 +183,8 @@ class Readings:
         entry = self.executors.setdefault(name, {"name": name, "from": []})
         entry["from"].append(source)
         for key, value in said.items():
+            if value is None:
+                continue
             if key in entry and entry[key] != value:
                 entry[key] = {"disagree": [entry[key], value]}
             else:
@@ -287,7 +292,7 @@ def read_gate_log(run: Readings, path: Path) -> None:
         run.state("spec.shape", shape, run.source(path, f"lines {', '.join(map(str, numbers))}"))
     target = summary = None
 
-    def close(number: int) -> None:
+    def close() -> None:
         """A Robot step ends at the next step of the gate: what its last summary line said is its verdict."""
         nonlocal target, summary
         if target and summary:
@@ -298,14 +303,14 @@ def read_gate_log(run: Readings, path: Path) -> None:
     for number, line in enumerate(lines, 1):
         step = ROBOT_STEP.match(line)
         if step:
-            close(number)
+            close()
             target = step.group(1)
             run.executor(target, run.source(path, str(number)))
         elif line.startswith("== "):
-            close(number)
+            close()
         elif target and ROBOT_SUMMARY.match(line):
             summary = (line, number)
-    close(len(lines))
+    close()
 
 
 def read_robot(run: Readings, path: Path) -> None:
@@ -358,11 +363,11 @@ def read_journey(run: Readings, path: Path) -> None:
     """`journey.json` of journey.py: the device it drove, the image it held it against, and the
     journeys with the checks of the host."""
     data = read_json(path, "journeys", "target")
-    if not isinstance(data["journeys"], list):
-        raise Refused(f"{path.name}: journeys is not a list")
+    if any(key in data and not isinstance(data[key], list) for key in ("journeys", "probes")):
+        raise Refused(f"{path.name}: journeys or probes is not a list")
     run.kinds.append("journeys")
     said_device(run, path, data)
-    journeys = [journey for journey in data["journeys"] if isinstance(journey, dict)]
+    journeys = [journey for journey in data["journeys"] + data.get("probes", []) if isinstance(journey, dict)]
     verdicts = Counter(VERDICT.get(journey.get("ok"), "other") if "known" not in journey else "known"
                        for journey in journeys)
     checks = Counter(str(value) for journey in journeys for value in (journey.get("checks") or {}).values())
@@ -408,9 +413,9 @@ def read_worker(run: Readings, path: Path) -> None:
 
 
 def suite_log(path: Path) -> dict | None:
-    """The log of a run of the story suites: `summary` is its last line when the run ended
-    (None where it did not, a string where the line is not JSON), and `lines` the verdict of
-    every story as the run printed it. None where the file is no such log."""
+    """The log of a run of the story suites: `summary` is the last line of the run when it
+    ended, None where it did not end in this file, and `lines` the verdict of every story as
+    the run printed it. None where the file is no such log."""
     if path.stat().st_size > LOG_BYTES:
         return None
     lines = path.read_text(errors="replace").splitlines()
@@ -465,7 +470,9 @@ def read_suite_log(run: Readings, path: Path) -> None:
     run.suite(name, "story suite", say("summary: passed, failed, skipped, not_judged"),
               {"tests": len(stories), "passed": summary.get("passed"), "failed": summary.get("failed"),
                "skipped": summary.get("skipped"), "other": summary.get("not_judged")}, complete=True, traces=kept)
-    run.suite(name, "story suite", say("the lines of the log"), from_lines, complete=True, traces=kept)
+    run.suite(name, "story suite", say("the lines of the log"), from_lines, complete=True, traces=kept,
+              note="traces: the files *.json of traces/ beside the log, without the layouts; null where the run "
+                   "kept none there")
     identity = summary.get("identity") if isinstance(summary.get("identity"), dict) else {}
     run.executor(str(summary["target"]), say("summary.target"),
                  **({"board": identity["board"]} if "board" in identity else {}))
@@ -575,7 +582,7 @@ def the_pins(tree: Path) -> list[tuple[str, str | None]]:
     return pins
 
 
-def check(manifest: dict, tree: Path | None, legacy_root: Path | None) -> list[str]:
+def check(manifest: dict, tree: Path | None, legacy_root: Path | None, image: Path | None = None) -> list[str]:
     """One line per fact compared: `agree`, `DIFFERS`, or `not said` where the manifest states
     nothing. A fact whose own files disagree is compared reading by reading."""
     rows: list[str] = []
@@ -646,6 +653,9 @@ def check(manifest: dict, tree: Path | None, legacy_root: Path | None) -> list[s
                 for where, pin in pins:
                     compare(name, fact_at(manifest, "oracle", name.split(".")[1]), pin,
                             f"{where} names" if pin is not None else f"{where} is not there or names none:", pick)
+    if image is not None:
+        compare("image.sha256", fact_at(manifest, "image", "sha256"), digest(image) if image.is_file() else None,
+                f"the sha256 of {image} is" if image.is_file() else f"there is no {image}:")
     return rows
 
 
@@ -667,8 +677,8 @@ def make(directory: Path, out: Path | None, record: Path | None) -> int:
     return 0
 
 
-def run_check(path: Path, tree: Path | None, legacy_root: Path | None) -> int:
-    rows = check(load_manifest(path), tree, legacy_root)
+def run_check(path: Path, tree: Path | None, legacy_root: Path | None, image: Path | None) -> int:
+    rows = check(load_manifest(path), tree, legacy_root, image)
     compared = [row for row in rows if not row.startswith("not said")]
     if not compared:
         print("nothing to compare: the manifest states no fact that this tree and this root answer")
@@ -684,15 +694,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", type=Path, metavar="MANIFEST", help="compare a manifest with a tree, and write no manifest")
     parser.add_argument("--tree", type=Path, default=Path("."), help="the checkout to compare with (default: .)")
     parser.add_argument("--legacy-root", type=Path, help="the legacy tree whose HEAD and simulator binary are compared")
+    parser.add_argument("--image", type=Path, metavar="FILE", help="the image file whose SHA-256 is compared with the manifest's")
     args = parser.parse_args(argv)
     try:
         if args.check is not None:
-            return run_check(args.check, args.tree.resolve(), args.legacy_root.resolve() if args.legacy_root else None)
+            return run_check(args.check, args.tree.resolve(), args.legacy_root.resolve() if args.legacy_root else None,
+                             args.image.resolve() if args.image else None)
         if args.directory is None:
             parser.error("the directory of the run")
         return make(args.directory.resolve(), args.out, args.record)
-    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+    except Refused as error:
+        print(f"manifest: refused: {error}", file=sys.stderr)
+        return 2
+    except ValueError as error:      # what git said of a directory, a manifest that is none, a directory with no run
         print(f"manifest: {error}", file=sys.stderr)
+        return 2
+    except (OSError, KeyError, TypeError, IndexError, AttributeError) as error:
+        print(f"manifest: not read: a fault of tools/manifest.py, or an input of a shape it does not know "
+              f"({type(error).__name__}: {error})", file=sys.stderr)
         return 2
 
 

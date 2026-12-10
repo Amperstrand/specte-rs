@@ -20,6 +20,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -255,6 +256,24 @@ class Tool(unittest.TestCase):
         self.assertEqual(counts(entry), {"tests": 2, "passed": 1, "failed": 0, "skipped": 0, "other": 1})
         self.assertEqual(entry["known_fail"], 1)
 
+    def test_the_probes_of_the_journeys_are_journeys(self):
+        data = journey(verdicts=(True, True))
+        data["probes"] = [{"name": "session", "ok": False, "known": "the defect the port still has", "checks": {"a": False}}]
+        self.write("journey.json", data)
+        entry = self.suite(self.manifest(), "journeys")
+        self.assertEqual(counts(entry), {"tests": 3, "passed": 2, "failed": 0, "skipped": 0, "other": 1})
+        self.assertEqual((entry["known_fail"], entry["checks"]), (1, {"False": 1, "True": 4}))
+
+    def test_a_file_that_says_nothing_of_a_fact_is_no_reading_and_no_disagreement(self):
+        self.write("board/journey.json", journey(verdicts=(True,)))
+        self.write("loop/journey.json", {**journey(target="loopback", verdicts=(True,)), "identity": {"spec": None}})
+        self.write("image.json", {**image("a" * 40, "b" * 40, "c" * 64), "cargo": None})
+        data = self.manifest()
+        self.assertEqual(data["oracle"]["spec_names"], {"value": PIN, "from": ["board/journey.json:identity.spec"]})
+        self.assertEqual(data["crypto"]["backend"], {"value": "specte-wallet", "from": ["board/journey.json:identity.crypto"]})
+        self.assertIsNone(data["toolchain"]["cargo"]["value"])
+        self.assertIn("no file of the run names cargo", data["toolchain"]["cargo"]["why"])
+
     def test_the_table_of_the_host_counts_the_checks_of_every_request(self):
         requests = [{"name": "fingerprint", "checks": {"the vector": True}},
                     {"name": "sign", "checks": {"a": True, "b": False}},
@@ -268,6 +287,14 @@ class Tool(unittest.TestCase):
         self.assertEqual((entry["checks"], entry["from"]), ({"False": 1, "True": 3}, ["table/commands.json:requests"]))
         self.assertEqual(data["executors"][0]["chip"], IDENTITY["chip"])
         self.assertEqual(data["run"]["result"]["value"], [{"value": "FAIL", "from": "table/commands.json:ok"}])
+
+    def test_the_worker_that_says_nothing_of_the_board_before_states_no_such_field(self):
+        self.write("board.json", {"began": "2026-12-10T15:18:20Z", "console": "rfc2217://h:1", "image": {"crc32": "0x1"}})
+        data = self.manifest()
+        self.assertEqual(data["executors"], [{"name": "board", "from": ["board.json:console"]}])
+        self.assertEqual(data["image"]["sha256"], {"value": None, "why": "no file of the run carries the SHA-256 of the "
+                         "image (image.json and the image_expected of a run on a device do; a run of the story suites "
+                         "keeps no digest of what the board ran)"})
 
     def test_the_worker_says_what_the_board_ran_before(self):
         self.write("board.json", {"began": "2026-12-10T15:18:20Z", "console": "rfc2217://h:1", "image": EXPECTED,
@@ -540,6 +567,25 @@ class Tool(unittest.TestCase):
         self.assertEqual((code, self.labels(out, "DIFFERS")), (1, ["oracle.legacy_tree.head", "oracle.simulator_names",
                                                                    "oracle.binary.sha256"]))   # the binary is still the other one
 
+    def test_check_holds_the_digest_of_the_image_against_the_image_file(self):
+        tree = self.tree()
+        path = self.manifest_of_image_in(tree)
+        binary = self.home / "specte-board.bin"
+        binary.write_bytes(b"the image")
+        data = json.loads(Path(path).read_text())
+        data["image"]["sha256"] = {"value": sha256(binary), "from": ["image.json:image.sha256"]}
+        Path(path).write_text(json.dumps(data))
+        code, out = self.check(str(path), "--tree", str(tree), "--image", str(binary))
+        self.assertEqual((code, [line for line in out.splitlines() if line.startswith("agree     image.sha256")]),
+                         (0, [f"agree     image.sha256: {sha256(binary)}"]))
+        binary.write_bytes(b"another image")
+        code, out = self.check(str(path), "--tree", str(tree), "--image", str(binary))
+        self.assertEqual((code, self.labels(out, "DIFFERS")), (1, ["image.sha256"]))
+        self.assertIn(f"the sha256 of {binary} is {sha256(binary)}", out)
+        code, out = self.check(str(path), "--tree", str(tree), "--image", str(self.home / "elsewhere.bin"))
+        self.assertEqual((code, self.labels(out, "DIFFERS")), (1, ["image.sha256"]))
+        self.assertIn(f"there is no {self.home / 'elsewhere.bin'}:", out)
+
     def test_nothing_to_compare_is_refused(self):
         self.write("robot-spec/output.xml", robot("spec", ["PASS"]))
         path = self.home / "m.json"
@@ -572,6 +618,18 @@ class Tool(unittest.TestCase):
                 err = self.refused()
                 self.assertIn(path.name, err)
                 path.unlink()
+        self.assertFalse((self.home / "m.json").exists())
+
+    def test_a_fault_of_the_tool_is_said_as_such_and_no_manifest_is_written(self):
+        self.write("image.json", image("a" * 40, "b" * 40, "c" * 64))
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(manifest, "made_in", side_effect=TypeError("'NoneType' object is not iterable")):
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = manifest.main([str(self.dir), "--out", str(self.home / "m.json")])
+        self.assertEqual(code, 2)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("a fault of tools/manifest.py", err.getvalue())
+        self.assertIn("NoneType", err.getvalue())
         self.assertFalse((self.home / "m.json").exists())
 
     def test_check_refuses_what_is_no_manifest_and_what_is_no_tree(self):
