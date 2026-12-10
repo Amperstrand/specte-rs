@@ -72,6 +72,8 @@ PY
     return
   fi
   echo "=== $NAME (in rust/model/src/$1)"
+  local SINCE KILLED
+  SINCE=$(date "+%Y-%m-%d %H:%M:%S")
   if ! (cd rust && under 6G cargo test -q --no-run -p specte-model > /dev/null 2> "$UNBUILT"); then
     echo "  THE MUTATION DOES NOT COMPILE: NO EVIDENCE"; head -5 "$UNBUILT" | cut -c1-150
     NOEVIDENCE=$((NOEVIDENCE + 1))
@@ -83,8 +85,17 @@ PY
     /^---- .* stdout ----$/ { name = $2; next }
     /^thread .* panicked at/ { if ((getline message) > 0) print "    " name ": " message; next }
     /^test result:/ { print }' | grep -v "test result: ok" | cut -c1-170)
-  # a mutant that makes a test grow dies at the ceiling alone: the kernel says so
-  echo "  killed by a memory ceiling during this mutant: $(journalctl -k --since "-3min" --no-pager 2>/dev/null | grep -c 'out of memory')"
+  # A mutant that makes a test grow dies at the ceiling alone, and the kernel says so in its
+  # journal since the mutant began. That is no evidence: no test fails on an assertion for
+  # it, and the tests are written so that none grows (on 2026-12-10 one did, under the
+  # mutant of the bound of a range).
+  KILLED=$(journalctl -k --since "$SINCE" --no-pager 2>/dev/null | grep -c 'out of memory')
+  if [ "$KILLED" != 0 ]; then
+    echo "  A TEST GREW UNDER THIS MUTANT and the ceiling killed it: NO EVIDENCE (a test must fail on an assertion)"
+    NOEVIDENCE=$((NOEVIDENCE + 1))
+  else
+    echo "  no test was killed by the ceiling"
+  fi
 }
 mutate saves.rs "MU1: the write put out (its call commented)" 'self.storage.write(&name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;' '// MUTATION: the write is not called'
 mutate saves.rs "MU2: the name of the mnemonic of BIP-85 says words for mnemonic" '"bip85-{}-mnemonic-{}-{}.txt",' '"bip85-{}-words-{}-{}.txt", // MUTATION'

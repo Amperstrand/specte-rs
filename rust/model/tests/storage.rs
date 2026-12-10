@@ -583,13 +583,16 @@ fn what_the_legacy_refuses_writes_nothing() {
         assert_eq!(model.state, "menu.main");
     }
     // the last account below 2^31 is not refused as too large: the range is walked from its
-    // first account until the end of its own that the model has (`FILES_OF_ONE_SAVE`), as
-    // a card that is full ends it
-    let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), "0", "2147483647");
+    // first account. The card gives up at its 2000th file, and the model stops before it,
+    // at the end of its own (`FILES_OF_ONE_SAVE`): with that end put out the test fails on
+    // the count, and no mutant makes it grow
+    let (mut model, held) = to_the_format_menu_of(&spec, Told::failing(2000, StorageError::NoRoom), "0", "2147483647");
     let shown = click(&mut model, "Cold Card (json)");
-    assert_eq!(error(&model, &shown), ("dyn.error", "Unknown error", "the card is full"));
+    assert_eq!(error(&model, &shown), ("dyn.error", "Unknown error", "the card is full"), "not Application error: Account number too large");
     assert_eq!(held.names().len(), FILES_OF_ONE_SAVE, "the files are the first 1024 accounts, and no more");
     assert!(held.names().contains(&"ckcc-73c5da0a-1023-all.json".to_string()) && !held.names().contains(&"ckcc-73c5da0a-1024-all.json".to_string()));
+    click(&mut model, "OK");
+    assert_eq!(model.state, "menu.main");
 
     // an index of BIP-85 from 2^31 on: the app checks nothing and the embit raises
     let (mut model, held) = model_with(&spec, "boot", Told::default());

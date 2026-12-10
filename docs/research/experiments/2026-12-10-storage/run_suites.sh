@@ -7,8 +7,9 @@
 #
 # The suites: recorded, edges and wallet_types (the three of tools/run_stories.py), and
 # ways_back (the stories of #190, by their file). One console per suite, on 127.0.0.1 alone,
-# on the ports 7101 and up; every console is ended with the run, at a signal too: nothing
-# stays running.
+# on the ports 7101 and up; every console is ended with the run, at a signal too, and a
+# console is still on its port after the run only if the script could not end it: the last
+# line says so. Nothing stays running.
 # SPECTER_LEGACY_ROOT names the tree of the legacy (the harness reads its bip39),
 # CARGO_TARGET_DIR the build directory. The example is built here; SPECTE_LOOPBACK is not
 # read. Every build and every run is under a memory ceiling (ceiling.sh): without one the
@@ -38,20 +39,39 @@ sha256sum "$KEEP/loopback-$LABEL" | cut -c1-64 > "$KEEP/loopback-$LABEL.sha256"
 cd "$CHECKOUT" || exit 1
 SPEC=8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf
 how() { case $1 in ways_back) echo "--stories spec/stories/ways_back_v1.json" ;; *) echo "--suite $1" ;; esac; }
-CONSOLES=()
+# The console on a port is the process that listens on 127.0.0.1 and that port. It is not
+# the job the script started: `under` runs it in a subshell, and the PID of the job is the
+# subshell's (on 2026-12-10 four consoles stayed on their ports after the run for that
+# reason). The port is taken before the run begins, so only the console of this run is on it.
+listener_of() {
+  ss -ltnp 2>/dev/null | awk -v port="$1" '$4 == "127.0.0.1:" port' | sed -n 's/.*pid=\([0-9][0-9]*\).*/\1/p' | head -1
+}
+stop_port() {
+  local pid
+  pid=$(listener_of "$1")
+  [ -n "$pid" ] || return 0
+  kill "$pid" 2>/dev/null
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    kill -0 "$pid" 2>/dev/null || return 0
+    sleep 0.2
+  done
+  kill -9 "$pid" 2>/dev/null
+}
 RUNS=()
 # the consoles end with the run, at a signal too
 stop_consoles() {
-  for PID in "${CONSOLES[@]}"; do kill "$PID" 2>/dev/null; done
-  for PID in "${CONSOLES[@]}"; do wait "$PID" 2>/dev/null; done
+  local port=$FIRST_PORT
+  for SUITE in $SUITES; do
+    stop_port "$port"
+    port=$((port + 1))
+  done
 }
 trap 'stop_consoles; exit 130' INT TERM HUP
 trap stop_consoles EXIT
 PORT=$FIRST_PORT
 for SUITE in $SUITES; do
   mkdir -p "$KEEP/$SUITE/images"
-  ( under 6G "$PY" rust/board/tools/loopback_console.py --loopback "$KEEP/loopback-$LABEL" --real --sd "$KEEP/seed.img" --sd-keep "$KEEP/$SUITE/images" --port "$PORT" --quiet > "$KEEP/$SUITE/console.out" 2>&1 ) &
-  CONSOLES+=($!)
+  under 6G "$PY" rust/board/tools/loopback_console.py --loopback "$KEEP/loopback-$LABEL" --real --sd "$KEEP/seed.img" --sd-keep "$KEEP/$SUITE/images" --port "$PORT" --quiet > "$KEEP/$SUITE/console.out" 2>&1 &
   PORT=$((PORT + 1))
 done
 # shellcheck disable=SC2046
@@ -90,5 +110,11 @@ PY
 done
 stop_consoles
 trap - EXIT INT TERM HUP
-echo "done $LABEL (some run ended otherwise than well: $FAILED)"
-ceiling_kept && [ "$FAILED" = 0 ]
+LEFT=""
+port=$FIRST_PORT
+for SUITE in $SUITES; do
+  [ -z "$(listener_of "$port")" ] || LEFT="$LEFT $port"
+  port=$((port + 1))
+done
+echo "done $LABEL (some run ended otherwise than well: $FAILED; a console left on a port:${LEFT:- none})"
+ceiling_kept && [ "$FAILED" = 0 ] && [ -z "$LEFT" ]

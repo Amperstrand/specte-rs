@@ -57,7 +57,7 @@ grep -v "^<= " "$WORK/journey.log" > "$HERE/journey-run.log"
 rm -rf "$HERE/journey"; mkdir -p "$HERE/journey"
 cp "$WORK/journey/journey.json" "$HERE/journey/" 2>/dev/null
 cp "$WORK/journey/card"/* "$HERE/journey/" 2>/dev/null
-echo "journeys exit $rc: $(grep -c "^- .*: PASS" "$HERE/journey-run.log") pass, $(grep -c "^- .*: FAIL" "$HERE/journey-run.log") fail; $(tail -1 "$HERE/journey-run.log" | cut -c1-80)" | tee -a "$HERE/run-$LABEL.log"
+echo "journeys exit $rc: $(grep -c "^- .*: PASS" "$HERE/journey-run.log") pass, $(grep -c "^- .*: FAIL" "$HERE/journey-run.log") fail; $(grep -E "^(PASS|FAIL): " "$HERE/journey-run.log" | tail -1 | cut -c1-60)" | tee -a "$HERE/run-$LABEL.log"
 
 step "3. A/B/A on the five stories that save (A: the base $BASE with its loopback made to say a card is there)"
 under 6G "$HERE/run_aba.sh" "$ROOT" "$WORK/aba" "$BASE" "$LABEL" > "$HERE/aba-run.log" 2>&1
@@ -80,4 +80,11 @@ if ! ceiling_kept; then
   echo "== NO EVIDENCE: a command of this run had no ceiling" | tee -a "$HERE/run-$LABEL.log"
   exit 97
 fi
-echo "loopback(s): $(pgrep -f "[t]arget/storage/.*loopback" | wc -l), consoles: $(pgrep -f "[l]oopback_console.py" | wc -l), simulators: $(pgrep -f "[b]in/micropython_unix" | wc -l)" | tee -a "$HERE/run-$LABEL.log"
+# the processes of this lane alone (the pattern names the venv of this checkout and the
+# scratch of the lane: the queues of the host run consoles of their own)
+PORTS=""
+for port in 7101 7102 7103 7104 7105; do
+  ss -ltn 2>/dev/null | awk '{ print $4 }' | grep -q -E "[:.]$port\$" && PORTS="$PORTS $port"
+done
+echo "loopback(s) of the lane: $(pgrep -f "[s]torage-scratch/evidence/.*loopback|[t]arget/storage/.*loopback" | wc -l), consoles of the lane: $(pgrep -f "[s]pecte-rs-storage/.venv/bin/python rust/board/tools/loopback_console.py" | wc -l), a console left on a port:${PORTS:- none}" | tee -a "$HERE/run-$LABEL.log"
+[ -z "$PORTS" ]

@@ -53,22 +53,39 @@ MAIN_BIN=$A_TARGET/x86_64-unknown-linux-gnu/debug/examples/loopback
 HEAD_BIN=$WORK/loopback-head-$LABEL
 PY=$CHECKOUT/.venv/bin/python
 cd "$CHECKOUT" || exit 1
-CONSOLE=""
-stop_console() { [ -n "$CONSOLE" ] && { kill "$CONSOLE" 2>/dev/null; wait "$CONSOLE" 2>/dev/null; }; }
+# The console on a port is the process that listens on 127.0.0.1 and that port. It is not
+# the job the script started: `under` runs it in a subshell, and the PID of the job is the
+# subshell's (on 2026-12-10 four consoles stayed on their ports after the run for that
+# reason). The port is taken before the run begins, so only the console of this run is on it.
+listener_of() {
+  ss -ltnp 2>/dev/null | awk -v port="$1" '$4 == "127.0.0.1:" port' | sed -n 's/.*pid=\([0-9][0-9]*\).*/\1/p' | head -1
+}
+stop_port() {
+  local pid
+  pid=$(listener_of "$1")
+  [ -n "$pid" ] || return 0
+  kill "$pid" 2>/dev/null
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    kill -0 "$pid" 2>/dev/null || return 0
+    sleep 0.2
+  done
+  kill -9 "$pid" 2>/dev/null
+}
+stop_console() { stop_port "$PORT"; }
 trap 'stop_console; exit 130' INT TERM HUP
 trap stop_console EXIT
 run() {  # name binary
   local NAME=$1 BIN=$2 OUT=$WORK/$1 RC=0
   mkdir -p "$OUT/images"
   "$PY" rust/board/tools/sdcard.py make "$OUT/seed.img" --size 8 || exit 1
-  ( under 6G "$PY" rust/board/tools/loopback_console.py --loopback "$BIN" --real --sd "$OUT/seed.img" --sd-keep "$OUT/images" --port "$PORT" --quiet > "$OUT/console.out" 2>&1 ) &
-  CONSOLE=$!
+  under 6G "$PY" rust/board/tools/loopback_console.py --loopback "$BIN" --real --sd "$OUT/seed.img" --sd-keep "$OUT/images" --port "$PORT" --quiet > "$OUT/console.out" 2>&1 &
   sleep 2
   under 6G "$PY" tools/run_stories.py --target serial --console "socket://127.0.0.1:$PORT" --spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf --wipe --suite recorded crawl.013 crawl.019 crawl.020 --out "$OUT/out" > "$OUT/recorded.log" 2>&1 || RC=$?
   under 6G "$PY" tools/run_stories.py --target serial --console "socket://127.0.0.1:$PORT" --spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf --wipe --suite edges edge.007 edge.036 --out "$OUT/out" > "$OUT/edges.log" 2>&1 || RC=$?
   stop_console
   { for image in "$OUT"/images/*.img; do echo "== $(basename "$image")"; mdir -i "$image" ::/ | sed -n '/Directory for/,$p'; done; } > "$OUT/cards.log" 2>&1
   echo "$NAME: $(grep -c ' PASS ' "$OUT/recorded.log" "$OUT/edges.log" | tr '\n' ' ') | files in the cards: $(grep -c ' bytes$' "$OUT/cards.log") | exit $RC"
+  [ -z "$(listener_of "$PORT")" ] || { echo "REFUSED: the console of $NAME is still on the port $PORT"; FAILED=1; }
   [ "$RC" = 0 ] || { echo "REFUSED: a run of $NAME ended with $RC (97: it was not under a ceiling): no evidence"; FAILED=1; }
 }
 FAILED=0
