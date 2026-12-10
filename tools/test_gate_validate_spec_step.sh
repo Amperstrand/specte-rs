@@ -10,9 +10,9 @@
 # the step from the step itself, so this checks the step as it stands and not a copy of it.
 # Bash and the coreutils are all it needs.
 #
-# The cases the gate gets wrong today (the line looked for in the whole log, the exit status not
-# read) are added with the change to the step, which needs the owner's word:
-# docs/research/experiments/2026-12-10-gate-false-greens.md.
+# The second half of the cases is what the gate passed on before 2026-12-10 (a line looked for
+# in the whole log, an exit status not read): docs/research/experiments/2026-12-10-gate-false-greens.md.
+# GATE names another gate to read, and against the gate of main those cases say that it passes.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -83,5 +83,17 @@ check "a story fails to replay" "$BAD_RUN" 1 1 "GATE FAILED: validate_spec"
 check "validate_spec crashes before its summary" "$CRASH_RUN" 1 1 "GATE FAILED: validate_spec"
 EARLIER=$'== an earlier step\nintegrity errors: 0, stories failed: 3/130'
 check "an earlier step left the line of a failing run in the log, and this step is good" "$GOOD_RUN" 0 0
+
+# what the gate passed on before 2026-12-10
+EARLIER='== an earlier step'
+check "validate_spec ends with status 1 after a run where every story replayed" "$GOOD_RUN" 1 1 "GATE FAILED: validate_spec (exit status 1)"
+check "a story fails, after a first line where none had" $'integrity errors: 0, stories failed: 0/130\nintegrity errors: 0, stories failed: 1/130' \
+  0 1 "GATE FAILED: validate_spec"
+check "the last line says that nothing was replayed" $'spec: 108 states, 272 transitions, 22 menus, 23 screen templates, 18 host commands, 130 stories\nintegrity errors: 0, stories failed: 0/0' \
+  0 1 "GATE FAILED: validate_spec"
+EARLIER=$'== an earlier step\nintegrity errors: 0, stories failed: 0/130'
+check "validate_spec says nothing, and an earlier step left the good line in the log" "" 0 1 "GATE FAILED: validate_spec"
+EARLIER='== an earlier step'
+check "validate_spec is killed after its good line" "$GOOD_RUN" 137 1 "GATE FAILED: validate_spec (exit status 137)"
 echo "$((cases - bad)) of $cases cases"
 [[ $bad -eq 0 ]]
