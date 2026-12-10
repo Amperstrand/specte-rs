@@ -139,15 +139,19 @@ the coordinator adds lines at each wake from what the lanes find.
 | 3 | P0: the review of a transaction is complete and can be read (every output and its destination, amounts, fee, change, the inputs, the warnings of mixed wallets and unknown inputs, locktime and version, cancellation, a confirmation bound to the transaction that was reviewed); slides scroll | `specte-rs-tx-review` | #144. **Done 15:14Z**: #154 merged (the review complete where the renderer gets it and read from pixels; a slide of the finger scrolls the page; the confirmation bound to the transaction that was reviewed); on the board 15:18Z to 16:08Z on the image with it (the journeys 12 of 12; the row `sign` of the table signed and mined; the suites 96 pass, 0 fail, 5 skipped). The slide on the panel is for a hand (#39, queued 16:18Z); the follow-ups are on #144 |
 | 4 | P0: boot, lock and what the host may ask: the table of every command in every session state, with tests and negative assertions | `specte-rs-session-authz` | #143. **Done 12:17Z**: #147 merged (the Rust model refuses the host until the PIN is set or entered, and again after `Lock device`, a card switch and a wipe); on the board 13:12Z to 13:38Z (#156, #160). For the owner: #148 (D1), #149. Open: #150 |
 | 5 | P0: characterization apart from genuine verification: a story and a port-map row say what they rest on; the obligations ledger is generated and feeds the work | `specte-rs-obligations` | #145. **Done 16:01Z**: #155 merged (the generator, its 30 tests, the journal and the ledger at four tiers: 347 obligations owed, 5 in course, in 134 work units; `tools/obligations.py --check` exits 0 on `main`); for the owner: #170 (D1: the step of the gate); #157 and #158 proposed by the lane |
-| 6 | Evidence manifest of every authoritative run (candidate tree, legacy revision, simulator hash, spec revision, toolchain, lock, suites, executor, crypto backend) | `specte-rs-evidence` | #82. In course: the lane (`w16:p49`, `tools/evidence-manifest`), started 15:50Z: the tool, its tests and the first records of today; the rule of the gate stays with the owner |
-| 7 | Gate correctness: bounded false-green regression tests for the Robot step, counts, stale outputs, skips, timeouts, build status, stale binaries, the integrated tree | `specte-rs-gate-tests` | #90, #110. In course: the lane `specte-rs-gate-tests` (`w16:p46`), **paused at 14:50Z** (the rate limit of the plan) with six files uncommitted and #167 a draft. Its change to `tools/gate.sh` is an offer for the owner (D1): it is not merged in this window |
+| 6 | Evidence manifest of every authoritative run (candidate tree, legacy revision, simulator hash, spec revision, toolchain, lock, suites, executor, crypto backend) | `specte-rs-evidence` | #82. **Done 17:50Z**: #174 merged (`tools/manifest.py`: one manifest per run, each field with the file it was read from; 53 tests; three manifests of today under `docs/coordination/runs/`). A second session's review found 23 defects in two passes, three of them ways to a false green, each closed with a test that failed before it. The rule of the gate stays with the owner: #180 (D1). Three small things found at the first use are on #82 |
+| 7 | Gate correctness: bounded false-green regression tests for the Robot step, counts, stale outputs, skips, timeouts, build status, stale binaries, the integrated tree | `specte-rs-gate-tests` | #90, #110. Not finished: the lane `specte-rs-gate-tests` (`w16:p46`), **paused at 14:50Z** (the rate limit of the plan) and not resumed; #167 a draft. Its six files that were not committed are banked at 17:26Z by the coordinator on `tools/gate-false-greens-change` (`49ddd61`, pushed); #167 still names the branch `tools/gate-false-greens` (`18572a3`). Its change to `tools/gate.sh` is an offer for the owner (D1): it is not merged in this window |
 | 8 | The second host as a deterministic worker, measured; a persisted job queue with immutable inputs | `specte-rs-second-host` | #55, #58. **First slice landed 13:32Z** (the lane `mission-hw`, #159): one command builds the image of a commit on the second host, 44 s there once prepared (`second_host.py`, 16 tests). The queue is not begun |
 | 9 | Persistence that is safe to build now (non-secret settings, atomic writes, corruption and deletion); one decision record for the rest | `specte-rs-persistence` | new issue |
 | 10 | Milestone 4: the QR rig (GM65, S20), the crates for QR and BC-UR, the steps that need a hand on #39 | `specte-rs-qr-rig` | #57 |
 | 11 | UX polish of the journeys: scrolling, clipping, long strings, errors; `take_clicked()` verified before any change | `specte-rs-ux-polish` | #72, #124 |
-| 12 | The surviving planted defects: tests that see a missing side effect, a wrong guard, an incomplete observation | `specte-rs-mutation` | #61, #94. In course: the lane (`w16:p4A`, `research/mutants-under-every-test`), started 15:51Z: the mutants of `rust/model` that survive every test of the crate, the tests that see them, the seven defects of the tool |
+| 12 | The surviving planted defects: tests that see a missing side effect, a wrong guard, an incomplete observation | `specte-rs-mutation` | #61, #94. In course: the lane (`w16:p4A`), started 15:51Z; #179 a draft with its handover written and its independent review in course since 17:41Z. What it says: of 452 mutants of `rust/model`, 225 were seen by the crate's tests and 102 alive under everything; seven tests more see 23 of them (248 seen, 79 alive); the tool's seven defects each with a test |
 | 13 | Simulator throughput measured, then sharded | `specte-rs-sim-throughput` | #58. **First slice 15:42Z**: #168 (the Hermes lane): the three story suites on four loopbacks in 222 s, where the board takes 38 minutes (`rust/board/tools/loopback_shard.py`). The steps of the gate itself are not sharded |
 | 14 | The board asks what #147 closes: the `reset` journey sends the words of the host to a device without a PIN, and taps nothing | coordinator, by hand | **Done 13:45Z**: #156 and #160 (on the image before #147 the request opened a panel over the PIN pad) |
+| 15 | The four security invariants that have no test of their own (work units 3 to 6 of the obligations ledger: what `unload` forgets, what a new key needs, that nothing is kept, that a framebuffer that cannot be read is an error and not an acknowledgement) | `specte-rs-invariants` | #145, #59. In course: the lane (`w16:p4C`), started 17:51Z; #184 a draft from 18:25Z |
+| 16 | The runner of the stories on a board judges a step without an action, and a request of the host with a `confirm` | `specte-rs-stories-runner` | #54. In course: the lane (`w16:p4B`), started 17:46Z. After it: `legacy_v1` again on the board (the coordinator) |
+| 17 | The 31 stories that no run on the board had run yet, on the image of `main` | coordinator, by hand (`hw_worker.py`, `run_stories.py --stories`) | #54. **Done 17:43Z, with a finding**: `research` 1 pass (`edge.xpub-repeat`, 124 of 124 steps); `divergences_v1` 4 pass, 2 skipped at a step that needs a card; `legacy_v1` 1 pass, 7 that fail at their host step and 16 not judged, both for two defects of the runner (unit 16). On this image, of 132 stories: 102 pass on the board, 7 wait for a card, 23 are not judged there |
+| 18 | The traces of the three suites on the board against those of the loopback of the second host | coordinator, by hand | #54, #56. **Done 18:20Z**: 101 stories equal, step for step (1,431 steps: 665 actions, 766 screens), with the limit that the loopback's binary is named and its source is not (`docs/research/experiments/2026-12-10-board-and-loopback-same-traces.md`) |
 
 The owner's split of agent effort, to be kept in view at each wake: about 35 % genuine
 Specter-DIY functionality, 25 % transaction review, session security and persistence, 20 %
@@ -428,3 +432,93 @@ the next units.
     gate-tests lane resumed when a place beside the coordinator frees; the close-out of the
     window: the last image on the board verified, the ledger (checkpoint 5), the dispositions
     on #56.
+ - 2026-12-10T18:40Z, checkpoint 5 (11 h 45 min in: the close of the twelve hours the owner
+   named). **`main` at `0dd30f2`, and this note after it.** The board: on the image of `eb0d4eb`
+   (`3227c742…`, 1,675,644 bytes, crc32 `0xce70afa3`) since 16:11Z, **up and free**; three
+   complete runs on that image and the one before it in the afternoon (below). **The firmware of
+   `main` has not changed since #153: the image built at `ce72164` and the image built at
+   `eb0d4eb` have the same sha256 (`3227c742…`), and from `eb0d4eb` to `0dd30f2` nothing changed
+   outside `docs/` and `tools/`. So the board is on the firmware of `main`.**
+   - **Milestones.** 1 done (#53). 2: made again on the image of `eb0d4eb` (96 pass, 0 fail,
+     5 skipped of 101), **and the 31 stories that no run on the board had run yet ran at 17:20 to
+     17:43 UTC**: the story of #153 passes (124 of 124 steps); five more pass; two more wait for
+     a card; 23 are not judged there for two defects of the runner, not of the device (the
+     traces show every screen the stories expect). So, on this image, of the 132 stories: **102
+     pass on the board, 7 wait for a card, 23 wait for the runner** (#54). 3 ("it runs by
+     itself"): this window is its proof run, twenty-one merges by the coordinator's wakes, each
+     with the gate on the union and the evidence on the pull request. **And the board and the
+     loopback of the second host give the same traces for the 101 stories of the three suites,
+     step for step.** 4 (the QR rig): not begun here; the QR and the USB wire are with the
+     Hermes session `w16:p48` (#178 a draft).
+   - **Merges since checkpoint 4 (three):** #175 (16:22Z, that note), #183 (17:25Z, the record
+     of the two runs on the board, with the files of both) and #174 (17:50Z, `tools/manifest.py`
+     and its tests). Since the open: twenty-one; `main` has 25 commits more than at the open.
+   - **The board in the afternoon.** On the image with #154 alone (`6ae223f`, 15:18Z to 16:08Z,
+     one write) and on the image of `eb0d4eb` (16:11Z to 17:01Z, one write): the journeys 12 of
+     12 each time; the table of the host 23 requests, 32 checks; the suites 96 pass, 0 fail,
+     5 skipped. The table reads the same on the two images and as before #154: 20 rows word for
+     word, three answers differing in random or derived values only. A third time on the same
+     image at 17:13Z (no write: the board already ran it): the journeys 12 of 12, then the 31
+     stories. The record is `docs/research/experiments/2026-12-10-two-images-of-main-on-the-board.md`
+     (#183).
+   - **The board and the loopback.** The verify job of the Hermes session ran the three suites on
+     the loopback of the second host at 15:50Z; the coordinator compared its 101 traces with the
+     board's of 16:24Z to 17:01Z: equal, step for step (1,431 steps: 665 actions, 766 screens),
+     with four controls on the comparator. **The limit:** that job's step that should have built
+     the loopback stopped at its own command line (`loopback-build rc=1`), and the suites ran on
+     a binary that was already there: its sha256 is known, its source is not. The script is
+     corrected since (the later runs on that host say `rc=0`). The note says it:
+     `docs/research/experiments/2026-12-10-board-and-loopback-same-traces.md`, with the script
+     and its result.
+   - **`tools/manifest.py` (#174).** The manifests of the two runs of the afternoon on the image
+     of `eb0d4eb` are made with it and committed here. Three small things found at the first
+     use are on #82: the command lines of `docs/coordination/README.md` named a word `build`
+     that the tool has not (corrected here); the reading of the lines of a log does not know the
+     line of a story that could not be judged, so the readings of `legacy_v1` disagree and its
+     counts are `null` (the safe side); and a suite whose stories were not all judged is still
+     `complete: true`, which says that the log ended.
+   - **Lanes.** `specte-rs-evidence` closed at 17:50Z (D2: its pull request merged; worktree
+     and branch removed; it built nothing). `specte-rs-gate-tests`: not resumed; its six files
+     that were not committed are banked by the coordinator at 17:26Z and pushed
+     (`tools/gate-false-greens-change`, `49ddd61`); #167 names the earlier branch. Three lanes
+     in course at 18:35Z, the most the memory of the host allows (3.6 GB available with them):
+     `specte-rs-mutation` (#179: its handover is written, its independent review runs since
+     17:41Z), `specte-rs-stories-runner` (17:46Z) and `specte-rs-invariants` (17:51Z; #184 a
+     draft from 18:25Z). The invariants lane is the one that waited for a place from 17:05Z.
+   - **The rate limit of the plan** fell once more: on the invariants lane at 18:15Z (one
+     refusal, three minutes).
+   - **GitHub answered 500 to the creation of a pull request from 17:07Z to 17:18Z** (eleven
+     minutes; fourteen attempts, two branches, short and long bodies; issue comments went
+     through).
+     The record of the board was opened at 17:18Z (#183). No pull request was lost.
+   - **A slip of the coordinator, caught before `main`.** The first draft of the note of #183
+     carried numbers written from memory (the end of the journeys of the first run; what the row
+     `sign` sends; the commit of the image before). Each was read back from the files of the
+     runs and corrected before the commit. The rule stands: a number goes into a record from
+     the file that holds it.
+   - Simulator results: the gate of each of the three merges, PASS. Independent verification:
+     on the board, the journeys, the table, the suites and the 31 stories; the traces of the
+     board against those of the loopback; on the host, by hand on each union: the 53 tests of
+     `tools/test_manifest.py` in two time zones, `tools/manifest.py --check` on the three
+     manifests, against checkouts of the commits they name where they name one (every fact
+     that can be compared agrees), `tools/test_timings.py` (6), `tools/test_obligations.py` (30),
+     `rust/board/tools/test_build_image.py` (12), `tools/obligations.py --check`.
+   - Open failures: none. **Open for the owner:** #149 (four points); the offers that need the
+     owner's word (D1): #148, #170, **#180** (new: the gate asks which legacy oracle it runs),
+     #173 (a recovery session's); #167 (paused); #82 (the reference firmware and the rule of
+     the gate, and the three small things of the manifest); #157 and #158; the words of
+     `INV.review-read-whole`; what is on #144 as not done; **#54** (seven stories wait for a
+     card on this board; the 23 that wait for the runner); and, from #179 when it lands: of 117
+     kills under the stories, 92 are stories that go through a stand-in of
+     `tests/fallbacks.json`, which is worth the look of the owner of the stories.
+   - Other sessions on this repository: the Hermes session `w16:p48` (#172 the storage seam and
+     #178 the USB wire, both drafts in course; its verify job on `main` commits), a recovery
+     session (#173), the lane `mission-hw` (`w16:p3X`). Queues of this coordinator: none.
+     Memory: 3.6 GB available with three lanes. Disk: 80 GB free.
+   - **Next.** The pull requests of the lanes at the wakes (#179, the runner's, #184), each
+     with the gate and what is run by hand; `legacy_v1` on the board again once the runner is
+     fixed (24 verdicts expected); #172 and #178 when the Hermes session leaves them ready (a
+     change to the firmware: the gate, then the board, then the image of `main` compared by its
+     sha256). The twelve hours are met at 18:55Z; the coordinator stays to the owner's word or
+     to the end of the twenty-four hours (06:55Z), lets the lanes in course end and integrates
+     them, and starts no lane after 04:30Z.
