@@ -10,7 +10,7 @@
 use std::collections::HashSet;
 
 use serde_json::Value as J;
-use specte_device::wire::{take, Command, Receiver, Sender, Written, ACK, EOL};
+use specte_device::wire::{take, Command, Receiver, Sender, Taken, Written, ACK, EOL};
 
 const VECTORS: &str = include_str!("wire_vectors.json");
 const CASES: usize = 32;
@@ -54,11 +54,13 @@ fn the_vectors_say_which_oracle_made_them() {
 fn replay(case: &J) -> Result<(), String> {
     let writes = case["writes"].as_array().expect("the writes");
     let exchanges = case["exchanges"].as_array().expect("the exchanges");
+    // the recordings of the oracle are replayed as the legacy took them: with no limit
     let mut receiver = Receiver::new();
     let mut written = Written::default();
     let mut made = 0;
     for (write, data) in writes.iter().enumerate() {
-        let Some(command) = receiver.push(&bytes_of(data.as_str().expect("a write"))) else {
+        let Taken::Command(command) = receiver.push(&bytes_of(data.as_str().expect("a write")))
+        else {
             continue;
         };
         let exchange = exchanges.get(made).ok_or_else(|| {

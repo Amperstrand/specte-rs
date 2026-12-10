@@ -353,7 +353,10 @@ mnemonic, a wallet file, an address to verify) and nothing of the console: `!fb`
 `!wipe`, `quit` and a line of JSON are, to it, requests no app knows. The console line is for
 developing; this port is what a wallet speaks to. Its vectors are the bytes the legacy
 simulator wrote (`device/tests/wire_vectors.json`), and `tools/usb_wire.py` records, replays
-and proves them against the port.
+and proves them against the port. A command may hold at most 1,048,576 bytes on this port; a
+longer one is acknowledged and then answered `error: command too long`. That limit is the
+port's, with its reason where it is named (`LIMIT`, `device/examples/loopback/usb.rs`): the
+legacy writes the command to a file on its card and has none of its own.
 
 One of two commands puts a device on the address. Run both and the second to bind finds the
 address taken: the console tool then starts its device without its wire and says so on its

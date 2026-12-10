@@ -38,6 +38,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -449,6 +450,85 @@ class OneRequestAtATime(WithAPort, unittest.TestCase):
         refused = [event for event in events if event.get("event") == "host"]
         self.assertEqual([event["result"] for event in refused], ["error: User cancelled"])
         self.assertEqual(self.asks(b"getlabel\r\n"), [f"{ACK}Specter-DIY\r\n"], "the wire is free again")
+
+
+def limit_of_the_port() -> int:
+    """The most one command may hold on the port, read from where the loopback names it
+    (`LIMIT` in examples/loopback/usb.rs): a choice of the port, with its reason there."""
+    source = (EXAMPLE.parent / "loopback" / "usb.rs").read_text()
+    match = re.search(r"pub const LIMIT: usize = ([0-9 *]+);", source)
+    assert match, "the loopback names its LIMIT"
+    value = 1
+    for factor in match.group(1).split("*"):
+        value *= int(factor)
+    return value
+
+
+class TheLimitOfThePort(WithAPort, unittest.TestCase):
+    """A command may hold at most `LIMIT` bytes on the port: the port's choice, not the
+    legacy's (it writes the command to a file on its card and has no limit of its own). A host
+    that sends bytes with no end is answered in the form of the legacy's errors, the memory of
+    the device does not follow what the host sends, and the wire works again after the end of
+    that command. (The host was rebooted on 2026-12-10 after a test binary of another lane grew
+    to 19.9 GB: a server any process can talk to is bounded.)"""
+
+    FLOOD = 64 * 1024 * 1024
+    # What the device may grow while it is flooded: the limit, twice over for the doubling of
+    # the buffer that holds the command, and twice over again for the allocator's own slack.
+    SLACK = 8
+
+    def resident_kib(self) -> int:
+        """The bytes resident of the loopback, as the kernel counts them."""
+        pid = self.port.port.child.pid
+        with open(f"/proc/{pid}/status", encoding="ascii") as status:
+            for line in status:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1])
+        self.fail(f"no VmRSS in the status of the loopback ({pid})")
+
+    def read_lines(self, sock: socket.socket, lines: int, seconds: float = 20.0) -> bytes:
+        sock.settimeout(seconds)
+        came = b""
+        while came.count(b"\r\n") < lines:
+            data = sock.recv(65536)
+            if not data:
+                break
+            came += data
+        return came
+
+    def test_a_host_that_sends_64_mib_with_no_end_is_answered_and_the_device_stays_flat(self) -> None:
+        limit = limit_of_the_port()
+        self.assertGreater(limit, 136_192, "room for the PSBT of 300 inputs the note measures")
+        self.assertGreater(self.FLOOD, 32 * limit, "the flood is far past the limit")
+        bound_kib = limit * self.SLACK // 1024
+        before = self.resident_kib()
+        sock = socket.create_connection(self.port.address, timeout=120)
+        try:
+            chunk = b"x" * 65536
+            began = time.monotonic()
+            for _ in range(self.FLOOD // len(chunk)):
+                sock.sendall(chunk)
+            took = time.monotonic() - began
+            time.sleep(0.5)  # what the kernel still holds of the flood is read and dropped
+            after = self.resident_kib()
+            # first what is measured, so that a port without the limit fails on its memory and
+            # not on a wait for an answer that never comes
+            self.assertLessEqual(
+                after - before, bound_kib,
+                f"the device holds {after - before} KiB more after {self.FLOOD >> 20} MiB sent with no end "
+                f"in {took:.1f} s (resident {before} to {after} KiB): the limit of {limit} bytes is not kept",
+            )
+            self.assertEqual(self.read_lines(sock, 2), b"ACK\r\nerror: command too long\r\n")
+            # the end of that command starts the wire again, and the next command is taken
+            # whole even where it comes in two reads (a pause between them keeps them two)
+            sock.sendall(b"\r\n")
+            time.sleep(0.3)
+            sock.sendall(b"getla")
+            time.sleep(0.3)
+            sock.sendall(b"bel\r\n")
+            self.assertEqual(self.read_lines(sock, 2), b"ACK\r\nSpecter-DIY\r\n")
+        finally:
+            sock.close()
 
 
 class TheLegacyClientOverASerialPort(WithAPort, unittest.TestCase):

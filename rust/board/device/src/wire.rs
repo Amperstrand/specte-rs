@@ -18,6 +18,8 @@
 //!   data and then `\r\n` (`respond`).
 //! - The empty command is answered with an empty line before the manager is asked (usb.py:70-73):
 //!   [`take`] says which a command is.
+//! - A limit on the bytes of one command is not the legacy's (usb.py:117: a file, with the room
+//!   the card has): [`Receiver::new`] has none, [`Receiver::with_limit`] is a port's choice.
 //!
 //! The answers the simulator wrote for a list of commands are recorded in
 //! `tests/wire_vectors.json` and replayed against this codec by `tests/wire.rs`.
@@ -63,42 +65,111 @@ fn after_last<'a>(haystack: &'a [u8], part: &[u8]) -> Option<&'a [u8]> {
     Some(rest)
 }
 
+/// What one read of the port brought, for the device (usb.py:158-162).
+#[derive(Debug, PartialEq, Eq)]
+pub enum Taken {
+    /// The command under way is not complete: nothing is ready.
+    Nothing,
+    /// A command is ready: its bytes, without their end.
+    Command(Vec<u8>),
+    /// The command under way went over the limit of the receiver
+    /// ([`Receiver::with_limit`]). It is not a command: nothing of it is kept, and the
+    /// receiver drops what comes until the end of it.
+    TooLong,
+}
+
 /// The receiving side: what the port brought of the command under way.
 ///
-/// It is the legacy's file `<path>/data` (usb.py:117): empty when no command is under way. As
-/// the file, it keeps the whole command and has no bound of its own, and nothing here gives it
-/// one: a host that sends bytes with no end grows it until the allocator fails. The loopback on
-/// a host has it so; the unit that puts the wire on a board has to bound it there (the console's
-/// `LineReader` drops a line over 4,096 bytes).
-#[derive(Debug, Default)]
+/// It is the legacy's file `<path>/data` (usb.py:117): empty when no command is under way.
+/// [`Receiver::new`] is as the legacy: the file has no limit of its own, so the receiver has
+/// none, and it keeps the whole command. That is for where the legacy's behaviour is replayed
+/// (the recordings of the oracle) and for nothing that a host can reach: a host that sends
+/// bytes with no end would grow it until the allocator fails. [`Receiver::with_limit`] bounds
+/// the bytes of one command, which is a choice of a port and not of the legacy. Past the limit
+/// the receiver says [`Taken::TooLong`] at once, keeps nothing of that command, and drops what
+/// comes until its end: that end starts over, with what follows it, as the doubled end does.
+#[derive(Debug)]
 pub struct Receiver {
     data: Vec<u8>,
+    /// The most one command may hold, in bytes; `None` is the legacy's: no limit.
+    limit: Option<usize>,
+    /// A command went over the limit: what comes is dropped until its end.
+    dropping: bool,
 }
 
 impl Receiver {
+    /// As the legacy (usb.py:117: a file, with the room the card has): no limit on the bytes
+    /// of one command.
     pub const fn new() -> Receiver {
-        Receiver { data: Vec::new() }
+        Receiver {
+            data: Vec::new(),
+            limit: None,
+            dropping: false,
+        }
     }
 
-    /// One read of the port, at most [`READ`] bytes. `Some(command)` when the read completed
-    /// one: the command without its end, which is the legacy's file read back (usb.py:165);
-    /// the device is ready for the next.
+    /// With a limit on the bytes of one command, its end not counted: a command over it is
+    /// not taken, and the receiver says [`Taken::TooLong`] as soon as it knows, which is
+    /// before the end of that command when the limit is crossed by a read that holds no end.
+    pub const fn with_limit(limit: usize) -> Receiver {
+        Receiver {
+            data: Vec::new(),
+            limit: Some(limit),
+            dropping: false,
+        }
+    }
+
+    /// One read of the port, at most [`READ`] bytes. [`Taken::Command`] when the read
+    /// completed one: the command without its end, which is the legacy's file read back
+    /// (usb.py:165); the device is ready for the next.
     ///
     /// What one read holds decides, as it does for the legacy: a `\r\n` that comes in two
     /// reads is two commands there, the second empty.
-    pub fn push(&mut self, read: &[u8]) -> Option<Vec<u8>> {
+    pub fn push(&mut self, read: &[u8]) -> Taken {
         debug_assert!(
             read.len() <= READ,
             "the port is read {READ} bytes at a time (usb.py:110)"
         );
         // if we didn't get anything - return
         if read.is_empty() {
-            return None;
+            return Taken::Nothing;
+        }
+        if self.dropping {
+            // check if we don't have EOL in the data: the command that went over the limit
+            // is not ended yet
+            if !read.iter().any(|byte| matches!(byte, b'\n' | b'\r')) {
+                return Taken::Nothing;
+            }
+            // it ends in this read: the receiver is ready again, whatever it finds in it
+            self.dropping = false;
+            if has_doubled_end(read) {
+                // the host starts over, as anywhere (usb.py:128-134): nothing is held
+                return self.of_the_legacy(read);
+            }
+            // the first end of this read ends the command that was too long: its own end
+            // is not a command, and what follows it is a read of its own
+            return match first_end(read) {
+                Some(after) => self.of_the_legacy(&read[after..]),
+                None => {
+                    self.dropping = true;
+                    Taken::Nothing
+                }
+            };
+        }
+        self.of_the_legacy(read)
+    }
+
+    /// The rule of the legacy for one read (`read_to_file`, usb.py:110-149), from what is held,
+    /// with the limit of the receiver over it.
+    fn of_the_legacy(&mut self, read: &[u8]) -> Taken {
+        // if we didn't get anything - return
+        if read.is_empty() {
+            return Taken::Nothing;
         }
         // check if we don't have EOL in the data
         if !read.iter().any(|byte| matches!(byte, b'\n' | b'\r')) {
             self.data.extend_from_slice(read);
-            return None;
+            return self.kept();
         }
         // if we do - there is a command
         let mut res = read;
@@ -106,19 +177,15 @@ impl Receiver {
             for eol in ENDS {
                 // check if we have two EOL at once: the host wants to start over
                 // (eol * 2, usb.py:128)
-                const LONGEST: usize = 2;
-                let mut twice = [0u8; LONGEST * 2];
-                twice[..eol.len()].copy_from_slice(eol);
-                twice[eol.len()..2 * eol.len()].copy_from_slice(eol);
-                let twice = &twice[..2 * eol.len()];
-                if let Some(rest) = after_last(res, twice) {
+                let (twice, len) = twice(eol);
+                if let Some(rest) = after_last(res, &twice[..len]) {
                     // cleanup and start over; this is the part we care about: arr[-1]
                     self.data.clear();
                     res = rest;
                     // if command is not complete yet we write and return
                     if find(res, eol).is_none() {
                         self.data.extend_from_slice(res);
-                        return None;
+                        return self.kept();
                     }
                 }
                 if let Some(at) = find(res, eol) {
@@ -131,8 +198,63 @@ impl Receiver {
             unreachable!("a read with an end of a line has one of the three")
         };
         self.data.extend_from_slice(line);
-        Some(core::mem::take(&mut self.data))
+        // the end of the command is in this read: over the limit, nothing is left to drop
+        if self.over_the_limit() {
+            return self.too_long(true);
+        }
+        Taken::Command(core::mem::take(&mut self.data))
     }
+
+    /// What is held when no end came in the read: kept, or said too long.
+    fn kept(&mut self) -> Taken {
+        if self.over_the_limit() {
+            return self.too_long(false);
+        }
+        Taken::Nothing
+    }
+
+    /// Whether the command under way is over the limit of the receiver.
+    fn over_the_limit(&self) -> bool {
+        self.limit.is_some_and(|limit| self.data.len() > limit)
+    }
+
+    /// Past the limit: nothing of the command is kept. `ended` says its end came in the read,
+    /// so there is nothing left to drop.
+    fn too_long(&mut self, ended: bool) -> Taken {
+        self.data.clear();
+        self.dropping = !ended;
+        Taken::TooLong
+    }
+}
+
+/// `eol * 2` (usb.py:128), in an array as long as the longest of them doubled: said with its length.
+fn twice(eol: &[u8]) -> ([u8; 2 * 2], usize) {
+    let mut out = [0u8; 2 * 2];
+    out[..eol.len()].copy_from_slice(eol);
+    out[eol.len()..2 * eol.len()].copy_from_slice(eol);
+    (out, 2 * eol.len())
+}
+
+/// Whether the read holds an end of a line doubled, of any of the three kinds.
+fn has_doubled_end(read: &[u8]) -> bool {
+    ENDS.iter().any(|eol| {
+        let (twice, len) = twice(eol);
+        after_last(read, &twice[..len]).is_some()
+    })
+}
+
+/// Where the first end of a line in `read` ends: the earliest by its place, a `\r\n` before
+/// the `\r` alone. `None` when the read holds none.
+fn first_end(read: &[u8]) -> Option<usize> {
+    let mut first: Option<(usize, usize)> = None;
+    for eol in ENDS {
+        if let Some(at) = find(read, eol) {
+            if first.is_none_or(|(start, _)| at < start) {
+                first = Some((at, at + eol.len()));
+            }
+        }
+    }
+    first.map(|(_, after)| after)
 }
 
 /// Where the device writes: the legacy's `self.usb.write`, called once for each of its calls
@@ -236,7 +358,7 @@ mod tests {
     use alloc::vec::Vec;
 
     fn ready(writes: &[&[u8]]) -> Option<Vec<u8>> {
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         let mut line = None;
         for write in writes {
             assert!(
@@ -246,6 +368,24 @@ mod tests {
             line = receiver.push(write);
         }
         line
+    }
+
+    /// The legacy's receiver, with no limit, read as the tests of its rule always have: a
+    /// command, or nothing. (The limit is [`Receiver::with_limit`], tested apart.)
+    struct Legacy(Receiver);
+
+    impl Legacy {
+        fn new() -> Legacy {
+            Legacy(Receiver::new())
+        }
+
+        fn push(&mut self, read: &[u8]) -> Option<Vec<u8>> {
+            match self.0.push(read) {
+                Taken::Nothing => None,
+                Taken::Command(command) => Some(command),
+                Taken::TooLong => panic!("the legacy's receiver has no limit"),
+            }
+        }
     }
 
     fn sent(answer: impl Fn(&mut Sender)) -> Written {
@@ -258,7 +398,7 @@ mod tests {
     #[test]
     fn a_read_without_an_end_is_kept_and_no_command_is_ready() {
         // usb.py:119-121: "if we don't have EOL in the data" the read is written to the file
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         assert_eq!(receiver.push(b"fingerprint"), None);
         assert_eq!(receiver.push(b" xxxxxxxxxx"), None);
         assert_eq!(
@@ -275,7 +415,7 @@ mod tests {
     /// not a command (usb.py:112-113, :140-149).
     #[test]
     fn a_command_is_ready_when_its_end_comes_and_an_empty_read_gives_nothing() {
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         assert_eq!(receiver.push(b"finger"), None);
         assert_eq!(receiver.push(b"print\r"), Some(b"fingerprint".to_vec()));
         assert_eq!(receiver.push(b""), None);
@@ -338,7 +478,7 @@ mod tests {
     #[test]
     fn a_doubled_end_starts_over() {
         // \n\n
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         assert_eq!(receiver.push(b"finger"), None, "a command under way");
         assert_eq!(
             receiver.push(b"print\n\naddwa"),
@@ -351,14 +491,14 @@ mod tests {
         );
 
         // \r\r
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         assert_eq!(
             receiver.push(b"junk\r\rfingerprint\r"),
             Some(b"fingerprint".to_vec())
         );
 
         // \r\n\r\n: the client's own way of asking (hwidevice.py:265-271, `prepare_cmd`)
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         assert_eq!(
             receiver.push(b"junk\r\n\r\nfingerprint\r\n"),
             Some(b"fingerprint".to_vec())
@@ -369,7 +509,7 @@ mod tests {
     /// (usb.py:135-139).
     #[test]
     fn what_follows_a_doubled_end_is_kept_when_it_has_no_end_yet() {
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         assert_eq!(receiver.push(b"old\r\n\r\nfinger"), None);
         assert_eq!(receiver.push(b"print\r\n"), Some(b"fingerprint".to_vec()));
     }
@@ -401,7 +541,7 @@ mod tests {
     /// A read of nothing is not a command (usb.py:111-113).
     #[test]
     fn nothing_read_gives_no_command() {
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         assert_eq!(receiver.push(b""), None);
         assert_eq!(
             receiver.push(b"fingerprint\r\n").as_deref(),
@@ -416,7 +556,7 @@ mod tests {
         assert_eq!(ready(&[b"\n"]), Some(Vec::new()));
         // the start-over alone leaves an empty command under way, not a ready one
         // (usb.py:135-139: the part after the doubled end has no end, so it is kept)
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         assert_eq!(receiver.push(b"\r\n\r\n"), None);
         assert_eq!(receiver.push(b"\r\n"), Some(Vec::new()));
         assert_eq!(
@@ -432,7 +572,7 @@ mod tests {
     /// empty command the line feed makes (usb.py:141).
     #[test]
     fn an_end_that_comes_in_two_reads_ends_two_commands() {
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         assert_eq!(
             receiver.push(b"fingerprint\r"),
             Some(b"fingerprint".to_vec())
@@ -444,7 +584,7 @@ mod tests {
     /// transport's to keep, so it is checked in debug builds alone.
     #[test]
     fn a_read_is_at_most_64_bytes() {
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         assert_eq!(
             receiver.push(&[b'x'; READ]),
             None,
@@ -457,13 +597,135 @@ mod tests {
         );
         let too_long = [b'x'; READ + 1];
         let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            let mut receiver = Receiver::new();
+            let mut receiver = Legacy::new();
             receiver.push(&too_long)
         }));
         assert!(
             refused.is_err(),
             "a read of 65 bytes is not a read of the port"
         );
+    }
+
+    /// Past the limit the receiver says so at once, before any end, keeps nothing, and drops
+    /// what comes until the end of that command. That end is no command, and the tail of the
+    /// command before it is not either: the receiver is ready again, with what follows.
+    #[test]
+    fn a_command_over_the_limit_is_said_at_the_limit_and_dropped_to_its_end() {
+        let mut receiver = Receiver::with_limit(8);
+        assert_eq!(
+            receiver.push(b"12345678"),
+            Taken::Nothing,
+            "at the limit is not over it"
+        );
+        assert_eq!(
+            receiver.push(b"9"),
+            Taken::TooLong,
+            "the ninth byte: said at once, with no end in sight"
+        );
+        assert_eq!(
+            receiver.push(b"abc"),
+            Taken::Nothing,
+            "dropped: the command is not ended"
+        );
+        assert_eq!(
+            receiver.push(b"def\r\n"),
+            Taken::Nothing,
+            "its end is no command, and its tail before the end is not either"
+        );
+        assert_eq!(
+            receiver.push(b"getlabel\r\n"),
+            Taken::Command(b"getlabel".to_vec()),
+            "ready again, with what follows"
+        );
+    }
+
+    /// A command that goes over the limit within one read is said once, and nothing is dropped
+    /// after it: its end came in that read, and the rest of the read is thrown away as the
+    /// legacy throws it (usb.py:143-145).
+    #[test]
+    fn a_command_over_the_limit_in_one_read_is_said_once() {
+        let mut receiver = Receiver::with_limit(8);
+        assert_eq!(receiver.push(b"123456789\r\ngetlabel\r\n"), Taken::TooLong);
+        assert_eq!(
+            receiver.push(b"getlabel\r\n"),
+            Taken::Command(b"getlabel".to_vec())
+        );
+    }
+
+    /// The end of a dropped command starts over: what follows it is a read of its own, and the
+    /// client's form (the doubled end, `hwidevice.py:265-271`) works as it does anywhere.
+    #[test]
+    fn the_end_of_a_dropped_command_starts_over_with_what_follows() {
+        let mut receiver = Receiver::with_limit(8);
+        assert_eq!(receiver.push(b"123456789"), Taken::TooLong);
+        assert_eq!(
+            receiver.push(b"\r\ngetlabel\r\n"),
+            Taken::Command(b"getlabel".to_vec())
+        );
+        let mut receiver = Receiver::with_limit(8);
+        assert_eq!(receiver.push(b"123456789"), Taken::TooLong);
+        assert_eq!(
+            receiver.push(b"tail\r\n\r\ngetlabel\r\n"),
+            Taken::Command(b"getlabel".to_vec())
+        );
+        // and what follows can itself be a command under way
+        let mut receiver = Receiver::with_limit(8);
+        assert_eq!(receiver.push(b"123456789"), Taken::TooLong);
+        assert_eq!(receiver.push(b"\r\ngetla"), Taken::Nothing);
+        assert_eq!(
+            receiver.push(b"bel\r\n"),
+            Taken::Command(b"getlabel".to_vec())
+        );
+    }
+
+    /// A command of exactly the limit is a command (the end is not counted); one byte more
+    /// is not.
+    #[test]
+    fn a_command_of_the_limit_is_taken_and_one_byte_more_is_not() {
+        let mut receiver = Receiver::with_limit(8);
+        assert_eq!(
+            receiver.push(b"12345678\r\n"),
+            Taken::Command(b"12345678".to_vec())
+        );
+        assert_eq!(receiver.push(b"123456789\r\n"), Taken::TooLong);
+        // the start-over drops what was under way before the limit is ever reached
+        let mut receiver = Receiver::with_limit(8);
+        assert_eq!(receiver.push(b"12345678"), Taken::Nothing);
+        assert_eq!(
+            receiver.push(b"90\r\n\r\ngetlabel\r\n"),
+            Taken::Command(b"getlabel".to_vec())
+        );
+    }
+
+    /// What follows the end of a dropped command is under the limit too.
+    #[test]
+    fn what_follows_a_dropped_command_is_under_the_limit_too() {
+        let mut receiver = Receiver::with_limit(8);
+        assert_eq!(receiver.push(b"123456789"), Taken::TooLong);
+        assert_eq!(
+            receiver.push(b"\r\n123456789\r\n"),
+            Taken::TooLong,
+            "the next command is over the limit as well: said, and nothing dropped after"
+        );
+        assert_eq!(
+            receiver.push(b"getlabel\r\n"),
+            Taken::Command(b"getlabel".to_vec())
+        );
+    }
+
+    /// The legacy's receiver has no limit: a command as long as a host likes is kept whole.
+    #[test]
+    fn the_legacy_receiver_keeps_a_command_of_any_length() {
+        let long: Vec<u8> = (0..100_000u32).map(|n| b'a' + (n % 26) as u8).collect();
+        let mut receiver = Receiver::new();
+        for read in long.chunks(READ) {
+            assert_eq!(
+                receiver.push(read),
+                Taken::Nothing,
+                "nothing is ready before the end"
+            );
+        }
+        assert_eq!(receiver.push(b"\r\n"), Taken::Command(long));
     }
 
     /// The device writes its acknowledgement first (usb.py:15, :162).
@@ -624,7 +886,7 @@ mod tests {
     fn three_carriage_returns_start_over_and_end_an_empty_command() {
         // b"old\r\r\r".split(b"\r\r") is [b"old", b"\r"]: what follows the last doubled end is
         // one more end, which completes an empty command (usb.py:129-141)
-        let mut receiver = Receiver::new();
+        let mut receiver = Legacy::new();
         assert_eq!(receiver.push(b"old\r\r\r"), Some(Vec::new()));
         assert_eq!(receiver.push(b"new\r"), Some(b"new".to_vec()));
     }

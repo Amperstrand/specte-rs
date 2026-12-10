@@ -1,15 +1,15 @@
 # The firmware for the board (thumbv7em-none-eabihf), release, the feature wallet, built plainly in the worktree.
-# Made 2026-12-10T23:06:45Z on the tree of f64e44d, under ~/specte-virt/lanes/bounded.sh (6G), CARGO_BUILD_JOBS=4.
+# Made 2026-12-10T23:50:06Z on the working tree on top of 403879a (the commit of the lane on it holds exactly it), under ~/specte-virt/lanes/bounded.sh (6G), CARGO_BUILD_JOBS=4.
 # The profile is the board's workspace, rust/board/Cargo.toml (the workspace above, rust/Cargo.toml, does not govern a build run in rust/board):
 #   43:opt-level = "s"
 #   (the workspace above: 13:opt-level = "z")
 --- the codec in the crate (lib.rs: 1 line that declares it):
-    Finished `release` profile [optimized + debuginfo] target(s) in 11.96s
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.49s
    text	   data	    bss	    dec	    hex	filename
 1705444	     84	   8384	1713912	 1a26f8	/home/ubuntu/specte-virt/target/vusb/thumbv7em-none-eabihf/release/specte-board
 symbols of specte_device::wire in the image: 0; of specte_device::session, for contrast: 18
 --- the codec out the crate (lib.rs: 0 line that declares it):
-    Finished `release` profile [optimized + debuginfo] target(s) in 11.81s
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.39s
    text	   data	    bss	    dec	    hex	filename
 1705444	     84	   8384	1713912	 1a26f8	/home/ubuntu/specte-virt/target/vusb/thumbv7em-none-eabihf/release/specte-board
 symbols of specte_device::wire in the image: 0; of specte_device::session, for contrast: 18

@@ -1,23 +1,29 @@
 {
  "lane": "vusb, ai-legion-small, worktree ~/specte-virt/worktrees/specte-rs-vusb, branch board/usb-wire-protocol, pull request #178",
  "tree_the_evidence_ran_on": {
-  "commit": "8209ed37fa9bb90728186b835277cd3f3a52e979",
-  "what": "the merge of origin/main 37fb6b1 into the branch, after f1896c3 (the console tool mended); rust/board/tools/usb_wire.py is the same at the head"
+  "base": "403879a1f00f0f3575dcade13f8321927527164c (the merge of origin/main 10afdce)",
+  "what": "the working tree on it that became the head of the pull request, frozen before this run: the limit on the receiver of the port"
  },
  "main_merged": {
-  "37fb6b1": "37fb6b17fd6a5bfd8e94fbf60c88c141596c19d0"
+  "10afdce": "10afdce319cba0c74635955c1291d0ff590cd1b1"
  },
  "made_from": {
   "2a6c24c": "the commit of main the branch was made from"
  },
+ "the_tool": {
+  "path": "rust/board/tools/usb_wire.py",
+  "sha256": "25d64bcaa371835988202e32d948d632038098168d45b9414c0829aeeb134b6b",
+  "the copy beside the evidence": "usb_wire.py in this directory is the same file (cmp): it made this evidence"
+ },
  "the_runs_utc": {
-  "record": "began 2026-12-10T22:26:32Z, wrote the vectors at 2026-12-10T22:27:31Z",
-  "replay": "began 2026-12-10T22:28:41Z",
-  "prove": "began 2026-12-10T22:28:47Z",
-  "ended": "2026-12-10T22:30:48Z",
-  "readme_check": "2026-12-10T22:35Z",
-  "earlier_evidence": "of 16:55Z, 17:11Z and 19:00Z, replaced by this run",
-  "firmware_record": "2026-12-10T23:06Z (firmware.txt)"
+  "record": "began 2026-12-10T23:45:23Z, wrote the vectors at 2026-12-10T23:46:22Z",
+  "replay": "began 2026-12-10T23:47:31Z",
+  "prove": "began 2026-12-10T23:47:37Z",
+  "ended": "2026-12-10T23:49:40Z",
+  "the_limit": "the-limit.txt, made whole at 2026-12-10T23:56Z: the port with its limit, the port without it (the mutant), and a fault of the codec had and caught",
+  "readme_check": "2026-12-10T23:50:32Z",
+  "firmware_record": "firmware.txt, 2026-12-10T23:50:06Z",
+  "earlier_evidence": "of 16:55Z, 17:11Z, 19:00Z, 22:26Z and 23:32Z, replaced by this run (the first three are in the history of the directory)"
  },
  "under": "the memory ceiling of ~/specte-virt/lanes/bounded.sh (6G) and CARGO_BUILD_JOBS=4, since the reboot of the host at 21:52Z",
  "oracle": {
@@ -36,7 +42,7 @@
    "sha256": "38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e",
    "built": "2026-12-10 16:06"
   },
-  "recorded": "2026-12-10T22:27:31Z",
+  "recorded": "2026-12-10T23:46:22Z",
   "state": "the test mnemonic of the stories at its main menu, regtest; a label is set by one of the cases and stays for those after it"
  },
  "the_port": {
@@ -79,14 +85,21 @@
    "new": 0
   },
   "checks_of_the_proof": "27 of 27 true",
-  "twelve_transactions": "5 of 12 the same bytes; the port's R of 256 bits in 7, the oracle's in 0"
+  "twelve_transactions_this_run": "6 of 12 the same bytes; the port's R of 256 bits in 6, the oracle's in 0",
+  "twelve_transactions_five_runs": "33 of 60 the same bytes (8, 7, 7, 5, 6 of 12); the port's R high in the other 27; the oracle's in none",
+  "unit_tests_of_the_codec": "30 (six of the limit)"
+ },
+ "the_limit_of_the_port": {
+  "bytes": 1048576,
+  "why": "the-limit.txt and psbt-sizes.txt beside this file",
+  "measured": "the device grows 2060 KiB through a flood of 64 MiB and stays; without the limit 66572 KiB, and the test fails on that"
  },
  "firmware_release_wallet_feature": {
   "text": 1705444,
   "data": 84,
   "bss": 8384,
   "left_of_2097152": 391624,
-  "with_the_codec_out_of_the_crate": "the same figures (both built at this head); no symbol of specte_device::wire in the image",
+  "with_the_codec_out_of_the_crate": "the same figures (firmware.txt: both built on the same tree); no symbol of specte_device::wire in the image",
   "built": "cargo build --release -p specte-board --features wallet, plainly in the worktree, in rust/board: the profile of rust/board/Cargo.toml, opt-level = s (the workspace above, rust/Cargo.toml, has z and does not govern this build)"
  },
  "findings": {
@@ -99,6 +112,5 @@
   "tools/gate.sh (it runs at the integration)",
   "tools/status.py (the legacy's f469-disco submodule, where the harness takes embit, is not checked out under any reference root of this host)",
   "Sparrow, or any wallet software"
- ],
- "the_tool_after_the_run": "rust/board/tools/usb_wire.py changed after the run of the evidence in two things that touch neither record, nor replay, nor the result of prove on these vectors: an unused name (HELD) removed, and prove judging a held difference by is_an_issue, as the rest of the tool does (the issue is #176 in these vectors: the same result). rust/board/tools/loopback_console.py and the tests changed too (a device restarted before a line is announced; the help of --quiet; the classes of the tests close their port and their node when a setup fails). The copy of the tool beside this file is the tool as it ran."
+ ]
 }

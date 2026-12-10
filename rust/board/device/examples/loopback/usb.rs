@@ -12,13 +12,19 @@
 //! What is not on the wire is everything of the console: `!fb`, `!identity`, `!wipe`, the
 //! `mnemonic` command and a line of JSON are, to the wire, commands like any other, which no
 //! app of the legacy knows.
+//!
+//! A command may hold at most [`LIMIT`] bytes on this port: a longer one is answered
+//! [`TOO_LONG`]. That limit is the port's (the legacy has none of its own), as the port is a
+//! server any process of the host can talk to. The port never closes a connection on its own:
+//! a request that waits for the user holds its connection for as long as the user takes, by
+//! design, and the connection after it waits in the queue of the listener.
 
 use std::io::{Read as _, Write as _};
 use std::net::{TcpListener, TcpStream};
 use std::sync::mpsc::Sender;
 
 use serde_json::{json, Value as J};
-use specte_device::wire::{take, Command, Port, Receiver, Sender as OnTheWire, READ};
+use specte_device::wire::{take, Command, Port, Receiver, Sender as OnTheWire, Taken, READ};
 
 use crate::Incoming;
 
@@ -38,7 +44,7 @@ pub fn serve(listener: TcpListener, incoming: Sender<Incoming>) {
 fn serve_one(mut stream: TcpStream, incoming: &Sender<Incoming>) {
     // the acknowledgement goes out as it is written, not with what follows it
     let _ = stream.set_nodelay(true);
-    let mut receiver = Receiver::new();
+    let mut receiver = Receiver::with_limit(LIMIT);
     let mut read = [0u8; READ];
     loop {
         let Ok(count) = stream.read(&mut read) else {
@@ -47,8 +53,18 @@ fn serve_one(mut stream: TcpStream, incoming: &Sender<Incoming>) {
         if count == 0 {
             return; // the host closed the connection
         }
-        let Some(command) = receiver.push(&read[..count]) else {
-            continue;
+        let command = match receiver.push(&read[..count]) {
+            Taken::Nothing => continue,
+            Taken::TooLong => {
+                // acknowledged as any command is, then answered in the form of the legacy's
+                // errors (usb.py:162, :169-170); what is left of that command is dropped
+                let mut socket = Socket(&mut stream);
+                let mut on_the_wire = OnTheWire::new(&mut socket);
+                on_the_wire.ack();
+                on_the_wire.respond(TOO_LONG.as_bytes());
+                continue;
+            }
+            Taken::Command(command) => command,
         };
         if take(&command) == Command::Empty {
             // the empty command is answered with an empty line, before the session is asked
@@ -90,6 +106,20 @@ impl Port for Socket<'_> {
         let _ = self.0.write_all(bytes);
     }
 }
+
+/// The most one command may hold on this port, its end not counted: 1 MiB.
+///
+/// A choice of the port, not of the legacy, which writes the command to a file on its card
+/// (`usb.py:117`) and has no limit of its own. The largest request of a host in the stories
+/// is 377 bytes; a PSBT grows by about 455 bytes of base64 for each of its inputs when each
+/// coin comes from a transaction of a few outputs (100 inputs: 45,860; 300: 136,192; measured
+/// with Bitcoin Core v27.1 on regtest, `docs/research/experiments/2026-12-10-usb-wire-
+/// protocol/psbt-sizes.txt`), so this leaves room for seven times the PSBT of 300 inputs,
+/// and holds the memory a host without an end can make the device hold to a megabyte.
+pub const LIMIT: usize = 1024 * 1024;
+
+/// What the port answers a command over [`LIMIT`], in the form of the legacy's errors.
+pub const TOO_LONG: &str = "error: command too long";
 
 /// The line the legacy's host has for a device that cannot take a command
 /// (`HostError("Device is busy")`, usb.py:67-68).

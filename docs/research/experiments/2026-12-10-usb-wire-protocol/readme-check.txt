@@ -1,20 +1,20 @@
-# The commands of the section "The wire of Specter-DIY on a port" of rust/board/README.md, run as written, inside a network namespace, 2026-12-10T22:35:10Z
+# The commands of the section "The wire of Specter-DIY on a port" of rust/board/README.md, run as written, inside a network namespace, 2026-12-10T23:50:32Z
 # (cargo host-run with --usb=127.0.0.1:8789 fed to its main menu with the test mnemonic; D=$(mktemp -d) && export D; the socat line; the Python snippet, with the tree of the legacy in place of its placeholder)
 
 --- the README's Python snippet through the pseudo-terminal:
 73c5da0a
 --- the pseudo-terminal, in its temporary directory:
-lrwxrwxrwx 1 ubuntu ubuntu 10 Dec 10 23:35 /tmp/tmp.8RjthGlHnY/specter-usb -> /dev/pts/7
+lrwxrwxrwx 1 ubuntu ubuntu 10 Dec 11 00:50 /tmp/tmp.5mrSPaPGSV/specter-usb -> /dev/pts/7
 --- the loopback's plain lines:
 specte-device loopback: a device that is all console; console up
 --- the request of the wire on the console's log:
 "event":"host","result":"73c5da0a","seq":6}
 
 # socat's log:
-2026/12/10 23:35:21 socat[76288] N PTY is /dev/pts/7
-2026/12/10 23:35:21 socat[76288] N opening connection to AF=2 127.0.0.1:8789
-2026/12/10 23:35:21 socat[76288] N successfully connected from local address AF=2 127.0.0.1:50794
-2026/12/10 23:35:21 socat[76288] N starting data transfer loop with FDs [5,5] and [7,7]
-2026/12/10 23:35:23 socat[76288] N write(7, 0x559796831000, 17) completed
-2026/12/10 23:35:23 socat[76288] N write(5, 0x559796831000, 5) completed
-2026/12/10 23:35:23 socat[76288] N write(5, 0x559796831000, 10) completed
+2026/12/11 00:50:43 socat[258340] N PTY is /dev/pts/7
+2026/12/11 00:50:43 socat[258340] N opening connection to AF=2 127.0.0.1:8789
+2026/12/11 00:50:43 socat[258340] N successfully connected from local address AF=2 127.0.0.1:44340
+2026/12/11 00:50:43 socat[258340] N starting data transfer loop with FDs [5,5] and [7,7]
+2026/12/11 00:50:44 socat[258340] N write(7, 0x56e7b0e0a000, 17) completed
+2026/12/11 00:50:44 socat[258340] N write(5, 0x56e7b0e0a000, 5) completed
+2026/12/11 00:50:44 socat[258340] N write(5, 0x56e7b0e0a000, 10) completed

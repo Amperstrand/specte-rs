@@ -1,15 +1,17 @@
 # The wire of Specter-DIY at a port of the Rust device: the codec against the oracle, and the port against both (2026-12-10)
 
-Written at 17:45Z by the lane `vusb` (#138, the serial road; pull request #178), on ai-legion-small, and
-revised at 22:45Z after the review of the pull request: a case and a test were added for an order of
-the ends that nothing pinned, a probe of the console tool mended, and the numbers below are those of
-the evidence as it was made again at this head, under the memory ceiling (22:26Z; the check of the
-README at 22:35Z). The evidence is in the directory beside this file: `oracle/transcript.txt` (what
-the legacy simulator wrote), `port/transcript.txt` and `port/port.json` (what the port wrote for the
-same writes), `proof/` (both devices asked the same questions, with the real wallet on the port),
-`readme-check.txt`, `sources.json` (the commits, the oracle's binary, the tools, the hours) and the
-two scripts as they ran, and `firmware.txt` (the two builds of the firmware). Nothing in it was
-edited.
+Written at 17:45Z by the lane `vusb` (#138, the serial road; pull request #178), on ai-legion-small; revised at
+22:45Z after the first review of the pull request, and at 23:50Z after its second pass and the review of the
+coordinator: a case and a test were added for an order of the ends that nothing pinned, a probe of the
+console tool mended, and the receiver of the port given a limit. The numbers below are those of the
+evidence as it was last made, on the final tree, under the memory ceiling (23:45Z to 23:50Z), with the
+tool of the tree, whose copy beside the evidence is the same file. The evidence is in the directory beside
+this file: `oracle/transcript.txt` (what the legacy simulator wrote), `port/transcript.txt` and
+`port/port.json` (what the port wrote for the same writes), `proof/` (both devices asked the same
+questions, with the real wallet on the port), `readme-check.txt`, `the-limit.txt` and `psbt-sizes.txt`
+(the limit of a command on the port, and the sizes it is named by), `firmware.txt` (the two builds of the
+firmware), `sources.json` (the commits, the oracle's binary, the tools, the hours) and the two scripts as
+they ran. Nothing in it was edited.
 
 ## Question
 
@@ -30,8 +32,7 @@ device speak it, and does it answer as the legacy does, byte for byte, where a b
   of its own (its three ports are fixed, and 8787 belongs to another project on this host). It is
   brought to its main menu with the test mnemonic of the stories, as the harness loads one.
 - **The codec** is `rust/board/device/src/wire.rs`: the device side of `src/hosts/usb.py`, cited line by
-  line, with no policy in it. It was written from the source and judged three ways: 24 unit tests
-  (one per rule), the vectors, and the port.
+  line, with no policy in it. It was written from the source and judged three ways: 30 unit tests (one per rule, six of the limit), the vectors, and the port.
 - **The vectors** (`rust/board/device/tests/wire_vectors.json`): 32 cases. Each is a list of writes of at
   most 64 bytes, a pause after each, so that the oracle reads each one alone, as `usb.read(64)` gives
   it. What the oracle wrote back is kept read by read, with when it came; beside each exchange is the
@@ -41,7 +42,8 @@ device speak it, and does it answer as the legacy does, byte for byte, where a b
   what the user's tap decides.
 - **The port** is the loopback of the device crate with `--usb=<address>`: a TCP listener in its own
   thread, one connection at a time, whose bytes go through the codec; a command goes in as a request
-  of the host on the console's path, with no confirm label. It is given the same writes.
+  of the host on the console's path, with no confirm label, and a command may hold at most 1,048,576
+  bytes on it (4c). It is given the same writes.
 - **The proof** asks both devices the same questions with the real wallet on the port
   (`--wallet=real`) and the test mnemonic on each. A private node of Bitcoin Core (v27.1, regtest)
   builds the transactions, reads the signatures from what each device signed, and takes the signed
@@ -75,11 +77,10 @@ of the stand-in (below). No difference is new. The same bytes are the acknowledg
 where it comes (the 31 cases that have one), the empty answer, the start-over in each of its forms,
 the end read in two parts, `listwallets` (`["Default"]`), the label before and after the user set
 it, the refusal of a label that is nothing, a `setlabel` the user refuses, and the words of a
-mnemonic the user refuses (`error: User cancelled`). The acknowledgement came 2 to 21 ms after the
-write that completed the command on the oracle (median 14 ms) and in 4 ms or less on the port. That
-a long answer goes in pieces of 32 bytes is the codec's, held by its unit tests; what a socket
-shows is the kernel's segmentation (reads of 96 bytes, on both devices in this run), which says
-nothing of the pieces.
+mnemonic the user refuses (`error: User cancelled`). The acknowledgement came in 18 ms at most after the write that completed the command on the oracle
+(median 10 ms) and in 5 ms or less on the port. That a long answer goes in pieces of 32 bytes is
+the codec's, held by its unit tests; what a socket shows is the kernel's segmentation, read by
+read, which says nothing of the pieces.
 
 **3. With the real wallet, the port answers the oracle on what a wallet asks** (`proof/proof.json`,
 27 checks, all true):
@@ -88,17 +89,15 @@ nothing of the pieces.
 |---|---|---|
 | `fingerprint` | `73c5da0a` | the same, and the vector of the journeys |
 | `xpub` at `m/84h/1h/0h`, `m/44h/1h/0h`, `m/49h/1h/0h`, `m/86h/1h/0h` | four `tpub…`, each read as an account key by the journey's reader | the same four strings |
-| `sign <psbt>`, confirmed | a PSBT; Core finalizes it, its mempool takes it, a block holds it | a PSBT; Core finalizes it to the same transaction (`8865b6c6…` in this run), with the same signature (the R low on both, this time), its mempool takes it |
+| `sign <psbt>`, confirmed | a PSBT; Core finalizes it, its mempool takes it, a block holds it | a PSBT; Core finalizes it to the same transaction (`ad20ba76` in this run), its signature of a high R this time (#181); its mempool takes it |
 | `sign <psbt>`, refused | `error: User cancelled` | the same line |
 | `getrandom 16` | 32 hex characters | 32 hex characters, another value (a shape, never a value that is compared) |
 | an empty line | `ACK`, then an empty line | the same bytes |
 | a doubled end and a command | the oracle's bytes | the same bytes |
 | an unknown command | `error: Can't find matching app for this request:\n\n b''` | the same line with `b'hello'` (finding 1) |
 
-**The wire confirms nothing by itself.** For a `sign` the acknowledgement came at once (5 ms after
-the last write on the oracle, 1 ms on the port) and nothing else for 0.8 s, with the transaction on
-the screen; the answer came after the tap (22 ms on the oracle; 388 ms on the port, which signs on
-the host): the PSBT on `Confirm`, `error: User cancelled` on `Cancel`. A line that carries a confirm
+**The wire confirms nothing by itself.** For a `sign` the acknowledgement came at once (15 ms after the last write on the oracle, 1 ms on the port) and nothing else for 0.8 s, with the transaction on
+the screen; the answer came after the tap (39 ms on the oracle; 389 ms on the port, which signs on the host): the PSBT on `Confirm`, `error: User cancelled` on `Cancel`. A line that carries a confirm
 label, the console's own line for a request of the host, is a request no app knows, and nothing is
 signed. So too for `!fb`, `!identity`, `!wipe`, `quit`, a JSON line and `set_mnemonic`: the key stays
 (`rust/board/tools/test_usb_wire.py`).
@@ -122,6 +121,21 @@ the legacy never has, where it would have let the command wait. That is a choice
 developer's console left on a screen should not hang a wallet), not a behaviour of the legacy; it
 is held by a test, and it is for the owner to overturn.
 
+**4c. A command on the port is bounded.** The receiver of the codec has no limit of its own
+(`Receiver::new`: the legacy writes the command to a file on its card, `usb.py:117`, and has none),
+and the port uses one (`Receiver::with_limit`, `examples/loopback/usb.rs`): a command may hold at
+most 1,048,576 bytes, its end not counted. Past the limit the receiver says so at once, before any
+end, keeps nothing, and drops what comes until the end of that command; that end starts over, with
+what follows. The port acknowledges the command and answers `error: command too long`. The limit is
+a choice of the port, named by its reason: the largest request of a host in the stories is 377
+bytes; a PSBT grows by about 455 bytes of base64 for each of its inputs when each coin comes from a
+transaction of a few outputs (100 inputs: 45,860; 300: 136,192; Bitcoin Core v27.1 on regtest,
+`psbt-sizes.txt`), so the limit leaves room for seven times the PSBT of 300 inputs. Measured
+(`the-limit.txt`): a client that sends 64 MiB with no end is answered in a second, and the bytes
+resident of the device grow by 2060 KiB and stay there (12636 to 14696 KiB); with the limit taken
+out of the port, the same test fails on what it measures: 66572 KiB more (12572 to 79144 KiB).
+The port never closes a connection on its own.
+
 **5. Three findings of the port, each with its issue and its transcript.**
 
 - **#176, the echo of a request no app knows.** The legacy writes the bytes that follow the first
@@ -129,14 +143,14 @@ is held by a test, and it is for the owner to overturn.
   240, `:650-653`): `b''` for a short request. The port (`rust/model/src/lib.rs:1806-1811`,
   `no_app_knows`), and the spec model beside it (`python/specter_harness/spec.py:805`), write the
   first hundred bytes. The class of the answer is the same (a refusal).
-- **#181, a high R in the signatures of the port.** Twelve transactions signed on both, in this run:
-  five give the same bytes; in the other seven the port's R is of 256 bits and the oracle's never is.
-  In three runs (the one first reported in the issue, the one kept as evidence at 17:11Z, and this
-  one) 20 of 36 give the same bytes, and the port's R is high in every one of the other 16: about
-  half, as a signer that does not renounce a high R gives, where the oracle gave none in 36. Both
+- **#181, a high R in the signatures of the port.** Twelve transactions signed on both. In this run six give the same bytes; in the other six the
+  port's R is of 256 bits and the oracle's never is. In five runs (the one first reported in the
+  issue, those kept in the history of this directory at 17:11Z, 19:03Z and 22:28Z, and this one)
+  33 of 60 give the same bytes, and the port's R is high in every one of the other 27: just over
+  half, as a signer that does not renounce a high R gives, where the oracle gave none in 60. Both
   are valid. The legacy signs through embit's libsecp256k1, which takes the next nonce when R is
-  high; the port calls rust-secp256k1's plain `sign_ecdsa` (`rust/wallet/src/psbt.rs:388`), and that
-  crate keeps the renouncing in `sign_ecdsa_low_r`.
+  high; the port calls rust-secp256k1's plain `sign_ecdsa` (`rust/wallet/src/psbt.rs:388`), and
+  that crate keeps the renouncing in `sign_ecdsa_low_r`.
 - **#182, the signed PSBT of the port keeps what the legacy's leaves out.** Core reads
   `non_witness_utxo` and `bip32_derivs` in the port's answer and not in the oracle's, which signs
   through a compressed view of the PSBT. The legacy's client copies the signatures into its own
@@ -156,8 +170,7 @@ written: `SpecterClient` of `hwidevice.py` reads `73c5da0a` through it.
 `SpecterUSBDevice`: `getlabel`, `fingerprint`, an unknown command and an empty one, answered as the
 oracle answers them.
 
-**8. The firmware still builds and links for the board with the codec in the crate**: at this head
-(`main` at `37fb6b1` merged) the release build with the wallet is 1,705,444 bytes of text, 84 of
+**8. The firmware still builds and links for the board with the codec in the crate**: at this head (`main` at `10afdce` merged) the release build with the wallet is 1,705,444 bytes of text, 84 of
 data and 8,384 of `bss` (391,624 left in the 2 MiB of the flash), built plainly in the worktree under
 the board's profile (`opt-level = "s"`, `rust/board/Cargo.toml`). With the codec out of the crate the
 figures are the same, and no symbol of `specte_device::wire` is in the image, since the firmware does
@@ -172,7 +185,8 @@ not call it yet (`firmware.txt`, beside this note: both builds). The figure is t
   wallet of the port answers the legacy on the fingerprint, the account keys, a refusal, and a
   signature that is valid where it is not the same bytes. The console tool keeps the wire across a
   start-over of the device while a host holds its connection (a test; before the review the wire
-  was lost then).
+  was lost then). A command on the port is bounded, and the memory of the device does not follow
+  what a host sends (4c).
 - It does not say that the port is the legacy on the wire: three findings above say where it is not.
 - It does not say that Sparrow, Specter Desktop, HWI or any wallet on a computer talks to the port:
   **Sparrow was not run** (the owner's rule), and no wallet software was run against the port. The
@@ -190,7 +204,8 @@ A serial port or a socket that speaks the legacy's framing: `python3 rust/board/
 `socat -d -d pty,raw,echo=0,link=$D/specter-usb tcp:127.0.0.1:8789`, with `D` a temporary directory,
 makes that address a serial port; the legacy's own client (`hwidevice.py` of the legacy tree, which
 needs `pyserial` and `hwi` of PyPI) speaks to either, and the section "The wire of Specter-DIY on a
-port" of `rust/board/README.md` says it with the commands. The device has to be unlocked (a fresh
+port" of `rust/board/README.md` says it with the commands. A command may hold at most 1,048,576 bytes on the port; a longer one
+is answered `error: command too long`. The device has to be unlocked (a fresh
 one answers `error: Device is locked`), and a person has to tap the panel (the console, here) for
 what needs the user. What is not there yet: the USB device stack of the board's firmware, so the
 board's USB connector carries nothing of this wire (a unit that needs the bench), and any wallet
@@ -206,11 +221,12 @@ software tried against the port.
 - Bytes that are not UTF-8 are read by the port as U+FFFD, one for a sequence; the oracle was not
   asked for any.
 - One connection is served at a time: a host that holds its connection open holds every other.
-- The receiver of the codec keeps the whole command under way, as the legacy's file does, and has no
-  bound of its own: nothing gives it one, not the port of today. A host that sends bytes with no
-  end grows it until the allocator fails (on this host the ceiling of a run stops it). The unit that
-  puts the wire on a board must bound it there (the console's `LineReader` drops a line over 4,096
-  bytes); that unit needs the bench.
+- A command on the port is bounded at 1,048,576 bytes (4c). The receiver of the codec itself has no
+  limit of its own, as the legacy's file has none: `Receiver::new` is for where the legacy's
+  behaviour is replayed, and for nothing a host can reach. The unit that puts the wire on a board
+  chooses its own limit there (the console's `LineReader` drops a line over 4,096 bytes, and the
+  heap of the board is 14.5 MiB, 1.5 MiB of it in use after the model is built); that unit needs
+  the bench.
 - `getrandom` is a shape on each device, by rule: the values are never compared or kept as a
   reference (the vectors hold one recorded value of the oracle, and mark it as random).
 - `tools/status.py` did not run on this host on 2026-12-10: the legacy's `f469-disco` submodule,
@@ -250,4 +266,6 @@ never counted as an issue; the word is the operator's, and nothing in the tool c
 difference is the stand-in's (in the proof the real wallet answers `getrandom 16` with 32 hex
 characters, as the oracle does). A
 difference that is new makes `replay` and `prove` end with 1; `prove` ends with 0 while every check holds, those that hold a known difference true as long as
-the difference is as said.
+the difference is as said. The test of the limit of the port is `TheLimitOfThePort` in
+`test_usb_wire.py`; its mutant is the port built with `Receiver::new()` in place of
+`Receiver::with_limit(LIMIT)` in `examples/loopback/usb.rs` (`the-limit.txt`).
