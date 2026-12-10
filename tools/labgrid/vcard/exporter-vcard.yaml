@@ -21,3 +21,10 @@ vcard-javacard:
     address: 127.0.0.1
     port: 35973
     username: vpcd
+
+## The reader of 2026-12-10: a Gemalto PC Twin on USB (serial BCF852F0). A token of
+## acquisition only, as the ports of exporter-ccid.yaml are: PC/SC access to it is the
+## system pcscd's, as to every USB reader; the lease is what makes it one lane's at a time.
+reader-gempc:
+  USBDevice:
+    match: 'ID_VENDOR_ID=08e6 ID_MODEL_ID=3437 ID_SERIAL_SHORT=BCF852F0'

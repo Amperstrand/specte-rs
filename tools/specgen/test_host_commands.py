@@ -157,6 +157,31 @@ class WhatTheModelAnswers(unittest.TestCase):
                 self.assertFalse(self.model.stack)
                 self.assertEqual(self.model.vars.get("label"), label_before)
 
+    def test_a_count_of_bytes_the_app_refuses_is_refused_before_any_screen(self):
+        # src/apps/getrandom.py:31-40: a count that is no number leaves the default of 32 bytes;
+        # one that is negative, or over 1000, raises before anything is shown, and the line of a
+        # negative count carries the count; src/hosts/usb.py:169-170 answers "error: " and the
+        # message of the error alone
+        for request, line in (("getrandom -1", "error: Seriously? -1 bytes? No..."),
+                              ("getrandom -5", "error: Seriously? -5 bytes? No..."),
+                              ("getrandom 1001", "error: Sorry, 1k bytes max.")):
+            with self.subTest(request):
+                out = self.act(request)
+                self.assertIsNone(out["screen"])
+                self.assertEqual(self.model.host_result, line)
+                self.assertEqual(self.model.state, "menu.main")
+                self.assertFalse(self.model.stack)
+        # the row of the command says the same lines, for the count each is written for
+        errors = self.spec["commands"]["getrandom"]["errors"]
+        self.assertEqual(errors["negative"], "error: Seriously? -1 bytes? No...")
+        self.assertEqual(errors["too many"], "error: Sorry, 1k bytes max.")
+        # what the app does not refuse is not refused by the model: no count, a count in range,
+        # a count that is no number
+        for request in ("getrandom", "getrandom 32", "getrandom 1000", "getrandom 0", "getrandom abc"):
+            with self.subTest(request):
+                self.act(request)
+                self.assertFalse((self.model.host_result or "").startswith("error:"))
+
     def test_the_refusal_keeps_the_first_hundred_bytes_of_the_request(self):
         request = "x" * 150
         self.act(request)

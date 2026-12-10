@@ -1,0 +1,426 @@
+{
+ "experiment": "EXP-C",
+ "step": 1,
+ "date": "2026-12-10",
+ "module": "src/rng.py",
+ "legacy_commit_read": "fa39eb7",
+ "legacy_diff_of_src_and_test_against": {
+  "commit": "8eab8c3",
+  "files": [
+   "src/apps/xpubs/xpubs.py"
+  ],
+  "lines_changed": 12
+ },
+ "vectors": {
+  "file": "tools/rewrite-harness/dogfood/specter-diy/.rewrite/vectors/src__rng.py.json",
+  "recorded_from": {
+   "commit": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+   "dirty": true,
+   "python": "3.14.7",
+   "note": "recorded from the legacy module only; the port is replayed against these"
+  },
+  "stats": {
+   "argument is not a literal expression": 2,
+   "comparable": 67,
+   "excluded by config": 6,
+   "harvested": 34,
+   "generated": 41,
+   "fatal": null
+  }
+ },
+ "final_port": "tools/rewrite-harness/dogfood/specter-diy/.rewrite/out/src/rng.rs",
+ "emit": {
+  "out": "/root/.hermes/cache/scratch/exp-c-20261210/skeleton-rng",
+  "functions": [
+   {
+    "fn": "get_trng_bytes",
+    "params": [
+     [
+      "nbytes",
+      "u64",
+      "test patch parameter"
+     ]
+    ],
+    "ret": "Vec<u8>",
+    "ret_partial": true,
+    "errors": [],
+    "recorded_calls": 0
+   },
+   {
+    "fn": "_expected_distinct",
+    "params": [
+     [
+      "nbytes",
+      "u64",
+      "recorded call"
+     ]
+    ],
+    "ret": "u64",
+    "ret_partial": false,
+    "errors": [],
+    "recorded_calls": 38
+   },
+   {
+    "fn": "_looks_dead",
+    "params": [
+     [
+      "data",
+      "&[u8]",
+      "recorded call"
+     ]
+    ],
+    "ret": "bool",
+    "ret_partial": false,
+    "errors": [],
+    "recorded_calls": 29
+   },
+   {
+    "fn": "get_random_bytes",
+    "params": [
+     [
+      "nbytes",
+      "u64",
+      "test call site test/tests_native/test_rng.py:44"
+     ]
+    ],
+    "ret": "Vec<u8>",
+    "ret_partial": true,
+    "errors": [
+     "RNGError"
+    ],
+    "recorded_calls": 0
+   },
+   {
+    "fn": "feed",
+    "params": [
+     [
+      "data",
+      "&[u8]",
+      "call site in get_random_bytes"
+     ]
+    ],
+    "ret": "()",
+    "ret_partial": false,
+    "errors": [],
+    "recorded_calls": 0
+   }
+  ],
+  "params": 5,
+  "params_typed": 5,
+  "signatures_complete": 5,
+  "tests": 16,
+  "classes": 1,
+  "methods": 0,
+  "module_values": 2,
+  "holes": 22,
+  "untyped_signatures": [],
+  "fill_order": [
+   "get_trng_bytes",
+   "_expected_distinct",
+   "_looks_dead",
+   "feed",
+   "get_random_bytes"
+  ]
+ },
+ "measure": {
+  "skeleton_lines": 173,
+  "final_lines": 424,
+  "tokens": {
+   "whole file": {
+    "skeleton": 487,
+    "final": 2582,
+    "common": 380,
+    "share_of_final": 0.1472
+   },
+   "without the tests": {
+    "skeleton": 224,
+    "final": 692,
+    "common": 156,
+    "share_of_final": 0.2254
+   },
+   "the tests": {
+    "skeleton": 263,
+    "final": 1890,
+    "common": 224,
+    "share_of_final": 0.1185
+   }
+  },
+  "lines": {
+   "final_code": 318,
+   "final_code_in_skeleton": 104,
+   "final_doc": 33,
+   "final_doc_in_skeleton": 1,
+   "final_total": 424,
+   "skeleton_total": 173
+  },
+  "items": {
+   "functions": {
+    "final": 6,
+    "in_skeleton": 5,
+    "missing_from_skeleton": [
+     "settrngoverride"
+    ],
+    "only_in_skeleton": []
+   },
+   "tests": {
+    "final": 16,
+    "in_skeleton": 16,
+    "missing_from_skeleton": [],
+    "only_in_skeleton": []
+   },
+   "module values": {
+    "final": 5,
+    "in_skeleton": 3,
+    "missing_from_skeleton": [
+     "testlock",
+     "trngoverride"
+    ],
+    "only_in_skeleton": []
+   },
+   "types": {
+    "final": 5,
+    "in_skeleton": 2,
+    "missing_from_skeleton": [
+     "baseerror",
+     "mt19937",
+     "restore"
+    ],
+    "only_in_skeleton": []
+   },
+   "total": {
+    "final": 32,
+    "in_skeleton": 26,
+    "share_of_final": 0.8125
+   }
+  },
+  "signatures": {
+   "rows": [
+    {
+     "fn": "get_trng_bytes",
+     "in_final": true,
+     "params": 1,
+     "param_types_equal": false,
+     "param_families_equal": true,
+     "return_equal": true,
+     "return_families_equal": true,
+     "skeleton": "(nbytes: u64) -> Vec<u8>",
+     "final": "(nbytes: usize) -> Vec<u8>"
+    },
+    {
+     "fn": "_expected_distinct",
+     "in_final": true,
+     "params": 1,
+     "param_types_equal": true,
+     "param_families_equal": true,
+     "return_equal": true,
+     "return_families_equal": true,
+     "skeleton": "(mut nbytes: u64) -> u64",
+     "final": "(nbytes: u64) -> u64"
+    },
+    {
+     "fn": "_looks_dead",
+     "in_final": true,
+     "params": 1,
+     "param_types_equal": true,
+     "param_families_equal": true,
+     "return_equal": true,
+     "return_families_equal": true,
+     "skeleton": "(data: &[u8]) -> bool",
+     "final": "(data: &[u8]) -> bool"
+    },
+    {
+     "fn": "get_random_bytes",
+     "in_final": true,
+     "params": 1,
+     "param_types_equal": false,
+     "param_families_equal": true,
+     "return_equal": true,
+     "return_families_equal": true,
+     "skeleton": "(nbytes: u64) -> Result<Vec<u8>, RNGError>",
+     "final": "(nbytes: usize) -> Result<Vec<u8>, RNGError>"
+    },
+    {
+     "fn": "feed",
+     "in_final": true,
+     "params": 1,
+     "param_types_equal": true,
+     "param_families_equal": true,
+     "return_equal": true,
+     "return_families_equal": true,
+     "skeleton": "(data: &[u8]) -> ()",
+     "final": "(data: &[u8]) -> ()"
+    }
+   ],
+   "functions_in_both": 5,
+   "agree_exact": 3,
+   "agree_by_family": 5
+  }
+ },
+ "control_skeleton_against_itself": {
+  "tokens": {
+   "skeleton": 487,
+   "final": 487,
+   "common": 487,
+   "share_of_final": 1.0
+  },
+  "items": 1.0
+ },
+ "skeleton_lines": {
+  "total": 173,
+  "without_tests": 69,
+  "tests": 104
+ },
+ "wall_seconds_of_emit_measure_survey": 0.7,
+ "cargo_check_exit": 0,
+ "cargo_test": "compiles; 16 tests run, 16 fail with `not yet implemented`",
+ "survey": {
+  "modules": [
+   {
+    "functions": 5,
+    "params": 5,
+    "params_typed": 5,
+    "signatures_complete": 5,
+    "tests": 16,
+    "classes": 1,
+    "methods": 0,
+    "module_values": 2,
+    "module": "src/rng.py",
+    "vectors": 67,
+    "untyped": [],
+    "return_partly_unknown": [
+     "get_random_bytes",
+     "get_trng_bytes"
+    ]
+   },
+   {
+    "functions": 0,
+    "params": 0,
+    "params_typed": 0,
+    "signatures_complete": 0,
+    "tests": 16,
+    "classes": 1,
+    "methods": 0,
+    "module_values": 0,
+    "module": "src/errors.py",
+    "vectors": 0,
+    "untyped": [],
+    "return_partly_unknown": []
+   },
+   {
+    "functions": 15,
+    "params": 31,
+    "params_typed": 21,
+    "signatures_complete": 5,
+    "tests": 1,
+    "classes": 0,
+    "methods": 0,
+    "module_values": 5,
+    "module": "src/helpers.py",
+    "vectors": 0,
+    "untyped": [
+     "is_liquid",
+     "fix_mnemonic",
+     "aead_decrypt",
+     "load_apps",
+     "a2b_base64_stream",
+     "b2a_base64_stream",
+     "read_until",
+     "seek_to",
+     "read_write",
+     "conv_time"
+    ],
+    "return_partly_unknown": [
+     "aead_decrypt",
+     "aead_encrypt",
+     "conv_time",
+     "decrypt",
+     "encrypt",
+     "fix_mnemonic",
+     "gen_mnemonic",
+     "load_apps",
+     "read_until",
+     "read_write",
+     "seek_to",
+     "tagged_hash"
+    ]
+   },
+   {
+    "functions": 21,
+    "params": 7,
+    "params_typed": 4,
+    "signatures_complete": 14,
+    "tests": 3,
+    "classes": 2,
+    "methods": 8,
+    "module_values": 10,
+    "module": "src/platform.py",
+    "vectors": 0,
+    "untyped": [
+     "maybe_mkdir",
+     "fpath",
+     "get_git_info",
+     "mount_sdram",
+     "get_preallocated_ram",
+     "delete_recursively",
+     "get_battery_status"
+    ],
+    "return_partly_unknown": [
+     "fpath",
+     "get_battery_status",
+     "get_git_info",
+     "get_preallocated_ram",
+     "get_version",
+     "mount_sdram"
+    ]
+   },
+   {
+    "functions": 2,
+    "params": 2,
+    "params_typed": 0,
+    "signatures_complete": 0,
+    "tests": 1,
+    "classes": 1,
+    "methods": 1,
+    "module_values": 1,
+    "module": "src/apps/compatibility.py",
+    "vectors": 0,
+    "untyped": [
+     "parse_software_wallet_json",
+     "parse_cc_wallet_txt"
+    ],
+    "return_partly_unknown": [
+     "parse_cc_wallet_txt",
+     "parse_software_wallet_json"
+    ]
+   },
+   {
+    "functions": 0,
+    "params": 0,
+    "params_typed": 0,
+    "signatures_complete": 0,
+    "tests": 30,
+    "classes": 1,
+    "methods": 24,
+    "module_values": 11,
+    "module": "src/apps/wallets/manager.py",
+    "vectors": 0,
+    "untyped": [],
+    "return_partly_unknown": []
+   },
+   {
+    "functions": 0,
+    "params": 0,
+    "params_typed": 0,
+    "signatures_complete": 0,
+    "tests": 53,
+    "classes": 2,
+    "methods": 28,
+    "module_values": 0,
+    "module": "src/apps/wallets/wallet.py",
+    "vectors": 0,
+    "untyped": [],
+    "return_partly_unknown": []
+   }
+  ]
+ }
+}

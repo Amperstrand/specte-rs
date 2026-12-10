@@ -5298,6 +5298,55 @@
    "title": "signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error"
   },
   {
+   "id": "host.getrandom",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false,
+     "usb_pre_enabled": true
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "error: Seriously? -1 bytes? No..."
+     },
+     "request": "getrandom -1"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "error: Sorry, 1k bytes max."
+     },
+     "request": "getrandom 1001"
+    }
+   ],
+   "tags": [
+    "host",
+    "usb"
+   ],
+   "title": "getrandom with a negative count, or one over a thousand, is refused before any screen; the line of a negative count carries the count"
+  },
+  {
    "id": "host.addwallet",
    "setup": {
     "state": "boot",
