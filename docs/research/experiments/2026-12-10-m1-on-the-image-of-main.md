@@ -45,7 +45,7 @@ established authorized hardware policy. Do not accept KNOWN FAIL as completion."
 | `passphrase` | PASS | 24.0 | 3 | `words24` | PASS | 42.4 | 4 |
 
 - **The image on the board is the image that was built.** The firmware's own `!identity`: `1617932` bytes,
-  crc32 `0xabbac94a`, `image_unit: PASS`, `wallet: True`, `crypto:
+  crc32 `0xabbac94a`, `image_unit: PASS`, `wallet: true`, `crypto:
   specte-wallet`, spec `8eab8c3d…`, renderer `embedded-graphics`, profile `release`.
 - **One write.** The board ran the image of `9beb203` (crc32 `0xafbdaa85`); the flash was read whole first, to
   `ai-legion-small:/opt/bench/backups/specte-before-20261210-071351.bin`; OpenOCD reached the board under reset,
