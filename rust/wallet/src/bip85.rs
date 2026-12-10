@@ -8,8 +8,9 @@
 //!
 //! **Why code of our own** (AGENTS.md: a crate in use before code of our own, and an issue
 //! that says why): #171. The crates of the ecosystem that derive BIP-85 need an operating
-//! system: `bip85_extended` 1.1.0 uses `std::fmt` and `FromStr` and does not build for
-//! `thumbv7em-none-eabihf`, and `bip85` 0.1.1 is on another `bitcoin` than this crate. The
+//! system: `bip85_extended` 1.1.0 uses `std::fmt` of its own and `std` through what it
+//! depends on, does not build for `thumbv7em-none-eabihf`, and `bip85` 0.1.1 is on another
+//! `bitcoin` than this crate. The
 //! firmware has no operating system, so the composition stays, about sixty lines over the
 //! crates' BIP-32 ([`HdKey`]), HMAC-SHA512 (`bitcoin::hashes`), words (`bip39`) and base58.
 //! Where the tests run it is held to `bip85_extended` 1.1.0 (MIT): the host and the board
@@ -89,15 +90,22 @@ pub fn derive_wif(root: &HdKey, index: u32) -> Result<String, Error> {
 }
 
 /// A master private key at `index`, base58 (`derive_xprv`, :40-42, then `str`,
-/// bip32.py:94-102): the last 32 bytes of the entropy are the key and the first 32 its
-/// chain code, at depth zero, a master key of the version of main.
+/// bip32.py:94-102).
 pub fn derive_xprv(root: &HdKey, index: u32) -> Result<String, Error> {
     let entropy = derive_entropy(root, APP_XPRV, &[index])?;
+    HdKey::from_raw(xprv_bytes(&entropy))?.to_base58(None)
+}
+
+/// The 78 bytes of the master private key the entropy of application 32' makes: the last
+/// 32 bytes of the entropy are the key and the first 32 its chain code, at depth zero, a
+/// master key of the version of main (the order of BIP-85, which reverses the one of
+/// BIP-32).
+fn xprv_bytes(entropy: &[u8; 64]) -> [u8; 78] {
     let mut raw = [0u8; 78];
     raw[..4].copy_from_slice(&XPRV);
     raw[13..45].copy_from_slice(&entropy[..32]);
     raw[46..78].copy_from_slice(&entropy[32..]);
-    HdKey::from_raw(raw)?.to_base58(None)
+    raw
 }
 
 /// `bytes` bytes of entropy at `index`, 16 to 64 (`derive_hex`, :45-53): the first bytes
@@ -187,11 +195,7 @@ mod tests {
         }
         // the key of the xprv is the second half of the entropy, its chain code the first
         let entropy = derive_entropy(&root, APP_XPRV, &[1]).expect("entropy");
-        let mut raw = [0u8; 78];
-        raw[..4].copy_from_slice(&XPRV);
-        raw[13..45].copy_from_slice(&entropy[..32]);
-        raw[46..78].copy_from_slice(&entropy[32..]);
-        assert_eq!(HdKey::from_raw(raw).expect("key"), HdKey::parse(&derive_xprv(&root, 1).expect("xprv")).expect("parsed"));
+        assert_eq!(HdKey::from_raw(xprv_bytes(&entropy)).expect("key"), HdKey::parse(&derive_xprv(&root, 1).expect("xprv")).expect("parsed"));
     }
 
     /// The WIF, the master private key and the entropy the firmware derives from the test

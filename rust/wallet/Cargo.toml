@@ -15,7 +15,8 @@ zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
 
 [dev-dependencies]
 # BIP-85 of the ecosystem (MIT): the composition of `bip85` is held to it by a test. It
-# needs an operating system (`std::fmt`, `FromStr`) and does not build for the board, so it
+# needs an operating system (`std::fmt`, and `std` through its dependencies) and does not
+# build for the board, so it
 # is a dependency of the tests alone: the firmware does not link it (#171).
 bip85_extended = { version = "=1.1.0", default-features = false, features = ["mnemonic"] }
 
