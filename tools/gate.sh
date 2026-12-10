@@ -9,6 +9,14 @@
 # Every Robot target is judged by its LAST summary line ("N tests, N passed, N
 # failed"): a run of several suites prints one summary per suite, and an earlier
 # version of this script accepted the first one, which hid a failing suite.
+# The Rust suites are judged by the exit status of cargo and by the lines of the
+# output of that one run, kept in build/gate-cargo-test.log: every test target runs,
+# and the log of the whole gate is not searched. An earlier version looked for
+# "test result: ok. 1 passed" anywhere in the log, which another suite prints while
+# the story replay fails (#90).
+# spec/legacy-map.json is generated from the port map and the spec, and the gate
+# asks whether it is current: it was stale on main after a landing that added a
+# story, and nothing asked (#110). tools/test_gate_legacy_map_step.sh tries the step.
 # build/gate.log is read by tools/status.py.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -38,6 +46,10 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   .venv/bin/python tools/gen_robot.py --check | tee -a "$LOG" || fail "gen_robot --check"
   step "port map has no dangling references"
   .venv/bin/python tools/port_map.py --check | tee -a "$LOG" || fail "port_map --check"
+  step "legacy map is what the tree gives"
+  # Made from the port map and the spec. A story that lands changes it, and a landing
+  # that does not write it again leaves main with a map that is wrong (#110, #115).
+  .venv/bin/python tools/legacy_map.py --check | tee -a "$LOG" || fail "legacy_map --check"
   step "coverage of the spec by the stories (informational)"
   .venv/bin/python tools/coverage.py | tee -a "$LOG"
   step "spec integrity + story replay in the spec model"
@@ -48,8 +60,21 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
   run_robot "robot spec" 900 .venv/bin/robot --pythonpath python --log NONE --report NONE \
     --outputdir build/robot-spec tests/robot/generated
   step "Rust model replays the stories"
-  (cd rust && cargo test -q 2>&1 | grep -E "test result|FAILED|  - " | tee -a "$LOG")
-  grep -q "test result: ok. 1 passed" "$LOG" || fail "cargo test"
+  # The whole output of cargo is read from its own file: not from the log of the gate,
+  # where a line of an earlier step could stand for it, and not through a pipe into
+  # `grep -q`, which a long output ends with a signal once grep has its answer (#90).
+  cout=$(cd rust && cargo test -q --no-fail-fast 2>&1); crc=$?
+  printf '%s\n' "$cout" > "${LOG%.log}-cargo-test.log"
+  printf '%s\n' "$cout" | grep -E "test result|FAILED|  - " | tee -a "$LOG"
+  if [[ $crc -ne 0 ]]; then
+    # what cargo said first: a target that did not build says why there
+    printf '%s\n' "$cout" | grep -E "^error" -A 6 | head -20 | tee -a "$LOG"
+    fail "cargo test (exit status $crc)"
+  elif grep -qE "test result: FAILED|--- FAILED" "${LOG%.log}-cargo-test.log"; then
+    fail "cargo test (a FAILED line)"
+  elif ! grep -qE "^test result: ok\. [1-9]" "${LOG%.log}-cargo-test.log"; then
+    fail "cargo test (no test passed)"
+  fi
   step "Robot: target=rust_sim (Rust navigation + Slint renderer, private netns)"
   bout=$(cd rust && cargo build -q -p specte-sim 2>&1)
   if printf '%s\n' "$bout" | grep -qE "^error"; then

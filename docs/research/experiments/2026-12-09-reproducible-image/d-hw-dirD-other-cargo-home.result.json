@@ -1,0 +1,9 @@
+{
+  "label": "d-hw-dirD-other-cargo-home",
+  "elf_bytes": 13288908,
+  "elf_sha256": "6c0dc65a7b2d1a7c5de9b0d7cc1b742479d78ad2d45433de6a143cd74c93f8fb",
+  "bin_bytes": 1606628,
+  "bin_sha256": "c88067a0abe0142e4e210fd7fef79c886ab7b20a0cbf4c3a93c5f72d9d180af7",
+  "bin_crc32": "0xebbe032b",
+  "paths_in_bin": 117
+}

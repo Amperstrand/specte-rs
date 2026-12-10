@@ -1,0 +1,87 @@
+- seat f469-specter-film taken as specte-rs#coord-20261210~est=15m~journeys-156-new
+- console rfc2217://ai-legion-small:38165
+- the board runs something else: {'board': 'STM32F469I-DISCO', 'chip': '1E0036000D50315239353020', 'crypto': 'specte-wallet', 'entropy': 'stm32-rng', 'event': 'identity', 'image': {'bytes': 1618396, 'crc32': '0x7293e48b'}, 'image_ms': 42, 'image_unit': 'PASS', 'profile': 'release', 'renderer': 'embedded-graphics', 'spec': '8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf', 'version': '0.1.0', 'wallet': True}
+- OpenOCD reached the board under reset, reset it and let it run
+- the flash read whole to ai-legion-small:/opt/bench/backups/specte-before-20261210-131224.bin (68fb29f8c6fb)
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f76
+- OpenOCD wrote, verified and reset: ** Programming Finished ** | ** Verified OK ** | ** Resetting Target **
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 289 ms, 1616632 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1618396,"crc32":"0x7293e48b"},"image_ms":42,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 39 ms to draw, 139 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- the debugger read DEMCR 0x1000000 with the core at 0x8000f76
+- DBGMCU_CR read 0x7; it now reads 0x0: its reset value
+- booted after the 1. write
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":1}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 291 ms, 1621504 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1619596,"crc32":"0xc283e623"},"image_ms":42,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 34 ms to draw, 139 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- and it comes up on its own reset
+- identity: PASS in 0 s
+- recover: PASS in 35.83 s
+- export: PASS in 20.655 s
+- export-more: PASS in 64.777 s (a defect the port had, taken by #40)
+- derivation: PASS in 43.448 s (a defect the port had, taken by #42)
+- passphrase: PASS in 24.002 s (a defect the port had, taken by #51)
+- register: PASS in 33.346 s: bcrt1q8gk5z3dy…
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":56}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 291 ms, 1621504 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1619596,"crc32":"0xc283e623"},"image_ms":42,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 34 ms to draw, 139 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- session: PASS in 29.966 s (a defect the port had, taken by #40)
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":2}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 291 ms, 1621504 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1619596,"crc32":"0xc283e623"},"image_ms":42,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 34 ms to draw, 139 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- reset: PASS in 16.903 s
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":3}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 291 ms, 1621504 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1619596,"crc32":"0xc283e623"},"image_ms":42,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 34 ms to draw, 139 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- generate: PASS in 70.195 s: 7eb7c550
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":11}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 291 ms, 1621504 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1619596,"crc32":"0xc283e623"},"image_ms":42,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 34 ms to draw, 139 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- again: PASS in 20.835 s
+<= {"cmd":"!reset","error":null,"event":"ack","ok":true,"seq":5}
+<= specte-board: booting, sysclk 180 MHz
+<= sdram: 16777216 at 0xc0000000, quick test PASS; heap 15241216 bytes at 0xc0177000, probe PASS
+<= display: NT35510 480x800 ARGB8888, 1536000 bytes of framebuffer
+<= touch: FT6X06 vendor 0x11, model 0x64
+<= model: spec 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf parsed, 291 ms, 1621504 bytes of heap in use; state pin.setup.choose
+<= image: {"image":{"bytes":1619596,"crc32":"0xc283e623"},"image_ms":42,"image_unit":"PASS"}
+<= specte-board: up; the first screen took 34 ms to draw, 139 ms to present; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+- words24: PASS in 42.349 s
+PASS: journey.json and console.log are in /tmp/opencode/specte-coord/v156/A/board
+- seat f469-specter-film released

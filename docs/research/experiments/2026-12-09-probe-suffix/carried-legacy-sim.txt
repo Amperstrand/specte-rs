@@ -1,0 +1,19 @@
+$ tools/netns-exec .venv/bin/robot --pythonpath python --variable SPECTER_TARGET:legacy_sim \
+    --test wipe.confirm --test pin.wrong_until_wipe tests/robot/generated/legacy_v1.robot
+  (2026-12-09 20:11 CET; a copy of main at 2d6ace0 with the nine stories left parked appended,
+   the spec compiled and the suites generated again; exit 2: 2 tests, 0 passed, 2 failed)
+FAIL  wipe.confirm
+    INFO Starting device target=legacy_sim network=regtest
+    INFO Device up: PinScreen 'Choose your PIN code'
+    INFO Screen ok: Prompt 'Wiping the device will erase everything in the internal storage!'
+    FAIL BrokenPipeError: [Errno 32] Broken pipe
+FAIL  pin.wrong_until_wipe
+    INFO Starting device target=legacy_sim network=regtest
+    INFO Device up: PinScreen 'Choose your PIN code'
+    INFO Screen ok: PinScreen 'Enter your PIN code'
+    INFO Screen ok: Alert 'PIN error'
+    INFO Screen ok: PinScreen 'Enter your PIN code'
+    INFO Screen ok: Alert 'PIN error'
+    INFO Screen ok: PinScreen 'Enter your PIN code'
+    INFO Screen ok: Alert 'Error!'
+    FAIL BrokenPipeError: [Errno 32] Broken pipe

@@ -82,13 +82,12 @@ impl Panel {
 
 impl Board for Panel {
     fn status(&mut self) -> J {
-        // no SD card, as a board without one reports it; and the wallet's figures, where there
-        // is a wallet, as the board reports them
-        let mut event = json!({"sd": false});
-        if let (Some((_, stats)), J::Object(event)) = (self.wallet, &mut event) {
-            event.insert("crypto".into(), stats.json());
-        }
-        event
+        // no SD card, as a board without one reports it; and the wallet's figures, said as
+        // the board says them: `null` where there is no wallet
+        json!({
+            "sd": false,
+            "crypto": Stats::status_field(self.wallet.map(|(_, stats)| stats)),
+        })
     }
 
     fn identity(&mut self) -> J {

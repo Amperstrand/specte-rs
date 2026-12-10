@@ -1,0 +1,25 @@
+{
+  "card": {
+    "atr": "3BD518FF8191FE1FC38073C821100A",
+    "reader": "Gemalto PC Twin Reader (BCF852F0) 00 00",
+    "place": "bench flock (no labgrid place for this reader yet)",
+    "lease": "hermes-session",
+    "at": "2026-12-10T12:07:17Z",
+    "cplc_registry_key": "50920920/6782",
+    "applet_installed_from": "cryptoadvance/specter-javacard b567208 (Amperstrand fork 563e0e8 tree), MemoryCardApplet.cap sha256 dadeb6306317be538635bfabe4f8072bafa42dfeab1878d4de43a46860ca2066"
+  },
+  "exchanges": [
+    {
+      "name": "select the applet of the legacy keystore",
+      "request": "00A4040006B00B5111CB01",
+      "response": "",
+      "sw": "9000"
+    },
+    {
+      "name": "the public key of the card, in the clear",
+      "request": "B0B20000",
+      "response": "045A5B5731D0481B55D5D582079273064D970E1B2A8CF208DCA5A1E71D77B390C386CA43BE8BC463BA455A379CA5C366E153890B644992A56B7AE02B60F3150885",
+      "sw": "9000"
+    }
+  ]
+}

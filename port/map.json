@@ -3,12 +3,12 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-09T18:01:32+01:00",
-  "stories": 125,
-  "proven_stories": 65,
+  "gate_run": "2026-12-10T08:07:23+01:00",
+  "stories": 131,
+  "proven_stories": 72,
   "rows_by_status": {
-   "done": 91,
-   "no test": 56,
+   "done": 94,
+   "no test": 53,
    "no ui element": 1
   },
   "done_not_rendered": 0
@@ -119,8 +119,12 @@
   "alert.critical_wipe": {
    "rust": "rust/model",
    "ui": "screen:alert",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "pin.wrong_until_wipe"
+   ],
+   "exercised_by": [
+    "pin.wrong_until_wipe"
+   ],
    "source": "src/specter.py:133 (Specter.handle_exception) (shown via gui.alert/gui.error: button_text='OK')",
    "rendered": true
   },
@@ -188,10 +192,12 @@
    "rust": "rust/model",
    "ui": "screen:alert",
    "tests": [
-    "onboarding.recover_wrong_pin"
+    "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe"
    ],
    "exercised_by": [
-    "onboarding.recover_wrong_pin"
+    "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe"
    ],
    "source": "src/keystore/flash.py:131 (FlashKeyStore._unlock) (shown via gui.alert/gui.error: button_text='OK')",
    "rendered": true
@@ -466,8 +472,11 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -476,6 +485,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -485,6 +495,9 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -592,9 +605,11 @@
     "edge.058",
     "edge.059",
     "edge.060",
-    "edge.xpub-repeat",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -603,6 +618,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -612,6 +628,9 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:174 (Specter.setup)"
@@ -752,8 +771,11 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -761,6 +783,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -770,6 +793,9 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -877,9 +903,11 @@
     "edge.058",
     "edge.059",
     "edge.060",
-    "edge.xpub-repeat",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -887,6 +915,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -896,6 +925,9 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:243 (Specter.initmenu)",
@@ -939,8 +971,11 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -948,6 +983,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -957,6 +993,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1036,9 +1074,11 @@
     "edge.058",
     "edge.059",
     "edge.060",
-    "edge.xpub-repeat",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -1046,6 +1086,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1055,6 +1096,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:334 (Specter.mainmenu)",
@@ -1132,6 +1175,8 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "onboarding.new_key",
     "onboarding.recover_wrong_pin",
@@ -1223,7 +1268,8 @@
     "edge.058",
     "edge.059",
     "edge.060",
-    "edge.xpub-repeat",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "onboarding.new_key",
     "onboarding.recover_wrong_pin",
@@ -1246,22 +1292,30 @@
    "ui": "screen:mnemonic_recover",
    "tests": [
     "crawl.039",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.sign_cancel",
     "host.sign_confirm",
     "host.signmessage",
-    "onboarding.recover"
+    "onboarding.recover",
+    "pin.wrong_until_wipe",
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.039",
     "edge.009",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
     "host.sign_cancel",
     "host.sign_confirm",
     "host.signmessage",
-    "onboarding.recover"
+    "onboarding.recover",
+    "pin.wrong_until_wipe",
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "source": "src/gui/screens/mnemonic.py:167 (RecoverMnemonicScreen)",
    "rendered": true
@@ -1386,6 +1440,7 @@
    "tests": [
     "crawl.032",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin"
    ],
    "exercised_by": [
@@ -1393,6 +1448,7 @@
     "edge.030",
     "edge.048",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin"
    ],
    "source": "src/keystore/ram.py:302 (RAMKeyStore.get_pin)",
@@ -1447,8 +1503,11 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -1457,6 +1516,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1466,6 +1526,9 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1573,9 +1636,11 @@
     "edge.058",
     "edge.059",
     "edge.060",
-    "edge.xpub-repeat",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -1584,6 +1649,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1593,6 +1659,9 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/keystore/ram.py:322 (RAMKeyStore.setup_pin)",
@@ -1647,8 +1716,11 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -1657,6 +1729,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1666,6 +1739,9 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1773,9 +1849,11 @@
     "edge.058",
     "edge.059",
     "edge.060",
-    "edge.xpub-repeat",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -1784,6 +1862,7 @@
     "onboarding.pin_mismatch",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -1793,6 +1872,9 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/keystore/ram.py:336",
@@ -1816,9 +1898,13 @@
   },
   "prompt.backup": {
    "rust": "rust/model",
-   "ui": "screen:mnemonic_prompt",
-   "tests": [],
-   "exercised_by": [],
+   "ui": "screen:prompt",
+   "tests": [
+    "host.backup"
+   ],
+   "exercised_by": [
+    "host.backup"
+   ],
    "source": "src/apps/backup.py:26",
    "rendered": true
   },
@@ -1996,11 +2082,17 @@
    "rust": "rust/model",
    "ui": "screen:prompt",
    "tests": [
-    "crawl.036"
+    "crawl.036",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.036",
-    "edge.020"
+    "edge.020",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "source": "src/specter.py:600",
    "rendered": true
@@ -2051,8 +2143,11 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.004",
@@ -2081,8 +2176,11 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "home.menus_exact",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "source": "src/specter.py:392 (Specter.settingsmenu)",
    "rendered": true
@@ -2126,7 +2224,10 @@
     "divergence.settings_usb_error_with_key",
     "settings.change_pin",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.005",
@@ -2152,7 +2253,10 @@
     "edge.046",
     "settings.change_pin",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "source": "src/specter.py:564 (Specter.update_devsettings)",
    "rendered": true
@@ -2473,7 +2577,6 @@
     "edge.051",
     "edge.052",
     "edge.053",
-    "edge.xpub-repeat",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -2544,7 +2647,6 @@
     "edge.053",
     "edge.054",
     "edge.055",
-    "edge.xpub-repeat",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -2637,10 +2739,12 @@
    "rust": "rust/model",
    "ui": "host-session",
    "tests": [
-    "onboarding.recover"
+    "onboarding.recover",
+    "wipe.cancel"
    ],
    "exercised_by": [
-    "onboarding.recover"
+    "onboarding.recover",
+    "wipe.cancel"
    ],
    "source": "src/apps/xpubs/xpubs.py:263"
   },
@@ -2658,8 +2762,12 @@
   "getrandom": {
    "rust": "rust/model",
    "ui": "host-session",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "host.getrandom"
+   ],
+   "exercised_by": [
+    "host.getrandom"
+   ],
    "source": "src/apps/getrandom.py:18"
   },
   "import_mnemonic": {
@@ -2842,8 +2950,11 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -2851,6 +2962,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -2860,6 +2972,9 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -2967,9 +3082,11 @@
     "edge.058",
     "edge.059",
     "edge.060",
-    "edge.xpub-repeat",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -2977,6 +3094,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -2986,6 +3104,9 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:243 (Specter.initmenu)",
@@ -3029,8 +3150,11 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -3038,6 +3162,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -3047,6 +3172,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -3126,9 +3253,11 @@
     "edge.058",
     "edge.059",
     "edge.060",
-    "edge.xpub-repeat",
+    "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
+    "host.backup",
+    "host.getrandom",
     "host.setlabel",
     "host.sign_cancel",
     "host.sign_confirm",
@@ -3136,6 +3265,7 @@
     "onboarding.new_key",
     "onboarding.recover",
     "onboarding.recover_wrong_pin",
+    "pin.wrong_until_wipe",
     "settings.change_pin",
     "settings.navigate",
     "settings.network_label",
@@ -3145,6 +3275,8 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "wipe.cancel",
+    "wipe.confirm",
     "xpubs.single_key"
    ],
    "source": "src/specter.py:334 (Specter.mainmenu)",
@@ -3207,8 +3339,11 @@
     "divergence.settings_usb_error_with_key",
     "divergence.storage_delete_cancel",
     "divergence.wallet_address_after_info",
+    "home.menus_exact",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.004",
@@ -3237,8 +3372,11 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "home.menus_exact",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.confirm"
    ],
    "source": "src/specter.py:392 (Specter.settingsmenu)",
    "rendered": true
@@ -3282,7 +3420,10 @@
     "divergence.settings_usb_error_with_key",
     "settings.change_pin",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "exercised_by": [
     "crawl.005",
@@ -3308,7 +3449,10 @@
     "edge.046",
     "settings.change_pin",
     "settings.navigate",
-    "settings.network_label"
+    "settings.network_label",
+    "wipe.cancel",
+    "wipe.cancel_no_key",
+    "wipe.confirm"
    ],
    "source": "src/specter.py:564 (Specter.update_devsettings)",
    "rendered": true
@@ -3542,7 +3686,6 @@
     "edge.053",
     "edge.054",
     "edge.055",
-    "edge.xpub-repeat",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",

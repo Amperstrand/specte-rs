@@ -517,6 +517,13 @@ pub struct Model {
     /// src/gui/screens/input.py:109-135), which the passphrase screen has none of (`get_input`,
     /// src/gui/async_gui.py:85-97)
     typed_on: BTreeSet<String>,
+    /// True while the device is closed to its host: from its start until the PIN is set
+    /// or entered, from "Lock device" until the PIN is entered again, and for as long as
+    /// the way to the export of the key asks for it. The legacy enables its hosts from its
+    /// menus once the keystore is unlocked (`initmenu`, `mainmenu`, src/specter.py:243-247, :334-338)
+    /// and disables them when the device is locked (`lock`, :629-635); until then nothing
+    /// of the host reaches an app.
+    host_closed: bool,
 }
 
 impl Model {
@@ -573,9 +580,35 @@ impl Model {
             answer_signed: None,
             wallet_under: None,
             typed_on: BTreeSet::new(),
+            host_closed: Model::waits_for_pin(start),
         };
         m.enter(start, 1, "", None);
         m
+    }
+
+    /// Whether a screen is one where the device waits for the PIN that opens it to its
+    /// host: its start, and the screens the PIN flow of the boot and of the lock is made
+    /// of, the ones a wrong PIN leads to included. Not the screen that changes the PIN of
+    /// a device already open (`change_pin`, src/keystore/ram.py:351-365, which locks
+    /// nothing).
+    fn waits_for_pin(state: &str) -> bool {
+        matches!(
+            state,
+            "boot"
+                | "pin.setup.choose"
+                | "pin.setup.confirm"
+                | "alert.pin_mismatch"
+                | "pin.enter"
+                | "alert.pin_error"
+                | "alert.pin_attempts_warning"
+                | "alert.critical_wipe"
+        )
+    }
+
+    /// Whether the device is closed to its host: no request of it is answered and no
+    /// screen of it opens until the PIN is set or entered.
+    pub fn host_closed(&self) -> bool {
+        self.host_closed
     }
 
     /// The clock the model asks for the seed of a shuffled keypad (see [`Clock`]).
@@ -620,8 +653,10 @@ impl Model {
         self.vars.get(key).map(|v| v.as_str()).unwrap_or_default()
     }
 
-    /// What was typed on the current screen, before any masking: the entry of its text area as
-    /// the model holds it. A device shows only the dots of a PIN; the digits are still here.
+    /// What was typed on the current screen into the text area a keypad fills, before any
+    /// masking: the entry as the model holds it. A device shows only the dots of a PIN; the
+    /// digits are still here. Not what is typed on an `input` screen, whose `text` row fills
+    /// the variable of that screen (`text_row_buffer`).
     pub fn typed(&self) -> String {
         self.str_var(&self.input_buffer(&self.state))
     }
@@ -763,10 +798,23 @@ impl Model {
         &self.spec.theme["layout"]["text_areas"][self.template_of(state).unwrap_or("")]
     }
 
-    /// The model variable a text area of this state shows and that the keypad and the
-    /// `digits` command fill (the spec names it; numeric screens use "account_input").
+    /// The model variable of the text area that the keypad and the `digits` command fill of
+    /// this state (the spec names it; numeric screens use "account_input"). Not the variable
+    /// of an `input` screen, which its `text` row fills (`text_row_buffer`).
     fn input_buffer(&self, state: &str) -> String {
         self.text_area(state)["buffer"].as_str().unwrap_or("account_input").to_string()
+    }
+
+    /// The variable the `text` row of a state fills: what the text area of an input screen
+    /// holds, where the theme names no buffer for its template. `None` for a state without
+    /// such a row. The compiled spec writes `{"var": "$text"}` as an operation of its own
+    /// (`tools/compile_spec.py`): `{"op": "set_from", "from": "text", "key": "var"}`.
+    fn text_row_buffer(&self, state: &str) -> Option<String> {
+        self.spec.transitions.iter()
+            .find(|t| t.from == state && t.do_.as_deref() == Some("text"))
+            .and_then(|t| {
+                t.set.iter().find(|s| s["op"] == "set_from" && s["from"] == "text").and_then(|s| s["key"].as_str().map(str::to_string))
+            })
     }
 
     /// The template of a state's screen, or nothing for a state without one.
@@ -1016,6 +1064,13 @@ impl Model {
         if let Some(push) = &t.push {
             self.stack.push(if push == "$from" { prev_state.clone() } else { push.clone() });
         }
+        if target == "boot" {
+            // the device starts over (a wipe, a reboot): closed to its host as at its
+            // first start, where every host of the legacy is disabled (src/hosts/core.py:44).
+            // No request can be open here: the three rows to `boot` start from alerts and
+            // prompts of the device that no command of the host opens
+            self.host_closed = true;
+        }
         if target == "$next" {
             let snap = self.next_stage();
             let signed = self.signed();
@@ -1208,6 +1263,7 @@ impl Model {
         // it until the PIN is entered again
         if t.from == "menu.main" && t.arg.as_deref() == Some("Lock device") {
             self.crypto.lock();
+            self.host_closed = true;
         }
         // the way to the export asks for the PIN with the key locked, as the keystore of
         // the legacy locks itself before it asks (`show_mnemonic`, src/keystore/ram.py):
@@ -1215,11 +1271,28 @@ impl Model {
         // the lock as below
         if t.from == "prompt.mnemonic_warning" && t.to.as_deref() == Some("pin.enter") {
             self.crypto.lock();
+            self.host_closed = true;
+        }
+        // the way to another smartcard asks for the PIN of the card that is in place with the
+        // keystore locked: `lock`, `unlock`, `lock` again (src/keystore/memorycard.py:415-417),
+        // so nothing is answered for the key until the PIN is right
+        if t.from == "prompt.card_switch" && t.to.as_deref() == Some("pin.enter") {
+            self.crypto.lock();
+            self.host_closed = true;
         }
         // the PIN was right: the key of a device the user locked is back (on a device that
-        // was not locked the call changes nothing)
+        // was not locked the call changes nothing), and the device is open to its host
+        // again, as the main menu of the legacy enables it after `lock` and `unlock`
+        // (src/specter.py:367-370, :334-338)
         if t.from == "pin.enter" && t.do_.as_deref() == Some("pin") && t.arg.as_deref() == Some("correct") {
             self.crypto.unlock();
+            self.host_closed = false;
+        }
+        // the PIN is set: the keystore is unlocked from here (`setup_pin`, `_set_pin`,
+        // src/keystore/ram.py:289-294) and the init menu that follows enables the hosts.
+        // The other row of the screen leads to the alert of a PIN that does not match
+        if t.from == "pin.setup.confirm" && t.to.as_deref() != Some("alert.pin_mismatch") {
+            self.host_closed = false;
         }
         for op in &t.set {
             if op["op"].as_str() != Some("set") || op["key"].as_str() != Some("mnemonic_loaded") {
@@ -1569,9 +1642,11 @@ fn names_an_index(request: &str) -> bool {
     head.windows(6).any(|window| window == b"index=")
 }
 
-/// The popup a host request showed first (later screens of the same request are not reported).
-fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot {
-    for s in &model.trace {
+/// The popup a host request showed first (later screens of the same request are not reported),
+/// looked for from `from`, where the request began in the trace: a request a story makes again
+/// is its own request, and reports its own popup (#93).
+fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize) -> Snapshot {
+    for s in &model.trace[from.min(model.trace.len())..] {
         if s.state == first_state && s.popup {
             return s.clone();
         }
@@ -1580,27 +1655,32 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
 }
 
     // ------------------------------------------------------------ host (USB)
-    /// Which row of the command table handles this request: a command is said by its
-    /// name, as the apps of the legacy know them, except the backup: its app knows
-    /// `bip39:` and a phrase (`src/apps/backup.py`), and the word `backup` alone is the
-    /// request of no app. A command the legacy detects by its payload has no prefix, and
-    /// goes by its name here.
+    /// Which row of the command table handles this request, as the host of the legacy names
+    /// it (`process_host_request`, src/specter.py): a command is said by its first word,
+    /// cut at the space, as each app compares it for equality; the backup is said by `bip39:`
+    /// (`src/apps/backup.py`), and the word `backup` alone is the request of no app.
+    /// `set_mnemonic` is a call between apps (`cross_app_communicate`, src/specter.py:224-237):
+    /// no app of the host has the prefix. A request that names no command is read by its
+    /// first 40 bytes, and by nothing else, as the wallets app reads it (`parse_stream`):
+    /// `UR:BYTES/` or the base64 prefix of a PSBT signs; a marker of a descriptor with no `?`
+    /// there adds a wallet; the scheme of an address, or `index=`, verifies an address. What
+    /// is left is tried as a mnemonic.
     fn cmd_of(&self, request: &str) -> String {
         let prefix = request.split(' ').next().unwrap_or("").to_string();
         if prefix == "bip39:" {
             return "backup".into();
         }
-        if prefix != "backup" && self.spec.commands.contains_key(&prefix) {
-            prefix
-        } else if request.starts_with("cHNi") || request.starts_with("UR:") {
+        if prefix != "backup" && prefix != "set_mnemonic" && self.spec.commands.contains_key(&prefix) {
+            return prefix;
+        }
+        let bytes = request.as_bytes();
+        let head = &bytes[..bytes.len().min(40)];
+        let says = |marker: &[u8]| head.windows(marker.len()).any(|window| window == marker);
+        if request.starts_with("cHNi") || request.starts_with("UR:BYTES/") {
             "sign".into()
-        } else if (request.contains('&') || request.contains("tr(") || request.contains("wsh(") || request.contains("sh(")) && !request.contains('?') || prefix.starts_with("addwallet") {
-            // the markers of a descriptor in the wallets app of the legacy (`parse_stream`),
-            // unless a `?` is in it: then it is an address to verify
+        } else if (says(b"&") || says(b"tr(") || says(b"wsh(") || says(b"sh(")) && !says(b"?") {
             "addwallet".into()
         } else if request.starts_with("bitcoin:") || request.starts_with("BITCOIN:") || Self::names_an_index(request) {
-            // the wallets app of the legacy claims a request that starts with the scheme of
-            // an address, or says `index=` in its first 40 bytes, before the import does
             "verify_address".into()
         } else {
             "import_mnemonic".into()
@@ -1682,13 +1762,16 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         self.host_flags.clear();
         self.in_host_request = false;
         self.as_popup = false;
-        // a locked device is asked nothing of the host, not even what the model would show
-        // or answer by itself (the words of an import or of a backup, a label, the list of
-        // the wallets): the legacy disables its hosts for as long as the lock lasts
-        // (`Specter.lock`, src/specter.py), and its apps refuse with their line
-        // (src/apps/xpubs/xpubs.py). Asked before the first screen, where every request of
-        // the host begins
-        if self.crypto.is_locked() {
+        // a device closed to its host is asked nothing of it, not even what the model
+        // would show or answer by itself (the words of an import or of a backup, a
+        // label, the list of the wallets): the legacy disables its hosts until the PIN is
+        // set or entered and for as long as a lock lasts (`Host.enabled`,
+        // src/hosts/core.py:44, `enable` from the menus, src/specter.py:243-247, :334-338, `disable`
+        // from `Specter.lock`, :629-635), and its apps refuse with their line
+        // (src/apps/xpubs/xpubs.py:258-259). Asked before the first screen, where every
+        // request of the host begins: the lock of the model covers every wallet, the one
+        // of the recorded answers included, and `is_locked` what a wallet knows of it
+        if self.host_closed || self.crypto.is_locked() {
             self.host_result = Some(String::from("error: Device is locked"));
             return None;
         }
@@ -1710,12 +1793,22 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                 }
             }
             Some("prompt.setlabel") => {
-                let new_label = request.splitn(2, ' ').nth(1).unwrap_or("").to_string();
-                let old_label = self.str_var("label");
-                self.set("label_new", Var::Str(new_label.clone()));
-                self.set("current label", Var::Str(old_label));
-                self.set("label", Var::Str(new_label));
-                Some(self.open_host("prompt.setlabel"))
+                // the label is read after the prefix and stripped, and one that is nothing
+                // raises before the Prompt is made (src/apps/label.py:33-35); a request of the
+                // word alone is left at its end by `get_prefix` (src/app.py), so there is no
+                // label to read. The USB host answers "error: " and the message of the error
+                // alone (src/hosts/usb.py:169-170), as for the words of a backup
+                if request.splitn(2, ' ').nth(1).unwrap_or("").trim().is_empty() {
+                    self.host_result = Some(String::from("error: Device label cannot be empty"));
+                    None
+                } else {
+                    let new_label = request.splitn(2, ' ').nth(1).unwrap_or("").to_string();
+                    let old_label = self.str_var("label");
+                    self.set("label_new", Var::Str(new_label.clone()));
+                    self.set("current label", Var::Str(old_label));
+                    self.set("label", Var::Str(new_label));
+                    Some(self.open_host("prompt.setlabel"))
+                }
             }
             Some("wallet.confirm") => {
                 let (name, descriptor) = self.host_wallet();
@@ -1800,6 +1893,9 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             Some("prompt.backup") => {
                 // the legacy's backup app shows the words of the request and loads them when
                 // the user confirms; words that make no key are refused before any screen
+                // (src/apps/backup.py:23-25), and the USB host answers "error: " and the message
+                // of the error alone: `self.respond(b"error: %s" % e)` (src/hosts/usb.py:169-170),
+                // and the error of an app prints no name of its own (src/errors.py)
                 let words = self.host_args.trim().to_string();
                 if !self.crypto.mnemonic_is_valid(&words) {
                     self.host_result = Some(String::from("error: Invalid mnemonic!"));
@@ -1837,6 +1933,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
                     }
                 }
             }
+            _ if cmd_id == "getrandom" && self.refuses_random_count() => None,
             _ => {
                 self.host_result = Some(self.table_answer(&cmd_id));
                 // what was asked is not kept past its answer
@@ -1848,9 +1945,33 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
         first
     }
 
+    /// Whether the app of the legacy refuses the count of a `getrandom` request before anything
+    /// is shown, and if so, with the line written to the answer: the count after the prefix,
+    /// one that is no number leaving the default of 32 bytes; a negative count, or one over
+    /// 1000, raises, and the line of a negative count carries the count
+    /// (src/apps/getrandom.py:31-40). The USB host answers "error: " and the message of the
+    /// error alone (src/hosts/usb.py:169-170). A count that does not fit in an `i64` is the
+    /// default here, where the runtime of the simulator parses it and the app refuses it
+    /// (#88); the build of the device may differ from the simulator's.
+    fn refuses_random_count(&mut self) -> bool {
+        let count: i64 = self.host_args.trim().parse().unwrap_or(32);
+        if (0..=1000).contains(&count) {
+            return false;
+        }
+        self.host_result = Some(if count < 0 {
+            format!("error: Seriously? {count} bytes? No...")
+        } else {
+            String::from("error: Sorry, 1k bytes max.")
+        });
+        // what was asked is not kept past its answer
+        self.host_args.clear();
+        true
+    }
+
     /// A host request driven to its end by always tapping `confirm`, as the stories do.
     pub fn host(&mut self, request: &str, confirm: Option<&str>) -> Result<Snapshot, String> {
         let confirm = confirm.unwrap_or("Confirm").to_string();
+        let from = self.trace.len();
         let Some(first) = self.host_begin(request) else { return Ok(self.snapshot()) };
         let first_state = self.state.clone();
         let mut snap = first;
@@ -1871,7 +1992,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model) -> Snapshot 
             self.signed();
             self.enter("$pop", 1, "", None);
         }
-        Ok(Self::first_popup(&snap, &first_state, self))
+        Ok(Self::first_popup(&snap, &first_state, self, from))
     }
 }
 
@@ -2250,6 +2371,13 @@ fn kth_place(places: &[Place], k: usize) -> Option<usize> {
     places.iter().position(|place| places.iter().filter(|other| other < &place).count() == k).map(|at| places[at].2)
 }
 
+/// The states that show a table their screen marks optional: the table of screens says of
+/// such a widget that it is not on every state of the screen, and the compiled spec keeps
+/// that it is optional, not where it is. The backup app of the legacy puts a table of the
+/// mnemonic 30 under the message of its prompt (`MnemonicTable(scr)`,
+/// src/apps/backup.py:27-28), on the state `prompt.backup` and nowhere else.
+const OPTIONAL_TABLE_ON: [&str; 1] = ["prompt.backup"];
+
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
     let theme = &spec.theme;
     let colors = &theme["colors"];
@@ -2418,6 +2546,9 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                                          action: toggle_action(row), track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() });
             }
             ("table", _) if table_cols.len() >= 2 => {
+                if w["optional"].as_bool() == Some(true) && !OPTIONAL_TABLE_ON.contains(&snap.state.as_str()) {
+                    continue;
+                }
                 let (iw, wd) = (table_cols[0], table_cols[1]);
                 let row_h = if h > 0 { h / table_rows } else { 26 };
                 for (i, word) in words.iter().enumerate() {
@@ -2455,7 +2586,13 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                 // character typed, with the letter space the spec gives it
                 let ta = &layout["text_areas"][tpl.as_str()];
                 let (_, color, _) = style_of("body");
-                let typed = model.str_var(ta["buffer"].as_str().unwrap_or("account_input"));
+                // the buffer the theme names for this template; where it names none, the variable the
+                // `text` row of the state fills, which is what is typed on an input screen (#68); and
+                // the one variable of the numeric screens where the state has no such row
+                let buffer = ta["buffer"].as_str().map(str::to_string)
+                    .or_else(|| model.text_row_buffer(&snap.state))
+                    .unwrap_or_else(|| "account_input".to_string());
+                let typed = model.str_var(&buffer);
                 let text = match ta["mask"].as_str() {
                     Some(mask) => typed.chars().map(|_| mask).collect::<String>(),
                     None => typed,
@@ -2669,6 +2806,11 @@ mod view_model_tests {
         (model, vm)
     }
 
+    /// What the text areas of the screen show, and whether each is masked.
+    fn areas_of(model: &Model) -> Vec<(String, bool)> {
+        snapshot_widgets(&model.spec, model, &model.snapshot()).areas.iter().map(|a| (a.text.clone(), a.masked)).collect()
+    }
+
     fn cells(vm: &ScreenWidgets, y: i64) -> Vec<(i64, i64, &str)> {
         let mut out: Vec<_> = vm.labels.iter().filter(|l| l.y == y && l.w != 440).map(|l| (l.x, l.opacity, l.text.as_str())).collect();
         out.sort();
@@ -2687,6 +2829,26 @@ mod view_model_tests {
         model.vars.insert("progress".into(), Var::Str("42%".into()));
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert!(vm.labels.iter().any(|l| l.y == 524 && l.text == "42%"), "{:?}", vm.labels);
+    }
+
+    #[test]
+    fn the_backup_prompt_is_a_prompt_with_the_table_under_its_message() {
+        // the backup app of the legacy shows a Prompt with a MnemonicTable 30 under its
+        // message (src/apps/backup.py:26-29), not a MnemonicPrompt: the class is Prompt, the
+        // message is on the screen, and the table lists the words of the request
+        let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+        let phrase = model.spec.test_mnemonic.get("phrase").cloned().expect("the spec keeps its test phrase");
+        let snap = model.host_begin(&format!("bip39: {phrase}")).expect("the words make a key: the prompt opens");
+        assert_eq!((snap.template.as_str(), snap.legacy_class.as_str()), ("prompt", "Prompt"));
+        assert_eq!((snap.title.as_str(), snap.message.as_str()), ("Load this mnemonic to memory?", "Mnemonic:"));
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        let table: Vec<_> = vm.labels.iter().filter(|l| l.w == 40 || l.w == 180).collect();
+        assert_eq!(table.len(), 24, "twelve rows of an index and a word; labels: {:?}", vm.labels);
+        assert_eq!(cells(&vm, 118), vec![(20, 40, "1"), (60, 100, "abandon")]);
+        assert_eq!(cells(&vm, 118 + 11 * 26), vec![(20, 40, "12"), (60, 100, "about")]);
+        // a prompt that is not the backup app's carries no table
+        let (_, vm) = vm_of("prompt.setlabel");
+        assert!(!vm.labels.iter().any(|l| l.w == 40 || l.w == 180), "labels: {:?}", vm.labels);
     }
 
     #[test]
@@ -2723,6 +2885,134 @@ mod view_model_tests {
         assert_eq!((vm.switches[0].on, vm.switches[0].action.as_str()), (false, "toggle"));
         // the buttons of the state fill the two button boxes; the hidden bit keyboard draws nothing
         assert_eq!(vm.buttons.iter().map(|b| (b.x, b.text.as_str())).collect::<Vec<_>>(), vec![(20, "Back"), (250, "Done")]);
+    }
+
+    /// How a request of the host is named: as the host of the legacy names it (#88). The
+    /// wallets app reads a request that names no command by its first 40 bytes, and by
+    /// nothing else (`parse_stream`); `set_mnemonic` is a call between apps, and no app of
+    /// the host has the prefix (`cross_app_communicate`, src/specter.py:224-237).
+    #[test]
+    fn a_request_is_named_as_the_host_of_the_legacy_names_it() {
+        let model = model_with("menu.main", Box::new(Warned(false)));
+        let good = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+        let far = "x".repeat(45);
+        let cases: Vec<(String, &str)> = vec![
+            // said by its first word, as each app compares it: a longer word is no command
+            ("fingerprint".into(), "fingerprint"),
+            ("addwalletXYZ".into(), "import_mnemonic"),
+            ("bip39: x".into(), "backup"),
+            ("backup".into(), "import_mnemonic"),
+            // a call between apps: the request of no app
+            ("set_mnemonic".into(), "import_mnemonic"),
+            (format!("set_mnemonic {good}"), "import_mnemonic"),
+            // `UR:BYTES/`, or the base64 prefix of a PSBT: a request to sign
+            ("UR:BYTES/1/of_x".into(), "sign"),
+            ("UR:crypto-abc".into(), "import_mnemonic"),
+            ("cHNidP8BAAAAAAAA".into(), "sign"),
+            // a marker of a descriptor in the first 40 bytes, with no `?` there: a wallet to add
+            ("My wallet&wpkh(x)".into(), "addwallet"),
+            ("tr(x)#abc".into(), "addwallet"),
+            ("bc1q?x&y".into(), "import_mnemonic"),
+            (format!("{far}&wpkh(x)"), "import_mnemonic"),
+            (format!("{far}?index=3"), "import_mnemonic"),
+            // the scheme of an address, or `index=` in the first 40 bytes: an address to verify
+            ("bitcoin:bc1qxy".into(), "verify_address"),
+            ("BITCOIN:BC1Q".into(), "verify_address"),
+            ("name index=3".into(), "verify_address"),
+        ];
+        for (request, named) in cases {
+            assert_eq!(model.cmd_of(&request), named, "{request:?}");
+        }
+    }
+
+    /// `set_mnemonic` from a host: refused as the legacy refuses what no app knows, with no
+    /// screen and no frame (#88).
+    #[test]
+    fn a_host_set_mnemonic_is_refused_as_what_no_app_knows() {
+        // the wallet the stories run with: thirteen words make no key (`Warned` says yes to
+        // every text, which is what it is for)
+        let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+        let request = "set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+        assert!(model.host_begin(request).is_none());
+        assert_eq!(model.host_result, Some(Model::no_app_knows(request)));
+        assert_eq!(model.state, "menu.main");
+        assert!(model.stack.is_empty());
+    }
+
+    #[test]
+    fn words_that_make_no_key_are_refused_as_the_legacy_refuses_them() {
+        // src/apps/backup.py:23-25: the app judges the words before it makes a screen;
+        // src/hosts/usb.py:169-170 answers "error: " and the message of the error alone. The
+        // wallet the stories run with judges by the count of the words, so twelve with no
+        // checksum pass it: that is not asked of it here
+        for request in ["bip39: zebra", "bip39:"] {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            assert!(model.host_begin(request).is_none(), "{request}: no screen opens");
+            assert_eq!(model.host_result.as_deref(), Some("error: Invalid mnemonic!"), "{request}");
+            assert_eq!(model.state, "menu.main", "{request}");
+            assert!(model.stack.is_empty(), "{request}");
+        }
+    }
+
+    /// A label that is nothing, or only space, is refused before any screen, as the legacy
+    /// refuses it: the label is read after the prefix and stripped, and one that is nothing
+    /// raises before the Prompt is made (src/apps/label.py:33-35); the USB host answers
+    /// "error: " and the message of the error alone (src/hosts/usb.py:169-170). A request of
+    /// the word alone is left at its end by `get_prefix` (src/app.py): there is no label to read.
+    #[test]
+    fn a_label_that_is_nothing_is_refused_before_any_screen() {
+        for request in ["setlabel", "setlabel ", "setlabel    "] {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            let label_before = model.str_var("label");
+            assert!(model.host_begin(request).is_none(), "{request:?}: no screen opens");
+            assert_eq!(model.host_result.as_deref(), Some("error: Device label cannot be empty"), "{request:?}");
+            assert_eq!(model.state, "menu.main", "{request:?}");
+            assert!(model.stack.is_empty(), "{request:?}");
+            assert_eq!(model.str_var("label"), label_before, "{request:?}: the label is not touched");
+        }
+    }
+
+    /// A count of bytes that the legacy refuses is refused before any screen, and the line of a
+    /// negative count carries the count (src/apps/getrandom.py:31-40: negative, or over 1000;
+    /// a count that is no number leaves the default of 32 bytes). The USB host answers "error: "
+    /// and the message of the error alone (src/hosts/usb.py:169-170).
+    #[test]
+    fn a_count_of_bytes_the_app_refuses_is_refused_before_any_screen() {
+        let refused = [
+            ("getrandom -1", "error: Seriously? -1 bytes? No..."),
+            ("getrandom -5", "error: Seriously? -5 bytes? No..."),
+            ("getrandom 1001", "error: Sorry, 1k bytes max."),
+        ];
+        for (request, line) in refused {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            assert!(model.host_begin(request).is_none(), "{request:?}: no screen opens");
+            assert_eq!(model.host_result.as_deref(), Some(line), "{request:?}");
+            assert_eq!(model.state, "menu.main", "{request:?}");
+            assert!(model.stack.is_empty(), "{request:?}");
+        }
+        // what the app does not refuse is not refused by the model
+        for request in ["getrandom", "getrandom 32", "getrandom 1000", "getrandom 0", "getrandom abc"] {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            assert!(model.host_begin(request).is_none(), "{request:?}");
+            let answered = model.host_result.unwrap_or_default();
+            assert!(!answered.starts_with("error:"), "{request:?}: {answered}");
+        }
+    }
+
+    /// The snapshot a host request reports is the first popup of that request, not that of an
+    /// earlier request of the same kind in the story (#93). The story `host.setlabel` asks
+    /// `setlabel Foo` and confirms, then `setlabel Bar` and cancels; the title of the prompt
+    /// carries the requested label and its message the current one (`src/apps/label.py:36-39`).
+    #[test]
+    fn a_request_made_again_reports_its_own_popup() {
+        let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+        let first = model.host("setlabel Foo", Some("Confirm")).expect("answered");
+        assert!(first.title.contains("Foo"), "{:?}", first.title);
+        assert_eq!(model.host_result.as_deref(), Some("Foo"));
+        let second = model.host("setlabel Bar", Some("Cancel")).expect("answered");
+        assert!(second.title.contains("Bar"), "the popup reported is that of the second request: {:?}", second.title);
+        assert!(second.message.contains("Foo"), "its message names the label as it is: {:?}", second.message);
+        assert_eq!(model.host_result.as_deref(), Some("error: User cancelled"));
     }
 
     /// The flags of a review go with the request they were read for, turned down or
@@ -2997,7 +3287,7 @@ mod view_model_tests {
     }
 
     /// The click that names an entry of a templated menu is that entry: the wallet it names
-    /// (`spec/flows/core.json`, the `{{wallet name}}` row of `wallets.list`), also in the
+    /// (`spec/flows/wallets.json`, the `{{wallet name}}` row of `wallets.list`), also in the
     /// section of the wallets that are watched only, the item and its count of words
     /// (`{{item}}` of `bip85.menu`), the formats (`{{format}}` of `menu.mnemonic_qr_format`
     /// and of `menu.sd_qr_format`), the type of a wallet (`{{type}}` of `xpubs.create_wallet`),
@@ -3051,6 +3341,112 @@ mod view_model_tests {
         let mut model = Model::new(spec, "bip85.menu", BTreeMap::new());
         let shown = model.act(&Action::Click("12-word mnemonic".into())).expect("the entry as the screen shows it");
         assert_eq!((shown.state.as_str(), model.str_var("n").as_str()), ("numeric.bip85_index", "12"));
+    }
+
+    /// What is typed on an input screen is in its text area (#68): the text area reads the
+    /// variable the `text` row of the state fills, where the theme names no buffer for the
+    /// template. The probe of the issue, on `main` at `12c35ed`: `[("", false)]` after the text.
+    #[test]
+    fn what_is_typed_on_an_input_screen_is_shown_in_its_text_area() {
+        let (mut model, _) = vm_of("input.passphrase");
+        assert_eq!(areas_of(&model), [(String::new(), false)]);
+        model.act(&Action::Text("correct horse".into())).expect("typed on the passphrase screen");
+        assert_eq!(areas_of(&model), [("correct horse".into(), false)]);
+        assert_eq!(model.state, "input.passphrase");
+        let (mut model, _) = vm_of("wallet.name_input");
+        model.act(&Action::Text("Savings".into())).expect("typed on the name screen");
+        assert_eq!(areas_of(&model), [("Savings".into(), false)]);
+        // the account number is in the variable of the `text` row of the state, the one the keypad
+        // fills, as before
+        let (mut model, _) = vm_of("numeric.account");
+        model.act(&Action::Digits("12".into())).expect("digits on the numeric screen");
+        assert_eq!(areas_of(&model), [("12".into(), false)]);
+        // and the PIN is masked, as before
+        let (model, vm) = vm_of("pin.setup.choose");
+        assert!(vm.areas[0].masked);
+        assert_eq!(areas_of(&model), [("".to_string(), true)]);
+    }
+
+    /// An input screen of the legacy is a new one every time it is entered from another
+    /// screen, and starts from its suggestion (`InputScreen.__init__`,
+    /// src/gui/screens/input.py:109-135): the new name of a wallet from the wallet's own name,
+    /// the name of a new wallet from one the app suggests, the name of a seed from the first
+    /// word of the mnemonic. Only the passphrase screen has none. The model has no suggestion
+    /// to show for any of them. The rows that enter these screens start the entry empty (#84,
+    /// points 2 and 3), so what was typed on an earlier visit is neither shown nor used; and the
+    /// rows that leave the passphrase screen empty it, as the screen of the legacy does at Done
+    /// and at Back (`InputScreen.cb`, :178-188).
+    ///
+    /// Every entry row is taken with a stale entry behind it, as an earlier visit leaves it: a
+    /// fresh model holds every variable empty, and an assertion on a fresh model cannot fail
+    /// for want of the row. Five of the six entry rows are taken here; the sixth is the `title`
+    /// row, which this model does not take. Five of the ten rows that leave the four screens
+    /// are taken: both of the passphrase screen, Back and the Done that renames nothing on the
+    /// name of a wallet, and Back on the name of a seed.
+    #[test]
+    fn an_input_screen_starts_empty_when_it_is_entered_again() {
+        // the passphrase: typed, then Done, then typed again and left with Back. What was typed
+        // does not outlive the screen, and entered again the screen is empty
+        let (mut model, _) = vm_of("settings");
+        model.set("passphrase", Var::Str("Earlier".into()));
+        for leaving in ["\u{F00C} Done", "\u{F053} Back"] {
+            model.act(&Action::Click("Enter passphrase".into())).expect("the passphrase screen");
+            assert_eq!(areas_of(&model), [(String::new(), false)]);
+            model.act(&Action::Text("correct horse".into())).expect("typed");
+            assert_eq!(areas_of(&model), [("correct horse".into(), false)]);
+            assert_eq!(model.act(&Action::Click(leaving.into())).expect("Done or Back").state, "settings");
+            assert_eq!(model.str_var("passphrase"), "");
+        }
+        // the name of a wallet: typed, and left with Back; entered again, the screen is empty, and
+        // Done tapped with nothing typed leaves the wallet its name
+        let (mut model, _) = vm_of("wallets.list");
+        model.set("wallets", Var::List(vec!["Default".into()]));
+        let to_rename = |model: &mut Model| {
+            model.act(&Action::Click("Default".into())).expect("the wallet");
+            assert_eq!(model.state, "wallet.address");
+            model.act(&Action::Click("Settings".into())).expect("the menu of the wallet");
+            model.act(&Action::Click("Change the name".into())).expect("the name of the wallet");
+            assert_eq!(model.state, "wallet.rename");
+        };
+        to_rename(&mut model);
+        assert_eq!(model.str_var("wallet.name"), "Default");
+        model.act(&Action::Text("First".into())).expect("typed");
+        assert_eq!(areas_of(&model), [("First".into(), false)]);
+        assert_eq!(model.act(&Action::Click("\u{F053} Back".into())).expect("Back").state, "wallets.list");
+        to_rename(&mut model);
+        assert_eq!(areas_of(&model), [(String::new(), false)]);
+        assert_eq!(model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state, "wallets.list");
+        assert_eq!(model.str_var("wallet.name"), "Default");
+        // the name of a new wallet: entered by the row that takes the type of the wallet, it starts
+        // empty, and keeps what is typed. (The Done of that screen is a row no model takes today,
+        // its guard being cut at the first space of the name of the variable: #124.)
+        let (mut model, _) = vm_of("xpubs.create_wallet");
+        model.set("new wallet name", Var::Str("Earlier".into()));
+        model.act(&Action::Click("Native Segwit".into())).expect("the type of the wallet");
+        assert_eq!((model.state.as_str(), model.str_var("new wallet name").as_str()), ("wallet.name_input", ""));
+        model.act(&Action::Text("Savings".into())).expect("typed");
+        assert_eq!((areas_of(&model)[0].0.as_str(), model.str_var("new wallet name").as_str()), ("Savings", "Savings"));
+        // the name of a seed: entered by the row that takes the medium, it starts empty; typed, and
+        // left with Back, it is empty when it is entered again
+        let (mut model, _) = vm_of("storage.media");
+        model.set("seed name", Var::Str("Earlier".into()));
+        model.act(&Action::Click("Internal flash".into())).expect("the medium");
+        assert_eq!((model.state.as_str(), model.str_var("seed name").as_str()), ("storage.name", ""));
+        model.act(&Action::Text("first".into())).expect("typed");
+        assert_eq!(areas_of(&model), [("first".into(), false)]);
+        assert_ne!(model.act(&Action::Click("\u{F053} Back".into())).expect("Back").state, "storage.name");
+        // entered again, with what the visit before typed still in the variable: the screen is empty
+        let (mut model, _) = vm_of("storage.media");
+        model.set("seed name", Var::Str("first".into()));
+        model.act(&Action::Click("Internal flash".into())).expect("the medium, again");
+        assert_eq!((model.state.as_str(), areas_of(&model)[0].0.as_str()), ("storage.name", ""));
+        // and entered by the row of the storage on flash
+        let (mut model, _) = vm_of("storage.flash");
+        model.set("mnemonic_loaded", Var::Bool(true));
+        model.set("keystore.storage_button", Var::Str("Flash storage".into()));
+        model.set("seed name", Var::Str("Earlier".into()));
+        model.act(&Action::Click("Save key".into())).expect("the row of the storage on flash");
+        assert_eq!((model.state.as_str(), model.str_var("seed name").as_str()), ("storage.name", ""));
     }
 
     /// The keypad of the derivation screen, the 16 keys of the legacy (`PATH_CHARSET`,

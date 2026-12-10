@@ -236,7 +236,7 @@ bip85.derive_mnemonic
     Device Should Show    screen=menu    buttons=["Wallets", "Settings"]
 
 host.setlabel
-    [Documentation]    setlabel asks for confirmation on the device, getlabel returns the new label
+    [Documentation]    setlabel with no label is refused before any screen; setlabel asks for confirmation on the device, getlabel returns the new label
     [Tags]    host    usb
     [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
     [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/host.setlabel.json
@@ -245,11 +245,26 @@ host.setlabel
     Enter PIN    1234
     Click Button    Generate new key
     Click Button    <DONE>
+    Host Request Should Return    setlabel    error\: Device label cannot be empty
     Host Request Should Return    getlabel    Specter-DIY
     Host Request And Confirm    setlabel Foo    Confirm    screen=prompt    title=\n\nSet device label to\: Foo\n    message=Current device label\: Specter-DIY    response=Foo
     Host Request Should Return    getlabel    Foo
     Host Request And Confirm    setlabel Bar    Cancel    response=error\: User cancelled
     Host Request Should Return    getlabel    Foo
+
+host.backup
+    [Documentation]    bip39: words that make no key are refused before any screen; a prompt lists the words; Cancel answers the cancellation, Confirm loads them
+    [Tags]    host    usb
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/host.backup.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Generate new key
+    Click Button    <DONE>
+    Host Request Should Return    bip39\: zebra    error\: Invalid mnemonic!
+    Host Request And Confirm    bip39\: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about    Cancel    screen=prompt    title=Load this mnemonic to memory?    message=Mnemonic\:    response=error\: User cancelled
+    Host Request And Confirm    bip39\: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about    Confirm    screen=prompt    title=Load this mnemonic to memory?    message=Mnemonic\:    response=success
 
 host.signmessage
     [Documentation]    signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error
@@ -264,6 +279,19 @@ host.signmessage
     Click Button    <DONE>
     Host Request And Confirm    signmessage m/84h/1h/0h/0/0 ascii\:hello specter    Confirm    screen=prompt    title=Sign message with private key at m/84h/1h/0h/0/0?    response_regex=^[A-Za-z0-9+/\=]{88}\$
     Host Request And Confirm    signmessage m/84h/1h/0h/0/0 ascii\:hello specter    Cancel    response=error\: User cancelled
+
+host.getrandom
+    [Documentation]    getrandom with a negative count, or one over a thousand, is refused before any screen; the line of a negative count carries the count
+    [Tags]    host    usb
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/host.getrandom.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Generate new key
+    Click Button    <DONE>
+    Host Request Should Return    getrandom -1    error\: Seriously? -1 bytes? No...
+    Host Request Should Return    getrandom 1001    error\: Sorry, 1k bytes max.
 
 host.addwallet
     [Documentation]    addwallet asks for confirmation; decline is 'error: User cancelled', accept lists the wallet
@@ -356,3 +384,123 @@ settings.network_label
     Click Button    Switch network (Liquid)
     Click Button    Regtest
     Device Should Show    screen=menu    buttons=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+
+wipe.cancel
+    [Documentation]    Wipe the device: Cancel returns to the Settings menu and keeps the key
+    [Tags]    settings    wipe    test-quality
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/wipe.cancel.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Enter recovery phrase
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    <DONE>
+    Click Button    Settings
+    Click Button    Device settings
+    Device Should Show    screen=menu    title=Device settings    buttons_exact=["Communication", "About this device", "Change PIN code", "Reboot", "Wipe the device", "<BACK>"]
+    Click Button    Wipe the device
+    Device Should Show    screen=prompt    title=Wiping the device will erase everything in the internal storage!    message=This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?    buttons=["Cancel", "Confirm"]
+    Click Button    Cancel
+    Device Should Show    screen=menu    buttons_exact=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+    Host Request Should Return    fingerprint    73c5da0a
+    Click Button    <BACK>
+    Device Should Show    screen=menu    buttons_exact=["Wallets", "Master public keys", "Deterministic derivation (BIP-85)", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+
+wipe.cancel_no_key
+    [Documentation]    Wipe the device from the first-boot menu: Cancel returns to that menu
+    [Tags]    settings    wipe    test-quality
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/wipe.cancel_no_key.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Device settings
+    Device Should Show    screen=menu    title=Device settings    buttons_exact=["Communication", "About this device", "Change PIN code", "Reboot", "Wipe the device", "<BACK>"]
+    Click Button    Wipe the device
+    Device Should Show    screen=prompt    title=Wiping the device will erase everything in the internal storage!    message=This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?    buttons=["Cancel", "Confirm"]
+    Click Button    Cancel
+    Device Should Show    screen=menu    buttons_exact=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+
+home.menus_exact
+    [Documentation]    Main menu and Settings menu on regtest: exactly these entries, no Blinding key and nothing else
+    [Tags]    settings    smoke    test-quality
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/home.menus_exact.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Enter recovery phrase
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    <DONE>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons_exact=["Wallets", "Master public keys", "Deterministic derivation (BIP-85)", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Settings
+    Device Should Show    screen=menu    buttons_exact=["Switch network (Regtest)", "Flash & SD card storage", "Enter passphrase", "Show recovery phrase", "Device settings", "About this device", "<BACK>"]
+    Click Button    <BACK>
+    Device Should Show    screen=menu    buttons_exact=["Wallets", "Master public keys", "Deterministic derivation (BIP-85)", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+
+wipe.confirm
+    [Documentation]    Wipe the device: Confirm erases the storage; the device boots into the PIN setup and has no key
+    [Tags]    settings    wipe    test-quality
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/wipe.confirm.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Enter recovery phrase
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    <DONE>
+    Click Button    Settings
+    Click Button    Device settings
+    Click Button    Wipe the device
+    Device Should Show    screen=prompt    title=Wiping the device will erase everything in the internal storage!    message=This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?    buttons=["Cancel", "Confirm"]
+    Click Button    Confirm
+    Device Should Show    screen=pin    title=Choose your PIN code    note=Remember these words,they will stay the same on this device.
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code
+    Enter PIN    1234
+    Device Should Show    screen=menu    buttons_exact=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+
+pin.wrong_until_wipe
+    [Documentation]    Ten wrong PINs wipe the device: the alerts count down from 9, the tenth wipes and reboots into the PIN setup
+    [Tags]    pin    wipe    test-quality
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/pin.wrong_until_wipe.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Enter PIN    1234
+    Click Button    Enter recovery phrase
+    Enter Mnemonic    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+    Click Button    <DONE>
+    Click Button    Lock device
+    Device Should Show    screen=pin    title=Enter your PIN code
+    Enter PIN    0000
+    Device Should Show    screen=alert    title=PIN error    message=Invalid PIN!\n9 of 10 attempts left...    buttons_exact=["OK"]
+    Click Button    OK
+    Device Should Show    screen=pin    title=Enter your PIN code
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Click Button    OK
+    Enter PIN    0000
+    Device Should Show    screen=alert    title=PIN error    message=Invalid PIN!\n1 of 10 attempts left...
+    Click Button    OK
+    Device Should Show    screen=pin    title=Enter your PIN code
+    Enter PIN    0000
+    Device Should Show    screen=alert    title=Error!    message=Critical error, the device will be wiped.\n\nNo more PIN attempts!\nWipe!    buttons_exact=["OK"]
+    Click Button    OK
+    Device Should Show    screen=pin    title=Choose your PIN code    note=Remember these words,they will stay the same on this device.
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code
+    Enter PIN    1234
+    Device Should Show    screen=menu    buttons_exact=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]

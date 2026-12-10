@@ -1,0 +1,215 @@
+$ docs/research/experiments/seeded_defects.py --tree /tmp/x/tree --pristine /tmp/x/pristine --python /usr/bin/python3 --out /tmp/x/seeded.json
+  (main at 253947a, without the three; copies of git archive; the script unchanged, as on main)
+  == mem-watch: exit 0 at 2026-12-09T20:43:42+01:00; lowest MemAvailable seen: 9462 MiB
+
+baseline: {"validate_spec": {"rc": 0, "seconds": 0.1, "integrity_errors": 0, "stories_failed": []}, "cargo": {"rc": 0, "seconds": 9.0, "result": "test result: ok. 41 passed; 0 failed | test result: ok. 60 passed; 0 failed | test result: ok. 1 passed; 0 failed | test result: ok. 0 passed; 0 failed"}}
+SD-01  killed           0 stories  cargo rc 101     1.4s  missing confirmation button
+SD-02  killed           1 stories  cargo rc 101     1.2s  cancellation that incorrectly performs the action
+SD-03  killed           0 stories  cargo rc 101     1.2s  incorrect state after an action (wipe keeps secrets)
+SD-04  alive            0 stories  cargo rc 0     3.5s  guard removed (menu item shown when it must not be)
+SD-05  alive            0 stories  cargo rc 0     3.4s  extra dangerous button
+SD-06  killed           1 stories  cargo rc 101     2.9s  confirmation check bypassed (PIN mismatch accepted)
+SD-07  not applicable   0 stories  cargo rc None     0.0s  incorrect wallet fingerprint
+SD-08  killed           1 stories  cargo rc 101     1.1s  cancellation that incorrectly produces a signature (PSBT)
+SD-09  killed           1 stories  cargo rc 101     3.0s  cancellation that incorrectly produces a signature (message)
+SD-11  killed          80 stories  cargo rc 101     3.1s  wrong text on a main screen
+SD-12  alive            0 stories  cargo rc 0     3.2s  guard removed (recovery phrase offered without a key)
+SD-13  alive            0 stories  cargo rc 0     3.1s  security threshold removed (no wipe after wrong PINs)
+SD-14  killed           2 stories  cargo rc 101     2.9s  button without function
+SD-15  not applicable   0 stories  cargo rc None     0.0s  malformed request accepted (xpub path)
+SD-16  not applicable   0 stories  cargo rc None     0.0s  malformed request accepted (unknown data treated as a mnemonic)
+SD-17  not applicable   0 stories  cargo rc None     0.0s  missing warning (no key of the wallet belongs to the device)
+SD-18  not applicable   0 stories  cargo rc None     0.0s  warning shown when it must not be
+SD-19  not applicable   0 stories  cargo rc None     0.0s  navigation frame left behind by a host request
+SD-20  not applicable   0 stories  cargo rc None     0.0s  cancelled request answers nothing
+SD-21  alive            0 stories  cargo rc 0     3.0s  wrong text on a confirmation prompt (wipe)
+SD-22  killed           1 stories  cargo rc 101     2.9s  wrong number on an alert (PIN attempts left)
+SD-23  not applicable   0 stories  cargo rc None     0.0s  request claimed by the wrong app (bare wpkh descriptor)
+SD-24  not applicable   0 stories  cargo rc None     0.0s  wrong text on a confirmation prompt (wallet name)
+
+seeded defects: 23, alive 5 ['SD-04', 'SD-05', 'SD-12', 'SD-13', 'SD-21'], nightly only 0 [], tree restored: True
+
+probes (python model | rust model):
+  ['xpub m/44h/1h/0h', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result='tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba'"}
+    rs: xpub m/44h/1h/0h | no popup (table answer) || state=menu.main result=Some("tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba")
+  ['xpub m', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result='tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba'"}
+    rs: xpub m | no popup (table answer) || state=menu.main result=Some("tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba")
+  ['xpub m/84h/1h/0h', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result='tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba'"}
+    rs: xpub m/84h/1h/0h | no popup (table answer) || state=menu.main result=Some("tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba")
+  ['xpub m/44h/1h/xyz', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result='tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba'"}
+    rs: xpub m/44h/1h/xyz | no popup (table answer) || state=menu.main result=Some("tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba")
+  ['xpub', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result='tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba'"}
+    rs: xpub | no popup (table answer) || state=menu.main result=Some("tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba")
+  ['hello', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'hello'\""}
+    rs: hello | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app for this request:\n\n b'hello'")
+  ['aaaaaaaaaaaaaaaaa', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'aaaaaaaaaaaaaaaaa'\""}
+    rs: aaaaaaaaaaaaaaaaa | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app for this request:\n\n b'aaaaaaaaaaaaaaaaa'")
+  ['Alpha, Beta, Gamma, Delta, Epsilon, Zeta, Eta, Theta, Iota, Kappa, Lambda, Mu', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'Alpha, Beta, Gamma, Delta, Epsilon, Zeta, Eta, Theta, Iota, Kappa, Lambda, Mu'\""}
+    rs: Alpha, Beta, Gamma, Delta, Epsilon, Zeta, Eta, Theta, Iota, Kappa, Lambda, Mu | popup=mnemonic_prompt title="Imported mnemonic:" || state=menu.main result=Some("success")
+  ['999999999999999999999999999999999999999999999999', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'999999999999999999999999999999999999999999999999'\""}
+    rs: 999999999999999999999999999999999999999999999999 | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app for this request:\n\n b'999999999999999999999999999999999999999999999999'")
+  ['frobnicate 1 2 3', 'Cancel']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'frobnicate 1 2 3'\""}
+    rs: frobnicate 1 2 3 | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app for this request:\n\n b'frobnicate 1 2 3'")
+  ['000000000000000000000000000000000000000000000000', 'Cancel']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'000000000000000000000000000000000000000000000000'\""}
+    rs: 000000000000000000000000000000000000000000000000 | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app for this request:\n\n b'000000000000000000000000000000000000000000000000'")
+  ['abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about', 'Cancel']
+    py: {"first": "popup=mnemonic_prompt title='Imported mnemonic:'", "answer": "state=menu.main result=None"}
+    rs: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about | popup=mnemonic_prompt title="Imported mnemonic:" || state=menu.main result=Some("error: User cancelled")
+  ['wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGk'\
+    rs: wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app
+  ['sh(wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*))', 'Confirm']
+    py: {"first": "popup=wallet_confirm title='Add wallet \"Imported\"?'", "answer": "state=menu.main result='success'"}
+    rs: sh(wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)) | popup=wallet_confirm title="Add wallet \"Imported\"?" || state=menu.main result=So
+  ['X&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Cancel']
+    py: {"first": "first screen: IndexError: list index out of range", "answer": "IndexError: list index out of range"}
+    rs: X&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | popup=wallet_confirm title="Add wallet \"X\"?" || state=menu.main result=Some("error
+  ['addwallet Legacy&wpkh([f5b2a08c/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Confirm']
+    py: {"first": "popup=wallet_confirm title='Add wallet \"Legacy\"?'", "answer": "state=menu.main result='success'"}
+    rs: addwallet Legacy&wpkh([f5b2a08c/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | popup=wallet_confirm title="Add wallet \"Legacy\"?" || state=menu.mai
+  ['addwallet Legacy&wpkh([f5b2a08c/49h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Confirm']
+    py: {"first": "popup=prompt title='Warning!'", "answer": "state=menu.main result='success'"}
+    rs: addwallet Legacy&wpkh([f5b2a08c/49h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | popup=wallet_confirm title="Add wallet \"Legacy\"?" || state=menu.mai
+  ['addwallet Legacy&wpkh([f5b2a08c/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Confirm']
+    py: {"first": "popup=wallet_confirm title='Add wallet \"Legacy\"?'", "answer": "state=menu.main result='success'"}
+    rs: addwallet Legacy&wpkh([f5b2a08c/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | popup=wallet_confirm title="Add wallet \"Legacy\"?" || state=menu.mai
+  ['addwallet Legacy&wpkh([f5b2a08c/84h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Confirm']
+    py: {"first": "popup=prompt title='Warning!'", "answer": "state=menu.main result='success'"}
+    rs: addwallet Legacy&wpkh([f5b2a08c/84h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | popup=prompt title="Warning!" || state=menu.main result=Some("success
+  ['sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA', 'Cancel']
+    py: {"first": "popup=transaction title='Inputs:\\n{{inputs summary}}'", "answer": "state=menu.main result='error: User cancelled'"}
+    rs: sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ
+
+probes with a recorded legacy answer: 14; python model answers like legacy: 1, rust model: 3 (known gaps included)
+  differs (known gap): 'xpub m' Confirm | legacy 'tpubD6NzVbkrYhZ4XYa9MoLt4BiMZ4gkt2faZ4BcmKu2a9te4LDpQmvEz2L2yDERivHxFPnxXXhqDRkUNnQCpZggCy' | py 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG' | rs 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG'
+  differs (known gap): 'xpub m/84h/1h/0h' Confirm | legacy 'tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQo' | py 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG' | rs 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG'
+  differs: 'xpub m/44h/1h/xyz' Confirm | legacy 'error: Invalid path: "m/44h/1h/xyz"' | py 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG' | rs 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG'
+  differs: 'xpub' Confirm | legacy 'error: Invalid path: ""' | py 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG' | rs 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG'
+  differs: 'hello' Confirm | legacy "error: Can't find matching app for this request:" | py "error: Can't find matching app for this request:\n\n b'hello'" | rs "error: Can't find matching app for this request:\n\n b'hello'"
+  differs: 'aaaaaaaaaaaaaaaaa' Confirm | legacy "error: Can't find matching app for this request:" | py "error: Can't find matching app for this request:\n\n b'aaaaaaaaaaaaaaaaa'" | rs "error: Can't find matching app for this request:\n\n b'aaaaaaaaaaaaaaaaa'"
+  differs: 'Alpha, Beta, Gamma, Delta, Epsilon, Zeta, Eta, Theta, Iota, ' Confirm | legacy "error: Can't find matching app for this request:" | py "error: Can't find matching app for this request:\n\n b'Alpha, Beta, Gamma, Delta, Epsilon, Z" | rs 'success'
+  differs: '999999999999999999999999999999999999999999999999' Confirm | legacy "error: Can't find matching app for this request:" | py "error: Can't find matching app for this request:\n\n b'9999999999999999999999999999999999999" | rs "error: Can't find matching app for this request:\n\n b'9999999999999999999999999999999999999"
+  differs: 'frobnicate 1 2 3' Cancel | legacy 'error: User cancelled' | py "error: Can't find matching app for this request:\n\n b'frobnicate 1 2 3'" | rs "error: Can't find matching app for this request:\n\n b'frobnicate 1 2 3'"
+  differs: '000000000000000000000000000000000000000000000000' Cancel | legacy 'error: User cancelled' | py "error: Can't find matching app for this request:\n\n b'0000000000000000000000000000000000000" | rs "error: Can't find matching app for this request:\n\n b'0000000000000000000000000000000000000"
+  differs: 'abandon abandon abandon abandon abandon abandon abandon aban' Cancel | legacy 'error: User cancelled' | py 'None' | rs 'error: User cancelled'
+  differs: 'wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9r' Confirm | legacy "error: Can't find matching app for this request:" | py "error: Can't find matching app for this request:\n\n b'wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBi" | rs "error: Can't find matching app for this request:\n\n b'wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBi"
+  differs: 'X&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT' Cancel | legacy 'error: User cancelled' | py 'IndexError: list index out of range' | rs 'error: User cancelled'
+
+$ docs/research/experiments/seeded_defects.py --tree /tmp/x/tree --pristine /tmp/x/pristine --python /usr/bin/python3 --out /tmp/x/seeded.json
+  (the same base with the three stories (b0c99bd, the branch of #111); copies of git archive; the script unchanged, as on main)
+  == mem-watch: exit 0 at 2026-12-09T20:44:32+01:00; lowest MemAvailable seen: 9381 MiB
+
+baseline: {"validate_spec": {"rc": 0, "seconds": 0.1, "integrity_errors": 0, "stories_failed": []}, "cargo": {"rc": 0, "seconds": 7.9, "result": "test result: ok. 41 passed; 0 failed | test result: ok. 60 passed; 0 failed | test result: ok. 1 passed; 0 failed | test result: ok. 0 passed; 0 failed"}}
+SD-01  killed           0 stories  cargo rc 101     1.2s  missing confirmation button
+SD-02  killed           3 stories  cargo rc 101     1.2s  cancellation that incorrectly performs the action
+SD-03  killed           0 stories  cargo rc 101     1.2s  incorrect state after an action (wipe keeps secrets)
+SD-04  killed           2 stories  cargo rc 101     2.8s  guard removed (menu item shown when it must not be)
+SD-05  killed           2 stories  cargo rc 101     2.9s  extra dangerous button
+SD-06  killed           1 stories  cargo rc 101     2.9s  confirmation check bypassed (PIN mismatch accepted)
+SD-07  not applicable   0 stories  cargo rc None     0.0s  incorrect wallet fingerprint
+SD-08  killed           1 stories  cargo rc 101     1.1s  cancellation that incorrectly produces a signature (PSBT)
+SD-09  killed           1 stories  cargo rc 101     2.9s  cancellation that incorrectly produces a signature (message)
+SD-11  killed          81 stories  cargo rc 101     3.1s  wrong text on a main screen
+SD-12  alive            0 stories  cargo rc 0     3.1s  guard removed (recovery phrase offered without a key)
+SD-13  alive            0 stories  cargo rc 0     3.2s  security threshold removed (no wipe after wrong PINs)
+SD-14  killed           4 stories  cargo rc 101     2.8s  button without function
+SD-15  not applicable   0 stories  cargo rc None     0.0s  malformed request accepted (xpub path)
+SD-16  not applicable   0 stories  cargo rc None     0.0s  malformed request accepted (unknown data treated as a mnemonic)
+SD-17  not applicable   0 stories  cargo rc None     0.0s  missing warning (no key of the wallet belongs to the device)
+SD-18  not applicable   0 stories  cargo rc None     0.0s  warning shown when it must not be
+SD-19  not applicable   0 stories  cargo rc None     0.0s  navigation frame left behind by a host request
+SD-20  not applicable   0 stories  cargo rc None     0.0s  cancelled request answers nothing
+SD-21  killed           2 stories  cargo rc 101     3.0s  wrong text on a confirmation prompt (wipe)
+SD-22  killed           1 stories  cargo rc 101     3.0s  wrong number on an alert (PIN attempts left)
+SD-23  not applicable   0 stories  cargo rc None     0.0s  request claimed by the wrong app (bare wpkh descriptor)
+SD-24  not applicable   0 stories  cargo rc None     0.0s  wrong text on a confirmation prompt (wallet name)
+
+seeded defects: 23, alive 2 ['SD-12', 'SD-13'], nightly only 0 [], tree restored: True
+
+probes (python model | rust model):
+  ['xpub m/44h/1h/0h', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result='tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba'"}
+    rs: xpub m/44h/1h/0h | no popup (table answer) || state=menu.main result=Some("tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba")
+  ['xpub m', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result='tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba'"}
+    rs: xpub m | no popup (table answer) || state=menu.main result=Some("tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba")
+  ['xpub m/84h/1h/0h', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result='tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba'"}
+    rs: xpub m/84h/1h/0h | no popup (table answer) || state=menu.main result=Some("tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba")
+  ['xpub m/44h/1h/xyz', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result='tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba'"}
+    rs: xpub m/44h/1h/xyz | no popup (table answer) || state=menu.main result=Some("tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba")
+  ['xpub', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result='tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba'"}
+    rs: xpub | no popup (table answer) || state=menu.main result=Some("tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba")
+  ['hello', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'hello'\""}
+    rs: hello | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app for this request:\n\n b'hello'")
+  ['aaaaaaaaaaaaaaaaa', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'aaaaaaaaaaaaaaaaa'\""}
+    rs: aaaaaaaaaaaaaaaaa | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app for this request:\n\n b'aaaaaaaaaaaaaaaaa'")
+  ['Alpha, Beta, Gamma, Delta, Epsilon, Zeta, Eta, Theta, Iota, Kappa, Lambda, Mu', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'Alpha, Beta, Gamma, Delta, Epsilon, Zeta, Eta, Theta, Iota, Kappa, Lambda, Mu'\""}
+    rs: Alpha, Beta, Gamma, Delta, Epsilon, Zeta, Eta, Theta, Iota, Kappa, Lambda, Mu | popup=mnemonic_prompt title="Imported mnemonic:" || state=menu.main result=Some("success")
+  ['999999999999999999999999999999999999999999999999', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'999999999999999999999999999999999999999999999999'\""}
+    rs: 999999999999999999999999999999999999999999999999 | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app for this request:\n\n b'999999999999999999999999999999999999999999999999'")
+  ['frobnicate 1 2 3', 'Cancel']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'frobnicate 1 2 3'\""}
+    rs: frobnicate 1 2 3 | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app for this request:\n\n b'frobnicate 1 2 3'")
+  ['000000000000000000000000000000000000000000000000', 'Cancel']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'000000000000000000000000000000000000000000000000'\""}
+    rs: 000000000000000000000000000000000000000000000000 | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app for this request:\n\n b'000000000000000000000000000000000000000000000000'")
+  ['abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about', 'Cancel']
+    py: {"first": "popup=mnemonic_prompt title='Imported mnemonic:'", "answer": "state=menu.main result=None"}
+    rs: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about | popup=mnemonic_prompt title="Imported mnemonic:" || state=menu.main result=Some("error: User cancelled")
+  ['wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Confirm']
+    py: {"first": "popup=None title=None", "answer": "state=menu.main result=\"error: Can't find matching app for this request:\\n\\n b'wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGk'\
+    rs: wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | no popup (table answer) || state=menu.main result=Some("error: Can't find matching app
+  ['sh(wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*))', 'Confirm']
+    py: {"first": "popup=wallet_confirm title='Add wallet \"Imported\"?'", "answer": "state=menu.main result='success'"}
+    rs: sh(wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)) | popup=wallet_confirm title="Add wallet \"Imported\"?" || state=menu.main result=So
+  ['X&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Cancel']
+    py: {"first": "first screen: IndexError: list index out of range", "answer": "IndexError: list index out of range"}
+    rs: X&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | popup=wallet_confirm title="Add wallet \"X\"?" || state=menu.main result=Some("error
+  ['addwallet Legacy&wpkh([f5b2a08c/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Confirm']
+    py: {"first": "popup=wallet_confirm title='Add wallet \"Legacy\"?'", "answer": "state=menu.main result='success'"}
+    rs: addwallet Legacy&wpkh([f5b2a08c/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | popup=wallet_confirm title="Add wallet \"Legacy\"?" || state=menu.mai
+  ['addwallet Legacy&wpkh([f5b2a08c/49h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Confirm']
+    py: {"first": "popup=prompt title='Warning!'", "answer": "state=menu.main result='success'"}
+    rs: addwallet Legacy&wpkh([f5b2a08c/49h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | popup=wallet_confirm title="Add wallet \"Legacy\"?" || state=menu.mai
+  ['addwallet Legacy&wpkh([f5b2a08c/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Confirm']
+    py: {"first": "popup=wallet_confirm title='Add wallet \"Legacy\"?'", "answer": "state=menu.main result='success'"}
+    rs: addwallet Legacy&wpkh([f5b2a08c/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | popup=wallet_confirm title="Add wallet \"Legacy\"?" || state=menu.mai
+  ['addwallet Legacy&wpkh([f5b2a08c/84h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*)', 'Confirm']
+    py: {"first": "popup=prompt title='Warning!'", "answer": "state=menu.main result='success'"}
+    rs: addwallet Legacy&wpkh([f5b2a08c/84h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/0/*) | popup=prompt title="Warning!" || state=menu.main result=Some("success
+  ['sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA', 'Cancel']
+    py: {"first": "popup=transaction title='Inputs:\\n{{inputs summary}}'", "answer": "state=menu.main result='error: User cancelled'"}
+    rs: sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ
+
+probes with a recorded legacy answer: 14; python model answers like legacy: 1, rust model: 3 (known gaps included)
+  differs (known gap): 'xpub m' Confirm | legacy 'tpubD6NzVbkrYhZ4XYa9MoLt4BiMZ4gkt2faZ4BcmKu2a9te4LDpQmvEz2L2yDERivHxFPnxXXhqDRkUNnQCpZggCy' | py 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG' | rs 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG'
+  differs (known gap): 'xpub m/84h/1h/0h' Confirm | legacy 'tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQo' | py 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG' | rs 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG'
+  differs: 'xpub m/44h/1h/xyz' Confirm | legacy 'error: Invalid path: "m/44h/1h/xyz"' | py 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG' | rs 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG'
+  differs: 'xpub' Confirm | legacy 'error: Invalid path: ""' | py 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG' | rs 'tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNG'
+  differs: 'hello' Confirm | legacy "error: Can't find matching app for this request:" | py "error: Can't find matching app for this request:\n\n b'hello'" | rs "error: Can't find matching app for this request:\n\n b'hello'"
+  differs: 'aaaaaaaaaaaaaaaaa' Confirm | legacy "error: Can't find matching app for this request:" | py "error: Can't find matching app for this request:\n\n b'aaaaaaaaaaaaaaaaa'" | rs "error: Can't find matching app for this request:\n\n b'aaaaaaaaaaaaaaaaa'"
+  differs: 'Alpha, Beta, Gamma, Delta, Epsilon, Zeta, Eta, Theta, Iota, ' Confirm | legacy "error: Can't find matching app for this request:" | py "error: Can't find matching app for this request:\n\n b'Alpha, Beta, Gamma, Delta, Epsilon, Z" | rs 'success'
+  differs: '999999999999999999999999999999999999999999999999' Confirm | legacy "error: Can't find matching app for this request:" | py "error: Can't find matching app for this request:\n\n b'9999999999999999999999999999999999999" | rs "error: Can't find matching app for this request:\n\n b'9999999999999999999999999999999999999"
+  differs: 'frobnicate 1 2 3' Cancel | legacy 'error: User cancelled' | py "error: Can't find matching app for this request:\n\n b'frobnicate 1 2 3'" | rs "error: Can't find matching app for this request:\n\n b'frobnicate 1 2 3'"
+  differs: '000000000000000000000000000000000000000000000000' Cancel | legacy 'error: User cancelled' | py "error: Can't find matching app for this request:\n\n b'0000000000000000000000000000000000000" | rs "error: Can't find matching app for this request:\n\n b'0000000000000000000000000000000000000"
+  differs: 'abandon abandon abandon abandon abandon abandon abandon aban' Cancel | legacy 'error: User cancelled' | py 'None' | rs 'error: User cancelled'
+  differs: 'wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9r' Confirm | legacy "error: Can't find matching app for this request:" | py "error: Can't find matching app for this request:\n\n b'wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBi" | rs "error: Can't find matching app for this request:\n\n b'wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBi"
+  differs: 'X&wpkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT' Cancel | legacy 'error: User cancelled' | py 'IndexError: list index out of range' | rs 'error: User cancelled'

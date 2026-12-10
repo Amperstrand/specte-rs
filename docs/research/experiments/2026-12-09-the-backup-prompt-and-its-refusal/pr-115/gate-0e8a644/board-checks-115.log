@@ -1,0 +1,297 @@
+== commit 0e8a644, 20:17:00 UTC
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.06s
+rc=0 (the Rust model's replay of the stories by its name)
+running 82 tests
+test session::tests::fb_that_cannot_be_read_is_an_error_not_an_acknowledgement ... ok
+test result: ok. 82 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.22s
+running 11 tests
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.23s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rc=0 (the board crate: cargo host-test)
+Diff in /root/src/worktrees/specte-rs-review-merge/rust/board/device/src/identity.rs:76:
+ /// before the initial values of the writable data in the flash (`load`, where the linker
+ /// has them), and those values themselves (`end` less `begin`). `Err` when the marks of the
+ /// linker are outside the flash or say an image of nothing: then no length is published.
+[31m-pub fn image_bytes(flash: usize, load: usize, begin: usize, end: usize, flash_bytes: usize) -> Result<usize, &'static str> {
+(B[m[31m-    let bytes = load
+(B[m[31m-        .checked_sub(flash)
+(B[m[31m-        .and_then(|code| end.checked_sub(begin).and_then(|data| code.checked_add(data)));
+(B[m[32m+pub fn image_bytes(
+(B[m[32m+    flash: usize,
+(B[m[32m+    load: usize,
+(B[m[32m+    begin: usize,
+(B[m[32m+    end: usize,
+(B[m[32m+    flash_bytes: usize,
+(B[m[32m+) -> Result<usize, &'static str> {
+(B[m[32m+    let bytes = load.checked_sub(flash).and_then(|code| {
+(B[m[32m+        end.checked_sub(begin)
+(B[m[32m+            .and_then(|data| code.checked_add(data))
+(B[m[32m+    });
+(B[m     match bytes {
+         Some(bytes) if bytes > 0 && bytes <= flash_bytes => Ok(bytes),
+         _ => Err("the linker's marks are outside the flash"),
+Diff in /root/src/worktrees/specte-rs-review-merge/rust/board/device/src/identity.rs:128:
+         const FLASH: usize = 0x0800_0000;
+         const RAM: usize = 0x2000_0000;
+         const FLASH_BYTES: usize = 2 * 1024 * 1024;
+[31m-        let bytes = |load: usize, begin: usize, end: usize| image_bytes(FLASH, load, begin, end, FLASH_BYTES);
+(B[m[32m+        let bytes = |load: usize, begin: usize, end: usize| {
+(B[m[32m+            image_bytes(FLASH, load, begin, end, FLASH_BYTES)
+(B[m[32m+        };
+(B[m         assert_eq!(bytes(FLASH + 700_000, RAM, RAM + 84), Ok(700_084));
+         assert_eq!(bytes(FLASH + 700_000, RAM, RAM), Ok(700_000));
+[31m-        assert_eq!(bytes(FLASH + FLASH_BYTES - 84, RAM, RAM + 84), Ok(FLASH_BYTES));
+(B[m[32m+        assert_eq!(
+(B[m[32m+            bytes(FLASH + FLASH_BYTES - 84, RAM, RAM + 84),
+(B[m[32m+            Ok(FLASH_BYTES)
+(B[m[32m+        );
+(B[m         let outside = Err("the linker's marks are outside the flash");
+         assert_eq!(bytes(FLASH, RAM, RAM), outside);
+         assert_eq!(bytes(FLASH - 1, RAM, RAM + 84), outside);
+Diff in /root/src/worktrees/specte-rs-review-merge/rust/board/device/src/identity.rs:138:
+         assert_eq!(bytes(FLASH + FLASH_BYTES, RAM, RAM + 1), outside);
+         assert_eq!(bytes(FLASH + 700_000, RAM + 84, RAM), outside);
+[31m-        assert_eq!(image_bytes(0, usize::MAX, 0, usize::MAX, usize::MAX), outside);
+(B[m[32m+        assert_eq!(
+(B[m[32m+            image_bytes(0, usize::MAX, 0, usize::MAX, usize::MAX),
+(B[m[32m+            outside
+(B[m[32m+        );
+(B[m     }
+ }
+ 
+Diff in /root/src/worktrees/specte-rs-review-merge/rust/board/device/src/timed.rs:454:
+             branch: u32,
+             network: &str,
+         ) -> Result<Option<ShownAddress>, String> {
+[31m-            self.told(format!("wallet_address {wallet:?} {index} {branch} {network:?}"));
+(B[m[32m+            self.told(format!(
+(B[m[32m+                "wallet_address {wallet:?} {index} {branch} {network:?}"
+(B[m[32m+            ));
+(B[m             Ok(None)
+         }
+         fn show_address(
+Diff in /root/src/worktrees/specte-rs-review-merge/rust/board/device/src/timed.rs:548:
+     /// in a forward are seen. The list is as long as `Method::ALL`: a method added there
+     /// does not compile without a row here.
+     const ASKED: [(&str, fn(&mut TimedCrypto)); Method::ALL.len()] = [
+[32m+        (r#"answer "fingerprint" "the args" "regtest""#, |wallet| {
+(B[m[32m+            ok(
+(B[m[32m+                wallet.answer("fingerprint", "the args", "regtest"),
+(B[m[32m+                "answer".into(),
+(B[m[32m+            )
+(B[m[32m+        }),
+(B[m[32m+        (r#"sign_message "m/0 sign me" "main""#, |wallet| {
+(B[m[32m+            ok(
+(B[m[32m+                wallet.sign_message("m/0 sign me", "main"),
+(B[m[32m+                "sign_message".into(),
+(B[m[32m+            )
+(B[m[32m+        }),
+(B[m[32m+        (r#"show_message "m/84h/0h sign this" "testnet""#, |wallet| {
+(B[m[32m+            no(
+(B[m[32m+                wallet.show_message("m/84h/0h sign this", "testnet"),
+(B[m[32m+                "refused",
+(B[m[32m+            )
+(B[m[32m+        }),
+(B[m[32m+        (r#"wallet_address "Registered" 3 1 "signet""#, |wallet| {
+(B[m[32m+            ok(wallet.wallet_address("Registered", 3, 1, "signet"), None)
+(B[m[32m+        }),
+(B[m         (
+[31m-            r#"answer "fingerprint" "the args" "regtest""#,
+(B[m[31m-            |wallet| ok(wallet.answer("fingerprint", "the args", "regtest"), "answer".into()),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"sign_message "m/0 sign me" "main""#,
+(B[m[31m-            |wallet| ok(wallet.sign_message("m/0 sign me", "main"), "sign_message".into()),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"show_message "m/84h/0h sign this" "testnet""#,
+(B[m[31m-            |wallet| no(wallet.show_message("m/84h/0h sign this", "testnet"), "refused"),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"wallet_address "Registered" 3 1 "signet""#,
+(B[m[31m-            |wallet| ok(wallet.wallet_address("Registered", 3, 1, "signet"), None),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m             r#"show_address "showaddr" "wpkh m/84h/1h/0h/0/0" "regtest""#,
+[31m-            |wallet| ok(wallet.show_address("showaddr", "wpkh m/84h/1h/0h/0/0", "regtest"), None),
+(B[m[32m+            |wallet| {
+(B[m[32m+                ok(
+(B[m[32m+                    wallet.show_address("showaddr", "wpkh m/84h/1h/0h/0/0", "regtest"),
+(B[m[32m+                    None,
+(B[m[32m+                )
+(B[m[32m+            },
+(B[m         ),
+[32m+        (r#"slip77"#, |wallet| ok(wallet.slip77(), "slip77".into())),
+(B[m         (
+[31m-            r#"slip77"#,
+(B[m[31m-            |wallet| ok(wallet.slip77(), "slip77".into()),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m             r#"check_wallet "Cold storage" "wpkh([73c5da0a/84h/1h/0h])""#,
+[31m-            |wallet| ok(wallet.check_wallet("Cold storage", "wpkh([73c5da0a/84h/1h/0h])"), true),
+(B[m[32m+            |wallet| {
+(B[m[32m+                ok(
+(B[m[32m+                    wallet.check_wallet("Cold storage", "wpkh([73c5da0a/84h/1h/0h])"),
+(B[m[32m+                    true,
+(B[m[32m+                )
+(B[m[32m+            },
+(B[m         ),
+         (
+             r#"add_wallet "Savings" "wpkh([73c5da0a/84h/0h/0h])""#,
+Diff in /root/src/worktrees/specte-rs-review-merge/rust/board/device/src/timed.rs:581:
+[31m-            |wallet| ok(wallet.add_wallet("Savings", "wpkh([73c5da0a/84h/0h/0h])"), ()),
+(B[m[32m+            |wallet| {
+(B[m[32m+                ok(
+(B[m[32m+                    wallet.add_wallet("Savings", "wpkh([73c5da0a/84h/0h/0h])"),
+(B[m[32m+                    (),
+(B[m[32m+                )
+(B[m[32m+            },
+(B[m         ),
+[32m+        (r#"rename_wallet "Savings" "Spending""#, |wallet| {
+(B[m[32m+            wallet.rename_wallet("Savings", "Spending")
+(B[m[32m+        }),
+(B[m[32m+        (r#"remove_wallet "Spending""#, |wallet| {
+(B[m[32m+            wallet.remove_wallet("Spending")
+(B[m[32m+        }),
+(B[m[32m+        (r#"generate 24"#, |wallet| {
+(B[m[32m+            no(wallet.generate(24), "no entropy")
+(B[m[32m+        }),
+(B[m[32m+        (r#"phrase"#, |wallet| ok(wallet.phrase(), "phrase".into())),
+(B[m         (
+[31m-            r#"rename_wallet "Savings" "Spending""#,
+(B[m[31m-            |wallet| wallet.rename_wallet("Savings", "Spending"),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"remove_wallet "Spending""#,
+(B[m[31m-            |wallet| wallet.remove_wallet("Spending"),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"generate 24"#,
+(B[m[31m-            |wallet| no(wallet.generate(24), "no entropy"),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"phrase"#,
+(B[m[31m-            |wallet| ok(wallet.phrase(), "phrase".into()),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m             r#"load_mnemonic "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about""#,
+[31m-            |wallet| ok(wallet.load_mnemonic("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"), ()),
+(B[m[32m+            |wallet| {
+(B[m[32m+                ok(wallet.load_mnemonic("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"), ())
+(B[m[32m+            },
+(B[m         ),
+         (
+             r#"set_passphrase "correct horse battery staple""#,
+Diff in /root/src/worktrees/specte-rs-review-merge/rust/board/device/src/timed.rs:605:
+[31m-            |wallet| no(wallet.set_passphrase("correct horse battery staple"), "correct horse battery staple"),
+(B[m[32m+            |wallet| {
+(B[m[32m+                no(
+(B[m[32m+                    wallet.set_passphrase("correct horse battery staple"),
+(B[m[32m+                    "correct horse battery staple",
+(B[m[32m+                )
+(B[m[32m+            },
+(B[m         ),
+         (
+             r#"mnemonic_is_valid "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong""#,
+Diff in /root/src/worktrees/specte-rs-review-merge/rust/board/device/src/timed.rs:609:
+[31m-            |wallet| assert!(wallet.mnemonic_is_valid("zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong")),
+(B[m[32m+            |wallet| {
+(B[m[32m+                assert!(
+(B[m[32m+                    wallet.mnemonic_is_valid("zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong")
+(B[m[32m+                )
+(B[m[32m+            },
+(B[m         ),
+[31m-        (
+(B[m[31m-            r#"load_kept "wallets/default.json""#,
+(B[m[31m-            |wallet| ok(wallet.load_kept("wallets/default.json"), ()),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"unload"#,
+(B[m[31m-            |wallet| wallet.unload(),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"lock"#,
+(B[m[31m-            |wallet| wallet.lock(),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"unlock"#,
+(B[m[31m-            |wallet| wallet.unlock(),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"is_locked"#,
+(B[m[31m-            |wallet| assert!(!wallet.is_locked()),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"review "cHNidP8BAAA=" "regtest""#,
+(B[m[31m-            |wallet| ok(wallet.review("cHNidP8BAAA=", "regtest"), Review::default()),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"sign Provided"#,
+(B[m[31m-            |wallet| ok(wallet.sign(Sighash::Provided), "sign".into()),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m[31m-            r#"cancel"#,
+(B[m[31m-            |wallet| wallet.cancel(),
+(B[m[31m-        ),
+(B[m[32m+        (r#"load_kept "wallets/default.json""#, |wallet| {
+(B[m[32m+            ok(wallet.load_kept("wallets/default.json"), ())
+(B[m[32m+        }),
+(B[m[32m+        (r#"unload"#, |wallet| wallet.unload()),
+(B[m[32m+        (r#"lock"#, |wallet| wallet.lock()),
+(B[m[32m+        (r#"unlock"#, |wallet| wallet.unlock()),
+(B[m[32m+        (r#"is_locked"#, |wallet| assert!(!wallet.is_locked())),
+(B[m[32m+        (r#"review "cHNidP8BAAA=" "regtest""#, |wallet| {
+(B[m[32m+            ok(wallet.review("cHNidP8BAAA=", "regtest"), Review::default())
+(B[m[32m+        }),
+(B[m[32m+        (r#"sign Provided"#, |wallet| {
+(B[m[32m+            ok(wallet.sign(Sighash::Provided), "sign".into())
+(B[m[32m+        }),
+(B[m[32m+        (r#"cancel"#, |wallet| wallet.cancel()),
+(B[m     ];
+ 
+     /// A clock a test moves: every reading is the last one plus the next step of its list.
+Diff in /root/src/worktrees/specte-rs-review-merge/rust/board/device/src/timed.rs:777:
+             assert_eq!(said, wanted, "the call {}, from zero", at);
+         }
+         for (method, (said, _)) in Method::ALL.iter().zip(ASKED) {
+[31m-            assert_eq!(stats.get(*method).calls, 1, "the figures of {}", method.name());
+(B[m[31m-            assert!(said.starts_with(method.name()), "{said} is not a call of {}", method.name());
+(B[m[32m+            assert_eq!(
+(B[m[32m+                stats.get(*method).calls,
+(B[m[32m+                1,
+(B[m[32m+                "the figures of {}",
+(B[m[32m+                method.name()
+(B[m[32m+            );
+(B[m[32m+            assert!(
+(B[m[32m+                said.starts_with(method.name()),
+(B[m[32m+                "{said} is not a call of {}",
+(B[m[32m+                method.name()
+(B[m[32m+            );
+(B[m         }
+         let said = stats.json();
+[31m-        let mut names: Vec<&str> = said.as_object().unwrap().keys().map(String::as_str).collect();
+(B[m[32m+        let mut names: Vec<&str> = said
+(B[m[32m+            .as_object()
+(B[m[32m+            .unwrap()
+(B[m[32m+            .keys()
+(B[m[32m+            .map(String::as_str)
+(B[m[32m+            .collect();
+(B[m         names.sort_unstable();
+         let mut wanted: Vec<&str> = Method::ALL.iter().map(|method| method.name()).collect();
+         wanted.sort_unstable();
+rc=1 (cargo fmt --check)
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `specte-device` (lib test) due to 1 previous error
+rc=101 (clippy on the device and the render crate, warnings denied)
+== done 20:17:19 UTC

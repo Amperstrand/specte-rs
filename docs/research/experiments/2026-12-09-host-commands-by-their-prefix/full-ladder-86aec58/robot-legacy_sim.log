@@ -1,0 +1,156 @@
+==============================================================================
+Generated :: Generated from spec/stories/generated.json by tools/gen_robot....
+==============================================================================
+gen.001 :: Generated from divergence.bip85_bytes_refused: story 1     | PASS |
+------------------------------------------------------------------------------
+gen.002 :: Generated from divergence.bip85_bytes_refused: story 2     | FAIL |
+screen mismatch:
+  - button 'Default' missing; device buttons: ['Cancel']
+  - button 'Default' missing; device buttons: ['Cancel']
+  device: Menu 'Select a file' buttons=['Cancel']
+------------------------------------------------------------------------------
+gen.003 :: Generated from divergence.bip85_bytes_refused: story 3     | PASS |
+------------------------------------------------------------------------------
+gen.004 :: Generated from divergence.bip85_bytes_refused: story 4     | FAIL |
+screen mismatch:
+  - message 'Your key is stored now.\n\nName: {{name}}' not found on screen; texts: ['Success!', 'Success!', 'Your key is stored now.\n\nName: abandon']
+  device: Alert 'Success!' buttons=['OK']
+------------------------------------------------------------------------------
+gen.005 :: Generated from divergence.bip85_bytes_refused: story 5     | FAIL |
+screen mismatch:
+  - button 'Default' missing; device buttons: ['Cancel']
+  - button 'Default' missing; device buttons: ['Cancel']
+  device: Menu 'Select a file' buttons=['Cancel']
+------------------------------------------------------------------------------
+gen.006 :: Generated from divergence.bip85_bytes_refused: story 6     | FAIL |
+screen mismatch:
+  - message 'Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File ".../src/hosts/core.py", line 96, in settings_menu\nTypeError: \'bool\' object isn\'t subscriptable\n' not found on screen; texts: ['Error!', 'Error!', 'Something unexpected happened...\n\nTraceback (most recent call last):\n  File "specter.py", line 132, in handle_exception\n  File "specter.py", line 212, in main\n  File "specter.py", line 428, in settingsmenu\n  File "specter.py", line 615, in update_devsettings\n  File "specter.py", line 499, in communication_settings\n  File "hosts/usb.py", line 50, in settings_menu\n  File "hosts/core.py", line 96, in settings_menu\nTypeError: \'bool\' object isn\'t subscriptable\n']
+  device: Alert 'Error!' buttons=['OK']
+------------------------------------------------------------------------------
+gen.007 :: Generated from divergence.bip85_bytes_refused: story 7     | PASS |
+------------------------------------------------------------------------------
+gen.008 :: Generated from divergence.bip85_bytes_refused: story 8     | FAIL |
+screen mismatch:
+  - screen: expected 'mnemonic_export', device shows 'menu' ('Menu')
+  - title: expected 'Your recovery phrase:', device shows 'What do you want to do?'
+  - button 'Show as QR code' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\uf053 Back']
+  - button 'Save to SD card (plaintext)' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\uf053 Back']
+  - button 'OK' missing; device buttons: ['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\uf053 Back']
+  device: Menu 'What do you want to do?' buttons=['Switch network (Regtest)', 'Flash & SD card storage', 'Enter passphrase', 'Show recovery phrase', 'Device settings', 'About this device', '\uf053 Back']
+------------------------------------------------------------------------------
+gen.009 :: Generated from divergence.bip85_bytes_refused: story 9     | FAIL |
+screen mismatch:
+  - button 'Default' missing; device buttons: ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Lock device', 'Settings']
+  - button '\uf053 Back' missing; device buttons: ['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Lock device', 'Settings']
+  device: Menu 'What do you want to do?' buttons=['Wallets', 'Master public keys', 'Deterministic derivation (BIP-85)', 'Scan QR code', 'Open SD card file', 'Lock device', 'Settings']
+------------------------------------------------------------------------------
+gen.010 :: Generated from divergence.bip85_bytes_refused: story 10    | FAIL |
+screen mismatch:
+  - message 'Extended public key is saved to the file:\n\n' not found on screen; texts: ['Saved!', 'Saved!', 'Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt']
+  device: Alert 'Saved!' buttons=['Close']
+------------------------------------------------------------------------------
+gen.011 :: Generated from divergence.bip85_bytes_refused: story 11    | PASS |
+------------------------------------------------------------------------------
+gen.012 :: Generated from divergence.bip85_bytes_refused: story 12    | FAIL |
+screen mismatch:
+  - message 'File was successfully saved under:\n\n' not found on screen; texts: ['Success!', 'Success!', 'File was successfully saved under:\n\nspecter-diy-73c5da0a-0-0.txt']
+  device: Alert 'Success!' buttons=['OK']
+------------------------------------------------------------------------------
+gen.013 :: Generated from divergence.bip85_bytes_refused: story 13    | PASS |
+------------------------------------------------------------------------------
+gen.014 :: Generated from divergence.bip85_bytes_refused: story 14    | PASS |
+------------------------------------------------------------------------------
+gen.015 :: Generated from divergence.bip85_bytes_refused: story 15    | PASS |
+------------------------------------------------------------------------------
+gen.016 :: Generated from divergence.bip85_bytes_refused: story 16    | FAIL |
+screen mismatch:
+  - message '{{Mnemonic|Data}} is saved as\n\n' not found on screen; texts: ['Success', 'Success', 'Mnemonic is saved as\n\nbip85-73c5da0a-mnemonic-12-0.txt']
+  device: Alert 'Success' buttons=['Close']
+------------------------------------------------------------------------------
+gen.017 :: Generated from divergence.bip85_bytes_refused: story 17    | PASS |
+------------------------------------------------------------------------------
+gen.018 :: Generated from divergence.bip85_bytes_refused: story 18    | PASS |
+------------------------------------------------------------------------------
+gen.019 :: Generated from divergence.bip85_bytes_refused: story 19    | PASS |
+------------------------------------------------------------------------------
+gen.020 :: Generated from divergence.bip85_bytes_refused: story 20    | FAIL |
+screen mismatch:
+  - message '{{Mnemonic|Data}} is saved as\n\n' not found on screen; texts: ['Success', 'Success', 'Data is saved as\n\nbip85-73c5da0a-hex-32-0.txt']
+  device: Alert 'Success' buttons=['Close']
+------------------------------------------------------------------------------
+gen.021 :: Generated from divergence.bip85_bytes_refused: story 21    | PASS |
+------------------------------------------------------------------------------
+gen.022 :: Generated from divergence.bip85_bytes_refused: story 22    | PASS |
+------------------------------------------------------------------------------
+gen.023 :: Generated from divergence.bip85_bytes_refused: story 23    | FAIL |
+screen mismatch:
+  - message '{{Mnemonic|Data}} is saved as\n\n' not found on screen; texts: ['Success', 'Success', 'Data is saved as\n\nbip85-73c5da0a-wif-0.txt']
+  device: Alert 'Success' buttons=['Close']
+------------------------------------------------------------------------------
+gen.024 :: Generated from divergence.bip85_bytes_refused: story 24    | PASS |
+------------------------------------------------------------------------------
+gen.025 :: Generated from divergence.bip85_bytes_refused: story 25    | FAIL |
+screen mismatch:
+  - message '{{Mnemonic|Data}} is saved as\n\n' not found on screen; texts: ['Success', 'Success', 'Data is saved as\n\nbip85-73c5da0a-xprv-0.txt']
+  device: Alert 'Success' buttons=['Close']
+------------------------------------------------------------------------------
+gen.026 :: Generated from divergence.bip85_bytes_refused: story 26    | PASS |
+------------------------------------------------------------------------------
+gen.027 :: Generated from divergence.bip85_bytes_refused: story 27    | PASS |
+------------------------------------------------------------------------------
+gen.028 :: Generated from divergence.bip85_bytes_refused: story 28    | FAIL |
+popup mismatch:
+  - screen: expected 'mnemonic_prompt', device shows 'prompt' ('Prompt')
+------------------------------------------------------------------------------
+gen.029 :: Generated from divergence.bip85_bytes_refused: story 29    | FAIL |
+Empty
+------------------------------------------------------------------------------
+gen.030 :: Generated from divergence.bip85_bytes_refused: story 30    | FAIL |
+popup mismatch:
+  - title: expected 'Inputs:\n{{inputs summary}}', device shows 'Inputs:\n0.98998026 tBTC\nfrom "Default"'
+------------------------------------------------------------------------------
+gen.031 :: Generated from divergence.bip85_bytes_refused: story 31    | FAIL |
+screen mismatch:
+  - screen: expected 'exit_dialog', device shows 'mnemonic_recover' ('RecoverMnemonicScreen')
+  - button 'No, stay here' missing; device buttons: ['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\uf053', '\uf053 Back', 'Next word', '\uf00c Done']
+  - button 'Yes, leave' missing; device buttons: ['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\uf053', '\uf053 Back', 'Next word', '\uf00c Done']
+  device: RecoverMnemonicScreen 'Enter your recovery phrase' buttons=['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\uf053', '\uf053 Back', 'Next word', '\uf00c Done']
+------------------------------------------------------------------------------
+gen.032 :: Generated from divergence.bip85_bytes_refused: story 32    | FAIL |
+screen mismatch:
+  - screen: expected 'exit_dialog', device shows 'mnemonic_recover' ('RecoverMnemonicScreen')
+  - button 'No, stay here' missing; device buttons: ['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\uf053', '\uf053 Back', 'Next word', '\uf00c Done']
+  - button 'Yes, leave' missing; device buttons: ['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\uf053', '\uf053 Back', 'Next word', '\uf00c Done']
+  device: RecoverMnemonicScreen 'Enter your recovery phrase' buttons=['fix', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '\uf053', '\uf053 Back', 'Next word', '\uf00c Done']
+------------------------------------------------------------------------------
+gen.033 :: Generated from divergence.bip85_bytes_refused: story 33    | FAIL |
+screen mismatch:
+  - screen: expected 'pin', device shows 'menu' ('Menu')
+  - title: expected 'Enter your PIN code', device shows 'What do you want to do?'
+  - button 'Next \uf054' missing; device buttons: ['Generate new key', 'Enter recovery phrase', 'Import recovery phrase', 'Load key', 'Device settings']
+  device: Menu 'What do you want to do?' buttons=['Generate new key', 'Enter recovery phrase', 'Import recovery phrase', 'Load key', 'Device settings']
+------------------------------------------------------------------------------
+gen.034 :: Generated from divergence.bip85_bytes_refused: story 34    | FAIL |
+screen mismatch:
+  - title: expected 'Device settings', device shows 'What do you want to do?'
+  - button 'Communication' missing; device buttons: ['Generate new key', 'Enter recovery phrase', 'Import recovery phrase', 'Load key', 'Device settings']
+  - button 'About this device' missing; device buttons: ['Generate new key', 'Enter recovery phrase', 'Import recovery phrase', 'Load key', 'Device settings']
+  - button 'Change PIN code' missing; device buttons: ['Generate new key', 'Enter recovery phrase', 'Import recovery phrase', 'Load key', 'Device settings']
+  - button 'Reboot' missing; device buttons: ['Generate new key', 'Enter recovery phrase', 'Import recovery phrase', 'Load key', 'Device settings']
+  - button 'Wipe the device' missing; device buttons: ['Generate new key', 'Enter recovery phrase', 'Import recovery phrase', 'Load key', 'Device settings']
+  - button '\uf053 Back' missing; device buttons: ['Generate new key', 'Enter recovery phrase', 'Import recovery phrase', 'Load key', 'Device settings']
+  device: Menu 'What do you want to do?' buttons=['Generate new key', 'Enter recovery phrase', 'Import recovery phrase', 'Load key', 'Device settings']
+------------------------------------------------------------------------------
+gen.035 :: Generated from divergence.bip85_bytes_refused: story 35    | FAIL |
+screen mismatch:
+  - message 'Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File ".../src/hosts/core.py", line 96, in settings_menu\nTypeError: \'bool\' object isn\'t subscriptable\n' not found on screen; texts: ['Error!', 'Error!', 'Something unexpected happened...\n\nTraceback (most recent call last):\n  File "specter.py", line 132, in handle_exception\n  File "specter.py", line 212, in main\n  File "specter.py", line 287, in initmenu\n  File "specter.py", line 615, in update_devsettings\n  File "specter.py", line 499, in communication_settings\n  File "hosts/usb.py", line 50, in settings_menu\n  File "hosts/core.py", line 96, in settings_menu\nTypeError: \'bool\' object isn\'t subscriptable\n']
+  device: Alert 'Error!' buttons=['OK']
+------------------------------------------------------------------------------
+gen.036 :: Generated from divergence.bip85_bytes_refused: story 36    | PASS |
+------------------------------------------------------------------------------
+gen.037 :: Generated from divergence.bip85_bytes_refused: story 37    | PASS |
+------------------------------------------------------------------------------
+Generated :: Generated from spec/stories/generated.json by tools/g... | FAIL |
+37 tests, 17 passed, 20 failed
+==============================================================================
+Output:  /root/src/worktrees/specte-rs-gen030/build/specgen/verify-after-full/robot-legacy_sim/output.xml

@@ -232,7 +232,7 @@ impl Board for Facts {
             "last_draw_ms": self.last_draw_ms,
             "last_present_ms": self.present_ms,
             "worst_draw_ms": self.worst_draw_ms,
-            "crypto": self.wallet.map(|stats| stats.json()).unwrap_or(J::Null),
+            "crypto": Stats::status_field(self.wallet),
             "rx_errors": self.rx_errors,
             "tx_errors": self.tx_errors,
             // no SD card and nothing that could use one, as a board without one reports it

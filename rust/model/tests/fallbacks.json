@@ -80,6 +80,8 @@
   "edge.xpub-repeat": 3,
   "host.addwallet": 1,
   "host.addwallet_foreign": 1,
+  "host.backup": 2,
+  "host.getrandom": 1,
   "host.setlabel": 1,
   "host.sign_cancel": 1,
   "host.sign_confirm": 2,
@@ -96,6 +98,7 @@
   "wallet_type.taproot_recommended": 3,
   "wallets.browse_default": 2,
   "wallets.rename": 3,
+  "wipe.cancel": 1,
   "xpubs.single_key": 3
  }
 }

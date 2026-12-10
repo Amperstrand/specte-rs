@@ -1,6 +1,13 @@
 # Handover: overseeing the two loops of specte-rs
 
-Updated 2026-12-09 10:40 UTC by the Hermes session that oversees the loops: section 8 replaced after the owner's
+Updated 2026-12-10 13:50 UTC by the coordinator session of the window of 2026-12-10 (OpenCode, Herdr pane
+`w16:p41`): the owner's direction of that day, the grant, the lanes, the work units and the checkpoints of the window
+are in `docs/windows/2026-12-10-completion-window.md` (read it first). Sections 2, 5 and 8 below are as the Hermes
+session left them; that session is a lane in this window. State at 13:50Z (checkpoint 3 of the note): `main` at
+`5481503`; #147 (the device is closed to its host until a PIN is set or entered) is merged and verified on the board
+(`docs/research/experiments/2026-12-10-the-device-closed-to-its-host-on-the-board.md`); the board runs the image of
+`main` (`3f259435…`); #154 and #155 are in their reviews; for the owner: #149 and #148 (D1).
+Before that 2026-12-09 10:40 UTC by the Hermes session that oversees the loops: section 8 replaced after the owner's
 interview of 2026-12-09 (the record is on `main` as `e47a9f7`, #64), one note under sections 5 and 7 where they still
 ask the owner's word for a commit or a merge, and the measurement of 12-08 banked (`IMP-017`).
 Before that 2026-12-08 17:05 by the second improvement session (OpenCode), which closed its lane on the owner's word

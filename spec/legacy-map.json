@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 125,
+  "stories": 131,
   "states": 108,
-  "states_exercised": 71,
+  "states_exercised": 73,
   "transitions": 272,
-  "transitions_exercised": 119,
+  "transitions_exercised": 123,
   "renderer": {
    "templates": 23,
    "rendered_completely": 23,
@@ -70,8 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 91,
-   "no test": 56,
+   "done": 94,
+   "no test": 53,
    "no ui element": 1
   }
  },
@@ -118,6 +118,7 @@
       "edge.047",
       "onboarding.pin_mismatch",
       "onboarding.recover_wrong_pin",
+      "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label"
@@ -206,7 +207,8 @@
       "edge.042",
       "edge.043",
       "edge.044",
-      "edge.045"
+      "edge.045",
+      "host.backup"
      ]
     },
     "new": {
@@ -228,14 +230,14 @@
       "states:bip85.xprv": "done",
       "states:numeric.bip85_bytes": "done",
       "states:numeric.bip85_index": "done",
-      "states:prompt.backup": "no test",
+      "states:prompt.backup": "done",
       "states:prompt.setlabel": "no test",
       "menus:bip85.menu": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 2 no test"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -756,9 +758,11 @@
       "edge.058",
       "edge.059",
       "edge.060",
-      "edge.xpub-repeat",
+      "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
+      "host.backup",
+      "host.getrandom",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",
@@ -766,6 +770,7 @@
       "onboarding.new_key",
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
+      "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -775,6 +780,9 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "wipe.cancel",
+      "wipe.cancel_no_key",
+      "wipe.confirm",
       "xpubs.single_key"
      ]
     },
@@ -1006,7 +1014,8 @@
       "edge.058",
       "edge.059",
       "edge.060",
-      "edge.xpub-repeat",
+      "host.backup",
+      "host.getrandom",
       "host.setlabel",
       "onboarding.new_key",
       "onboarding.recover_wrong_pin",
@@ -1224,9 +1233,11 @@
       "edge.058",
       "edge.059",
       "edge.060",
-      "edge.xpub-repeat",
+      "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
+      "host.backup",
+      "host.getrandom",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",
@@ -1235,6 +1246,7 @@
       "onboarding.pin_mismatch",
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
+      "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -1244,6 +1256,9 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "wipe.cancel",
+      "wipe.cancel_no_key",
+      "wipe.confirm",
       "xpubs.single_key"
      ]
     },
@@ -1331,7 +1346,11 @@
       "edge.020",
       "edge.048",
       "host.addwallet_foreign",
-      "host.signmessage"
+      "host.backup",
+      "host.signmessage",
+      "wipe.cancel",
+      "wipe.cancel_no_key",
+      "wipe.confirm"
      ]
     },
     "new": {
@@ -1461,12 +1480,16 @@
      "stories": [
       "crawl.039",
       "edge.009",
+      "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
       "host.sign_cancel",
       "host.sign_confirm",
       "host.signmessage",
-      "onboarding.recover"
+      "onboarding.recover",
+      "pin.wrong_until_wipe",
+      "wipe.cancel",
+      "wipe.confirm"
      ]
     },
     "new": {
@@ -1797,7 +1820,6 @@
       "edge.051",
       "edge.052",
       "edge.053",
-      "edge.xpub-repeat",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
@@ -1911,7 +1933,6 @@
       "edge.053",
       "edge.054",
       "edge.055",
-      "edge.xpub-repeat",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
@@ -2416,9 +2437,11 @@
       "edge.058",
       "edge.059",
       "edge.060",
-      "edge.xpub-repeat",
+      "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
+      "host.backup",
+      "host.getrandom",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",
@@ -2426,6 +2449,7 @@
       "onboarding.new_key",
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
+      "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -2435,6 +2459,9 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "wipe.cancel",
+      "wipe.cancel_no_key",
+      "wipe.confirm",
       "xpubs.single_key"
      ]
     },
@@ -2566,9 +2593,11 @@
       "edge.058",
       "edge.059",
       "edge.060",
-      "edge.xpub-repeat",
+      "home.menus_exact",
       "host.addwallet",
       "host.addwallet_foreign",
+      "host.backup",
+      "host.getrandom",
       "host.setlabel",
       "host.sign_cancel",
       "host.sign_confirm",
@@ -2576,6 +2605,7 @@
       "onboarding.new_key",
       "onboarding.recover",
       "onboarding.recover_wrong_pin",
+      "pin.wrong_until_wipe",
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
@@ -2585,6 +2615,8 @@
       "wallet_type.taproot_recommended",
       "wallets.browse_default",
       "wallets.rename",
+      "wipe.cancel",
+      "wipe.confirm",
       "xpubs.single_key"
      ]
     },
@@ -2664,8 +2696,11 @@
       "edge.058",
       "edge.059",
       "edge.060",
+      "home.menus_exact",
       "settings.navigate",
-      "settings.network_label"
+      "settings.network_label",
+      "wipe.cancel",
+      "wipe.confirm"
      ]
     },
     "new": {
@@ -2998,7 +3033,6 @@
       "edge.053",
       "edge.054",
       "edge.055",
-      "edge.xpub-repeat",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",

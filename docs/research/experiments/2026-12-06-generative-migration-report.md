@@ -542,3 +542,97 @@ decision on files that judge, in the defect of the custom derivation that is the
 (#31's third decision): GEN-032, with the pictures. Not seen: the board's own panel (its flash was not
 written tonight).
 
+## Addendum, 2026-12-09: a request of the host named as the legacy names it (GEN-030, its first half); the derivation screen on the board's own panel
+
+**11:53 UTC: the derivation screen seen on the board's own panel, through its console.** The seat
+taken twice for a few minutes and released; nothing written, nothing reset. Three reads of the
+framebuffer: the entry empty, `1h/34` after five keys, `1h/3` after the left arrow. The keypad of #41
+is drawn on the panel and the keys of #42 act; the three pictures are the same files as the
+loopback's of the night before (sha256 equal, byte for byte). So the label `m/` is not drawn on the
+board either, and the entry stands centred: the finding of #72 holds for the panel, and no
+instrument but the panel could say so. The board was left at its main menu, the picture as found
+and the picture as left one file. The record, with the six pictures:
+`2026-12-09-derivation-screen-on-the-board.md`.
+
+**17:31 UTC: #91 merged (`549e920`): the spec model of Python names a request of the host as the
+legacy's apps do, and refuses what is no mnemonic.** The first half of GEN-030. Three rules: a
+command is said by the first word of the request being the prefix its row gives; what the legacy
+detects by its payload goes by the legacy's reading of it; and what no app takes is tried as a
+mnemonic by the bip39 of the firmware, else refused with the legacy's error and no screen. Ten known
+answers, each citing its line. Measured on four tiers: the fifteen differing steps of the Rust
+model, all `bip39:`, are none on the branch, on the `main` of the morning as on that of the
+evening; the 45 differing snapshots taken during a host request are none; the 52 fields that
+remain are the same fifty-two before and after, which is GEN-013. The full ladder on the branch
+found two things and left them as issues: #88, four places where a model departs from the legacy's
+host loop, and #89, the spec names a mnemonic prompt where the legacy's backup app shows a prompt
+with the table of the mnemonic in it. The gate ran twice, `main` moving under the first; the
+second, on `da0e19c`, is the one the merge rests on, its thirteen suites read by hand. And the
+entry's second half is found open: a host's `set_mnemonic` is answered `success` by both models
+where the legacy refuses it, the command living only in the calls between apps. The record, with
+the four runs, the full ladder and both gates beside it:
+`2026-12-09-host-commands-by-their-prefix.md`.
+
+## Addendum, 2026-12-09, evening: GEN-030's second half and two more fixes of the request of the host (#99, #106, #107)
+
+Three pull requests of the research lane were merged between 18:40 and 19:31 UTC, each one
+bounded change with a known answer that fails without it, each on a gate read line by line and
+on a ladder.
+
+#99 (the issue #92, found by the probe experiment of IMP-008): the spec model of Python kept
+the frame it had pushed under a request of the host that opens no screen, so Back after
+`fingerprint`, `listwallets` or `getlabel` returned to the screen it had left. One line on
+that path pops it. Three known answers, each failing on the model as it was; the instrument of
+the experiment shows the before and the after on the same tree. Merged as `33ae3ed`.
+
+#106 (the last line of #88, and the second half of GEN-030): a host's `set_mnemonic` was
+answered `success` with no screen by both models, where the legacy refuses it, no app of its
+own having the prefix and the command living in the calls between apps. The spec model now
+learns from the table that a row given to the calls between apps names no request of the host;
+the Rust model names the command apart, and reads a request without a name by its first 40
+bytes, as the wallets app of the legacy does. Eleven known answers of the spec model, three
+of them failing before the change, and two of the Rust model, both failing. Merged as
+`2d6ace0`. With it the three
+parts of the success criteria of GEN-030 hold, and the entry is `done`.
+
+#107 (the issue #93): the Rust model reported, for a request a story made a second time, the
+popup of the first. It now looks for the popup from where the request began. One known answer,
+the story `host.setlabel`, failing before the change with the issue's own line. Merged as
+`253947a`.
+
+The three ladders, one tier each time, gave the same figures: 2,479 steps, none differing
+between the models, the 52 snapshot fields of GEN-013 unchanged. None of the three exercised
+the change it was run for, and the evidence on each request says so: the proof of a change is
+its known answer and the gate. The gates: 2,525, 2,527 and 2,528 Rust tests passed, growing
+by the tests of the requests; 0 of 124 stories failed on the spec model; 65 of 65 on each of
+the three executors. The record, with the three ladders and the three gates beside it:
+`2026-12-09-three-fixes-of-the-host-request.md`.
+
+Still open from the day: #89 (the screen of the backup prompt), three lines of #88, and
+GEN-032, which waits on the shape the spec should give a screen's fixed text.
+
+## Addendum, 2026-12-09, night: the backup prompt and its refusal (#115, #117, #118)
+
+Three pull requests of the research lane were merged between 20:27 and 21:05 UTC. The record,
+with the gates and the ladders in its directory, is
+`docs/research/experiments/2026-12-09-the-backup-prompt-and-its-refusal.md`.
+
+#115 (the issue #89): the spec said the backup prompt was the screen `mnemonic_prompt`; the
+backup app of the legacy makes a `Prompt` and adds the table of the words to it. The state
+`prompt.backup` now names the screen `prompt`, which gains an optional widget of the role
+`table`, drawn by the Rust view model on that state only. A committed story, `host.backup`,
+sends `bip39: <phrase>` twice, Cancel and Confirm, and passes on the spec model, on the Rust
+simulator and on the legacy simulator. Merged as `86b15b2`.
+
+#117: the legacy map, a fourth generated file the gate does not check, written again after
+#115 merged with a review unread that had named it. Merged as `14f8732`.
+
+#118: the spec model refused the words of no request but an import; it opened the backup
+prompt for words that make no key. It refuses them now before any screen, with the line the
+firmware answers, `error: Invalid mnemonic!`, which its story asks of the legacy simulator in
+every gate. The row of the command had the line wrong; a first commit trusted the row and was
+corrected on the branch before the request was opened. Merged as `6cbeeca`.
+
+With them the third of the "three answers" of GEN-030's criterion is the spec model's; the
+backlog's entry says since when. Two lines found on the way are on #88: five error lines of
+the command table written in the same wrong shape and not measured, and the Rust model judging
+the words of a `bip39:` request by their count.

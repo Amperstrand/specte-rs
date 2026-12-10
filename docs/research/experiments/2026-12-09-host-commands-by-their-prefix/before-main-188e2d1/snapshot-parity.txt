@@ -1,0 +1,100 @@
+generated stories, whole snapshots: 202 stories, 2693 snapshots, 0 refused actions, 52 differing fields in 11 stories
+  by field: popup 37, response 15
+  during host requests: 56 frames, 45 differing fields in 11 stories; by field: message 15, state 15, title 15
+  - gen.002 step 6 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.002 step 6 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.002 step 6 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.002 snapshot 6 [popup]: Python true / Rust false
+  - gen.002 snapshot 6 [response]: Python null / Rust "success"
+  - gen.002 snapshot 7 [popup]: Python true / Rust false
+  - gen.002 step 11 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.002 step 11 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.002 step 11 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.002 snapshot 11 [response]: Python null / Rust "error: User cancelled"
+  - gen.039 step 5 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.039 step 5 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.039 step 5 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.039 snapshot 5 [popup]: Python true / Rust false
+  - gen.039 snapshot 5 [response]: Python null / Rust "success"
+  - gen.039 snapshot 6 [popup]: Python true / Rust false
+  - gen.039 step 10 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.039 step 10 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.039 step 10 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.039 snapshot 10 [response]: Python null / Rust "error: User cancelled"
+  - gen.083 step 4 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.083 step 4 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.083 step 4 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.083 snapshot 4 [popup]: Python true / Rust false
+  - gen.083 snapshot 4 [response]: Python null / Rust "success"
+  - gen.083 snapshot 5 [popup]: Python true / Rust false
+  - gen.083 step 9 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.083 step 9 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.083 step 9 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.083 snapshot 9 [response]: Python null / Rust "error: User cancelled"
+  - gen.119 step 4 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.119 step 4 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.119 step 4 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.119 snapshot 4 [popup]: Python true / Rust false
+  - gen.119 snapshot 4 [response]: Python null / Rust "success"
+  - gen.119 snapshot 5 [popup]: Python true / Rust false
+  - gen.119 step 9 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.119 step 9 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.119 step 9 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.119 snapshot 9 [response]: Python null / Rust "error: User cancelled"
+  - gen.174 step 3 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.174 step 3 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.174 step 3 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.174 snapshot 3 [popup]: Python true / Rust false
+  - gen.174 snapshot 3 [response]: Python null / Rust "success"
+  - gen.174 snapshot 4 [popup]: Python true / Rust false
+  - gen.174 snapshot 5 [popup]: Python true / Rust false
+  - gen.174 snapshot 6 [popup]: Python true / Rust false
+  - gen.174 snapshot 7 [popup]: Python true / Rust false
+  - gen.174 snapshot 8 [popup]: Python true / Rust false
+  - gen.174 snapshot 9 [popup]: Python true / Rust false
+  - gen.175 step 3 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.175 step 3 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.175 step 3 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.175 snapshot 3 [popup]: Python true / Rust false
+  - gen.175 snapshot 3 [response]: Python null / Rust "success"
+  - gen.175 snapshot 4 [popup]: Python true / Rust false
+  - gen.175 snapshot 5 [popup]: Python true / Rust false
+  - gen.176 step 3 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.176 step 3 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.176 step 3 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.176 snapshot 3 [popup]: Python true / Rust false
+  - gen.176 snapshot 3 [response]: Python null / Rust "success"
+  - gen.176 snapshot 4 [popup]: Python true / Rust false
+  - gen.176 snapshot 5 [popup]: Python true / Rust false
+  - gen.176 snapshot 6 [popup]: Python true / Rust false
+  - gen.177 step 3 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.177 step 3 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.177 step 3 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.177 snapshot 3 [popup]: Python true / Rust false
+  - gen.177 snapshot 3 [response]: Python null / Rust "success"
+  - gen.177 snapshot 4 [popup]: Python true / Rust false
+  - gen.177 snapshot 5 [popup]: Python true / Rust false
+  - gen.177 snapshot 6 [popup]: Python true / Rust false
+  - gen.177 snapshot 7 [popup]: Python true / Rust false
+  - gen.177 snapshot 8 [popup]: Python true / Rust false
+  - gen.178 step 3 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.178 step 3 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.178 step 3 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.178 snapshot 3 [popup]: Python true / Rust false
+  - gen.178 snapshot 3 [response]: Python null / Rust "success"
+  - gen.178 snapshot 4 [popup]: Python true / Rust false
+  - gen.178 snapshot 5 [popup]: Python true / Rust false
+  - gen.178 snapshot 6 [popup]: Python true / Rust false
+  - gen.178 snapshot 7 [popup]: Python true / Rust false
+  - gen.178 snapshot 8 [popup]: Python true / Rust false
+  - gen.179 step 3 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.179 step 3 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.179 step 3 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.179 snapshot 3 [popup]: Python true / Rust false
+  - gen.179 snapshot 3 [response]: Python null / Rust "success"
+  - gen.179 snapshot 4 [popup]: Python true / Rust false
+  - gen.179 snapshot 5 [popup]: Python true / Rust false
+  - gen.180 step 3 during the request [state]: Python "mnemonic.imported" / Rust "prompt.backup"
+  - gen.180 step 3 during the request [title]: Python "Imported mnemonic:" / Rust "Load this mnemonic to memory?"
+  - gen.180 step 3 during the request [message]: Python "" / Rust "Mnemonic:"
+  - gen.180 snapshot 3 [response]: Python null / Rust "error: User cancelled"

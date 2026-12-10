@@ -1,0 +1,6 @@
+- seat f469-specter-film taken as specte-rs#mission-20261209~est=3m~halt-probe-awake
+- the board answered !status: yes
+- st-flash read [sending]: rc=0 in 21.0 s, file 2097152 bytes: st-flash 1.8.0
+- the panel's dump: to its end in 23.0 s
+- st-flash read [idle-after]: rc=255 in 1.6 s, file not made bytes: st-flash 1.8.0 | Failed to parse flash type or unrecognized flash type | Failed to connect to target
+- seat released 20:02:00Z

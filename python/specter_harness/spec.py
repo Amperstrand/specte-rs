@@ -11,7 +11,9 @@ turns it into something executable:
     spec itself (target=spec) before any implementation exists, and against the
     legacy simulator or the Rust build afterwards with no change.
 
-Nothing here knows LVGL or the legacy code: only the JSON.
+Nothing here knows LVGL or the legacy code, beyond what a label looks like on the
+screen: a glyph of the private-use area is a symbol, and a `#` with six hex digits behind
+it recolours what follows (`plain`), as the Rust model has it. The rest is the JSON.
 """
 
 from __future__ import annotations
@@ -23,6 +25,35 @@ from pathlib import Path
 from typing import Any
 
 SPEC_ROOT = Path(__file__).resolve().parents[2] / "spec"
+
+_BIP39 = None
+
+
+def _legacy_bip39():
+    """The bip39 of the legacy's tree: embit, whose form in the firmware is its user module
+    uebmit. Reached as keywords.py reaches embit for the signatures of a PSBT."""
+    global _BIP39
+    if _BIP39 is None:
+        import os
+        import sys
+
+        root = Path(os.environ.get("SPECTER_LEGACY_ROOT", "/root/src/specter-diy"))
+        src = root / "f469-disco" / "libs" / "common" / "embit" / "src"
+        if not src.is_dir():
+            raise RuntimeError(f"the legacy's tree is not at {root}: its bip39 judges a request no app knows")
+        sys.path.append(str(src))
+        from embit import bip39  # type: ignore
+
+        _BIP39 = bip39
+    return _BIP39
+
+
+def host_request_is_mnemonic(request: str) -> bool:
+    """Whether a request no app takes is a mnemonic, as `maybe_import_mnemonic` of the legacy
+    (src/specter.py) judges its text form: the first line of the request must be a mnemonic
+    the firmware's bip39 accepts. The digital and binary forms of that function are not read."""
+    first = request.split("\r")[0].split("\n")[0]
+    return bool(_legacy_bip39().mnemonic_is_valid(first))
 
 TEMPLATE_TO_LEGACY_CLASS = {
     "menu": "Menu", "alert": "Alert", "prompt": "Prompt", "qr_alert": "QRAlert",
@@ -133,15 +164,36 @@ def alias(label: str) -> str:
     return SYMBOL_ALIASES.get(label, label)
 
 
-def normalize_label(label: str | None) -> str:
-    """Comparable form of a button label: LVGL symbols and layout whitespace removed.
+# A run of whitespace as the Rust model counts it (`char::is_whitespace`): the whitespace of
+# Unicode, without the four separators U+001C to U+001F, which Python counts as whitespace.
+_WS_RUN = r"(?:(?![\x1c-\x1f])\s)+"
 
-    A label that consists only of symbols (the bare arrow buttons of the
-    address browser) is kept verbatim so left and right stay distinguishable."""
+
+def normalize_label(label: str | None) -> str:
+    """Comparable form of a button label: LVGL symbols and whitespace removed.
+
+    Two labels that differ in whitespace alone are the same label, as in the Rust model
+    (`normalize_label`, rust/model/src/lib.rs). A label that consists only of symbols (the
+    bare arrow buttons of the address browser) is kept verbatim so left and right stay
+    distinguishable."""
     if label is None:
         return ""
-    stripped = re.sub(r"[\uf000-\uf0ff\s]+", " ", label).strip()
+    stripped = re.sub(r"[\uf000-\uf0ff]+|" + _WS_RUN, "", label)
     return stripped if stripped else label
+
+
+def is_symbol(ch: str) -> bool:
+    """An LVGL symbol (one character): a private-use glyph that has no font outside LVGL."""
+    return len(ch) == 1 and "\uf000" <= ch <= "\uf0ff"
+
+
+def plain(text: str) -> str:
+    """Display text, as the Rust model has it (`plain` in rust/model/src/lib.rs): the LVGL
+    symbols have no font outside LVGL, and a recolour mark ("#708092 " before a label, a
+    closing "#") is a directive to the theme, not text. Every `#` goes, with the six
+    characters behind it when they are hex digits. The whitespace is collapsed."""
+    stripped = "".join(ch for ch in text if not is_symbol(ch))
+    return " ".join(part for part in re.split(_WS_RUN, re.sub(r"#[0-9a-fA-F]{6}|#", "", stripped)) if part)
 
 
 def template(text: Any, variables: dict) -> Any:
@@ -539,32 +591,55 @@ class SpecModel:
             return t
         return None
 
-    def _menu_value(self, label: str) -> Any:
-        st = self.states[self.state]
-        if st.get("menu"):
-            for b in menu_buttons(self.spec["menus"]["menus"][st["menu"]], self.vars):
-                if normalize_label(b["text"]) == normalize_label(alias(label)):
-                    return b.get("value")
-        return label
+    def _variable_text(self, name: str) -> str:
+        """A variable as the Rust model reads it (`str_var`): its text, "" when it is not set or
+        is not a string."""
+        value = self.vars.get(name)
+        return value if isinstance(value, str) else ""
 
-    def _match_templated(self, arg: str, label: str, flags: dict) -> bool:
+    def _button_named(self, label: str | None) -> dict | None:
+        """The button of the screen shown that a click on `label` names, as the Rust model has
+        it (`button_named`): both as `normalize_label` has them and as the screen shows them,
+        without the recolour markup of LVGL that a tap does not send either. `None` when the
+        screen shows no button of that name (a button whose `text` is not a string has no
+        name: the Rust model could not load such a button)."""
+        want = normalize_label(alias(label))
+        for button in self._buttons_of(self.states[self.state]):
+            text = button.get("text")
+            if isinstance(text, str) and normalize_label(plain(text)) == want:
+                return button
+        return None
+
+    def _menu_value(self, label: str | None) -> Any:
+        """The value a click on `label` carries: the value of the button of the screen it names,
+        `None` when there is no such button or it has none (`menu_value` of the Rust model)."""
+        button = self._button_named(label)
+        return button.get("value") if button is not None else None
+
+    def _match_templated(self, arg: str, label: str | None, flags: dict) -> bool:
+        """Whether a click on `label` takes the row whose argument is the template `arg`, as
+        `match_templated` of the Rust model has it (#67): a tap lands on a button that is drawn,
+        so a label the screen does not show is refused."""
         want = normalize_label(alias(label))
         if arg == "{{keystore.load_button}}":
-            return want == normalize_label(self.vars["keystore.load_button"])
+            return want == normalize_label(self._variable_text("keystore.load_button"))
         if arg == "{{keystore.storage_button}}":
-            return want == normalize_label(self.vars["keystore.storage_button"])
+            return want == normalize_label(self._variable_text("keystore.storage_button"))
         if arg.startswith("Switch network"):
-            return want.startswith("Switch network")
+            return want == normalize_label(template(arg, self.vars))
         if arg == "{{network item}}":
             for net, name in NETWORK_NAMES.items():
                 if want == normalize_label(name):
                     flags["$value"] = net
                     return True
             return False
-        if arg in ("{{wallet name}}", "{{item}}", "{{key}}", "{{type}}", "{{format}}", "{{media}}", "{{wallet.name}}"):
-            flags["$value"] = self._menu_value(label)
-            return True
-        return False
+        # any other placeholder ({{item}}, {{wallet name}}, {{key}}...): the clicked entry is the
+        # button it names, and the value of that button is the value of the click
+        button = self._button_named(label)
+        if button is None:
+            return False
+        flags["$value"] = button.get("value")
+        return True
 
     def act(self, action: dict) -> dict:
         """Apply one user action and return the screen snapshot that follows."""
@@ -695,21 +770,70 @@ class SpecModel:
             return val
         return val
 
+    def _host_command(self, request: str) -> str:
+        """Which row of the command table takes this request, as the apps of the legacy know
+        it (`process_host_request`, src/specter.py): a command whose row gives a prefix is
+        said by the first word of the request, cut at the space, being that prefix (each
+        app compares it for equality); a command the legacy detects by its payload has no
+        prefix and goes by its name here, as its wallets app reads a stream without one
+        (`parse_stream`); what no app takes is tried as a mnemonic (`maybe_import_mnemonic`).
+        A command the table gives to the calls between apps only is the request of no app:
+        `set_mnemonic` lives in `cross_app_communicate`, where an app asks the root."""
+        first = request.split(" ", 1)[0]
+        for cmd_id, cmd in self.spec["commands"].items():
+            prefix = cmd.get("prefix") or ""
+            if prefix and not prefix.startswith("(") and first == prefix:
+                if "cross-app only" in str(cmd.get("app", "")):
+                    break   # said by the first word, but no app of the host has that prefix
+                return cmd_id
+        if first.startswith("cHNi") or request.startswith("UR:BYTES/"):
+            return "sign"
+        head = request.encode()[:40].decode(errors="ignore")
+        if any(marker in head for marker in ("&", "tr(", "wsh(", "sh(")) and "?" not in head:
+            return "addwallet"
+        if head.startswith(("bitcoin:", "BITCOIN:")) or "index=" in head:
+            return "verify_address"
+        return "import_mnemonic"
+
     def _host(self, action: dict) -> dict:
         request = action.get("request", "")
-        prefix = request.split(" ", 1)[0]
         self.vars["mnemonic"] = self.vars.get("mnemonic")
-        payload_is_mnemonic = False
-        cmd_id = prefix if prefix in self.spec["commands"] else None
-        if cmd_id is None:
-            # sniffed payloads: PSBT base64, descriptor, bip39 text
-            if prefix.startswith("cHNi") or prefix.startswith("UR:"):
-                cmd_id = "sign"
-            elif "&" in request or prefix.startswith(("wpkh(", "wsh(", "sh(", "tr(")) or prefix.startswith("addwallet"):
-                cmd_id = "addwallet"
-            else:
-                cmd_id = "import_mnemonic"
-                payload_is_mnemonic = True
+        cmd_id = self._host_command(request)
+        if cmd_id == "import_mnemonic" and not host_request_is_mnemonic(request):
+            # `maybe_import_mnemonic` raised: no app knows the request, no screen opens
+            self.as_popup = False
+            self.host_result = "error: Can't find matching app for this request:\n\n %r" % request.encode()[:100]
+            return {"event": "host", "screen": None, "host_result": self.host_result}
+        if cmd_id == "backup" and not host_request_is_mnemonic(request.partition(" ")[2]):
+            # src/apps/backup.py:23-25: the app judges the words, after the prefix, before it
+            # makes a screen; src/hosts/usb.py:169-170 answers the error as it prints itself
+            self.as_popup = False
+            self.host_result = self.spec["commands"]["backup"]["errors"]["invalid"]
+            return {"event": "host", "screen": None, "host_result": self.host_result}
+        if cmd_id == "setlabel" and not request.partition(" ")[2].strip():
+            # src/apps/label.py:33-35: the app reads the label after the prefix, strips it, and
+            # refuses one that is nothing before it makes a screen; a request of the word alone
+            # is left at its end by `get_prefix` (src/app.py), so there is no label to read;
+            # src/hosts/usb.py:169-170 answers the error as it prints itself
+            self.as_popup = False
+            self.host_result = self.spec["commands"]["setlabel"]["errors"]["empty"]
+            return {"event": "host", "screen": None, "host_result": self.host_result}
+        if cmd_id == "getrandom":
+            # src/apps/getrandom.py:31-40: the count after the prefix; one that is no number
+            # leaves the default of 32 bytes; a negative count, or one over 1000, raises before
+            # anything is shown, and the line of a negative count carries the count;
+            # src/hosts/usb.py:169-170 answers the error as it prints itself
+            try:
+                num_bytes = int(request.partition(" ")[2].strip())
+            except ValueError:
+                num_bytes = 32
+            if num_bytes < 0 or num_bytes > 1000:
+                self.as_popup = False
+                if num_bytes < 0:
+                    self.host_result = "error: Seriously? %d bytes? No..." % num_bytes
+                else:
+                    self.host_result = self.spec["commands"]["getrandom"]["errors"]["too many"]
+                return {"event": "host", "screen": None, "host_result": self.host_result}
         cmd = self.spec["commands"].get(cmd_id, {})
         gui = cmd.get("gui", [])
         first_screen = None
@@ -829,6 +953,7 @@ class SpecModel:
             return snap
         # no GUI: answer from the command examples / simple derivations
         self.as_popup = False   # no screen was opened, so nothing is a popup
+        self.stack.pop()        # and none was opened: the frame pushed above must not keep Back here
         example = cmd.get("example", {})
         if cmd_id == "fingerprint":
             self.host_result = self.spec["story_meta"]["test_mnemonic"]["fingerprint"] if self.vars.get("test_mnemonic") else "73c5da0a"

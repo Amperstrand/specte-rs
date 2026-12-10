@@ -20,6 +20,40 @@ arm-none-eabi-size target/thumbv7em-none-eabihf/release/specte-board
 
 On a shared build host set `CARGO_TARGET_DIR` to a directory of your own.
 
+The toolchain of this workspace is pinned (`rust-toolchain.toml` beside its `Cargo.toml`:
+1.100.1, with the sources of the standard library, `rustfmt` and the target): rustup installs
+it where `rust/board` is the directory. Both components are there on purpose: the image
+depends on them (the Traps below).
+
+For the image of a commit, as the board's `!identity` names it, do not take the plain build,
+which carries the paths it was built at (the Traps below):
+
+```
+python3 rust/board/tools/build_image.py                      # build/board-image/specte-board.bin
+python3 rust/board/tools/build_image.py --expect <sha256>    # and say whether it is that image
+```
+
+It builds the wallet firmware at fixed paths in a box of its own: a mount namespace of
+bubblewrap, or with `--box docker` a container, for a user that may not make a namespace of
+its own (on both hosts of the lab a plain user may not). The toolchain is the one of the pin,
+of which the box sees `cargo`, `rustc` and what the pin names; the network is away; and the
+crates of the lock file have to be in the registry already (`cargo fetch --locked` once, with
+the network). What comes out is the ELF, `specte-board.bin`, `build.log` and `image.json`
+beside each other: the commit, the toolchain, the lock file, the features, and the length, the
+CRC of `!identity` and the SHA-256 of the image. The last line is `IMAGE <json>`. `--check`
+says whether a host can build it, and with which box; `--checkout` names another checkout; the
+docstring of the tool says the rest. The container is built once on a host: `docker build -t
+specte-image-box:1 -f rust/board/tools/image-box.Dockerfile rust/board/tools` (on ai-legion
+with `--network host`: the resolvers of its daemon do not answer from containers).
+
+The second host of the lab builds the same image from this one, with one command:
+`python3 rust/board/tools/second_host.py [--expect <sha256>]`. What goes there is the commit of
+the checkout, never the working tree; the first run also brings the crates, the toolchain of the
+pin and the container (the same image by its id), and every step says how long it took. It
+keeps a directory under the home of the user of ssh there (`specte-second-host`), and
+`ssh ai-legion-small rm -rf -- specte-second-host` removes it. What each step cost on
+2026-12-10 is in `docs/research/experiments/2026-12-10-second-host-worker.md`.
+
 `cargo host-test` also replays every story of the spec through the session, one line per
 step as the harness sends it, checks every expectation on the lines that come back (a step
 that asks the host something included: its request goes in as the `host` command, its screens
@@ -30,7 +64,11 @@ host: it reads the lines the harness sends the way the firmware's loop reads the
 what the firmware writes. It is what a host-side driver can be written against before there
 is a board. With `--wallet=real` the loopback has the real wallet behind the model's
 `Crypto` seam (`rust/crypto`) instead of the recorded answers: it comes up without a key
-and takes one from the words the `mnemonic` command sends.
+and takes one from the words the `mnemonic` command sends. `rust/board/tools/loopback_console.py`
+serves that loopback to the story tool as a console (`tools/run_stories.py --target serial
+--console socket://…`), and its `--real` gives it the real wallet: both story suites then run
+against the wallet on the host, with no board, which is where a board run of the suites shows
+its failures first (#136).
 
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
@@ -111,8 +149,8 @@ not turn on.
   default: keep the default features, or the board hangs shortly after start.
 - Random numbers: the generator of the chip (RNG), for the keys the device makes itself
   (`firmware/src/entropy.rs`). It is brought up at boot and asked through the wallet's
-  `Entropy`; a generator that gives no word in 50 ms, or reports an error, is refused and
-  the device stays up to say so.
+  `Entropy`; a generator that gives no word in 50 ms, reports an error, or gives a word
+  of zeroes for the key, is refused and the device stays up to say so.
 - Image: the CRC unit of the chip reads the image it is part of at boot
   (`firmware/src/image.rs`), from the first byte of the flash to the end of the initial
   values of `.data`. The unit is started over before each of its two computations (the
@@ -231,10 +269,18 @@ vector catches of `DEMCR` set, so that the board halts at its next reset, and th
 that ran resumed at the address where it was halted, an address of the new image now: that
 board is silent. The bench host's `st-util` and `gdb-multiarch` clear the catches and reset
 the core; nothing else is touched. With `--writer openocd`, OpenOCD writes, verifies and
-resets (`program <file> 0x08000000 verify reset exit`); the boot report is waited for, and
-what the write left in `DEMCR` is read after it, said and put on the report
-(`demcr_after_write`). A board that did not come up is reset by the debugger, whatever
-wrote it.
+resets (`program <file> 0x08000000 verify reset exit`); the boot report is waited for; what
+the write left in `DEMCR` is read after it, said and put on the report (`demcr_after_write`),
+and `DBGMCU_CR` is put back to its reset value in the same batch of the debugger, with what
+it read before and after on the report (`dbgmcu_cr`). Before `st-flash` reads the flash of a
+board that is up, OpenOCD reaches it under reset (`reach_the_board`), which resets the board
+and sets the three low-power bits of that register: with them clear the clocks go off when
+the core sleeps, and `st-flash`, OpenOCD and the gdb server cannot reach the board plainly.
+The words the worker sends to the bench host, and what it makes of the answer, are checked
+against a bench host that is not there:
+`.venv/bin/python rust/board/tools/test_hw_worker.py`. A board that did not come up is reset
+by the debugger, whatever wrote it. Before a window, `test_requirements.py` beside it, run in
+the `.venv`, says whether that Python has what the tools need and `requirements.txt` names it.
 
 `--no-journey` brings the board up and runs no journey; `--then` is a command that runs once
 the console is closed, with `{console}` replaced by the console's URL.
@@ -298,7 +344,34 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   target's configuration (`target/stm32f4x.cfg`, at every connect) sets the three low-power
   bits of `DBGMCU_CR` (`0xE0042004` reads `0x7`), which keep the clocks on in the low-power
   modes for a debugger and stay over a reset. The firmware only sleeps (`wfi`), it does not
-  stop or stand by, and the journeys pass as before.
+  stop or stand by, and the journeys pass as before. Since #86 the worker puts the register
+  back: after a write OpenOCD made and the boot, the debugger reads it, writes its reset
+  value (`0x0`, RM0090) and reads it again, and the report has the two readings
+  (`dbgmcu_cr`). That writing ran on the board on 2026-12-09, at the owner's word, as the
+  batch alone on a board that was up: the register read `0x7` (what the connect of OpenOCD at
+  the write of 11:05 UTC set, kept over the reset that ended that run) and `0x0` after it, and
+  the board was as before, not reset (#86). A whole run with `--writer openocd` put the key on
+  its report the same evening, on a board found at `0x0`: `0x7` before, `0x0` after, one write,
+  and the board up on its own reset (`write-run.board.json`). The twelve journeys then ran on
+  that board with the register at `0x0`: twelve of twelve (`journeys-run.journey.json`).
+  With the bits clear, no debugger reaches the board while it idles: measured the same day
+  with the register at `0x0` and the board up. `st-flash read` failed five times, in about a
+  second each ("Failed to connect to target"; in a run of the worker it got as far as "Failed
+  to halt the core"), and read the whole flash in 21 s while the board was busy sending a
+  dump of its panel. OpenOCD's plain connect said "target stm32f4x.cpu examination failed".
+  `st-util` and `gdb-multiarch` halted it once in two. Under reset (`reset_config srst_only
+  srst_nogate connect_assert_srst`) OpenOCD connected in half a second. So the worker reaches
+  the board under reset before `st-flash` reads (`reach_the_board`), which resets the board,
+  and the register reads `0x7` at the put-back whoever set it. Both files are next to the
+  experiment of #86 under `docs/research/experiments/2026-12-09-dbgmcu-cr-on-the-board/`.
+- The journeys need `cryptography` and `mnemonic`, and `requirements.txt` named neither until
+  2026-12-09 (#121). A `.venv` made from it brought the board up and wrote it, then stopped in
+  the first journey on the host (`ModuleNotFoundError: No module named 'cryptography'`), after
+  the seat was given back: the write was done and the journeys were not. The file names both
+  now, and the worker stops before it takes the seat when its Python has no `cryptography`
+  (#113). `rust/board/tools/test_requirements.py` holds the file against what the tools
+  import. The runs on the board so far used the system `python3`, which has both; none has
+  used a `.venv` made from the file.
 - The image is not independent of where it is built. It carries absolute paths: 9 of the
   checkout (the files of `specte-crypto`, `specte-model` and `specte-wallet`, which the
   board's workspace names by a path outside its root, in the panic locations) and 1 of the
@@ -308,6 +381,32 @@ wallet, at `opt-level = "s"`, it is 1,585,924 bytes (Build and test: what the te
   in a target directory with a longer name. So the `image.crc32` of `!identity` names a
   build, not a commit: a manifest (`tools/firmware.py`) is good for the file it was made
   from, and the figures of the flash are a build's.
+  So it is still for a plain build. Built at fixed paths in a mount namespace (the checkout
+  at `/src`, the home of cargo at `/cargo`, the build directory at `/target`, the toolchain
+  at `/rustc`; `in-the-box.sh` in `docs/research/experiments/2026-12-09-reproducible-image/`,
+  the record of the experiment beside it), three builds of `4ed61c7` from two checkouts,
+  three build directories and two homes of cargo gave the same bytes, the ELF and the image
+  both. One host, and as root, so far. The first image built that way ran on the board the
+  same evening: `9beb203`, twelve of twelve journeys (#113).
+  `rust/board/tools/build_image.py` is that build for any checkout, with the toolchain of
+  `rust-toolchain.toml`. On `9beb203` (the image in the box) it gave `b2ec4c83…` from both
+  hosts of the lab on 2026-12-09: ai-legion as root, in the namespace and in the container,
+  and ai-legion-small as a user without privileges, in the container; the ELF was the same
+  everywhere (`1453d80a…`, 13,251,644 bytes). Four things were learnt on the way. (1) The
+  home of cargo of the record's box was reached through two links, and rustc names the
+  directory it runs in by the path behind a link: its ELF carried `/root/.cargo/registry/…`
+  in 34 places (`DW_AT_comp_dir`), so it was the same on one host only; the tool binds it.
+  (2) The sources of the standard library (`rust-src`) are an input of the image: with them
+  the panic locations of code of the standard library name the files on disk, without them
+  the path of the build of the toolchain, and the image of `9beb203` is another one
+  (`0d99727b…`, 160 bytes more). (3) The build script of embassy-stm32 runs `rustfmt` on the
+  code it generates when it finds it: a toolchain without rustfmt gives another image of
+  `9beb203` (`4165034c…`, 59 bytes apart, panic locations). For (2) and (3) the pin names
+  the components, the box sees of the toolchain only what the pin names, and the tool refuses
+  a toolchain that lacks one. (4) The container carries the headers of newlib
+  (`libnewlib-arm-none-eabi`): without them the image of `9beb203` was the same and the ELF
+  another (the line tables of the C object of secp256k1). The record has the four in a note
+  at its end.
 - The CRC unit of the chip (`DR` at `0x40023000`, `CR` at `0x40023008`) loses a word written
   to `DR` in the first cycle or two after the write that resets it (`CR` bit 0): the unit
   then says the CRC of the words after the first. On this board at 180 MHz, with the clock of

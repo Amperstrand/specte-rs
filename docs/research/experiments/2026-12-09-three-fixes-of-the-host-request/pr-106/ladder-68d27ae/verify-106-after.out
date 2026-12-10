@@ -1,0 +1,31 @@
+[18:47:47] coverage-committed: /root/src/worktrees/specte-rs-review-merge/.venv/bin/python tools/coverage.py --json
+[18:47:48] coverage-committed: rc=0 in 0 s
+[18:47:48] generate: /root/src/worktrees/specte-rs-review-merge/.venv/bin/python tools/specgen/explore.py --cache build/specgen/explore-cache.json --stories /root/src/worktrees/specte-rs-review-merge/spec/stories/generated.json …
+[18:55:20] generate: rc=0 in 453 s
+[18:55:20] validate: /root/src/worktrees/specte-rs-review-merge/.venv/bin/python tools/validate_spec.py
+[18:55:21] validate: rc=0 in 0 s
+[18:55:21] compile: /root/src/worktrees/specte-rs-review-merge/.venv/bin/python tools/compile_spec.py
+[18:55:21] compile: rc=0 in 0 s
+[18:55:21] rust: cargo test -q --offline --no-fail-fast --test …
+[18:55:38] rust: rc=101 in 17 s
+[18:55:38] gen_robot: /root/src/worktrees/specte-rs-review-merge/.venv/bin/python tools/gen_robot.py
+[18:55:38] gen_robot: rc=0 in 0 s
+[18:55:38] coverage-tier: /root/src/worktrees/specte-rs-review-merge/.venv/bin/python tools/coverage.py --json
+[18:55:38] coverage-tier: rc=0 in 0 s
+
+# Generated tier on 68d27ae (18:47:47 to 18:55:38 UTC)
+
+Tier: 202 stories, 2479 steps, buttons as subset; 37 replayable on the firmware, 38 model-only, 127 spec-only.
+
+| check | result |
+|---|---|
+| Python model, every story replays | 0 integrity errors, 0 of 326 stories failed |
+| Rust model, the stories' expectations | {'stories': 202, 'steps': 2479, 'refused': 0, 'differing': 0} |
+| Rust model, whole snapshots against the Python model | {'stories': 202, 'snapshots': 2681, 'refused': 0, 'differing': 52, 'stories_differing': 11}; by field: popup 37, response 15; during host requests: {'frames': 66, 'differing': 0, 'stories_differing': 0} |
+| What the stories fire (`tools/coverage.py`) | committed stories: 119 of 272 transitions (103 of 177 simulator-testable), 74 of 108 states; with the tier: 178 of 272 transitions (152 of 177 simulator-testable), 87 of 109 states |
+
+simulator: /root/src/worktrees/specte-rs-review-merge/build/cargo-target/debug/specte-sim, built 2026-12-09 18:31:46 UTC; newer than the binary: rust/model/src/lib.rs
+
+Verdict: the models disagree.
+
+report: /root/src/worktrees/specte-rs-review-merge/build/specgen/verify-106-after/report.md

@@ -1,0 +1,54 @@
+
+== compiled spec is up to date
+rust/model/spec.json up to date
+
+== generated Robot suites are up to date
+
+== port map has no dangling references
+states: 67/108 done
+menus: 17/22 done
+commands: 8/18 done
+port map: 92/148 rows done
+
+== coverage of the spec by the stories (informational)
+stories: 128
+transitions: 121/272 fired (105/177 of the simulator-testable ones = 59.3%, 58 need hardware fixtures)
+states: 75/108 seen (69.4%, 25 hardware-only)
+host commands: 8/18 exercised (18 simulator-testable)
+
+== spec integrity + story replay in the spec model
+integrity errors: 0, stories failed: 0/128
+
+== Robot: target=spec
+69 tests, 69 passed, 0 failed
+
+== Rust model replays the stories
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.96s
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== Robot: target=rust_sim (Rust navigation + Slint renderer, private netns)
+69 tests, 69 passed, 0 failed
+
+== Robot: target=legacy_sim (real MicroPython firmware, private netns)
+69 tests, 69 passed, 0 failed
+
+== port map rows are what this gate run proves
+proof: last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started
+stories: 128, proven on every executor: 69
+states: 108 rows, done 67 (0 of them on a screen the Slint window does not fully draw), exercised 72, never exercised 36
+commands: 18 rows, done 8 (0 of them on a screen the Slint window does not fully draw), exercised 8, never exercised 10
+menus: 22 rows, done 17 (0 of them on a screen the Slint window does not fully draw), exercised 18, never exercised 4
+rows by status: {'done': 92, 'no test': 55, 'no ui element': 1}
+
+== gate result: PASS

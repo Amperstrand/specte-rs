@@ -1,0 +1,9 @@
+{
+  "label": "c-other-checkout-dirC",
+  "elf_bytes": 13268416,
+  "elf_sha256": "c155b50f037598a0622e1d86ae2f0b792ec3112756833bdcb74b9df188fdd2bf",
+  "bin_bytes": 1604700,
+  "bin_sha256": "c65ce921e62bf4e30209a9d42b4dcc771a04014b5731e04c00fe4a1720e44800",
+  "bin_crc32": "0x4998b72c",
+  "paths_in_bin": 117
+}

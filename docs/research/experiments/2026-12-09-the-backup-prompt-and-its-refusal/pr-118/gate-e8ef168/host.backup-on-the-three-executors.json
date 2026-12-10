@@ -1,0 +1,53 @@
+{
+ "spec": {
+  "test": "PASS",
+  "host_steps": [
+   [
+    "Host Request Should Return",
+    "PASS"
+   ],
+   [
+    "Host Request And Confirm",
+    "PASS"
+   ],
+   [
+    "Host Request And Confirm",
+    "PASS"
+   ]
+  ]
+ },
+ "rust": {
+  "test": "PASS",
+  "host_steps": [
+   [
+    "Host Request Should Return",
+    "PASS"
+   ],
+   [
+    "Host Request And Confirm",
+    "PASS"
+   ],
+   [
+    "Host Request And Confirm",
+    "PASS"
+   ]
+  ]
+ },
+ "legacy": {
+  "test": "PASS",
+  "host_steps": [
+   [
+    "Host Request Should Return",
+    "PASS"
+   ],
+   [
+    "Host Request And Confirm",
+    "PASS"
+   ],
+   [
+    "Host Request And Confirm",
+    "PASS"
+   ]
+  ]
+ }
+}
