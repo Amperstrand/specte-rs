@@ -34,7 +34,8 @@ import obligations as ob  # noqa: E402
 from coverage import hardware_transition, key  # noqa: E402
 from specter_harness.spec import load_spec  # noqa: E402
 
-JOURNAL = "# recorded by hand for the test\nstory\tstep\tkind\tcall\twhat\ns.1\t1\tplaceholder\twallet_address\t\n"
+JOURNAL = ("# recorded by hand for the test\nstory\tstep\tkind\tcall\twhat\trequest\n"
+           "s.1\t1\tplaceholder\twallet_address\t\tshowaddr\n")
 PING = [{"action": "host", "request": "ping"}]
 ASK = [{"action": "host", "request": "showaddr wpkh m/84h/1h/0h/0/0"}]
 FIRMWARE = """struct S;
@@ -132,6 +133,13 @@ def save_note(root: Path, data: dict) -> None:
 
 def story(root: Path, steps: list[dict]) -> None:
     put(root, "spec/stories/one.json", {"stories": [{"id": "s.1", "title": "One", "steps": steps}]})
+
+
+def journal(root: Path, *lines: tuple) -> None:
+    """A journal by hand for the fixture: (step, kind, call, what, request) a line; `-`: no request of the host at that step."""
+    put(root, "e/journal.tsv", "# recorded by hand for the test\nstory\tstep\tkind\tcall\twhat\trequest\n"
+        + "".join("s.1\t%d\t%s\t%s\t%s\t%s\n" % line for line in lines))
+    put(root, "rust/model/tests/fallbacks.json", {"stories": {"s.1": len({line[1:4] for line in lines})}})
 
 
 def run_of(**more) -> dict:
@@ -320,8 +328,10 @@ class ATreeMadeForTheTest(unittest.TestCase):
         ledger = ob.build(self.root)
         self.assertEqual(ledger["stories"]["s.1"]["judged"], "nowhere")
         story(self.root, PING + [{"action": "click", "label": "Go"}])  # the journal's step is no request of the host: nothing is compared
+        journal(self.root, (1, "placeholder", "wallet_address", "", "-"))
         self.assertEqual(ob.build(self.root)["stories"]["s.1"]["level"], ["nothing"])
         story(self.root, PING + ASK + [{"action": "host", "request": "ping", "expect": {"response": "pong"}}])  # another step's
+        journal(self.root, (1, "placeholder", "wallet_address", "", "showaddr"))
         self.assertEqual(ob.build(self.root)["stories"]["s.1"]["level"], ["nothing"])
         story(self.root, PING)  # the journal names a step the story has not
         self.refused("s.1: the journal names a step the story has not")
@@ -336,8 +346,10 @@ class ATreeMadeForTheTest(unittest.TestCase):
         save_note(self.root, n)
 
         def stands(*lines: tuple) -> None:
-            put(self.root, "e/journal.tsv", "# by hand\nstory\tstep\tkind\tcall\twhat\n"
-                + "".join("s.1\t%d\t%s\t%s\t%s\n" % line for line in lines))
+            steps = json.loads((self.root / "spec/stories/one.json").read_text(encoding="utf-8"))["stories"][0]["steps"]
+            asked = lambda step: steps[step]["request"].split(" ")[0] if step < len(steps) and steps[step].get("action") == "host" else "-"
+            put(self.root, "e/journal.tsv", "# by hand\nstory\tstep\tkind\tcall\twhat\trequest\n"
+                + "".join("s.1\t%d\t%s\t%s\t%s\t%s\n" % (line + (asked(line[0]),)) for line in lines))
             put(self.root, "rust/model/tests/fallbacks.json", {"stories": {"s.1": len({line[1:] for line in lines})}})
 
         def read() -> tuple:
@@ -378,6 +390,7 @@ class ATreeMadeForTheTest(unittest.TestCase):
         self.assertEqual(beside["by_prefix"], {"secret": "hush:"})
         self.assertIn("a story asks `secret` as `hush:`, the `prefix` of its row", ob.render(ledger))
         story(self.root, [{"action": "host", "request": "nobody home"}, {"action": "click", "label": "Go"}])
+        journal(self.root, (0, "placeholder", "wallet_address", "", "nobody"))
         self.refused("a story sends a request whose first word names no row of the command table")
 
     def test_the_gate_s_answer_and_the_real_wallet_s_are_apart_and_a_row_says_when_no_story_asks_the_wallet(self) -> None:
@@ -426,6 +439,30 @@ class ATreeMadeForTheTest(unittest.TestCase):
             "a transition no story fires: `boot` click `There` -> away": (None, [], "A"),
         })
         self.assertEqual(ledger["beside"]["transitions"]["never_and_peripheral"], 2)
+
+    def test_the_journal_s_step_is_checked_against_the_story(self) -> None:
+        fake = self.root / "fake-bin"
+        put(self.root, "fake-bin/cargo", "#!/bin/sh\nprintf 'test result: ok.\\nstand-in\\ts.1\\t1\\tplaceholder\\twallet_address\\t\\n'\n")
+        (fake / "cargo").chmod(0o755)
+        old = os.environ["PATH"]
+        self.addCleanup(os.environ.__setitem__, "PATH", old)
+        os.environ["PATH"] = f"{fake}{os.pathsep}{old}"
+        ask = dict(ASK[0], expect={"response": "bcrt1q"})
+        story(self.root, PING + [ask])
+        put(self.root, "e/journal.tsv", ob.record_journal(self.root))
+        self.assertEqual((self.root / "e/journal.tsv").read_text(encoding="utf-8").splitlines()[2], "s.1\t1\tplaceholder\twallet_address\t\tshowaddr")
+        self.assertEqual(ob.build(self.root)["stories"]["s.1"]["level"], ["value"])
+        # a host step put before another moves it under a journal that stayed: refused
+        story(self.root, PING + [{"action": "host", "request": "sign abc"}] + ASK)
+        self.refused("step 1 of s.1 asks `sign`, and the journal says `showaddr` was asked there: record the journal of this tree again")
+        story(self.root, PING + [{"action": "click", "label": "Go"}])
+        self.refused("step 1 of s.1 asks `no request`, and the journal says `showaddr` was asked there")
+        story(self.root, PING + [ask])
+        # a journal without the column of the request is of another format
+        put(self.root, "e/journal.tsv", "# by hand\nstory\tstep\tkind\tcall\twhat\ts.1\t1\tplaceholder\twallet_address\t\n")
+        self.refused("the journal begins with")
+        put(self.root, "e/journal.tsv", "# by hand\nstory\tstep\tkind\tcall\twhat\trequest\ns.1\t1\tplaceholder\twallet_address\t\n")
+        self.refused("a line of the journal has six columns")
 
     def test_a_run_is_read_from_its_record_never_from_the_note(self) -> None:
         put(self.root, "e/b.json", {"$comment": "read", "generated": {"by_test": {"s.1": "PASS"}, "passed": 5, "failed": 0}})
@@ -552,7 +589,7 @@ class ATreeMadeForTheTest(unittest.TestCase):
     def test_check_fails_when_the_generated_files_are_not_what_the_tree_gives(self) -> None:
         self.assertEqual(self.main("--write")[0], 0)
         self.assertEqual(self.main("--check")[0], 0)
-        put(self.root, "e/journal.tsv", "# no stand-in any more\nstory\tstep\tkind\tcall\twhat\n")
+        put(self.root, "e/journal.tsv", "# no stand-in any more\nstory\tstep\tkind\tcall\twhat\trequest\n")
         put(self.root, "rust/model/tests/fallbacks.json", {"stories": {"s.1": 0}})
         code, said = self.main("--check")
         self.assertEqual(code, 1)
@@ -627,8 +664,10 @@ class ATreeMadeForTheTest(unittest.TestCase):
         self.addCleanup(os.environ.__setitem__, "PATH", old)
         os.environ["PATH"] = f"{fake}{os.pathsep}{old}"
         text = ob.record_journal(self.root)
-        self.assertEqual(text.splitlines()[1:], ["story\tstep\tkind\tcall\twhat", "s.1\t3\tplaceholder\twallet_address\t"])
-        self.assertEqual(len(text.splitlines()[2].split("\t")), 5)
+        self.assertEqual(text.splitlines()[1:], ["story\tstep\tkind\tcall\twhat\trequest", "s.1\t3\tplaceholder\twallet_address\t\t-"])
+        self.assertEqual(len(text.splitlines()[2].split("\t")), 6)
+        put(self.root, "fake-bin/cargo", "#!/bin/sh\nprintf 'test result: ok.\\nstand-in\\ts.1\\t1\\tplaceholder\\twallet_address\\t\\n'\n")
+        self.assertEqual(ob.record_journal(self.root).splitlines()[2], "s.1\t1\tplaceholder\twallet_address\t\tshowaddr")
         self.assertTrue(text.startswith("# recorded "))
         self.assertEqual(ob.read_journal(self.root / "e/journal.tsv"), {"s.1": {("placeholder", "wallet_address", "")}})
         self.assertEqual(ob.journal_steps(self.root / "e/journal.tsv"), {"s.1": {("placeholder", "wallet_address", ""): [1]}})

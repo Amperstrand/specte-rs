@@ -263,15 +263,34 @@ def slug(text, part: bool = False) -> str:
 
 
 def read_journal(path: Path) -> dict[str, set]:
-    """The journal of the stand-ins: a story, and the (kind, call, what) it passed through."""
+    """The journal of the stand-ins: a story, and the (kind, call, what) it passed through. Six
+    columns: the last is the first word of the request of the step, written by record_journal
+    from the spec, so that a story changed under a journal that stayed is refused."""
     out: dict[str, set] = {}
+    head = next((line for line in path.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")), "")
+    if head.split("\t") != ["story", "step", "kind", "call", "what", "request"]:
+        raise Refused(f"{path}: the journal begins with `story\tstep\tkind\tcall\twhat\trequest`: "
+                      "record the journal of this tree again (--journal)")
     for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line or line.startswith("#") or line.startswith("story\t"):
             continue
         cols = line.split("\t")
-        if len(cols) != 5:
-            raise Refused(f"{path}:{i}: a line of the journal has five columns")
-        out.setdefault(cols[0], set()).add(tuple(cols[2:]))
+        if len(cols) != 6:
+            raise Refused(f"{path}:{i}: a line of the journal has six columns (story, step, kind, call, what, request): "
+                          "record the journal of this tree again (--journal)")
+        out.setdefault(cols[0], set()).add(tuple(cols[2:5]))
+    return out
+
+
+def journal_requests(path: Path) -> dict[tuple[str, int], str]:
+    """{(story, step): the first word of the request the journal says was made there}."""
+    out: dict[tuple[str, int], str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#") or line.startswith("story\t"):
+            continue
+        cols = line.split("\t")
+        if cols[1].isdigit() and cols[5] != "-":
+            out[(cols[0], int(cols[1]))] = cols[5]
     return out
 
 
@@ -284,12 +303,13 @@ def journal_steps(path: Path) -> dict[str, dict[tuple, list[int]]]:
             continue
         cols = line.split("\t")
         step = int(cols[1]) if cols[1].isdigit() else "setup"
-        out.setdefault(cols[0], {}).setdefault(tuple(cols[2:]), []).append(step)
+        out.setdefault(cols[0], {}).setdefault(tuple(cols[2:5]), []).append(step)
     return out
 
 
 JOURNAL_HEAD = ("# recorded by tools/obligations.py --journal: the crate's replay of the Rust model with the recorded "
-                "answers (cargo test -p specte-model --test stories -- --nocapture), one line per answer nothing computed")
+                "answers (cargo test -p specte-model --test stories -- --nocapture), one line per answer nothing computed; "
+                "the last column is the first word of the request of that step, from the spec at the recording (-: no request)")
 
 
 def record_journal(root: Path) -> str:
@@ -305,7 +325,13 @@ def record_journal(root: Path) -> str:
     if done.returncode != 0 or not lines:
         raise Refused("the crate's replay did not pass, or printed no stand-in: "
                       + (done.stdout + done.stderr).strip()[-600:])
-    return "\n".join([JOURNAL_HEAD, "story\tstep\tkind\tcall\twhat"] + lines) + "\n"
+    asked = {(s["id"], i): step["request"].split(" ")[0].split("&")[0] for s in load_spec(root / "spec")["stories"]
+             for i, step in enumerate(s["steps"]) if step.get("action") == "host"}
+    rows = []
+    for line in lines:
+        story, step, kind, call, what = line.split("\t", 4)
+        rows.append("\t".join([story, step, kind, call, what, asked.get((story, int(step)), "-") if step.isdigit() else "-"]))
+    return "\n".join([JOURNAL_HEAD, "story\tstep\tkind\tcall\twhat\trequest"] + rows) + "\n"
 
 
 def counted(path: Path, block: dict, judged: dict[str, list], want: dict[str, str]) -> OrderedDict:
@@ -606,6 +632,14 @@ def build(root: Path = ROOT) -> OrderedDict:
     fallbacks = load(root / FALLBACKS)["stories"]
     journal = read_journal(root / notes["journal"])
     steps = journal_steps(root / notes["journal"])
+    for (sid, at), word in journal_requests(root / notes["journal"]).items():   # the step is the step of this tree's story
+        if sid not in stories or at >= len(stories[sid]["steps"]):
+            continue   # a step the story has not is refused below, where the stories are read
+        step = stories[sid]["steps"][at]
+        here = step["request"].split(" ")[0].split("&")[0] if step.get("action") == "host" else "no request"
+        if here != word:
+            raise Refused(f"{notes['journal']}: step {at} of {sid} asks `{here}`, and the journal says `{word}` was asked there: "
+                          "record the journal of this tree again (--journal)")
     unread = sorted({st[1] for stands in journal.values() for st in stands} - {KEY_FIXTURE, *ANSWERED_BY, *SHOWN_BY, *BOTH})
     if unread:
         raise Refused("the journal has a stand-in this tool does not read: " + ", ".join(unread)
