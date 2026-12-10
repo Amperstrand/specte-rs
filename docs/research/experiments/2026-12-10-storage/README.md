@@ -3,7 +3,7 @@
 Date: 2026-12-10 (lane `storage`, one shot, on the host ai-legion-small; no board was touched).
 Issues: #136 (steps 2 and 3 of its plan), #54 (milestone 2), #171 (the BIP-85 of the firmware),
 #177 (the way back from an alert of a save), #172 (the pull request of the lane). The runs were
-made on the branch `board/storage-seam` at `1623795`, with a build directory of its own.
+made on the branch `board/storage-seam` at `cf3812d`, with a build directory of its own.
 
 ## Question
 
@@ -54,8 +54,8 @@ storage. With a storage behind the seam and a card that is a FAT image, three th
 
 | run | suite | stories | pass | skipped | fail | steps judged | cards wrong |
 |---|---|---|---|---|---|---|---|
-| head `1623795`, wallet and card | `recorded` | 38 | 38 | 0 | 0 | 256 | 0 of 38 |
-| head `1623795`, wallet and card | `edges` | 59 | 59 | 0 | 0 | 383 | 0 of 59 |
+| head `cf3812d`, wallet and card | `recorded` | 38 | 38 | 0 | 0 | 256 | 0 of 38 |
+| head `cf3812d`, wallet and card | `edges` | 59 | 59 | 0 | 0 | 383 | 0 of 59 |
 | `main` `cd4e6de`, wallet, no card (the note of the morning) | `recorded` | 38 | 35 | 3 | 0 | 253 | |
 | `main` `cd4e6de`, wallet, no card (the note of the morning) | `edges` | 59 | 57 | 2 | 0 | 380 | |
 
@@ -97,24 +97,42 @@ where the legacy writes none; one after every line of the account file of Specte
 | run | the five stories | files in their cards |
 |---|---|---|
 | A1: `main` at `2a6c24c`, its loopback saying `"sd": true` | 5 pass | 0 |
-| B: the head, with an image | 5 pass | 5 |
+| B: the head `cf3812d`, with an image | 5 pass | 5 |
 | A2: `main` again | 5 pass | 0 |
+
+`aba/binaries.txt` has the SHA-256 of the two loopbacks. The copy of `main` is `git archive
+2a6c24c` under a directory of work, not a worktree; its loopback differs from the one built
+from `main` by one word (`"sd": false` made `true`), and by nothing else.
 
 The stories pass in A and in B alike: they judge screens. The check of the files tells them
 apart.
 
-### 4. Mutations (`mutation-model.txt`, `mutation-device.txt`)
+### 4. Mutations (`mutation-model.txt`, `mutation-device.txt`; `mutate_model.sh` makes the first)
 
-| mutation | tests of the model (`tests/storage.rs`, 7) | from the device |
-|---|---|---|
-| the write put out (its call commented) | 6 fail | `test_sdcard`: 4 fail; the journey of the card: 5 of its 6 checks fail; **the five stories still pass** |
-| the file left under `<name>.tmp` (no rename) | | the card crate: 2 fail; `test_sdcard`: 4 fail; the journey: 4 checks fail; the five stories still pass |
-| a newline after the content | 3 fail | `test_sdcard`: 3 fail; the journey: 1 check fails |
-| the name of the mnemonic of BIP-85 without its fingerprint | 1 fails | |
-| no question before a file that is there | 4 fail | |
-| the failure of the card swallowed (success shown) | 2 fail | |
+Each mutation was made in the source, the tests were run, and the source was put back; the
+last line of each log is the run on the source as it is.
 
-The tests that read a file fail for every mutation that changes a file; the stories do not.
+| mutation | `rust/model/tests/storage.rs` (7) | the card crate (7) | `test_sdcard.py` (9) | the journey of the card | the five stories |
+|---|---|---|---|---|---|
+| **MU1**: the write put out (its call commented) | 6 fail; and the journal of the stand-ins says 7 stories pass through fewer | (not its code) | 5 fail | **FAIL**: `DosFailed: mtype could not read Default.json` | **5 pass, 0 files in their cards** |
+| **MC1**: the file left under `<name>.tmp` (no rename) | | 5 fail | 2 fail: `test_every_save_writes_the_file_of_the_legacy`, `test_the_second_save_asks_and_cancel_keeps_the_old_bytes` | **FAIL**: the same error | **5 pass**, 5 files named `*.tmp` |
+| **MC2**: a newline written after the content | 3 fail | 5 fail | 2 fail (the same two) | **FAIL**: `the_files_are_the_legacy_s_under_its_names`, `the_bytes_are_the_legacy_s` | 5 pass |
+| MU2: the name of the mnemonic of BIP-85 says `words` for `mnemonic` | 2 fail | | | | |
+| MU3: a newline after the content (in the model) | 3 fail | | | | |
+| MU4: no question before a file that is there | 4 fail | | | | |
+| MU5: the failure of the card swallowed (a success shown) | 2 fail | | | | |
+| none (the source as it is) | 7 pass | 7 pass | 9 pass | PASS | 5 pass, 5 files |
+
+The tests that read a file fail for every mutation that changes a file, and the journey of the
+card fails with it. The five stories pass under MU1, MC1 and MC2 as under the source as it
+is: they judge screens.
+
+Under MU1 the journal of the stand-ins says it too: with the write gone the memory card has
+no line to write, and seven stories pass through fewer stand-ins than
+`rust/model/tests/fallbacks.json` keeps.
+
+A mutation that does not compile is no evidence: the script says so and goes on (a first MU2,
+which dropped an argument of a `format!`, was refused by the compiler).
 
 ### 5. The negative ways (`test_sdcard.py`)
 
@@ -166,6 +184,11 @@ asked before anything is written; Cancel keeps the old bytes.
   are unmapped in `port/map.json` until the gate regenerates the port map). Both files are left
   as they are.
 - One run of each: the figures are those of these runs, on this host, on this day.
+- **The seam costs flash.** The firmware, release, the profile of the board (`host-checks.txt`):
+  with the wallet 1,654,892 bytes of text where `main` at `2a6c24c` has 1,621,564 (+33,328);
+  442,176 are left of the 2 MiB. The firmware has the absent card: the slot of the board has no
+  backend, and a save on the board shows the error of the legacy, never a success with nothing
+  written.
 
 ## Reproduce
 

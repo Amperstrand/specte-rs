@@ -1,5 +1,4 @@
 === MU1: the write put out (its call commented)
-test result: FAILED. 59 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
 test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
 - divergence.bip85_wif_title passes through 3 stand-ins now, fewer than the 4 in tests/fallbacks.json: lower it there
 - divergence.bip85_xprv_title passes through 3 stand-ins now, fewer than the 4 in tests/fallbacks.json: lower it there
@@ -8,19 +7,13 @@ test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; 
 - crawl.020 passes through 4 stand-ins now, fewer than the 5 in tests/fallbacks.json: lower it there
 - edge.007 passes through 4 stand-ins now, fewer than the 5 in tests/fallbacks.json: lower it there
 - edge.036 passes through 4 stand-ins now, fewer than the 5 in tests/fallbacks.json: lower it there
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-AssertionError: 0
-=== MU2: the name of the mnemonic of BIP-85 without its fingerprint
-test result: FAILED. 59 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+=== MU2: the name of the mnemonic of BIP-85 says words for mnemonic
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
 === MU3: a newline after the content
-test result: FAILED. 59 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
 test result: FAILED. 4 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
 === MU4: no question before a file that is there
-test result: FAILED. 59 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
 test result: FAILED. 3 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
 === MU5: the failure of the card shown as success (the error swallowed)
-test result: FAILED. 59 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
-test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
 restored: 0 changes left
