@@ -1,6 +1,6 @@
 # Handover: overseeing the two loops of specte-rs
 
-Updated 2026-12-10 07:30 UTC by the coordinator session of the window of 2026-12-10 (OpenCode, Herdr pane
+Updated 2026-12-10 07:10 UTC by the coordinator session of the window of 2026-12-10 (OpenCode, Herdr pane
 `w16:p41`): the owner's direction of that day, the grant, the lanes, the work units and the checkpoints of the window
 are in `docs/windows/2026-12-10-completion-window.md` (read it first). Sections 2, 5 and 8 below are as the Hermes
 session left them; that session is a lane in this window.

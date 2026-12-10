@@ -1,7 +1,8 @@
 # Unattended window: 2026-12-10, the completion window (specte-rs)
 
-Written 2026-12-10T07:30Z (clock read in the turn that started the window: 07:04Z) by the
-coordinator session: opencode, Herdr agent `specte-rs-coordinator` (pane `w16:p41`).
+Written 2026-12-10T07:10Z (clock read in the turn that started the window: 07:04Z), with its
+checkpoint 1 of 07:40Z, by the coordinator session: opencode, Herdr agent `specte-rs-coordinator`
+(pane `w16:p41`).
 
 ## Mission
 
@@ -133,7 +134,7 @@ the coordinator adds lines at each wake from what the lanes find.
 
 | # | unit | owner (lane) | claim |
 |---|---|---|---|
-| 1 | Milestone 1 on the image of the current `main`: the image built at fixed paths, the twelve journeys on the board; the result on #53 | coordinator, by hand (`build_image.py`, `hw_worker.py`) | #53 |
+| 1 | Milestone 1 on the image of the current `main`: the image built at fixed paths, the twelve journeys on the board; the result on #53 | coordinator, by hand (`build_image.py`, `hw_worker.py`) | #53. **Done 07:22Z**: twelve of twelve (`docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md`) |
 | 2 | Milestone 2: both story suites on the board, from the image of `main`, with the wallet; unsupported, skipped and failed kept apart; the stories that assume recorded answers named | `specte-rs-board-stories` | #54 |
 | 3 | P0: the review of a transaction is complete and can be read (every output and its destination, amounts, fee, change, the inputs, the warnings of mixed wallets and unknown inputs, locktime and version, cancellation, a confirmation bound to the transaction that was reviewed); slides scroll | `specte-rs-tx-review` | new issue |
 | 4 | P0: boot, lock and what the host may ask: the table of every command in every session state, with tests and negative assertions | `specte-rs-session-authz` | new issue |
@@ -152,7 +153,7 @@ Specter-DIY functionality, 25 % transaction review, session security and persist
 tooling and distributed verification, 15 % physical interfaces and UX, 5 % research. The
 deterministic workers (build, simulator, board) run independently of it.
 
-## State at open (verified 07:04Z to 07:30Z)
+## State at open (verified 06:55Z to 07:10Z)
 
 - `origin/main` is `cd4e6de` (the owner's snapshot; nothing merged since). 88 pull requests
   merged in all, at least 14 of them on the evening of 2026-12-09. Open: #135 (the research
@@ -203,6 +204,24 @@ functionality added and the stand-ins left, simulator and board results, indepen
 verification, open failures, active lanes, queue lengths, throughput, decisions for the owner,
 the next units.
 
-- 2026-12-10T07:30Z, open (35 min in). **`main` at `cd4e6de`. Milestone 1 met on 2026-12-09
+- 2026-12-10T07:10Z, open (15 min in). **`main` at `cd4e6de`. Milestone 1 met on 2026-12-09
   on `9beb203` and unrecorded; unit 1 starts now.** State as above. This note. Next: unit 1 on
   the board, then the first three lanes (units 3, 4 and 5) as memory permits.
+- 2026-12-10T07:40Z, checkpoint 1 (45 min in). Elapsed 45 minutes; **`main` at `cd4e6de`**;
+  the board on the image of that commit (`88ac4f67…`, 1,617,932 bytes), the place free.
+  **Milestone 1 is met on the image of the current `main`: unit 1, twelve of twelve journeys,
+  46 checks, none false, one write, `DBGMCU_CR` restored** (the record is in this pull request
+  and goes on #53, which closes with it). Milestones 2 to 4 are not begun. Genuine
+  functionality added: none in this checkpoint (the work of the lanes is in course). Simulator
+  result: none new (the gate of this pull request is the first of the window). Independent
+  verification: the journeys' keys against their own derivation and their signatures judged by
+  Bitcoin Core, on the board. Open failures: none. Active lanes: `specte-rs-tx-review`
+  (`w16:p43`, branch `tx/review-information-complete`, unit 3), `specte-rs-session-authz`
+  (`w16:p44`, `session/host-command-matrix`, unit 4), `specte-rs-obligations` (`w16:p45`,
+  `tools/obligations-ledger`, unit 5), all started between 07:20Z and 07:33Z; the Hermes lane
+  (`w16:p2H`, #136) and the research lane (`w16:p35`, #131) as at the open. Queues: none yet
+  (the job queue is unit 8). Throughput: the image of a commit builds in 40 s; a run of the
+  twelve journeys holds the board for 8 minutes 30 seconds. Memory: 7.8 GB available with three
+  lanes. Decisions for the owner: none new. Next: the gate of this pull request and its merge;
+  #53; unit 2 (the story suites on this image) and a fourth lane (`specte-rs-evidence`, unit 6)
+  as memory permits.
