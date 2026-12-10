@@ -20,7 +20,7 @@ use bitcoin::bip32::{ChildNumber, DerivationPath, Fingerprint};
 use bitcoin::psbt::Psbt;
 use bitcoin::secp256k1::{All, PublicKey, Secp256k1};
 use bitcoin::{ScriptBuf, Sequence};
-use specte_model::{Review, Sighash};
+use specte_model::{Review, Sighash, WARNED};
 use specte_wallet::descriptor::Descriptor;
 use specte_wallet::network::Network;
 use specte_wallet::psbt::{self, Signer};
@@ -274,6 +274,14 @@ fn amounts(psbt: &Psbt) -> Result<Amounts, String> {
     Ok(Amounts { values, fee })
 }
 
+/// An output of the transaction as the pages name it.
+struct Output {
+    label: String,
+    change: bool,
+    /// What is warned about it, under the page's lines of the output.
+    warnings: Vec<String>,
+}
+
 /// The title and the two pages of the confirmation, as the legacy makes them: who spends
 /// (each input is the first wallet of the device that places it, `Unknown wallet` where
 /// none does; in the order of the first input that spends from each), where the coins go,
@@ -346,42 +354,59 @@ fn screens(
         .collect::<Vec<_>>()
         .join("\n");
     review.unknown_wallet = order.contains(&None);
+    // the warnings of the transaction (`add_warnings` of the legacy, manager.py:989-1008):
+    // the inputs come from more than one wallet, or more than one of them is the input of
+    // no wallet of the device, so they cannot be told to be one wallet's
+    let warning = if order.len() > 1 {
+        Some("Mixed inputs from different wallets!")
+    } else if order == [None] && inputs > 1 {
+        Some("Multiple unknown inputs may be from different wallets!")
+    } else {
+        None
+    };
+    review.warnings = warning.into_iter().map(ToString::to_string).collect();
 
     // what the outputs are labelled with, and which of them is change: what a single
     // wallet of the transaction pays to the second branch of its descriptor
     // (`get_output_status` of the legacy)
-    let outputs: Vec<(String, bool)> = (0..psbt.unsigned_tx.output.len())
+    // (`get_output_status` and `fill_output_metadata` of the legacy, manager.py:506-627)
+    let outputs: Vec<Output> = (0..psbt.unsigned_tx.output.len())
         .map(|index| {
-            let (label, change) = match psbt.outputs.get(index) {
-                None => (String::new(), false),
+            let (label, change, warnings) = match psbt.outputs.get(index) {
+                None => (String::new(), false, Vec::new()),
                 Some(output) => {
                     // the wallets that placed an input before are asked first; an output
                     // does not make a wallet one of them
-                    let found = detected.iter().copied().chain(0..wallets.len()).find(|at| {
-                        places(
-                            secp,
-                            &wallets[*at].descriptor,
-                            &output.bip32_derivation,
-                            &psbt.unsigned_tx.output[index].script_pubkey,
-                        )
-                        .is_some()
-                    });
-                    let placed = found.and_then(|at| {
-                        places(
-                            secp,
-                            &wallets[at].descriptor,
-                            &output.bip32_derivation,
-                            &psbt.unsigned_tx.output[index].script_pubkey,
-                        )
-                        .map(|derived| (at, derived))
+                    let script = &psbt.unsigned_tx.output[index].script_pubkey;
+                    let placed = detected.iter().copied().chain(0..wallets.len()).find_map(|at| {
+                        places(secp, &wallets[at].descriptor, &output.bip32_derivation, script)
+                            .map(|derived| (at, derived))
                     });
                     let Some((at, (index_of, branch))) = placed else {
-                        return (String::new(), false);
+                        return Output {
+                            label: String::new(),
+                            change: false,
+                            warnings: Vec::new(),
+                        };
                     };
                     let wallet = &wallets[at];
+                    let mut warnings = Vec::new();
                     if order == [Some(at)] && wallet.descriptor.num_branches() == 2 && branch == 1 {
-                        (format!("{} change #{index_of}", wallet.name), true)
+                        (format!("{} change #{index_of}", wallet.name), true, warnings)
                     } else {
+                        // what is on the change branch of the wallet is not change while an
+                        // input is nobody's: it could not be checked to be the wallet's own
+                        if order.contains(&None) && wallet.descriptor.num_branches() == 2 && branch == 1 {
+                            warnings.push(format!(
+                                "This output goes to your wallet's change address (branch {branch}, #{index_of}), but the transaction contains unknown inputs. It is being treated as a regular wallet output because it cannot be verified as change. Review the destination."
+                            ));
+                        }
+                        // a wallet the device cannot sign for cannot have proved the output
+                        // its own (the index it was derived at is not compared with the last
+                        // one the wallet used: this device keeps no count of them)
+                        if !wallet.signable {
+                            warnings.push("Watch-only wallet!".to_string());
+                        }
                         let branch_text = if branch == 0 {
                             String::new()
                         } else {
@@ -390,11 +415,16 @@ fn screens(
                         (
                             format!("This wallet ({}) {}#{index_of}", wallet.name, branch_text),
                             false,
+                            warnings,
                         )
                     }
                 }
             };
-            (label, change)
+            Output {
+                label,
+                change,
+                warnings,
+            }
         })
         .collect();
     let value_of = |index: usize| psbt.unsigned_tx.output[index].value.to_sat();
@@ -402,7 +432,7 @@ fn screens(
     let sent: u64 = outputs
         .iter()
         .enumerate()
-        .filter(|(_, (_, change))| !change)
+        .filter(|(_, output)| !output.change)
         .map(|(index, _)| value_of(index))
         .sum();
     let percent = if sent > 0 {
@@ -410,27 +440,40 @@ fn screens(
     } else {
         String::new()
     };
+    // both pages start with the warnings of the transaction under a line "WARNING!"
+    // (transaction.py:68-72, 97-99)
     let mut page = Vec::new();
-    for (index, (label, change)) in outputs.iter().enumerate() {
-        if *change {
+    let mut page2 = Vec::new();
+    if !review.warnings.is_empty() {
+        for page in [&mut page, &mut page2] {
+            page.push(format!("{WARNED}WARNING!"));
+            page.extend(review.warnings.iter().map(|w| format!("{WARNED}{w}")));
+        }
+    }
+    for (index, output) in outputs.iter().enumerate() {
+        // a change output nothing is warned about needs no confirmation: it stays on the
+        // page of the details (transaction.py:74-81)
+        if output.change && output.warnings.is_empty() {
             continue;
         }
         page.push(format!("{} {unit} to", coins(value_of(index))));
-        if !label.is_empty() {
-            page.push(label.clone());
+        if !output.label.is_empty() {
+            page.push(output.label.clone());
         }
         // the legacy groups the address in six characters, four groups to a line under a
         // label, three without one
         page.extend(format_addr(
             &paid(network, &psbt.unsigned_tx.output[index].script_pubkey),
-            if label.is_empty() { 3 } else { 4 },
+            if output.label.is_empty() { 3 } else { 4 },
         ));
+        page.extend(output.warnings.iter().enumerate().map(|(at, warning)| {
+            format!("{WARNED}{}", if at == 0 { format!("WARNING! {warning}") } else { warning.clone() })
+        }));
     }
     if fee > 0 {
         page.push(format!("Fee: {fee} satoshi{percent}"));
     }
 
-    let mut page2 = Vec::new();
     page2.push(format!(
         "{} {}",
         inputs,
@@ -469,15 +512,22 @@ fn screens(
             "OUTPUTS"
         }
     ));
-    for (index, (label, _)) in outputs.iter().enumerate() {
+    for (index, output) in outputs.iter().enumerate() {
         page2.push(format!(
-            "{index}: {} {unit} to {label}",
-            coins(value_of(index))
+            "{index}: {} {unit} to {}",
+            coins(value_of(index)),
+            output.label
         ));
         page2.extend(format_addr(
             &paid(network, &psbt.unsigned_tx.output[index].script_pubkey),
             4,
         ));
+        page2.extend(
+            output
+                .warnings
+                .iter()
+                .map(|warning| format!("{WARNED}{warning}")),
+        );
     }
     if fee > 0 {
         page2.push(format!("Fee:  {fee} satoshi{percent}"));

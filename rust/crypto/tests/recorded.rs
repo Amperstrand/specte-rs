@@ -13,7 +13,7 @@ use bitcoin::sighash::EcdsaSighashType;
 use bitcoin::{Amount, OutPoint, PublicKey, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid};
 use core::str::FromStr;
 use specte_crypto::{OsEntropy, RealCrypto};
-use specte_model::{Crypto, Sighash};
+use specte_model::{Crypto, Sighash, WARNED};
 use specte_wallet::network::{self, Network};
 use specte_wallet::path::HARDENED;
 use specte_wallet::psbt::{self, Signer};
@@ -444,8 +444,13 @@ fn an_input_of_no_wallet_is_shown_and_left_alone() {
         review.summary,
         "0.00010000 tBTC\nfrom \"Default\"\n0.00005000 tBTC\nfrom \"Unknown wallet\""
     );
-    assert_eq!(review.page2[1], "0: 0.00010000 tBTC from Default");
-    assert_eq!(review.page2[3], "1: 0.00005000 tBTC from Unknown wallet");
+    // both pages say first what is wrong with the transaction, under a line of warning
+    assert_eq!(review.warnings, ["Mixed inputs from different wallets!"]);
+    let top = warned("Mixed inputs from different wallets!");
+    assert_eq!(review.page2[..2], top[..]);
+    assert_eq!(review.page2[2], "2 INPUTS");
+    assert_eq!(review.page2[3], "0: 0.00010000 tBTC from Default");
+    assert_eq!(review.page2[5], "1: 0.00005000 tBTC from Unknown wallet");
     let signed = signatures(&crypto.sign(Sighash::Provided).expect("signed"));
     assert_eq!(signed.len(), 2);
     assert_eq!((signed[0].len(), signed[1].len()), (1, 0));
@@ -487,10 +492,12 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
         review.summary,
         "0.00010000 tBTC\nfrom \"Default\"\n0.00005000 tBTC\nfrom \"Legacy\""
     );
-    assert_eq!(review.page2[3], "1: 0.00005000 tBTC from Legacy");
+    assert_eq!(review.warnings, ["Mixed inputs from different wallets!"]);
+    assert_eq!(review.page2[5], "1: 0.00005000 tBTC from Legacy");
     // the output to `Legacy` carries no derivation: the legacy names no wallet for it,
     // and it is a payment on the first page
-    let mut page = vec!["0.00004000 tBTC to".to_string()];
+    let mut page = warned("Mixed inputs from different wallets!");
+    page.push("0.00004000 tBTC to".to_string());
     page.extend(shown(
         &address(&TxOut {
             value: Amount::from_sat(4_000),
@@ -523,9 +530,9 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
     let review = crypto
         .review(&psbt::encode_base64(&psbt), "regtest")
         .expect("reviewed");
-    assert_eq!(review.page[1], "This wallet (Legacy) #5");
+    assert_eq!(review.page[3], "This wallet (Legacy) #5");
     assert_eq!(
-        review.page2[6],
+        review.page2[8],
         "0: 0.00004000 tBTC to This wallet (Legacy) #5"
     );
     // a single wallet paying itself on its second branch is change, on the second page only
@@ -614,8 +621,9 @@ fn a_watch_only_wallet_is_shown_and_not_signed() {
         review.summary,
         "0.00010000 tBTC\nfrom \"Default\"\n0.00005000 tBTC\nfrom \"Watch\""
     );
+    assert_eq!(review.warnings, ["Mixed inputs from different wallets!"]);
     assert_eq!(
-        review.page2[3],
+        review.page2[5],
         "1: 0.00005000 tBTC from Watch (watch-only)"
     );
     let signed = signatures(&crypto.sign(Sighash::Provided).expect("signed"));
@@ -664,7 +672,12 @@ fn the_title_follows_the_order_of_the_inputs() {
         review.summary,
         "0.00017000 tBTC\nfrom \"Default\"\n0.00005000 tBTC\nfrom \"Unknown wallet\""
     );
-    assert_eq!(review.page2[3], "1: 0.00005000 tBTC from Unknown wallet");
+    assert_eq!(review.page2[5], "1: 0.00005000 tBTC from Unknown wallet");
+}
+
+/// The lines both pages of a transaction with warnings start with.
+fn warned(warning: &str) -> Vec<String> {
+    vec![format!("{WARNED}WARNING!"), format!("{WARNED}{warning}")]
 }
 
 /// An output that carries data is on the first page, as the bytes of its script; a fee

@@ -43,6 +43,19 @@ export struct Mbox {
     text: string, size: length, color: color, panel: color, radius: length, overlay: float,
 }
 
+// page (lv.page): lines more than the box holds. The view model cut them into rows and
+// says which rows are on the screen (`first`, `shown`); the rows stand one line of the
+// theme (`line-h`) apart from the top of the box, and what is not on the screen is clipped.
+// A thumb at the right of the box says where the window is on the page.
+export struct PageRow {
+    text: string, warning: bool,
+}
+export struct Page {
+    x: length, y: length, w: length, h: length,
+    rows: [PageRow], first: int, shown: int, size: length, line-h: length,
+    color: color, warned: color, thumb: color,
+}
+
 export component DeviceWindow inherits Window {
     width: 480px;
     height: 800px;
@@ -56,6 +69,7 @@ export component DeviceWindow inherits Window {
     in property <[Qr]> qrs;
     in property <[Spinner]> arcs;
     in property <[Mbox]> mboxes;
+    in property <[Page]> pages;
     callback button-clicked(int);
     callback switch-clicked(int);
     callback key-clicked(int);
@@ -80,6 +94,32 @@ export component DeviceWindow inherits Window {
             // legacy label: at words, or anywhere when there is no space to break at
             wrap: !l.wrap ? TextWrap.no-wrap : (l.char-wrap ? TextWrap.char-wrap : TextWrap.word-wrap);
             overflow: elide;
+        }
+    }
+    // page: only the rows of the window are laid on the screen, each a line high
+    for p in pages: Rectangle {
+        x: p.x; y: p.y; width: p.w; height: p.h;
+        clip: true;
+        for r[i] in p.rows: Text {
+            x: 0;
+            y: (i - p.first) * p.line-h;
+            width: parent.width;
+            height: p.line-h;
+            visible: i >= p.first && i < p.first + p.shown;
+            text: r.text;
+            font-size: p.size;
+            color: r.warning ? p.warned : p.color;
+            horizontal-alignment: TextHorizontalAlignment.left;
+            vertical-alignment: TextVerticalAlignment.top;
+            wrap: no-wrap;
+            overflow: clip;
+        }
+        if p.rows.length > p.shown: Rectangle {
+            property <length> thumb-h: max(40px, parent.height * p.shown / p.rows.length);
+            x: parent.width + 8px; width: 6px;
+            y: (parent.height - thumb-h) * p.first / (p.rows.length - p.shown);
+            height: thumb-h;
+            background: p.thumb;
         }
     }
     // qr code: a card in the spec box; the modules are rasterised by the adapter and fill

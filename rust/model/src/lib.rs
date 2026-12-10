@@ -40,8 +40,10 @@ use serde_json::Value as J;
 pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
+mod page;
 
-pub use crypto::{Crypto, Fallback, FallbackKind, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, python_bytes, python_quoted, read_verify_address};
+pub use crypto::{Crypto, Fallback, FallbackKind, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -618,6 +620,24 @@ impl Model {
 
     pub fn str_var(&self, key: &str) -> String {
         self.vars.get(key).map(|v| v.as_str()).unwrap_or_default()
+    }
+
+    /// Scrolls the page of the screen shown by `rows`: what stands below the screen comes
+    /// up (`rows` above zero), what stands above it comes down. The page that is up moves,
+    /// the one the details switch shows, and never past its last row. `false` where the
+    /// screen has no page, or the page is at that end already.
+    pub fn scroll(&mut self, rows: i64) -> bool {
+        let Some(page) = snapshot_widgets(&self.spec, self, &self.snapshot()).pages.into_iter().next() else {
+            return false;
+        };
+        let var = if self.vars.get("details") == Some(&Var::Bool(true)) { "page2 scroll" } else { "page scroll" };
+        let now = match self.vars.get(var) { Some(Var::Int(rows)) => *rows, _ => 0 };
+        let to = page_window(page.rows.len(), page.shown, now + rows) as i64;
+        if to == now {
+            return false;
+        }
+        self.set(var, Var::Int(to));
+        true
     }
 
     /// What was typed on the current screen into the text area a keypad fills, before any
@@ -1321,7 +1341,7 @@ impl Model {
         self.review_open = false;
         self.host_flags.clear();
         self.host_args.clear();
-        for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs", "sighash"] {
+        for var in ["inputs summary", "num_inputs", "page lines", "page2 lines", "custom sighash list", "signed_inputs", "sighash", "page scroll", "page2 scroll", "details"] {
             self.vars.remove(var);
         }
         self.forget_words();
@@ -1861,6 +1881,9 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
                         self.set("inputs summary", Var::Str(review.summary.clone()));
                         self.set("page lines", Var::List(review.page.clone()));
                         self.set("page2 lines", Var::List(review.page2.clone()));
+                        // the legacy forces the switch of the details on when an input
+                        // carries a sighash type (transaction.py:18-29)
+                        self.set("details", Var::Bool(review.custom_sighash));
                         self.set("custom sighash list", Var::Str(review.sighash_list.clone()));
                         self.host_flags = Review::flags(&review);
                         self.review_open = true;
@@ -2193,6 +2216,9 @@ pub struct ScreenWidgets {
     pub qrs: Vec<QrVm>,
     pub arcs: Vec<ArcVm>,
     pub mboxes: Vec<MboxVm>,
+    /// the pages of the screen (lines more than a box holds): every row of each, and the
+    /// rows on the screen
+    pub pages: Vec<PageVm>,
     pub background: String,
     pub topbar: String,
 }
@@ -2223,23 +2249,53 @@ pub fn shuffle_keys(keys: &[String], seed: u64) -> Vec<String> {
 
 /// Display text: private-use glyphs (LVGL symbols) have no font outside LVGL.
 pub fn plain(text: &str) -> String {
+    spaced(&without_markup(text), " ")
+}
+
+/// [`plain`] with the line breaks kept: a label of the legacy shows them (lv.label breaks
+/// its line at a newline), so a title or a line of a page that says several things says
+/// them one under the other.
+pub fn plain_lines(text: &str) -> String {
+    without_markup(text)
+        .split('\n')
+        .map(|line| spaced(line, " "))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// The text with its runs of whitespace as one `separator`.
+fn spaced(text: &str, separator: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(separator)
+}
+
+/// The text without what is not text.
+fn without_markup(text: &str) -> String {
     // LVGL recolor markup ("#708092 \u{F040}#") is a colour directive around a glyph,
     // not text: drop the colour token, the closing mark and the private-use glyphs
     let stripped: String = text.chars().filter(|c| !is_symbol(*c)).collect();
     let mut out = String::new();
     let mut rest = stripped.as_str();
+    // whether a colour directive is open: its closing mark is dropped with its opening one
+    let mut open = false;
     while let Some(pos) = rest.find('#') {
         let (head, tail) = rest.split_at(pos);
         out.push_str(head);
         let hex = tail[1..].chars().take(6).collect::<String>();
-        if hex.len() == 6 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        if !open && hex.len() == 6 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
             rest = &tail[7..];
+            open = true;
+        } else if open {
+            rest = &tail[1..];
+            open = false;
         } else {
+            // a '#' that opens no colour is a character (the number of an address:
+            // `Default change #5`)
+            out.push('#');
             rest = &tail[1..];
         }
     }
     out.push_str(rest);
-    out.split_whitespace().collect::<Vec<_>>().join(" ")
+    out
 }
 
 /// A text as `json.dumps` of Python writes it between quotes: a quote or a backslash
@@ -2293,6 +2349,14 @@ fn kth_place(places: &[Place], k: usize) -> Option<usize> {
 /// src/apps/backup.py:27-28), on the state `prompt.backup` and nowhere else.
 const OPTIONAL_TABLE_ON: [&str; 1] = ["prompt.backup"];
 
+/// The states whose page lists the lines a request read: the confirmation of a
+/// transaction, where the TransactionScreen of the legacy fills its pages with what the
+/// wallet read (transaction.py:32-37, 56-99). A prompt has a page as well, and it holds the
+/// message of the prompt and nothing else (prompt.py:16-18): the lines of the request that
+/// is open stand in a variable the whole request long, and were drawn over the message of
+/// the prompt that asks about an input of an unknown wallet.
+const LINES_ON: [&str; 1] = ["tx.confirm"];
+
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
     let theme = &spec.theme;
     let colors = &theme["colors"];
@@ -2301,7 +2365,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
     let background = s(colors, "background");
     let net = model.str_var("network");
     let topbar = theme["network_names"].get(&net).or(theme["network_colors"].get(&net)).and_then(|c| c.as_str()).unwrap_or("#000000").to_string();
-    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], areas: vec![], keys: vec![], qrs: vec![], arcs: vec![], mboxes: vec![], background, topbar };
+    let mut out = ScreenWidgets { template: snap.template.clone(), labels: vec![], buttons: vec![], switches: vec![], areas: vec![], keys: vec![], qrs: vec![], arcs: vec![], mboxes: vec![], pages: vec![], background, topbar };
     let px_of = |font: &str| jint(&theme["fonts"][font], "px", 22);
     let style_of = |name: &str| -> (i64, String, bool) {
         let st = &theme["styles"][name];
@@ -2432,11 +2496,66 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
         .map(|i| i - 1).collect();
     // the buttons a message box adds: (x, y, width, button height, buttons placed so far)
     let mut mbox_row: Option<[i64; 5]> = None;
+    // The rows a text takes at a font size of the theme, in a width: its lines one under
+    // the other (a label of the legacy breaks its line at a newline), a long one broken as
+    // a page breaks its lines.
+    let rows_of = |text: &str, size: i64, width: i64| {
+        page_rows(
+            &text.split('\n').map(String::from).collect::<Vec<_>>(),
+            (width / char_px(size)).max(1) as usize,
+        ).len() as i64
+    };
+    // A title says more lines than its box holds, and grows, as the label of the legacy
+    // does (lv.label keeps its width in LONG.BREAK and grows with its text,
+    // common.py:131-134). The legacy lays a screen out from its title: what the template
+    // puts between the box of the title and the top of a page follows that top, and the
+    // page is shorter by the growth, so that it still ends where the template puts it
+    // (TransactionScreen: `self.page.set_pos(0, lbl.get_y()+20)`, `set_size(480,
+    // 800-130-lbl.get_y())`, transaction.py:32-33; Prompt: `self.page.align(self.title,
+    // OUT_BOTTOM_MID)`, prompt.py:17). What stands elsewhere (the buttons, a warning
+    // over them) stays. Nothing of this where the template has no page: there the title
+    // keeps its box. (The bottom of the title's box, its rows, its growth, the page's top.)
+    let page_top = widgets.iter()
+        .filter(|w| s(w, "type") == "page")
+        .map(|w| box_of(w)[1])
+        .min();
+    let title_rows = widgets.iter()
+        .find(|w| s(w, "type") == "label" && s(w, "role") == "title" && !snap.title.is_empty())
+        .filter(|_| page_top.is_some())
+        .map(|w| {
+            let style = &s(w, "style");
+            let (size, _, _) = style_of(style);
+            let font = &theme["fonts"][theme["styles"][style]["font"].as_str().unwrap_or("roboto_22")];
+            let [_, ty, tw, th] = box_of(w);
+            let box_h = th.max(31);
+            let rows = rows_of(&plain_lines(&snap.title), size, tw);
+            (ty + box_h, rows, (rows * jint(font, "line_height", size) - box_h).max(0), page_top)
+        });
+    let lowered = |y: i64| match title_rows {
+        Some((bottom, _, grown, Some(top))) if grown > 0 && y >= bottom && y <= top => y + grown,
+        _ => y,
+    };
     for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w["repeat"].as_str() != Some("controls")) {
         if caption_rows.contains(&wi) { continue; }
-        let [x, y, ww, h] = box_of(w);
+        let [x, raw_y, ww, h] = box_of(w);
+        let y = if s(w, "type") == "btn" { raw_y } else { lowered(raw_y) };
+        // a page under a title that grew is shorter by the growth
+        let h = if s(w, "type") == "page" { h - (y - raw_y) } else { h };
         match (s(w, "type").as_str(), s(w, "role").as_str()) {
-            ("label", "title") => if !snap.title.is_empty() { push_label(&mut out, x, y, ww, h.max(31), snap.title.as_str(), &s(w, "style"), false) },
+            ("label", "title") => if !snap.title.is_empty() {
+                // the title says its lines one under the other, as the label of the legacy
+                // does; over a page a long line is broken as a page is, and the box of the
+                // title holds what it says
+                let style = &s(w, "style");
+                let (size, color, center) = style_of(style);
+                let text = plain_lines(&snap.title);
+                let (rows, wrap) = title_rows.map_or((1, false), |(_, rows, _, _)| (rows, rows > 1));
+                let font = &theme["fonts"][theme["styles"][style]["font"].as_str().unwrap_or("roboto_22")];
+                // a line without a space to break at is broken anywhere
+                let char_wrap = wrap && !text.chars().any(char::is_whitespace);
+                let height = (rows * jint(font, "line_height", size)).max(h.max(31));
+                out.labels.push(Lbl { x, y, w: ww, h: height, text, size, color, center, wrap, char_wrap, opacity: 100 });
+            },
             ("label", "note") => if !snap.note.is_empty() { push_label(&mut out, x, y, ww, h.max(18), &snap.note, &s(w, "style"), false) },
             ("label", "message") => {
                 // the message of the state, else the text the qr row of the template gives its label
@@ -2455,7 +2574,7 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
                     let [cx, cy, cw, ch] = box_of(&widgets[wi - 1]);
                     let (size, color, _) = style_of("body");
                     let text = plain(&s(&meta, "label"));
-                    out.labels.push(Lbl { x: cx, y: cy, w: cw.max(x - cx), h: ch, text, size, color, center: false, wrap: false, char_wrap: false, opacity: 100 });
+                    out.labels.push(Lbl { x: cx, y: lowered(cy), w: cw.max(x - cx), h: ch, text, size, color, center: false, wrap: false, char_wrap: false, opacity: 100 });
                 }
                 out.switches.push(SwVm { x, y, w: ww, h: h.max(30), on: row.is_some() && switch_is_on(row) || meta["on"].as_bool().unwrap_or(false),
                                          action: toggle_action(row), track: button_color.clone(), track_on: switch_on.clone(), knob: knob.clone() });
@@ -2593,19 +2712,29 @@ pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWi
             }
             ("page", role) => {
                 // a page shows the lines the wallet read for the request, the variable of its
-                // role (`page lines`, `page2 lines`): one label per line from the top of the
-                // box. The details switch (`details`) says which of the two is up
+                // role (`page lines`, `page2 lines`): every line of it as rows from the top
+                // of the box, as many rows as the box holds on the screen, and the rows beyond
+                // them reached by scrolling (`page scroll`, `page2 scroll`: the first row on
+                // the screen). The details switch (`details`) says which of the two is up
+                if !LINES_ON.contains(&snap.state.as_str()) { continue; }
                 let details = model.vars.get("details") == Some(&Var::Bool(true));
-                if details == (role == "page2") {
-                    let font = &theme["fonts"][theme["styles"]["body"]["font"].as_str().unwrap_or("roboto_22")];
-                    let line_h = jint(font, "line_height", 24);
-                    if let Some(Var::List(lines)) = model.vars.get(&format!("{role} lines")) {
-                        for (i, line) in lines.iter().enumerate() {
-                            let top = y + i as i64 * line_h;
-                            if top + line_h > y + h { break; }
-                            push_label(&mut out, x, top, ww, line_h, line, &s(w, "style"), true);
-                        }
-                    }
+                if details != (role == "page2") { continue; }
+                let name = if s(w, "style").is_empty() { "body" } else { &s(w, "style") };
+                let (size, color, _) = style_of(name);
+                let font = &theme["fonts"][theme["styles"][name]["font"].as_str().unwrap_or("roboto_22")];
+                let line_h = jint(font, "line_height", 24);
+                let scroll = match model.vars.get(&format!("{role} scroll")) { Some(Var::Int(rows)) => *rows, _ => 0 };
+                if let Some(Var::List(lines)) = model.vars.get(&format!("{role} lines")) {
+                    // the page begins under the switch of the details, whose box is taller
+                    // than the row it stands in, so that no row runs under it
+                    let (raw, y) = (y, out.switches.iter().fold(y, |top, s| top.max(s.y + s.h)));
+                    let h = h - (y - raw);
+                    // the lines stand in from the edges of the page as the labels of the
+                    // legacy do (add_label: x = PADDING, width 480 - 2 * PADDING)
+                    let (left, width) = (x + pad, ww - 2 * pad);
+                    let rows = page_rows(lines, (width / char_px(size)).max(1) as usize);
+                    let shown = (h / line_h).max(0) as usize;
+                    out.pages.push(PageVm { x: left, y, w: width, h, first: page_window(rows.len(), shown, scroll), shown, rows, size, line_h, color, warned: s(colors, "warning"), thumb: s(colors, "text_secondary") });
                 }
             }
             _ => {}

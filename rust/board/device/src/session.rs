@@ -124,6 +124,20 @@ impl Session {
         }
     }
 
+    /// Scrolls the page of the screen shown by `rows`, as a slide on the panel will: what
+    /// stands below the screen comes up (`rows` above zero), what stands above it comes
+    /// down. The page that is up moves, and never past its last row. `false` where the
+    /// screen has no page or the page is at that end already; otherwise the panel is given
+    /// the screen again.
+    pub fn scroll(&mut self, rows: i64) -> bool {
+        if !self.model.scroll(rows) {
+            return false;
+        }
+        self.fresh = true;
+        self.screen = snapshot_widgets(&self.model.spec, &self.model, &self.model.snapshot());
+        true
+    }
+
     /// The screen the device shows when its console comes up, as the first event: sequence 1.
     pub fn opening(&mut self) -> String {
         self.seq += 1;

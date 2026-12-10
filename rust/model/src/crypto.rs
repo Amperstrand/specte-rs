@@ -215,6 +215,9 @@ pub struct Review {
     pub page: Vec<String>,
     /// The lines of the second page: the inputs.
     pub page2: Vec<String>,
+    /// The warnings of the transaction, one per line, as the legacy `add_warnings` makes
+    /// them: the pages start with them under a line "WARNING!".
+    pub warnings: Vec<String>,
     /// An input carries a sighash type other than the default.
     pub custom_sighash: bool,
     /// Every input carries one, so "only sign ALL" has nothing left to sign.
@@ -245,6 +248,12 @@ impl Review {
         flags
     }
 }
+
+/// The mark of a line of the pages of a [`Review`] that the legacy draws in its warning
+/// style: the LVGL warning symbol (`lv.SYMBOL.WARNING`, the icon of a prompt that warns,
+/// prompt.py:34), which no font outside LVGL has. The view model drops the mark and keeps
+/// the colour of the warning (common.py:118-120).
+pub const WARNED: &str = "\u{F071}";
 
 /// What the user decided on the prompt about sighash flags, for the signature that
 /// follows it.

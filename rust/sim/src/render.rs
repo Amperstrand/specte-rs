@@ -141,6 +141,14 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
         text: m.text.clone().into(), size: m.size as f32, color: color(&m.color), panel: color(&m.panel),
         radius: m.radius as f32, overlay: m.overlay as f32 / 100.0,
     }).collect();
+    let pages: Vec<Page> = vm.pages.iter().map(|p| Page {
+        x: p.x as f32, y: p.y as f32, w: p.w as f32, h: p.h as f32,
+        rows: ModelRc::new(VecModel::from(p.rows.iter().map(|r| PageRow {
+            text: r.text.clone().into(), warning: r.warning,
+        }).collect::<Vec<_>>())),
+        first: p.first as i32, shown: p.shown as i32, size: p.size as f32, line_h: p.line_h as f32,
+        color: color(&p.color), warned: color(&p.warned), thumb: color(&p.thumb),
+    }).collect();
     RENDERER.with(|r| {
         if let Some(r) = r.borrow_mut().as_mut() {
             r.ui.set_bg(color(&vm.background));
@@ -153,6 +161,7 @@ pub fn show(vm: &ScreenWidgets, width: u32, height: u32) {
             r.ui.set_qrs(ModelRc::new(VecModel::from(qrs)));
             r.ui.set_arcs(ModelRc::new(VecModel::from(arcs)));
             r.ui.set_mboxes(ModelRc::new(VecModel::from(mboxes)));
+            r.ui.set_pages(ModelRc::new(VecModel::from(pages)));
             r.window.set_size(slint::LogicalSize::new(width as f32, height as f32));
             r.window.request_redraw();
             slint::platform::update_timers_and_animations();

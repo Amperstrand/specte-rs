@@ -110,6 +110,7 @@ mod tests {
             qrs: Vec::new(),
             arcs: Vec::new(),
             mboxes: Vec::new(),
+            pages: Vec::new(),
             background: String::new(),
             topbar: String::new(),
         }
