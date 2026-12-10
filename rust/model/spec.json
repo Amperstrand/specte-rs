@@ -16801,6 +16801,2087 @@
    "title": "Recorded: Select a file"
   },
   {
+   "id": "edge.xpub-repeat",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "network": "regtest"
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Next "
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "pin",
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "value": "1234"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       " Back",
+       " Done"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     },
+     "label": "Generate new key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Done"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Master public keys"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Close",
+       " Save to SD",
+       " Create wallet",
+       " Save to SD",
+       " Create wallet"
+      ],
+      "screen": "xpub",
+      "title": "Your master public key"
+     },
+     "label": "Single key"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Single key",
+       "Multisig",
+       "Show more keys",
+       "Change account number",
+       "Enter custom derivation",
+       "Export multiple accounts",
+       " Back"
+      ],
+      "note": "Current account number: 0",
+      "screen": "menu",
+      "title": "Select the key"
+     },
+     "label": "Close"
+    },
+    {
+     "action": "click",
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     },
+     "label": " Back"
+    }
+   ],
+   "tags": [
+    "edge",
+    "legacy_sim",
+    "long-session"
+   ],
+   "title": "Edge: master public key screen can be reopened repeatedly in one session"
+  },
+  {
    "id": "wallet_type.taproot_recommended",
    "setup": {
     "state": "boot",
