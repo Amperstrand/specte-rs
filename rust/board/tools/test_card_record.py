@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -42,6 +43,24 @@ class TheRecording(unittest.TestCase):
         self.assertEqual((record["card"]["reader"], record["card"]["place"], record["card"]["lease"]),
                          ("a reader", "a-place", "a-lane"))
         self.assertEqual(record["exchanges"], [])
+
+
+class TheRealCard(unittest.TestCase):
+    """The transcript of 2026-12-10: a J3R180 with the MemoryCard applet in a Gemalto PC Twin."""
+
+    def test_the_script_is_what_was_sent_and_the_card_answered(self) -> None:
+        record = json.loads((Path(__file__).resolve().parent / "fixtures" / "card-j3r180-50920920.json").read_text())
+        self.assertEqual([e["request"] for e in record["exchanges"]], [bytes(c).hex().upper() for _, c in card_record.SCRIPT])
+        self.assertEqual([e["sw"] for e in record["exchanges"]], ["9000", "9000"])
+        public = record["exchanges"][1]["response"]
+        # a real card answers the 65 bytes alone; the status word is the driver's, not in the data
+        self.assertEqual((len(public), public[:2]), (130, "04"))
+        self.assertEqual(record["exchanges"][0]["response"], "")
+
+    def test_the_atri_of_that_reader_is_pinned(self) -> None:
+        record = json.loads((Path(__file__).resolve().parent / "fixtures" / "card-j3r180-50920920.json").read_text())
+        self.assertEqual(record["card"]["atr"], "3BD518FF8191FE1FC38073C821100A")
+        self.assertEqual(record["card"]["cplc_registry_key"], "50920920/6782")
 
 
 if __name__ == "__main__":

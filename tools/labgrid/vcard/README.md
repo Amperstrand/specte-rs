@@ -81,3 +81,38 @@ there already, jCardSim in the Maven cache, `zip`, and Maven in offline mode.
   instance with the system interpreter: 8 passed, 2 skipped, 4 failed; the four failures are
   `TestEstabProbe`, which stops on a module the system interpreter has not got, before it
   reaches the card. Not run again by this session.
+
+## A real card on the bench (2026-12-10)
+
+The owner plugged in a Gemalto PC Twin with a real card and gave the word to install what
+was missing. What happened, in the order that keeps a card safe:
+
+- **See it.** `lsusb`: `08e6:3437`, USB serial `BCF852F0`. The lane pcscd instance took its
+  USB interface when it was plugged in (the template's filter names Cherry, ACS and OMNIKEY
+  only), and the system instance could not claim it. The drop-in
+  `pcscd-lane-vjavacard.override.conf` adds Gemalto to that filter for this instance; after
+  its restart the reader was handed to the system pcscd by sending its "add" again
+  (`udevadm trigger --action=add <sysfs path of the reader>`), with no restart of the system
+  instance. USB readers belong to the system pcscd; the lease of `reader-gempc-twin` is the
+  exclusivity.
+- **Identify it with the zero-risk set only** (the card-handling doctrine of ccid-firmware-rs:
+  SELECT, GET DATA CPLC, applet reads; never INITIALIZE UPDATE in a loop): ATR
+  `3BD518FF8191FE1FC38073C821100A`; CPLC registry key `50920920/6782`, NXP P71D321 (JCOP4).
+  That is card #2 of the dossier in the `AGENTS.md` of Amperstrand/specter-javacard: the
+  GlobalPlatform default key at key version 1, as its `gp_helper.py` has it.
+- **What was on it:** the GP support package and a PIV applet. The applet of the legacy's
+  keystore (MemoryCard, `B00B5111CB01`) was not: its SELECT answered `6A82`.
+- **Installed:** `MemoryCardApplet.cap`, built from the sources of the fork of
+  specter-javacard at `563e0e8` (the upstream sources are MIT): JDK 17, the ant-javacard of
+  ntag424-applet (the fork's own jar stops at source level 6, which no JDK here takes any
+  more), `jckit` `jc305u4_kit`, `targetsdk` `jc304_kit`. `java -jar gp.jar --key <the key of
+  the dossier> --key-ver 1 -r <the reader> --install <the cap> --bs 200`: "CAP loaded", and
+  the registry shows `B00B5111CB` with the applet `B00B5111CB01` selectable.
+- **Verified:** SELECT is `9000`, and `B0B20000` answers the card's static public key, 65
+  bytes. The transcript is `rust/board/tools/fixtures/card-j3r180-50920920.json`.
+- **One trap:** the first install passed a path relative to another directory; `gp` answered
+  `rc=0` in half a second and loaded nothing. An install is proven by a SELECT afterwards,
+  never by the exit code.
+
+Five authenticated sessions on that card that day, none refused; the record is on
+ccid-firmware-rs #127, where attempts per card are ledgered.
