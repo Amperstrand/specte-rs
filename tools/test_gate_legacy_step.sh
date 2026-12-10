@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# The step "Robot: target=legacy_sim" of tools/gate.sh, read from that file and run on Robots
+# that are not there: does the step pass where the whole suite ran and passed, and fail for
+# every run that must fail? (#186; the manner of tools/test_gate_cargo_step.sh)
+#
+#   tools/test_gate_legacy_step.sh
+#
+# The fake Robot writes an output with the tests it was asked for, as Robot would, and does
+# what FAKE_ROBOT says: `fail:<test>`, `die:<test>` (nothing written), `drop:<test>` (left out
+# of the output), `runall` (everything the sources hold, whatever it was asked). The lines of
+# the step and of its three functions are taken from tools/gate.sh itself, so this checks the
+# step as it stands and not a copy of it. Each case runs on a copy of the tree of HEAD
+# (git archive) with a fake tools/netns-exec; the checkout is not touched. The interpreter is
+# the one the step names, .venv/bin/python, reached through a link to the checkout's.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+gate=tools/gate.sh
+step_src=$(awk '/^  step "Robot: target=legacy_sim/{p=1} p && /^fi/{exit} p{print}' "$gate")
+funcs=$(grep -E '^(step|fail)\(\)' "$gate")
+run_robot_src=$(awk '/^run_robot\(\) \{/{p=1} p{print} p && /^\}/{exit}' "$gate")
+[[ -n $step_src && -n $funcs && -n $run_robot_src ]] || { echo "test_gate_legacy_step: the step or its functions are not in $gate"; exit 2; }
+[[ -x .venv/bin/python ]] || { echo "test_gate_legacy_step: .venv/bin/python is not there"; exit 2; }
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/bin" "$tmp/work"
+git archive HEAD | tar -x -C "$tmp/work"
+ln -s "$PWD/.venv" "$tmp/work/.venv"
+
+cat > "$tmp/bin/fake-robot" <<'EOF'
+#!/usr/bin/env python3
+"""The fake of Robot: an output with the tests it was asked for, and what FAKE_ROBOT says."""
+import os
+import sys
+import time
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+output, names, sources, mode = None, [], [], os.environ.get("FAKE_ROBOT", "")
+args = sys.argv[1:]
+while args:
+    arg = args.pop(0)
+    if arg == "--output":
+        output = args.pop(0)
+    elif arg in ("--outputdir", "--pythonpath", "--log", "--report", "--variable"):
+        args.pop(0)
+    elif arg == "--test":
+        names.append(args.pop(0))
+    elif arg.startswith("--"):
+        sys.exit(f"fake-robot: it knows no option {arg}")
+    else:
+        sources.append(arg)
+
+
+def every_test():
+    found = []
+    for source in sources:
+        for path in sorted(Path(source).glob("*.robot")):
+            body = path.read_text().split("*** Test Cases ***", 1)[-1]
+            found += [line.strip() for line in body.splitlines()
+                      if line.strip() and not line.startswith((" ", "\t", "#"))]
+    return found
+
+
+for part in mode.split(","):
+    if part.startswith("die:") and part[4:] in names:
+        sys.exit(137)              # killed before it wrote anything
+    if part.startswith("drop:") and part[4:] in names:
+        names.remove(part[4:])     # not in the output
+if "runall" in mode:
+    names = every_test()
+verdicts = {name: "FAIL" if f"fail:{name}" in mode else "PASS" for name in names}
+began = time.strftime("%Y-%m-%dT%H:%M:%S.%f")
+tests = "".join(f'<test id="t{at}" name="{escape(name)}"><status status="{verdict}" start="{began}" elapsed="1.0">'
+                f"</status></test>" for at, (name, verdict) in enumerate(verdicts.items()))
+failed = list(verdicts.values()).count("FAIL")
+Path(output).write_text(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<robot generator="Robot 7.5.1 (Python 3.12.3 on linux)" rpa="false" '
+    f'schemaversion="5"><suite id="s1" name="Generated"><status status="{"FAIL" if failed else "PASS"}" '
+    f'start="{began}" elapsed="1.0"></status>{tests}</suite></robot>\n')
+print(f"{len(verdicts)} tests, {len(verdicts) - failed} passed, {failed} failed")
+sys.exit(1 if failed else 0)
+EOF
+chmod +x "$tmp/bin/fake-robot"
+
+cat > "$tmp/work/tools/netns-exec" <<EOF
+#!/usr/bin/env bash
+# the fake of tools/netns-exec: no namespace, and the Robot of the command is the fake
+shift
+cmd=("\$@"); cmd[0]="$tmp/bin/fake-robot"
+exec "\${cmd[@]}"
+EOF
+chmod +x "$tmp/work/tools/netns-exec"
+
+# run_step MODE [VAR=value...] : the status of the gate after the step alone ran with the fake
+# Robot in MODE
+run_step() {
+  local mode="$1"
+  shift
+  (
+    cd "$tmp/work" || exit 2
+    export LOG="$tmp/gate.log" rc=0 FAKE_ROBOT="$mode" "$@"
+    : > "$LOG"
+    eval "$funcs"
+    eval "$run_robot_src"
+    eval "$step_src"
+    exit "$rc"
+  )
+}
+
+cases=0; bad=0
+check() {  # check NAME MODE STATUS-WANTED(0 = the gate passes) THE-GATE'S-LOG-SAYS [VAR=value...]
+  local name="$1" mode="$2" wanted="$3" said="$4"
+  shift 4
+  cases=$((cases + 1))
+  rm -rf "$tmp/work/build"
+  if run_step "$mode" "$@" > "$tmp/step.out" 2>&1; then got=0; else got=1; fi
+  if [[ $got -ne $wanted ]]; then
+    bad=$((bad + 1))
+    echo "FAIL $name: the gate $([[ $got -eq 0 ]] && echo passes || echo fails), it must $([[ $wanted -eq 0 ]] && echo pass || echo fail)"
+    tail -3 "$tmp/step.out" | sed 's/^/       /'
+  elif ! grep -qF -- "$said" "$tmp/gate.log"; then
+    bad=$((bad + 1))
+    echo "FAIL $name: the log of the gate does not say: $said"
+  else
+    echo "ok   $name: the gate $([[ $got -eq 0 ]] && echo passes || echo fails)"
+  fi
+}
+
+check "the whole suite passed on four Robots" "pass" 0 "72 tests, 72 passed, 0 failed"
+if [[ -f "$tmp/work/build/robot-legacy/output.xml" ]] && [[ $(grep -c '<test ' "$tmp/work/build/robot-legacy/output.xml") == 72 ]] \
+    && grep -qF "shard 0 of 4: 18 tests, 18 passed, 0 failed; exit 0" "$tmp/gate.log"; then
+  echo "ok   one output stands for the run: 72 tests in build/robot-legacy/output.xml, and the log says what each Robot came to"
+else
+  bad=$((bad + 1)); echo "FAIL one output stands for the run"
+fi
+cases=$((cases + 1))
+check "one story failed" "fail:crawl.003" 1 "71 passed, 1 failed"
+check "a Robot was killed before it wrote its output" "die:crawl.003" 1 "wrote nothing there"
+check "a Robot left a story of its deal out" "drop:crawl.003" 1 "lost: crawl.003"
+check "a Robot ran what it was not dealt" "runall" 1 "run twice"
+check "GATE_ROBOTS=1: the leg on one Robot" "pass" 0 "72 tests, 72 passed, 0 failed" GATE_ROBOTS=1
+grep -qF "shard 0 of 1:" "$tmp/gate.log" || { bad=$((bad + 1)); echo "FAIL GATE_ROBOTS=1: the leg ran on more than one Robot"; }
+
+echo "$((cases - bad)) of $cases pass"
+exit $((bad > 0))

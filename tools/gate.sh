@@ -18,6 +18,9 @@
 # asks whether it is current: it was stale on main after a landing that added a
 # story, and nothing asked (#110). tools/test_gate_legacy_map_step.sh tries the step.
 # build/gate.log is read by tools/status.py.
+# The leg on the legacy simulator runs on several Robots at once (tools/robot_shards.py, #186):
+# one output stands for them all, and it is written only when every test of the suites ran
+# exactly once. tools/test_gate_legacy_step.sh tries the step.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 mode="${1:-all}"
@@ -28,14 +31,16 @@ echo "gate run mode=$mode at=$(date -Is)" > "$LOG"
 
 step() { printf '\n== %s\n' "$1"; printf '\n== %s\n' "$1" >> "$LOG"; }
 fail() { echo "GATE FAILED: $1" | tee -a "$LOG"; rc=1; }
-# run_robot NAME TIMEOUT COMMAND... : run Robot and require "0 failed" in the final summary
+# run_robot NAME TIMEOUT COMMAND... : run Robot and require "0 failed" in the final summary.
+# What the command said of its shards and of a run that is not whole goes to the log with the
+# failures; where it printed no summary, the log says what it said last (#186).
 run_robot() {
   local name="$1" limit="$2" out last
   shift 2
   out=$(timeout "$limit" "$@" 2>&1)
-  printf '%s\n' "$out" | grep -E "FAIL \||tests," | tail -12 >> "$LOG"
+  printf '%s\n' "$out" | grep -E "FAIL \||tests,|robot_shards:|shard [0-9]+ of [0-9]+" | tail -12 >> "$LOG"
   last=$(printf '%s\n' "$out" | grep -E "^[0-9]+ tests, [0-9]+ passed, [0-9]+ failed" | tail -1)
-  echo "${last:-no summary: robot crashed or timed out after ${limit}s}" | tee -a "$LOG"
+  echo "${last:-no summary: robot crashed or timed out after ${limit}s; it said last: $(printf '%s\n' "$out" | tail -1)}" | tee -a "$LOG"
   [[ "$last" == *", 0 failed" ]] || fail "$name"
 }
 
@@ -87,11 +92,19 @@ if [[ "$mode" == all || "$mode" == quick ]]; then
 fi
 
 if [[ "$mode" == all || "$mode" == legacy ]]; then
-  step "Robot: target=legacy_sim (real MicroPython firmware, private netns)"
-  rm -rf build/robot-legacy
-  run_robot "robot legacy_sim" 1700 env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy tools/netns-exec \
-    .venv/bin/robot --pythonpath python --log NONE --report NONE --outputdir build/robot-legacy \
-    --variable SPECTER_TARGET:legacy_sim tests/robot/generated
+  step "Robot: target=legacy_sim (real MicroPython firmware, up to ${GATE_ROBOTS:-4} Robots at once, each in a private netns)"
+  # One leg, several Robots at once (#186): the leg was seven tenths of the gate and one Robot
+  # waits a second and a half around each story for one simulator. tools/robot_shards.py reads
+  # every test of the suites with Robot's own parser, deals them (by the seconds of the last
+  # gate in this checkout, else in the order of the suites), starts one Robot a shard in a netns
+  # of its own, and clears build/robot-legacy after reading the seconds in it. It prints the
+  # line of the union last, in the shape of Robot's own summary, so run_robot judges it as it
+  # judged one Robot: and the union is written only when every test ran exactly once and
+  # nothing else did, else no line in that shape is printed and the leg is red.
+  # GATE_ROBOTS=1 is the leg on one Robot.
+  run_robot "robot legacy_sim" 1700 .venv/bin/python tools/robot_shards.py run --robots "${GATE_ROBOTS:-4}" \
+    --outputdir build/robot-legacy tests/robot/generated -- env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
+    tools/netns-exec .venv/bin/robot --pythonpath python --log NONE --report NONE --variable SPECTER_TARGET:legacy_sim
 fi
 
 if [[ "$mode" == all ]]; then
