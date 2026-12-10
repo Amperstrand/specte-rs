@@ -19,6 +19,11 @@ fn recorded(spec: &Spec) -> Box<dyn Crypto> {
     Box::new(VectorCrypto::new(spec))
 }
 
+/// The clock of the host.
+fn clock() -> Box<dyn Clock> {
+    Box::new(SystemClock)
+}
+
 /// Every command, asked of a device at `place`.
 fn ask_all(
     place: Place,
@@ -27,7 +32,7 @@ fn ask_all(
     commands(AN_ADDRESS)
         .into_iter()
         .map(|(cmd, request)| {
-            let mut model = at(place, wallet);
+            let mut model = at(place, wallet, clock);
             let state = model.state.clone();
             let screens = model.trace.len();
             let (screen, answer) = asked(&mut model, &request, go(cmd));
@@ -78,7 +83,7 @@ fn every_command_is_refused_while_the_device_is_closed_and_no_screen_opens() {
 
 #[test]
 fn the_device_is_closed_to_its_host_until_the_pin_is_set() {
-    let mut model = booted(false, recorded(&Spec::load()));
+    let mut model = booted(false, recorded(&Spec::load()), clock);
     assert!(model.host_closed());
     assert_eq!(model.state, "pin.setup.choose");
     // a PIN that does not match leaves the device closed
@@ -99,7 +104,7 @@ fn the_device_is_closed_to_its_host_until_the_pin_is_set() {
 
 #[test]
 fn a_pin_set_at_the_start_opens_the_device_only_when_it_is_entered() {
-    let mut model = booted(true, recorded(&Spec::load()));
+    let mut model = booted(true, recorded(&Spec::load()), clock);
     assert!(model.host_closed());
     // a wrong PIN: the device stays closed, and comes back to ask again
     pin(&mut model, "0000");
@@ -116,7 +121,7 @@ fn a_pin_set_at_the_start_opens_the_device_only_when_it_is_entered() {
 
 #[test]
 fn lock_device_closes_the_device_until_the_pin_is_entered_again() {
-    let mut model = at(Place::Locked, &recorded);
+    let mut model = at(Place::Locked, &recorded, clock);
     refused_everywhere(Place::Locked, &recorded);
     // a wrong PIN after the lock keeps it closed
     pin(&mut model, "0000");
@@ -133,14 +138,14 @@ fn lock_device_closes_the_device_until_the_pin_is_entered_again() {
 
 #[test]
 fn the_way_to_the_export_closes_the_device_until_the_pin() {
-    let mut model = at(Place::ExportPin, &recorded);
+    let mut model = at(Place::ExportPin, &recorded, clock);
     assert_eq!(model.state, "pin.enter");
     refused_everywhere(Place::ExportPin, &recorded);
     pin(&mut model, PIN);
     assert_eq!(model.state, "mnemonic.export");
     assert!(!model.host_closed());
     // Cancel on the warning leaves the device as it was: nothing is locked (src/keystore/ram.py:371)
-    let mut model = at(Place::Unlocked, &recorded);
+    let mut model = at(Place::Unlocked, &recorded, clock);
     tap(&mut model, "Settings");
     tap(&mut model, "Show recovery phrase");
     tap(&mut model, "Cancel");
@@ -149,7 +154,7 @@ fn the_way_to_the_export_closes_the_device_until_the_pin() {
 
 #[test]
 fn a_wipe_closes_the_device_as_at_its_first_start() {
-    let mut model = at(Place::Unlocked, &recorded);
+    let mut model = at(Place::Unlocked, &recorded, clock);
     assert!(!model.host_closed());
     tap(&mut model, "Settings");
     // the device settings are the menu of the wipe: the way there closes nothing by itself
@@ -206,7 +211,7 @@ fn a_model_that_starts_past_the_pin_is_open_and_one_on_its_screens_is_closed() {
 #[test]
 fn the_device_is_closed_exactly_where_the_legacy_disables_its_hosts() {
     for place in PLACES {
-        let model = at(place, &recorded);
+        let model = at(place, &recorded, clock);
         assert_eq!(
             model.host_closed(),
             CLOSED.contains(&place),
@@ -219,7 +224,7 @@ fn the_device_is_closed_exactly_where_the_legacy_disables_its_hosts() {
 #[test]
 fn a_request_the_user_backs_out_of_changes_nothing() {
     for place in [Place::EnteredNoKey, Place::Unlocked] {
-        let mut model = at(place, &recorded);
+        let mut model = at(place, &recorded, clock);
         let label = model.str_var("label");
         let (screen, answer) = asked(&mut model, "setlabel Foo", leave("setlabel"));
         assert_eq!(screen.as_deref(), Some("prompt.setlabel"));
@@ -234,7 +239,7 @@ fn in_the_open_places_the_host_is_answered() {
     // the recorded answers stand for the key: the gate refuses nothing where the legacy has its
     // USB host enabled (the main menu, src/specter.py:334-338)
     for place in [Place::Unlocked, Place::UnlockedAgain] {
-        let mut model = at(place, &recorded);
+        let mut model = at(place, &recorded, clock);
         assert_eq!(asked(&mut model, "fingerprint", "Confirm").1, FINGERPRINT);
         let (screen, answer) = asked(&mut model, SIGN, "Confirm");
         assert_eq!(screen.as_deref(), Some("tx.confirm"));
@@ -361,7 +366,7 @@ fn nothing_is_asked_of_the_wallet_while_the_device_is_closed() {
     // the model stands before every call of the wallet
     for place in CLOSED {
         let calls = Pen::default();
-        let mut model = at(place, &pen(&calls));
+        let mut model = at(place, &pen(&calls), clock);
         calls.0.lock().unwrap().clear();
         assert!(model.host_closed(), "{}", slug(place));
         for (cmd, request) in commands(AN_ADDRESS) {
@@ -381,7 +386,7 @@ fn nothing_is_asked_of_the_wallet_while_the_device_is_closed() {
 #[test]
 fn a_request_still_open_is_over_when_the_next_one_arrives() {
     let calls = Pen::default();
-    let mut model = at(Place::Unlocked, &pen(&calls));
+    let mut model = at(Place::Unlocked, &pen(&calls), clock);
     // a request no wallet reads opens its screen and waits
     assert!(model.host_begin(OTHER_WORDS).is_some());
     assert!(model.in_host_request());

@@ -14,8 +14,10 @@ pub const WORDS: &str =
 pub const OTHER_WORDS: &str = "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong";
 pub const FINGERPRINT: &str = "73c5da0a";
 pub const XPUB: &str = "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba";
-/// An address of the test mnemonic on regtest, at `m/84h/1h/0h/0/0`.
-pub const AN_ADDRESS: &str = "bcrt1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu";
+/// An address of the test mnemonic on regtest, at `m/84h/1h/0h/0/0`. The tests of the
+/// wallet name the address the real wallet answers instead.
+#[allow(dead_code)]
+pub const AN_ADDRESS: &str = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk";
 pub const SIGN: &str = "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA";
 
 /// Where the device is when the host asks.
@@ -90,7 +92,7 @@ pub fn commands(first_address: &str) -> Vec<(&'static str, String)> {
         ("fingerprint", "fingerprint".into()),
         ("xpub", "xpub m/44h/1h/0h".into()),
         ("listwallets", "listwallets".into()),
-        ("addwallet", format!("addwallet Imported&wpkh([{FINGERPRINT}/84h/1h/0h]{XPUB}/0/*)")),
+        ("addwallet", format!("addwallet Imported&wpkh([{FINGERPRINT}/44h/1h/0h]{XPUB}/0/*)")),
         ("sign", SIGN.into()),
         ("showaddr", "showaddr wpkh m/84h/1h/0h/0/0".into()),
         ("verify_address", format!("bitcoin:{first_address}?index=0")),
@@ -106,7 +108,7 @@ pub fn commands(first_address: &str) -> Vec<(&'static str, String)> {
         ("dumpassets", "dumpassets".into()),
         (
             "coldcard / specter / bluewallet exports",
-            format!("{{\"label\": \"Imported wallet\", \"descriptor\": \"wpkh([{FINGERPRINT}/84h/1h/0h]{XPUB}/0/*)\"}}"),
+            format!("{{\"label\": \"Imported wallet\", \"descriptor\": \"wpkh([{FINGERPRINT}/44h/1h/0h]{XPUB}/0/*)\"}}"),
         ),
     ]
 }
@@ -128,9 +130,14 @@ pub fn leave(cmd: &str) -> &'static str {
     }
 }
 
-/// A device on its first screen, with a PIN set or without one. The PIN the device has is the
-/// one of the stories: a model started with a PIN set and none stored would take no PIN.
-pub fn booted(pin_set: bool, crypto: Box<dyn specte_model::Crypto>) -> specte_model::Model {
+/// A device on its first screen, with a PIN set or without one, and the clock of the caller
+/// behind it. The PIN the device has is the one of the stories: a model started with a PIN
+/// set and none stored would take no PIN.
+pub fn booted(
+    pin_set: bool,
+    crypto: Box<dyn specte_model::Crypto>,
+    clock: fn() -> Box<dyn specte_model::Clock>,
+) -> specte_model::Model {
     let spec = specte_model::Spec::load();
     let mut vars = std::collections::BTreeMap::new();
     vars.insert(
@@ -140,13 +147,7 @@ pub fn booted(pin_set: bool, crypto: Box<dyn specte_model::Crypto>) -> specte_mo
     vars.insert("pin_set".to_string(), specte_model::Var::Bool(pin_set));
     vars.insert("pin".to_string(), specte_model::Var::Str(PIN.into()));
     vars.insert("first_boot".to_string(), specte_model::Var::Bool(true));
-    specte_model::Model::with_crypto(
-        spec,
-        "boot",
-        vars,
-        Box::new(specte_model::SystemClock),
-        crypto,
-    )
+    specte_model::Model::with_crypto(spec, "boot", vars, clock(), crypto)
 }
 
 pub fn tap(model: &mut specte_model::Model, label: &str) {
@@ -182,13 +183,16 @@ fn with_key(model: &mut specte_model::Model) {
 pub fn at(
     place: Place,
     wallet: &dyn Fn(&specte_model::Spec) -> Box<dyn specte_model::Crypto>,
+    clock: fn() -> Box<dyn specte_model::Clock>,
 ) -> specte_model::Model {
     // the PIN is set on the way, so that the device has one to ask for after a lock
     let mut model = match place {
-        Place::NoPin => booted(false, wallet(&specte_model::Spec::load())),
-        Place::PinSetLocked | Place::EnteredNoKey => booted(true, wallet(&specte_model::Spec::load())),
+        Place::NoPin => booted(false, wallet(&specte_model::Spec::load()), clock),
+        Place::PinSetLocked | Place::EnteredNoKey => {
+            booted(true, wallet(&specte_model::Spec::load()), clock)
+        }
         _ => {
-            let mut model = booted(false, wallet(&specte_model::Spec::load()));
+            let mut model = booted(false, wallet(&specte_model::Spec::load()), clock);
             with_key(&mut model);
             model
         }
