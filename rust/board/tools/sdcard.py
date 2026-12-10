@@ -12,7 +12,7 @@ one call of a DOS tool, so that what reads an image is never the Rust that wrote
     python3 rust/board/tools/sdcard.py cat   card.img Default.json    # the bytes of a file, to stdout
     python3 rust/board/tools/sdcard.py put   card.img a.txt a.txt     # a file of the host onto the card
     python3 rust/board/tools/sdcard.py get   card.img a.txt out.txt   # a file of the card onto the host
-    python3 rust/board/tools/sdcard.py fsck  card.img                 # fsck.fat -n: the exit code is its own
+    python3 rust/board/tools/sdcard.py fsck  card.img                 # fsck.fat -n: 1 when it reports something
 
 A file that is not a FAT volume is refused with a clear error, before any tool is called: the
 boot sector is read for what a volume says of itself (the jump, the bytes of a sector, the
@@ -23,9 +23,6 @@ Tests and journeys import the functions (`make`, `list_`, `cat`, `put`, `get`, `
 `mtype` and `mcopy` give the bytes as they are: no end of line is translated. A function never
 ends the interpreter: a tool that could not do what was asked raises `DosFailed`, and a file
 that is no volume raises `NotAVolume`.
-
-Tests and journeys import the functions (`make`, `list_`, `cat`, `put`, `get`, `fsck`).
-`mtype` and `mcopy` give the bytes as they are: no end of line is translated.
 """
 
 from __future__ import annotations
@@ -168,6 +165,8 @@ def get(image: Path, name: str, to: os.PathLike | None = None) -> bytes:
         temporary = True
     done = dos("mcopy", "-i", str(image), f"::/{name}", str(target))
     if done.returncode != 0:
+        if temporary:
+            target.unlink(missing_ok=True)
         raise DosFailed(f"mcopy could not get {name} from {image}: {done.stderr.decode(errors='replace')}")
     content = target.read_bytes()
     if temporary:

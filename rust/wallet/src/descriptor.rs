@@ -902,7 +902,7 @@ impl Descriptor {
     }
 
     /// `str(self.descriptor.branch(index))` of the legacy (`Descriptor.branch`,
-    /// f469-disco/libs/common/embit/src/embit/descriptor/descriptor.py:75-91): the
+    /// f469-disco/libs/common/embit/src/embit/descriptor/descriptor.py:67-86): the
     /// descriptor with the branch set of every key replaced by its element `index`. A
     /// key that has no such branch is an `ArgumentError`.
     pub fn branch(&self, index: u32) -> Result<String, Error> {

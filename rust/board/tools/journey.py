@@ -1169,7 +1169,6 @@ def journey_card(device: Device, image: Path, words: str, out: Path) -> dict:
         record["seconds"] = round(time.monotonic() - began, 3)
         return record
     wanted = legacy_files.files_of(words)
-    wanted.pop("bip85-%s-xprv-1.txt" % TEST_FINGERPRINT)  # not on the way of this journey
     held = {entry.name: entry.size for entry in sdcard.list_(image)}
     # what the card holds goes with the evidence of the run: the words of the test mnemonic,
     # as the legacy exports them in plaintext
@@ -1177,12 +1176,19 @@ def journey_card(device: Device, image: Path, words: str, out: Path) -> dict:
     for name in wanted:
         (out / "card" / name).write_bytes(sdcard.cat(image, name))
     record["files"] = sorted(held)
+    record["not_checked"] = {
+        "the message of the alert of BIP-85": "the port prints {{Mnemonic|Data}} where the legacy says "
+                                              "Mnemonic or Data (src/apps/bip85.py:133, :184)",
+    }
     record["checks"] = {
         "the_device_says_a_card_is_there": status.get("sd") is True,
         "the_storage_behind_the_seam_is_an_image": said.get("storage") == "image",
         "the_files_are_the_legacy_s_under_its_names": held == {name: len(content) for name, content in wanted.items()},
         "the_bytes_are_the_legacy_s": all(sdcard.cat(image, name) == content for name, content in wanted.items()),
-        "every_alert_is_the_legacy_s_and_names_its_file": all(
+        # the title of every alert is the legacy's, and it names its file. The message of the
+        # two alerts of BIP-85 is not the legacy's: the port prints the alternation of the
+        # spec where the legacy says `Mnemonic` or `Data` (not_checked, below)
+        "every_alert_has_the_title_of_the_legacy_and_names_its_file": all(
             alert.get("title") in ("Success", "Success!", "Saved!", "Mnemonic is saved!") and name in alert.get("message", "")
             for name, alert in alerts.items()),
         "the_volume_is_clean": sdcard.fsck(image)[0] == 0,

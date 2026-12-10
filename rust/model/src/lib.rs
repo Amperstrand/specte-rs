@@ -655,17 +655,6 @@ impl Model {
         self.crypto = crypto;
     }
 
-    /// The card of the device (see [`Storage`]).
-    pub fn set_storage(&mut self, storage: Box<dyn Storage>) {
-        self.storage = storage;
-        self.card_ask = None;
-    }
-
-    /// The card the files are saved to, to read back what was written.
-    pub fn storage_mut(&mut self) -> &mut dyn Storage {
-        self.storage.as_mut()
-    }
-
     /// The card of the device is another one from now on ([`Storage`]): a device with no
     /// slot for it, or one whose slot has no backend yet, gives it [`AbsentCard`], so that
     /// a save shows the error the legacy shows for a missing card. A question a prompt of
@@ -824,8 +813,13 @@ impl Model {
         } else if target == "error" {
             let text = error.unwrap_or("Unknown error");
             let title = text.split_once(": ").map(|(t, _)| t).unwrap_or(text);
-            let st = State { screen: Some("alert".into()), title: Some(title.into()), note: None, message: None,
-                             modal: false, menu: None, buttons: vec!["\u{F053} Back".into()], with_cancel: false };
+            // the message is what follows the name of the class, when one is named
+            let text = text.split_once(": ").map(|(_, message)| message).unwrap_or(text).to_string();
+            // the alert of the legacy shows the message after the name of its class
+            // (`gui.alert(e.NAME, "%s" % e)`, src/specter.py:141), and its button is OK
+            // (src/gui/async_gui.py:144)
+            let st = State { screen: Some("alert".into()), title: Some(title.into()), note: None, message: Some(text.into()),
+                             modal: false, menu: None, buttons: vec!["OK".into()], with_cancel: false };
             self.spec.states.insert("dyn.error".into(), st);
             target = "dyn.error".into();
         }
@@ -1050,11 +1044,18 @@ impl Model {
             flags.insert("sd_absent".into(), absent);
         }
         if saves::reads(when, "file_exists") {
-            let there = Save::of(row, &self.str_var("xpubs.export"))
-                .and_then(|save| self.file_at(save, 0, &row.from).ok().flatten())
-                .and_then(|name| self.storage.exists(&name).ok())
-                .unwrap_or(false);
-            flags.insert("file_exists".into(), Val::Bool(there));
+            // the card answers for a row that saves; another row that reads the name (the
+            // keystore of the flash asks whether its file is there) keeps the variable, as
+            // the Python model reads it
+            if let Some(save) = Save::of(row, &self.str_var("xpubs.export")) {
+                let there = self
+                    .file_at(save, 0, &row.from)
+                    .ok()
+                    .flatten()
+                    .and_then(|name| self.storage.exists(&name).ok())
+                    .unwrap_or(false);
+                flags.insert("file_exists".into(), Val::Bool(there));
+            }
         }
     }
 
@@ -1103,6 +1104,21 @@ impl Model {
         self.host_result = None;
         if let Action::Host { request, confirm } = action {
             return self.host(request, confirm.as_deref());
+        }
+        // The alert of an error: its OK returns the device to the menu it has with its key,
+        // as the alert of the legacy returns the coroutine to the loop of the main menu
+        // (`handle_exception` answers `next_fn`: `mainmenu`, src/specter.py:143-154), the
+        // menu of a device without a key otherwise. A request of the host, if one was open,
+        // is over.
+        if self.state == "dyn.error" {
+            if let Action::Click(label) = action {
+                if label.trim() == "OK" {
+                    self.leave_request();
+                    self.stack.clear();
+                    let loaded = matches!(self.vars.get("mnemonic_loaded"), Some(Var::Bool(true)));
+                    return Ok(self.enter(if loaded { "menu.main" } else { "menu.init" }, 1, "", None));
+                }
+            }
         }
         if let Action::Digits(d) = action {
             let buf = self.input_buffer(&self.state);

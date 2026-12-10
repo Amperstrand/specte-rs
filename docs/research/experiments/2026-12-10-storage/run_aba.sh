@@ -32,7 +32,7 @@ cd "$CHECKOUT" || exit 1
 run() {  # name binary
   local NAME=$1 BIN=$2 OUT=$WORK/$1
   mkdir -p "$OUT/images"
-  $PY rust/board/tools/sdcard.py make "$OUT/seed.img" || exit 1
+  $PY rust/board/tools/sdcard.py make "$OUT/seed.img" --size 8 || exit 1
   $PY rust/board/tools/loopback_console.py --loopback "$BIN" --real --sd "$OUT/seed.img" --sd-keep "$OUT/images" --port 7103 --quiet > "$OUT/console.out" 2>&1 &
   local CONSOLE=$!
   sleep 2

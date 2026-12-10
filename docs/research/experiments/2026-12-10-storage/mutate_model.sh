@@ -29,10 +29,12 @@ PY
   fi
   (cd rust && cargo test -q --no-fail-fast -p specte-model 2>&1 | grep -E "^test .* --- FAILED|^test [a-z_:]+ --- FAILED|test result|^  - [a-z]" | grep -v "test result: ok" | sed -E 's/^thread .*//; s/^ +//' | cut -c1-150)
 }
-mutate "MU1: the write put out (its call commented)" 'self.storage.write(name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;' '// MUTATION: self.storage.write(name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;'
+mutate "MU1: the write put out (its call commented)" 'self.storage.write(&name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;' '// MUTATION: self.storage.write(&name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;'
 mutate "MU2: the name of the mnemonic of BIP-85 says words for mnemonic" '"bip85-{}-mnemonic-{}-{}.txt"' '"bip85-{}-words-{}-{}.txt"' 
-mutate "MU3: a newline after the content" 'self.storage.write(name, content.as_bytes())' 'self.storage.write(name, format!("{content}\\n").as_bytes())'
+mutate "MU3: a newline after the content" 'self.storage.write(&name, content.as_bytes())' 'self.storage.write(name, format!("{content}\\n").as_bytes())'
 mutate "MU4: no question before a file that is there" 'if save.prompt().is_some() {' 'if false && save.prompt().is_some() {'
-mutate "MU5: the failure of the card shown as success (the error swallowed)" '            let content = self.content_of(save, which, screen)?;\n            self.storage.write(name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;' '            let content = self.content_of(save, which, screen)?;\n            let _ = self.storage.write(name, content.as_bytes());'
+mutate "MU6: the alert of an error cannot be left (its OK refused)" 'if self.state == "dyn.error" {' 'if false && self.state == "dyn.error" {'
+mutate "MU7: the card answers file_exists for a row that saves nothing (the keystore of the flash)" 'if let Some(save) = Save::of(row, &self.str_var("xpubs.export")) {' 'if let Some(save) = Some(Save::WalletDescriptor) {'
+mutate "MU5: the failure of the card shown as success (the error swallowed)" '            let content = self.content_of(save, which, screen)?;\n            self.storage.write(&name, content.as_bytes()).map_err(|failed| Self::card_failed(save, &failed))?;' '            let content = self.content_of(save, which, screen)?;\n            let _ = self.storage.write(&name, content.as_bytes());'
 cp "$KEEP/saves.rs.orig" $FILE
 cd $CHECKOUT && git diff --stat -- rust/model/src/saves.rs | tail -1; echo "restored: $(git status --short rust/model/src/saves.rs | wc -l) changes left"

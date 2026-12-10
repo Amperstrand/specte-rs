@@ -1,11 +1,10 @@
 //! A block device, and the stream the filesystem reads it through.
 //!
 //! [`BlockDevice`] is what a card is to this crate: whole blocks, read and written in
-//! place. Two stand behind it: a file on the host, which is the image of a card
-//! ([`FileBlocks`]), and the slot of a board (behind the `sdmmc` feature, when the board's
-//! build has it). Nothing here knows FAT: the filesystem is `fatfs`, and it reads the
-//! device through [`Stream`], which turns its reads, writes and seeks into calls on the
-//! blocks.
+//! place. One stands behind it today: a file on the host, which is the image of a card
+//! ([`FileBlocks`]). The slot of a board would be the other; it has no backend yet (#172).
+//! Nothing here knows FAT: the filesystem is `fatfs`, and it reads the device through
+//! [`Stream`], which turns its reads, writes and seeks into calls on the blocks.
 
 use alloc::vec::Vec;
 use core::fmt::Debug;
@@ -120,11 +119,14 @@ impl<B: BlockDevice> io::Read for Stream<B> {
         while done < into.len() {
             let (block, offset) = self.here();
             let wanted = (into.len() - done).min(self.block_size as usize - offset);
-            self.hold(block)?;
             if offset == 0 && wanted as u64 == self.block_size {
-                // a whole block: from the device, and the cache is that block
+                // a whole block: from the device. What the cache holds of it, if it was
+                // changed, is put on the device first: a whole block read after a write
+                // of part of it gives what was written
+                self.store()?;
                 self.device().read(block, &mut into[done..done + wanted]).map_err(failed)?;
             } else {
+                self.hold(block)?;
                 let held = self.held.as_ref().expect("the block was held");
                 let data = held.data[offset..offset + wanted].to_vec();
                 into[done..done + wanted].copy_from_slice(&data);

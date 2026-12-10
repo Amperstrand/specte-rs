@@ -278,6 +278,23 @@ fn a_stale_temporary_file_goes_before_the_next_write() {
     assert_eq!(card.read("Default.json"), Ok(b"the new file".to_vec()));
 }
 
+/// A whole block read after a write to part of it gives what was written: the block in the
+/// cache goes to the device before the device is read.
+#[test]
+fn a_whole_block_read_after_a_partial_write_gives_what_was_written() {
+    let mut stream = Stream::new(Ram::empty(4));
+    stream.seek(std::io::SeekFrom::Start(500)).expect("seek");
+    std::io::Write::write_all(&mut stream, &[7u8; 20]).expect("written");
+    stream.seek(std::io::SeekFrom::Start(512)).expect("seek");
+    let mut block = vec![0u8; BLOCK];
+    std::io::Read::read_exact(&mut stream, &mut block).expect("read");
+    assert_eq!(&block[..8], &[7u8; 8], "the end of the block before, written in part, then read whole");
+    // and the block before it, read whole
+    stream.seek(std::io::SeekFrom::Start(0)).expect("seek");
+    std::io::Read::read_exact(&mut stream, &mut block).expect("read");
+    assert_eq!(&block[500..512], &[7u8; 12]);
+}
+
 /// `Stream` against a plain vector: reads and writes of any position and any length give
 /// what the vector gives, and what was written is on the device.
 #[test]

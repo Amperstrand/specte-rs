@@ -898,6 +898,13 @@ impl Crypto for RealCrypto {
             Saved::Bip85Entropy { bytes, index } => {
                 bip85::derive_hex(&self.key()?.root, bytes, index).map(|raw| bip85::hex_text(&raw)).map_err(|_| refused("Unknown error"))
             }
+            // the text of the screen of the legacy: the origin, then the key in the version
+            // of its account type where SLIP-132 has one (`XPubScreen.__init__`)
+            Saved::SingleKey { derivation } => {
+                let key = self.key()?;
+                let shown = xpub::export(&key.root, derivation, self.network, key.fingerprint()).map_err(|_| refused("Unknown error"))?;
+                Ok(format!("{}{}", shown.prefix, shown.slip132.as_deref().unwrap_or(&shown.canonical)))
+            }
         }
     }
 
@@ -1973,8 +1980,7 @@ mod files_of_the_legacy {
         assert_eq!(of(Saved::Bip85Mnemonic { words: 12, index: 1 }), include_str!("../tests/files-of-the-legacy/bip85-73c5da0a-mnemonic-12-1.txt"));
         assert_eq!(of(Saved::Bip85Wif { index: 1 }), include_str!("../tests/files-of-the-legacy/bip85-73c5da0a-wif-1.txt"));
         assert_eq!(of(Saved::Bip85Xprv { index: 1 }), include_str!("../tests/files-of-the-legacy/bip85-73c5da0a-xprv-1.txt"));
-        // no newline where the legacy writes none
-        assert!(!of(Saved::Bip85Entropy { bytes: 32, index: 1 }).contains('\n'));
+        assert_eq!(of(Saved::Bip85Entropy { bytes: 32, index: 1 }), include_str!("../tests/files-of-the-legacy/bip85-73c5da0a-hex-32-1.txt"));
         // the words of the device are the file of the mnemonic in plaintext
         assert_eq!(crypto.phrase().expect("the words"), include_str!("../tests/files-of-the-legacy/abandon.txt"));
         // without a key nothing is made
@@ -1982,12 +1988,20 @@ mod files_of_the_legacy {
         assert!(empty.saved(Saved::WalletDescriptor { wallet: "Default" }, "regtest").is_err());
     }
 
-    /// The xpub of the account at `m/84h/1h/0h` as the host reads it is the key of the file of
-    /// one key: the legacy saves what the screen shows.
+    /// The file of one key is the text of the screen of the legacy: the origin, then the key
+    /// in the version SLIP-132 gives its account type (`vpub` for BIP-84 on testnet), not the
+    /// plain `tpub` the `xpub` command answers.
     #[test]
-    fn the_one_key_is_what_the_host_reads() {
+    fn the_one_key_is_what_the_screen_of_the_legacy_shows() {
         let mut crypto = RealCrypto::new(Network::Regtest);
         crypto.load_words(WORDS).expect("loaded");
-        assert_eq!(crypto.answer("xpub", "m/84h/1h/0h", "regtest").expect("the key"), include_str!("../tests/files-of-the-legacy/73c5da0a-84h-1h-0h.txt"));
+        let file = crypto.saved(Saved::SingleKey { derivation: "m/84h/1h/0h" }, "regtest").expect("the file");
+        assert_eq!(file, include_str!("../tests/files-of-the-legacy/73c5da0a-84h-1h-0h.txt"));
+        assert!(file.starts_with("[73c5da0a/84h/1h/0h]vpub"), "{file}");
+        // the plain key is what the host reads, and it is not what the card holds
+        let plain = crypto.answer("xpub", "m/84h/1h/0h", "regtest").expect("the key");
+        assert!(plain.starts_with("tpub") && !file.contains(&plain));
+        // a trailing slash is the legacy's too (`derivation.rstrip("/")`)
+        assert_eq!(crypto.saved(Saved::SingleKey { derivation: "m/84h/1h/0h/" }, "regtest").expect("the file"), file);
     }
 }

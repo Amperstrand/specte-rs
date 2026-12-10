@@ -13,6 +13,11 @@ itself, run under CPython.
   keystore answers for the words: `get_xpub(derivation)` and `fingerprint`.
 - BIP-85: `derive_mnemonic`, `derive_wif`, `derive_xprv` and `derive_hex` of the embit the
   firmware vendors, which is the draft of BIP-85, not the published one (#171).
+- One key: what the screen of the legacy shows, as `show_xpub` and `XPubScreen.__init__` make
+  it (src/apps/xpubs/xpubs.py:282-297, src/apps/xpubs/screens.py:19-24): the origin, then the
+  key in the version SLIP-132 gives its account type where that differs from the plain one.
+  The calls are those of the legacy (`get_xpub`, `detect_version`, `to_base58`); the four lines
+  that put them together are written here, as the legacy writes them.
 - The mnemonic in plaintext: the words.
 
 The tree of the legacy is read where the harness reads its bip39 (`SPECTER_LEGACY_ROOT`,
@@ -158,14 +163,23 @@ class Legacy:
         raw = self.bip85.derive_hex(keystore.root, bytes_count, index)
         return "bip85-%s-hex-%d-%d.txt" % (fingerprint, bytes_count, index), hexlify(raw).decode().encode()
 
-    def single_key_file(self, words: str, derivation: str, shown: str) -> tuple[str, bytes]:
-        """The file of one key (src/apps/xpubs/xpubs.py:300-309): `shown` is the text of the
-        screen at the click, the key with the version of the network."""
+    def single_key_file(self, words: str, derivation: str) -> tuple[str, bytes]:
+        """The file of one key (src/apps/xpubs/xpubs.py:300-309): the text of the screen of the
+        legacy at the click, which is what `save_to_sd` returns (src/apps/xpubs/screens.py:
+        56-61): as `XPubScreen.__init__` makes it of what `show_xpub` passes (:19-24), the
+        origin and the key in the version SLIP-132 gives the account type, or in the plain
+        version where the two are the same (src/apps/xpubs/xpubs.py:284-294)."""
         keystore, _ = self.keystore(words)
         net = self.networks["regtest"]
-        xpub = keystore.get_xpub(derivation.rstrip("/"))
+        derivation = derivation.rstrip("/")
+        xpub = keystore.get_xpub(derivation)
+        ver = self.bip32.detect_version(derivation, default="xpub", network=net)
+        canonical = xpub.to_base58(net["xpub"])
+        slip132 = xpub.to_base58(ver)
+        message = slip132 if slip132 != canonical else canonical
         fingerprint = hexlify(keystore.fingerprint).decode()
-        return "%s-%s.txt" % (fingerprint, derivation[2:].replace("/", "-")), shown(net["xpub"], xpub).encode()
+        prefix = "[%s%s]" % (fingerprint, derivation[1:])
+        return "%s-%s.txt" % (fingerprint, derivation[2:].replace("/", "-")), (prefix + message).encode()
 
 
 def files_of(words: str = TEST_WORDS, network: str = "regtest") -> dict[str, bytes]:
@@ -179,10 +193,10 @@ def files_of(words: str = TEST_WORDS, network: str = "regtest") -> dict[str, byt
     files[name] = content
     name, content = legacy.account_file(words, network, 0, "ckcc")
     files[name] = content
-    for what, index in (("mnemonic", 1), ("wif", 1), ("xprv", 1)):
+    for what, index in (("mnemonic", 1), ("wif", 1), ("xprv", 1), ("entropy", 1)):
         name, content = legacy.bip85_file(words, what, index)
         files[name] = content
-    name, content = legacy.single_key_file(words, "m/84h/1h/0h", lambda version, xpub: xpub.to_base58(version))
+    name, content = legacy.single_key_file(words, "m/84h/1h/0h")
     files[name] = content
     files[f"{words.split()[0]}.txt"] = words.encode()
     return files

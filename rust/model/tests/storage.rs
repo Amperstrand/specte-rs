@@ -21,6 +21,9 @@ const BACK: &str = "\u{F053} Back";
 const CANCEL: &str = "Cancel";
 const CONFIRM: &str = "Confirm";
 const DESCRIPTOR: &str = "{\"descriptor\": \"<descriptor with checksum>\", \"label\": \"Default\"}";
+/// The file of one key with the recorded answers: the origin as the legacy builds it, and a
+/// key of the shape (the version of the account type is recorded nowhere).
+const ONE_KEY: &str = "[73c5da0a/84h/1h/0h]<xpub in the version of its account type>";
 const ACCOUNT: &str = "[73c5da0a/84h/1h/0h]<xpub>\n[73c5da0a/86h/1h/0h]<xpub>\n[73c5da0a/49h/1h/0h]<xpub>\n[73c5da0a/44h/1h/0h]<xpub>\n[73c5da0a/48h/1h/0h/1h]<xpub>\n[73c5da0a/48h/1h/0h/2h]<xpub>\n";
 
 /// The account file of the stand-in for an account: the six keys of the account.
@@ -214,12 +217,13 @@ fn to_main_menu(model: &mut Model, spec: &Spec) {
 fn the_saves_write_the_files_of_the_legacy() {
     let spec = Spec::load();
     let phrase = spec.test_mnemonic["phrase"].clone();
-    let xpub = spec.test_mnemonic["xpub_m44h1h0h"].clone();
+    // the plain key the host reads is not what the file holds: ONE_KEY is
+    let _ = spec.test_mnemonic["xpub_m44h1h0h"].clone();
     let cases = [
         ("crawl.013", "alert.wallet_exported", "Default.json", DESCRIPTOR, "Success!", "Wallet descriptor is written to\n\nDefault.json"),
         ("crawl.019", "alert.bip85_saved", "bip85-73c5da0a-mnemonic-12-1.txt", phrase.as_str(), "Success", "is saved as\n\nbip85-73c5da0a-mnemonic-12-1.txt"),
-        ("crawl.020", "alert.xpub_saved_single", "73c5da0a-84h-1h-0h.txt", xpub.as_str(), "Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"),
-        ("edge.007", "alert.xpub_saved_single", "73c5da0a-84h-1h-0h.txt", xpub.as_str(), "Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"),
+        ("crawl.020", "alert.xpub_saved_single", "73c5da0a-84h-1h-0h.txt", ONE_KEY, "Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"),
+        ("edge.007", "alert.xpub_saved_single", "73c5da0a-84h-1h-0h.txt", ONE_KEY, "Saved!", "Extended public key is saved to the file:\n\n73c5da0a-84h-1h-0h.txt"),
         ("edge.036", "alert.xpub_saved", "specter-diy-73c5da0a-0-all.txt", ACCOUNT, "Saved!", "Public keys are saved to the file:\n\nspecter-diy-73c5da0a-0-all.txt"),
         ("divergence.bip85_wif_title", "alert.bip85_saved", "bip85-73c5da0a-wif-1.txt", "<wif>", "Success", "is saved as\n\nbip85-73c5da0a-wif-1.txt"),
         ("divergence.bip85_xprv_title", "alert.bip85_saved", "bip85-73c5da0a-xprv-1.txt", "<xprv>", "Success", "is saved as\n\nbip85-73c5da0a-xprv-1.txt"),
@@ -239,11 +243,8 @@ fn the_saves_write_the_files_of_the_legacy() {
         assert!(asked.contains(&"storage.write"), "{id}: a write no filesystem took is a line of the journal");
         // the card is asked whether it is there only where a guard reads it
         assert_eq!(asked.contains(&"storage"), id != "crawl.019" && !id.starts_with("divergence."), "{id}");
-        // where the wallet makes the content it is asked (and says what it answered);
-        // the mnemonic of BIP-85 is the recorded phrase, and the one key is what the
-        // screen shows already
-        let made = !matches!(id, "crawl.020" | "edge.007");
-        assert_eq!(asked.contains(&"saved"), made, "{id}: the content comes from the wallet");
+        // the content of every file is asked of the wallet (and says what it answered)
+        assert!(asked.contains(&"saved"), "{id}: the content comes from the wallet");
     }
 }
 
@@ -253,19 +254,24 @@ fn the_saves_write_the_files_of_the_legacy() {
 fn without_a_card_the_legacy_refuses_as_it_does() {
     let spec = Spec::load();
     for (id, save, title, message) in [
-        ("crawl.013", "Save to SD card", "Wallet error", "Wallet error: SD card is not present"),
-        ("crawl.019", "Save to SD card", "Unknown error", "Unknown error: SD card is not present"),
-        ("crawl.020", SAVE_KEY, "Unknown error", "Unknown error: SD card is not present"),
-        ("edge.036", "Specter-DIY (plaintext)", "Application error", "Application error: Please insert SD card"),
-        ("divergence.bip85_wif_title", "Save to SD card", "Unknown error", "Unknown error: SD card is not present"),
+        ("crawl.013", "Save to SD card", "Wallet error", "SD card is not present"),
+        ("crawl.019", "Save to SD card", "Unknown error", "SD card is not present"),
+        ("crawl.020", SAVE_KEY, "Unknown error", "SD card is not present"),
+        ("edge.036", "Specter-DIY (plaintext)", "Application error", "Please insert SD card"),
+        ("divergence.bip85_wif_title", "Save to SD card", "Unknown error", "SD card is not present"),
     ] {
         let mut model = model_without_card(&spec, "boot");
         up_to(&mut model, &steps_of(&spec, id), save);
         let shown = click(&mut model, save);
-        // the screen of an error carries the name of the error of the legacy; its message
-        // is in the row (`error`), which the model's dynamic state does not show
-        let _ = message;
-        assert_eq!((model.state.as_str(), shown.title.as_str()), ("dyn.error", title), "{id}");
+        // the alert of the error of the legacy: its class for the title, its message under
+        // the alert of the legacy: the class of the error for the title, what the error says
+        // for the message (`gui.alert(e.NAME, "%s" % e)`)
+        assert_eq!((model.state.as_str(), shown.title.as_str(), shown.message.as_str()), ("dyn.error", title, message), "{id}");
+        // one button, OK, and it returns the device to the menu it has with its key
+        assert_eq!(shown.buttons.iter().map(|button| button.text.clone()).collect::<Vec<_>>(), vec!["OK"], "{id}");
+        click(&mut model, "OK");
+        assert_eq!(model.state, "menu.main", "{id}: OK leaves the error");
+        let _ = all(&mut model, &steps_of(&spec, id)[..0]);
         let journal = model.fallbacks();
         // the card is asked whether it is there only where a guard reads it, and then
         // says in the journal that it is the absent one
@@ -487,6 +493,28 @@ fn a_range_too_large_is_refused_by_the_card() {
     click(&mut model, "Specter-DIY (plaintext)");
     assert_eq!(model.state, "dyn.error");
     assert!(held.writes().is_empty(), "nothing was asked of the card");
+}
+
+/// A row that reads `file_exists` and saves nothing (the keystore of the flash asks whether its
+/// file is there) keeps the variable: the card answers for the rows of the card alone.
+#[test]
+fn the_flag_of_the_card_is_the_card_s_only_where_the_row_saves() {
+    let spec = Spec::load();
+    // the variable says the file is there: the flash asks, whatever the card holds
+    let (mut model, _) = model_with(&spec, "boot", Told::holding(&[("specte-wallet.json", "x")]));
+    model.vars.insert("file_exists".into(), Var::Bool(true));
+    model.state = String::from("storage.name");
+    assert_eq!(click(&mut model, "\u{F00C} Done").state, "prompt.file_exists");
+    // the variable says nothing: the row goes where it goes, and the card is not asked
+    let (mut model, _) = model_with(&spec, "boot", Told::holding(&[("specte-wallet.json", "x")]));
+    model.state = String::from("storage.name");
+    click(&mut model, "\u{F00C} Done");
+    assert_eq!(model.state, "alert.key_stored");
+    // a row of the card: the file on the card is what the guard reads, not the variable
+    let (mut model, _) = model_with(&spec, "boot", Told::holding(&[("Default.json", "old")]));
+    model.vars.insert("file_exists".into(), Var::Bool(false));
+    up_to(&mut model, &steps_of(&spec, "crawl.013"), "Save to SD card");
+    assert_eq!(click(&mut model, "Save to SD card").state, "prompt.overwrite_sd");
 }
 
 /// The card is asked only where a guard reads it, and says what it is once.

@@ -280,6 +280,11 @@ pub enum Saved<'a> {
     Bip85Xprv { index: u32 },
     /// Entropy of BIP-85, in lowercase hex (`src/apps/bip85.py:152-169`).
     Bip85Entropy { bytes: usize, index: u32 },
+    /// One key as its screen shows it: the origin `[fingerprint/path]`, then the key in
+    /// the version of its account type where SLIP-132 has one, else in the plain version
+    /// (`XPubScreen.__init__`, src/apps/xpubs/screens.py:19-24; `show_xpub`,
+    /// src/apps/xpubs/xpubs.py:284-297). `derivation` is the path without a trailing slash.
+    SingleKey { derivation: &'a str },
 }
 
 impl Saved<'_> {
@@ -292,6 +297,7 @@ impl Saved<'_> {
             Saved::Bip85Wif { .. } => "bip85 wif",
             Saved::Bip85Xprv { .. } => "bip85 xprv",
             Saved::Bip85Entropy { .. } => "bip85 entropy",
+            Saved::SingleKey { .. } => "one key",
         }
     }
 }
@@ -673,6 +679,12 @@ impl Crypto for VectorCrypto {
             Saved::Bip85Wif { .. } => String::from("<wif>"),
             Saved::Bip85Xprv { .. } => String::from("<xprv>"),
             Saved::Bip85Entropy { bytes, .. } => format!("<{bytes} bytes of entropy>"),
+            // the origin as the wallet of the legacy builds it (`show_xpub`); the key in the
+            // version of its account type is recorded nowhere in the spec
+            Saved::SingleKey { derivation } => {
+                let origin = derivation.trim_end_matches('/').trim_start_matches('m');
+                format!("[73c5da0a{origin}]<xpub in the version of its account type>")
+            }
         })
     }
 

@@ -93,9 +93,9 @@ pub struct Entry {
 /// puts the new file under the name only once it is complete (write to another name,
 /// then rename). What a loss of power can leave is the backend's to say: see the backend
 /// you build, for the window between the two steps is not the same behind every
-/// filesystem. A write that answers `Err` left the file as a reader can tell: the old
-/// bytes under the name, or no file of the name where there was none. The card is not
-/// unmounted between two calls of a session.
+/// filesystem. What a write that answers `Err` leaves is the backend's to say as well
+/// ([`crate::storage::MemoryCard`]: nothing; a backend on a card: its doc comment, where
+/// a file cut short may stay beside the name under a temporary one).
 ///
 /// Names are the legacy's: a bare file name of the root of the card, as `SDCard.open`
 /// builds it (`/sd/` and the name, src/platform.py:87-91). A card that is FAT matches

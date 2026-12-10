@@ -131,8 +131,8 @@ mod tests {
 
     /// What `embit.bip85` of the firmware gives for the test mnemonic. Each line was taken
     /// by running the module of the legacy's tree under CPython, not from this crate
-    /// (`legacy_expectations.py`, docs/research/experiments/2026-12-10-storage/): the
-    /// oracle of this module.
+    /// (`rust/board/tools/legacy_files.py`, which writes them with `--out`): the oracle of
+    /// this module.
     #[test]
     fn the_words_are_the_firmware_s_not_the_published_bip85() {
         let root = root();

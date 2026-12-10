@@ -597,14 +597,14 @@
       "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives format None, the export still runs), :199 -> :150-151. The guard is sd_absent like every other row of the :150-151 check (sd_present is false by default in both models). From the source, not recorded"
     },
     {
-            "from": "xpubs.save_format",
-            "do": "click",
-            "arg": " Back",
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": " Back",
       "when": "xpubs.export == 'range' and not sd_absent and file_exists",
       "to": "prompt.xpubs_overwrite_sd",
       "set": {
-              "format": "ckcc"
-            },
+        "format": "ckcc"
+      },
       "source": "src/apps/xpubs/xpubs.py:132-135 (Back gives no format) -> :196-199: the files are those of Cold Card and their names begin with None (:146). The row sets the format of Cold Card, which the rows of the prompt read. Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
@@ -634,14 +634,14 @@
       "source": "src/apps/xpubs/xpubs.py:102-104 -> :150-151 (raise AppError). sd_absent for the same reason as the Specter-DIY format. From the source, not recorded"
     },
     {
-            "from": "xpubs.save_format",
-            "do": "click",
-            "arg": "Specter-DIY (plaintext)",
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Specter-DIY (plaintext)",
       "when": "xpubs.export == 'account' and not sd_absent and file_exists",
       "to": "prompt.xpubs_overwrite_sd",
       "set": {
-              "format": "specter-diy"
-            },
+        "format": "specter-diy"
+      },
       "source": "src/apps/xpubs/xpubs.py:102-104 -> :153-157 (save_all_to_sd: the card mounted, then the question), :398-401 (the format). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
@@ -656,14 +656,14 @@
       "source": "src/apps/xpubs/xpubs.py:400-401, :104 -> :145-148 (specter-diy-<fingerprint>-<account>-all.txt), :158-161, then :139 (return False ends the app loop, src/specter.py:376) after the Alert('Saved!', button_text='Close') of :105-110. Recorded (session 25, edge.036 step 6: 'Saved!' with the single button 'Close' after 'Export all keys for this account'). The guard is sd_absent, not sd_present: the legacy simulator emulates the card, so the save succeeds without SD hardware"
     },
     {
-            "from": "xpubs.save_format",
-            "do": "click",
-            "arg": "Cold Card (json)",
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Cold Card (json)",
       "when": "xpubs.export == 'account' and not sd_absent and file_exists",
       "to": "prompt.xpubs_overwrite_sd",
       "set": {
-              "format": "ckcc"
-            },
+        "format": "ckcc"
+      },
       "source": "src/apps/xpubs/xpubs.py:102-104 -> :153-157 (save_all_to_sd: the card mounted, then the question), :402-403 (the format). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
@@ -678,14 +678,14 @@
       "source": "src/apps/xpubs/xpubs.py:402-403, :104 -> :145-148 (ckcc-<fingerprint>-<account>-all.json), :158-161, :105-110 Alert('Saved!', button_text='Close'): the same alert for both formats. Not recorded: the recording's 'Cold Card (json)' -> 'Success!' edge was taken after 'Export multiple accounts'. The crawl merges both 'Select a format' screens into one node, so crawl.010 and edge.038 pair that session-26 edge with the session-25 path and expect 'Success!' where the firmware shows this alert: the 'Success!' alerts exist only in export_multiple_accounts_xpubs (:190, :201; spec/legacy/inventory.json)"
     },
     {
-            "from": "xpubs.save_format",
-            "do": "click",
-            "arg": "Specter-DIY (plaintext)",
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Specter-DIY (plaintext)",
       "when": "xpubs.export == 'range' and file_exists",
       "to": "prompt.xpubs_overwrite_sd",
       "set": {
-              "format": "specter-diy"
-            },
+        "format": "specter-diy"
+      },
       "source": "src/apps/xpubs/xpubs.py:132-135 -> :175-195 (export_multiple_accounts_xpubs: one file for the range, :180-184). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
@@ -709,14 +709,14 @@
       "source": "src/apps/xpubs/xpubs.py:132-135 -> :199 -> :150-151 (raise AppError). sd_absent instead of sd_present, as for the single-account rows: the models start with sd_present false and the legacy simulator emulates the card, so the recorded save of session 26 succeeds without SD hardware"
     },
     {
-            "from": "xpubs.save_format",
-            "do": "click",
-            "arg": "Cold Card (json)",
+      "from": "xpubs.save_format",
+      "do": "click",
+      "arg": "Cold Card (json)",
       "when": "xpubs.export == 'range' and not sd_absent and file_exists",
       "to": "prompt.xpubs_overwrite_sd",
       "set": {
-              "format": "ckcc"
-            },
+        "format": "ckcc"
+      },
       "source": "src/apps/xpubs/xpubs.py:132-135 -> :196-199 (one file per account, through save_all_to_sd and its question, :153-157). Prompt(\"Overwrite?\", message=\"File %s already exists on the SD card. Overwrite?\" % filename). The file is the one the row without the prompt writes, so the guard asks the card for its name. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
@@ -747,8 +747,8 @@
       "when": "xpubs.export == 'account'",
       "to": "menu.main",
       "set": {
-              "stack": "clear"
-            },
+        "stack": "clear"
+      },
       "source": "src/apps/xpubs/xpubs.py:156-157 (return: no file, no alert), then :139 (return False ends the app loop). From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {
@@ -758,8 +758,8 @@
       "when": "xpubs.export == 'range' and format != 'ckcc'",
       "to": "menu.main",
       "set": {
-              "stack": "clear"
-            },
+        "stack": "clear"
+      },
       "source": "src/apps/xpubs/xpubs.py:183-184 (return: no file, no alert), then :139. From the source, not recorded: no recording reaches it, because the card of the legacy simulator is always empty"
     },
     {

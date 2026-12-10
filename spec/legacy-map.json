@@ -48,9 +48,9 @@
    "total": 47
   },
   "stories": 131,
-  "states": 108,
+  "states": 111,
   "states_exercised": 73,
-  "transitions": 272,
+  "transitions": 291,
   "transitions_exercised": 123,
   "renderer": {
    "templates": 23,
@@ -72,6 +72,7 @@
   "port_map": {
    "done": 94,
    "no test": 53,
+   "unmapped": 3,
    "no ui element": 1
   }
  },
@@ -167,6 +168,7 @@
       "numeric.bip85_bytes",
       "numeric.bip85_index",
       "prompt.backup",
+      "prompt.bip85_overwrite_sd",
       "prompt.setlabel"
      ],
      "transitions": [
@@ -189,6 +191,8 @@
       "numeric.bip85_index: key ",
       "prompt.backup: click Cancel",
       "prompt.backup: click Confirm",
+      "prompt.bip85_overwrite_sd: click Cancel",
+      "prompt.bip85_overwrite_sd: click Confirm",
       "prompt.set_mnemonic: click Cancel",
       "prompt.setlabel: click Cancel",
       "prompt.setlabel: click Confirm"
@@ -231,13 +235,14 @@
       "states:numeric.bip85_bytes": "done",
       "states:numeric.bip85_index": "done",
       "states:prompt.backup": "done",
+      "states:prompt.bip85_overwrite_sd": "unmapped",
       "states:prompt.setlabel": "no test",
       "menus:bip85.menu": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 1 no test"
+     "port/map.json: 1 no test, 1 unmapped"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -1873,6 +1878,7 @@
       "numeric.account",
       "numeric.account_end",
       "numeric.account_start",
+      "prompt.xpubs_overwrite_sd",
       "wallet.name_input",
       "xpubs.create_wallet",
       "xpubs.menu",
@@ -1889,6 +1895,8 @@
       "numeric.account: key ",
       "numeric.account_end: key ",
       "numeric.account_start: key ",
+      "prompt.xpubs_overwrite_sd: click Cancel",
+      "prompt.xpubs_overwrite_sd: click Confirm",
       "wallet.name_input: click  Back",
       "wallet.name_input: key  Done",
       "xpub.show: click Close",
@@ -1958,6 +1966,7 @@
       "states:numeric.account": "done",
       "states:numeric.account_end": "done",
       "states:numeric.account_start": "done",
+      "states:prompt.xpubs_overwrite_sd": "unmapped",
       "states:wallet.name_input": "done",
       "states:xpubs.create_wallet": "done",
       "states:xpubs.menu": "done",
@@ -1971,7 +1980,7 @@
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 5 no test"
+     "port/map.json: 5 no test, 1 unmapped"
     ],
     "legacy_quirks": 0,
     "notes": [

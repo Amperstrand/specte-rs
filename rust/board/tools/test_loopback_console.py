@@ -80,10 +80,6 @@ class BehindThePty(unittest.TestCase):
                 dev.end()
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
 class TheCard(unittest.TestCase):
     """The card flag: every connection gets a copy of the image, so a fresh device has a
     fresh card."""
@@ -111,6 +107,10 @@ class TheCard(unittest.TestCase):
             self.assertEqual((one.read_bytes(), two.read_bytes()), (b"the volume", b"the volume"), "each is the image")
             third = Path(cards.for_connection()[2][len(loopback_console.CARD_FLAG):])
             self.assertEqual(third.name, "0003.img")
+            # a connection that is over takes its card with it, unless the run keeps them
+            cards.done(first)
+            self.assertFalse(one.exists(), "the card of a connection gone with it")
+            self.assertTrue(two.exists(), "and not the one of another")
             cards.close()
             self.assertFalse(one.exists(), "the copies go with the run")
 
@@ -120,3 +120,7 @@ class TheCard(unittest.TestCase):
     def test_the_example_reads_the_flag_the_tool_passes(self) -> None:
         source = EXAMPLE.read_text()
         self.assertIn('arg.strip_prefix("--sd=")', source)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

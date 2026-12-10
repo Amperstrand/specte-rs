@@ -134,6 +134,7 @@ TO = {
     "BIP-85 mnemonic": way(card_drives.to_bip85_save),
     "BIP-85 WIF": lambda loop: card_drives.to_bip85_save(loop.click, loop.command, "WIF key (single private key)"),
     "mnemonic in plaintext": way(card_drives.to_mnemonic_plaintext),
+    "mnemonic": way(card_drives.to_mnemonic_save),
 }
 
 
@@ -204,7 +205,7 @@ class TheTools(unittest.TestCase):
         self.assertEqual(sorted(files), sorted([
             "Default.json", "specter-diy-73c5da0a-0-all.txt", "ckcc-73c5da0a-0-all.json",
             "bip85-73c5da0a-mnemonic-12-1.txt", "bip85-73c5da0a-wif-1.txt", "bip85-73c5da0a-xprv-1.txt",
-            "73c5da0a-84h-1h-0h.txt", "abandon.txt",
+            "bip85-73c5da0a-hex-32-1.txt", "73c5da0a-84h-1h-0h.txt", "abandon.txt",
         ]))
         # no newline at the end of a text the legacy writes in one `write`, one after every
         # line of the account file of Specter-DIY
@@ -216,6 +217,11 @@ class TheTools(unittest.TestCase):
         # BIP-85 as the firmware derives it (#171): the draft of its embit
         self.assertEqual(files["bip85-73c5da0a-mnemonic-12-1.txt"],
                          b"sing slogan bar group gauge sphere rescue fossil loyal vital model desert")
+        # the one key is the text of the screen: the origin, then the key in the version of
+        # its account type (vpub: BIP-84 on testnet), as `save_to_sd` returns it
+        self.assertTrue(files["73c5da0a-84h-1h-0h.txt"].startswith(b"[73c5da0a/84h/1h/0h]vpub"), files["73c5da0a-84h-1h-0h.txt"])
+        self.assertEqual(len(files["73c5da0a-84h-1h-0h.txt"]), 131)
+        self.assertEqual(files["bip85-73c5da0a-hex-32-1.txt"], b"1cbcb9200cc786c83bc6307b112d113fb1f8426ca52aa1acdad4bb8b29a52169")
         cold = json.loads(files["ckcc-73c5da0a-0-all.json"])
         self.assertEqual((cold["xfp"], cold["account"], cold["chain"]), ("73c5da0a", 0, "XTN"))
         self.assertEqual(list(cold)[:4], ["xpub", "xfp", "account", "chain"])
@@ -256,7 +262,6 @@ class TheCardOfTheLoopback(unittest.TestCase):
         finally:
             loop.close()
         wanted = legacy_files.files_of()
-        wanted.pop("bip85-73c5da0a-xprv-1.txt")  # not on this way
         self.assertEqual(
             {entry.name: entry.size for entry in sdcard.list_(image)},
             {name: len(content) for name, content in wanted.items()},
@@ -293,19 +298,25 @@ class TheCardOfTheLoopback(unittest.TestCase):
                 loop.close()
 
     def test_a_corrupt_image_shows_an_error_and_no_success(self):
+        """A card with no boot sector: the card is there, and no save reaches it."""
         image = self.image()
         damaged = bytearray(image.read_bytes())
         damaged[:512] = bytes(512)  # the boot sector, gone
         image.write_bytes(damaged)
         before = image.read_bytes()
-        loop = unlocked(f"--sd={image}")
-        try:
-            self.assertIs(loop.control("!status")["sd"], True, "the card is in the slot")
-            shown = TO["wallet"](loop)
-            self.assertEqual(shown["title"], "Unknown error")
-            self.assertNotIn("Success", shown["title"])
-        finally:
-            loop.close()
+        first = True
+        # the card is there: the check of the apps lets every save by, and each fails in the
+        # mount, as in the legacy (an error it did not expect)
+        for save in ("wallet", "single key", "account", "BIP-85 mnemonic", "mnemonic"):
+            loop = unlocked(f"--sd={image}")
+            try:
+                if first:
+                    self.assertIs(loop.control("!status")["sd"], True, "the card is in the slot")
+                    first = False
+                shown = TO[save](loop)
+                self.assertEqual(shown["title"], "Unknown error", save)
+            finally:
+                loop.close()
         self.assertEqual(image.read_bytes(), before, "nothing was written to the card")
 
     def test_an_image_with_no_room_shows_an_error_and_no_success(self):

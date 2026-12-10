@@ -18,7 +18,7 @@ cargo build -q -p specte-device --example loopback --target x86_64-unknown-linux
 BIN=$CARGO_TARGET_DIR/x86_64-unknown-linux-gnu/debug/examples/loopback
 mkdir -p "$KEEP/recorded" "$KEEP/edges"
 cp "$BIN" "$KEEP/loopback-$LABEL"
-"$CHECKOUT/.venv/bin/python" "$CHECKOUT/rust/board/tools/sdcard.py" make "$KEEP/seed.img" || exit 1
+"$CHECKOUT/.venv/bin/python" "$CHECKOUT/rust/board/tools/sdcard.py" make "$KEEP/seed.img" --size 8 || exit 1
 "$CHECKOUT/.venv/bin/python" "$CHECKOUT/rust/board/tools/loopback_console.py" --loopback "$KEEP/loopback-$LABEL" --real --sd "$KEEP/seed.img" --sd-keep "$KEEP/recorded/images" --port 7101 --quiet > "$KEEP/recorded/console.out" 2>&1 &
 C1=$!
 "$CHECKOUT/.venv/bin/python" "$CHECKOUT/rust/board/tools/loopback_console.py" --loopback "$KEEP/loopback-$LABEL" --real --sd "$KEEP/seed.img" --sd-keep "$KEEP/edges/images" --port 7102 --quiet > "$KEEP/edges/console.out" 2>&1 &

@@ -85,11 +85,21 @@ def check_file(kind: str, name: str, content: bytes, embit) -> list[str]:
             if content.endswith(b"\n"):
                 wrong.append("a newline at the end, where the legacy writes none")
         elif kind == "one key":
+            # the text of the screen of the legacy: the origin, then the key in the version
+            # SLIP-132 gives its account type (src/apps/xpubs/screens.py:19-24)
             if content.endswith(b"\n"):
                 wrong.append("a newline at the end, where the legacy writes none")
-            account = embit.bip32.HDKey.from_string(content.decode("ascii"))
-            if (account.depth, account.child_number, account.is_private) != (3, HARDENED, False):
-                wrong.append("not the public key of an account at depth 3")
+            shown = re.fullmatch(r"\[([0-9a-f]{8})/84h/1h/0h\]([A-Za-z0-9]+)", content.decode("ascii"))
+            if shown is None:
+                wrong.append("not [fingerprint/84h/1h/0h]key")
+            else:
+                account = embit.bip32.HDKey.from_string(shown.group(2))
+                if (account.depth, account.child_number, account.is_private) != (3, HARDENED, False):
+                    wrong.append("not the public key of an account at depth 3")
+                if not shown.group(2).startswith("vpub"):
+                    wrong.append("not in the version of BIP-84 on testnet")
+                if not name.startswith(shown.group(1)):
+                    wrong.append("the fingerprint in the file is not the one in its name")
         elif kind == "every key of the account":
             lines = content.decode("ascii").splitlines()
             if len(lines) != 6 or not content.endswith(b"\n"):

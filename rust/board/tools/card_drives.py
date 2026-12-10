@@ -82,10 +82,10 @@ def back_from_account(click, screen) -> None:
 
 
 def to_bip85_save(click, command, item: str = "12-word mnemonic", index: str = "1") -> dict:
+    """A mnemonic of BIP-85, or a WIF or an xprv: the index is asked, then the screen that saves."""
     click("Deterministic derivation (BIP-85)")
     click(item)
-    command(json.dumps({"cmd": "digits", "value": index}))
-    command(json.dumps({"cmd": "key", "value": OK}))
+    _entry(click, command, index)
     return click("Save to SD card")
 
 
@@ -122,11 +122,28 @@ def back_from_mnemonic(click, screen) -> None:
     assert main_menu(screen()), screen()
 
 
+def to_bip85_entropy_save(click, command, index: str = "1", bytes_count: str = "32") -> dict:
+    """Raw entropy of BIP-85: the index is asked first, as for every item of the app, then the
+    count of bytes (src/apps/bip85.py:92-100, then :152-163)."""
+    click("Deterministic derivation (BIP-85)")
+    click("Raw entropy (16-64 bytes)")
+    _entry(click, command, index)
+    _entry(click, command, bytes_count)
+    return click("Save to SD card")
+
+
+def _entry(click, command, entry: str) -> None:
+    """What is typed on a numeric screen, then its OK."""
+    for digit in entry:
+        command(json.dumps({"cmd": "digits", "value": digit}))
+    command(json.dumps({"cmd": "key", "value": OK}))
+
+
 def every_save(click, command, screen, fingerprint: str, first_word: str) -> dict[str, dict]:
     """Every save of the way of the tests, each from the main menu and back: the descriptor of
-    the wallet, one key, every key of an account in both formats, a mnemonic and a WIF of
-    BIP-85, and the mnemonic in plaintext. Said: the alert of each save, by the name of the
-    file the legacy writes."""
+    the wallet, one key, every key of an account in both formats, a mnemonic, a WIF, an xprv
+    and entropy of BIP-85, and the mnemonic in plaintext. Said: the alert of each save, by
+    the name of the file the legacy writes."""
     alerts = {}
     alerts["Default.json"] = to_wallet_save(click, command)
     back_from_wallet(click, screen)
@@ -139,6 +156,10 @@ def every_save(click, command, screen, fingerprint: str, first_word: str) -> dic
     alerts[f"bip85-{fingerprint}-mnemonic-12-1.txt"] = to_bip85_save(click, command)
     back_from_bip85(click, screen)
     alerts[f"bip85-{fingerprint}-wif-1.txt"] = to_bip85_save(click, command, "WIF key (single private key)")
+    back_from_bip85(click, screen)
+    alerts[f"bip85-{fingerprint}-xprv-1.txt"] = to_bip85_save(click, command, "Master private key (xprv)")
+    back_from_bip85(click, screen)
+    alerts[f"bip85-{fingerprint}-hex-32-1.txt"] = to_bip85_entropy_save(click, command)
     back_from_bip85(click, screen)
     alerts[f"{first_word}.txt"] = to_mnemonic_save(click, command)
     back_from_mnemonic(click, screen)

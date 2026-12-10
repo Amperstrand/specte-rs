@@ -49,10 +49,10 @@ impl<B> Slot<B> {
 ///
 /// **What a loss of power can leave** (the promise of [`Storage::write`] is kept, and this
 /// is what is beside it). A file is written under `<name>.tmp`, with its whole content, and
-/// put under its name only once that is on the device. The `fatfs` of 0.3.6 renames in two
-/// steps where the name is taken already: the old file is removed, then the new one is
-/// renamed; and a rename of its own marks the old entries deleted before it writes the new
-/// ones. So a loss of power can leave:
+/// put under its name only once that is on the device. The `fatfs` of 0.3.6 refuses to
+/// rename onto a name that is taken (`AlreadyExists`), so the old file is removed first and
+/// the new one renamed after; and its rename marks the old entries deleted before it writes
+/// the new ones. So a loss of power can leave:
 ///
 /// - the file as it was, and beside it `<name>.tmp` (whole, or an empty or short file: the
 ///   write of the temporary file was under way, and its directory entry still says what it

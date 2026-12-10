@@ -103,15 +103,26 @@ class Cards:
         self.command = command
         self.keep = keep
         self.cards = 0
+        self.lock = threading.Lock()
         self.temporary = None if keep is not None else tempfile.TemporaryDirectory(prefix="loopback-sd-")
 
     def for_connection(self) -> list[str]:
-        """The command of the devices of one connection, with the card that is theirs."""
-        self.cards += 1
+        """The command of the devices of one connection, with the card that is theirs. A
+        connection comes with its own thread: the count is taken under a lock."""
+        with self.lock:
+            self.cards += 1
+            number = self.cards
         folder = self.keep if self.keep is not None else Path(self.temporary.name)
-        copy = folder / f"{self.cards:04d}.img"
+        copy = folder / f"{number:04d}.img"
         copy.write_bytes(self.seed.read_bytes())
         return [CARD_FLAG + str(copy) if arg.startswith(CARD_FLAG) else arg for arg in self.command]
+
+    def done(self, command: list[str]) -> None:
+        """The connection is over: its card goes with it, unless the run keeps the cards."""
+        if self.keep is None:
+            for arg in command:
+                if arg.startswith(CARD_FLAG):
+                    Path(arg[len(CARD_FLAG):]).unlink(missing_ok=True)
 
     def close(self) -> None:
         if self.temporary is not None:
@@ -175,7 +186,8 @@ def serve(conn: socket.socket, command: list[str], log, cards: Cards | None = No
     """One connection: what comes from the client goes to the device, a line at a time; what the
     device says goes to the client. A device that ended is started again at once. The devices
     of a connection share one card."""
-    dev = Device(cards.for_connection() if cards is not None else command)
+    command = cards.for_connection() if cards is not None else command
+    dev = Device(command)
     log(f"device up ({dev.starts})")
     pending = b""
     try:
@@ -212,6 +224,8 @@ def serve(conn: socket.socket, command: list[str], log, cards: Cards | None = No
         pass
     finally:
         dev.end()
+        if cards is not None:
+            cards.done(command)
         try:
             conn.close()
         except OSError:
