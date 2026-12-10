@@ -1,0 +1,606 @@
+#!/usr/bin/env python3
+"""What tools/research/mutate_model.py refuses, counts and returns, on a fake cargo and fake test
+executables (nothing is built, and no test of the crate runs here).
+
+  .venv/bin/python tools/research/test_mutate_model.py
+
+Each test is a rule of the tool (#61), and fails on the tool as it was before them:
+`MUTATE_MODEL_UNDER_TEST=<the old file> .venv/bin/python tools/research/test_mutate_model.py`.
+The fake cargo answers from `FAKE_CARGO` (`ok`, `error`, `hang`, `docfail`); the fake test
+executables answer from `FAKE_MUT` once the sources of the worker differ from the checkout
+(`pass`, `fail`, `fail-story`, `panic`, `hang`, `crash`), and from `FAKE_CONTROL` on the
+unmutated model (`FAKE_END_CONTROL` for its second run, the last). A fake Robot writes what
+the harness writes against its working directory (`MUTATE_MODEL_PROBE/`).
+"""
+from __future__ import annotations
+
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+from pathlib import Path
+from unittest import mock
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+if os.environ.get("MUTATE_MODEL_UNDER_TEST"):
+    _spec = importlib.util.spec_from_file_location("mutate_model_under_test", os.environ["MUTATE_MODEL_UNDER_TEST"])
+    mm = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(mm)
+    mm.ROOT, mm.RUST, mm.SRC = REPO, REPO / "rust", REPO / "rust" / "model" / "src"
+    mm.GATE_DEFAULT = [REPO / "spec/stories/legacy_v1.json", REPO / "spec/stories/recorded.json"]
+else:
+    import mutate_model as mm  # noqa: E402
+
+PROBE = "MUTATE_MODEL_PROBE"
+
+FAKE_CARGO = r'''#!/usr/bin/env python3
+import json, os, sys, time
+a = sys.argv[1:]
+here = os.path.dirname(os.path.abspath(__file__))
+mode = os.environ.get("FAKE_CARGO", "ok")
+w = os.path.dirname(os.environ.get("CARGO_TARGET_DIR", "/none/target"))
+pristine = os.environ.get("FAKE_PRISTINE")
+src = os.path.join(w, "rust", "model", "src")
+def mutated():
+    return any(os.path.isfile(os.path.join(src, f)) and open(os.path.join(src, f), "rb").read() != open(os.path.join(pristine, f), "rb").read()
+               for f in os.listdir(pristine))
+if mode == "error-on-mutant":
+    mode = "error" if mutated() else "ok"
+if mode == "hang-on-mutant":
+    mode = "hang" if mutated() else "ok"
+ERROR = {"reason": "compiler-message", "message": {"level": "error",
+        "rendered": "error[E0308]: mismatched types\n --> rust/model/src/lib.rs:9:5\n  |\n9 |     let x: bool = 1;\n  |                 ^ expected `bool`, found integer\n"}}
+if a[0] == "build":
+    if mode == "error":
+        print(json.dumps(ERROR)); sys.exit(101)
+    os.makedirs(os.path.join(w, "target", "debug"), exist_ok=True)
+    binary = os.path.join(w, "target", "debug", "specte-sim")
+    open(binary, "w").write("#!/bin/sh\nexit 0\n"); os.chmod(binary, 0o755)
+    print(json.dumps({"reason": "compiler-artifact", "profile": {"test": False}, "target": {"name": "specte-sim"}, "executable": binary}))
+    sys.exit(0)
+if "--doc" in a:
+    if mode == "docfail":
+        print("error: could not document `specte-model`", file=sys.stderr); sys.exit(101)
+    print("   Doc-tests specte_model\nrunning 0 tests\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s")
+    sys.exit(0)
+if mode == "error":
+    print(json.dumps(ERROR)); sys.exit(101)
+if mode == "hang":
+    time.sleep(60)
+names = [a[i + 1] for i, x in enumerate(a) if x == "--test"] + (["specte_model"] if "--lib" in a else [])
+for n in names:
+    print(json.dumps({"reason": "compiler-artifact", "profile": {"test": True}, "target": {"name": n},
+                      "executable": os.path.join(here, "exe-" + n)}))
+sys.exit(0)
+'''
+
+FAKE_EXE = r'''#!/usr/bin/env python3
+import json, os, sys, time
+me = os.path.basename(sys.argv[0]).split("-", 1)[1]
+args = sys.argv[1:]
+w = os.path.dirname(os.environ.get("CARGO_TARGET_DIR", "/none/target"))
+pristine = os.environ["FAKE_PRISTINE"]
+src = os.path.join(w, "rust", "model", "src")
+tests = {"stories": ["stories_replay_in_the_model"], "specte_model": ["lib_alpha", "lib_beta"],
+         "crypto": ["crypto_alpha", "crypto_beta"], "session_authz": ["authz_alpha", "authz_beta"]}[me]
+victim = tests[-1]
+def mutated():
+    for f in os.listdir(pristine):
+        p = os.path.join(src, f)
+        if os.path.isfile(p) and open(p, "rb").read() != open(os.path.join(pristine, f), "rb").read():
+            return True
+    return False
+exact = args[args.index("--exact") + 1] if "--exact" in args else None
+if mutated():
+    mode = os.environ.get("FAKE_MUT", "pass")
+else:
+    # the controls are counted by the runs of whole executables (not the listings of their tests,
+    # nor a test run alone): FAKE_PER_ROUND of them make one control
+    mark = os.path.join(w, "controls")
+    n = int(open(mark).read()) if os.path.exists(mark) else 0
+    if not exact and "--list" not in args:
+        n += 1
+        open(mark, "w").write(str(n))
+    mode = os.environ.get("FAKE_CONTROL", "pass")
+    if n > int(os.environ.get("FAKE_PER_ROUND", "1")):
+        mode = os.environ.get("FAKE_END_CONTROL", mode)
+story = os.environ.get("SPECTE_MUTANT_STORY")
+if story and me == "stories":
+    first = json.load(open(os.path.join(w, "rust", "model", "spec.json")))["stories"][0]["id"]
+    bad = "crawl.010" if mode == "fail-story" else first
+    if mode in ("fail", "fail-story", "panic", "standin") and story != bad:
+        mode = "pass"
+if "--list" in args:
+    for t in tests:
+        print(t + ": test")
+    sys.exit(0)
+run = [exact] if exact else tests
+def verdict(t):
+    if mode == "hang":
+        return "hang" if t == victim else "ok"
+    return "FAILED" if mode != "pass" and t == victim else "ok"
+lines = ["running %d test%s" % (len(run), "" if len(run) == 1 else "s")]
+res = []
+for t in run:
+    if mode == "crash" and t == victim:
+        print("\n".join(lines)); sys.stdout.flush(); os.kill(os.getpid(), 9)
+    v = verdict(t)
+    if v == "hang":
+        time.sleep(60)
+    lines.append("test %s ... %s" % (t, v)); res.append((t, v))
+print("\n".join(lines))
+bad = [(t, v) for t, v in res if v == "FAILED"]
+if bad:
+    print("\nfailures:\n")
+    for t, v in bad:
+        body = ""
+        if mode == "fail-story" and me == "stories":
+            body = ('  - crawl.010 step 3: screen: expected "menu", model shows "alert"\n'
+                    '  - crawl.011 step 4: button "Back" missing; model buttons ["OK"]\n')
+        if mode == "standin" and me == "stories":
+            body = ('1 story step(s) failed:\n'
+                    '  - crawl.011 passes through 2 stand-ins; tests/fallbacks.json keeps 1\n')
+        if mode == "panic":
+            body = ("thread '%s' panicked at rust/model/src/lib.rs:100:20:\n"
+                    "index out of bounds: the len is 8 but the index is 8" % t)
+        print("---- %s stdout ----\n%s\n" % (t, body))
+    print("failures:\n")
+    for t, v in bad:
+        print("    %s" % t)
+print("\ntest result: %s. %d passed; %d failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+      % ("FAILED" if bad else "ok", len(res) - len(bad), len(bad)))
+sys.exit(101 if bad else 0)
+'''
+
+ROBOT_TESTS = ["wallets.rename", "wallets.rename.drop_text"]
+
+
+class Tool(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.scratch = self.tmp / "scratch"
+        fake = self.tmp / "bin"
+        fake.mkdir()
+        (fake / "cargo").write_text(FAKE_CARGO)
+        for target in ("stories", "specte_model", "crypto", "session_authz"):
+            (fake / f"exe-{target}").write_text(FAKE_EXE)
+        for p in fake.iterdir():
+            p.chmod(0o755)
+        patcher = mock.patch.dict(os.environ, os.environ.copy(), clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.set_env("PATH", f"{fake}{os.pathsep}{os.environ.get('PATH', '')}")
+        self.set_env("FAKE_PRISTINE", str(mm.SRC))
+        self.robot_plan: dict = {}
+        self.robot_calls: list = []
+        # what a tool without the rules leaves inside the checkout goes, and nothing else does
+        self.preexisting = {name: (mm.ROOT / name).exists() for name in (PROBE, "mutants-refused.json", "mutants.json", "build/mutate-refused-inside", "build/mutate-refused-link")}
+        self.build_was = (mm.ROOT / "build").exists()
+        self.addCleanup(self.clean_checkout)
+
+    def clean_checkout(self) -> None:
+        for name, had in self.preexisting.items():
+            p = mm.ROOT / name
+            if had:
+                continue
+            shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
+        if not self.build_was:
+            try:
+                (mm.ROOT / "build").rmdir()
+            except OSError:
+                pass
+
+    def set_env(self, key: str, value: str) -> None:
+        os.environ[key] = value
+        self.addCleanup(os.environ.pop, key, None)
+
+    def tool(self, *argv) -> tuple:
+        out, err = io.StringIO(), io.StringIO()
+        old = sys.argv
+        sys.argv = ["mutate_model.py", *[str(x) for x in argv]]
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                try:
+                    rc = mm.main()
+                except SystemExit as e:
+                    rc = e.code
+        finally:
+            sys.argv = old
+        return rc, out.getvalue(), err.getvalue()
+
+    def mutants(self, count: int, file: str = "lib.rs") -> list[dict]:
+        """`count` real sites of a file of the model, as `enumerate` lists them."""
+        src = (mm.SRC / file).read_text(encoding="utf-8")
+        rows = []
+        for start, end, repl, kind in mm.scan(src):
+            line = src.count("\n", 0, start) + 1
+            col = start - (src.rfind("\n", 0, start) + 1) + 1
+            rows.append({"id": f"{file}:{line}:{col}:{kind}", "file": file, "line": line, "col": col, "kind": kind,
+                         "orig": src[start:end], "repl": repl, "text": src.splitlines()[line - 1].strip()})
+            if len(rows) == count:
+                break
+        return rows
+
+    def write_mutants(self, rows: list[dict]) -> Path:
+        path = self.tmp / "mutants.json"
+        path.write_text(json.dumps(rows), encoding="utf-8")
+        return path
+
+    def write_results(self, rows: list[dict], name: str = "results.jsonl") -> None:
+        self.scratch.mkdir(parents=True, exist_ok=True)
+        (self.scratch / name).write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+    @staticmethod
+    def row(m: dict, outcome: str, failing=()) -> dict:
+        return {"id": m["id"], "file": m["file"], "line": m["line"], "kind": m["kind"], "outcome": outcome, "failing": list(failing)}
+
+    @staticmethod
+    def rows_of(path: Path) -> list[dict]:
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+    def the(self, path: Path, ident: str) -> dict:
+        return next(r for r in self.rows_of(path) if r["id"] == ident)
+
+    def fake_subprocess(self, robot=None):
+        """The tool's `subprocess`: cargo is the fake on the PATH, anything else is `robot`."""
+        real = subprocess.run
+
+        def run(cmd, *args, **kw):
+            if Path(cmd[0]).name != "netns-exec":
+                return real(cmd, *args, **kw)  # cargo and git are what the PATH gives
+            return robot(cmd, **kw)
+
+        stub = types.SimpleNamespace(run=run, TimeoutExpired=subprocess.TimeoutExpired, CompletedProcess=subprocess.CompletedProcess)
+        return mock.patch.object(mm, "subprocess", stub)
+
+    def robot(self, cmd, cwd=None, env=None, timeout=None, **kw):
+        """What the run of a Robot suite is: it writes what the harness writes against its working
+        directory, then the statuses the plan gives the run (`TIMEOUT` is a hang)."""
+        outdir = Path(cmd[cmd.index("--outputdir") + 1])
+        statuses = self.robot_plan.get(outdir.name, {})
+        self.robot_calls.append((list(cmd), cwd))
+        (Path(cwd) / PROBE).mkdir(parents=True, exist_ok=True)
+        (Path(cwd) / PROBE / "rust-sim.log").write_text("the log of the simulator\n")
+        if "TIMEOUT" in statuses.values():
+            raise subprocess.TimeoutExpired(cmd, timeout)
+        xml = '<robot generator="Robot 7.0"><suite name="X" id="s1">'
+        for t in ROBOT_TESTS:
+            if statuses.get(t) != "MISSING":  # a missing test is one the run never came to
+                xml += f'<test id="t1" name="{t}"><status status="{statuses.get(t, "PASS")}"></status></test>'
+        (outdir / "output.xml").write_text(xml + "</suite></robot>")
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+
+class WritesNothingIntoTheCheckout(Tool):
+    def test_a_robot_run_runs_outside_the_checkout(self):
+        """#61 defect 1: Robot ran with the checkout as its working directory, and the harness
+        wrote `artifacts/` there on every start of the simulator."""
+        outdir = self.tmp / "vout" / "control"
+        suite = self.tmp / "suite.robot"
+        suite.write_text("*** Test Cases ***\n")
+        with self.fake_subprocess(self.robot):
+            res = mm.robot_run(outdir, self.tmp / "specte-sim", suite, "wallets.rename*", 10)
+        cmd, cwd = self.robot_calls[0]
+        self.assertEqual(Path(cwd), outdir, "Robot must run in the scratch, not in the checkout")
+        self.assertFalse((mm.ROOT / PROBE).exists(), "what the run wrote is inside the checkout")
+        self.assertEqual(cmd[cmd.index("--pythonpath") + 1], str(mm.ROOT / "python"), "the pythonpath must be absolute: it is read from another directory")
+        self.assertEqual(res["wallets.rename"], ("PASS", ""))
+
+    def test_a_scratch_inside_the_checkout_is_refused(self):
+        """#61 defect 2: no path was checked against the repository."""
+        inside = mm.ROOT / "build" / "mutate-refused-inside"
+        rc, _, err = self.tool("run", "--scratch", inside, "--jobs", "1")
+        self.assertEqual((rc, inside.exists()), (2, False), err)
+        link = self.tmp / "link"
+        link.symlink_to(mm.ROOT / "build" / "mutate-refused-link", target_is_directory=True)
+        rc, _, err = self.tool("run", "--scratch", link, "--jobs", "1")
+        self.assertEqual((rc, (mm.ROOT / "build" / "mutate-refused-link").exists()), (2, False), "a link into the checkout is inside it")
+        for sub in ("others", "variants"):
+            rc, _, _ = self.tool(sub, "--scratch", inside, "--robot", "x.robot", "--jobs", "1")
+            self.assertEqual(rc, 2, sub)
+
+    def test_enumerate_writes_nothing_into_the_checkout(self):
+        """#61 defect 2: `enumerate` wrote `mutants.json` into the root without `--out`."""
+        out = mm.ROOT / "mutants-refused.json"
+        rc, _, err = self.tool("enumerate", "--files", "page.rs", "--out", out)
+        self.assertEqual((rc, out.exists()), (2, False), err)
+        here = os.getcwd()
+        os.chdir(mm.ROOT)
+        try:
+            rc, _, err = self.tool("enumerate", "--files", "page.rs")
+        finally:
+            os.chdir(here)
+        self.assertEqual((rc, (mm.ROOT / "mutants.json").exists()), (2, False), "the default list goes into the working directory: refused when that is the checkout")
+        rc, out_, _ = self.tool("enumerate", "--files", "page.rs", "--out", self.tmp / "m.json")
+        self.assertEqual(rc, 0)
+        self.assertIn("mutants in 1 file", out_)
+
+    def test_a_mutant_whose_file_or_id_is_not_a_bare_name_is_refused(self):
+        """#61 defect 2: a file need not be a bare name (a mutant can be written outside the copy),
+        and an id with `/` names a directory outside the run's."""
+        m = self.mutants(1)[0]
+        for field, value in (("file", "../tests/support/commands.rs"), ("file", "/etc/passwd"), ("id", "lib.rs/1/1:eq_to_ne")):
+            bad = dict(m, **{field: value})
+            path = self.tmp / "bad.json"
+            path.write_text(json.dumps([bad]))
+            rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
+            self.assertEqual(rc, 2, f"{field}={value!r}: {err}")
+            self.assertFalse((self.scratch / "results.jsonl").exists(), f"{field}={value!r} was run")
+
+    def test_a_copy_of_another_tree_is_refused_and_the_base_is_in_the_rows(self):
+        """#61 defect 7: a stale copy of the sources was reused without a check, and no commit of
+        the base was in the results."""
+        m = self.mutants(1)[0]
+        path = self.write_mutants([m])
+        rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
+        self.assertEqual(rc, 0, err)
+        base = json.loads((self.scratch / "base.json").read_text())
+        self.assertEqual(len(base["commit"]), 40)
+        self.assertEqual(len(base["model_sha256"]), 64)
+        self.assertEqual(self.the(self.scratch / "results.jsonl", m["id"])["base"], base["model_sha256"], "each row says of which tree it is")
+        (self.scratch / "base.json").write_text(json.dumps(dict(base, model_sha256="0" * 64)))
+        before = (self.scratch / "results.jsonl").read_text()
+        m2 = self.mutants(2)[1]
+        path = self.write_mutants([m, m2])
+        rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
+        self.assertEqual(rc, 2, "a copy of another tree than the checkout's must be refused")
+        self.assertEqual((self.scratch / "results.jsonl").read_text(), before, "nothing was judged on the stale copy")
+
+
+class StopsAreSeen(Tool):
+    def run_one(self, *env: tuple[str, str]) -> tuple:
+        m = self.mutants(1)[0]
+        path = self.write_mutants([m])
+        for k, v in env:
+            self.set_env(k, v)
+        return self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1", "--test-timeout", "1", "--story-timeout", "1")
+
+    def test_the_exit_status_is_nonzero_when_a_worker_stopped(self):
+        """#61 defect 3: `run` returned 0 when every worker stopped on the control."""
+        rc, _, err = self.run_one(("FAKE_CONTROL", "hang"))
+        self.assertEqual(rc, 1)
+        self.assertIn("stopped", err)
+        self.assertTrue(any(r["outcome"] == "abort" for r in self.rows_of(self.scratch / "results.jsonl")))
+
+    def test_the_exit_status_is_nonzero_when_no_test_ran(self):
+        """#61 defect 3: 0 even when no test ran."""
+        path = self.write_mutants([])
+        rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
+        self.assertEqual(rc, 1)
+        self.assertIn("no mutant was judged", err)
+
+    def test_the_unmutated_model_is_judged_again_at_the_end(self):
+        """#61 defect 3: the control ran at the start only."""
+        rc, _, err = self.run_one(("FAKE_END_CONTROL", "fail-story"))
+        self.assertEqual(rc, 1, "a worker whose unmutated model fails after its mutants has stopped")
+        self.assertEqual(self.the(self.scratch / "results.jsonl", "control:w0:end")["outcome"], "killed")
+
+    def test_variants_exit_nonzero_when_no_test_ran(self):
+        """#61 defect 3: `variants` returned None, so 0 even when no test ran."""
+        one = self.mutants(1)[0]
+        self.write_results([self.row(one, "alive")])
+        suite = self.tmp / "suite.robot"
+        suite.write_text("*** Test Cases ***\n")
+        self.set_env("FAKE_CARGO", "error")
+        with self.fake_subprocess(self.robot):
+            rc, _, err = self.tool("variants", "--scratch", self.scratch, "--robot", suite, "--mutants", self.write_mutants([one]), "--jobs", "1")
+        self.assertEqual(rc, 1)
+        self.assertEqual(self.robot_calls, [], "nothing was built, so nothing ran")
+
+    def test_the_reports_exit_nonzero_without_a_record(self):
+        """#61 defect 3: `report` returned 0 on no record."""
+        self.scratch.mkdir()
+        rc, _, err = self.tool("report", "--scratch", self.scratch)
+        self.assertEqual(rc, 1)
+        self.assertIn("no record", err)
+        vrows = [{"id": "control", "build": "ok", "tests": {t: ["PASS", ""] for t in ROBOT_TESTS}}]
+        (self.scratch / "vresults.jsonl").write_text("".join(json.dumps(r) + "\n" for r in vrows))
+        rc, _, err = self.tool("vreport", "--scratch", self.scratch)
+        self.assertEqual(rc, 1)
+        self.assertIn("no record", err)
+        rc, _, _ = self.tool("oreport", "--scratch", self.scratch)
+        self.assertEqual(rc, 1)
+
+
+class AKillIsAFail(Tool):
+    def story_run(self, mode: str) -> Path:
+        m = self.mutants(1)[0]
+        path = self.write_mutants([m])
+        self.set_env("FAKE_MUT", mode)
+        rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1", "--test-timeout", "1", "--story-timeout", "1")
+        self.assertEqual(rc, 0, err)
+        return path
+
+    def test_a_story_that_fails_is_a_kill_and_names_the_story(self):
+        path = self.story_run("fail-story")
+        m = json.loads(path.read_text())[0]
+        r = self.the(self.scratch / "results.jsonl", m["id"])
+        self.assertEqual((r["outcome"], r["failing"][:2]), ("killed", ["crawl.010", "crawl.011"]))
+        j = self.tmp / "r.json"
+        self.tool("report", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        self.assertEqual(json.loads(j.read_text())["classes"]["killed-gate"], 1)
+
+    def test_a_hang_is_not_a_kill(self):
+        """#61 defect 4: a hang counted as a kill in the score under all the stories."""
+        path = self.story_run("hang")
+        m = json.loads(path.read_text())[0]
+        self.assertEqual(self.the(self.scratch / "results.jsonl", m["id"])["outcome"], "timeout")
+        j = self.tmp / "r.json"
+        self.tool("report", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        d = json.loads(j.read_text())
+        self.assertEqual((d["classes"]["timeout"], d["mutation_score"]["all_stories"]), (1, 0.0))
+
+    def test_a_run_that_never_was_is_not_a_kill(self):
+        """#61 defect 4: a process that dies without the harness judging the test counted as a kill."""
+        path = self.story_run("crash")
+        m = json.loads(path.read_text())[0]
+        self.assertEqual(self.the(self.scratch / "results.jsonl", m["id"])["outcome"], "no-end")
+        j = self.tmp / "r.json"
+        self.tool("report", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        d = json.loads(j.read_text())
+        self.assertEqual((d["classes"]["no-end"], d["classes"]["killed-other"], d["mutation_score"]["all_stories"]), (1, 0, 0.0))
+
+    def test_a_kill_that_names_a_stand_in_is_a_kill_and_names_the_story(self):
+        """a line of the stand-in journal names a story too: it is a kill by that story, not a
+        kill with no story named."""
+        path = self.story_run("standin")
+        m = json.loads(path.read_text())[0]
+        r = self.the(self.scratch / "results.jsonl", m["id"])
+        self.assertEqual((r["outcome"], r["failing"], r["standins"]), ("killed", ["crawl.011"], ["crawl.011"]))
+        j = self.tmp / "r.json"
+        self.tool("report", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        d = json.loads(j.read_text())
+        self.assertEqual((d["classes"]["killed-gate"], d["classes"]["no-story"], d["kills_that_name_a_stand_in"]), (1, 0, [m["id"]]))
+
+    def test_a_kill_that_names_no_story_is_its_own_class(self):
+        """#61 defect 5: filed as killed by another story."""
+        path = self.story_run("panic")
+        m = json.loads(path.read_text())[0]
+        self.assertEqual(self.the(self.scratch / "results.jsonl", m["id"])["outcome"], "no-story")
+        j = self.tmp / "r.json"
+        self.tool("report", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        d = json.loads(j.read_text())
+        self.assertEqual((d["classes"]["no-story"], d["classes"]["killed-other"], d["mutation_score"]["all_stories"]), (1, 0, 1.0))
+
+    def test_the_report_keeps_the_killed_rows_and_the_first_line_of_a_build_error(self):
+        """#61 defect 6: the killed rows and the build error were not in the JSON, and a build
+        timeout was filed as unviable."""
+        a, b, c = self.mutants(3)
+        path = self.write_mutants([a, b])
+        self.set_env("FAKE_CARGO", "error-on-mutant")
+        rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
+        self.assertEqual(rc, 0, err)
+        r = self.the(self.scratch / "results.jsonl", a["id"])
+        self.assertEqual((r["outcome"], r["detail"]), ("unviable", "error[E0308]: mismatched types"))
+        self.set_env("FAKE_CARGO", "hang-on-mutant")
+        patcher = mock.patch.object(mm, "BUILD_TIMEOUT", 3, create=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        path = self.write_mutants([a, b, c])
+        rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(self.the(self.scratch / "results.jsonl", c["id"])["outcome"], "build-timeout")
+        # a killed row as `run` writes it beside them
+        results = self.scratch / "results.jsonl"
+        results.write_text(results.read_text() + json.dumps(dict(self.row(b, "killed", ["crawl.011"]), col=b["col"], build_s=0.1, run_s=0.1)) + "\n")
+        j = self.tmp / "r.json"
+        rc, out, err = self.tool("report", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        self.assertEqual(rc, 0, err)
+        d = json.loads(j.read_text())
+        self.assertEqual([r["id"] for r in d["by_class"]["killed-gate"]], [b["id"]])
+        self.assertEqual([r["id"] for r in d["by_class"]["unviable"]], [a["id"], b["id"]])
+        self.assertEqual(d["by_class"]["unviable"][0]["detail"], "error[E0308]: mismatched types")
+        self.assertEqual((d["classes"]["build-timeout"], d["classes"]["unviable"]), (1, 2))
+
+    def test_a_variant_that_times_out_or_never_ran_kills_nothing(self):
+        """#61 defect 4: in `vreport` a hang, or a run that never was, was a kill."""
+        a, b = self.mutants(2)
+        self.write_results([self.row(a, "alive"), self.row(b, "alive")])
+        self.robot_plan = {a["id"].replace(":", "_"): {"(the run)": "TIMEOUT"},
+                           b["id"].replace(":", "_"): {"wallets.rename.drop_text": "MISSING"}}
+        suite = self.tmp / "suite.robot"
+        suite.write_text("*** Test Cases ***\n")
+        with self.fake_subprocess(self.robot):
+            rc, out, err = self.tool("variants", "--scratch", self.scratch, "--robot", suite, "--mutants", self.write_mutants([a, b]), "--jobs", "1")
+            self.assertEqual(rc, 0, err)
+            self.assertEqual([Path(cwd) for _, cwd in self.robot_calls], [self.scratch / "vout" / n for n in ("control", a["id"].replace(":", "_"), b["id"].replace(":", "_"))])
+            self.assertFalse((mm.ROOT / PROBE).exists())
+            j = self.tmp / "v.json"
+            rc, _, _ = self.tool("vreport", "--scratch", self.scratch, "--json", j)
+        self.assertEqual(rc, 0)
+        d = json.loads(j.read_text())
+        self.assertEqual(d["newly_killed"], 0)
+        self.assertEqual((d["mutants_a_variant_times_out_on"], d["mutants_a_variant_never_ran_on"]), ([a["id"]], [b["id"]]))
+        self.assertEqual((d["per_variant"], d["original_times_out"], d["original_never_ran"]), ({}, 1, 0))
+
+
+class EveryOtherTest(Tool):
+    def others(self, mode: str, scratch: str = "scratch") -> tuple:
+        """`others` on one alive mutant in a scratch of its own: (exit status, its row or None)."""
+        m = self.mutants(1)[0]
+        path = self.write_mutants([m])
+        self.scratch = self.tmp / scratch
+        self.write_results([self.row(m, "alive")])
+        self.set_env("FAKE_MUT", mode)
+        rc, _, err = self.tool("others", "--scratch", self.scratch, "--mutants", path, "--jobs", "1", "--test-timeout", "1", "--alone-timeout", "1")
+        rows = [r for r in self.rows_of(self.scratch / "oresults.jsonl") if r["id"] == m["id"]]
+        return rc, rows[0] if rows else None, err
+
+    def test_every_other_test_runs_and_the_first_to_fail_is_named(self):
+        rc, r, err = self.others("fail")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual((r["outcome"], r["first"]), ("failed", "lib::lib_beta"))
+        self.assertEqual(sorted(r["failed"]), ["crypto::crypto_beta", "lib::lib_beta", "session_authz::authz_beta"])
+        self.assertEqual((r["ran"], r["total"]), (6, 6))
+        self.assertEqual(r["under_stories"], "alive")
+
+    def test_the_stories_are_not_run(self):
+        rc, r, err = self.others("pass")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual((r["outcome"], r["ran"], r["first"]), ("alive", 6, None))
+        self.assertNotIn("stories", r["binaries"])
+
+    def test_a_hang_and_a_lost_run_are_counted_apart(self):
+        rc, r, err = self.others("hang")
+        self.assertEqual((rc, r["outcome"]), (0, "timeout"))
+        self.assertEqual(r["timed_out"], ["lib::lib_beta", "crypto::crypto_beta", "session_authz::authz_beta"])
+        self.assertEqual((r["first"], r["ran"]), (None, 3))
+        rc, r, err = self.others("crash", "scratch-crash")
+        self.assertEqual((rc, r["outcome"]), (0, "no-end"))
+        self.assertEqual((r["first"], r["never_ran"]), (None, ["lib::lib_beta", "crypto::crypto_beta", "session_authz::authz_beta"]))
+
+    def test_a_build_error_and_a_build_that_hangs_are_apart(self):
+        self.set_env("FAKE_CARGO", "error-on-mutant")
+        rc, r, err = self.others("pass", "scratch-error")
+        self.assertEqual((rc, r["build"], r["outcome"]), (0, "failed", "unviable"))
+        self.assertEqual(r["detail"], "error[E0308]: mismatched types")
+        self.set_env("FAKE_CARGO", "hang-on-mutant")
+        patcher = mock.patch.object(mm, "BUILD_TIMEOUT", 3, create=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        rc, r, err = self.others("pass", "scratch-hang")
+        self.assertEqual((rc, r["outcome"]), (0, "build-timeout"))
+
+    def test_the_unmutated_model_is_judged_before_and_after(self):
+        self.set_env("FAKE_CONTROL", "fail")
+        rc, r, err = self.others("pass", "scratch-start")
+        self.assertEqual((rc, r), (1, None))
+        self.assertEqual([x["id"] for x in self.rows_of(self.scratch / "oresults.jsonl")], ["control", "control:w0"])
+        os.environ.pop("FAKE_CONTROL", None)
+        self.set_env("FAKE_PER_ROUND", "3")
+        self.set_env("FAKE_END_CONTROL", "fail")
+        rc, r, err = self.others("pass", "scratch-end")
+        self.assertEqual(rc, 1, "the unmutated model fails after the mutants: the worker stopped")
+        self.assertEqual(self.the(self.scratch / "oresults.jsonl", "control:w0:end")["outcome"], "failed")
+
+    def test_oreport_gives_one_row_per_mutant(self):
+        a, b = self.mutants(2)
+        self.write_results([self.row(a, "alive"), self.row(b, "alive")])
+        orows = [
+            dict(self.row(a, "failed"), col=a["col"], orig=a["orig"], repl=a["repl"], under_stories="alive", ran=6, total=6, ignored=0, first="lib::lib_beta", failed=["lib::lib_beta"], timed_out=[], never_ran=[]),
+            dict(self.row(b, "alive"), col=b["col"], orig=b["orig"], repl=b["repl"], under_stories="alive", ran=6, total=6, ignored=0, first=None, failed=[], timed_out=[], never_ran=[]),
+        ]
+        (self.scratch / "oresults.jsonl").write_text("".join(json.dumps(r) + "\n" for r in orows))
+        j = self.tmp / "o.json"
+        rc, out, err = self.tool("oreport", "--scratch", self.scratch, "--mutants", self.write_mutants([a, b]), "--json", j)
+        self.assertEqual(rc, 0, err)
+        d = json.loads(j.read_text())
+        self.assertEqual(d["under_every_test"], {"failed": 1, "timeout": 0, "no-end": 0, "alive": 1, "build-timeout": 0, "unviable": 0})
+        self.assertEqual(d["counts_by_operator"], {a["kind"]: {"failed": 1}, b["kind"]: {"alive": 1}})
+        self.assertEqual([(r["id"], r["first_fail"], r["tests_ran"]) for r in d["rows"]], [(a["id"], "lib::lib_beta", 6), (b["id"], None, 6)])
+        self.assertIn("alive under everything: 1", out)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
