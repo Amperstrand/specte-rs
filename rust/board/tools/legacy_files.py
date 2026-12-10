@@ -50,8 +50,9 @@ class Legacy:
         source = root / "src"
         if not (embit / "embit" / "bip85.py").is_file() or not (source / "apps" / "xpubs" / "xpubs.py").is_file():
             raise FileNotFoundError(f"the tree of the legacy is not at {root}: its embit and its apps are needed")
-        if str(embit) not in sys.path:
-            sys.path.insert(0, str(embit))
+        # the tree first, whatever is on the path already (the harness appends the same one)
+        sys.path[:] = [known for known in sys.path if known != str(embit)]
+        sys.path.insert(0, str(embit))
         # by name, once the tree is on the path: `embit` is not a package of requirements.txt,
         # it is the tree of the legacy (as the harness takes its bip39). An embit installed on
         # the host would answer first, by the path or because it is loaded already (one is, on
@@ -96,6 +97,7 @@ class Legacy:
         screens = types.ModuleType("apps.xpubs.screens")
         screens.XPubScreen = object
         sys.modules["apps.xpubs.screens"] = screens
+        sys.path[:] = [known for known in sys.path if known != str(source)]
         sys.path.insert(0, str(source))
         spec = importlib.util.spec_from_file_location("apps.xpubs.xpubs", source / "apps" / "xpubs" / "xpubs.py")
         module = importlib.util.module_from_spec(spec)
@@ -159,6 +161,25 @@ class Legacy:
         held = io.StringIO()
         app._dump_account(held, file_format, account)
         return "%s-%s-%d-all.%s" % (file_format, fingerprint, account, extension), held.getvalue().encode()
+
+    def accounts_file(self, words: str, network: str, first: int, last: int, file_format: str) -> list[tuple[str, bytes]]:
+        """The files of a range of accounts, the smaller first (src/apps/xpubs/xpubs.py:170-171),
+        as `export_multiple_accounts_xpubs` writes them (:163-206): one file for them all in
+        the format of Specter-DIY, named `<format>-<fingerprint>-<first>-<last>.txt`
+        (:176-195); one per account in the format of Cold Card, through `save_all_to_sd`
+        (:196-199), each the file `account_file` makes."""
+        first, last = min(first, last), max(first, last)
+        if file_format != "specter-diy":
+            return [self.account_file(words, network, account, file_format) for account in range(first, last + 1)]
+        keystore, legacy = self.keystore(words)
+        app = legacy.xpubs.__new__(legacy.xpubs)
+        app.network, app.keystore = network, keystore
+        import io
+
+        held = io.StringIO()
+        for account in range(first, last + 1):
+            app._dump_account(held, file_format, account)
+        return [("%s-%s-%d-%d.txt" % (file_format, hexlify(keystore.fingerprint).decode(), first, last), held.getvalue().encode())]
 
     def bip85_file(self, words: str, what: str, index: int, words_count: int = 12, bytes_count: int = 32) -> tuple[str, bytes]:
         """A file of the app of BIP-85 (src/apps/bip85.py:118-187): `mnemonic` (of

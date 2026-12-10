@@ -187,7 +187,7 @@ fn a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one() {
                 // temporary name; a first write is simply not under its name yet
                 Err(StorageError::NotFound) if old.is_some() => {
                     left_without_the_file.push(cut);
-                    let whole = then.read(&format!("{name}.tmp"));
+                    let whole = then.read("Default.tmp");
                     assert!(whole.as_ref().is_ok_and(|found| *found == new), "cut at {cut}: the temporary file has {} bytes", whole.as_ref().map(Vec::len).unwrap_or(0));
                 }
                 Err(StorageError::NotFound) => {}
@@ -218,6 +218,38 @@ fn no_room_is_no_room_and_nothing_is_written() {
     assert_eq!(card.write("more.txt", &too_big), Err(StorageError::NoRoom));
     assert_eq!(names(&mut card), before);
     assert_eq!(card.read("almost.txt"), Ok(almost));
+}
+
+/// A root directory that is full is a card without room: said before anything is written
+/// of the file that does not go in. The volumes the legacy mounts are FAT12 and FAT16 (the
+/// card is mounted raw), whose root directory has a fixed count of entries, and a file
+/// needs one (more when its name is long): the directory is full long before the clusters
+/// are. A file the card holds is replaced all the same, as the legacy truncates it where
+/// it is (`sd.open(filename, "w")`).
+#[test]
+fn a_root_directory_that_is_full_is_a_card_without_room() {
+    let mut card = small();
+    let mut written = Vec::new();
+    let mut refused = None;
+    for at in 0..2000 {
+        let name = format!("f{at:04}.tmp");
+        match card.write(&name, b"x") {
+            Ok(()) => written.push(name),
+            Err(error) => {
+                refused = Some((name, error));
+                break;
+            }
+        }
+    }
+    let (name, error) = refused.expect("the directory fills before 2000 files");
+    println!("{} files went in; the one that does not is {name:?}, with {error:?}", written.len());
+    assert_eq!(error, StorageError::NoRoom, "a directory without a free entry is a card without room");
+    assert!(written.len() > 16, "{} files went in", written.len());
+    assert_eq!(names(&mut card), written);
+    // a file the card holds is replaced, though no entry is free
+    card.write(&written[0], b"new").expect("a file the card holds is replaced");
+    assert_eq!(card.read(&written[0]), Ok(b"new".to_vec()));
+    assert_eq!(names(&mut card), written, "and no other came");
 }
 
 /// A device that is not a FAT volume: the card is there, and every call says it cannot be
@@ -268,11 +300,17 @@ fn a_device_that_fails_writes_nothing() {
     }
 }
 
-/// A `<name>.tmp` that a loss of power left is removed before the next write of the name.
+/// A temporary file (`Default.tmp` for `Default.json`) that a loss of power left is removed
+/// before the next write of the name.
 #[test]
 fn a_stale_temporary_file_goes_before_the_next_write() {
     let mut card = small();
-    card.write("Default.json.tmp", b"half of a file").expect("the leftover");
+    assert_eq!(Fat::<Ram>::temporary("Default.json"), "Default.tmp");
+    assert_eq!(Fat::<Ram>::temporary("bip85-73c5da0a-mnemonic-12-1.txt"), "bip85-73c5da0a-mnemonic-12-1.tmp");
+    assert_eq!(Fat::<Ram>::temporary("abandon.txt"), "abandon.tmp");
+    assert_eq!(Fat::<Ram>::temporary("noextension"), "noextension.tmp");
+    assert_eq!(Fat::<Ram>::temporary("notes.tmp"), "notes.tmp.tmp", "a name that ends in tmp is not its own temporary file");
+    card.write("Default.tmp", b"half of a file").expect("the leftover");
     card.write("Default.json", b"the new file").expect("written");
     assert_eq!(names(&mut card), vec!["Default.json".to_string()]);
     assert_eq!(card.read("Default.json"), Ok(b"the new file".to_vec()));

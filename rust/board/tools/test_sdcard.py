@@ -275,6 +275,74 @@ class TheCardOfTheLoopback(unittest.TestCase):
             self.assertIn(name, alert["message"], name)
         self.assertEqual(sdcard.fsck(image)[0], 0)
 
+    def test_a_range_of_accounts_writes_the_files_of_the_legacy(self):
+        # "Export multiple accounts" (src/apps/xpubs/xpubs.py:111-135, :163-206): accounts 1
+        # to 3 in one file in the format of Specter-DIY, then one file per account in the
+        # format of Cold Card. No story drives it: the bytes are the legacy's own functions'.
+        if not legacy_there():
+            self.skipTest(f"the tree of the legacy is not at {legacy_files.ROOT}")
+        legacy = legacy_files.Legacy()
+        one = legacy.accounts_file(legacy_files.TEST_WORDS, "regtest", 1, 3, "specter-diy")
+        many = legacy.accounts_file(legacy_files.TEST_WORDS, "regtest", 1, 3, "ckcc")
+        image = self.image()
+        loop = unlocked(f"--sd={image}")
+        try:
+            alert = card_drives.to_range_save(loop.click, loop.command, "3", "1", "Specter-DIY (plaintext)")
+            self.assertEqual((alert["title"], alert["message"]), ("Success!", f"File was successfully saved under:\n\n{one[0][0]}"))
+            card_drives.back_from_range(loop.click, loop.screen)
+            alert = card_drives.to_range_save(loop.click, loop.command, "1", "3", "Cold Card (json)")
+            self.assertEqual((alert["title"], alert["message"]), ("Success!", "All accounts are saved to corresponding files."))
+            card_drives.back_from_range(loop.click, loop.screen)
+        finally:
+            loop.close()
+        wanted = dict(one + many)
+        self.assertEqual({entry.name: entry.size for entry in sdcard.list_(image)}, {name: len(content) for name, content in wanted.items()})
+        for name, content in wanted.items():
+            self.assertEqual(sdcard.cat(image, name), content, name)
+        self.assertEqual(sdcard.fsck(image)[0], 0)
+
+    def test_a_full_root_directory_shows_no_room_and_the_card_stays_clean(self):
+        # The root directory of FAT12 and FAT16 holds a fixed count of entries (512 on this
+        # image): a card can take no new file while its clusters are free. It is filled from
+        # the host with empty files, an entry each, with `Default.json` among them. A new
+        # file is refused by the device with the error of a card without room; `Default.json`
+        # is replaced all the same, as the legacy truncates it where it is. The card is as it
+        # was, and clean.
+        if not legacy_there():
+            self.skipTest(f"the tree of the legacy is not at {legacy_files.ROOT}")
+        image = self.image()
+        sdcard.put(image, "Default.json", b"old")
+        room = self.here / "entries"
+        room.mkdir(exist_ok=True)
+        sources = []
+        for at in range(600):
+            path = room / f"e{at:03}.bin"
+            path.write_bytes(b"")
+            sources.append(str(path))
+        # mcopy stops at the file the directory cannot take
+        subprocess.run(["mcopy", "-i", str(image), *sources, "::/"], capture_output=True)
+        held = sdcard.list_(image)
+        self.assertGreaterEqual(len(held), 500, f"{len(held)} entries: the directory is not what was meant")
+        self.assertLess(len(held), 601, "the directory is full: mcopy took them all")
+        self.assertGreater(self.free_bytes(image), 4 * 1024 * 1024, "the clusters are free: only the entries are taken")
+        loop = unlocked(f"--sd={image}")
+        try:
+            shown = TO["single key"](loop)
+            self.assertEqual((shown["title"], shown["message"]), ("Unknown error", "the card is full"), "a new file does not go in")
+            loop.click("OK")
+            self.assertTrue(card_drives.main_menu(loop.screen()), "OK on the error returns to the main menu")
+            prompt = TO["wallet"](loop)
+            self.assertEqual(prompt["title"], "Overwrite?")
+            alert = loop.click("Confirm")
+            self.assertEqual(alert["title"], "Success!", "a file the card holds is replaced")
+            # the way back from here shows the export of the wallet twice: an eighth stale
+            # push, on main (#188), which is not of this test
+        finally:
+            loop.close()
+        self.assertEqual([entry.name for entry in sdcard.list_(image)], [entry.name for entry in held])
+        self.assertEqual(sdcard.cat(image, "Default.json"), legacy_files.files_of()["Default.json"])
+        self.assertEqual(sdcard.fsck(image)[0], 0)
+
     def test_without_a_card_the_saves_show_the_error_of_the_legacy(self):
         """No `--sd`: there is no card, and each save ends in the error the legacy shows."""
         loop = unlocked()

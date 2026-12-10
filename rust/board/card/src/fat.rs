@@ -48,16 +48,18 @@ impl<B> Slot<B> {
 /// call but `present` answers [`StorageError::Corrupt`].
 ///
 /// **What a loss of power can leave** (the promise of [`Storage::write`] is kept, and this
-/// is what is beside it). A file is written under `<name>.tmp`, with its whole content, and
-/// put under its name only once that is on the device. The `fatfs` of 0.3.6 refuses to
+/// is what is beside it). A file is written under a temporary name, with its whole content,
+/// and put under its name only once that is on the device. The temporary name is the name
+/// with `tmp` for its extension (`Default.tmp` for `Default.json`, [`Fat::temporary`]): it
+/// needs no more entries of the directory than the name itself. The `fatfs` of 0.3.6 refuses to
 /// rename onto a name that is taken (`AlreadyExists`), so the old file is removed first and
 /// the new one renamed after; and its rename marks the old entries deleted before it writes
 /// the new ones. So a loss of power can leave:
 ///
-/// - the file as it was, and beside it `<name>.tmp` (whole, or an empty or short file: the
+/// - the file as it was, and beside it the temporary file (whole, or an empty or short file: the
 ///   write of the temporary file was under way, and its directory entry still says what it
 ///   said when the write began);
-/// - no file of the name, and `<name>.tmp` with the whole of the new file (between the
+/// - no file of the name, and the temporary file with the whole of the new file (between the
 ///   removal and the rename);
 /// - no file of the name, and the clusters of the new file referenced by no entry (inside
 ///   the rename, between its two writes of the directory: a `fsck` reports them as lost).
@@ -65,8 +67,8 @@ impl<B> Slot<B> {
 /// Never a file of the name that is part old and part new, and never a part of the new one
 /// under the name: `a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`, in the
 /// tests of the crate, puts the device back as it was after each block of a save. A
-/// `<name>.tmp` that a loss of power left is removed before the next write of that name;
-/// nothing else touches it.
+/// A temporary file that a loss of power left is removed before the next write of that
+/// name; nothing else touches it.
 pub struct Fat<B: BlockDevice> {
     slot: Slot<B>,
 }
@@ -148,10 +150,23 @@ impl<B: BlockDevice> Fat<B> {
         Ok(entries)
     }
 
+    /// The name a file is written under before it is put under its own: `tmp` for its
+    /// extension (`Default.tmp` for `Default.json`). The entries of the directory it needs are those of the name or fewer, so
+    /// that a card whose root directory is full still replaces a file it holds: the entries
+    /// of the old file are enough for the temporary one.
+    pub fn temporary(name: &str) -> String {
+        let with_tmp = match name.rfind('.') {
+            Some(at) if at > 0 => format!("{}.tmp", &name[..at]),
+            _ => format!("{name}.tmp"),
+        };
+        // a name that ends in `.tmp` would be its own temporary file
+        if with_tmp == name { format!("{name}.tmp") } else { with_tmp }
+    }
+
     /// The save of a file: written under its temporary name, whole, then put under its
     /// name (see what a loss of power can leave).
     fn save(fs: &FileSystem<Stream<B>>, name: &str, data: &[u8]) -> io::Result<()> {
-        let temp = format!("{name}.tmp");
+        let temp = Self::temporary(name);
         let root = fs.root_dir();
         // no room is said before anything is written: the new file needs a cluster for
         // every cluster of its size, and the old one is on the card meanwhile
@@ -162,7 +177,21 @@ impl<B: BlockDevice> Fat<B> {
         }
         // what a loss of power left of an earlier save of this name
         let _ = root.remove(&temp);
-        let mut file = root.create_file(&temp)?;
+        // The root directory of FAT12 and FAT16 has a fixed count of entries, and a file
+        // needs one (more when its name is long): with none free, `fatfs`
+        // takes the directory for ended and writes its entry past it, where nothing takes
+        // the write (`WriteZero`). The file does not go in: that is a card without room. A file the card holds is replaced
+        // all the same, as the legacy truncates it where it is (`sd.open(filename, "w")`):
+        // the old file goes first, and the window with no file of the name is one the
+        // doc comment of the crate names.
+        let mut file = match root.create_file(&temp) {
+            Ok(file) => file,
+            Err(error) if error.kind() == ErrorKind::WriteZero && is_file(&root, name)? => {
+                root.remove(name)?;
+                root.create_file(&temp).map_err(directory_full)?
+            }
+            Err(error) => return Err(directory_full(error)),
+        };
         file.truncate()?;
         let written = file.write_all(data).and_then(|()| file.flush());
         drop(file);
@@ -172,6 +201,18 @@ impl<B: BlockDevice> Fat<B> {
             root.remove(name)?;
         }
         root.rename(&temp, &root, name)
+    }
+}
+
+/// The error of a directory without a free entry, as the error `fatfs` gives when no
+/// cluster is left (src/table.rs): the card has no room either way, and `failed` reads it so.
+/// A device that failed under the filesystem is still read as that (`io_error` comes first
+/// there).
+fn directory_full(error: io::Error) -> io::Error {
+    if error.kind() == ErrorKind::WriteZero {
+        io::Error::new(io::ErrorKind::Other, "No space left on device")
+    } else {
+        error
     }
 }
 

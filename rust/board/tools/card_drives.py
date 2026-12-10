@@ -81,6 +81,23 @@ def back_from_account(click, screen) -> None:
     assert main_menu(screen()), screen()
 
 
+def to_range_save(click, command, first: str, last: str, choice: str = "Specter-DIY (plaintext)") -> dict:
+    """"Export multiple accounts": the first and the last account on two numeric screens, then
+    the format (src/apps/xpubs/xpubs.py:111-135). The legacy takes the smaller first."""
+    click("Master public keys")
+    click("Export multiple accounts")
+    _entry(click, command, first)
+    _entry(click, command, last)
+    return click(choice)
+
+
+def back_from_range(click, screen) -> None:
+    """The alert of a range has OK, and the app ends there (src/apps/xpubs/xpubs.py:139,
+    `return False`)."""
+    click("OK")
+    assert main_menu(screen()), screen()
+
+
 def to_bip85_save(click, command, item: str = "12-word mnemonic", index: str = "1") -> dict:
     """A mnemonic of BIP-85, or a WIF or an xprv: the index is asked, then the screen that saves."""
     click("Deterministic derivation (BIP-85)")
