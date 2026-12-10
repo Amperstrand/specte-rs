@@ -212,7 +212,7 @@
       "do": "click",
       "arg": "title",
       "to": "wallet.rename",
-      "push": "wallets.list",
+      "push": null,
       "set": {
         "rename_text": ""
       },
@@ -258,7 +258,7 @@
       "do": "click",
       "arg": " Change the name",
       "to": "wallet.rename",
-      "push": "wallets.list",
+      "push": null,
       "set": {
         "rename_text": ""
       },
@@ -270,7 +270,7 @@
       "do": "click",
       "arg": " Delete wallet",
       "to": "prompt.wallet_delete",
-      "push": "wallets.list",
+      "push": null,
       "source": "src/apps/wallets/wallet.py:53 (DELETE)"
     },
     {

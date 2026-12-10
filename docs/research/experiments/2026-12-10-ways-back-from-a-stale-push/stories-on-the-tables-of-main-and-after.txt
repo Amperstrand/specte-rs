@@ -1,0 +1,40 @@
+== before (the rows of main)
+  ways_back.bip85_mnemonic_saved         FAIL at step 10 of 10
+      step 10: title: expected 'What do you want to do?', device shows 'What do you want to derive?'
+      step 10: button 'Wallets' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Maste
+  ways_back.bip85_wif_saved              FAIL at step 10 of 10
+      step 10: title: expected 'What do you want to do?', device shows 'What do you want to derive?'
+      step 10: button 'Wallets' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Maste
+  ways_back.bip85_xprv_saved             FAIL at step 10 of 10
+      step 10: title: expected 'What do you want to do?', device shows 'What do you want to derive?'
+      step 10: button 'Wallets' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Maste
+  ways_back.bip85_entropy_saved          FAIL at step 11 of 11
+      step 11: title: expected 'What do you want to do?', device shows 'What do you want to derive?'
+      step 11: button 'Wallets' missing; device buttons: ['12-word mnemonic', '18-word mnemonic', '24-word mnemonic', 'WIF key (single private key)', 'Maste
+  ways_back.mnemonic_saved               FAIL at step 11, 12 of 12
+      step 11: screen: expected 'menu', device shows 'mnemonic_export' ('ExportMnemonicScreen')
+      step 11: title: expected 'What do you want to do?', device shows 'Your recovery phrase:'
+  ways_back.rename_back                  FAIL at step 9 of 9
+      step 9: button 'Wallets' missing; device buttons: ['Default', '\uf053 Back']
+      step 9: button 'Master public keys' missing; device buttons: ['Default', '\uf053 Back']
+  ways_back.rename_done                  FAIL at step 10 of 10
+      step 10: button 'Wallets' missing; device buttons: ['Renamed', '\uf053 Back']
+      step 10: button 'Master public keys' missing; device buttons: ['Renamed', '\uf053 Back']
+  ways_back.delete_cancel                FAIL at step 9 of 9
+      step 9: button 'Wallets' missing; device buttons: ['Default', '\uf053 Back']
+      step 9: button 'Master public keys' missing; device buttons: ['Default', '\uf053 Back']
+  ways_back.delete_confirm               FAIL at step 9 of 9
+      step 9: button 'Wallets' missing; device buttons: ['\uf053 Back']
+      step 9: button 'Master public keys' missing; device buttons: ['\uf053 Back']
+  stories failed: 9/9
+== after (the eight rows without a push)
+  ways_back.bip85_mnemonic_saved         ok
+  ways_back.bip85_wif_saved              ok
+  ways_back.bip85_xprv_saved             ok
+  ways_back.bip85_entropy_saved          ok
+  ways_back.mnemonic_saved               ok
+  ways_back.rename_back                  ok
+  ways_back.rename_done                  ok
+  ways_back.delete_cancel                ok
+  ways_back.delete_confirm               ok
+  stories failed: 0/9
