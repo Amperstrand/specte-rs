@@ -29,17 +29,20 @@ Three rules, and the tool is worth nothing without them:
   files that say two things give no value and say so (`readings` holds each).
 
 A directory where no record of a run can be read is refused (exit 2): a manifest of nulls would
-read as a record. A file that carries the name of a record and not its shape is named under
-`refused` and reads no further; the rest of the run is read all the same, so that a red gate
-gets its record too.
+read as a record. A file that carries the name of a record and not its shape, outside or
+inside, is named under `refused` and reads no further; the rest of the run is read all the
+same, so that a red gate gets its record too.
 
 `tools/gate.sh` writes its log into `build/` and removes only what it writes again. A gate.log
 says what is its own under its directory: a Robot output is of the gate when the log names its
-target and the output began after the log, and nothing else under that directory is (an
-`image.json` that `build_image.py` put there, the output of a target the gate did not run). The
-rest is named under `not_of_this_run`. A Robot suite is never said complete: Robot prints a
-summary line after each suite of a step, so one it left early ends like a whole one; where the
-executors of one gate ran the same generated suites, the one with fewer tests is said so.
+target and the output began after the log (both are the wall-clock of the machine of the run),
+and any other file this tool would read under that directory is not (an `image.json` that
+`build_image.py` put there, the output of a target the gate did not run). Those are named under
+`not_of_this_run`. Without a `gate.log` nothing tells the files of one run from those of
+another: a directory holds one run, or its manifest mixes them. A Robot suite is never said
+complete: Robot prints a summary line after each suite of a step, so one it left early ends
+like a whole one; where the executors of one gate ran the same generated suites, the one with
+fewer tests is said so.
 
 `--record` appends one line of JSON and rewrites nothing (the manner of `tools/timings.py`).
 `--check` compares the manifest with a checkout (`--tree`, `.` by default) and, with
@@ -57,6 +60,7 @@ No file that judges or reports the work changes here. `tools/gate.sh` is not run
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime as dt
 import hashlib
 import json
@@ -83,6 +87,8 @@ STORY_LINE = re.compile(
     r"|^(?P<not_run>\S+)\s+NONE\s+(?:not run:|\d+ steps\s+[\d.]+ s)"
 )
 COUNTS = ("tests", "passed", "failed", "skipped", "other")
+ROBOT_NOTE = "nothing says whether the suite ran to its end: Robot prints a summary line after each suite of " \
+             "a step, so one it left early ends like a whole one"
 SKIP_DIRS = {"target", ".git", "node_modules", "__pycache__", ".venv"}
 LOG_BYTES = 5_000_000
 VERDICT = {True: "PASS", False: "FAIL"}
@@ -140,14 +146,21 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def when(text) -> dt.datetime | None:
-    """A moment as a file of the run writes it (`date -Is`, or the start of a suite of Robot),
-    without its zone; None where it is not a moment."""
+def moment(text) -> dt.datetime | None:
+    """A moment as a file of the run writes it, with its offset where the file has one; None
+    where it is not a moment."""
     try:
-        moment = dt.datetime.fromisoformat(str(text))
+        return dt.datetime.fromisoformat(str(text))
     except ValueError:
         return None
-    return moment.astimezone().replace(tzinfo=None) if moment.tzinfo else moment
+
+
+def when(text) -> dt.datetime | None:
+    """The wall-clock of a moment. `date -Is` writes it with the offset of the machine of the
+    run, and Robot writes it alone; both are the wall-clock of one machine. So the offset is
+    dropped and nothing is converted: the manifest reads the same in every zone."""
+    found = moment(text)
+    return found.replace(tzinfo=None) if found is not None else None
 
 
 def git(where: Path, *args: str) -> str:
@@ -179,6 +192,11 @@ class Readings:
             if why.startswith(prefix):
                 why = why[len(prefix):]
         return {"file": name, "why": why}
+
+    def restore(self, before) -> None:
+        """What a reader wrote of a file that turned out unreadable is taken back: a file named
+        under `refused` leaves nothing in the run."""
+        self.facts, self.kinds, self.suites, self.executors, self.gates, self.beside = before
 
     def gate_of(self, path: Path) -> dict | None:
         """The gate log in the nearest directory up from `path`; None where there is none."""
@@ -216,10 +234,11 @@ class Readings:
             raise Refused(f"{source}: a {kind} here, and a {entry['kind']} under the same name")
         entry["from"].append(source)
         entry["readings"].append(counts)
-        entry.pop("why", None)
         complete = more.pop("complete", None)
-        if complete is not None and (complete or "complete" not in entry):
-            entry["complete"] = complete
+        if complete is not None:          # a suite read whole in one file and cut in another is cut
+            entry["complete"] = bool(complete) and entry.get("complete", True)
+        if entry.get("complete") is True:   # whole: the why of a reading that was not is stale
+            entry.pop("why", None)
         for field, value in more.items():
             if value is None:
                 entry.pop(field, None)
@@ -228,7 +247,7 @@ class Readings:
 
     def settle_robot(self) -> None:
         """The Robot suites of one gate run the same generated suites on their executors: one
-        with fewer tests than another did not run to its end."""
+        with fewer tests than the others did not run to its end (nothing else says so)."""
         for gate in self.gates:
             keys = [key for key in gate["targets"] if key in self.suites]
             sizes = {key: self.settled(self.suites[key])["tests"] for key in keys}
@@ -238,8 +257,9 @@ class Readings:
             for key, size in sizes.items():
                 if size is not None and size < top:
                     others = " and ".join(other for other in keys if sizes[other] == top)
-                    self.suites[key].update(complete=False, why=f"{size} tests here and {top} on {others}: the same "
-                                                               f"generated suites, so this one did not run to its end")
+                    self.suites[key].update(complete=False, why=f"{size} tests here and {top} on {others}: fewer than "
+                                                               f"the other executors of this gate ran, so this one "
+                                                               f"did not run to its end")
 
     def executor(self, name: str, source: str, **said) -> None:
         entry = self.executors.setdefault(name, {"name": name, "from": []})
@@ -264,7 +284,8 @@ class Readings:
             "spec": {name: self.one(f"spec.{name}") for name in ("revision", "shape")},
             "toolchain": {name: self.one(f"toolchain.{name}") for name in ("rustc", "cargo", "pin")},
             "lock": self.one("lock"),
-            "suites": [self.settled(entry) for _, entry in sorted(self.suites.items())],
+            "suites": [dict(self.settled(entry), **({"note": ROBOT_NOTE} if entry["kind"] == "robot" else {}))
+                       for _, entry in sorted(self.suites.items())],
             "executors": [self.executors[name] for name in sorted(self.executors)],
             "crypto": {"backend": self.one("crypto.backend")},
             "image": {name: self.one(f"image.{name}") for name in ("sha256", "crc32", "bytes")},
@@ -342,8 +363,10 @@ def read_gate_log(run: Readings, path: Path) -> None:
     if head is None:
         raise Refused(f"{path.name}: the first line does not say when the gate ran")
     run.kinds.append("gate")
+    stamp = moment(head.group(2))
     gate = {"file": path.relative_to(run.directory).as_posix(), "directory": path.parent,
-            "began": when(head.group(2)), "targets": {}}
+            "began": when(head.group(2)), "stamp": stamp if stamp is not None and stamp.tzinfo else None,
+            "targets": {}}
     run.gates.append(gate)
     run.state("run.began", head.group(2), run.source(path, "1"))
     run.state("run.mode", head.group(1), run.source(path, "1"))
@@ -370,8 +393,7 @@ def read_gate_log(run: Readings, path: Path) -> None:
         nonlocal target, summary
         if target and summary:
             run.suite(target, target, "robot", run.source(path, f"{summary[1]}: the last summary line of the step"),
-                      summary_counts(summary[0]), note="counted from the last summary line of the step: Robot prints one "
-                          "after each suite of the step, so a step it left early ends like a whole one")
+                      summary_counts(summary[0]))
         target, summary = None, None
 
     for number, line in enumerate(lines, 1):
@@ -392,18 +414,31 @@ def read_robot(run: Readings, path: Path) -> None:
     """One `output.xml` of Robot: the executor its devices were started with (the messages of
     `Start Device`), the counts of its tests by their status, when the suite began."""
     try:
-        root = ET.parse(path).getroot()
-    except (OSError, ET.ParseError) as error:
-        raise Refused(f"{path.name}: not the output of Robot ({error})") from None
-    suite = root.find("suite")
-    if suite is None or suite.find("status") is None:
-        raise Refused(f"{path.name}: no suite with a status")
-    tests = list(root.iter("test"))
-    targets = Counter(match.group(1) for match in
-                      (re.search(r"Starting device target=(\S+)", message.text or "") for message in root.iter("msg"))
-                      if match)
-    if len(targets) != 1:
-        raise Refused(f"{path.name}: its devices were started with the targets {dict(targets) or 'none'}")
+        try:
+            root = ET.parse(path).getroot()
+        except (OSError, ET.ParseError) as error:
+            raise Refused(f"{path.name}: not the output of Robot ({error})") from None
+        suite = root.find("suite")
+        if suite is None or suite.find("status") is None:
+            raise Refused(f"{path.name}: no suite with a status")
+        tests = list(root.iter("test"))
+        targets = Counter(match.group(1) for match in
+                          (re.search(r"Starting device target=(\S+)", message.text or "") for message in root.iter("msg"))
+                          if match)
+        if len(targets) != 1:
+            raise Refused(f"{path.name}: its devices were started with the targets {dict(targets) or 'none'}")
+    except Refused as error:
+        gate = run.gate_of(path)
+        try:      # broken and older than the gate: an earlier run left it, and it is not this run's to refuse
+            stale = gate is not None and gate["stamp"] is not None \
+                and path.stat().st_mtime < gate["stamp"].timestamp()
+        except OSError:
+            stale = False
+        if not stale:
+            raise
+        run.beside.append(run.named(path, f"older than {gate['file']}: an earlier gate left it, and it reads no "
+                                          f"further ({error})"))
+        return
     name = targets.most_common(1)[0][0]
     start = suite.find("status").get("start")
     gate = run.gate_of(path)
@@ -418,7 +453,7 @@ def read_robot(run: Readings, path: Path) -> None:
     run.kinds.append("robot")
     statuses = [test.find("status").get("status") if test.find("status") is not None else "?" for test in tests]
     run.suite(name, name, "robot", run.source(path, "the status of every test"), robot_counts(statuses),
-              start=start, robot=root.get("generator"), statuses=dict(sorted(Counter(statuses).items())), note=None)
+              start=start, robot=root.get("generator"), statuses=dict(sorted(Counter(statuses).items())))
     run.executor(name, run.source(path, "the messages 'Starting device target=…'"))
 
 
@@ -481,7 +516,8 @@ def read_commands(run: Readings, path: Path) -> None:
               {"tests": len(requests), "passed": verdicts["passed"], "failed": verdicts["failed"],
                "skipped": 0, "other": verdicts["other"]},
               checks=dict(sorted(checks.items())),
-              note="other: requests with no check of the host (a scan, a file of wallet software)")
+              note="other: requests with a check the host did not judge, and requests with no check (a scan, a file "
+                   "of wallet software)")
 
 
 def verdict_of(checks) -> str:
@@ -557,16 +593,22 @@ def read_suite_log(run: Readings, path: Path) -> None:
     name = path.stem if summary is None else str(summary["suite"])
     target = "the log" if summary is None else str(summary["target"])
     key = f"{target}:{name}"
-    if summary is None:
-        run.suite(key, name, "story suite", say("its lines"), from_lines, complete=False, target=target,
-                  why="no summary line: the run did not end here, or its end is not in this file")
-        return
-    stories = summary["stories"]
-    by = Counter(STORY_OK.get(story.get("ok"), "other") for story in stories.values())
+    stories = {} if summary is None else summary["stories"]
+    # the traces of this run: a run writes one per story it ran, named after the story and the target;
+    # a directory that was the --out of a run before holds that run's too (run_stories.py cleans nothing)
+    ids = set(stories) if summary is not None else {line["story"] or line["not_run"] for line in lines}
     traces = next((folder for folder in (path.parent / "traces", path.parent / path.stem / "traces")
                    if folder.is_dir()), None)
-    kept = {"files": len([item for item in traces.glob("*.json") if not item.name.endswith(".layout.json")]),
-            "in": traces.relative_to(run.directory).as_posix()} if traces is not None else None
+    kept = None
+    if traces is not None:
+        found = [item for item in traces.glob("*.json") if not item.name.endswith(".layout.json")
+                 and item.name.rsplit(".", 2)[0] in ids]
+        kept = {"files": len(found), "of": len(ids), "in": traces.relative_to(run.directory).as_posix()}
+    if summary is None:
+        run.suite(key, name, "story suite", say("its lines"), from_lines, complete=False, target=target,
+                  traces=kept, why="no summary line: the run did not end here, or its end is not in this file")
+        return
+    by = Counter(STORY_OK.get(story.get("ok"), "other") for story in stories.values())
     said = {"tests": len(stories), "passed": by["passed"], "failed": by["failed"], "skipped": by["skipped"],
             "other": by["other"]}
     if "verdict" in summary:            # what tools/run_stories.py says when it ran nothing (exit 2)
@@ -620,12 +662,18 @@ def reader_of(path: Path):
 
 
 def read(run: Readings, path: Path, reader) -> None:
-    """One record. One that carries the name of a record and not its shape is named under
-    `refused`, and the rest of the run is read all the same."""
+    """One record. One that carries the name of a record and not its shape, outside or inside,
+    is named under `refused` and reads no further; the rest of the run is read all the same,
+    so that a red gate gets its record too."""
+    before = copy.deepcopy((run.facts, run.kinds, run.suites, run.executors, run.gates, run.beside))
     try:
         reader(run, path)
     except Refused as error:
+        run.restore(before)
         run.refused.append(run.named(path, str(error)))
+    except (KeyError, TypeError, AttributeError, IndexError) as error:
+        run.restore(before)
+        run.refused.append(run.named(path, f"no shape this tool knows ({type(error).__name__}: {error})"))
 
 
 def collect(directory: Path) -> Readings:

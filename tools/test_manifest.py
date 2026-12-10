@@ -14,10 +14,13 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import io
+import datetime as dt
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -60,7 +63,8 @@ def gate_log(steps: list[tuple[str, str]], shape=(132, 274, 108), legacy=None) -
 def image(commit: str, tree: str, lock: str, channel="1.100.1") -> dict:
     return {"commit": commit, "tree": tree, "differs": [], "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
             "lock": lock, "built": "2026-12-10T15:15:25Z", "pin": {"channel": channel},
-            "image": {"bytes": 1631612, "crc32": "0xe0b03a60", "sha256": SHA}}
+            "image": {"bytes": 1631612, "crc32": "0xe0b03a60", "sha256": SHA},
+            "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)"}
 
 
 IDENTITY = {"board": "STM32F469I-DISCO", "chip": "1E0036000D50315239353020", "crypto": "specte-wallet",
@@ -183,7 +187,10 @@ class Tool(unittest.TestCase):
         self.assertEqual(data["tree"]["tree"], {"value": "b" * 40, "from": ["image.json:tree"]})
         self.assertEqual(data["lock"], {"value": {"file": "rust/board/Cargo.lock", "sha256": "c" * 64},
                                        "from": ["image.json:lock"]})
-        self.assertEqual(data["toolchain"]["rustc"]["from"], ["image.json:toolchain"])
+        self.assertEqual(data["toolchain"]["rustc"], {"value": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                                                      "from": ["image.json:toolchain"]})
+        self.assertEqual(data["toolchain"]["cargo"], {"value": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+                                                     "from": ["image.json:cargo"]})
         self.assertEqual(data["toolchain"]["pin"], {"value": "1.100.1", "from": ["image.json:pin.channel"]})
         self.assertEqual(data["image"]["sha256"], {"value": SHA, "from": ["image.json:image.sha256"]})
         self.assertEqual(data["run"]["began"], {"value": [{"value": "2026-12-10T15:15:25Z", "from": "image.json:built"}]})
@@ -207,6 +214,7 @@ class Tool(unittest.TestCase):
         for target in ("spec", "rust_sim", "legacy_sim"):
             entry = self.suite(data, target)
             self.assertNotIn("complete", entry)       # nothing says that a Robot suite ran to its end
+            self.assertIn("nothing says whether the suite ran to its end", entry["note"])
             self.assertEqual(counts(entry), {"tests": 72, "passed": 72, "failed": 0, "skipped": 0, "other": 0})
             sources = sorted(entry["from"])
             self.assertTrue(sources[0].startswith("build/gate.log:"), sources)
@@ -264,15 +272,16 @@ class Tool(unittest.TestCase):
         self.write("build/robot-legacy/output.xml", robot("legacy_sim", ["PASS"] * 72))
         entry = self.suite(self.manifest(), "spec")
         self.assertEqual(counts(entry), {"tests": 38, "passed": 38, "failed": 0, "skipped": 0, "other": 0})
-        self.assertEqual((entry["complete"], entry["why"]), (False, "38 tests here and 72 on rust_sim and legacy_sim: the "
-                         "same generated suites, so this one did not run to its end"))
+        self.assertEqual((entry["complete"], entry["why"]), (False, "38 tests here and 72 on rust_sim and legacy_sim: fewer "
+                         "than the other executors of this gate ran, so this one did not run to its end"))
+        self.assertIn("nothing says whether the suite ran to its end", entry["note"])
 
     def test_a_step_read_from_the_log_alone_is_said_to_be(self):
         self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")]))
         entry = self.suite(self.manifest(), "spec")
         self.assertEqual(counts(entry), {"tests": 6, "passed": 6, "failed": 0, "skipped": 0, "other": 0})
         self.assertNotIn("complete", entry)
-        self.assertIn("last summary line", entry["note"])
+        self.assertIn("nothing says whether the suite ran to its end", entry["note"])
 
     def test_a_file_that_is_no_record_is_named_and_the_rest_of_the_run_is_read(self):
         self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")]))
@@ -281,6 +290,59 @@ class Tool(unittest.TestCase):
         self.assertEqual([(entry["file"], entry["why"][:22]) for entry in data["refused"]],
                          [("build/robot-spec/output.xml", "no suite with a status")])
         self.assertEqual(self.suite(data, "spec")["tests"], 6)
+
+    def test_a_broken_output_older_than_the_gate_is_of_the_earlier_run_and_is_not_refused(self):
+        self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")]))
+        self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 6))
+        stale = self.write("build/robot-legacy/output.xml", "<robot><suite")
+        old = dt.datetime.fromisoformat("2026-12-10T16:42:24+01:00").timestamp() - 3600     # an hour before the gate
+        os.utime(stale, (old, old))
+        data = self.manifest()
+        self.assertEqual((data["refused"], [entry["file"] for entry in data["not_of_this_run"]]),
+                         ([], ["build/robot-legacy/output.xml"]))
+        self.assertIn("an earlier gate left it", data["not_of_this_run"][0]["why"])
+
+    def test_a_record_whose_inside_is_of_no_shape_a_reader_knows_is_named_and_reads_no_further(self):
+        self.write("build/gate.log", gate_log([("spec", "6 tests, 6 passed, 0 failed")]))
+        self.write("image.json", image("a" * 40, "b" * 40, "c" * 64))
+        self.write("board.json", {"began": "2026-12-10T15:18:20Z", "console": "rfc2217://h:1", "image": None, "boots": 1})
+        self.write("recorded.log", 'a PASS 4/4 steps 1.0 s\n' + json.dumps(
+            {"target": "serial", "suite": "recorded", "stories": {"a": None}, "passed": 0}) + "\n")
+        data = self.manifest()
+        self.assertEqual([entry["file"] for entry in data["refused"]], ["board.json", "recorded.log"])
+        for entry in data["refused"]:
+            self.assertIn("no shape this tool knows", entry["why"])
+        self.assertEqual([entry["name"] for entry in data["suites"]], ["spec"])
+        self.assertEqual(self.suite(data, "spec")["tests"], 6)
+        self.assertEqual(data["tree"]["commit"]["value"], "a" * 40)
+        self.assertEqual([reading["from"] for reading in data["run"]["began"]["value"]],
+                         ["build/gate.log:1", "image.json:built"])
+
+    def test_whether_a_robot_output_is_the_gate_s_is_read_the_same_in_every_zone(self):
+        """`date -Is` writes the wall-clock of the gate with its offset, and Robot the wall-clock of
+        the suite alone: both are the wall-clock of one machine, in whatever zone the manifest is
+        made."""
+        steps = [("spec", "6 tests, 6 passed, 0 failed")]
+        keep = os.environ.get("TZ")
+        try:
+            for zone in ("UTC", "America/Los_Angeles", "Asia/Tokyo"):
+                with self.subTest(zone=zone):
+                    os.environ["TZ"] = zone
+                    time.tzset()
+                    self.write("build/gate.log", gate_log(steps))
+                    self.write("build/robot-spec/output.xml", robot("spec", ["PASS"] * 6))
+                    self.write("build/old/robot-spec/output.xml",
+                               robot("spec", ["FAIL"], start="2026-12-10T10:00:00.000000"))
+                    data = self.manifest()
+                    self.assertEqual([(entry["name"], entry["passed"], entry["failed"]) for entry in data["suites"]],
+                                     [("spec", 6, 0)])
+                    self.assertTrue(any(source.startswith("build/robot-spec/output.xml")
+                                        for source in self.suite(data, "spec")["from"]), data["suites"])
+                    self.assertEqual([entry["file"] for entry in data["not_of_this_run"]],
+                                     ["build/old/robot-spec/output.xml"])
+        finally:
+            os.environ.pop("TZ", None) if keep is None else os.environ.__setitem__("TZ", keep)
+            time.tzset()
 
     def test_a_journey_on_the_board_names_the_chip_the_spec_the_crypto_and_the_image(self):
         self.write("board/journey.json", journey())
@@ -330,6 +392,17 @@ class Tool(unittest.TestCase):
         self.write("journey.json", data)
         entry = self.suite(self.manifest(), "journeys")
         self.assertEqual((entry["complete"], entry["why"]), (False, "the run stopped at an error: JourneyError: the console closed"))
+
+    def test_a_suite_whole_in_one_file_and_cut_in_another_is_not_whole(self):
+        whole, cut = journey(verdicts=(True, True)), journey(verdicts=(True, True))
+        cut["error"] = "JourneyError: the console closed"
+        for first, second in (("a/journey.json", "b/journey.json"), ("b/journey.json", "a/journey.json")):
+            with self.subTest(cut_in=second):
+                self.write(first, whole)
+                self.write(second, cut)
+                entry = self.suite(self.manifest(), "journeys")
+                self.assertEqual((entry["tests"], entry["passed"], entry["complete"]), (2, 2, False))
+                self.assertIn("the run stopped at an error", entry["why"])
 
     def test_a_file_that_says_nothing_of_a_fact_is_no_reading_and_no_disagreement(self):
         self.write("board/journey.json", journey(verdicts=(True,)))
@@ -402,7 +475,7 @@ class Tool(unittest.TestCase):
         data = self.manifest()
         entry = self.suite(data, "recorded")
         self.assertEqual(counts(entry), {"tests": 4, "passed": 2, "failed": 0, "skipped": 2, "other": 0})
-        self.assertEqual(entry["traces"], {"files": 3, "in": "recorded/traces"})
+        self.assertEqual(entry["traces"], {"files": 3, "of": 4, "in": "recorded/traces"})
         self.assertEqual(entry["target"], "serial")
         self.assertEqual(data["oracle"]["spec_names"],
                          {"value": PIN, "from": ["recorded/recorded.log:summary.identity.spec"]})
@@ -434,7 +507,17 @@ class Tool(unittest.TestCase):
         stories = {name: {"ok": True, "steps": 4} for name in ("a", "b", "c")}
         self.write("recorded.log", suite_log("serial", "recorded", stories))
         self.write("recorded/traces/a.serial.json", "{}")
-        self.assertEqual(self.suite(self.manifest(), "recorded")["traces"], {"files": 1, "in": "recorded/traces"})
+        self.assertEqual(self.suite(self.manifest(), "recorded")["traces"],
+                         {"files": 1, "of": 3, "in": "recorded/traces"})
+
+    def test_the_traces_are_counted_of_the_stories_of_the_run_and_of_no_other(self):
+        stories = {name: {"ok": True, "steps": 4} for name in ("a", "b", "c")}
+        self.write("recorded.log", suite_log("serial", "recorded", stories))
+        for name in ("a", "b", "c", "old", "older"):       # the last two of a run before, under the same --out
+            self.write(f"recorded/traces/{name}.serial.json", "{}")
+        self.write("recorded/traces/a.serial.layout.json", "{}")
+        self.assertEqual(self.suite(self.manifest(), "recorded")["traces"],
+                         {"files": 3, "of": 3, "in": "recorded/traces"})
 
     def test_a_run_whole_and_the_same_run_cut_beside_it_read_as_whole(self):
         stories = {name: {"ok": True, "steps": 4} for name in ("a", "b", "c")}
@@ -622,11 +705,20 @@ class Tool(unittest.TestCase):
         self.assertEqual(self.labels(out, "note"), ["made_in.commit", "made_in.tree"])
         self.assertIn("note      made_in.commit: the manifest was made in", out)
 
-    def test_a_toolchain_the_tree_does_not_pin_is_named(self):
+    def test_a_manifest_that_names_another_toolchain_than_the_tree_pins_is_named(self):
         tree = self.tree()
         code, out = self.check(str(self.manifest_of_image_in(tree, channel="1.90.0")), "--tree", str(tree))
         self.assertEqual((code, self.labels(out, "DIFFERS")), (1, ["toolchain.pin"]))
         self.assertIn("the manifest says 1.90.0;", out)
+
+    def test_a_tree_that_pins_no_toolchain_is_not_compared_on_it(self):
+        tree = self.tree()
+        path = self.manifest_of_image_in(tree)
+        (tree / "rust" / "board" / "rust-toolchain.toml").unlink()
+        code, out = self.check(str(path), "--tree", str(tree))
+        self.assertEqual((code, self.labels(out, "not compared"), self.labels(out, "DIFFERS")),
+                         (0, ["toolchain.pin"], []))
+        self.assertIn("not compared  toolchain.pin:", out)
 
     def test_a_device_that_names_another_legacy_commit_than_the_tree_is_named(self):
         self.write("journey.json", journey(verdicts=(True,)))

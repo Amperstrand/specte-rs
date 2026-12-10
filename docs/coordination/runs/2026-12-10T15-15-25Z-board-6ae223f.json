@@ -148,7 +148,7 @@
       "checks": {
         "True": 32
       },
-      "note": "other: requests with no check of the host (a scan, a file of wallet software)",
+      "note": "other: requests with a check the host did not judge, and requests with no check (a scan, a file of wallet software)",
       "tests": 23,
       "passed": 22,
       "failed": 0,
@@ -185,6 +185,7 @@
       "target": "serial",
       "traces": {
         "files": 59,
+        "of": 59,
         "in": "edges/traces"
       },
       "tests": 59,
@@ -205,6 +206,7 @@
       "target": "serial",
       "traces": {
         "files": 38,
+        "of": 38,
         "in": "recorded/traces"
       },
       "tests": 38,
@@ -225,6 +227,7 @@
       "target": "serial",
       "traces": {
         "files": 4,
+        "of": 4,
         "in": "wallet_types/traces"
       },
       "tests": 4,
@@ -311,5 +314,5 @@
     "value": null,
     "why": "/tmp/opencode/specte-coord/m6-6ae223f is in no git checkout"
   },
-  "made": "2026-12-10T16:50:42Z"
+  "made": "2026-12-10T17:15:48Z"
 }

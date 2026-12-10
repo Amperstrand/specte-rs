@@ -69,9 +69,12 @@ with its chip), the crypto backend and the digest of the image. For every field 
 the file the value was read from. What a run did not leave is `null` with the reason: a
 manifest takes no value from another run, and none from the checkout it is made in
 (`made_in` names that checkout and fills nothing). A skipped test is never a pass, and two
-files of the run that disagree give no value. What another run left under the same
-directory is named under `not_of_this_run` and is not read; a file that carries the name of
-a record and not its shape is named under `refused`, and the rest of the run is read.
+files of the run that disagree give no value. Under the directory of a `gate.log`, what the
+gate does not write is named under `not_of_this_run` and is not read: a Robot output is the
+gate's when the log names its target and the output began after the log. Without a
+`gate.log` nothing tells the files of one run from those of another, so a directory holds
+one run. A file that carries the name of a record and not its shape is named under
+`refused`, reads no further, and the rest of the run is read.
 
 The next run is recorded so:
 

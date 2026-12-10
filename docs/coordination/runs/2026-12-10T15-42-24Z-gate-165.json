@@ -113,7 +113,8 @@
       "passed": 72,
       "failed": 0,
       "skipped": 0,
-      "other": 0
+      "other": 0,
+      "note": "nothing says whether the suite ran to its end: Robot prints a summary line after each suite of a step, so one it left early ends like a whole one"
     },
     {
       "name": "rust_sim",
@@ -131,7 +132,8 @@
       "passed": 72,
       "failed": 0,
       "skipped": 0,
-      "other": 0
+      "other": 0,
+      "note": "nothing says whether the suite ran to its end: Robot prints a summary line after each suite of a step, so one it left early ends like a whole one"
     },
     {
       "name": "spec",
@@ -149,7 +151,8 @@
       "passed": 72,
       "failed": 0,
       "skipped": 0,
-      "other": 0
+      "other": 0,
+      "note": "nothing says whether the suite ran to its end: Robot prints a summary line after each suite of a step, so one it left early ends like a whole one"
     }
   ],
   "executors": [
@@ -202,5 +205,5 @@
     "value": null,
     "why": "/tmp/opencode/specte-coord/evidence-samples/build-gate-165 is in no git checkout"
   },
-  "made": "2026-12-10T16:50:42Z"
+  "made": "2026-12-10T17:15:48Z"
 }
