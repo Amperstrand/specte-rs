@@ -1,5 +1,5 @@
 {
-  "$comment": "The hand-written half of the obligations ledger (tools/obligations.py): the security invariants and their proofs, the divergences, the runs, the journeys, and a note per obligation. Everything else the ledger says is taken from the tree. A proof is a test function the file has (the tool refuses one that is not there) or `none`. A run counts when its record is in the tree and its commit was on main when it was made. A note says `in course` (with who) or `waived` (with a reason and who): never `done`, which the tree says by no longer giving the obligation.",
+  "$comment": "The hand-written half of the obligations ledger (tools/obligations.py): the security invariants and their proofs, the divergences, the runs, the journeys, and a note per obligation. Everything else the ledger says is taken from the tree. A proof is a test function the file has (the tool refuses one that is not there) or `none`. A run counts when its record is in the tree and its commit was on main when it was made; what it judged is read from the record (`results`: `results.json` of a Robot run, or a log of tools/run_stories.py), never written here. A run whose record is prose says so (`says` cites its lines). A note says `in course` (with who) or `waived` (with a reason and who): never `done`, which the tree says by no longer giving the obligation.",
   "journal": "docs/research/experiments/2026-12-10-obligations-ledger/journal.tsv",
   "command_table": "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md",
   "invariants": [
@@ -1167,8 +1167,8 @@
       "wallet": "real",
       "commit": "d5b3af9",
       "date": "2026-12-10",
-      "on_main": "`main` at `d5b3af9` when the run was made",
-      "executor": "rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot, the generated and the nightly suites)",
+      "on_main": "`main` at `d5b3af9` when the run was made (the commit its scripts name)",
+      "executor": "rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites)",
       "suites": [
         "legacy_v1",
         "divergences_v1",
@@ -1176,9 +1176,12 @@
         "recorded",
         "recorded_edges"
       ],
-      "stories": {
-        "passed": "all"
-      },
+      "results": [
+        {
+          "file": "docs/research/experiments/2026-12-10-obligations-ledger/tier-b/results.json",
+          "reader": "robot"
+        }
+      ],
       "record": "docs/research/experiments/2026-12-10-obligations-ledger/README.md"
     },
     {
@@ -1188,10 +1191,24 @@
       "commit": "cd4e6de",
       "date": "2026-12-10",
       "on_main": "`origin/main` at `cd4e6de`, a plain copy (git archive)",
-      "executor": "the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2)",
+      "executor": "the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note)",
       "suites": [
         "recorded",
         "recorded_edges"
+      ],
+      "says": [
+        {
+          "file": "docs/research/experiments/2026-12-10-virtual-board.md",
+          "find": "| 2, real wallet | `recorded` | 38 | 35 | 3 | 0 |"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-10-virtual-board.md",
+          "find": "| 2, real wallet | `edges` | 59 | 57 | 2 | 0 |"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-10-virtual-board.md",
+          "find": "The five skips are the card: `crawl.013`, `crawl.019`,"
+        }
       ],
       "stories": {
         "passed": "all",
@@ -1217,17 +1234,46 @@
         "recorded",
         "recorded_edges"
       ],
-      "stories": {
-        "passed": "all",
-        "skipped": {
-          "crawl.013": "the board has no SD card in its slot",
-          "crawl.019": "the board has no SD card in its slot",
-          "crawl.020": "the board has no SD card in its slot",
-          "edge.007": "the board has no SD card in its slot",
-          "edge.036": "the board has no SD card in its slot"
+      "results": [
+        {
+          "file": "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/stories-recorded.log",
+          "reader": "run_stories"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/stories-edges.log",
+          "reader": "run_stories"
         }
-      },
+      ],
       "record": "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md"
+    },
+    {
+      "id": "D-2026-12-10-board-milestone-2",
+      "tier": "D",
+      "wallet": "real",
+      "commit": "cd4e6de",
+      "date": "2026-12-10",
+      "on_main": "`main`: the image of `cd4e6de`, the same bytes as the image of `7d4bf6e` the worker of the board checked against the image (M2, unit 2 of the window)",
+      "executor": "the image of main on the STM32F469I-DISCO, the worker of the board, tools/run_stories.py --wipe, once per suite",
+      "suites": [
+        "recorded",
+        "recorded_edges",
+        "wallet_types_v1"
+      ],
+      "results": [
+        {
+          "file": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board/recorded.log",
+          "reader": "run_stories"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board/edges.log",
+          "reader": "run_stories"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board/wallet_types.log",
+          "reader": "run_stories"
+        }
+      ],
+      "record": "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md"
     }
   ],
   "journeys": [
@@ -1236,7 +1282,7 @@
       "primary": true,
       "title": "Spend: unlock, register the wallet, read the transaction, sign",
       "goal": "From the home menu, with the key on the device: register the wallet the host sends, receive a PSBT over USB, read on the panel what it spends and where it pays, confirm, and let the host broadcast the signed transaction.",
-      "today": "By USB it runs end to end with the real wallet: on the board `sign` was answered and Bitcoin Core mined the transaction (report 5), and the twelve journeys pass on the image of `cd4e6de` (the ledger of the window of 2026-12-10). But the review is read by a console line, not by an eye: the panel shows the lines of the first page that fit, nothing scrolls, the second page never comes up, the confirmation is not bound to what was shown, and no hand has tapped the panel.",
+      "today": "By USB it runs end to end with the real wallet: on the board `register` and `session` pass on the image of `cd4e6de` and Bitcoin Core mined what the device signed (M1, 2026-12-10). But the review is read by a console line, not by an eye: the panel shows the lines of the first page that fit, nothing scrolls, the second page never comes up, the confirmation is not bound to what was shown, and no hand has tapped the panel.",
       "blocked_by": [
         "INV.review-read-whole",
         "INV.confirmation-names-the-reviewed-transaction",
@@ -1244,7 +1290,7 @@
         "UI.transaction.input.scroll",
         "CAP.touch"
       ],
-      "acceptance": "`tools/journey.py spend` passes on the board with every line of the review seen on the panel or reached by a slide, the signature the one Bitcoin Core finalizes, and the steps taken by a tap on the panel.",
+      "acceptance": "`register` and `session` of rust/board/tools/journey.py pass on the board with every line of the review seen on the panel or reached by a slide, the signature the one Bitcoin Core finalizes, and the steps taken by a tap on the panel.",
       "verification": "D (C first: the host renderer reads what it drew); the steps a hand must take are on #39.",
       "evidence": [
         {
@@ -1254,14 +1300,22 @@
         {
           "file": "rust/board/README.md",
           "find": "a tap on the panel by a hand"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md",
+          "find": "Twelve of twelve pass"
         }
+      ],
+      "proven_by": [
+        "register",
+        "session"
       ]
     },
     {
       "id": "keep",
       "title": "Keep: turn it off and on, and find everything as left",
       "goal": "Set a PIN, make or recover a key, register wallets, set a label, power off and on: the PIN unlocks, and the key, the wallets and the label are there.",
-      "today": "Every boot is a fresh device: the wallets and the label of a session are gone at the next start, and the key is recovered from words or imported again. Nothing is stored (`load_kept` refuses).",
+      "today": "Every boot is a fresh device: the wallets and the label of a session are gone at the next start, and the key is recovered from words or imported again. Nothing is stored (`load_kept` refuses), and the journey `session` of the board tools checks that nothing is kept over a reset: today's behaviour is asserted, the journey is not.",
       "blocked_by": [
         "CAP.storage"
       ],
@@ -1271,8 +1325,13 @@
         {
           "file": "rust/crypto/README.md",
           "find": "Nothing is stored: `load_kept` refuses."
+        },
+        {
+          "file": "rust/board/tools/journey.py",
+          "find": "nothing_is_kept_over_a_reset"
         }
-      ]
+      ],
+      "proven_by": []
     },
     {
       "id": "spend-qr",
@@ -1291,48 +1350,67 @@
           "file": "rust/crypto/README.md",
           "find": "A PSBT in BC-UR (the QR encoding) is refused"
         }
-      ]
+      ],
+      "proven_by": []
     },
     {
       "id": "backup-to-card",
       "title": "Keep a copy: save the key to a card, and load it back",
       "goal": "From the menu, save the wallet (or the words) to an SD card or a smart card, and on a device set over, load it back.",
-      "today": "The port has no card: `!status` says `sd` is false, and the five card stories are skipped on the loopback and on the board.",
+      "today": "The port has no card: `!status` says `sd` is false, and the five card stories are skipped on the loopback and on the board. They pass as soon as the loopback only says a card is present, with nothing behind it (runs 3 and 4 of the note of the loopback): the suites prove the screens, not the storage.",
       "blocked_by": [
         "CAP.sd",
         "CAP.smartcard"
       ],
-      "acceptance": "The five card stories (`crawl.013`, `crawl.019`, `crawl.020`, `edge.007`, `edge.036`) pass where a card is, and a journey saves to a card and loads back on the board.",
+      "acceptance": "The five card stories (`crawl.013`, `crawl.019`, `crawl.020`, `edge.007`, `edge.036`) pass where a card is, and what they wrote is read back from the card (they pass as soon as the device says a card is present: runs 3 and 4 of 2026-12-10-virtual-board.md), and a journey saves to a card and loads back on the board.",
       "verification": "C over a file image (the loopback), then D with a card the owner names.",
       "evidence": [
         {
           "file": "docs/research/experiments/2026-12-10-virtual-board.md",
           "find": "The five skips are the card"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-10-virtual-board.md",
+          "find": "The suites prove the screens, not the storage."
         }
-      ]
+      ],
+      "proven_by": []
     },
     {
       "id": "recover",
       "title": "Recover: bring a key back from words, with a passphrase",
       "goal": "Recover a key from 12 or 24 words, with and without a passphrase, and find the same fingerprint, xpubs and addresses as before.",
-      "today": "Twelve of twelve journeys pass on the board on the image of `9beb203` (`rust/board/README.md`), passphrase included; on `66d823a` the passphrase journey said KNOWN FAIL (report 5).",
+      "today": "Twelve of twelve journeys pass on the board on the image of `cd4e6de` (M1, 2026-12-10): `recover`, `passphrase` and `words24` among them, the fingerprint and the xpub judged by the host's own derivation and a transaction mined; on `66d823a` the day before the passphrase journey said KNOWN FAIL (report 5).",
       "blocked_by": [],
       "acceptance": "Stays so: the journey passes on the image of every `main` that reaches the board.",
       "verification": "D",
       "evidence": [
         {
-          "file": "rust/board/README.md",
-          "find": "twelve of twelve journeys"
+          "file": "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md",
+          "find": "Twelve of twelve pass"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md",
+          "find": "KNOWN FAIL"
         }
+      ],
+      "proven_by": [
+        "recover",
+        "passphrase",
+        "words24"
       ]
     }
   ],
   "elsewhere": {
-    "$comment": "Where a value a story cannot see (its stand-in is a placeholder) is judged instead: a test, or a table of the board tools.",
+    "$comment": "Where a value a story does not compare is judged instead: a test the file has, a line of a table of the board tools, or a check of a journey of the board tools (rust/board/tools/journey.py) that a record in the tree says is true. A key is a call of the journal, or `call/what`.",
     "wallet_address": [
       {
         "file": "rust/crypto/src/lib.rs",
         "test": "the_address_screen_shows_what_the_legacy_shows"
+      },
+      {
+        "journey": "register",
+        "check": "the_first_address_is_derived_here"
       },
       {
         "file": "rust/crypto/src/lib.rs",
@@ -1378,6 +1456,80 @@
         "file": "rust/wallet/src/mnemonic.rs",
         "test": "an_invalid_mnemonic_gives_no_key"
       }
+    ],
+    "answer/fingerprint": [
+      {
+        "file": "rust/crypto/tests/recorded.rs",
+        "test": "the_examples_of_the_key_are_answered_as_recorded"
+      },
+      {
+        "journey": "recover",
+        "check": "fingerprint_is_the_vectors"
+      },
+      {
+        "journey": "generate",
+        "check": "fingerprint_is_derived_from_the_words"
+      },
+      {
+        "journey": "words24",
+        "check": "the_fingerprint_is_derived_here"
+      }
+    ],
+    "answer/xpub": [
+      {
+        "file": "rust/crypto/tests/recorded.rs",
+        "test": "the_examples_of_the_key_are_answered_as_recorded"
+      },
+      {
+        "journey": "recover",
+        "check": "xpub_is_derived_here"
+      },
+      {
+        "journey": "recover",
+        "check": "xpub_is_the_vectors"
+      },
+      {
+        "journey": "export-more",
+        "check": "m/84h/1h/0h: the code is the key of that path"
+      }
+    ],
+    "review": [
+      {
+        "file": "rust/crypto/tests/recorded.rs",
+        "test": "the_example_is_reviewed_and_signed_as_recorded"
+      },
+      {
+        "journey": "register",
+        "check": "core_mined"
+      }
+    ],
+    "sign": [
+      {
+        "file": "rust/crypto/tests/recorded.rs",
+        "test": "the_example_is_reviewed_and_signed_as_recorded"
+      },
+      {
+        "journey": "recover",
+        "check": "core_finalized"
+      },
+      {
+        "journey": "register",
+        "check": "core_mined"
+      },
+      {
+        "journey": "generate",
+        "check": "core_mined"
+      }
+    ],
+    "phrase": [
+      {
+        "file": "rust/model/tests/crypto.rs",
+        "test": "the_export_shows_the_words_of_the_wallet_however_it_is_reached"
+      },
+      {
+        "file": "rust/model/tests/crypto.rs",
+        "test": "a_wallet_without_the_phrase_refuses_the_way_to_the_export"
+      }
     ]
   },
   "notes": {
@@ -1411,5 +1563,62 @@
       "who": "the Hermes session (the card seat)",
       "issue": "#137"
     }
-  }
+  },
+  "journey_runs": [
+    {
+      "id": "D-2026-12-10-journeys-milestone-1",
+      "commit": "cd4e6de",
+      "date": "2026-12-10",
+      "on_main": "`main` at `cd4e6de`: the image built at fixed paths (M1, unit 1 of the window)",
+      "record": "docs/research/experiments/2026-12-10-m1-on-the-image-of-main/journey.json",
+      "note": "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md"
+    }
+  ],
+  "images": [
+    {
+      "commit": "cd4e6de",
+      "date": "2026-12-10",
+      "on_main": "`main` at `cd4e6de`: the image of M1, built at fixed paths in 40.2 s",
+      "record": "docs/research/experiments/2026-12-10-m1-on-the-image-of-main/image.json",
+      "note": "docs/research/experiments/2026-12-10-m1-on-the-image-of-main.md"
+    }
+  ],
+  "probes": [
+    {
+      "name": "no feature wallet",
+      "file": "docs/research/experiments/2026-12-10-obligations-ledger/simulator-answers/probe-recorded-12.json",
+      "words": 12,
+      "how": "the simulator as the gate builds it (cargo build -p specte-sim): the recorded answers, SPECTER_WALLET not set"
+    },
+    {
+      "name": "feature wallet, SPECTER_WALLET not set",
+      "file": "docs/research/experiments/2026-12-10-obligations-ledger/simulator-answers/probe-wallet-recorded-12.json",
+      "words": 12,
+      "how": "the simulator built with the feature `wallet` (cargo build -p specte-sim --features wallet), SPECTER_WALLET not set"
+    },
+    {
+      "name": "feature wallet, SPECTER_WALLET=real",
+      "file": "docs/research/experiments/2026-12-10-obligations-ledger/simulator-answers/probe-wallet-real-12.json",
+      "words": 12,
+      "how": "the same binary, SPECTER_WALLET=real in its environment: the run of tier B"
+    },
+    {
+      "name": "no feature wallet",
+      "file": "docs/research/experiments/2026-12-10-obligations-ledger/simulator-answers/probe-recorded-24.json",
+      "words": 24,
+      "how": "as the first, 24 words (the last vector of BIP-39)"
+    },
+    {
+      "name": "feature wallet, SPECTER_WALLET not set",
+      "file": "docs/research/experiments/2026-12-10-obligations-ledger/simulator-answers/probe-wallet-recorded-24.json",
+      "words": 24,
+      "how": "as the second, 24 words"
+    },
+    {
+      "name": "feature wallet, SPECTER_WALLET=real",
+      "file": "docs/research/experiments/2026-12-10-obligations-ledger/simulator-answers/probe-wallet-real-24.json",
+      "words": 24,
+      "how": "as the third, 24 words"
+    }
+  ]
 }

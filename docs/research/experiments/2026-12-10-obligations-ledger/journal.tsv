@@ -1,3 +1,4 @@
+# recorded by tools/obligations.py --journal: the crate's replay of the Rust model with the recorded answers (cargo test -p specte-model --test stories -- --nocapture), one line per answer nothing computed
 story	step	kind	call	what
 divergence.bip85_bytes_refused	2	recorded	generate	
 divergence.bip85_wif_title	2	recorded	generate	
