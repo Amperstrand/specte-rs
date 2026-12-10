@@ -1,0 +1,9 @@
+- checkout /root/src/worktrees/specte-rs-coordinator-1210
+- toolchain of the pin: 1.100.1; components rust-src, rustfmt; targets thumbv7em-none-eabihf
+- rustc 1.100.1 (20ddd01716a87c0fcf06ae4752d85a4abc15bcdf, x86_64-unknown-linux-gnu) at /root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu
+- box: bubblewrap bubblewrap 0.9.0
+- in the box: /src=/root/src/worktrees/specte-rs-coordinator-1210, /cargo=registry and git of /root/.cargo, /target=/tmp/opencode/specte-coord/m1-cd4e6de/target, /rustc=/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu, /box/bin=cargo, rustc, rustfmt
+- features wallet; 4 jobs
+- built in 40.2 s: /tmp/opencode/specte-coord/m1-cd4e6de/specte-board.bin, /tmp/opencode/specte-coord/m1-cd4e6de/specte-board.elf, image.json and build.log in /tmp/opencode/specte-coord/m1-cd4e6de
+IMAGE {"bytes": 1617932, "crc32": "0xabbac94a", "sha256": "88ac4f67a33152d9db127082e85b5d4ae960980bd40ac77f9596b35383ddd53b", "commit": "cd4e6de13c06bc6e1f00816c84b9fe104c5104c7", "differs": 0}
+exit=0
