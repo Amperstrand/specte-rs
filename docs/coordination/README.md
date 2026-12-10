@@ -78,3 +78,23 @@ some hours, or at the owner's word; never while the lane is running.
 The device UI stack, the story catalogue, bench time, licences, anything external. It
 prepares the decision (evidence, a proposal, the first step) and leaves the word to the
 owner.
+
+## When the provider refuses
+
+The plan of the provider is the host's: when its usage limit falls, every session on the host
+stops at once, the lanes and the coordinator with them. A lane is resumed by its runner or by
+the coordinator. The coordinator is resumed by `tools/coordinator_watch.py`, which uses no
+model: it reads the coordinator's pane and the session store of opencode, and when the
+coordinator has stopped on a refusal and the plan takes requests again (a reset time passed,
+or another session moved since), it sends one prompt that names what to check and asserts
+nothing about the repository. It never prompts a coordinator that is working, it sends at
+most three prompts twenty minutes apart, and it ends when the coordinator works again.
+
+    python3 tools/coordinator_watch.py status --pane w16:p41
+    python3 tools/coordinator_watch.py watch --pane w16:p41 --until 2026-12-10T18:55:00Z --log build/coord/coordinator-watch.jsonl
+
+- The watch runs beside the window, started by the coordinator or by a lane, and is armed
+  again at each wake for as long as the window runs. `herdr agent list` names the pane.
+- A lane that can still run a command when it stops on the usage limit starts the watch
+  before it ends; one that cannot leaves it to the watch that already runs.
+- What comes of the prompt is the coordinator's protocol, never the tool's.
