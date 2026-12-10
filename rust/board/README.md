@@ -70,6 +70,22 @@ serves that loopback to the story tool as a console (`tools/run_stories.py --tar
 against the wallet on the host, with no board, which is where a board run of the suites shows
 its failures first (#136).
 
+`rust/board/tools/loopback_shard.py` runs the story suites on several loopbacks at once:
+every shard is its own loopback, its own console port and its own story ids, and what comes
+out is the union of the shards, judged as the story tool judges it. A story's time is pacing,
+not computing, so this cuts the wall time nearly by the number of loopbacks. With four
+loopbacks and the real wallet, the recorded suite took 86 s and the edge suite 124 s, against
+5 min 16 s and 7 min 57 s one after the other on one loopback; the three suites (101 stories)
+took 222 s in all and gave the same 96 pass, 5 skipped and 0 fail as the board, which took
+38 minutes for them (`docs/research/experiments/2026-12-10-simulated-hardware-first.md`). It
+takes the example built for the host: the crate's default target is the board's, so build it
+with `--target x86_64-unknown-linux-gnu`, as `cargo host-run` does.
+
+```
+python3 rust/board/tools/loopback_shard.py --loopback <the example built for the host> \
+    --spec 8eab8c3 --shards 4 --real --out build/shards
+```
+
 The firmware carries the recorded answers by default. The real wallet is the feature
 `wallet` of `specte-board`, and it comes with the small tables of secp256k1 and of the
 hash functions (`low-memory` of `specte-crypto`). The board's profile is `opt-level = "s"`
