@@ -75,7 +75,10 @@ story then ends as skipped before its first step that needs a card, as it does o
 
 `tools/gate.sh` runs the first three and refuses a stale spec, suite or map (`quick` leaves out
 the legacy simulator). `tools/status.py` prints the current numbers of each executor and each
-map; the counts in this file are dated and go stale, that tool does not. On 2026-12-07 the three
+map; the counts in this file are dated and go stale, that tool does not. `tools/timings.py` says
+what the last gate run cost in time, read from the run's own files: every executor, its slowest
+stories and keywords, and `cargo test`; `--record FILE` keeps one line per run, and
+`--against FILE` names what got slower since the last line. On 2026-12-07 the three
 simulators pass the 61 generated stories: 17 hand-written (`legacy_v1`), 38 recorded, 6
 divergence stories. The 59 edge stories of `spec/stories/recorded_edges.json` make
 `tests/robot/nightly/recorded_edges.robot`, which is not part of the gate. On 2026-12-08 four
@@ -139,6 +142,7 @@ cannot replay is a wrong or missing spec row: those stay in
     .venv/bin/python tools/legacy_map.py            the UX map of the legacy firmware
     .venv/bin/python tools/gen_port_map.py         port/map.json rows from the last gate run
     .venv/bin/python tools/status.py                one status line per executor and map, from the last gate run
+    .venv/bin/python tools/timings.py              what the last gate run cost in time (--record, --against, --board)
     python3 tools/research_registry.py summary      the research registry: items, experiments, questions
     tools/netns-exec .venv/bin/python tools/crawl_legacy.py crawl --seconds 1500   # record
     .venv/bin/python tools/crawl_legacy.py stories --max 40   # recording -> suite + work list

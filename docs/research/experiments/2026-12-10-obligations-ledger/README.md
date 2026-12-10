@@ -9,6 +9,9 @@ Everything here was made a second time when `main` had moved (the merge of `orig
 of that head; where the first time, on `d5b3af9`, said something else, it is said. A second merge
 (`5a200cc`, commit `73b60ce`) changed no crate, no harness and no spec: the run of tier B and the probes
 are those of `3c821f8`. The journal was taken again on the merged head, and the page is of it.
+A third (`2a6c24c`, commit `a7d0537`) changed no crate, no harness, no spec and no story, and no
+figure moved. The ledger differed by one citation: `rust/board/README.md` is eight lines longer,
+so `:466` is `:474`. `--check` refused the merged tree for that one line, which is what it is for.
 
 ## Question
 
