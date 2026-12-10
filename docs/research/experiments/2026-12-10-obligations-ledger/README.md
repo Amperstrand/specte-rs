@@ -12,13 +12,15 @@ are those of `3c821f8`. The journal was taken again on the merged head, and the 
 A third (`2a6c24c`, commit `a7d0537`) changed no crate, no harness, no spec and no story, and no
 figure moved. The ledger differed by one citation: `rust/board/README.md` is eight lines longer,
 so `:466` is `:474`. `--check` refused the merged tree for that one line, which is what it is for.
-A fourth and a fifth moved the crates and the spec: #154 (`6ae223f`), the review of a transaction read
-to its end by a slide and the confirmation bound to what was shown, and #153 (`8fc52dd`), the story
-`edge.xpub-repeat` and its three stand-ins; merged at `1f0136b`. The journal was taken again on that
-tree. The line the ledger cited for the review, "**The transaction is not shown whole.**", is gone, and
-`--check` refused for it. From the tree: that divergence is closed by #154, two invariants have their
-tests, and what the README of the wallet says the review does not do yet is owed as two divergences
-(below). The run of tier B and the probes were not made again: they are those of `3c821f8`.
+A fourth merge brought two pull requests that moved the crates and the spec: #154 (`6ae223f`), the review
+of a transaction read to its end by a slide and the confirmation bound to what was shown, and #153
+(`8fc52dd`), the story `edge.xpub-repeat` and its three stand-ins; merged at `1f0136b`. The journal was
+taken again on that tree. The line the ledger cited for the review, "**The transaction is not shown
+whole.**", is gone, and `--check` refused for it. From the tree: that divergence is closed by #154, two
+invariants have their tests, and what the README of the wallet says the review does not do yet is owed
+as two divergences (below). The run of tier B and the probes were not made again: they are those of
+`3c821f8`. A fifth (`ce72164`, commit `077168b`) changed no crate and no story: the journal, taken
+again, is the same, and one citation moved sixteen lines (`rust/board/README.md`, by #168).
 
 ## Question
 
