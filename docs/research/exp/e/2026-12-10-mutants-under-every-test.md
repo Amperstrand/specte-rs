@@ -263,5 +263,6 @@ question for the stories, not for a unit test:
   key. In the code of the signature and of the label (`confirmation_given`, `host`) the seven tests see 5 mutants.
 - 79 mutants are alive under everything: 8 reached by no flow of the tests and 7 equivalent (section 7),
   44 in the drawing of the screen, 20 in other functions (section 6).
-- The fourth deliverable of the window, each plant of `seeded_defects.py` naming the check meant to notice it (#94), is not in this record.
+- The fourth deliverable of the window, each plant of `seeded_defects.py` naming the check meant to notice it (#94), is in its own
+  record: `docs/research/experiments/2026-12-10-seeded-defects-checks.md`.
 
