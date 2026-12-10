@@ -149,6 +149,7 @@
       ],
       "complete": true,
       "traces": null,
+      "note": "traces: the files *.json of traces/ beside the log, without the layouts; null where the run kept none there",
       "tests": 59,
       "passed": 57,
       "failed": 0,
@@ -200,6 +201,7 @@
       ],
       "complete": true,
       "traces": null,
+      "note": "traces: the files *.json of traces/ beside the log, without the layouts; null where the run kept none there",
       "tests": 38,
       "passed": 35,
       "failed": 0,
@@ -216,6 +218,7 @@
       ],
       "complete": true,
       "traces": null,
+      "note": "traces: the files *.json of traces/ beside the log, without the layouts; null where the run kept none there",
       "tests": 4,
       "passed": 4,
       "failed": 0,
@@ -298,5 +301,5 @@
     "value": null,
     "why": "/tmp/opencode/specte-coord/m6-6ae223f is in no git checkout"
   },
-  "made": "2026-12-10T16:15:37Z"
+  "made": "2026-12-10T16:21:31Z"
 }
