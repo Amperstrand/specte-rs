@@ -15,8 +15,8 @@
  "summary": {
   "by_kind": {
    "screen": {
-    "ported": 6,
-    "stubbed": 14,
+    "ported": 7,
+    "stubbed": 13,
     "specified": 2,
     "hardware-only": 0,
     "missing": 1,
@@ -40,8 +40,8 @@
    }
   },
   "total": {
-   "ported": 6,
-   "stubbed": 30,
+   "ported": 7,
+   "stubbed": 29,
    "specified": 5,
    "hardware-only": 0,
    "missing": 6,
@@ -70,8 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 94,
-   "no test": 53,
+   "done": 97,
+   "no test": 50,
    "no ui element": 1
   }
  },
@@ -469,7 +469,7 @@
    {
     "id": "src/gui/screens/mnemonic.py:ExportMnemonicScreen",
     "kind": "screen",
-    "status": "stubbed",
+    "status": "ported",
     "legacy": {
      "file": "src/gui/screens/mnemonic.py",
      "line": 35,
@@ -502,12 +502,10 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:mnemonic.export": "no test"
+      "states:mnemonic.export": "done"
      }
     },
-    "open": [
-     "port/map.json: 1 no test"
-    ],
+    "open": [],
     "legacy_quirks": 0,
     "notes": []
    },
