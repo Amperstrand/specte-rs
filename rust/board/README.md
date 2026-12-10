@@ -227,7 +227,9 @@ a key made on the device ("Generate new key") comes from the generator of the ch
 it the screen shows the recorded words. `!wipe` is the legacy
 board's factory reset, which the harness asks for to start from a fresh device: with
 nothing to erase it is answered with `wiping` true, as the legacy board answers it, and the
-board starts over, which leaves it as fresh as a wipe would.
+board starts over, which leaves it as fresh as a wipe would. Before the reset the session
+is let go of, so that the key of the session wipes itself: the SDRAM keeps its bytes over
+a reset of the chip.
 
 `tools/console.py` sends lines to the port and prints what comes back, each line once the
 answer to the one before it has arrived; it needs pyserial and nothing else:

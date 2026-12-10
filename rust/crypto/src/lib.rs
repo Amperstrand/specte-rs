@@ -24,6 +24,9 @@ extern crate alloc;
 
 mod base64;
 mod message;
+/// What the wallet leaves in the memory it used: tests alone (`INV.no-byte-left`).
+#[cfg(all(test, feature = "std"))]
+mod no_byte_left;
 mod sign;
 
 use alloc::boxed::Box;
@@ -175,8 +178,11 @@ struct Wallet {
 pub struct RealCrypto {
     /// The network the device is on: the version of its keys and of its addresses.
     network: Network,
-    /// The key, while one is loaded.
-    key: Option<Loaded>,
+    /// The key, while one is loaded, in a block of its own. `unload` lets that block go,
+    /// and the key wipes itself where it was before the block is let go of. A key in place
+    /// would answer as well; it would not wipe as well: `None` assigned over it writes the
+    /// bytes of a temporary of the stack where the key was.
+    key: Option<Box<Loaded>>,
     /// The wallets of the session, in the order the device lists them.
     wallets: Vec<Wallet>,
     /// The transaction read for the signature and not signed or closed yet.
@@ -247,7 +253,7 @@ impl RealCrypto {
         let key = Loaded::load(words)?;
         let wallet = default_wallet(&key, self.network)?;
         self.wallets = vec![wallet];
-        self.key = Some(key);
+        self.key = Some(Box::new(key));
         self.pending = None;
         self.locked = false;
         Ok(())
@@ -268,12 +274,12 @@ impl RealCrypto {
     pub fn with_passphrase(&mut self, passphrase: &str) -> Result<bool, String> {
         let words = self.key()?.words();
         let key = Loaded::load_with(&words, passphrase)?;
-        let before = self.key.as_ref().map(Loaded::fingerprint);
+        let before = self.key.as_deref().map(Loaded::fingerprint);
         let another = before != Some(key.fingerprint());
         if another {
             self.wallets = vec![default_wallet(&key, self.network)?];
         }
-        self.key = Some(key);
+        self.key = Some(Box::new(key));
         // what was read for the signature was read against the key as it was
         self.pending = None;
         Ok(another)
@@ -282,7 +288,7 @@ impl RealCrypto {
     /// The loaded key, or the refusal of the legacy for a device without a key or that
     /// the user locked.
     pub fn key(&self) -> Result<&Loaded, String> {
-        match self.key.as_ref() {
+        match self.key.as_deref() {
             Some(key) if !self.locked => Ok(key),
             _ => Err(refused("Device is locked")),
         }
@@ -686,7 +692,7 @@ impl Crypto for RealCrypto {
 
     fn show_message(&self, request: &str, _network: &str) -> Result<ShownMessage, String> {
         self.unlocked()?;
-        message::show(self.key.as_ref(), request)
+        message::show(self.key.as_deref(), request)
     }
 
     fn wallet_address(

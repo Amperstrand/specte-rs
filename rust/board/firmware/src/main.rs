@@ -599,6 +599,9 @@ async fn main(_spawner: Spawner) {
         }
         if flow != Flow::Open {
             console.flush().await;
+            // the session is let go of before the chip starts over: SDRAM keeps its bytes
+            // over a reset, and the key of a session left alive would stay in it
+            session.start_over();
             cortex_m::peripheral::SCB::sys_reset();
         }
     }
