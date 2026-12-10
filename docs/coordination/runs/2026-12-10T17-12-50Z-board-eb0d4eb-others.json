@@ -1,0 +1,310 @@
+{
+  "manifest": 1,
+  "kinds": [
+    "image",
+    "journeys",
+    "story suite",
+    "worker"
+  ],
+  "run": {
+    "began": {
+      "value": [
+        {
+          "value": "2026-12-10T16:02:08Z",
+          "from": "image.json:built"
+        },
+        {
+          "value": "2026-12-10T17:12:50Z",
+          "from": "board-others/board.json:began"
+        },
+        {
+          "value": "2026-12-10T17:13:13Z",
+          "from": "board-others/journey.json:began"
+        }
+      ]
+    },
+    "result": {
+      "value": [
+        {
+          "value": "PASS",
+          "from": "board-others/board.json:journey.ok"
+        },
+        {
+          "value": "PASS",
+          "from": "board-others/journey.json:ok"
+        }
+      ]
+    },
+    "mode": {
+      "value": null,
+      "why": "no file of the run says in which mode it ran"
+    }
+  },
+  "tree": {
+    "commit": {
+      "value": "eb0d4eb64edb2f535493b1767eda5daffccdc81b",
+      "from": [
+        "image.json:commit"
+      ]
+    },
+    "tree": {
+      "value": "fed37e73c6b4e2e1b5a7418ada64c1c5ae2bc453",
+      "from": [
+        "image.json:tree"
+      ]
+    },
+    "differs": {
+      "value": [],
+      "from": [
+        "image.json:differs"
+      ]
+    }
+  },
+  "oracle": {
+    "spec_names": {
+      "value": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+      "from": [
+        "board-others/journey.json:identity.spec",
+        "others/divergences_v1.log:summary.identity.spec",
+        "others/legacy_v1.log:summary.identity.spec",
+        "others/research.log:summary.identity.spec"
+      ]
+    },
+    "simulator_names": {
+      "value": null,
+      "why": "no file of the run says which commit the frozen application of the simulator names (the harness keeps identity_info, and the gate's legacy suite writes none of it)"
+    },
+    "legacy_tree": {
+      "value": null,
+      "why": "no file of the run says at which commit the tree of the legacy simulator is"
+    },
+    "binary": {
+      "value": null,
+      "why": "no file of the run says the digest of the simulator binary (bin/micropython_unix)"
+    }
+  },
+  "spec": {
+    "revision": {
+      "value": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+      "from": [
+        "board-others/journey.json:identity.spec",
+        "others/divergences_v1.log:summary.identity.spec",
+        "others/legacy_v1.log:summary.identity.spec",
+        "others/research.log:summary.identity.spec"
+      ]
+    },
+    "shape": {
+      "value": null,
+      "why": "no file of the run counts the states, the transitions and the stories of the spec (the gate's log does, in the lines of tools/coverage.py)"
+    }
+  },
+  "toolchain": {
+    "rustc": {
+      "value": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "from": [
+        "image.json:toolchain"
+      ]
+    },
+    "cargo": {
+      "value": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "from": [
+        "image.json:cargo"
+      ]
+    },
+    "pin": {
+      "value": "1.100.1",
+      "from": [
+        "image.json:pin.channel"
+      ]
+    }
+  },
+  "lock": {
+    "value": {
+      "file": "rust/board/Cargo.lock",
+      "sha256": "61f826a909e7da0a480c93c7792be867cfe02b3a4ded3d40d323db6fb505813d"
+    },
+    "from": [
+      "image.json:lock"
+    ]
+  },
+  "suites": [
+    {
+      "name": "journeys",
+      "kind": "journeys",
+      "from": [
+        "board-others/journey.json:journeys"
+      ],
+      "complete": true,
+      "known_fail": 0,
+      "checks": {
+        "True": 56
+      },
+      "note": "other: journeys with no verdict of their own, and those that fail as known (a defect the port still has: journey.py counts them against no exit code); a journey is never skipped",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "other": 0
+    },
+    {
+      "name": "spec/stories/divergences_v1.json",
+      "kind": "story suite",
+      "from": [
+        "others/divergences_v1.log:summary.stories: the ok of every story",
+        "others/divergences_v1.log:summary: passed, failed, skipped, not_judged",
+        "others/divergences_v1.log:the lines of the log"
+      ],
+      "complete": true,
+      "target": "serial",
+      "traces": {
+        "files": 6,
+        "of": 6,
+        "in": "others/divergences_v1/traces"
+      },
+      "tests": 6,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 2,
+      "other": 0
+    },
+    {
+      "name": "spec/stories/legacy_v1.json",
+      "kind": "story suite",
+      "from": [
+        "others/legacy_v1.log:summary.stories: the ok of every story",
+        "others/legacy_v1.log:summary: passed, failed, skipped, not_judged",
+        "others/legacy_v1.log:the lines of the log"
+      ],
+      "complete": true,
+      "target": "serial",
+      "traces": {
+        "files": 24,
+        "of": 24,
+        "in": "others/legacy_v1/traces"
+      },
+      "tests": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "other": null,
+      "why": "the readings disagree",
+      "readings": [
+        {
+          "from": "others/legacy_v1.log:summary.stories: the ok of every story",
+          "tests": 24,
+          "passed": 1,
+          "failed": 7,
+          "skipped": 0,
+          "other": 16
+        },
+        {
+          "from": "others/legacy_v1.log:summary: passed, failed, skipped, not_judged",
+          "tests": 24,
+          "passed": 1,
+          "failed": 7,
+          "skipped": 0,
+          "other": 16
+        },
+        {
+          "from": "others/legacy_v1.log:the lines of the log",
+          "tests": 8,
+          "passed": 1,
+          "failed": 7,
+          "skipped": 0,
+          "other": 0
+        }
+      ]
+    },
+    {
+      "name": "spec/stories/research.json",
+      "kind": "story suite",
+      "from": [
+        "others/research.log:summary.stories: the ok of every story",
+        "others/research.log:summary: passed, failed, skipped, not_judged",
+        "others/research.log:the lines of the log"
+      ],
+      "complete": true,
+      "target": "serial",
+      "traces": {
+        "files": 1,
+        "of": 1,
+        "in": "others/research/traces"
+      },
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "other": 0
+    }
+  ],
+  "executors": [
+    {
+      "name": "board",
+      "from": [
+        "board-others/board.json:console",
+        "board-others/journey.json:target"
+      ],
+      "before": {
+        "bytes": 1675644,
+        "crc32": "0xce70afa3"
+      },
+      "board": "STM32F469I-DISCO",
+      "chip": "1E0036000D50315239353020",
+      "entropy": "stm32-rng",
+      "wallet": true,
+      "renderer": "embedded-graphics",
+      "profile": "release"
+    },
+    {
+      "name": "serial",
+      "from": [
+        "others/divergences_v1.log:summary.target",
+        "others/legacy_v1.log:summary.target",
+        "others/research.log:summary.target"
+      ],
+      "board": "STM32F469I-DISCO"
+    }
+  ],
+  "crypto": {
+    "backend": {
+      "value": "specte-wallet",
+      "from": [
+        "board-others/journey.json:identity.crypto"
+      ]
+    }
+  },
+  "image": {
+    "sha256": {
+      "value": "3227c742511eebb5fe4871aa19fa5f78ed7bd2d9cfe80867e1844d21533b5d13",
+      "from": [
+        "image.json:image.sha256",
+        "board-others/board.json:image.sha256",
+        "board-others/journey.json:image_expected.sha256"
+      ]
+    },
+    "crc32": {
+      "value": "0xce70afa3",
+      "from": [
+        "image.json:image.crc32",
+        "board-others/journey.json:identity.image.crc32",
+        "board-others/journey.json:image_expected.crc32"
+      ]
+    },
+    "bytes": {
+      "value": 1675644,
+      "from": [
+        "image.json:image.bytes",
+        "board-others/journey.json:identity.image.bytes",
+        "board-others/journey.json:image_expected.bytes"
+      ]
+    }
+  },
+  "not_of_this_run": [],
+  "refused": [],
+  "directory": "/tmp/opencode/specte-coord/runs/m7-eb0d4eb-others",
+  "made_in": {
+    "value": null,
+    "why": "/tmp/opencode/specte-coord/runs/m7-eb0d4eb-others is in no git checkout"
+  },
+  "made": "2026-12-10T17:52:04Z"
+}

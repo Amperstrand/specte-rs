@@ -78,9 +78,9 @@ one run. A file that carries the name of a record and not its shape is named und
 
 The next run is recorded so:
 
-    tools/manifest.py build --out docs/coordination/runs/<time the run began, UTC>-<what ran>[-<commit>].json
+    tools/manifest.py <directory of the run> --out docs/coordination/runs/<time the run began, UTC>-<what ran>[-<commit>].json
     tools/manifest.py --check docs/coordination/runs/<file>.json --tree <checkout> [--legacy-root <legacy tree>] [--image <image file>]
-    tools/manifest.py build --record <ledger>.jsonl
+    tools/manifest.py <directory of the run> --record <ledger>.jsonl
 
 The first line is run once the run has ended, and its file is committed with the pull
 request it is evidence for; the tool makes it, and no hand edits it. The second names each
@@ -106,6 +106,19 @@ those files; `directory` in each says where they were.
   commit the spec names it does say, in the line of its legacy map.
 - `2026-12-10T15-46-06Z-image-ce72164.json`: the image built at `ce72164`; the directory
   holds nothing else.
+- `2026-12-10T16-11-12Z-board-eb0d4eb.json`: the image built at `eb0d4eb` (the same bytes as
+  the image of `ce72164`) and, in the same run, on the board: 12 journeys passed, 23 requests of
+  the host's table (22 passed, 1 with no check), and the suites `recorded` (38: 35 passed, 3
+  skipped), `edges` (59: 57 passed, 2 skipped) and `wallet_types` (4 passed). Made by the
+  coordinator with the tool, after #174.
+- `2026-12-10T17-12-50Z-board-eb0d4eb-others.json`: the same image, already on the board (no
+  write): 12 journeys passed; the three files of stories that are not the three suites:
+  `research.json` (1 passed), `divergences_v1.json` (6: 4 passed, 2 skipped at a step that needs
+  a card) and `legacy_v1.json` (24: 1 passed, 7 failed at a step of the host and 16 not judged,
+  for two defects of `tools/run_stories.py` on a board, #54). **The counts of that last suite
+  are `null` with `why: the readings disagree`**: the reading of the lines of the log does not
+  know the line of a story that could not be judged, so it counts 8 stories where the summary
+  counts 24; the three readings are kept under `readings` (#82).
 
 ## Banking
 
