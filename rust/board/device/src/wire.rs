@@ -66,9 +66,10 @@ fn after_last<'a>(haystack: &'a [u8], part: &[u8]) -> Option<&'a [u8]> {
 /// The receiving side: what the port brought of the command under way.
 ///
 /// It is the legacy's file `<path>/data` (usb.py:117): empty when no command is under way. As
-/// the file, it keeps the whole command and has no bound of its own: on a board the transport
-/// bounds it (the console's `LineReader` drops a line over 4,096 bytes), or a host that sends
-/// bytes with no end grows it until the allocator fails.
+/// the file, it keeps the whole command and has no bound of its own, and nothing here gives it
+/// one: a host that sends bytes with no end grows it until the allocator fails. The loopback on
+/// a host has it so; the unit that puts the wire on a board has to bound it there (the console's
+/// `LineReader` drops a line over 4,096 bytes).
 #[derive(Debug, Default)]
 pub struct Receiver {
     data: Vec<u8>,

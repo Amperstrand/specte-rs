@@ -355,9 +355,9 @@ developing; this port is what a wallet speaks to. Its vectors are the bytes the 
 simulator wrote (`device/tests/wire_vectors.json`), and `tools/usb_wire.py` records, replays
 and proves them against the port.
 
-One of two commands puts a device on the address. Run both and the second device finds the
-address taken: it comes up without its wire, and the console tool says so on its standard
-output:
+One of two commands puts a device on the address. Run both and the second to bind finds the
+address taken: the console tool then starts its device without its wire and says so on its
+standard output, and the example prints that it cannot listen and ends:
 
 ```
 cd rust/board && cargo host-run -p specte-device --example loopback -- regtest --wallet=real --usb=127.0.0.1:8789

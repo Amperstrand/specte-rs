@@ -8,7 +8,8 @@ README at 22:35Z). The evidence is in the directory beside this file: `oracle/tr
 the legacy simulator wrote), `port/transcript.txt` and `port/port.json` (what the port wrote for the
 same writes), `proof/` (both devices asked the same questions, with the real wallet on the port),
 `readme-check.txt`, `sources.json` (the commits, the oracle's binary, the tools, the hours) and the
-two scripts as they ran. Nothing in it was edited.
+two scripts as they ran, and `firmware.txt` (the two builds of the firmware). Nothing in it was
+edited.
 
 ## Question
 
@@ -111,9 +112,11 @@ port open at all, and locked it reads nothing: its USB host is disabled until th
 unlocked. Whether the port should be silent too is the owner's decision (#149).
 
 **4b. A second way in is the port's.** The legacy has one cable: while a command is processed it
-reads nothing, so a second command waits in the buffer until the first is done, and its
-`Device is busy` (`HostError`, `usb.py:67-68`) is raised only when it has no manager at all. The
-port has the console too. When a request of the console waits for the user and one comes on the
+reads nothing, so a second command waits in the buffer until the first is done. It has a line
+for a device that cannot take a command, `Device is busy` (`HostError`, `usb.py:67-68`), which
+it raises only if it has no manager at all, and its loop never lets that happen (`update`
+returns before reading while the manager is `None`, `:152-153`): the legacy never answers it.
+The port has the console too. When a request of the console waits for the user and one comes on the
 wire, the port answers the wire at once with `error: Device is busy`: the legacy's text, in a case
 the legacy never has, where it would have let the command wait. That is a choice of the port (a
 developer's console left on a screen should not hang a wallet), not a behaviour of the legacy; it
@@ -158,7 +161,7 @@ oracle answers them.
 data and 8,384 of `bss` (391,624 left in the 2 MiB of the flash), built plainly in the worktree under
 the board's profile (`opt-level = "s"`, `rust/board/Cargo.toml`). With the codec out of the crate the
 figures are the same, and no symbol of `specte_device::wire` is in the image, since the firmware does
-not call it yet. The figure is this build's, and it moved with `main`, not with this lane:
+not call it yet (`firmware.txt`, beside this note: both builds). The figure is this build's, and it moved with `main`, not with this lane:
 1,677,828 with `main` at `a4b6f86` merged, 1,705,444 with `main` at `37fb6b1` merged: the image depends on where it is built (the README of the board's tools, Traps).
 
 ## What this says, and what it does not
@@ -204,9 +207,10 @@ software tried against the port.
   asked for any.
 - One connection is served at a time: a host that holds its connection open holds every other.
 - The receiver of the codec keeps the whole command under way, as the legacy's file does, and has no
-  bound of its own: on a board the transport must bound it (the console's `LineReader` drops a line
-  over 4,096 bytes), or a host that sends bytes with no end grows it until the allocator fails. That
-  is for the unit that puts the wire on the board, which needs the bench.
+  bound of its own: nothing gives it one, not the port of today. A host that sends bytes with no
+  end grows it until the allocator fails (on this host the ceiling of a run stops it). The unit that
+  puts the wire on a board must bound it there (the console's `LineReader` drops a line over 4,096
+  bytes); that unit needs the bench.
 - `getrandom` is a shape on each device, by rule: the values are never compared or kept as a
   reference (the vectors hold one recorded value of the oracle, and mark it as random).
 - `tools/status.py` did not run on this host on 2026-12-10: the legacy's `f469-disco` submodule,
@@ -240,7 +244,10 @@ cd ../.. && .venv/bin/python -m unittest discover -s rust/board/tools -p 'test_*
 is the tool as it ran (the tool of the tree is `rust/board/tools/usb_wire.py`). `record` checks every
 case against what it means before it writes, and keeps the differences held before whose oracle's
 answer did not change. A difference is held by `replay --pin #NNN --only <case>` when it is an
-issue of the port, and by `replay --stand-in "<why>" --only <case>` when it is one of the recorded
-stand-in; any other text is refused. A difference that is new makes `replay` and `prove` end with
-1; `prove` ends with 0 while every check holds, those that hold a known difference true as long as
+issue of the port: an issue's number alone is taken there, any other text is refused. By
+`replay --stand-in "<why>" --only <case>` it is held as the recorded stand-in's, marked so and
+never counted as an issue; the word is the operator's, and nothing in the tool checks that the
+difference is the stand-in's (in the proof the real wallet answers `getrandom 16` with 32 hex
+characters, as the oracle does). A
+difference that is new makes `replay` and `prove` end with 1; `prove` ends with 0 while every check holds, those that hold a known difference true as long as
 the difference is as said.

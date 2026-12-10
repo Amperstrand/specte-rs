@@ -16,7 +16,8 @@
   "prove": "began 2026-12-10T22:28:47Z",
   "ended": "2026-12-10T22:30:48Z",
   "readme_check": "2026-12-10T22:35Z",
-  "earlier_evidence": "of 16:55Z, 17:11Z and 19:00Z, replaced by this run"
+  "earlier_evidence": "of 16:55Z, 17:11Z and 19:00Z, replaced by this run",
+  "firmware_record": "2026-12-10T23:06Z (firmware.txt)"
  },
  "under": "the memory ceiling of ~/specte-virt/lanes/bounded.sh (6G) and CARGO_BUILD_JOBS=4, since the reboot of the host at 21:52Z",
  "oracle": {
@@ -98,5 +99,6 @@
   "tools/gate.sh (it runs at the integration)",
   "tools/status.py (the legacy's f469-disco submodule, where the harness takes embit, is not checked out under any reference root of this host)",
   "Sparrow, or any wallet software"
- ]
+ ],
+ "the_tool_after_the_run": "rust/board/tools/usb_wire.py changed after the run of the evidence in two things that touch neither record, nor replay, nor the result of prove on these vectors: an unused name (HELD) removed, and prove judging a held difference by is_an_issue, as the rest of the tool does (the issue is #176 in these vectors: the same result). rust/board/tools/loopback_console.py and the tests changed too (a device restarted before a line is announced; the help of --quiet; the classes of the tests close their port and their node when a setup fails). The copy of the tool beside this file is the tool as it ran."
 }

@@ -180,6 +180,7 @@ def serve(conn: socket.socket, command: list[str], log) -> None:
                     if not dev.alive():
                         dev.end()
                         dev.start()
+                        up(dev, "device started over", log)
                     dev.write(line + b"\n")
                     if line.strip() == b"!wipe":
                         # the device answers and ends; nothing more is read from it before it does
@@ -216,7 +217,9 @@ def main() -> int:
                     help="the device's wire on this address, as the legacy simulator has it on 127.0.0.1:8789")
     ap.add_argument("--real", action="store_true",
                     help="the device has the real wallet behind the model's Crypto seam (--wallet=real)")
-    ap.add_argument("--quiet", action="store_true", help="only the URL is printed")
+    ap.add_argument("--quiet", action="store_true",
+                    help="no log: only the URL is printed, and the lines of the wire (its address, "
+                         "and a device that came up without it)")
     args = ap.parse_args()
 
     command = command_for(args.loopback, args.real, usb=args.usb)

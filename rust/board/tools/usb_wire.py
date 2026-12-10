@@ -583,7 +583,6 @@ def is_an_issue(text: object) -> bool:
 
 
 WORST = {"same": 0, "shape": 1, "stand_in": 2, "known": 3, "new": 4}
-HELD = ("stand_in", "known")
 
 
 def replay(args) -> int:
@@ -870,7 +869,7 @@ def prove(args) -> int:
                 continue
             expected = held.get((request,))
             known = expected is not None and [e.get("the_port") for e in expected["exchanges"]] == b \
-                and bool(expected.get("issue"))
+                and is_an_issue(expected.get("issue"))
             row["known_difference"] = expected.get("issue") if known else "new"
             checks[f"{name}_differs_as_known"] = known
 

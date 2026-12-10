@@ -232,14 +232,13 @@ class WithAPort:
     def setUpClass(cls) -> None:
         usb_wire.the_loopback()  # says SkipTest when there is none
         cls.scratch = tempfile.TemporaryDirectory(prefix="usb-wire-test-")
+        cls.addClassCleanup(cls.scratch.cleanup)
         cls.port = usb_wire.Port(usb_wire.a_free_port(), real=cls.real, out=Path(cls.scratch.name))
+        # a cleanup of the class runs when setUpClass fails after this line too: the loopback
+        # and its wire do not outlive the class, whatever happens next
+        cls.addClassCleanup(cls.port.close)
         if cls.to_the_menu:
             cls.port.to_the_menu()
-
-    @classmethod
-    def tearDownClass(cls) -> None:
-        cls.port.close()
-        cls.scratch.cleanup()
 
     def asks(self, request: bytes, tap: str | None = None) -> list[str]:
         """The request on the wire; said: the exchanges, each with its ACK."""
@@ -342,11 +341,7 @@ class WithTheRealWallet(WithTheRealKey):
                                     "bitcoin-cli are not on the PATH")
         super().setUpClass()
         cls.core = journey.Core(shutil.which("bitcoind"))
-
-    @classmethod
-    def tearDownClass(cls) -> None:
-        super().tearDownClass()
-        cls.core.stop()
+        cls.addClassCleanup(cls.core.stop)
 
 
 class TheWireCannotConfirm(WithTheRealWallet, unittest.TestCase):

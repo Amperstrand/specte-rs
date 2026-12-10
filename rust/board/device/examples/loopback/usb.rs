@@ -94,11 +94,13 @@ impl Port for Socket<'_> {
 /// The line the legacy's host has for a device that cannot take a command
 /// (`HostError("Device is busy")`, usb.py:67-68).
 ///
-/// The legacy raises it only when it has no manager at all: while a command is processed it
-/// reads nothing, so a second command waits in its buffer until the first is done. The port has
-/// the console as a second way in, which the legacy has not: when a request of the console
-/// waits for the user and one comes on the wire, this line is the wire's answer at once, where
-/// the legacy would have let it wait. That is a choice of the port, said in the note of
+/// The legacy raises it only if it has no manager at all (usb.py:67-68), and its loop never
+/// lets that happen (`update` returns before reading while the manager is `None`, :152-153, and
+/// every host has its manager from boot): the legacy never answers it. While a command is
+/// processed the legacy reads nothing, so a second command waits in its buffer until the first
+/// is done. The port has the console as a second way in, which the legacy has not: when a
+/// request of the console waits for the user and one comes on the wire, this line is the wire's
+/// answer at once, where the legacy would have let it wait. That is a choice of the port, said in the note of
 /// `docs/research/experiments/2026-12-10-usb-wire-protocol.md`, not a behaviour of the legacy.
 pub const BUSY: &str = "error: Device is busy";
 
