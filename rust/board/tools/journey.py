@@ -1094,7 +1094,9 @@ def journey_again(device: Device, first: str) -> dict:
 
 
 def journey_reset(device: Device) -> dict:
-    """After a reset the device is fresh: nothing of the key is kept."""
+    """After a reset the device is fresh: nothing of the key is kept, and a device without a
+    PIN is closed to its host: the words of an import are refused, and no screen opens over
+    the PIN pad (since #147; before it, the request of the host opened its panel here)."""
     record = {"name": "reset"}
     began = time.monotonic()
     record["boot_seconds"] = round(device.fresh(), 3)
@@ -1102,9 +1104,27 @@ def journey_reset(device: Device) -> dict:
     locked = device.host("fingerprint")
     record["first_screen"] = first.get("screen")
     record["said"] = {"fingerprint": locked}
+    # the words of the host, asked of a device that has no PIN and no key: those of the public
+    # vector, nobody's. Nobody taps: a panel is written down as what the host opened, and the
+    # journey goes on (the next one starts from a reset).
+    asked: dict = {}
+    try:
+        events, _ = device.ask(json.dumps({"cmd": "host", "request": "bip39: " + TEST_WORDS}), 15)
+        answers = [event for event in events if event.get("event") == "host"]
+        screens = [event for event in events if event.get("event") == "screen"]
+        asked = {"answer": answers[-1].get("result") if answers else None, "screens": len(screens),
+                 "last_screen": screens[-1].get("screen") if screens else None}
+    except JourneyError as error:
+        # no answer came in time: the request waited for a tap on a panel
+        asked = {"answer": None, "error": f"{error}"}
+    record["the_words_of_the_host"] = asked
+    after = device.command(json.dumps({"cmd": "screen"}))
     record["checks"] = {
         "asks_for_a_pin": "PinScreen" in str(first.get("screen")),
         "nothing_of_a_key_is_answered": locked.startswith("error"),
+        "the_words_of_the_host_are_refused_without_a_pin": str(asked.get("answer") or "").startswith("error")
+        and asked.get("screens") == 0,
+        "no_screen_opens_over_the_pin_pad": "PinScreen" in str(after.get("screen")),
     }
     record["seconds"] = round(time.monotonic() - began, 3)
     return record
