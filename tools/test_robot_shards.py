@@ -15,6 +15,7 @@ import contextlib
 import copy
 import datetime as dt
 import io
+import os
 import re
 import signal
 import subprocess
@@ -317,6 +318,19 @@ class TheLeg(unittest.TestCase):
         code, said = self.leg(out, last=out / "output.xml")
         self.assertEqual((code, self.ran(out)), (0, ["slow.one", "slow.two"]))
         self.assertIn("by the seconds of the last gate", said)
+
+    def test_a_relative_directory_is_taken_from_the_checkout_as_robot_does(self):
+        # the gate names build/robot-legacy relative to the checkout, and Robot puts a relative
+        # --output under its --outputdir: the first gate of #191 was red for it
+        here = os.getcwd()
+        os.chdir(self.folder)
+        self.addCleanup(os.chdir, here)
+        out = Path("build/robot-legacy")
+        code, said = self.leg(out, last=out / "output.xml")
+        self.assertEqual((code, said.rstrip("\n").split("\n")[-1]), (0, "2 tests, 2 passed, 0 failed"))
+        self.assertEqual(self.ran(out), ["slow.one", "slow.two"])
+        self.assertTrue((self.folder / out / "output.xml").is_file())
+        self.assertFalse((self.folder / out / "shards/shard-0/build").exists())
 
     def test_a_failing_test_fails_the_leg(self):
         (self.folder / "suite" / "b.robot").write_text("*** Test Cases ***\nfast.one\n    Log    1\nbad.one\n    Fail    on purpose\n")

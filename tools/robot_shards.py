@@ -307,6 +307,9 @@ def run(robots: int, outdir: Path, last: Path | None, paths, command: list[str])
     if taken:
         print(f"robot_shards: the command names {' and '.join(taken)}: the shards name their own; nothing ran")
         return 2
+    # Robot puts an output named by a relative path under its --outputdir: the gate names
+    # build/robot-legacy relative to the checkout, so everything here is absolute
+    outdir = Path(outdir).resolve()
     try:
         tests = tests_of(paths)
     except (OSError, DataError) as error:   # Robot's parser says of a source what it would say to Robot

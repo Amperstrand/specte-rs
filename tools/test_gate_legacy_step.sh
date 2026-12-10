@@ -39,11 +39,14 @@ from xml.sax.saxutils import escape
 
 output, names, sources, mode = None, [], [], os.environ.get("FAKE_ROBOT", "")
 args = sys.argv[1:]
+outdir = None
 while args:
     arg = args.pop(0)
     if arg == "--output":
         output = args.pop(0)
-    elif arg in ("--outputdir", "--pythonpath", "--log", "--report", "--variable"):
+    elif arg == "--outputdir":
+        outdir = args.pop(0)
+    elif arg in ("--pythonpath", "--log", "--report", "--variable"):
         args.pop(0)
     elif arg == "--test":
         names.append(args.pop(0))
@@ -51,6 +54,8 @@ while args:
         sys.exit(f"fake-robot: it knows no option {arg}")
     else:
         sources.append(arg)
+if outdir and not os.path.isabs(output):   # as Robot: an output named by a relative path goes under --outputdir
+    output = os.path.join(outdir, output)
 
 
 def every_test():
