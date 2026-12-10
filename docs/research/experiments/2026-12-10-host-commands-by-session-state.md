@@ -30,11 +30,13 @@ construction (`src/hosts/core.py:44`) and the loop of a disabled host does nothi
 | locked by `Lock device` | off, all three, until the PIN is entered again | `self.lock()`: `keystore.lock()` and `host.disable()` for every host (`src/specter.py:366-369`, `:629-635`); `unlock` (`:637-648`) enables nothing |
 | unlocked again | USB on; **QR and SD stay off** until a reboot | only the main menu runs again (`src/specter.py:334-338`); `USBHost.enable()` drops what arrived meanwhile (`src/hosts/usb.py:41-46`) |
 | export of the key: the PIN asked | on, all three, **the keystore locked** | `keystore.show_mnemonic` asks for the PIN after `self.lock()` of the keystore alone: no host is disabled (`src/keystore/ram.py:367-374`, from the settings menu, `src/specter.py:425-426`) |
-| after a wipe | off, as at the first start | `wipe` (`src/specter.py:624-627`) erases the files and ends in a hard reset (`src/platform.py:360-386`, `reboot()` at its end); every host starts disabled (`src/specter.py:121-123`, `src/hosts/core.py:44`) |
+| the PIN pad of a card switch | on, all three, **the keystore locked** | `self.lock()`, `unlock`, `self.lock()` again (src/keystore/memorycard.py:415-417), from the storage menu of the card |
+| after a wipe | off, as at the first start | `wipe` (`src/specter.py:624-627`) erases the files and ends in a hard reset (`src/platform.py:360-387`, `reboot()` at its end); every host starts disabled (`src/specter.py:121-123`, `src/hosts/core.py:44`) |
 
-So in five of the eight places the legacy answers the host nothing at all, and in the two
+So in four of the eight places the legacy answers the host nothing at all, and in the two
 where it has no key it serves the button hosts only. In one place the legacy has its hosts on
-with the keystore locked: the PIN prompt of the export. What it does there is the next section.
+with the keystore locked: the PIN prompt of the export. The PIN pad of a card switch, which is
+not a place of the table, is the same. What the legacy does there is the next section.
 
 ## 2. The legacy with its keystore locked and its hosts on (the export's PIN prompt)
 
@@ -64,7 +66,8 @@ is a flag that nothing sets before a key is loaded or `Lock device` is tapped
 its first screen.
 
 On the tree of `d5b3af9`, with the wallet of the recorded answers (the tests of
-`rust/model/tests/session_authz.rs`, the fix stashed): 8 of the 10 tests fail. `fingerprint`
+`rust/model/tests/session_authz.rs`, the fix stashed): 8 of the 10 tests the file had
+then fail. `fingerprint`
 at "no PIN set" answers `73c5da0a`; `addwallet` draws its screen over `pin.setup.choose` and
 over `pin.enter`; `bip39:` answers `success` at a closed place.
 
@@ -97,14 +100,17 @@ every wallet:
   PIN entry and of its alerts, until the PIN is set or entered;
 - closed by `Lock device`, until the PIN is entered again;
 - closed on the way to the export of the key, as the keystore locks before it asks for the PIN;
+- closed on the way to another smartcard, for the same reason (`src/keystore/memorycard.py:415-417`);
 - closed by a wipe: the device starts over, as at its first start. The legacy reboots there.
 
 While the device is closed every request answers `error: Device is locked`, no screen opens,
-and the wallet is asked nothing. `pin.change.old` is not closed: the legacy changes the PIN
-without locking anything (`src/keystore/ram.py:351-365`).
+and the wallet is asked nothing. `pin.change.old` is not closed, nor the alert and the PIN
+pad that a wrong old PIN leads to: the legacy changes the PIN without locking anything
+(`src/keystore/ram.py:351-365`), and the device there is unlocked.
 
 What the host gets in every place is in `rust-model.md`. In the five closed places: the
-refusal, for all the eighteen commands, with both wallets.
+refusal, for all the eighteen commands, with both wallets. On the PIN pad of a card switch: the
+same (`the_way_to_another_smartcard_closes_the_device_until_the_pin`, in both test files).
 
 ## 5. The differences that stay
 
@@ -145,7 +151,7 @@ is safe.
 | | requirement | tests |
 |---|---|---|
 | R1 | Before the PIN is set or entered, the host gets nothing: no signature, no xpub, no fingerprint, no descriptor, no mnemonic, and no key is loaded | `every_command_is_refused_while_the_device_is_closed`, `no_key_is_loaded_and_nothing_is_signed_before_the_pin` (`rust/crypto/tests/session_authz.rs`); `the_wallet_is_asked_nothing_while_the_device_is_closed`; the same with the recorded answers in `rust/model/tests/session_authz.rs`; the console of the device in `rust/board/device/tests/session_authz.rs` |
-| R2 | After `Lock device`, and on the way to the export, the same, until the PIN is entered again | the same tests, the places `locked by Lock device`, `export of the key: PIN asked`, `unlocked again` |
+| R2 | After `Lock device`, and on the way to the export or to another smartcard, the same, until the PIN is entered again | the same tests, the places `locked by Lock device`, `export of the key: PIN asked`, `unlocked again`; `the_way_to_another_smartcard_closes_the_device_until_the_pin` in both test files |
 | R3 | A locked device signs nothing: the port is stricter than the legacy of section 2 | the same; `the_export_asks_for_the_pin_with_the_device_closed` |
 | R4 | A pending request does not outlive the cancellation, the lock or the reset | `a_request_the_user_did_not_confirm_signs_nothing_and_changes_nothing`, `what_was_read_before_a_lock_is_not_signed_after_it`, `a_request_is_over_when_the_next_one_arrives`, `after_a_wipe_the_key_is_gone_and_the_device_is_closed`; `a_request_open_refuses_the_next_and_is_gone_with_the_wipe` on the console; `a_request_the_user_backs_out_of_changes_nothing`, `a_request_still_open_is_over_when_the_next_one_arrives` in the model |
 | R5 | What the user did not confirm is not signed | `a_request_the_user_did_not_confirm_signs_nothing_and_changes_nothing`, with its control: confirmed, the same request is signed |
@@ -153,8 +159,10 @@ is safe.
 
 On the panel, a popup of a request is modal: `Lock device` cannot be tapped under it (asserted
 in `what_was_read_before_a_lock_is_not_signed_after_it`). The lock under an open request is
-reached by the wallet alone (read, lock, unlock: nothing is left to sign) and by the wipe on the
-console.
+reached by the wallet alone (read, lock, unlock: nothing is left to sign). `!wipe` on the console
+is a flow of reset, on which the firmware makes a system reset (`rust/board/firmware/src/main.rs`,
+after the loop of a session); no command of the host opens the screens whose rows lead to `boot`,
+so no request is open when the device starts over from the panel.
 
 One test that existed pinned the wrong behaviour and is corrected with its evidence:
 `the_wipe_ends_the_lock` (`rust/model/tests/crypto.rs`) said the host is answered right after a

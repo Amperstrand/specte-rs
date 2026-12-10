@@ -146,8 +146,10 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   model (`host_closed`, `rust/model/src/lib.rs`), not in the wallet, so it holds for the
   wallet of the recorded answers too, which has no key and locks nothing by itself: from
   the start of the device until the PIN is set or entered, from "Lock device" until the
-  PIN is entered again, on the way to the export of the key, and from a wipe as at its
-  first start (the legacy reboots there). Meanwhile every request answers `Device is
+  PIN is entered again, on the way to the export of the key, on the way to another smartcard
+  (the keystore of a card locks itself before it asks for the PIN,
+  src/keystore/memorycard.py:415-417), and from a wipe as at its first start (the legacy
+  reboots there). Meanwhile every request answers `Device is
   locked`, no screen opens and the wallet is asked nothing. Before that gate the model
   asked the wallet only, and a request opened its screen over the PIN pad of the boot
   (the issue #143). Every command in every place of a session is replayed in
@@ -181,7 +183,7 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   stay, and each is a decision for the owner: the port serves USB in the init menu, where
   the PIN is entered and no key is loaded (the legacy enables its QR and SD hosts there
   only, src/specter.py:243-247), and a closed device answers the line of a locked device
-  where the legacy answers nothing at all.
+  where the legacy answers nothing at all: the issue #149.
 - A source of entropy is given to the wallet (`Entropy`), or a new key and `getrandom`
   are refused. The firmware has none yet: on the board a key is recovered from words or
   imported from the host.

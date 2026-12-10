@@ -205,8 +205,8 @@ def page() -> str:
         "(`rust-model.md`, written by a test of the wallet); the legacy column, with file and line, "
         "and the differences are in `../2026-12-10-host-commands-by-session-state.md`.\n",
         "The Python spec model has **no gate**: it answers the host in every place, the PIN pad of the "
-        "boot and a device locked by `Lock device` included. The legacy has its hosts off in five of "
-        "these eight places (`Host.enabled`, src/hosts/core.py:44). The model is in "
+        "boot and a device locked by `Lock device` included. The legacy has its hosts off in four of "
+        "these eight places, all but the PIN prompt of the export (`Host.enabled`, src/hosts/core.py:44). The model is in "
         "`python/specter_harness/spec.py`, one of the files that judge the work: closing it is "
         "proposed to the owner.\n",
         "| command | request | " + " | ".join(name for name, _ in PLACES) + " |",
