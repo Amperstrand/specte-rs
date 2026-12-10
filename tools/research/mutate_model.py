@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Mutation baseline of `rust/model` under the story suites (EXP-E, step 2).
+"""Mutation baseline of `rust/model` under the tests of its crate (EXP-E, step 2; #61, #94).
 
-  python3 tools/research/mutate_model.py enumerate [--files lib.rs crypto.rs] [--out FILE.json]
+  python3 tools/research/mutate_model.py enumerate [--files lib.rs crypto.rs page.rs] [--out FILE.json]
   python3 tools/research/mutate_model.py run --scratch DIR [--mutants FILE.json] [--jobs N] [--limit N]
+  python3 tools/research/mutate_model.py others --scratch DIR [--mutants FILE.json] [--jobs N] [--limit N]
   python3 tools/research/mutate_model.py report --scratch DIR [--json OUT.json]
+  python3 tools/research/mutate_model.py oreport --scratch DIR [--json OUT.json]
   python3 tools/research/mutate_model.py variants --scratch DIR --robot SUITE.robot [--jobs N] [--limit N]
   python3 tools/research/mutate_model.py vreport --scratch DIR [--json OUT.json]
 
 The method's fallback for a missing mutation tool (Q3): a hand-made mutant set, applied to a scratch
-copy of `rust/`, judged by the crate's own story replay (`cargo test -p specte-model --test stories`:
-every story of spec/stories with each expectation checked).
+copy of `rust/`, judged by the tests of the crate itself.
 
 - `enumerate` lists the mutants of the given files of `rust/model/src`: the comparisons (`==`, `!=`,
   `<`, `>`, `<=`, `>=`), the two logical operators, the two boolean literals and the removal of a
@@ -18,25 +19,53 @@ every story of spec/stories with each expectation checked).
   `||` are logical only behind an operand).
 - `run` copies `rust/` to `DIR/rust-src`, adds a story filter on an environment variable to the copy
   of `tests/stories.rs` (used only to name the story that fails or hangs first) and judges every
-  mutant in its own build directory, N workers at a time: build (a build error is `unviable`), run
-  (exit 0 is `alive`, any other end is `killed`, with the failing stories read from the assertion;
-  over the time limit is `timeout`). Each worker first judges the unmutated model as its control and
-  stops if it is not `alive`. Results are appended to `DIR/results.jsonl`; a second call resumes.
+  mutant in its own build directory, N workers at a time, by the story replay
+  (`cargo test -p specte-model --test stories`): build (a build error is `unviable`, a build that
+  overruns its time `build-timeout`), run (exit 0 with the test passed is `alive`; the harness
+  judging the test `FAILED` is `killed`, with the failing stories read from the assertion (a step
+  that went otherwise, or a stand-in the journal of `tests/fallbacks.json` does not keep), or
+  `no-story` where the assertion names none; over the time limit is `timeout`; a process that ends
+  without the harness judging the test is `no-end`). A hang and a run that never was are never a
+  kill. Each worker judges the unmutated model before its first mutant and after its last one, and
+  stops if it is not `alive`. Results are appended to `DIR/results.jsonl`; a second call judges the
+  mutants that have no verdict, and those whose verdict says nothing of them (`--again`). The verdicts
+  a stopped worker wrote before it stopped stand.
 - `report` classifies every mutant: killed by a story of the gate suite, killed only by another
-  story, alive, timeout, unviable; counts per file and per operator; which stories kill what.
+  story, killed with no story named, timeout, no end, build timeout, alive, unviable; counts per
+  file and per operator; which stories kill what.
+- `others` takes the mutants a class of the story run leaves (`alive` by default) and runs every
+  other test of the crate on each: the unit tests of the library and every integration test of
+  `rust/model/tests` beside `stories`, each executable alone with one thread, then the doc tests
+  (`cargo test -p specte-model --no-fail-fast`, without the stories). A test the first run left
+  without a verdict is run alone to say whether it fails, hangs or dies. A kill is a test the
+  harness judged `FAILED`; a hang (`timeout`), a run that never was (`no-end`) and a build error
+  (`unviable`, `build-timeout`) are counted apart. Results go to `DIR/oresults.jsonl`.
+- `oreport` writes one row per mutant taken: what was replaced, what the stories said of it, which
+  tests ran, which was the first to fail (or none), and the counts by file and by operator.
 - `variants` builds `specte-sim` for every mutant the gate stories leave alive (and once for the
   unmutated model, the control) and runs a Robot suite written outside the repository on `rust_sim`
-  through `SPECTER_RUST_SIM`, in a private network namespace per run.
-- `vreport` reads the variant runs: a variant kills a mutant when its result differs from its result
-  on the unmutated model while the original story still passes on the mutant.
+  through `SPECTER_RUST_SIM`, in a private network namespace per run, from the scratch directory.
+- `vreport` reads the variant runs: a variant kills a mutant when it `FAIL`s there, differs from its
+  result on the unmutated model, and the original story still passes on the mutant. A variant that
+  times out, or that never ran, is counted apart and kills nothing.
 
-Nothing in the repository is written: the mutants, the copies and the results live in `DIR` (scratch,
-outside the repository); the sources in the checkout are read only. `rust/model`, `tools/gate.sh` and
-`python/specter_harness/` are not changed.
+Nothing in the repository is written by the work of the tool: the scratch, the copies, the mutants,
+the results and the runs of Robot live in `DIR`, and a scratch, an output of `enumerate` or a name
+that resolves inside the checkout is refused before anything is written. Only `--json` writes where
+it is told (a record under `docs/`). `rust/model`, `tools/gate.sh` and `python/specter_harness/`
+are not changed. The copy keeps the head commit and a hash of `rust/model` (`DIR/base.json`); a copy
+of another tree than the checkout's is refused.
+
+Exit status: 0 when a mutant got a verdict, no worker stopped in the call and the record a report
+reads holds no row of a stopped worker; 1 when a worker stopped (in the call, or in the record), no
+mutant got a verdict, or there is no record to report; 2 when a path or a name was refused.
+
+Tests: `tools/research/test_mutate_model.py`.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -51,7 +80,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RUST = ROOT / "rust"
-SRC = RUST / "model" / "src"
+MODEL = RUST / "model"
+SRC = MODEL / "src"
+STORIES = "stories"
+PACKAGE = "specte-model"
 
 # The crate's test, patched in the scratch copy only: one story when SPECTE_MUTANT_STORY is set.
 ANCHOR = "        ran += 1;\n"
@@ -63,6 +95,14 @@ FILTER = (
     "        }\n"
 )
 FAIL_LINE = re.compile(r"^  - (\S+) step \d+: ", re.M)
+STANDIN_LINE = re.compile(r"^  - (\S+) passes through \d+ stand-ins", re.M)
+KILLED_BUILD = re.compile(r"signal: *\d+|SIGKILL|SIGTERM|out of memory", re.I)
+# what a second call takes again: the outcomes that say nothing of the mutant
+AGAIN = ["no-end", "build-timeout"]
+TEST_LINE = re.compile(r"^test (.*) \.\.\. (ok|FAILED|ignored)\s*$")
+LIST_LINE = re.compile(r"^(\S+): test$", re.M)
+RESULT_LINE = re.compile(r"^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored", re.M)
+RUNNING_LINE = re.compile(r"^running (\d+) tests?")
 IDENT = re.compile(r"[A-Za-z0-9_]")
 WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 NUM = re.compile(r"\d[\w.]*")
@@ -72,9 +112,60 @@ KEYWORDS = {
     "return", "if", "while", "let", "in", "else", "match", "do", "yield", "await", "as", "where",
     "impl", "dyn", "fn", "move", "ref", "mut", "const", "static", "for", "loop", "break", "continue",
 }
+BARE_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*\Z")
 CONTROL = "control"
-CLASSES = ["killed-gate", "killed-other", "timeout", "alive", "unviable"]
+THE_RUN = "(the run)"
+KILLED = ("killed-gate", "killed-other", "no-story")
+CLASSES = [*KILLED, "timeout", "no-end", "alive", "build-timeout", "unviable"]
+OTHER_CLASSES = ["failed", "timeout", "no-end", "alive", "build-timeout", "unviable"]
 GATE_DEFAULT = [ROOT / "spec/stories/legacy_v1.json", ROOT / "spec/stories/recorded.json"]
+BUILD_TIMEOUT = 1800
+LIST_TIMEOUT = 120
+
+
+class Refused(Exception):
+    """A path or a name the tool refuses: the exit status is 2 and nothing was written."""
+
+
+def outside_root(p: Path, what: str) -> Path:
+    """`p` resolved; refused when it is the checkout or lies inside it, through a link too."""
+    r = Path(p).resolve()
+    root = ROOT.resolve()
+    if r == root or root in r.parents:
+        raise Refused(f"{what} {p} resolves to {r}, inside the repository: the tool writes nothing there, give a directory outside it")
+    return r
+
+
+def bare_file(name) -> str:
+    """The name of a file of `rust/model/src`: a bare name, and a file that is there."""
+    if not isinstance(name, str) or not BARE_NAME.match(name) or not (SRC / name).is_file():
+        raise Refused(f"{name!r} is not the bare name of a file of {SRC}")
+    return name
+
+
+def first_line(text: str) -> str:
+    """The first line of an error: the first that begins with `error`, else the first there is."""
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    return next((ln for ln in lines if ln.startswith("error")), lines[0] if lines else "")
+
+
+def build_class(err: str) -> str:
+    """What a build that built nothing is: `build-timeout` over its time, `no-end` where the host
+    killed it (its memory ran short: no verdict on the mutant, and a second call takes it again),
+    else `unviable`."""
+    if "build timeout" in err:
+        return "build-timeout"
+    if KILLED_BUILD.search(err):
+        return "no-end"
+    return "unviable"
+
+
+def build_detail(err: str) -> str:
+    """The first line of a build error (the first that says `error`), and the line that says the
+    compiler was killed, if it was."""
+    lines = [ln.strip() for ln in err.splitlines() if ln.strip()]
+    first = next((ln for ln in lines if ln.startswith("error")), lines[0] if lines else "")
+    return " | ".join(dict.fromkeys([first] + [ln for ln in lines if KILLED_BUILD.search(ln)]))[:300]
 
 
 # ----------------------------------------------------------------------------------------------
@@ -220,7 +311,7 @@ def scan(src: str):
             if m:
                 i = _end_of_block(src, src.find("{", m.start()))
                 continue
-            if src.startswith("#[", i) or src.startswith("#![", i):
+            if src.startswith("#[", i) or src.startswith("#!", i):
                 i = _end_of_attribute(src, i)
                 continue
         if c.isalpha() or c == "_":
@@ -298,6 +389,7 @@ def cmd_enumerate(a: argparse.Namespace) -> int:
     out = []
     per_file = {}
     for name in a.files:
+        bare_file(name)
         src = (SRC / name).read_text(encoding="utf-8")
         lines = src.splitlines()
         per_file[name] = {}
@@ -318,6 +410,7 @@ def cmd_enumerate(a: argparse.Namespace) -> int:
                 }
             )
     path = Path(a.out) if a.out else Path("mutants.json")
+    outside_root(path, "the mutants list")
     path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(f"{len(out)} mutants in {len(a.files)} files, written to {path}")
     for name in per_file:
@@ -326,12 +419,96 @@ def cmd_enumerate(a: argparse.Namespace) -> int:
 
 
 # ----------------------------------------------------------------------------------------------
-# run
+# what the tool refuses, and the copy
+# ----------------------------------------------------------------------------------------------
+def check_scratch(S: Path) -> Path:
+    """The scratch, resolved: outside the checkout, or refused."""
+    return outside_root(S, "the scratch")
+
+
+def model_hash() -> str:
+    """sha256 of `rust/model` of the checkout: each path and its bytes."""
+    h = hashlib.sha256()
+    for p in sorted(MODEL.rglob("*")):
+        if p.is_file() and "target" not in p.relative_to(MODEL).parts:
+            h.update(str(p.relative_to(MODEL)).encode() + b"\0" + p.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def base_of() -> dict:
+    """The tree the copy is of: the head commit, whether `rust/model` differs from it, and its hash."""
+    def git(*args: str) -> str:
+        try:
+            return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, timeout=60).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+    return {
+        "commit": git("rev-parse", "HEAD") or "unknown",
+        "model_dirty": bool(git("status", "--porcelain", "--", "rust/model")),
+        "model_sha256": model_hash(),
+    }
+
+
+def prepare_sources(S: Path) -> dict:
+    """The copy of `rust/` in `S/rust-src`, made once for one tree. `S/base.json` keeps the tree
+    (the head commit and the hash of `rust/model`); a copy of another `rust/model` than the
+    checkout's is refused (the head may have moved: a commit of anything else does not change the
+    model the copy is of), and so is a copy that says of which tree it is not."""
+    base = base_of()
+    mark = S / "base.json"
+    src_dir = S / "rust-src"
+    if mark.exists():
+        kept = json.loads(mark.read_text(encoding="utf-8"))
+        if kept.get("model_sha256") != base["model_sha256"]:
+            raise Refused(f"{src_dir} is a copy of {kept} and the checkout is {base}: use another scratch, or remove base.json, rust-src and the w* directories to take a new copy")
+        return kept
+    if src_dir.exists():
+        raise Refused(f"{src_dir} is there without base.json: it is not known of which tree it is a copy; use another scratch")
+    shutil.copytree(RUST, src_dir, ignore=shutil.ignore_patterns("target"))
+    t = src_dir / "model" / "tests" / "stories.rs"
+    text = t.read_text(encoding="utf-8")
+    if text.count(ANCHOR) != 1:
+        raise Refused("tests/stories.rs: the anchor of the story filter is not there exactly once")
+    t.write_text(text.replace(ANCHOR, FILTER + ANCHOR), encoding="utf-8")
+    mark.write_text(json.dumps(base, indent=1) + "\n", encoding="utf-8")
+    return base
+
+
+def load_mutants(a: argparse.Namespace) -> tuple[list[dict], dict]:
+    """The mutants of the list and the pristine text of their files. Every file is a bare name of
+    a file of `rust/model/src` (a mutant is written to the copy by that name alone), every id is a
+    bare name (it names a directory of a run), and every site still holds what the list says."""
+    mpath = a.mutants or a.scratch / "mutants.json"
+    mutants = json.loads(Path(mpath).read_text(encoding="utf-8"))
+    files = {bare_file(m["file"]): (SRC / m["file"]).read_text(encoding="utf-8") for m in mutants}
+    for m in mutants:
+        if not isinstance(m["id"], str) or not BARE_NAME.match(m["id"]):
+            raise Refused(f"mutant id {m['id']!r} is not a bare name")
+        if m["line"] < 1 or m["col"] < 1:
+            raise Refused(f"{m['id']}: line and column count from 1")
+        span(files[m["file"]], m)
+    return mutants, files
+
+
+# ----------------------------------------------------------------------------------------------
+# run: the story replay on every mutant
 # ----------------------------------------------------------------------------------------------
 def read_jsonl(path: Path) -> list[dict]:
+    """The rows of a results file; a last line that a stopped process left unfinished is not read."""
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    lines = path.read_text(encoding="utf-8").splitlines()
+    rows = []
+    for k, line in enumerate(lines):
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            if k != len(lines) - 1:
+                raise
+            # the last line, a process that was stopped left unfinished: no verdict is read in it
+    return rows
 
 
 def cargo_env(w: Path, jobs: int) -> dict:
@@ -344,59 +521,71 @@ def cargo_env(w: Path, jobs: int) -> dict:
     )
 
 
-def build(cwd: Path, env: dict, args: list[str], package: str, target: str, test: bool):
-    """cargo build of one binary: (return code, executable or None, the last error or '')."""
+def build(cwd: Path, env: dict, args: list[str], package: str = PACKAGE):
+    """cargo in `cwd`: (return code, {target: executable} of what it built and that runs, the last error or '')."""
     p = subprocess.run(
         ["cargo", *args, "-p", package, "--message-format=json"],
         cwd=cwd,
         env=env,
         capture_output=True,
         text=True,
-        timeout=1800,
+        timeout=BUILD_TIMEOUT,
     )
-    exe, err = None, ""
+    exes, err = {}, ""
     for line in p.stdout.splitlines():
         try:
             m = json.loads(line)
         except ValueError:
             continue
-        if m.get("reason") == "compiler-artifact":
-            if m["target"]["name"] == target and bool(m.get("profile", {}).get("test")) == test:
-                exe = m.get("executable")
+        if m.get("reason") == "compiler-artifact" and m.get("executable"):
+            exes[m["target"]["name"]] = m["executable"]
         if m.get("reason") == "compiler-message" and m["message"].get("level") == "error" and not err:
             err = m["message"].get("rendered") or m["message"].get("message") or ""
-    return p.returncode, exe, (err or p.stderr)[-400:]
+    # no message of the compiler (the compiler was killed, or cargo itself gave up): its last lines
+    return p.returncode, exes, err or "\n".join(p.stderr.splitlines()[-15:])
 
 
-def run_test(exe: str, env: dict, timeout: int, story: str | None = None):
+def run_test(exe: str, env: dict, timeout: int, story: str | None = None) -> dict:
+    """The story replay run alone: outcome, the stories its assertion names (`failing`: a step
+    that went otherwise; `standins`: a stand-in the journal of `tests/fallbacks.json` does not
+    keep), seconds and detail. `killed` only where the harness judged the test FAILED and the
+    assertion names a story, in a line of either kind; `no-story` where it judged it FAILED and
+    none is named (the test panicked); `no-end` where the process ended without a verdict; `timeout`."""
     e = dict(env)
     if story:
         e["SPECTE_MUTANT_STORY"] = story
     else:
         e.pop("SPECTE_MUTANT_STORY", None)
     t0 = time.time()
+    rec = {"failing": [], "standins": [], "detail": ""}
     try:
         p = subprocess.run([exe, "--test-threads=1"], capture_output=True, text=True, timeout=timeout, env=e)
     except subprocess.TimeoutExpired:
-        return "timeout", [], time.time() - t0, ""
+        return dict(rec, outcome="timeout", seconds=time.time() - t0)
     out = p.stdout + p.stderr
-    if p.returncode == 0:
-        return "alive", [], time.time() - t0, ""
+    rec["seconds"] = time.time() - t0
+    verdicts = verdicts_of(out)
+    passed = [m for m in RESULT_LINE.finditer(out) if m.group(1) == "ok" and int(m.group(2)) > 0]
+    if p.returncode == 0 and passed and not [v for v in verdicts.values() if v == "FAILED"]:
+        return dict(rec, outcome="alive")
+    if "panicked at" in out:
+        rec["detail"] = " ".join(out[out.find("panicked at"):].split())[:300]
+    if not any(v == "FAILED" for v in verdicts.values()):
+        return dict(rec, outcome="no-end")
     failing = sorted({m.group(1) for m in FAIL_LINE.finditer(out)})
-    detail = ""
-    if not failing:
-        k = out.find("panicked at")
-        detail = out[k:] if k >= 0 else out
-    return "killed", failing, time.time() - t0, detail
+    standins = sorted({m.group(1) for m in STANDIN_LINE.finditer(out)})
+    if not failing and not standins:
+        return dict(rec, outcome="no-story")
+    return dict(rec, outcome="killed", failing=failing + [s for s in standins if s not in failing], standins=standins)
 
 
 def first_not_alive(exe: str, env: dict, stories: list[str], timeout: int, most: int = 3) -> list[str]:
     """The first stories (at most `most`) that do not pass alone: the story filter of the scratch copy."""
     bad = []
     for sid in stories:
-        o, _, _, _ = run_test(exe, env, timeout, story=sid)
-        if o != "alive":
-            bad.append(sid + ("" if o == "killed" else " (no end)"))
+        got = run_test(exe, env, timeout, story=sid)
+        if got["outcome"] != "alive":
+            bad.append(sid + ("" if got["outcome"] == "killed" else f" ({got['outcome']})"))
             if len(bad) >= most:
                 break
     return bad
@@ -407,7 +596,7 @@ def span(src: str, m: dict) -> tuple[int, int]:
     start = sum(len(line) for line in src.splitlines(keepends=True)[: m["line"] - 1]) + m["col"] - 1
     end = start + len(m["orig"])
     if src[start:end] != m["orig"]:
-        sys.exit(f"{m['id']}: {m['file']} no longer holds {m['orig']!r} at this line and column")
+        raise Refused(f"{m['id']}: {m['file']} no longer holds {m['orig']!r} at this line and column")
     return start, end
 
 
@@ -437,39 +626,45 @@ def story_ids(rust_src: Path) -> list[str]:
     return [s["id"] for s in spec["stories"]]
 
 
-def prepare_sources(S: Path) -> Path:
-    src_dir = S / "rust-src"
-    if not src_dir.exists():
-        shutil.copytree(RUST, src_dir, ignore=shutil.ignore_patterns("target"))
-        t = src_dir / "model" / "tests" / "stories.rs"
-        text = t.read_text(encoding="utf-8")
-        if text.count(ANCHOR) != 1:
-            sys.exit("tests/stories.rs: the anchor of the story filter is not there exactly once")
-        t.write_text(text.replace(ANCHOR, FILTER + ANCHOR), encoding="utf-8")
-        if (src_dir / "model" / "spec.json").read_bytes() != (RUST / "model" / "spec.json").read_bytes():
-            sys.exit("the scratch copy of spec.json differs from the checkout")
-    return src_dir
+def is_control(ident: str) -> bool:
+    """The id of a row of the controls (`control`, `control:w0:end`); a mutant of a file whose
+    name begins with `control` is not one."""
+    return ident == CONTROL or ident.startswith(CONTROL + ":")
 
 
-def load_mutants(a: argparse.Namespace) -> tuple[list[dict], dict]:
-    mpath = a.mutants or a.scratch / "mutants.json"
-    mutants = json.loads(Path(mpath).read_text(encoding="utf-8"))
-    files = {f: (SRC / f).read_text(encoding="utf-8") for f in sorted({m["file"] for m in mutants})}
-    return mutants, files
+def judged_rows(S: Path) -> list[dict]:
+    """The rows of a results file that are mutants (the rows of the controls are not), the last
+    row of each: a mutant taken again has the last word."""
+    last: dict[str, dict] = {}
+    for r in read_jsonl(S):
+        if not is_control(r["id"]):
+            last[r["id"]] = r
+    return list(last.values())
+
+
+def stopped_workers(path: Path) -> int:
+    """The rows of the controls of a worker that stopped (they are not rows of mutants)."""
+    return sum(1 for r in read_jsonl(path) if is_control(r["id"]) and r.get("outcome") == "abort")
+
+
+def control_rows(path: Path) -> list[dict]:
+    """The rows of the controls of a results file, as the report keeps them."""
+    return [{k: r.get(k) for k in ("id", "outcome", "ran", "total")} for r in read_jsonl(path) if is_control(r["id"])]
 
 
 def cmd_run(a: argparse.Namespace) -> int:
-    S = a.scratch
+    S = check_scratch(a.scratch)
     S.mkdir(parents=True, exist_ok=True)
-    src_dir = prepare_sources(S)
+    base = prepare_sources(S)
     mutants, files = load_mutants(a)
-    done = {r["id"] for r in read_jsonl(S / "results.jsonl")}
+    done = {r["id"] for r in judged_rows(S / "results.jsonl") if r["outcome"] not in a.again}
     todo = [m for m in mutants if m["id"] not in done]
     if a.limit:
         todo = todo[: a.limit]
     queue = list(todo)
-    stories = story_ids(src_dir)
+    stories = story_ids(S / "rust-src")
     lock = threading.Lock()
+    stops = []
     out = open(S / "results.jsonl", "a", encoding="utf-8")
 
     def record(rec: dict) -> None:
@@ -478,6 +673,10 @@ def cmd_run(a: argparse.Namespace) -> int:
             out.flush()
             print(f"[{time.strftime('%H:%M:%S')}] {rec['id']} {rec['outcome']} {rec.get('failing', [])[:3]}", flush=True)
 
+    def stop(idx: int, when: str, rec: dict) -> None:
+        stops.append(idx)
+        record({"id": f"{CONTROL}:w{idx}", "outcome": "abort", "detail": f"the unmutated model was not alive {when} in this worker: {rec['outcome']}"})
+
     def work(idx: int) -> None:
         w = worker_dir(S, idx, keep=False)
         env = cargo_env(w, a.build_jobs)
@@ -485,38 +684,48 @@ def cmd_run(a: argparse.Namespace) -> int:
         def judge(m: dict | None) -> dict:
             apply_mutant(w, files, m)
             t0 = time.time()
-            rec = {"id": CONTROL if m is None else m["id"], "file": "" if m is None else m["file"], "line": 0 if m is None else m["line"], "kind": "" if m is None else m["kind"]}
+            rec = {"id": CONTROL if m is None else m["id"], "file": "" if m is None else m["file"], "line": 0 if m is None else m["line"],
+                   "col": 0 if m is None else m["col"], "kind": "" if m is None else m["kind"], "base": base["model_sha256"]}
             try:
-                rc, exe, err = build(w / "rust", env, ["test", "--test", "stories", "--no-run"], "specte-model", "stories", True)
+                rc, exes, err = build(w / "rust", env, ["test", "--test", STORIES, "--no-run"])
             except subprocess.TimeoutExpired:
-                rc, exe, err = 1, None, "build timeout"
+                rc, exes, err = 1, {}, "build timeout"
             rec["build_s"] = round(time.time() - t0, 1)
-            if rc != 0 or not exe:
-                rec.update(outcome="unviable", detail=" ".join(err.split())[:300])
+            if rc != 0 or STORIES not in exes:
+                rec.update(outcome=build_class(err), detail=build_detail(err))
                 return rec
-            outcome, failing, run_s, detail = run_test(exe, env, a.test_timeout)
-            rec["run_s"] = round(run_s, 2)
-            if outcome == "timeout" or not failing:
-                # a hang, or a panic elsewhere than the assertion: name the first stories that do not pass
-                rec["first_not_alive"] = first_not_alive(exe, env, stories, a.story_timeout)
-            rec.update(outcome=outcome, failing=failing, detail=" ".join(detail.split())[:300])
+            got = run_test(exes[STORIES], env, a.test_timeout)
+            rec["run_s"] = round(got["seconds"], 2)
+            if got["outcome"] in ("timeout", "no-story", "no-end"):
+                # a hang, a panic, a run without an end: name the first stories that do not pass alone
+                rec["first_not_alive"] = first_not_alive(exes[STORIES], env, stories, a.story_timeout)
+            rec.update(outcome=got["outcome"], failing=got["failing"], standins=got["standins"], detail=got["detail"])
             return rec
 
         rec = judge(None)
         record(rec)
         if rec["outcome"] != "alive":
-            record({"id": f"{CONTROL}:w{idx}", "outcome": "abort", "detail": "the unmutated model did not pass its stories in this worker"})
+            stop(idx, "at the start", rec)
             return
         while True:
             with lock:
                 if not queue:
-                    return
+                    break
                 m = queue.pop(0)
             record(judge(m))
+        rec = judge(None)
+        rec["id"] = f"{CONTROL}:w{idx}:end"
+        record(rec)
+        if rec["outcome"] != "alive":
+            stop(idx, "at the end", rec)
 
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:
         list(ex.map(work, range(a.jobs)))
-    return 0
+    out.close()
+    if stops:
+        print(f"{len(stops)} worker(s) stopped; the mutants they judged before keep their verdict, those they did not reach have no row, and a second call takes those", file=sys.stderr)
+        return 1
+    return judged_or_not(judged_rows(S / "results.jsonl"), a.again, "no mutant was judged")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -531,28 +740,43 @@ def gate_ids(paths: list[Path]) -> set[str]:
 
 
 def classify(recs: list[dict], gate: set[str]) -> None:
+    """The class of each row from its outcome. Rows of the tool as it was (no `col`, a build
+    timeout filed as `unviable`, a kill that names no story) are classed by what they hold."""
     for r in recs:
-        if r["outcome"] == "alive":
+        o = r["outcome"]
+        if o == "alive":
             r["class"] = "alive"
-        elif r["outcome"] == "timeout":
-            r["class"] = "timeout"
-        elif r["outcome"] == "unviable":
-            r["class"] = "unviable"
+        elif o in ("timeout", "no-end", "no-story", "build-timeout"):
+            r["class"] = o
+        elif o == "unviable":
+            r["class"] = "build-timeout" if "build timeout" in r.get("detail", "") else "unviable"
         else:
-            r["class"] = "killed-gate" if set(r.get("failing", [])) & gate else "killed-other"
+            named = r.get("failing", [])
+            r["class"] = "killed-gate" if set(named) & gate else "killed-other" if named else "no-story"
 
 
-def judged(a: argparse.Namespace) -> tuple[list[dict], set[str], dict]:
-    S = a.scratch
-    recs = [r for r in read_jsonl(S / "results.jsonl") if not r["id"].startswith(CONTROL)]
-    gate = gate_ids(a.gate_stories)
-    classify(recs, gate)
-    mutants = {m["id"]: m for m in json.loads((a.mutants or S / "mutants.json").read_text(encoding="utf-8"))}
-    return recs, gate, mutants
+def mutants_path(a: argparse.Namespace) -> Path:
+    return Path(a.mutants or a.scratch / "mutants.json")
+
+
+def record_stopped(*paths: Path) -> int:
+    """1 when a record the report read holds a row of a worker that stopped: it is not complete."""
+    n = sum(stopped_workers(p) for p in paths)
+    if n:
+        print(f"{n} row(s) of a worker that stopped in {', '.join(p.name for p in paths)}: the record is not complete", file=sys.stderr)
+        return 1
+    return 0
 
 
 def cmd_report(a: argparse.Namespace) -> int:
-    recs, gate, mutants = judged(a)
+    S = a.scratch
+    recs = judged_rows(S / "results.jsonl")
+    if not recs:
+        print(f"no record: {S / 'results.jsonl'} holds no mutant", file=sys.stderr)
+        return 1
+    gate = gate_ids(a.gate_stories)
+    classify(recs, gate)
+    mutants = {m["id"]: m for m in json.loads(mutants_path(a).read_text(encoding="utf-8"))}
     counts: dict = {}
     for r in recs:
         for key in ("all", r["file"], r["kind"], r["file"] + " " + r["kind"]):
@@ -576,8 +800,12 @@ def cmd_report(a: argparse.Namespace) -> int:
     print(f"  gate stories that fail on no mutant: {len(idle)}")
     top = sorted(kills.items(), key=lambda kv: -kv[1])[:5]
     print("  most failing stories: " + ", ".join(f"{s}={k}" for s, k in top))
+    judged = {r["id"] for r in recs}
+    if [i for i in mutants if i not in judged]:
+        print(f"  {sum(1 for i in mutants if i not in judged)} mutant(s) of the list have no verdict here: {len(recs)} of {len(mutants)} do", file=sys.stderr)
     if a.json:
-        viable = len(recs) - total["unviable"]
+        a.json = outside_root(a.json, "--json")
+        viable = len(recs) - total["unviable"] - total["build-timeout"]
         build_s = [r["build_s"] for r in recs if "build_s" in r]
         run_s = [r["run_s"] for r in recs if "run_s" in r]
         sources = {f: (SRC / f).read_text(encoding="utf-8").splitlines() for f in {r["file"] for r in recs}}
@@ -594,15 +822,25 @@ def cmd_report(a: argparse.Namespace) -> int:
         for r in recs:
             d = per_function.setdefault(function_of(r["file"], r["line"]), {})
             d[r["class"]] = d.get(r["class"], 0) + 1
+        bands: dict = {}
+        for r in recs:
+            if r["class"] == "alive":
+                b = bands.setdefault(r["file"], {})
+                band = f"{(r['line'] - 1) // 200 * 200}-{(r['line'] - 1) // 200 * 200 + 199}"
+                b[band] = b.get(band, 0) + 1
+        bases = sorted({r.get("base", "") for r in recs})
         summary = {
+            "base": json.loads((S / "base.json").read_text(encoding="utf-8")) if (S / "base.json").exists() else None,
+            "bases_of_the_rows": [b for b in bases if b],
             "mutants_judged": len(recs),
             "gate_stories": len(gate),
             "classes": total,
             "mutation_score": {
                 "gate_stories": round(total["killed-gate"] / max(1, viable), 4),
-                "all_stories": round(1 - total["alive"] / max(1, viable), 4),
+                "all_stories": round(sum(total[c] for c in KILLED) / max(1, viable), 4),
             },
             "per_function": dict(sorted(per_function.items(), key=lambda kv: (-kv[1].get("alive", 0), kv[0]))),
+            "alive_by_band_of_200_lines": bands,
             "seconds": {
                 "build_sum": round(sum(build_s), 1),
                 "build_median": sorted(build_s)[len(build_s) // 2] if build_s else None,
@@ -611,19 +849,347 @@ def cmd_report(a: argparse.Namespace) -> int:
             },
             "counts": counts,
             "story_kills": dict(sorted(kills.items(), key=lambda kv: (-kv[1], kv[0]))),
+            "kills_that_name_a_stand_in": sorted(r["id"] for r in recs if r.get("standins")),
             "gate_stories_killing_no_mutant": idle,
             "stories_the_only_killer": dict(sorted(alone.items(), key=lambda kv: (-kv[1], kv[0]))),
             "by_class": {
                 c: [
-                    {"id": r["id"], "line": r["line"], "kind": r["kind"], "text": mutants.get(r["id"], {}).get("text"), "failing": r.get("failing", [])[:6], "first_not_alive": r.get("first_not_alive", [])[:3]}
-                    for r in sorted(recs, key=lambda r: (r["file"], r["line"], r["col"] if "col" in r else r["id"], r["kind"])) if r["class"] == c
+                    {"id": r["id"], "file": r["file"], "line": r["line"], "kind": r["kind"],
+                     "text": mutants.get(r["id"], {}).get("text"), "failing": r.get("failing", [])[:6], "standins": r.get("standins", [])[:6],
+                     "first_not_alive": r.get("first_not_alive", [])[:3], "detail": " ".join(str(r.get("detail", "")).split())[:200]}
+                    for r in sorted(recs, key=lambda r: (r["file"], r["line"], r.get("col", 0), r["kind"])) if r["class"] == c
                 ]
-                for c in ("alive", "killed-other", "timeout", "unviable")
+                for c in CLASSES
             },
         }
         Path(a.json).write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
         print(f"written {a.json}")
+    return record_stopped(S / "results.jsonl")
+
+
+# ----------------------------------------------------------------------------------------------
+# others: every other test of the crate on the mutants the stories leave
+# ----------------------------------------------------------------------------------------------
+def test_targets(rust_src: Path) -> list[str]:
+    """The integration tests of the crate beside the stories, by target name."""
+    return sorted(p.stem for p in (rust_src / "model" / "tests").glob("*.rs") if p.stem != STORIES)
+
+
+def verdicts_of(out: str) -> dict[str, str]:
+    """{test: verdict} as the harness printed them, read between `running` and its summary: the
+    failures it prints again after the summary are no second verdict."""
+    res: dict[str, str] = {}
+    in_run = False
+    for line in out.splitlines():
+        if in_run:
+            m = TEST_LINE.match(line)
+            if m:
+                res[m.group(1)] = m.group(2)
+                continue
+            if line.startswith("test result:") or line.startswith("failures:"):
+                in_run = False
+        elif RUNNING_LINE.match(line):
+            in_run = True
+    return res
+
+
+def list_tests(exe: str, env: dict) -> list[str]:
+    try:
+        p = subprocess.run([exe, "--list"], capture_output=True, text=True, timeout=LIST_TIMEOUT, env=env)
+    except subprocess.TimeoutExpired:
+        return []
+    return LIST_LINE.findall(p.stdout)
+
+
+def run_binary(exe: str, env: dict, args: list[str], timeout: int) -> tuple[int | str, str]:
+    """(return code, or `timeout`; the output) of one run of a test executable."""
+    try:
+        p = subprocess.run([exe, *args], capture_output=True, text=True, timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        return "timeout", ""
+    return p.returncode, p.stdout + p.stderr
+
+
+def alone_verdict(exe: str, env: dict, name: str, timeout: int) -> str:
+    """What became of one test run alone: ok, FAILED, ignored, timeout, or no-end (a run that never was)."""
+    rc, out = run_binary(exe, env, ["--exact", name, "--test-threads=1"], timeout)
+    if rc == "timeout":
+        return "timeout"
+    return verdicts_of(out).get(name) or "no-end"
+
+
+def judge_binary(exe: str, env: dict, timeout: int, alone: int) -> dict:
+    """One test executable on one tree: every test and what became of it. A test the first run
+    left without a verdict (the run hung, or died) is run alone to say which it is."""
+    names = list_tests(exe, env)
+    rc, out = run_binary(exe, env, ["--test-threads=1"], timeout)
+    got = verdicts_of(out)
+    rec = {"rc": rc, "failed": [], "timed_out": [], "no_end": [], "ignored": 0, "ran": 0}
+    for name in names:
+        v = got.get(name) or alone_verdict(exe, env, name, alone)
+        # a test that failed ran; one that hung, never was, or is ignored ended as no test
+        rec["ran"] += int(v in ("ok", "FAILED"))
+        if v == "FAILED":
+            rec["failed"].append(name)
+        elif v == "timeout":
+            rec["timed_out"].append(name)
+        elif v == "no-end":
+            rec["no_end"].append(name)
+        elif v == "ignored":
+            rec["ignored"] += 1
+        elif v != "ok":
+            rec["no_end"].append(name)
+    rec["total"] = len(names)
+    return rec
+
+
+def judge_doc(cwd: Path, env: dict, timeout: int) -> dict:
+    """The doc tests of the crate, as `judge_binary` gives a test executable."""
+    rc, out = run_cargo(cwd, env, ["test", "--doc", "--no-fail-fast"], timeout)
+    got = verdicts_of(out)
+    rec = {"rc": rc, "failed": [], "timed_out": [], "no_end": [], "ignored": 0, "ran": 0, "total": 0}
+    for name, v in got.items():
+        rec["ran"] += int(v in ("ok", "FAILED"))
+        if v == "FAILED":
+            rec["failed"].append(name)
+        elif v == "ignored":
+            rec["ignored"] += 1
+        elif v != "ok":
+            rec["no_end"].append(name)
+    rec["total"] = rec["ran"] + rec["ignored"] + len(rec["timed_out"]) + len(rec["no_end"])
+    if rc not in (0, "timeout") and not got:
+        rec.update(build="failed", detail=first_line(out)[:200])
+    elif rc == "timeout":
+        rec["timed_out"].append("(the doc tests)")
+    return rec
+
+
+def run_cargo(cwd: Path, env: dict, args: list[str], timeout: int) -> tuple[int | str, str]:
+    try:
+        p = subprocess.run(["cargo", *args, "-p", PACKAGE], cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return "timeout", ""
+    return p.returncode, p.stdout + p.stderr
+
+
+def cmd_others(a: argparse.Namespace) -> int:
+    S = check_scratch(a.scratch)
+    S.mkdir(parents=True, exist_ok=True)
+    base = prepare_sources(S)
+    mutants, files = load_mutants(a)
+    src_dir = S / "rust-src"
+    recs = judged_rows(S / "results.jsonl")
+    if not recs:
+        print(f"no record of the stories: run `run` on {S} first", file=sys.stderr)
+        return 1
+    classify(recs, gate_ids(a.gate_stories))
+    under_stories = {r["id"]: r["class"] for r in recs}
+    targets = test_targets(src_dir)
+    taken = {r["id"] for r in judged_rows(S / "oresults.jsonl") if r["outcome"] not in a.again}
+    cands = [m for m in mutants if under_stories.get(m["id"]) in a.classes and m["id"] not in taken]
+    if a.limit:
+        cands = cands[: a.limit]
+    queue = list(cands)
+    print(f"{len(cands)} mutants to run against every other test of the crate ({', '.join(['lib', *targets, 'doc'])}); {len(targets) + 2} test runs each", flush=True)
+    lock = threading.Lock()
+    stops = []
+    out = open(S / "oresults.jsonl", "a", encoding="utf-8")
+
+    def record(rec: dict) -> None:
+        with lock:
+            out.write(json.dumps(rec) + "\n")
+            out.flush()
+            print(f"[{time.strftime('%H:%M:%S')}] {rec['id']} {rec['outcome']} first={rec.get('first')} hung={len(rec.get('timed_out', []))} never={len(rec.get('never_ran', []))}", flush=True)
+
+    expected = None  # the tests the unmutated model has, counted by its first run in each worker
+
+    def work(idx: int) -> None:
+        nonlocal expected
+        w = worker_dir(S, idx, keep=False)
+        env = cargo_env(w, a.build_jobs)
+        args = ["test", "--no-run", "--no-fail-fast", "--lib"] + [x for t in targets for x in ("--test", t)]
+
+        def judge(m: dict | None) -> dict:
+            apply_mutant(w, files, m)
+            t0 = time.time()
+            rec = {"id": CONTROL if m is None else m["id"], "file": "" if m is None else m["file"], "line": 0 if m is None else m["line"],
+                   "col": 0 if m is None else m["col"], "kind": "" if m is None else m["kind"],
+                   "orig": "" if m is None else m["orig"], "repl": "" if m is None else m["repl"],
+                   "under_stories": "" if m is None else under_stories.get(m["id"]), "base": base["model_sha256"]}
+            try:
+                rc, exes, err = build(w / "rust", env, args)
+            except subprocess.TimeoutExpired:
+                rc, exes, err = 1, {}, "build timeout"
+            rec["build_s"] = round(time.time() - t0, 1)
+            if rc != 0 or "specte_model" not in exes or any(t not in exes for t in targets):
+                rec.update(build="failed", outcome=build_class(err), detail=build_detail(err))
+                return rec
+            rec["build"] = "ok"
+            binaries = {"lib": judge_binary(exes["specte_model"], env, a.test_timeout, a.alone_timeout)}
+            binaries.update({t: judge_binary(exes[t], env, a.test_timeout, a.alone_timeout) for t in targets})
+            binaries["doc"] = judge_doc(w / "rust", env, a.test_timeout)
+            failed = [f"{t}::{n}" for t, b in binaries.items() for n in b["failed"]]
+            hung = [f"{t}::{n}" for t, b in binaries.items() for n in b["timed_out"]]
+            never = [f"{t}::{n}" for t, b in binaries.items() for n in b["no_end"]]
+            # a run that ended without its verdict while every test passes alone: nothing was judged there
+            never += [f"{t}::(the run ended with {b['rc']}, and no test is left without a verdict)" for t, b in binaries.items()
+                      if b["rc"] != 0 and not (b["failed"] or b["timed_out"] or b["no_end"]) and b.get("build") != "failed"]
+            doc_failed = binaries["doc"].get("build") == "failed"
+            if expected is not None and sum(b["total"] for b in binaries.values()) != expected:
+                # the list of the tests is not the unmutated model's: tests are missing from the run
+                never.append(f"(the run lists {sum(b['total'] for b in binaries.values())} tests; the unmutated model has {expected})")
+            rec.update(
+                outcome="failed" if failed else "timeout" if hung else "no-end" if never or doc_failed else "alive",
+                ran=sum(b["ran"] for b in binaries.values()),
+                total=sum(b["total"] for b in binaries.values()),
+                ignored=sum(b["ignored"] for b in binaries.values()),
+                failed=failed, first=failed[0] if failed else None, timed_out=hung, never_ran=never,
+                binaries={t: b["rc"] for t, b in binaries.items()},
+                run_s=round(time.time() - t0 - rec["build_s"], 2),
+            )
+            if doc_failed:
+                rec["detail"] = "the doc tests did not build: " + binaries["doc"]["detail"]
+            return rec
+
+        rec = judge(None)
+        record(rec)
+        if rec["outcome"] != "alive":
+            stops.append(idx)
+            record({"id": f"{CONTROL}:w{idx}", "outcome": "abort", "detail": f"the unmutated model was not alive at the start in this worker: {rec['outcome']}"})
+            return
+        with lock:
+            expected = expected or rec["total"]
+        while True:
+            with lock:
+                if not queue:
+                    break
+                m = queue.pop(0)
+            record(judge(m))
+        rec = judge(None)
+        rec["id"] = f"{CONTROL}:w{idx}:end"
+        record(rec)
+        if rec["outcome"] != "alive":
+            stops.append(idx)
+            record({"id": f"{CONTROL}:w{idx}", "outcome": "abort", "detail": f"the unmutated model was not alive at the end in this worker: {rec['outcome']}"})
+
+    with ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        list(ex.map(work, range(a.jobs)))
+    out.close()
+    if stops:
+        print(f"{len(stops)} worker(s) stopped; the mutants they judged before keep their verdict, those they did not reach have no row, and a second call takes those", file=sys.stderr)
+        return 1
+    return judged_or_not(judged_rows(S / "oresults.jsonl"), a.again, "no mutant was run against the other tests")
+
+
+def judged_or_not(rows: list[dict], again: list[str], empty: str) -> int:
+    """0 when a mutant got a verdict, 1 when none did: a run where every build was killed or hung
+    over its time says nothing, and is not a success."""
+    if not rows:
+        print(empty, file=sys.stderr)
+        return 1
+    silent = [r for r in rows if r["outcome"] in again]
+    if len(silent) == len(rows):
+        print(f"no mutant got a verdict ({', '.join(sorted({r['outcome'] for r in silent}))}); a second call takes them again", file=sys.stderr)
+        return 1
+    if silent:
+        print(f"{len(silent)} mutant(s) got no verdict ({', '.join(sorted({r['outcome'] for r in silent}))}); a second call takes them again", file=sys.stderr)
     return 0
+
+
+def function_of(file: str, line: int) -> str:
+    """the nearest `fn` above the line (by name only: two impls of one name are counted together)."""
+    lines = (SRC / file).read_text(encoding="utf-8").splitlines()
+    for k in range(min(line, len(lines)) - 1, -1, -1):
+        m = re.search(r"\bfn (\w+)", lines[k])
+        if m:
+            return m.group(1)
+    return "(none)"
+
+
+def cmd_oreport(a: argparse.Namespace) -> int:
+    S = a.scratch
+    orows = judged_rows(S / "oresults.jsonl")
+    if not orows:
+        print(f"no record: {S / 'oresults.jsonl'} holds no mutant", file=sys.stderr)
+        return 1
+    recs = judged_rows(S / "results.jsonl")
+    classify(recs, gate_ids(a.gate_stories))
+    story_class = {r["id"]: r["class"] for r in recs}
+    mutants = {m["id"]: m for m in json.loads(mutants_path(a).read_text(encoding="utf-8"))}
+    control = next((r for r in read_jsonl(S / "oresults.jsonl") if r["id"] == CONTROL), None)
+    rows = []
+    for r in sorted(orows, key=lambda r: (r["file"], r["line"], r["col"], r["kind"])):
+        m = mutants.get(r["id"], {})
+        rows.append(
+            {
+                "id": r["id"], "file": r["file"], "line": r["line"], "col": r["col"], "kind": r["kind"],
+                "orig": r.get("orig") or m.get("orig"), "repl": r.get("repl") or m.get("repl"), "text": m.get("text"),
+                "function": function_of(r["file"], r["line"]),
+                "under_stories": r.get("under_stories") or story_class.get(r["id"]),
+                "under_every_test": r["outcome"],
+                "tests_ran": r.get("ran"), "tests_total": r.get("total"), "tests_ignored": r.get("ignored"),
+                "first_fail": r.get("first"), "failed": r.get("failed", []), "timed_out": r.get("timed_out", []),
+                "never_ran": r.get("never_ran", []), "binaries": r.get("binaries"), "detail": " ".join(str(r.get("detail", "")).split())[:200],
+                "seconds": {"build": r.get("build_s"), "run": r.get("run_s")},
+            }
+        )
+
+    def tally(keys) -> dict:
+        out: dict = {}
+        for r in rows:
+            for key in keys(r):
+                d = out.setdefault(key, {})
+                d[r["under_every_test"]] = d.get(r["under_every_test"], 0) + 1
+        return out
+
+    total = {c: sum(1 for r in rows if r["under_every_test"] == c) for c in OTHER_CLASSES}
+    by_file = tally(lambda r: [r["file"]])
+    by_kind = tally(lambda r: [r["kind"]])
+    by_function = tally(lambda r: [r["function"]])
+    killing: dict = {}
+    only: dict = {}
+    for r in rows:
+        for t in r["failed"]:
+            killing[t] = killing.get(t, 0) + 1
+        if len(r["failed"]) == 1:
+            only[r["failed"][0]] = only.get(r["failed"][0], 0) + 1
+    story_total = {c: sum(1 for r in recs if r["class"] == c) for c in CLASSES}
+    print(f"{len(rows)} mutants run against every other test of the crate; alive under everything: {total['alive']}; a test fails on {total['failed']}")
+    print("  " + "  ".join(f"{c}={total[c]}" for c in OTHER_CLASSES))
+    print(f"  tests of the crate beside the stories: {rows[0]['tests_total']} per mutant ({rows[0]['tests_ignored']} ignored); the unmutated model ran them all: {(control or {}).get('outcome')}")
+    for f in sorted(by_file):
+        print(f"  {f}: " + "  ".join(f"{c}={by_file[f][c]}" for c in OTHER_CLASSES if by_file[f].get(c)))
+    top = sorted(killing.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
+    print("  tests that fail on the most mutants: " + ", ".join(f"{t}={k}" for t, k in top))
+    if a.json:
+        a.json = outside_root(a.json, "--json")
+        summary = {
+            "base": json.loads((S / "base.json").read_text(encoding="utf-8")) if (S / "base.json").exists() else None,
+            "bases_of_the_rows": sorted({r.get("base", "") for r in orows if r.get("base")}),
+            "controls": {"under_the_stories": control_rows(S / "results.jsonl"), "under_every_test": control_rows(S / "oresults.jsonl")},
+            "unviable": [
+                {"id": r["id"], "file": r["file"], "line": r["line"], "col": r.get("col"),
+                 "orig": mutants.get(r["id"], {}).get("orig"), "repl": mutants.get(r["id"], {}).get("repl"),
+                 "detail": " ".join(str(r.get("detail", "")).split())[:200]}
+                for r in sorted(recs, key=lambda r: (r["file"], r["line"], r.get("col", 0), r["kind"])) if r["class"] == "unviable"
+            ],
+            "story_kills_through_a_stand_in": sum(1 for r in recs if r.get("standins")),
+            "mutants_of_the_list_without_a_verdict_under_the_stories": len(mutants) - len(recs),
+            "unmutated_model": {"start": (control or {}).get("outcome"), "ran": (control or {}).get("ran"), "total": (control or {}).get("total")},
+            "tests_beside_the_stories": {"total": (control or {}).get("total"), "ignored": (control or {}).get("ignored"), "binaries": list((rows[0].get("binaries") or {}).keys())},
+            "mutants": {"enumerated": len(mutants), "under_the_stories": story_total, "taken": len(rows), "taken_from": sorted({r["under_stories"] for r in rows})},
+            "under_every_test": total,
+            "counts_by_file": by_file,
+            "counts_by_operator": by_kind,
+            "counts_by_function": dict(sorted(by_function.items(), key=lambda kv: (-kv[1].get("alive", 0), kv[0]))),
+            "tests_that_fail": dict(sorted(killing.items(), key=lambda kv: (-kv[1], kv[0]))),
+            "tests_the_only_one_failing": dict(sorted(only.items(), key=lambda kv: (-kv[1], kv[0]))),
+            "seconds": {"build_sum": round(sum(r.get("build_s") or 0 for r in orows), 1), "run_sum": round(sum(r.get("run_s") or 0 for r in orows), 1)},
+            "rows": rows,
+        }
+        Path(a.json).write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+        print(f"written {a.json}")
+    return record_stopped(S / "results.jsonl", S / "oresults.jsonl")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -651,47 +1217,52 @@ def robot_status(outdir: Path) -> dict:
 
 
 def robot_run(outdir: Path, sim_bin: Path, suite: Path, test: str, timeout: int) -> dict:
+    """A Robot run of `test` on `rust_sim`. It runs in `outdir`: the harness writes its artifacts
+    against the working directory, and nothing of that goes into the checkout."""
+    outdir = Path(outdir)
     shutil.rmtree(outdir, ignore_errors=True)
     outdir.mkdir(parents=True)
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", SPECTER_RUST_SIM=str(sim_bin))
     cmd = [
-        str(ROOT / "tools" / "netns-exec"), str(ROOT / ".venv" / "bin" / "robot"), "--pythonpath", "python",
+        str(ROOT / "tools" / "netns-exec"), str(ROOT / ".venv" / "bin" / "robot"), "--pythonpath", str(ROOT / "python"),
         "--log", "NONE", "--report", "NONE", "--outputdir", str(outdir), "--variable", "SPECTER_TARGET:rust_sim",
         "--test", test, str(ROOT / "tests" / "robot" / "generated" / "legacy_v1.robot"), str(suite),
     ]
     t0 = time.time()
     try:
-        subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, timeout=timeout)
+        subprocess.run(cmd, cwd=outdir, env=env, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        return {"(the run)": ("TIMEOUT", ""), "_s": round(time.time() - t0, 1)}
+        return {THE_RUN: ("TIMEOUT", ""), "_s": round(time.time() - t0, 1)}
     res = robot_status(outdir)
     res["_s"] = round(time.time() - t0, 1)
     return res
 
 
-def cmd_variants(a: argparse.Namespace) -> None:
-    S = a.scratch
+def cmd_variants(a: argparse.Namespace) -> int:
+    S = check_scratch(a.scratch)
     S.mkdir(parents=True, exist_ok=True)
     prepare_sources(S)
-    recs = [r for r in read_jsonl(S / "results.jsonl") if not r["id"].startswith(CONTROL)]
+    recs = judged_rows(S / "results.jsonl")
     gate = gate_ids(a.gate_stories)
     classify(recs, gate)
     by_id = {r["id"]: r for r in recs}
     mutants, files = load_mutants(a)
-    cands = [m for m in mutants if by_id.get(m["id"], {}).get("class") in ("alive", "killed-other", "timeout")]
+    cands = [m for m in mutants if by_id.get(m["id"], {}).get("class") in ("alive", "killed-other", "no-story", "timeout")]
     if a.limit:
         cands = cands[: a.limit]
-    done = {r["id"] for r in read_jsonl(S / "vresults.jsonl")}
+    vpath = S / "vresults.jsonl"
+    done = {r["id"] for r in read_jsonl(vpath)}
     queue = ([] if CONTROL in done else [None]) + [m for m in cands if m["id"] not in done]
     print(f"{len(cands)} mutants left alive by the gate stories; {len(queue)} to run", flush=True)
     lock = threading.Lock()
-    out = open(S / "vresults.jsonl", "a", encoding="utf-8")
+    stops = []
+    out = open(vpath, "a", encoding="utf-8")
 
     def record(rec: dict) -> None:
         with lock:
             out.write(json.dumps(rec) + "\n")
             out.flush()
-            bad = [k for k, v in rec.get("tests", {}).items() if k != "_s" and v[0] != "PASS"]
+            bad = [k for k, v in (rec.get("tests") or {}).items() if k != "_s" and v[0] != "PASS"]
             print(f"[{time.strftime('%H:%M:%S')}] {rec['id']} build={rec.get('build_s')}s not passing={bad}", flush=True)
 
     def work(idx: int) -> None:
@@ -708,9 +1279,9 @@ def cmd_variants(a: argparse.Namespace) -> None:
                 binary.unlink()
             t0 = time.time()
             try:
-                rc, exe, err = build(w / "rust", env, ["build"], "specte-sim", "specte-sim", False)
+                rc, exes, err = build(w / "rust", env, ["build"], "specte-sim")
             except subprocess.TimeoutExpired:
-                rc, exe, err = 1, None, "build timeout"
+                rc, exes, err = 1, {}, "build timeout"
             rec = {
                 "id": CONTROL if m is None else m["id"],
                 "file": "" if m is None else m["file"],
@@ -718,18 +1289,28 @@ def cmd_variants(a: argparse.Namespace) -> None:
                 "kind": "" if m is None else m["kind"],
                 "build_s": round(time.time() - t0, 1),
             }
-            if rc != 0 or not exe or not binary.exists():
-                rec.update(build="failed", detail=" ".join(err.split())[:300])
+            if rc != 0 or "specte-sim" not in exes or not binary.exists():
+                rec.update(build="failed", detail=first_line(err))
             else:
                 res = robot_run(S / "vout" / rec["id"].replace(":", "_"), binary, a.robot, a.test, a.robot_timeout)
                 rec.update(build="ok", tests=res, robot_s=res.get("_s"))
             record(rec)
             if m is None and (rec.get("build") != "ok" or rec["tests"].get(a.original, ("?", ""))[0] != "PASS"):
-                record({"id": f"{CONTROL}:w{idx}", "outcome": "abort", "detail": "the unmutated model did not pass the original story on rust_sim in this worker", "tests": rec.get("tests")})
+                stops.append(idx)
+                record({"id": f"{CONTROL}:w{idx}", "outcome": "abort", "detail": f"the unmutated model did not pass the original story on rust_sim in this worker: build {rec.get('build')}, {rec.get('tests') or rec.get('detail')}"})
                 return
 
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:
         list(ex.map(work, range(a.jobs)))
+    out.close()
+    ran = [r for r in read_jsonl(vpath) if not is_control(r["id"]) and any(k != "_s" for k in r.get("tests", {}))]
+    if stops:
+        print(f"{len(stops)} worker(s) stopped", file=sys.stderr)
+        return 1
+    if not ran:
+        print("no test ran", file=sys.stderr)
+        return 1
+    return 0
 
 
 def cmd_vreport(a: argparse.Namespace) -> int:
@@ -737,39 +1318,54 @@ def cmd_vreport(a: argparse.Namespace) -> int:
     recs = read_jsonl(S / "vresults.jsonl")
     base = next((r for r in recs if r["id"] == CONTROL), None)
     if base is None or base.get("build") != "ok":
-        sys.exit("no control run of the unmutated model on the suite")
+        print("no control run of the unmutated model on the suite", file=sys.stderr)
+        return 1
     bt = {k: v for k, v in base["tests"].items() if k != "_s"}
-    runs = [r for r in recs if not r["id"].startswith(CONTROL)]
+    runs = [r for r in recs if not is_control(r["id"])]
+    if not runs:
+        print(f"no record: {S / 'vresults.jsonl'} holds no mutant", file=sys.stderr)
+        return 1
     variants = [k for k in bt if k != a.original]
     print("unmutated model: " + ", ".join(f"{k}={bt[k][0]}" for k in variants) + f"; original={bt.get(a.original, ('?',))[0]}")
     rows = []
     for r in runs:
-        tests = r.get("tests", {})
-        orig = tests.get(a.original, ("NOT RUN", ""))[0]
-        row = {"id": r["id"], "file": r["file"], "line": r["line"], "kind": r["kind"], "build": r.get("build"), "build_s": r.get("build_s"), "robot_s": r.get("robot_s"), "original": orig, "killed_by": [], "failed": {}}
+        tests = r.get("tests") or {}
+        # the whole run over its time: nothing in it ended, the original story included
+        hung = tests.get(THE_RUN, ("", ""))[0] == "TIMEOUT"
+        orig = "TIMEOUT" if hung else tests.get(a.original, ("NOT RUN", ""))[0]
+        row = {"id": r["id"], "file": r["file"], "line": r["line"], "kind": r["kind"], "build": r.get("build"), "build_s": r.get("build_s"), "robot_s": r.get("robot_s"), "original": orig, "killed_by": [], "timed_out": [], "not_run": {}, "failed": {}}
         if r.get("build") == "ok":
             for v in variants:
-                st, msg = tests.get(v, ("NOT RUN", ""))
+                st, msg = ("TIMEOUT", "") if hung else tests.get(v, ("NOT RUN", ""))
                 # the same failure as on the unmutated model is no kill (a list read from the file is not a tuple)
                 differs = orig == "PASS" and (st, msg) != tuple(bt.get(v, ()))
                 if st != "PASS" and (differs or orig != "PASS"):
                     row["failed"][v] = msg[:160]
-                if differs:
+                # a kill is a FAIL that the unmutated model does not give, while the original story passes;
+                # a hang and a run that never was are counted apart and kill nothing
+                if differs and st == "FAIL":
                     row["killed_by"].append(v)
+                elif st == "TIMEOUT":
+                    row["timed_out"].append(v)
+                elif differs and st != "PASS":
+                    row["not_run"][v] = st
         rows.append(row)
     any_kill = [r for r in rows if r["killed_by"]]
     new = [r for r in any_kill if set(r["killed_by"]) & set(a.count)]
     only_other = [r for r in any_kill if not set(r["killed_by"]) & set(a.count)]
     built = sum(1 for r in rows if r["build"] == "ok")
-    print(f"{len(rows)} mutants taken; {built} built; the original story does not pass on {sum(1 for r in rows if r['build'] == 'ok' and r['original'] != 'PASS')} of them")
+    print(f"{len(rows)} mutants taken; {built} built; the original story fails on {sum(1 for r in rows if r['build'] == 'ok' and r['original'] == 'FAIL')} of them")
+    print(f"the original story times out on {sum(1 for r in rows if r['original'] == 'TIMEOUT')}, and never ran on {sum(1 for r in rows if r['original'] == 'NOT RUN')}")
     print(f"newly killed by a counted variant while the original story passes: {len(new)} (counted: {', '.join(a.count)})")
     print(f"killed only by a variant that is not counted: {len(only_other)}")
+    print(f"a variant times out on {sum(1 for r in rows if r['timed_out'])}, and never ran on {sum(1 for r in rows if r['not_run'])}: no kill")
     per = {}
     for r in any_kill:
         for v in r["killed_by"]:
             per[v] = per.get(v, 0) + 1
     print("  per variant, counted or not: " + ", ".join(f"{k}={per.get(k, 0)}" for k in variants))
     if a.json:
+        a.json = outside_root(a.json, "--json")
         rs = [r["robot_s"] for r in rows if "robot_s" in r]
         bs = [r["build_s"] for r in rows if "build_s" in r]
         Path(a.json).write_text(
@@ -780,11 +1376,15 @@ def cmd_vreport(a: argparse.Namespace) -> int:
                     "original": a.original,
                     "taken": len(rows),
                     "built": built,
-                    "original_fails": sum(1 for r in rows if r["build"] == "ok" and r["original"] != "PASS"),
+                    "original_fails": sum(1 for r in rows if r["build"] == "ok" and r["original"] == "FAIL"),
+                    "original_times_out": sum(1 for r in rows if r["original"] == "TIMEOUT"),
+                    "original_never_ran": sum(1 for r in rows if r["original"] == "NOT RUN"),
                     "counted_variants": a.count,
                     "newly_killed": len(new),
                     "per_variant": per,
                     "killed_only_by_uncounted": [r["id"] for r in only_other],
+                    "mutants_a_variant_times_out_on": [r["id"] for r in rows if r["timed_out"]],
+                    "mutants_a_variant_never_ran_on": [r["id"] for r in rows if r["not_run"]],
                     "seconds": {"build_median": sorted(bs)[len(bs) // 2] if bs else None, "robot_median": sorted(rs)[len(rs) // 2] if rs else None, "robot_sum": round(sum(rs), 1)},
                     "rows": rows,
                 },
@@ -803,7 +1403,7 @@ def main() -> int:
 
     p = sub.add_parser("enumerate")
     p.add_argument("--files", nargs="+", default=["lib.rs"])
-    p.add_argument("--out")
+    p.add_argument("--out", help="where to write the list; `mutants.json` of the working directory by default, and refused inside the repository")
     p.set_defaults(fn=cmd_enumerate)
 
     p = sub.add_parser("run")
@@ -812,6 +1412,7 @@ def main() -> int:
     p.add_argument("--jobs", type=int, default=4, help="mutants judged at the same time, one build directory each")
     p.add_argument("--build-jobs", type=int, default=4)
     p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--again", nargs="*", default=AGAIN, help="the outcomes a second call takes again: those that say nothing of the mutant")
     p.add_argument("--test-timeout", type=int, default=90)
     p.add_argument("--story-timeout", type=int, default=5)
     p.set_defaults(fn=cmd_run)
@@ -822,6 +1423,27 @@ def main() -> int:
     p.add_argument("--gate-stories", nargs="+", type=Path, default=GATE_DEFAULT)
     p.add_argument("--json", type=Path)
     p.set_defaults(fn=cmd_report)
+
+    p = sub.add_parser("others")
+    p.add_argument("--scratch", type=Path, required=True)
+    p.add_argument("--mutants", type=Path)
+    p.add_argument("--gate-stories", nargs="+", type=Path, default=GATE_DEFAULT)
+    p.add_argument("--classes", nargs="+", default=["alive"], choices=["alive", "timeout", "no-end", "no-story", "killed-other", "killed-gate"],
+                   help="the mutants taken, by their class under the stories")
+    p.add_argument("--jobs", type=int, default=4, help="mutants run at the same time, one build directory each")
+    p.add_argument("--build-jobs", type=int, default=4)
+    p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--again", nargs="*", default=AGAIN, help="the outcomes a second call takes again: those that say nothing of the mutant")
+    p.add_argument("--test-timeout", type=int, default=60, help="seconds one test executable may take")
+    p.add_argument("--alone-timeout", type=int, default=10, help="seconds one test may take when it is run alone")
+    p.set_defaults(fn=cmd_others)
+
+    p = sub.add_parser("oreport")
+    p.add_argument("--scratch", type=Path, required=True)
+    p.add_argument("--mutants", type=Path)
+    p.add_argument("--gate-stories", nargs="+", type=Path, default=GATE_DEFAULT)
+    p.add_argument("--json", type=Path)
+    p.set_defaults(fn=cmd_oreport)
 
     p = sub.add_parser("variants")
     p.add_argument("--scratch", type=Path, required=True)
@@ -849,7 +1471,11 @@ def main() -> int:
     p.set_defaults(fn=cmd_vreport)
 
     a = ap.parse_args()
-    return a.fn(a)
+    try:
+        return a.fn(a)
+    except Refused as e:
+        print(f"refused: {e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

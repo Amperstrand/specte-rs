@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Known-answer tests for the ways back that showed a screen twice (#177, #132).
+
+  .venv/bin/python tools/specgen/test_ways_back.py
+
+Eight rows of the flows pushed a name that was on the stack already: the row that entered the
+screen they start from had pushed it. The `$pop` of the way back took the second name and left
+the first, so the screen under showed twice where the legacy shows it once (src/apps/bip85.py:118-142,
+src/keystore/ram.py:401-411, src/apps/wallets/manager.py:112-146). The rows push nothing now and
+the way back takes the one entry.
+
+What each test holds: the screen the way back lands on, the stack as it was before the detour,
+and that the tap after it leaves. spec/stories/ways_back_v1.json walks the same ways on every
+executor as the legacy simulator showed them; the way by the `title` row of the address screen is
+here only, because the simulators have no button for it.
+"""
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
+
+from specter_harness.spec import SpecModel, load_spec  # noqa: E402
+
+OK_KEY = {"do": "key", "value": "\uf00c"}
+
+
+def click(label):
+    return {"do": "click", "label": label}
+
+
+def text(value):
+    return {"do": "text", "value": value}
+
+
+def digits(value):
+    return {"do": "digits", "value": value}
+
+
+# the rows that pushed a name already on the stack, and the name each pushed
+ROWS = (
+    ("bip85.mnemonic", "alert.bip85_saved", "bip85.menu"),
+    ("bip85.wif", "alert.bip85_saved", "bip85.menu"),
+    ("bip85.xprv", "alert.bip85_saved", "bip85.menu"),
+    ("bip85.entropy", "alert.bip85_saved", "bip85.menu"),
+    ("prompt.mnemonic_sd_warning", "alert.mnemonic_saved", "mnemonic.export"),
+    ("wallet.address", "wallet.rename", "wallets.list"),
+    ("wallet.menu", "wallet.rename", "wallets.list"),
+    ("wallet.menu", "prompt.wallet_delete", "wallets.list"),
+)
+
+
+def at_the_wallet():
+    """A model on the address screen of the wallet Default; the list is the one entry under it."""
+    model = SpecModel(load_spec(), start="wallets.list", variables={"wallets": ["Default"]})
+    model.act(click("Default"))
+    assert (model.state, model.stack) == ("wallet.address", ["wallets.list"]), (model.state, model.stack)
+    return model
+
+
+def device_with_a_key():
+    """A model at the main menu of a device that holds the key the stories make."""
+    model = SpecModel(load_spec(), start="boot", variables={"network": "regtest", "test_mnemonic": True})
+    model.act_pin("1234")
+    model.act_pin("1234")
+    model.act(click("Generate new key"))
+    model.act(click("\uf00c Done"))
+    assert (model.state, model.stack) == ("menu.main", []), (model.state, model.stack)
+    return model
+
+
+class TheWayBackFromTheNameScreenOfAWallet(unittest.TestCase):
+    def leaves_the_wallet(self, model, how, way_back):
+        """Take the detour by `how` and come back by `way_back`: the list is back with the wallet's
+        entry gone, and one Back leaves it."""
+        model.act(click("\uf013 Settings"))
+        model.act(how)
+        self.assertEqual(model.stack, ["wallets.list"], "the detour put no entry of its own on the stack")
+        model.act(way_back)
+        self.assertEqual((model.state, model.stack), ("wallets.list", []), "the list is back, as it was before the wallet was opened")
+        model.act(click("\uf053 Back"))
+        self.assertEqual((model.state, model.stack), ("menu.main", []), "one Back leaves the list")
+
+    def test_by_the_button_of_the_menu(self):
+        self.leaves_the_wallet(at_the_wallet(), click("\uf040 Change the name"), click("\uf053 Back"))
+
+    def test_by_the_name_of_the_wallet_on_its_address_screen(self):
+        # the row whose argument is `title`: this model takes it, the Rust one does not
+        model = at_the_wallet()
+        model.act(click("title"))
+        self.assertEqual((model.state, model.stack), ("wallet.rename", ["wallets.list"]))
+        model.act(click("\uf053 Back"))
+        self.assertEqual((model.state, model.stack), ("wallets.list", []))
+        model.act(click("\uf053 Back"))
+        self.assertEqual((model.state, model.stack), ("menu.main", []))
+
+    def test_by_the_prompt_of_the_delete(self):
+        self.leaves_the_wallet(at_the_wallet(), click("\uf014 Delete wallet"), click("Cancel"))
+
+    def test_done_with_another_name(self):
+        model = at_the_wallet()
+        model.act(click("\uf013 Settings"))
+        model.act(click("\uf040 Change the name"))
+        model.act(text("Renamed"))
+        model.act(click("\uf00c Done"))
+        self.assertEqual((model.state, model.vars["wallets"]), ("wallets.list", ["Renamed"]))
+        self.assertEqual(model.stack, [])
+        model.act(click("\uf053 Back"))
+        self.assertEqual(model.state, "menu.main")
+
+    def test_done_with_nothing_typed(self):
+        model = at_the_wallet()
+        model.act(click("\uf013 Settings"))
+        model.act(click("\uf040 Change the name"))
+        model.act(click("\uf00c Done"))
+        self.assertEqual((model.state, model.vars["wallet.name"]), ("wallets.list", "Default"))
+        self.assertEqual(model.stack, [])
+        model.act(click("\uf053 Back"))
+        self.assertEqual(model.state, "menu.main")
+
+    def test_confirm_on_the_prompt_of_the_delete(self):
+        model = at_the_wallet()
+        model.act(click("\uf013 Settings"))
+        model.act(click("\uf014 Delete wallet"))
+        model.act(click("Confirm"))
+        self.assertEqual((model.state, model.vars["wallets"]), ("wallets.list", []))
+        self.assertEqual(model.stack, [])
+        model.act(click("\uf053 Back"))
+        self.assertEqual(model.state, "menu.main")
+
+    def test_twice_in_a_row(self):
+        # the second visit finds the list as the first one did
+        model = at_the_wallet()
+        for _ in range(2):
+            model.act(click("\uf013 Settings"))
+            model.act(click("\uf040 Change the name"))
+            model.act(click("\uf053 Back"))
+            self.assertEqual((model.state, model.stack), ("wallets.list", []))
+            model.act(click("Default"))
+            self.assertEqual((model.state, model.stack), ("wallet.address", ["wallets.list"]))
+        model.act(click("Close"))
+        self.assertEqual((model.state, model.stack), ("wallets.list", []))
+        model.act(click("\uf053 Back"))
+        self.assertEqual(model.state, "menu.main")
+
+
+class TheWayBackFromAnAlertOfASave(unittest.TestCase):
+    def saved_to_the_card(self, item):
+        """A model on the alert that says the file is saved, from the item of the BIP-85 menu."""
+        model = device_with_a_key()
+        model.act(click("Deterministic derivation (BIP-85)"))
+        self.assertEqual((model.state, model.stack), ("bip85.menu", ["menu.main"]))
+        model.act(click(item))
+        self.assertEqual((model.state, model.stack), ("numeric.bip85_index", ["menu.main", "bip85.menu"]))
+        model.act(OK_KEY)
+        if item == "Raw entropy (16-64 bytes)":
+            # the index is left at its default: this model keeps the digits of the index on the
+            # screen of the number of bytes
+            model.act(digits("32"))
+            model.act(OK_KEY)
+        self.assertEqual(model.state, {"12-word mnemonic": "bip85.mnemonic", "WIF key (single private key)": "bip85.wif",
+                                       "Master private key (xprv)": "bip85.xprv", "Raw entropy (16-64 bytes)": "bip85.entropy"}[item])
+        self.assertEqual(model.stack, ["menu.main", "bip85.menu"])
+        model.act(click("Save to SD card"))
+        self.assertEqual((model.state, model.stack), ("alert.bip85_saved", ["menu.main", "bip85.menu"]),
+                         "the alert put no entry of its own on the stack")
+        return model
+
+    def closes_to_the_menu_once(self, item):
+        model = self.saved_to_the_card(item)
+        model.act(click("Close"))
+        self.assertEqual((model.state, model.stack), ("bip85.menu", ["menu.main"]), "the menu of derivation is back, once")
+        model.act(click("\uf053 Back"))
+        self.assertEqual((model.state, model.stack), ("menu.main", []), "one Back reaches the main menu")
+
+    def test_the_mnemonic(self):
+        self.closes_to_the_menu_once("12-word mnemonic")
+
+    def test_the_wif_key(self):
+        self.closes_to_the_menu_once("WIF key (single private key)")
+
+    def test_the_master_private_key(self):
+        self.closes_to_the_menu_once("Master private key (xprv)")
+
+    def test_the_raw_entropy(self):
+        self.closes_to_the_menu_once("Raw entropy (16-64 bytes)")
+
+    def test_the_recovery_phrase_in_plaintext(self):
+        model = device_with_a_key()
+        model.act(click("Settings"))
+        model.act(click("Show recovery phrase"))
+        model.act(click("Confirm"))
+        model.act_pin("1234")
+        self.assertEqual((model.state, model.stack), ("mnemonic.export", ["menu.main", "settings"]))
+        model.act(click("Save to SD card (plaintext)"))
+        self.assertEqual((model.state, model.stack), ("prompt.mnemonic_sd_warning", ["menu.main", "settings", "mnemonic.export"]))
+        model.act(click("Confirm"))
+        self.assertEqual((model.state, model.stack), ("alert.mnemonic_saved", ["menu.main", "settings", "mnemonic.export"]),
+                         "the alert put no entry of its own on the stack")
+        model.act(click("\uf053 Back"))
+        self.assertEqual((model.state, model.stack), ("mnemonic.export", ["menu.main", "settings"]),
+                         "the recovery phrase is back, once")
+        model.act(click("OK"))
+        self.assertEqual((model.state, model.stack), ("settings", ["menu.main"]), "one OK reaches the settings")
+        model.act(click("\uf053 Back"))
+        self.assertEqual(model.state, "menu.main")
+
+    def test_cancel_on_the_warning_of_the_plaintext_save(self):
+        # the prompt of the warning pushes the export screen: its Cancel is a `$pop` that takes it
+        model = device_with_a_key()
+        model.act(click("Settings"))
+        model.act(click("Show recovery phrase"))
+        model.act(click("Confirm"))
+        model.act_pin("1234")
+        model.act(click("Save to SD card (plaintext)"))
+        model.act(click("Cancel"))
+        self.assertEqual((model.state, model.stack), ("mnemonic.export", ["menu.main", "settings"]))
+        model.act(click("OK"))
+        self.assertEqual(model.state, "settings")
+
+
+class TheRowsOfTheFlowTables(unittest.TestCase):
+    """The rule, read from the flow tables: a row added later is judged with the others."""
+
+    def test_the_eight_rows_push_nothing(self):
+        spec = load_spec()
+        for start, target, pushed in ROWS:
+            rows = [t for t in spec["transitions"] if t["from"] == start and t.get("to") == target]
+            self.assertEqual(len(rows), 1, (start, target))
+            with self.subTest(row=[start, target]):
+                self.assertFalse(rows[0].get("push"), f"the row pushes {pushed} again")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

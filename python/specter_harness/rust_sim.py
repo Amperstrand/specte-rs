@@ -89,7 +89,7 @@ class RustSim:
                 with socket.create_connection(("127.0.0.1", port), timeout=1):
                     return
             except OSError:
-                time.sleep(0.05)
+                time.sleep(0.005)
         raise TimeoutError(f"specte-sim did not open TCP port {port}")
 
     def stop(self) -> None:

@@ -1,0 +1,24 @@
+seeds: 206 distinct screens with their variables, from the stories of the gate tier
+clicks: 21823, screens with variables seen: 6880, depth 5, left in the queue: 0
+
+== stay: a `$pop` of depth 1 that lands on the screen it was taken on  (3 rows)
+   bip85.menu                Back                           -> $pop  (2 paths; e.g. bip85.derive_mnemonic: Show QR code / Close /  Back)
+   storage.flash             Back                           -> $pop  (2 paths; e.g. crawl.007:  Done / OK / Delete key / Cancel /  Back)
+   xpubs.menu                Back                           -> $pop  (127 paths; e.g. bip85.derive_mnemonic: Master public keys / Multisig /  Create wallet /  Back /  Back)
+
+== own: after the action the top of the stack is the screen shown  (15 rows)
+   alert.key_stored         OK                               -> $pop                   push=None  (e.g. crawl.007:  Done / OK | stack ('menu.main', 'settings', 'storage.flash'))
+   alert.xpub_saved_single  Close                            -> $pop                   push=None  (e.g. crawl.006: Legacy /  Back / Multisig /  Save to SD / Close | stack ('menu.main', 'xpubs.menu', 'xpubs.menu'))
+   bip85.menu                Back                           -> $pop                   push=None  (e.g. pin.wrong_until_wipe: Enter recovery phrase /  Done / Deterministic derivation (BIP-85) /  Back | stack ('menu.main',))
+   bip85.qr                 Close                            -> $pop                   push=None  (e.g. bip85.derive_mnemonic: Show QR code / Close | stack ('menu.main', 'bip85.menu'))
+   mnemonic.new              Done                           -> menu.main              push=None  (e.g. pin.wrong_until_wipe: Device settings / About this device / Close / Generate new key /  Done | stack ('menu.main',))
+   mnemonic.recover          Done                           -> menu.main              push=None  (e.g. pin.wrong_until_wipe: Device settings / About this device / Close / Enter recovery phrase /  Done | stack ('menu.main',))
+   qr.scan                  Cancel                           -> $pop                   push=None  (e.g. pin.wrong_until_wipe: Enter recovery phrase /  Done / Scan QR code / Cancel | stack ('menu.main',))
+   settings                  Back                           -> $pop                   push=None  (e.g. pin.wrong_until_wipe: Enter recovery phrase /  Done / Settings /  Back | stack ('menu.main',))
+   storage.media             Back                           -> $pop                   push=None  (e.g. crawl.007:  Done / OK / Save key /  Back | stack ('menu.main', 'settings', 'storage.flash'))
+   storage.select_file      Cancel                           -> $pop                   push=None  (e.g. crawl.007:  Done / OK / Delete key / Cancel | stack ('menu.main', 'settings', 'storage.flash'))
+   wallet.name_input         Back                           -> $pop                   push=None  (e.g. bip85.derive_mnemonic: Master public keys / Multisig /  Create wallet / Legacy /  Back | stack ('menu.main', 'xpubs.menu', 'xpubs.menu'))
+   wallets.list              Back                           -> $pop                   push=None  (e.g. pin.wrong_until_wipe: Enter recovery phrase /  Done / Wallets /  Back | stack ('menu.main',))
+   xpub.show                Close                            -> $pop                   push=None  (e.g. crawl.006: Legacy /  Back / Multisig / Close | stack ('menu.main', 'xpubs.menu', 'xpubs.menu'))
+   xpubs.create_wallet       Back                           -> $pop                   push=None  (e.g. bip85.derive_mnemonic: Master public keys / Multisig /  Create wallet /  Back | stack ('menu.main', 'xpubs.menu'))
+   xpubs.menu                Back                           -> $pop                   push=None  (e.g. crawl.006: Legacy /  Back /  Back | stack ('menu.main', 'xpubs.menu'))

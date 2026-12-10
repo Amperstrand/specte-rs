@@ -1,0 +1,18 @@
+################ tree tables + the rule
+== tree tables + the rule: 141 of 141 stories pass
+clicks: 20789, screens with variables seen: 6600, depth 5
+
+== stay: a `$pop` of depth 1 that lands on the screen it was taken on  (0 rows)
+
+== own: after the action the top of the stack is the screen shown  (2 rows)
+   mnemonic.new            Done                           -> menu.main              push=None (e.g. pin.wrong_until_wipe: Device settings / About this device / Close / Generate new key /  Done | stack ('menu.main',))
+   mnemonic.recover        Done                           -> menu.main              push=None (e.g. pin.wrong_until_wipe: Device settings / About this device / Close / Enter recovery phrase /  Done | stack ('menu.main',))
+################ main tables + the rule
+== main tables + the rule: 141 of 141 stories pass
+clicks: 20789, screens with variables seen: 6600, depth 5
+
+== stay: a `$pop` of depth 1 that lands on the screen it was taken on  (0 rows)
+
+== own: after the action the top of the stack is the screen shown  (2 rows)
+   mnemonic.new            Done                           -> menu.main              push=None (e.g. pin.wrong_until_wipe: Device settings / About this device / Close / Generate new key /  Done | stack ('menu.main',))
+   mnemonic.recover        Done                           -> menu.main              push=None (e.g. pin.wrong_until_wipe: Device settings / About this device / Close / Enter recovery phrase /  Done | stack ('menu.main',))
