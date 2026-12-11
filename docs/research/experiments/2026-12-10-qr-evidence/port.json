@@ -1,0 +1,3556 @@
+{
+ "began": "2026-12-11T00:03:08Z",
+ "ended": "2026-12-11T00:03:23Z",
+ "moments": [
+  {
+   "moment": "xpub.single",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "xpub",
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-xpub.single.png",
+    "bytes": 9099,
+    "sha256": "ff8fe60f6a0d3c97"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+       "hex": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+       "hex": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        105.0,
+        105.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "geometry": {
+    "template_box": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "card": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "code": true,
+    "card_in_template_box": true,
+    "box": [
+     105,
+     105,
+     375,
+     375
+    ],
+    "modules_px": 270,
+    "modules_a_side": 45,
+    "module_px": 6.0,
+    "finder_px": 42,
+    "margin_px": {
+     "left": 25,
+     "top": 25,
+     "right": 25,
+     "bottom": 25
+    },
+    "margin_modules": {
+     "left": 4.17,
+     "top": 4.17,
+     "right": 4.17,
+     "bottom": 4.17
+    }
+   },
+   "crop": {
+    "file": "port-xpub.single-card.png",
+    "bytes": 2290,
+    "sha256": "b50c157eca844736"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+       "hex": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+       "hex": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        25.0,
+        25.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Master public keys"
+    ],
+    [
+     "click",
+     "Single key"
+    ]
+   ]
+  },
+  {
+   "moment": "xpub.native",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "xpub",
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-xpub.native.png",
+    "bytes": 9099,
+    "sha256": "ff8fe60f6a0d3c97"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+       "hex": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+       "hex": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        105.0,
+        105.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "geometry": {
+    "template_box": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "card": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "code": true,
+    "card_in_template_box": true,
+    "box": [
+     105,
+     105,
+     375,
+     375
+    ],
+    "modules_px": 270,
+    "modules_a_side": 45,
+    "module_px": 6.0,
+    "finder_px": 42,
+    "margin_px": {
+     "left": 25,
+     "top": 25,
+     "right": 25,
+     "bottom": 25
+    },
+    "margin_modules": {
+     "left": 4.17,
+     "top": 4.17,
+     "right": 4.17,
+     "bottom": 4.17
+    }
+   },
+   "crop": {
+    "file": "port-xpub.native-card.png",
+    "bytes": 2290,
+    "sha256": "b50c157eca844736"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+       "hex": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+       "hex": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        25.0,
+        25.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Master public keys"
+    ],
+    [
+     "click",
+     "Show more keys"
+    ],
+    [
+     "click",
+     "Single Native Segwit\nm/84h/1h/0h"
+    ]
+   ]
+  },
+  {
+   "moment": "xpub.taproot",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "xpub",
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-xpub.taproot.png",
+    "bytes": 8923,
+    "sha256": "7f997e5671823303"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+       "hex": "74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+       "hex": "74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        105.0,
+        105.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "geometry": {
+    "template_box": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "card": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "code": true,
+    "card_in_template_box": true,
+    "box": [
+     105,
+     105,
+     375,
+     375
+    ],
+    "modules_px": 270,
+    "modules_a_side": 45,
+    "module_px": 6.0,
+    "finder_px": 42,
+    "margin_px": {
+     "left": 25,
+     "top": 25,
+     "right": 25,
+     "bottom": 25
+    },
+    "margin_modules": {
+     "left": 4.17,
+     "top": 4.17,
+     "right": 4.17,
+     "bottom": 4.17
+    }
+   },
+   "crop": {
+    "file": "port-xpub.taproot-card.png",
+    "bytes": 2294,
+    "sha256": "25691748dcb1d87f"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+       "hex": "74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+       "hex": "74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        25.0,
+        25.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Master public keys"
+    ],
+    [
+     "click",
+     "Show more keys"
+    ],
+    [
+     "click",
+     "Single Taproot\nm/86h/1h/0h"
+    ]
+   ]
+  },
+  {
+   "moment": "xpub.nested",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "xpub",
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-xpub.nested.png",
+    "bytes": 9075,
+    "sha256": "0562a44368737987"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+       "hex": "7470756244443774584b384b65513359593833795771373535664859324a573848613851373635746b6e554d357253766a506347576655707044464d70513153637a694b6657335a4e745a764144374d33753762537337486f666a5444334b50335978504b37583668775638526b32"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+       "hex": "7470756244443774584b384b65513359593833795771373535664859324a573848613851373635746b6e554d357253766a506347576655707044464d70513153637a694b6657335a4e745a764144374d33753762537337486f666a5444334b50335978504b37583668775638526b32",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        105.0,
+        105.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "geometry": {
+    "template_box": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "card": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "code": true,
+    "card_in_template_box": true,
+    "box": [
+     105,
+     105,
+     375,
+     375
+    ],
+    "modules_px": 270,
+    "modules_a_side": 45,
+    "module_px": 6.0,
+    "finder_px": 42,
+    "margin_px": {
+     "left": 25,
+     "top": 25,
+     "right": 25,
+     "bottom": 25
+    },
+    "margin_modules": {
+     "left": 4.17,
+     "top": 4.17,
+     "right": 4.17,
+     "bottom": 4.17
+    }
+   },
+   "crop": {
+    "file": "port-xpub.nested-card.png",
+    "bytes": 2316,
+    "sha256": "88bd1f0bed34e958"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+       "hex": "7470756244443774584b384b65513359593833795771373535664859324a573848613851373635746b6e554d357253766a506347576655707044464d70513153637a694b6657335a4e745a764144374d33753762537337486f666a5444334b50335978504b37583668775638526b32"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+       "hex": "7470756244443774584b384b65513359593833795771373535664859324a573848613851373635746b6e554d357253766a506347576655707044464d70513153637a694b6657335a4e745a764144374d33753762537337486f666a5444334b50335978504b37583668775638526b32",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        25.0,
+        25.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Master public keys"
+    ],
+    [
+     "click",
+     "Show more keys"
+    ],
+    [
+     "click",
+     "Single Nested Segwit\nm/49h/1h/0h"
+    ]
+   ]
+  },
+  {
+   "moment": "xpub.multisig",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "xpub",
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-xpub.multisig.png",
+    "bytes": 9029,
+    "sha256": "2b2c7e297b3c2e03"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ",
+       "hex": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ",
+       "hex": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        105.0,
+        105.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "geometry": {
+    "template_box": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "card": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "code": true,
+    "card_in_template_box": true,
+    "box": [
+     105,
+     105,
+     375,
+     375
+    ],
+    "modules_px": 270,
+    "modules_a_side": 45,
+    "module_px": 6.0,
+    "finder_px": 42,
+    "margin_px": {
+     "left": 25,
+     "top": 25,
+     "right": 25,
+     "bottom": 25
+    },
+    "margin_modules": {
+     "left": 4.17,
+     "top": 4.17,
+     "right": 4.17,
+     "bottom": 4.17
+    }
+   },
+   "crop": {
+    "file": "port-xpub.multisig-card.png",
+    "bytes": 2293,
+    "sha256": "d7bf4eb4f3be814b"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ",
+       "hex": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ",
+       "hex": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        25.0,
+        25.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Master public keys"
+    ],
+    [
+     "click",
+     "Multisig"
+    ]
+   ]
+  },
+  {
+   "moment": "xpub.custom",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "xpub",
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-xpub.custom.png",
+    "bytes": 8967,
+    "sha256": "8c3d9425a998746d"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
+       "hex": "7470756244455965646f3751444650645a765867415938667868734861347550794236543948787a4a64766970616d32506e7669394e69585570377a55714e45777054345a663674336567704570314a53564750756f4359635043637a486a3567687258734b6e6f6567364850664d"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
+       "hex": "7470756244455965646f3751444650645a765867415938667868734861347550794236543948787a4a64766970616d32506e7669394e69585570377a55714e45777054345a663674336567704570314a53564750756f4359635043637a486a3567687258734b6e6f6567364850664d",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        105.0,
+        105.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "geometry": {
+    "template_box": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "card": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "code": true,
+    "card_in_template_box": true,
+    "box": [
+     105,
+     105,
+     375,
+     375
+    ],
+    "modules_px": 270,
+    "modules_a_side": 45,
+    "module_px": 6.0,
+    "finder_px": 42,
+    "margin_px": {
+     "left": 25,
+     "top": 25,
+     "right": 25,
+     "bottom": 25
+    },
+    "margin_modules": {
+     "left": 4.17,
+     "top": 4.17,
+     "right": 4.17,
+     "bottom": 4.17
+    }
+   },
+   "crop": {
+    "file": "port-xpub.custom-card.png",
+    "bytes": 2298,
+    "sha256": "c36071ca38403d26"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
+       "hex": "7470756244455965646f3751444650645a765867415938667868734861347550794236543948787a4a64766970616d32506e7669394e69585570377a55714e45777054345a663674336567704570314a53564750756f4359635043637a486a3567687258734b6e6f6567364850664d"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
+       "hex": "7470756244455965646f3751444650645a765867415938667868734861347550794236543948787a4a64766970616d32506e7669394e69585570377a55714e45777054345a663674336567704570314a53564750756f4359635043637a486a3567687258734b6e6f6567364850664d",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        25.0,
+        25.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Master public keys"
+    ],
+    [
+     "click",
+     "Enter custom derivation"
+    ],
+    [
+     "key",
+     "9"
+    ],
+    [
+     "key",
+     ""
+    ],
+    [
+     "key",
+     "8"
+    ],
+    [
+     "key",
+     "4"
+    ],
+    [
+     "key",
+     "h"
+    ],
+    [
+     "key",
+     "1"
+    ],
+    [
+     "key",
+     "h"
+    ],
+    [
+     "key",
+     "5"
+    ],
+    [
+     "key",
+     "h"
+    ],
+    [
+     "key",
+     "7"
+    ],
+    [
+     "key",
+     "h"
+    ],
+    [
+     "key",
+     ""
+    ]
+   ]
+  },
+  {
+   "moment": "xpub.words24",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "xpub",
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-xpub.words24.png",
+    "bytes": 8948,
+    "sha256": "86e92aaa2dc7813b"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+       "hex": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+       "hex": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        105.0,
+        105.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "geometry": {
+    "template_box": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "card": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "code": true,
+    "card_in_template_box": true,
+    "box": [
+     105,
+     105,
+     375,
+     375
+    ],
+    "modules_px": 270,
+    "modules_a_side": 45,
+    "module_px": 6.0,
+    "finder_px": 42,
+    "margin_px": {
+     "left": 25,
+     "top": 25,
+     "right": 25,
+     "bottom": 25
+    },
+    "margin_modules": {
+     "left": 4.17,
+     "top": 4.17,
+     "right": 4.17,
+     "bottom": 4.17
+    }
+   },
+   "crop": {
+    "file": "port-xpub.words24-card.png",
+    "bytes": 2276,
+    "sha256": "a16938a3af41fe31"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+       "hex": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+       "hex": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        25.0,
+        25.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<24 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Master public keys"
+    ],
+    [
+     "click",
+     "Single key"
+    ]
+   ]
+  },
+  {
+   "moment": "xpub.generated",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "xpub",
+    "screen": "XPubScreen",
+    "title": "Your master public key",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     " Save to SD",
+     " Create wallet",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-xpub.generated.png",
+    "bytes": 8973,
+    "sha256": "460272cff447323e"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDCC1biiUAKqF2DznUJd53u4hVPgHRJqLYPeMbGGV6Re4iGY72i9DS1o5Knxq6veH8XQaPjG34NBWiowVPjc7icD6oRT7spvSeDiSiqDbA8t",
+       "hex": "747075624443433162696955414b714632447a6e554a64353375346856506748524a714c5950654d6247475636526534694759373269394453316f354b6e78713676654838585161506a4733344e4257696f7756506a6337696344366f525437737076536544695369714462413874"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDCC1biiUAKqF2DznUJd53u4hVPgHRJqLYPeMbGGV6Re4iGY72i9DS1o5Knxq6veH8XQaPjG34NBWiowVPjc7icD6oRT7spvSeDiSiqDbA8t",
+       "hex": "747075624443433162696955414b714632447a6e554a64353375346856506748524a714c5950654d6247475636526534694759373269394453316f354b6e78713676654838585161506a4733344e4257696f7756506a6337696344366f525437737076536544695369714462413874",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        105.0,
+        105.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "geometry": {
+    "template_box": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "card": [
+     80,
+     80,
+     400,
+     400
+    ],
+    "code": true,
+    "card_in_template_box": true,
+    "box": [
+     105,
+     105,
+     375,
+     375
+    ],
+    "modules_px": 270,
+    "modules_a_side": 45,
+    "module_px": 6.0,
+    "finder_px": 42,
+    "margin_px": {
+     "left": 25,
+     "top": 25,
+     "right": 25,
+     "bottom": 25
+    },
+    "margin_modules": {
+     "left": 4.17,
+     "top": 4.17,
+     "right": 4.17,
+     "bottom": 4.17
+    }
+   },
+   "crop": {
+    "file": "port-xpub.generated-card.png",
+    "bytes": 2326,
+    "sha256": "62568bb305d0dc41"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "tpubDCC1biiUAKqF2DznUJd53u4hVPgHRJqLYPeMbGGV6Re4iGY72i9DS1o5Knxq6veH8XQaPjG34NBWiowVPjc7icD6oRT7spvSeDiSiqDbA8t",
+       "hex": "747075624443433162696955414b714632447a6e554a64353375346856506748524a714c5950654d6247475636526534694759373269394453316f354b6e78713676654838585161506a4733344e4257696f7756506a6337696344366f525437737076536544695369714462413874"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "tpubDCC1biiUAKqF2DznUJd53u4hVPgHRJqLYPeMbGGV6Re4iGY72i9DS1o5Knxq6veH8XQaPjG34NBWiowVPjc7icD6oRT7spvSeDiSiqDbA8t",
+       "hex": "747075624443433162696955414b714632447a6e554a64353375346856506748524a714c5950654d6247475636526534694759373269394453316f354b6e78713676654838585161506a4733344e4257696f7756506a6337696344366f525437737076536544695369714462413874",
+       "version": "7",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        25.0,
+        25.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "found": {
+    "generated": "decrease canal click indoor taste merry equip tribe atom behave blouse actress"
+   },
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Generate new key"
+    ],
+    [
+     "words",
+     "generated"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Master public keys"
+    ],
+    [
+     "click",
+     "Single key"
+    ]
+   ]
+  },
+  {
+   "moment": "address.0",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "wallet_address",
+    "screen": "WalletScreen",
+    "title": "    Default  #708092 ",
+    "note": "Receiving address #0",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "",
+     "",
+     " Settings",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-address.0.png",
+    "bytes": 5411,
+    "sha256": "06c1abeff479b7eb"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "bitcoin:bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+       "hex": "626974636f696e3a62637274317136727a32386d63666178746d6436763738396c3972726c7275736470727239707a336370706b"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "bitcoin:bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+       "hex": "626974636f696e3a62637274317136727a32386d63666178746d6436763738396c3972726c7275736470727239707a336370706b",
+       "version": "4",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        108.0,
+        156.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     113,
+     415,
+     463
+    ],
+    "card": [
+     65,
+     113,
+     415,
+     463
+    ],
+    "code": true,
+    "card_in_template_box": true,
+    "box": [
+     108,
+     156,
+     372,
+     420
+    ],
+    "modules_px": 264,
+    "modules_a_side": 33,
+    "module_px": 8.0,
+    "finder_px": 56,
+    "margin_px": {
+     "left": 43,
+     "top": 43,
+     "right": 43,
+     "bottom": 43
+    },
+    "margin_modules": {
+     "left": 5.38,
+     "top": 5.38,
+     "right": 5.38,
+     "bottom": 5.38
+    }
+   },
+   "crop": {
+    "file": "port-address.0-card.png",
+    "bytes": 1988,
+    "sha256": "4aaa213397a1c23c"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "bitcoin:bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+       "hex": "626974636f696e3a62637274317136727a32386d63666178746d6436763738396c3972726c7275736470727239707a336370706b"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "bitcoin:bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+       "hex": "626974636f696e3a62637274317136727a32386d63666178746d6436763738396c3972726c7275736470727239707a336370706b",
+       "version": "4",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        43.0,
+        43.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Wallets"
+    ],
+    [
+     "click",
+     "Default"
+    ]
+   ]
+  },
+  {
+   "moment": "address.1",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "wallet_address",
+    "screen": "WalletScreen",
+    "title": "    Default  #708092 ",
+    "note": "Receiving address #1",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "",
+     "",
+     " Settings",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-address.1.png",
+    "bytes": 5363,
+    "sha256": "ef46683e6b5b1d3f"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "bitcoin:bcrt1qd7spv5q28348xl4myc8zmh983w5jx32cs707jh",
+       "hex": "626974636f696e3a626372743171643773707635713238333438786c346d7963387a6d6839383377356a78333263733730376a68"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "bitcoin:bcrt1qd7spv5q28348xl4myc8zmh983w5jx32cs707jh",
+       "hex": "626974636f696e3a626372743171643773707635713238333438786c346d7963387a6d6839383377356a78333263733730376a68",
+       "version": "4",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        108.0,
+        156.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     113,
+     415,
+     463
+    ],
+    "card": [
+     65,
+     113,
+     415,
+     463
+    ],
+    "code": true,
+    "card_in_template_box": true,
+    "box": [
+     108,
+     156,
+     372,
+     420
+    ],
+    "modules_px": 264,
+    "modules_a_side": 33,
+    "module_px": 8.0,
+    "finder_px": 56,
+    "margin_px": {
+     "left": 43,
+     "top": 43,
+     "right": 43,
+     "bottom": 43
+    },
+    "margin_modules": {
+     "left": 5.38,
+     "top": 5.38,
+     "right": 5.38,
+     "bottom": 5.38
+    }
+   },
+   "crop": {
+    "file": "port-address.1-card.png",
+    "bytes": 1960,
+    "sha256": "0f384e8e5044eadc"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "bitcoin:bcrt1qd7spv5q28348xl4myc8zmh983w5jx32cs707jh",
+       "hex": "626974636f696e3a626372743171643773707635713238333438786c346d7963387a6d6839383377356a78333263733730376a68"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "bitcoin:bcrt1qd7spv5q28348xl4myc8zmh983w5jx32cs707jh",
+       "hex": "626974636f696e3a626372743171643773707635713238333438786c346d7963387a6d6839383377356a78333263733730376a68",
+       "version": "4",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        43.0,
+        43.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Wallets"
+    ],
+    [
+     "click",
+     "Default"
+    ],
+    [
+     "click",
+     ""
+    ]
+   ]
+  },
+  {
+   "moment": "address.2",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "wallet_address",
+    "screen": "WalletScreen",
+    "title": "    Default  #708092 ",
+    "note": "Receiving address #2",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "",
+     "",
+     " Settings",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-address.2.png",
+    "bytes": 5401,
+    "sha256": "657cf1f0a0bd79ab"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "bitcoin:bcrt1qxdyjf6h5d6qxap4n2dap97q4j5ps6ua8jkxz0z",
+       "hex": "626974636f696e3a6263727431717864796a66366835643671786170346e32646170393771346a357073367561386a6b787a307a"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "bitcoin:bcrt1qxdyjf6h5d6qxap4n2dap97q4j5ps6ua8jkxz0z",
+       "hex": "626974636f696e3a6263727431717864796a66366835643671786170346e32646170393771346a357073367561386a6b787a307a",
+       "version": "4",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        108.0,
+        156.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     113,
+     415,
+     463
+    ],
+    "card": [
+     65,
+     113,
+     415,
+     463
+    ],
+    "code": true,
+    "card_in_template_box": true,
+    "box": [
+     108,
+     156,
+     372,
+     420
+    ],
+    "modules_px": 264,
+    "modules_a_side": 33,
+    "module_px": 8.0,
+    "finder_px": 56,
+    "margin_px": {
+     "left": 43,
+     "top": 43,
+     "right": 43,
+     "bottom": 43
+    },
+    "margin_modules": {
+     "left": 5.38,
+     "top": 5.38,
+     "right": 5.38,
+     "bottom": 5.38
+    }
+   },
+   "crop": {
+    "file": "port-address.2-card.png",
+    "bytes": 2000,
+    "sha256": "5013a2de65f99f28"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [
+      {
+       "text": "bitcoin:bcrt1qxdyjf6h5d6qxap4n2dap97q4j5ps6ua8jkxz0z",
+       "hex": "626974636f696e3a6263727431717864796a66366835643671786170346e32646170393771346a357073367561386a6b787a307a"
+      }
+     ],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [
+      {
+       "text": "bitcoin:bcrt1qxdyjf6h5d6qxap4n2dap97q4j5ps6ua8jkxz0z",
+       "hex": "626974636f696e3a6263727431717864796a66366835643671786170346e32646170393771346a357073367561386a6b787a307a",
+       "version": "4",
+       "ec_level": "M",
+       "mask": 0,
+       "content_type": "Text",
+       "at": [
+        43.0,
+        43.0
+       ]
+      }
+     ],
+     "error": null
+    },
+    "agree": "agree"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Wallets"
+    ],
+    [
+     "click",
+     "Default"
+    ],
+    [
+     "click",
+     ""
+    ],
+    [
+     "click",
+     ""
+    ]
+   ]
+  },
+  {
+   "moment": "wallet.export",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_alert",
+    "screen": "QRAlert",
+    "title": "Export wallet Default",
+    "note": "",
+    "message": "Scan this QR code with compatible software wallet",
+    "labels": [],
+    "buttons": [
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-wallet.export.png",
+    "bytes": 4026,
+    "sha256": "be68ecd2556ef0d5"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "crop": {
+    "file": "port-wallet.export-card.png",
+    "bytes": 1099,
+    "sha256": "ae7e91ce50e3f206"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Wallets"
+    ],
+    [
+     "click",
+     "Default"
+    ],
+    [
+     "click",
+     " Settings"
+    ],
+    [
+     "click",
+     "Export wallet descriptor"
+    ],
+    [
+     "click",
+     "Show QR code"
+    ]
+   ]
+  },
+  {
+   "moment": "mnemonic.plain",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_alert",
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-mnemonic.plain.png",
+    "bytes": 3620,
+    "sha256": "66381883f8d47036"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "crop": {
+    "file": "port-mnemonic.plain-card.png",
+    "bytes": 1099,
+    "sha256": "ae7e91ce50e3f206"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Settings"
+    ],
+    [
+     "click",
+     "Show recovery phrase"
+    ],
+    [
+     "click",
+     "Confirm"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Show as QR code"
+    ],
+    [
+     "click",
+     "Plaintext"
+    ]
+   ]
+  },
+  {
+   "moment": "mnemonic.seedqr",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_alert",
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-mnemonic.seedqr.png",
+    "bytes": 3620,
+    "sha256": "66381883f8d47036"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "crop": {
+    "file": "port-mnemonic.seedqr-card.png",
+    "bytes": 1099,
+    "sha256": "ae7e91ce50e3f206"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Settings"
+    ],
+    [
+     "click",
+     "Show recovery phrase"
+    ],
+    [
+     "click",
+     "Confirm"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Show as QR code"
+    ],
+    [
+     "click",
+     "SeedQR (digits)"
+    ]
+   ]
+  },
+  {
+   "moment": "mnemonic.compact",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_alert",
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-mnemonic.compact.png",
+    "bytes": 3620,
+    "sha256": "66381883f8d47036"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "crop": {
+    "file": "port-mnemonic.compact-card.png",
+    "bytes": 1099,
+    "sha256": "ae7e91ce50e3f206"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Settings"
+    ],
+    [
+     "click",
+     "Show recovery phrase"
+    ],
+    [
+     "click",
+     "Confirm"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Show as QR code"
+    ],
+    [
+     "click",
+     "Compact SeedQR (binary)"
+    ]
+   ]
+  },
+  {
+   "moment": "mnemonic24.plain",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_alert",
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-mnemonic24.plain.png",
+    "bytes": 3620,
+    "sha256": "66381883f8d47036"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "crop": {
+    "file": "port-mnemonic24.plain-card.png",
+    "bytes": 1099,
+    "sha256": "ae7e91ce50e3f206"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<24 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Settings"
+    ],
+    [
+     "click",
+     "Show recovery phrase"
+    ],
+    [
+     "click",
+     "Confirm"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Show as QR code"
+    ],
+    [
+     "click",
+     "Plaintext"
+    ]
+   ]
+  },
+  {
+   "moment": "mnemonic24.compact",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_alert",
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-mnemonic24.compact.png",
+    "bytes": 3620,
+    "sha256": "66381883f8d47036"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "crop": {
+    "file": "port-mnemonic24.compact-card.png",
+    "bytes": 1099,
+    "sha256": "ae7e91ce50e3f206"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<24 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Settings"
+    ],
+    [
+     "click",
+     "Show recovery phrase"
+    ],
+    [
+     "click",
+     "Confirm"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Show as QR code"
+    ],
+    [
+     "click",
+     "Compact SeedQR (binary)"
+    ]
+   ]
+  },
+  {
+   "moment": "bip85.mnemonic12",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_alert",
+    "screen": "QRAlert",
+    "title": "Derived 12-word mnemonic",
+    "note": "index: 0",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-bip85.mnemonic12.png",
+    "bytes": 3170,
+    "sha256": "b8f394267d31f6b8"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "crop": {
+    "file": "port-bip85.mnemonic12-card.png",
+    "bytes": 1099,
+    "sha256": "ae7e91ce50e3f206"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Deterministic derivation (BIP-85)"
+    ],
+    [
+     "click",
+     "12-word mnemonic"
+    ],
+    [
+     "key",
+     ""
+    ],
+    [
+     "click",
+     "Show QR code"
+    ]
+   ]
+  },
+  {
+   "moment": "bip85.mnemonic24",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_alert",
+    "screen": "QRAlert",
+    "title": "Derived 24-word mnemonic",
+    "note": "index: 0",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-bip85.mnemonic24.png",
+    "bytes": 3170,
+    "sha256": "b8f394267d31f6b8"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "crop": {
+    "file": "port-bip85.mnemonic24-card.png",
+    "bytes": 1099,
+    "sha256": "ae7e91ce50e3f206"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Deterministic derivation (BIP-85)"
+    ],
+    [
+     "click",
+     "24-word mnemonic"
+    ],
+    [
+     "key",
+     ""
+    ],
+    [
+     "click",
+     "Show QR code"
+    ]
+   ]
+  },
+  {
+   "moment": "bip85.wif",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_with_sd",
+    "screen": "QRWithSD",
+    "title": "Derived private key",
+    "note": "index: 0",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-bip85.wif.png",
+    "bytes": 3595,
+    "sha256": "55518d4c25d4e1b1"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "crop": {
+    "file": "port-bip85.wif-card.png",
+    "bytes": 1099,
+    "sha256": "ae7e91ce50e3f206"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Deterministic derivation (BIP-85)"
+    ],
+    [
+     "click",
+     "WIF key (single private key)"
+    ],
+    [
+     "key",
+     ""
+    ]
+   ]
+  },
+  {
+   "moment": "bip85.xprv",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_with_sd",
+    "screen": "QRWithSD",
+    "title": "Derived master private key",
+    "note": "index: 0",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-bip85.xprv.png",
+    "bytes": 3595,
+    "sha256": "55518d4c25d4e1b1"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "crop": {
+    "file": "port-bip85.xprv-card.png",
+    "bytes": 1099,
+    "sha256": "ae7e91ce50e3f206"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Deterministic derivation (BIP-85)"
+    ],
+    [
+     "click",
+     "Master private key (xprv)"
+    ],
+    [
+     "key",
+     ""
+    ]
+   ]
+  },
+  {
+   "moment": "bip85.entropy32",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_with_sd",
+    "screen": "QRWithSD",
+    "title": "Derived 32-byte entropy",
+    "note": "index: 0",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Save to SD card",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-bip85.entropy32.png",
+    "bytes": 3595,
+    "sha256": "55518d4c25d4e1b1"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "crop": {
+    "file": "port-bip85.entropy32-card.png",
+    "bytes": 1099,
+    "sha256": "ae7e91ce50e3f206"
+   },
+   "crop_decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Deterministic derivation (BIP-85)"
+    ],
+    [
+     "click",
+     "Raw entropy (16-64 bytes)"
+    ],
+    [
+     "key",
+     ""
+    ],
+    [
+     "key",
+     ""
+    ]
+   ]
+  },
+  {
+   "moment": "tx.signed",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "sign": {
+    "request_bytes": 448,
+    "taps": 1,
+    "screens": [
+     {
+      "template": "transaction",
+      "screen": "TransactionScreen",
+      "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\"",
+      "note": "",
+      "message": "",
+      "labels": [],
+      "buttons": [
+       "Cancel",
+       "Confirm"
+      ]
+     },
+     {
+      "template": "menu",
+      "screen": "Menu",
+      "title": "What do you want to do?",
+      "note": "",
+      "message": "",
+      "labels": [
+       "APPLICATIONS",
+       "COMMUNICATION",
+       "MORE"
+      ],
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Deterministic derivation (BIP-85)",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ]
+     }
+    ],
+    "screens_of_a_qr_template": [],
+    "answer_bytes": 592
+   },
+   "core": {
+    "complete": true,
+    "mempool": true,
+    "txid": "70f5d477b8f9025e1a2720d9e3341266689c9bea93b7823135f71e8614291a0a",
+    "confirmations": 1
+   },
+   "screen": {
+    "template": "menu",
+    "screen": "Menu",
+    "title": "What do you want to do?",
+    "note": "",
+    "message": "",
+    "labels": [
+     "APPLICATIONS",
+     "COMMUNICATION",
+     "MORE"
+    ],
+    "buttons": [
+     "Wallets",
+     "Master public keys",
+     "Deterministic derivation (BIP-85)",
+     "Scan QR code",
+     "Open SD card file",
+     "Lock device",
+     "Settings"
+    ]
+   },
+   "png": {
+    "file": "port-tx.signed.png",
+    "bytes": 6752,
+    "sha256": "b19f36856c57fb08"
+   },
+   "template_has_qr_row": false,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": null
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": null,
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "found": {},
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "sign"
+    ]
+   ]
+  },
+  {
+   "moment": "sd.psbt.text",
+   "side": "port",
+   "reached": false,
+   "why": "not reached on the loopback: it has no card, so `Open SD card file` answers `Host error: No matching files found on the SD card` (the card is #172, the lane `storage`)"
+  },
+  {
+   "moment": "sd.psbt.crypto",
+   "side": "port",
+   "reached": false,
+   "why": "not reached on the loopback: it has no card, so `Open SD card file` answers `Host error: No matching files found on the SD card` (the card is #172, the lane `storage`)"
+  },
+  {
+   "moment": "sd.psbt.bcur",
+   "side": "port",
+   "reached": false,
+   "why": "not reached on the loopback: it has no card, so `Open SD card file` answers `Host error: No matching files found on the SD card` (the card is #172, the lane `storage`)"
+  },
+  {
+   "moment": "blinding.key",
+   "side": "port",
+   "reached": false,
+   "why": "not reached on regtest: the button is on the Liquid networks only (src/apps/blindingkeys/app.py:26-28)"
+  }
+ ]
+}
