@@ -30,6 +30,21 @@ The brief lists the files an implementation agent never touches and the files th
 generated. A session that is not such a unit keeps to the same list unless the owner says
 otherwise in that session. An improvement session uses `docs/prompts/process-improvement.md`.
 
+## Land early
+
+The owner's direction of 2026-12-11: merge early and clean up later; one direction, not parallel
+developments (`docs/windows/2026-12-11-ownership.md`, section 1).
+
+- One unit is one pull request, landed the day it is made; what cannot land is split into what
+  can, or its pull request says what it waits for.
+- Before a unit: `git fetch`, read the last twenty commits of `main` and the open pull requests,
+  and say on your own pull request how it relates to them.
+- A draft older than a day is landed, split or closed, with the reason on it.
+- Merges are sequential, behind the claim of the integration point (#50):
+  `docs/coordination/README.md`, "The merge procedure".
+- A pull request of documents only takes the same road: the gate, the evidence, the claim, the
+  merge, the release.
+
 ## Rules that hold for every session
 
 - A lane commits and pushes to its own branch at each stop. A pull request merges when the

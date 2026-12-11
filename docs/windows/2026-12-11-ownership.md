@@ -150,6 +150,9 @@ as said in section 5. What landed is in section 8.
    get a more unified direction for the project"): a section `Land early` in `AGENTS.md`; the
    inventory of what is duplicated as an issue, every count from a command; one pull request with
    only what needs no decision.
+   **Landed on 2026-12-11: the section is in `AGENTS.md`; the inventory is #228 (four groups, each
+   with a recommended default and whether it needs the owner); nothing needed no decision, so the
+   pull request of documents is all (#229).**
 4. Hygiene by content: the trees and the branches that a handover calls ready and whose content is
    on `main`; never one with uncommitted files or a process. The build directories wait (section 5).
    **Done for what a handover had called ready by 11:41Z** (section 8).
@@ -205,3 +208,19 @@ as said in section 5. What landed is in section 8.
     `done`, 49 `no test`, 1 `no ui element`. Pull requests: 145; 136 merged, 5 open drafts (the
     same five), 4 closed without a merge. Issues: 58 open. The disk of ai-legion: 91 % used,
     86 GB free.
+- **2026-12-11T11:58Z, Unit B landed.** `main` at `a23f842` before it; no claim; no lane works; nothing of
+  the repository runs on either host.
+  - `AGENTS.md` has the section `Land early`: the owner's direction of the morning as a rule of the
+    repository, in six lines. It is a rule for every session, written by the coordinator on the
+    owner's word quoted in its first line: the owner amends it, or says so and it goes.
+  - #228 is the inventory of what is duplicated: the tools and scripts that start, watch or land the
+    work of other sessions (seven, none running); the places where status is written by hand (six in
+    the repository and three outside, besides #50); the pull requests that overlap (three pairs among
+    the five drafts). Each with a recommended default and whether it needs the owner. Nothing was
+    removed for it: no duplicate was found that needs no decision, except what section 8 of 11:45Z
+    already removed by content.
+  - What #228 asks the owner: one land script in the repository in place of four outside it (no word
+    needed); the closing of `docs/handoff/hermes.md` into the runbook (a word: `AGENTS.md` names the
+    file); an index of the three handoff directories of specte-rs under `/root/handoffs/` (a word:
+    they belong to sessions); one draft by decision for the gate (#180 and #212; a word: D1).
+  - The manifest of the gate of #227 is committed (`docs/coordination/runs/`).
