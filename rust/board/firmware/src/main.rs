@@ -219,7 +219,7 @@ struct Facts {
     /// what feeds the wallet's entropy: `stm32-rng`, or why nothing does
     entropy: &'static str,
     /// what the chip's CRC unit said of the image it is part of
-    image: image::Digest,
+    image: specte_device::identity::ImageSaid,
 }
 
 impl Board for Facts {
@@ -285,23 +285,15 @@ impl Board for Facts {
                 geometry.pixel_format
             ));
         }
-        let bytes = geometry.pitch as usize * geometry.lines as usize;
-        // where the framebuffer ends, if that is a place at all: an address from the register
-        // must not wrap around and pass as inside
-        let outside = match (geometry.base as usize).checked_add(bytes) {
-            Some(last) => (geometry.base as usize) < SDRAM_BASE || last > self.sdram_end,
-            None => true,
-        };
-        if outside {
-            return Err(format!(
-                "a framebuffer of {bytes} bytes at {:#010x} is not inside the SDRAM",
-                geometry.base
-            ));
-        }
-        // SAFETY: the whole range was just shown to lie inside the SDRAM, which was brought
-        // up and tested before anything was drawn, and the controller reads it constantly.
-        let pixels = unsafe { core::slice::from_raw_parts(geometry.base as *const u8, bytes) };
-        Ok(Frame { geometry, pixels })
+        // whether the range lies inside the SDRAM is decided by `specte_device::frame::read`,
+        // which a test of the host drives, and which asks for the slice only once the range
+        // was shown to lie inside
+        specte_device::frame::read(&geometry, SDRAM_BASE..self.sdram_end, &|base, bytes| {
+            // SAFETY: the whole range was just shown to lie inside the SDRAM, which was
+            // brought up and tested before anything was drawn, and the controller reads it
+            // constantly.
+            unsafe { core::slice::from_raw_parts(base as *const u8, bytes) }
+        })
     }
 
     fn now_ms(&mut self) -> u64 {
@@ -467,7 +459,11 @@ async fn main(_spawner: Spawner) {
     #[cfg(feature = "wallet")]
     let entropy = entropy::ChipEntropy::new();
     #[cfg(feature = "wallet")]
-    let entropy_said = entropy.state().err().unwrap_or("stm32-rng");
+    let entropy_said = entropy
+        .state()
+        .err()
+        .map(specte_device::entropy::Refusal::say)
+        .unwrap_or("stm32-rng");
     #[cfg(not(feature = "wallet"))]
     let entropy_said = "not built in";
     // No card: the slot of the board has no backend yet (#172), and `!status` says so. The
@@ -517,9 +513,9 @@ async fn main(_spawner: Spawner) {
     // What the chip says of the image it runs, for `!identity`: a host that computes the same
     // CRC over an image file knows that the board runs that file, and need not flash it.
     let image = image::digest(&mut Crc::new(p.CRC));
-    let mut said = LineBuf::<192>::new();
-    let _ = write!(said, "{}", image.json());
-    console.line(format_args!("image: {}", said.as_str())).await;
+    // built whole in the device crate, and sent as it is: `Console::line` keeps 160
+    // bytes, and the line of a unit that disagrees is longer
+    console.text(image.boot_line().as_str()).await;
 
     // The renderer draws into pixels of its own; the whole frame goes to the panel in one go.
     let mut pixels = vec![Rgb888::BLACK; FB_WIDTH as usize * FB_HEIGHT as usize];
@@ -615,7 +611,9 @@ async fn main(_spawner: Spawner) {
         }
         if flow != Flow::Open {
             console.flush().await;
-            cortex_m::peripheral::SCB::sys_reset();
+            // the session is let go of before the chip starts over: SDRAM keeps its bytes
+            // over a reset, and the key of a session left alive would stay in it
+            specte_device::session::reset(session, cortex_m::peripheral::SCB::sys_reset);
         }
     }
 }

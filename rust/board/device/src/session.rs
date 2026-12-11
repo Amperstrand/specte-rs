@@ -20,7 +20,9 @@
 //!   harness with the same code for both firmwares.
 //! - `!wipe` is the legacy board's factory reset. This device stores nothing, so there is
 //!   nothing to erase: it answers `wiping` as the legacy board does and starts over, which
-//!   leaves it as fresh as a wipe would.
+//!   leaves it as fresh as a wipe would. Before the reset the session is let go of
+//!   ([`Session::start_over`]), so that the key of the session wipes itself: the memory
+//!   keeps its bytes over a reset of the chip.
 //!
 //! A tap on the panel is the command of the widget it lands on, and is answered with the same
 //! lines, so a console log reads the same whether the harness or a finger acted.
@@ -108,6 +110,15 @@ impl Session {
 
     pub fn seq(&self) -> u64 {
         self.seq
+    }
+
+    /// The device starts over, as it does on `quit`, `!reset` and `!wipe` ([`Flow::Quit`],
+    /// [`Flow::Reset`]): the session is let go of before the chip resets. The memory of a
+    /// board keeps its bytes over a reset of the chip, and a session left alive leaves the
+    /// key it had in it, where a dump of the memory reads it. Letting the session go is
+    /// what wipes the key: the wallet drops it where it is (`tests/no_byte_left.rs`).
+    pub fn start_over(self) {
+        drop(self)
     }
 
     /// The screen last shown.
@@ -529,6 +540,17 @@ impl Session {
         })
         .to_string()
     }
+}
+
+/// The device starts over, as the firmware does on `quit`, `!reset` and `!wipe` ([`Flow::Quit`],
+/// [`Flow::Reset`]): the session is let go of ([`Session::start_over`]), and then `reset` is
+/// called. The order is the property: the memory of a board keeps its bytes over a reset of
+/// the chip, and a session alive when the chip resets leaves the key it had in it, where a
+/// dump of the memory reads it. The firmware resets through this, so that the order is one
+/// the tests of the host read (`tests/no_byte_left.rs`).
+pub fn reset<R>(session: Session, reset: impl FnOnce() -> R) -> R {
+    session.start_over();
+    reset()
 }
 
 fn is_digit(key: &str) -> bool {

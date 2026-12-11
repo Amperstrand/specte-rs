@@ -8,10 +8,14 @@
 //!
 //! Nothing here knows hardware. The board is asked for the pixels and the geometry
 //! (`session::Board::framebuffer`); this module checks the one against the other and writes.
+//! Whether the pixels lie where they may be read, inside the SDRAM, is decided here too, on
+//! the geometry alone ([`inside`], [`read`]): the firmware gives the slice, and gives it only
+//! to a range that was shown to lie inside (`INV.framebuffer-inside-sdram`).
 
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
+use core::ops::Range;
 
 use serde_json::{json, Value as J};
 
@@ -82,20 +86,59 @@ pub fn check(pixels: &[u8], g: &Geometry) -> Result<(), String> {
     if !g.pitch.is_multiple_of(4) {
         return Err(format!("pitch {}: not a multiple of 4", g.pitch));
     }
-    if g.width * 4 > g.pitch {
+    if u64::from(g.width) * 4 > u64::from(g.pitch) {
         return Err(format!(
             "width {} does not fit the pitch {}",
             g.width, g.pitch
         ));
     }
-    let needed = (g.pitch as usize) * g.lines as usize;
-    if pixels.len() < needed {
+    // counted wider than a pointer: nothing wraps, whatever the registers say
+    let needed = u128::from(g.pitch) * u128::from(g.lines);
+    if u128::from(pixels.len() as u64) < needed {
         return Err(format!(
             "{} bytes of framebuffer; the geometry needs {needed}",
             pixels.len()
         ));
     }
     Ok(())
+}
+
+/// How many bytes the framebuffer covers, `pitch * lines`, counted wider than a pointer.
+fn covers(g: &Geometry) -> usize {
+    (u128::from(g.pitch) * u128::from(g.lines)) as usize
+}
+
+/// The bytes the framebuffer covers, when they lie inside the SDRAM: every byte from `base`
+/// to the end of the last line is inside `sdram`, or nothing may be read (`Ok` says how many
+/// bytes there are to read). Counted as [`covers`] is, so that an address from the register
+/// that would wrap around, or a length that runs past the end, is a range outside: never one
+/// that passes for inside.
+pub fn inside(g: &Geometry, sdram: Range<usize>) -> Result<usize, String> {
+    let bytes = u128::from(g.pitch) * u128::from(g.lines);
+    let base = u128::from(g.base);
+    if base >= sdram.start as u128 && base + bytes <= sdram.end as u128 {
+        Ok(bytes as usize)
+    } else {
+        Err(format!(
+            "a framebuffer of {bytes} bytes at {:#010x} is not inside the SDRAM",
+            g.base
+        ))
+    }
+}
+
+/// The framebuffer behind a geometry, read through `from_raw` once it was shown to lie
+/// inside the SDRAM, and not at all when it does not: `from_raw` is given the base and the
+/// count of bytes, and makes the slice. Nothing outside the SDRAM is ever read.
+pub fn read<'a>(
+    g: &Geometry,
+    sdram: Range<usize>,
+    from_raw: &dyn Fn(usize, usize) -> &'a [u8],
+) -> Result<Frame<'a>, String> {
+    let bytes = inside(g, sdram)?;
+    Ok(Frame {
+        geometry: *g,
+        pixels: from_raw(g.base as usize, bytes),
+    })
 }
 
 /// The lines of a dump without its acknowledgement: the header, then the parts from 1.
@@ -105,7 +148,8 @@ pub fn dump(frame: &Frame<'_>) -> Result<(Vec<String>, Tally), String> {
 
 fn dump_in(frame: &Frame<'_>, part_bytes: usize) -> Result<(Vec<String>, Tally), String> {
     check(frame.pixels, &frame.geometry)?;
-    let needed = (frame.geometry.pitch as usize) * frame.geometry.lines as usize;
+    // exact here: `check` saw that the pixels count more than the frame covers
+    let needed = covers(&frame.geometry);
     let pixels = &frame.pixels[..needed];
     let mut lines = Vec::from([header(&frame.geometry).to_string()]);
     let mut part: Vec<u8> = Vec::with_capacity(part_bytes + 7);
@@ -442,5 +486,144 @@ mod tests {
         .unwrap();
         assert_eq!(tally.parts, 1);
         assert_eq!(lines.len(), 2);
+    }
+    /// The SDRAM of the board, as the BSP brings it up: 16 MiB from `0xC000_0000`.
+    fn sdram() -> Range<usize> {
+        0xc000_0000..0xc100_0000
+    }
+
+    /// A layer as the display controller of the board has it: ARGB8888, a pitch of 1920
+    /// bytes, 480 pixels on a line.
+    fn layer(base: u32, lines: u32) -> Geometry {
+        Geometry {
+            base,
+            width: 480,
+            lines,
+            pitch: 1920,
+            pixel_format: 0,
+            background: 0,
+        }
+    }
+
+    /// The framebuffers that are not inside the SDRAM: before it, past its end by a byte
+    /// and by a line, at its end, at the top of the address space, and two whose length
+    /// would wrap around were it counted in 32 bits.
+    ///
+    /// The panel's own framebuffer is at the start of the SDRAM and fills a tenth of it: a
+    /// line more is still inside, so "a line past" starts where the panel's framebuffer
+    /// ends.
+    fn outside() -> Vec<Geometry> {
+        let (start, end) = (sdram().start, sdram().end);
+        alloc::vec![
+            layer((start - 1) as u32, 800),
+            layer((end - 1920 * 800 + 1) as u32, 800),
+            layer((end - 1920 * 800) as u32, 801),
+            layer(end as u32, 800),
+            layer(0xffff_ff00, 800),
+            Geometry {
+                pitch: 0x1_0000,
+                lines: 0x1_0000,
+                ..layer(start as u32, 0)
+            },
+            Geometry {
+                base: 0xffff_0000,
+                pitch: 0x1_0000,
+                lines: 0x100,
+                ..layer(start as u32, 0)
+            },
+        ]
+    }
+
+    #[test]
+    fn the_framebuffer_of_the_board_is_inside_the_sdram_whole() {
+        let bytes = 1920 * 800;
+        assert_eq!(inside(&layer(sdram().start as u32, 800), sdram()), Ok(bytes));
+        // the last byte of the last line is the last byte of the SDRAM
+        let last = (sdram().end - bytes) as u32;
+        assert_eq!(inside(&layer(last, 800), sdram()), Ok(bytes));
+    }
+
+    /// An address from the register that would wrap, or a length that runs past the end, is
+    /// an error: in the words of the firmware, and with the bytes it asked for.
+    #[test]
+    fn a_framebuffer_outside_the_sdram_is_an_error_whatever_side() {
+        for g in outside() {
+            let bytes = u128::from(g.pitch) * u128::from(g.lines);
+            assert_eq!(
+                inside(&g, sdram()),
+                Err(format!(
+                    "a framebuffer of {bytes} bytes at {:#010x} is not inside the SDRAM",
+                    g.base
+                )),
+                "{g:?}"
+            );
+        }
+        // an SDRAM of nothing holds no framebuffer
+        assert!(inside(&layer(0, 800), 0..0).is_err());
+    }
+
+    /// Nothing outside the SDRAM is ever read: the closure that makes the slice is not
+    /// called at all for a framebuffer that is not inside.
+    #[test]
+    fn nothing_of_a_framebuffer_outside_the_sdram_is_read() {
+        let asked: core::cell::RefCell<Vec<(usize, usize)>> = core::cell::RefCell::new(Vec::new());
+        let from_raw = |base: usize, bytes: usize| {
+            asked.borrow_mut().push((base, bytes));
+            &[][..]
+        };
+        for g in outside() {
+            assert!(read(&g, sdram(), &from_raw).is_err(), "{g:?}");
+        }
+        assert!(
+            asked.borrow().is_empty(),
+            "the slice was asked for: {:x?}",
+            asked.borrow()
+        );
+    }
+
+    /// A framebuffer inside the SDRAM is read whole, and only it: the slice is asked for at
+    /// the base of the layer and for the bytes of the last line.
+    #[test]
+    fn a_framebuffer_inside_the_sdram_is_read_whole_and_only_it() {
+        let mut pixels = alloc::vec![0u8; 1920 * 800];
+        pixels[1920 * 800 - 1] = 0x5a;
+        let from_raw = |base: usize, bytes: usize| {
+            assert_eq!((base, bytes), (sdram().start, 1920 * 800));
+            &pixels[..]
+        };
+        let frame = read(&layer(sdram().start as u32, 800), sdram(), &from_raw).expect("inside");
+        assert_eq!(frame.geometry, layer(sdram().start as u32, 800));
+        assert_eq!(frame.pixels.len(), 1920 * 800);
+        assert_eq!(frame.pixels[1920 * 800 - 1], 0x5a);
+    }
+
+    /// Numbers too big to count are refused in words: the check does not count a width or
+    /// a length as the registers are wide, which would wrap them, or panic.
+    #[test]
+    fn a_geometry_of_numbers_too_big_is_refused_not_wrapped() {
+        let widest = u32::MAX - 3;
+        let g = Geometry {
+            width: u32::MAX,
+            lines: 2,
+            pitch: widest,
+            ..layer(0, 0)
+        };
+        assert_eq!(
+            check(&[], &g),
+            Err(format!("width {} does not fit the pitch {}", u32::MAX, widest))
+        );
+        let g = Geometry {
+            width: 1,
+            lines: u32::MAX,
+            pitch: widest,
+            ..layer(0, 0)
+        };
+        assert_eq!(
+            check(&[], &g),
+            Err(format!(
+                "0 bytes of framebuffer; the geometry needs {}",
+                u128::from(widest) * u128::from(u32::MAX)
+            ))
+        );
     }
 }
