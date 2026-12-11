@@ -1,88 +1,33 @@
-//! Base64 of the wire. The `bitcoin` crate offers it under `std` only, and the PSBT the
-//! host sends and gets is base64 on the line of a device without an operating system, so
-//! the codec is here: the standard alphabet, with padding, and a decoder that refuses
-//! everything else. A request may carry line breaks and spaces: they are dropped before
-//! the text is decoded ([`without_whitespace`]), as the legacy's decoder skips them.
+//! Thin adapter over the `base64` crate (RFC 4648 standard alphabet, canonical padding,
+//! strict trailing-bit rejection) preserving the legacy whitespace stripping
+//! ([`without_whitespace`]) before decoding wire requests.
 
 use alloc::string::String;
 use alloc::vec::Vec;
-
-/// The standard alphabet of RFC 4648.
-const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine as _;
 
 /// The text without the whitespace of the line (line breaks, tabs and spaces).
 pub fn without_whitespace(text: &str) -> String {
     text.chars().filter(|c| !c.is_ascii_whitespace()).collect()
 }
 
-/// The bytes a base64 text stands for. `None` for a character outside the alphabet (the
-/// legacy skips one: a decision, the device refuses what it did not read whole), a length
-/// that is not a multiple of four, or padding followed by more text.
+/// The bytes a base64 text stands for. `None` for any character outside the standard
+/// alphabet, noncanonical trailing bits, loose/missing/excess padding, or wrong length.
 pub fn decode(text: &str) -> Option<Vec<u8>> {
-    let bytes = text.as_bytes();
-    if !bytes.len().is_multiple_of(4) {
-        return None;
-    }
-    let mut out = Vec::with_capacity(bytes.len() / 4 * 3);
-    let mut chunk = [0u8; 4];
-    for (at, piece) in bytes.chunks(4).enumerate() {
-        let last = at == bytes.len() / 4 - 1;
-        let pads = piece.iter().rev().take_while(|b| **b == b'=').count();
-        if pads > 2 || (pads > 0 && !last) || (pads > 0 && piece[..4 - pads].contains(&b'=')) {
-            return None;
-        }
-        for (i, b) in piece.iter().enumerate() {
-            let value = match b {
-                b'A'..=b'Z' => b - b'A',
-                b'a'..=b'z' => b - b'a' + 26,
-                b'0'..=b'9' => b - b'0' + 52,
-                b'+' => 62,
-                b'/' => 63,
-                b'=' if i >= 4 - pads => 0,
-                _ => return None,
-            };
-            chunk[i] = value;
-        }
-        let trio = [
-            chunk[0] << 2 | chunk[1] >> 4,
-            chunk[1] << 4 | chunk[2] >> 2,
-            chunk[2] << 6 | chunk[3],
-        ];
-        out.extend_from_slice(&trio[..3 - pads]);
-    }
-    Some(out)
+    STANDARD.decode(text).ok()
 }
 
-/// The base64 text of `bytes`, with padding.
+/// The base64 text of `bytes`, with canonical padding.
 pub fn encode(bytes: &[u8]) -> String {
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for piece in bytes.chunks(3) {
-        let b = [
-            piece[0],
-            *piece.get(1).unwrap_or(&0),
-            *piece.get(2).unwrap_or(&0),
-        ];
-        out.push(ALPHABET[(b[0] >> 2) as usize] as char);
-        out.push(ALPHABET[((b[0] & 3) << 4 | b[1] >> 4) as usize] as char);
-        out.push(if piece.len() > 1 {
-            ALPHABET[((b[1] & 15) << 2 | b[2] >> 6) as usize] as char
-        } else {
-            '='
-        });
-        out.push(if piece.len() > 2 {
-            ALPHABET[(b[2] & 63) as usize] as char
-        } else {
-            '='
-        });
-    }
-    out
+    STANDARD.encode(bytes)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Every length, both ways, and the two test vectors of RFC 4648.
+    /// Every length, both ways, and the RFC 4648 test vectors.
     #[test]
     fn round_trip() {
         for len in 0..=70 {
@@ -93,6 +38,7 @@ mod tests {
             assert_eq!(decode(&text).as_deref(), Some(&bytes[..]), "length {len}");
         }
         assert_eq!(encode(b""), "");
+        assert_eq!(decode("").as_deref(), Some(&b""[..]));
         assert_eq!(encode(b"f"), "Zg==");
         assert_eq!(encode(b"fo"), "Zm8=");
         assert_eq!(encode(b"foo"), "Zm9v");
@@ -102,7 +48,7 @@ mod tests {
     }
 
     /// What the line of a host must never be read as: loose padding, other alphabets,
-    /// whitespace, and text of the wrong length.
+    /// whitespace, noncanonical trailing bits, and text of the wrong length.
     #[test]
     fn the_decoder_refuses_what_is_not_the_standard_alphabet() {
         for bad in [
@@ -118,10 +64,30 @@ mod tests {
             "Zg==Zg==",
             "====",
             "Zg===Zg==",
+            "Zh==",
+            "Zj==",
+            "Zm9=",
+            "Zm+=",
         ] {
             assert!(decode(bad).is_none(), "{bad:?}");
         }
         assert_eq!(decode("Zg==").as_deref(), Some(&b"f"[..]));
         assert_eq!(decode("====").map(|v| v.len()), None);
+    }
+
+    #[test]
+    fn large_payload_round_trip_with_line_wrapping() {
+        let payload: Vec<u8> = (0..32_768usize)
+            .map(|i| ((i * 131 + 17) & 0xff) as u8)
+            .collect();
+        let encoded = encode(&payload);
+        let mut wrapped = String::with_capacity(encoded.len() + encoded.len() / 64 * 2);
+        for chunk in encoded.as_bytes().chunks(64) {
+            wrapped.push_str(core::str::from_utf8(chunk).unwrap());
+            wrapped.push_str("\r\n");
+        }
+        assert!(decode(&wrapped).is_none());
+        let cleaned = without_whitespace(&wrapped);
+        assert_eq!(decode(&cleaned).as_deref(), Some(&payload[..]));
     }
 }

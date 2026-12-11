@@ -15,6 +15,7 @@ bitcoin = { version = "=0.32.102", default-features = false, features = ["secp-r
 # With `zeroize`: the words of a mnemonic in progress are wiped when they are dropped.
 bip39 = { version = "=3.0.0", default-features = false, features = ["alloc", "zeroize"] }
 zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
+base64 = { version = "=0.22.1", default-features = false, features = ["alloc"] }
 
 [features]
 default = ["std"]

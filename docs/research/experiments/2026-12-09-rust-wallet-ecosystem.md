@@ -128,3 +128,14 @@ Handed over as #74, with the two modules and what each keeps.
 
 This note is advice to the lanes, not a gate (`AGENTS.md`): what no crate has is written,
 and when a crate in use is passed over, an issue on this repository says why.
+
+## What was taken since
+
+A dependency taken from this note is recorded here, as the fifth practice above asks.
+
+| date | crate | version, features | in place of | who else uses it | what it cost | why not the other candidate |
+|---|---|---|---|---|---|---|
+| 2026-12-11 | `base64` | `=0.22.1`, no default features, `alloc` (MIT OR Apache-2.0) | `rust/crypto/src/base64.rs` and the encoder of `rust/board/device/src/frame.rs` | Liana 0.21, VLS and Bitkey 0.22 | the image of the firmware, `wallet`, `opt-level = "s"`: 1,862,716 B on `7328b47`, 1,866,028 B with it (3,312 B more; 231,124 B free of the 2 MiB) | `base64ct` 1.8.3 (Apache-2.0 OR MIT) decodes without checking that the padding is well formed (its `Encoding::decode`), where the port refuses what it did not read whole. The decoder of the crate is also stricter than the one it replaces: text whose last bits are not zero (`Zm9=`) is refused |
+
+The decoder's side of the frame format stays written by hand in the tests of `frame.rs`: a test
+that decoded with the crate the encoder uses would be the crate agreeing with itself.
