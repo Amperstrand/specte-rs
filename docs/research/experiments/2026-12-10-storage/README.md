@@ -33,7 +33,7 @@ asked:
   the file of the write.
 - **The card.** `rust/board/card`: `fatfs` 0.3.6 over a block device; on the host the device
   is the image file. A file is written under a temporary name and put under its own once it
-  is whole on the device. The loopback takes `--sd=<image>`; `loopback_console.py --sd IMAGE
+  is whole on the device; no room is said before anything is written. The loopback takes `--sd=<image>`; `loopback_console.py --sd IMAGE
   --sd-keep DIR` gives every device a copy of the image, so that a fresh device has a fresh
   card.
 - **What reads an image is never the port.** `rust/board/tools/sdcard.py`: `make` (`mkfs.vfat
@@ -133,8 +133,11 @@ apart.
 
 ### 4. Mutations (`mutation-model.txt`, `mutation-device.txt`, `mutation-bip85.txt`)
 
-Each mutant is made in the source, the tests are run, and the source is put back from git;
-the last block of each log is the run on the source as it is. A mutant is no evidence if its
+Each mutant is made in the source, the tests are run, and the source is put back from git.
+The last block of `mutation-device.txt` is the run on the source as it is; the other two
+logs end with the state of git after the restore (no change, no `MUTATION`), and
+`evidence.sh` refuses to end well if `rust/`, `spec/` or `tools/` are not as committed. A
+mutant is no evidence if its
 anchor is not found, if it does not compile, or if a test grows under it and the ceiling
 kills it: the script says so, counts it, and exits 1. None of the 21 is.
 
@@ -180,9 +183,10 @@ Without `--sd`: `!status` says `"sd": false`, and each save ends in the error of
 (`Wallet error`, `Application error`, `Unknown error`, `Keystore error`); OK on it returns to
 the main menu. A damaged boot sector: the card is there, every save ends in `Unknown error`,
 and the image is unchanged, byte for byte. A card filled from the host: `Unknown error`, no
-file, the volume clean. A root directory that is full (FAT12 and FAT16 hold a fixed count of
-entries): a new file is refused with "the card is full", and a file the card holds is
-replaced, as the legacy truncates it where it is. A card told to fail between the question
+file, the volume clean. A root directory that is full (512 entries on the
+image `mkfs.vfat` makes here, and a file takes two or more): a new file is refused with
+"the card is full", and so is the replacement of a file the card holds, which stays as it
+is A card told to fail between the question
 and the write (`--sd-fail=1`): "Overwrite?" is asked, Confirm ends in `Unknown error`, and the
 old file is as it was. A file that is there already: "Overwrite?" is asked before anything is
 written; Cancel keeps the old bytes. A range of accounts, 3 to 1 and 1 to 3: one file in the
@@ -193,9 +197,19 @@ format of Specter-DIY, three in the format of Cold Card, the bytes of the legacy
 `cargo test --workspace` in `rust/`; `cargo host-test` in `rust/board`; the firmware builds
 for the board; the example of the device builds for the host; the 94 tests of the tools of the
 board (1 skipped: a seat of the bench); `tools/validate_spec.py`: integrity errors 0, stories
-failed 0/141; what is generated is what the tools write (`compile_spec`, `gen_robot`,
-`legacy_map` answer "up to date" to `--check`). `tools/gen_port_map.py --check` cannot check
+failed 0/141; what is generated is what the tools write (the `--check` of `compile_spec`, `gen_robot` and
+`legacy_map` exit 0). `tools/gen_port_map.py --check` cannot check
 without the outputs of the gate, which this lane does not run.
+
+### 7. The queue of the host (`host-queue-result.json`)
+
+The same commit, `223a87e`, verified by the queue of the host (`verify-commit.sh`: a worktree
+of its own, a venv of its own, every step under a ceiling, the suites in a namespace of the
+network): every step exits 0 (the Rust tests of the workspace, those of the device crate, the
+firmware for the board, the example for the host, the three story suites of
+`tools/run_stories.py`). Its loopback has **no card**, so the five stories that save are
+skipped there, as they are on `main`: 101 stories, 96 pass, 5 skipped, 0 fail. With a card
+they run (section 1).
 
 ## The growth of a test (#193)
 
@@ -243,6 +257,12 @@ directory runs under a ceiling or refuses (`ceiling.sh`).
 - **The journal of the stand-ins owes more, and the ledger does not read it** (#196). Twelve
   stories pass through more stand-ins than on `main`, and three kinds of stand-in have no
   class in `tools/obligations.py`, whose `--check` refuses this tree. For the owner.
+- **A directory without room is a card without room for any save**, the replacement of a
+  file the card holds included, which stays as it is: the legacy truncates that file where
+  it is and goes on. The write of the port is whole or none, and needs a temporary file
+  beside the old one. And where the directory has fewer free entries than a long name
+  needs, `fatfs` may have written part of that name when it stops: an entry that belongs to
+  no file, which `fsck` reports and takes back.
 - The files carry no time: `fatfs` writes `1980-00-00 0:00` (its default `TimeProvider`),
   where the legacy stamps the clock of the device.
 - The alert of BIP-85 says `{{Mnemonic|Data}} is saved as`: the prose alternation of the spec,
@@ -265,16 +285,16 @@ directory runs under a ceiling or refuses (`ceiling.sh`).
 
 ## The flash
 
-The firmware, release, the profile of the board (`host-checks.txt`; text, data, bss, and what
-is left of the 2,097,152 bytes of the chip):
+The firmware, release, the profile of the board: text, data, bss, and what is left of the
+2,097,152 bytes of the chip. The head is measured by `checks.sh` (`host-checks.txt`);
+`main` by `flash.sh` in a worktree and a build directory of its own, with the same toolchain
+(`flash-main-10afdce.txt`). The two checkouts have paths of different lengths, and the panic
+messages carry theirs: a difference of about a hundred bytes is that, not code.
 
-| firmware | this branch, `51343b8` | `main` at `10afdce` | the lane costs |
+| firmware | this branch | `main` at `10afdce` | the lane costs |
 |---|---|---|---|
-| the recorded answers | 875,508, 80, 7,920: 1,221,564 left | 847,056, 80, 7,904: 1,250,016 left | +28,452 |
-| with the wallet | 1,740,888, 84, 8,400: 356,180 left | 1,705,420, 84, 8,384: 391,648 left | +35,468 |
-
-(`main` was built for this table in a directory of its own, with the same toolchain and the
-same profile.)
+| the recorded answers | 875,508, 80, 7,920: 1,221,564 left | 847,112, 80, 7,904: 1,249,960 left | +28,396 |
+| with the wallet | 1,740,888, 84, 8,400: 356,180 left | 1,705,524, 84, 8,384: 391,544 left | +35,364 |
 
 ## The files
 
@@ -288,7 +308,9 @@ same profile.)
 | `mutate_model.sh`, `mutate_device.sh`, `mutate_bip85.sh`, `mutation-*.txt` | the mutants and what each fails |
 | `checks.sh`, `host-checks.txt` | every check of the lane |
 | `growth.sh`, `growth/` | the test that grew (#193), and `growth/README.md` |
+| `host-queue-result.json` | what the queue of the host says of `223a87e`, and the commit it verified |
 | `legacy_root.sh` | the tree of the legacy as the tools read it |
+| `flash.sh`, `flash-main-10afdce.txt` | the firmware of another commit, built in a directory of its own |
 
 ## Reproduce
 

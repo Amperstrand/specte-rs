@@ -63,16 +63,17 @@ before the swap was gone.
   taken more (`Told::failing(2000, …)`) is stopped at 1024 files, and a card that refuses
   nothing ends there too. Where the bound is put out, the first part fails on its count before
   the second is reached, so no mutant of the bound makes the test grow.
-- **The mutants** (`../mutation-model.txt`, at `51343b8`): MU5, the error swallowed, fails
-  three tests of the storage; MU8, the bound put out, fails two, on their counts. Neither is
-  killed by the ceiling. A run at `23227ab` had a test grow under MU8: the newest test then
-  walked a range to 2^31 - 1 against a card that refuses nothing, which is the end of the
-  model alone. It is written as the first is now (the card gives up at its 2000th file, the
-  model stops at its 1024th), and the script counts a test the ceiling kills as no evidence.
+- **The mutants** (`../mutation-model.txt`): MU5, the error swallowed, fails three tests of
+  the storage; MU8, the end of a range put out, fails two, on their counts; MU9 and MU12 (a
+  number cut to what fits) and MU13 (an entry too large to hold, read as zero) fail one
+  each. None is killed by the ceiling. A run at `23227ab` had a test grow under MU8: a test
+  then walked a range against a card that refuses nothing, which is the end of the model
+  alone. No part of a test does that now (a card gives up at its 2000th file, or the range
+  is four times the bound), and the script counts a test the ceiling kills as no evidence.
 
 ## The guards of the script of the mutants
 
-`../mutate_model.sh` mutates the tree it stands in, which is how the mutant of the night
+`../mutate_model.sh` (thirteen mutants) mutates the tree it stands in, which is how the mutant of the night
 stayed. Now: it runs only on files clean in git, and puts them back from git at a signal, at
 the end, and in the trap on EXIT (a signal ends the run: a trap that put the files back and
 went on to the next mutant would open the window of a commit again); every mutated line
@@ -93,6 +94,6 @@ scripts source, and a script that cannot have one refuses (`../checks.sh`).
 | `../growth.sh` | the run: build, keep the binary apart, run under a ceiling, read the most it held from outside |
 | `at-e6d81e7.log` | the binary at the head that carried the mutation: killed by the ceiling |
 | `at-the-fix.log` | the binary at `5265257`: ten tests, 12 MiB |
-| `../mutation-model.txt` | the eight mutants of the model, each with the tests that fail by name |
+| `../mutation-model.txt` | the mutants of the model, each with the tests that fail by name |
 | `../host-checks.txt` | every check of the lane at its head, under a ceiling |
 | `../ceiling.sh` | what the scripts source to run under a ceiling, or refuse |
