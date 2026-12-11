@@ -154,8 +154,8 @@
    "ok": true,
    "files": [
     [
-     "bip85-f9999575-mnemonic-12-1.txt",
-     77
+     "bip85-f127a2bd-mnemonic-12-1.txt",
+     81
     ]
    ],
    "fsck": 0,
@@ -167,7 +167,7 @@
    "ok": true,
    "files": [
     [
-     "14a30fdf-84h-1h-0h.txt",
+     "60cdb8a5-84h-1h-0h.txt",
      131
     ]
    ],

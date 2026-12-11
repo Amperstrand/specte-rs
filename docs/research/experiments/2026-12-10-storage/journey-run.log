@@ -1,13 +1,13 @@
 - identity: PASS in 0 s
-- recover: PASS in 0.076 s
-- export: PASS in 0.154 s
-- card: PASS in 1.08 s
-- export-more: PASS in 0.368 s (a defect the port had, taken by #40)
-- derivation: PASS in 0.193 s (a defect the port had, taken by #42)
-- passphrase: PASS in 0.111 s (a defect the port had, taken by #51)
+- recover: PASS in 0.075 s
+- export: PASS in 0.174 s
+- card: PASS in 1.095 s
+- export-more: PASS in 0.372 s (a defect the port had, taken by #40)
+- derivation: PASS in 0.195 s (a defect the port had, taken by #42)
+- passphrase: PASS in 0.112 s (a defect the port had, taken by #51)
 - session: PASS in 0.135 s (a defect the port had, taken by #40)
-- reset: PASS in 0.102 s
-- generate: PASS in 1.556 s: 5124da4f
+- reset: PASS in 0.101 s
+- generate: PASS in 1.576 s: 9f240a26
 - again: PASS in 0.154 s
-- words24: PASS in 0.279 s
+- words24: PASS in 0.278 s
 PASS: journey.json and console.log are in /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/journey

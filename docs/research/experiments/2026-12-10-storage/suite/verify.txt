@@ -1,18 +1,18 @@
 recorded: 38 passed, 0 skipped, 0 failed of 38; card present: {'sd': True}; cards wrong: 0
   crawl.013: [('Default.json', 188)] ok
-  crawl.019: [('bip85-f9999575-mnemonic-12-1.txt', 77)] ok
-  crawl.020: [('14a30fdf-84h-1h-0h.txt', 131)] ok
+  crawl.019: [('bip85-f127a2bd-mnemonic-12-1.txt', 81)] ok
+  crawl.020: [('60cdb8a5-84h-1h-0h.txt', 131)] ok
 verify recorded exit 0
 edges: 59 passed, 0 skipped, 0 failed of 59; card present: {'sd': True}; cards wrong: 0
-  edge.007: [('ba395487-84h-1h-0h.txt', 131)] ok
-  edge.036: [('specter-diy-8b75e04d-0-all.txt', 798)] ok
+  edge.007: [('b22b3d17-84h-1h-0h.txt', 131)] ok
+  edge.036: [('specter-diy-c9bc4eda-0-all.txt', 798)] ok
 verify edges exit 0
 wallet_types: 4 passed, 0 skipped, 0 failed of 4; card present: {'sd': True}; cards wrong: 0
 verify wallet_types exit 0
 ways_back: 9 passed, 0 skipped, 0 failed of 9; card present: {'sd': True}; cards wrong: 0
-  ways_back.bip85_mnemonic_saved: [('bip85-2e1c1f39-mnemonic-12-1.txt', 72)] ok
-  ways_back.bip85_wif_saved: [('bip85-17dc8d23-wif-1.txt', 52)] ok
-  ways_back.bip85_xprv_saved: [('bip85-616f3129-xprv-1.txt', 111)] ok
-  ways_back.bip85_entropy_saved: [('bip85-ac9403f5-hex-32-0.txt', 64)] ok
-  ways_back.mnemonic_saved: [('proof.txt', 75)] ok
+  ways_back.bip85_mnemonic_saved: [('bip85-b84e5dd6-mnemonic-12-1.txt', 72)] ok
+  ways_back.bip85_wif_saved: [('bip85-9723936d-wif-1.txt', 52)] ok
+  ways_back.bip85_xprv_saved: [('bip85-f856bc53-xprv-1.txt', 111)] ok
+  ways_back.bip85_entropy_saved: [('bip85-bb9f377f-hex-32-0.txt', 64)] ok
+  ways_back.mnemonic_saved: [('elephant.txt', 76)] ok
 verify ways_back exit 0

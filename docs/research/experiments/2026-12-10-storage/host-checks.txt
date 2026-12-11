@@ -1,22 +1,22 @@
-== head b87c9ae (11 paths not committed); 2026-12-11T03:10:21Z
+== head ae166b7 (13 paths not committed); 2026-12-11T03:47:05Z
 == ceiling: BOUNDED_MEM=6G for what is built and tested, CARGO_BUILD_JOBS=4, target /home/ubuntu/specte-virt/target/storage
 == SPECTER_LEGACY_ROOT=/home/ubuntu/specte-virt/lanes/storage-scratch/legacy-root
 == rust: cargo test --workspace
-   (exit 0, 32 s, 2766 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-1.log)
+   (exit 0, 29 s, 2761 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-1.log)
 test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.79s
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.92s
-test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.90s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.94s
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
 test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
 test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.73s
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
-test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-test result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+test result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -27,39 +27,40 @@ warning: variable does not need to be mutable
 warning: function `take_clicked` is never used
 warning: `specte-sim` (bin "specte-sim" test) generated 5 warnings (run `cargo fix --bin "specte-sim" -p specte-sim --tests` to apply 4 suggestions)
 == rust/board: cargo host-test
-   (exit 0, 18 s, 202 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-2.log)
+   (exit 0, 16 s, 234 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-2.log)
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
-test result: ok. 87 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 117 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.49s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.45s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.40s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.42s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == rust/board: cargo build (the firmware, thumbv7em-none-eabihf)
-   (exit 0, 1 s, 5 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-3.log)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
+   (exit 0, 0 s, 1 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-3.log)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
 == rust/board: the example of the device for the host (what the suites drive)
-   (exit 0, 0 s, 1 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-4.log)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   (exit 0, 1 s, 1 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-4.log)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
 == the firmware, release, the profile of the board (size: text data bss; the chip has 2,097,152 bytes of flash)
-   (exit 0, 6 s, 0 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-5.log)
+   (exit 0, 0 s, 0 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-5.log)
    recorded answers: text 875484 data 80 bss 7920 left 1221588
-   (exit 0, 16 s, 0 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-6.log)
+   (exit 0, 0 s, 0 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-6.log)
    --features wallet: text 1740864 data 84 bss 8400 left 356204
 == .venv/bin/python -m unittest discover -s rust/board/tools -p 'test_*.py'
-   (exit 0, 5 s, 44 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-7.log)
-/usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=6>
-  if method() is not None:
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-...........................s
-----------------------------------------------------------------------
-Ran 94 tests in 5.523s
-
-OK (skipped=1)
+   (exit 0, 204 s, 65 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-7.log)
+OK (skipped=2)
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=5>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=6>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=7>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=8>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=9>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=10>
+sys:1: ResourceWarning: unclosed file <_io.BufferedReader name=11>
 == .venv/bin/python tools/validate_spec.py
    (exit 0, 1 s, 143 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-8.log)
 spec: 111 states, 293 transitions, 22 menus, 23 screen templates, 18 host commands, 141 stories
@@ -76,4 +77,4 @@ no gate outputs under build/ (tools/gate.sh writes them): cannot check the port 
    not checkable here (the outputs of the gate are not under build/): checked where the gate runs
 no gate outputs under build/ (tools/gate.sh writes them): cannot check the port map
 == left running by this run (a process is found by the mark of the run in its environment): nothing
-== 2026-12-11T03:11:40Z failed checks: none
+== 2026-12-11T03:51:16Z failed checks: none

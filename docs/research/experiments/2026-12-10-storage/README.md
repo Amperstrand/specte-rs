@@ -6,12 +6,13 @@ port), #172 (the pull request of the lane), #177 and #188 (the way back from an 
 save), #193 (a test that grew to 19.9 GB), #194 (the alert of an error), #196 (the obligations
 ledger and the lines of the card), #197 (the numeric screens of the legacy).
 
-**Where the numbers come from.** One run of `evidence.sh` at `b87c9ae` (with `main` at
-`023fd1e` merged: the story runner that judges a look and a request with a confirm), every
-build and every test under a memory ceiling: the four story suites, the journeys, A/B/A, the
-checks and the mutants. `run-final.log` is the log of the run, and every file read below is
-what that run kept, made by the scripts as they are in this directory. The commit after
-`b87c9ae` is these files and this text.
+**Where the numbers come from.** One run of `evidence.sh` at `ae166b7` (with `main` at
+`dd3e799` merged: the story runner that judges a look and a request with a confirm, and the
+wire protocol of #178 in the loopback and its console), every build and every test under a
+memory ceiling: the four story suites, the journeys, A/B/A, the checks and the mutants.
+`run-final.log` is the log of the run, and every file read below is what that run kept, made
+by the scripts as they are in this directory. The commit after `ae166b7` is these files and
+this text.
 
 ## Question
 
@@ -79,13 +80,13 @@ stories: they run now, and each leaves one file on its card:
 | story | what it saves | the file on its card | bytes |
 |---|---|---|---|
 | `crawl.013` | the descriptor of the wallet `Default` | `Default.json` | 188 |
-| `crawl.019`, `ways_back.bip85_mnemonic_saved` | a mnemonic of BIP-85, 12 words, index 1 | `bip85-<fingerprint>-mnemonic-12-1.txt` | 68 to 82 in the runs made (77 and 72 in this one) |
+| `crawl.019`, `ways_back.bip85_mnemonic_saved` | a mnemonic of BIP-85, 12 words, index 1 | `bip85-<fingerprint>-mnemonic-12-1.txt` | 68 to 82 in the runs made (81 and 72 in this one) |
 | `crawl.020`, `edge.007` | one key, `m/84h/1h/0h` | `<fingerprint>-84h-1h-0h.txt` | 131 |
 | `edge.036` | every key of the account 0, Specter-DIY | `specter-diy-<fingerprint>-0-all.txt` | 798 |
 | `ways_back.bip85_wif_saved` | a WIF of BIP-85, index 1 | `bip85-<fingerprint>-wif-1.txt` | 52 |
 | `ways_back.bip85_xprv_saved` | an xprv of BIP-85, index 1 | `bip85-<fingerprint>-xprv-1.txt` | 111 |
 | `ways_back.bip85_entropy_saved` | 32 bytes of entropy of BIP-85 | `bip85-<fingerprint>-hex-32-0.txt` | 64 |
-| `ways_back.mnemonic_saved` | the mnemonic in plaintext | `<first word>.txt` | 74 to 83 in the runs made (75 in this one) |
+| `ways_back.mnemonic_saved` | the mnemonic in plaintext | `<first word>.txt` | 74 to 83 in the runs made (76 in this one) |
 
 Every other card is empty; every card is clean for `fsck.fat -n`; no temporary file is left.
 The key of these stories is made on the device, so their files are checked for their form.
@@ -122,7 +123,7 @@ derivation, passphrase, session, reset, generate, again, words24.
 | run | the five stories | files in their cards |
 |---|---|---|
 | A1: `main` at `2a6c24c`, its loopback saying `"sd": true` | 5 pass | 0 |
-| B: the head `b87c9ae`, with an image | 5 pass | 5 |
+| B: the head `ae166b7`, with an image | 5 pass | 5 |
 | A2: `main` again | 5 pass | 0 |
 
 `aba-run.log` has the SHA-256 of the two loopbacks. The copy of `main` is `git archive
@@ -142,7 +143,7 @@ mutant is no evidence if its
 anchor is not found, if it does not compile, or if a test grows under it and the ceiling
 kills it: the script says so, counts it, and exits 1. None of the 24 is.
 
-**The model** (`mutate_model.sh`, at `b87c9ae`): the tests of the storage are 12. None of
+**The model** (`mutate_model.sh`, at `ae166b7`): the tests of the storage are 12. None of
 the thirteen made a test grow.
 
 | mutant | tests that fail |
@@ -201,18 +202,20 @@ format of Cold Card, the bytes of the legacy.
 ### 6. Every check (`host-checks.txt`, `checks.sh`)
 
 `cargo test --workspace` in `rust/`; `cargo host-test` in `rust/board`; the firmware builds
-for the board; the example of the device builds for the host; the 94 tests of the tools of the
-board (1 skipped: a seat of the bench); `tools/validate_spec.py`: integrity errors 0, stories
+for the board; the example of the device builds for the host; the 114 tests of the tools of
+the board (2 skipped: a seat of the bench, and the serial client of the wire, which needs
+`socat`); `tools/validate_spec.py`: integrity errors 0, stories
 failed 0/141; what is generated is what the tools write (the `--check` of `compile_spec`,
 `gen_robot` and `legacy_map` exit 0). `tools/gen_port_map.py --check` cannot check without
 the outputs of the gate, which this lane does not run.
 
 ### 7. The queue of the host (`host-queue-result.json`)
 
-The head itself, `b87c9ae`, verified by the queue of the host (`verify-commit.sh`: a worktree of its own, a venv of its
-own, every step under a ceiling, the suites in a namespace of the network): every step exits 0 (the Rust tests of the workspace, those of the device crate, the
-firmware for the board, the example for the host, the three story suites of
-`tools/run_stories.py`). Its loopback has **no card**, so the five stories that save are
+The head itself, `ae166b7`, verified by the queue of the host (`verify-commit.sh`: a
+worktree of its own, a venv of its own, every step under a ceiling, the suites in a
+namespace of the network): every step exits 0 (the Rust tests of the workspace, those of the
+device crate, the firmware for the board, the example for the host, the three story suites
+of `tools/run_stories.py`). Its loopback has **no card**, so the five stories that save are
 skipped there, as they are on `main`: 101 stories, 96 pass, 5 skipped, 0 fail. With a card
 they run (section 1).
 
@@ -293,11 +296,12 @@ directory runs under a ceiling or refuses (`ceiling.sh`).
 The firmware, release, the profile of the board: text, data, bss, and what is left of the
 2,097,152 bytes of the chip. The head is measured by `checks.sh` (`host-checks.txt`);
 `main` by `flash.sh` in a worktree and a build directory of its own, with the same toolchain
-(`flash-main-10afdce.txt`; `main` at `023fd1e` has the same sources under `rust/`). The two
-checkouts have paths of different lengths, and the panic messages carry theirs: a difference
-of about a hundred bytes is that, not code.
+(`flash-main-10afdce.txt`). `main` at `dd3e799` brings the wire protocol (#178) into the
+device crate: built in the directory of the lane after the merge, the firmware has the same
+figures as before it. The two checkouts have paths of different lengths, and the panic
+messages carry theirs: a difference of about a hundred bytes is that, not code.
 
-| firmware | this branch, `b87c9ae` | `main` at `10afdce` | the lane costs |
+| firmware | this branch, `ae166b7` | `main` at `10afdce` | the lane costs |
 |---|---|---|---|
 | the recorded answers | 875,484, 80, 7,920: 1,221,588 left | 847,112, 80, 7,904: 1,249,960 left | +28,372 |
 | with the wallet | 1,740,864, 84, 8,400: 356,204 left | 1,705,524, 84, 8,384: 391,544 left | +35,340 |
@@ -314,7 +318,7 @@ of about a hundred bytes is that, not code.
 | `mutate_model.sh`, `mutate_device.sh`, `mutate_bip85.sh`, `mutation-*.txt` | the mutants and what each fails |
 | `checks.sh`, `host-checks.txt` | every check of the lane |
 | `growth.sh`, `growth/` | the test that grew (#193), and `growth/README.md` |
-| `host-queue-result.json` | what the queue of the host says of `b87c9ae`, and the commit it verified |
+| `host-queue-result.json` | what the queue of the host says of `ae166b7`, and the commit it verified |
 | `legacy_root.sh` | the tree of the legacy as the tools read it |
 | `flash.sh`, `flash-main-10afdce.txt` | the firmware of another commit, built in a directory of its own |
 

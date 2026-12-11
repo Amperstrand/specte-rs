@@ -13,7 +13,7 @@
    "ok": true,
    "files": [
     [
-     "bip85-2e1c1f39-mnemonic-12-1.txt",
+     "bip85-b84e5dd6-mnemonic-12-1.txt",
      72
     ]
    ],
@@ -26,7 +26,7 @@
    "ok": true,
    "files": [
     [
-     "bip85-17dc8d23-wif-1.txt",
+     "bip85-9723936d-wif-1.txt",
      52
     ]
    ],
@@ -39,7 +39,7 @@
    "ok": true,
    "files": [
     [
-     "bip85-616f3129-xprv-1.txt",
+     "bip85-f856bc53-xprv-1.txt",
      111
     ]
    ],
@@ -52,7 +52,7 @@
    "ok": true,
    "files": [
     [
-     "bip85-ac9403f5-hex-32-0.txt",
+     "bip85-bb9f377f-hex-32-0.txt",
      64
     ]
    ],
@@ -65,8 +65,8 @@
    "ok": true,
    "files": [
     [
-     "proof.txt",
-     75
+     "elephant.txt",
+     76
     ]
    ],
    "fsck": 0,

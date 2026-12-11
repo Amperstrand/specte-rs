@@ -1,5 +1,5 @@
 {
-  "began": "2026-12-11T03:07:33Z",
+  "began": "2026-12-11T03:44:18Z",
   "target": "loopback",
   "journeys": [
     {
@@ -37,32 +37,32 @@
         "fingerprint": "73c5da0a",
         "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
       },
-      "seconds": 0.076,
+      "seconds": 0.075,
       "status_after": {
         "crypto": {
           "answer": {
             "calls": 2,
-            "last_us": 609,
-            "total_us": 622,
-            "worst_us": 609
+            "last_us": 601,
+            "total_us": 608,
+            "worst_us": 601
           },
           "is_locked": {
             "calls": 2,
-            "last_us": 2,
-            "total_us": 4,
-            "worst_us": 2
+            "last_us": 3,
+            "total_us": 6,
+            "worst_us": 3
           },
           "load_mnemonic": {
             "calls": 1,
-            "last_us": 18914,
-            "total_us": 18914,
-            "worst_us": 18914
+            "last_us": 18252,
+            "total_us": 18252,
+            "worst_us": 18252
           },
           "phrase": {
             "calls": 4,
-            "last_us": 3,
-            "total_us": 15,
-            "worst_us": 5
+            "last_us": 2,
+            "total_us": 17,
+            "worst_us": 10
           }
         },
         "event": "status",
@@ -81,7 +81,7 @@
         "the_code_is_derived_here": true,
         "the_device_says_the_same": true
       },
-      "seconds": 0.154,
+      "seconds": 0.174,
       "ok": true
     },
     {
@@ -146,7 +146,7 @@
       "not_checked": {
         "the message of the alert of BIP-85": "the port prints {{Mnemonic|Data}} where the legacy says Mnemonic or Data (src/apps/bip85.py:133, :184)"
       },
-      "seconds": 1.08,
+      "seconds": 1.095,
       "ok": true
     },
     {
@@ -211,7 +211,7 @@
       "not_checked": {
         "the message of the alert of BIP-85": "the port prints {{Mnemonic|Data}} where the legacy says Mnemonic or Data (src/apps/bip85.py:133, :184)"
       },
-      "seconds": 1.08,
+      "seconds": 1.095,
       "ok": true
     },
     {
@@ -247,7 +247,7 @@
           "picture": "04-exportm-49h-1h-0h.png"
         }
       ],
-      "seconds": 0.368,
+      "seconds": 0.372,
       "ok": true
     },
     {
@@ -264,7 +264,7 @@
       "code": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
       "said": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
       "derived": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
-      "seconds": 0.193,
+      "seconds": 0.195,
       "ok": true
     },
     {
@@ -290,7 +290,7 @@
         "fingerprint": "6090b661",
         "xpub": "tpubDDGvosuctbQjWPd2aqe1a3yR1C2LvbeUBni5DyG2mAGmJfkUdYza5RAChEruy6SoxX1V1S2DF24TanufVYPpQo8So9RsDmM1StdhrRJWxdt"
       },
-      "seconds": 0.111,
+      "seconds": 0.112,
       "ok": true
     },
     {
@@ -311,13 +311,13 @@
         "fingerprint": "73c5da0a",
         "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
       },
-      "boot_seconds": 0.09,
+      "boot_seconds": 0.089,
       "seconds": 0.135,
       "ok": true
     },
     {
       "name": "reset",
-      "boot_seconds": 0.089,
+      "boot_seconds": 0.088,
       "first_screen": "PinScreen",
       "said": {
         "fingerprint": "error: Device is locked"
@@ -333,67 +333,67 @@
         "the_words_of_the_host_are_refused_without_a_pin": true,
         "no_screen_opens_over_the_pin_pad": true
       },
-      "seconds": 0.102,
+      "seconds": 0.101,
       "ok": true
     },
     {
       "name": "generate",
       "picture": "06-recovery-phrase.png",
       "words": [
-        "gorilla",
-        "large",
-        "humble",
-        "question",
-        "habit",
-        "another",
-        "force",
-        "output",
-        "pass",
-        "letter",
-        "mountain",
-        "aim"
+        "enough",
+        "cigar",
+        "vibrant",
+        "million",
+        "autumn",
+        "army",
+        "breeze",
+        "open",
+        "dutch",
+        "drive",
+        "nation",
+        "leader"
       ],
       "read": [
-        "gorilla",
-        "large",
-        "humble",
-        "question",
-        "habit",
-        "another",
-        "force",
-        "output",
-        "pass",
-        "letter",
-        "mountain",
-        "aim"
+        "enough",
+        "cigar",
+        "vibrant",
+        "million",
+        "autumn",
+        "army",
+        "breeze",
+        "open",
+        "dutch",
+        "drive",
+        "nation",
+        "leader"
       ],
       "whole": [
         "phrase",
         "write",
         "never",
-        "gorilla",
-        "large",
-        "humble",
-        "question",
-        "habit",
-        "another",
-        "force",
-        "output",
-        "pass",
-        "letter",
-        "mountain",
-        "aim"
+        "enough",
+        "cigar",
+        "vibrant",
+        "million",
+        "autumn",
+        "army",
+        "breeze",
+        "open",
+        "dutch",
+        "drive",
+        "nation",
+        "leader"
       ],
       "settled_by_the_checksum": [],
       "export": {
         "name": "export",
-        "code": "tpubDCR3HjMPr34uopjriXV2zdfn6KvzsjGqFtaV94hM1Jk16Q7EZp4dvcf2SgSTtSf2ebYZprq9yCqSdYqQjFh5om5bdAhqn38qLA4UpWAGnAg",
+        "code": "tpubDC3uwjyaS8inzRmBh6zLZpwT99W1FmNm1SXn24SHe7RiJoRN7NxLHEbimYUKnq549mD3AsGBWmQXTWNrxJc4KwiAcs4W1AafBa1sPtzkaV4",
         "picture": "07-export.png",
         "checks": {
           "the_code_is_derived_here": true,
           "the_device_says_the_same": true
         },
-        "seconds": 0.109
+        "seconds": 0.112
       },
       "checks": {
         "the_words_on_the_panel_are_read": true,
@@ -402,41 +402,41 @@
         "the_code_on_the_panel_is_derived_from_the_words": true
       },
       "said": {
-        "fingerprint": "5124da4f",
-        "xpub": "tpubDCR3HjMPr34uopjriXV2zdfn6KvzsjGqFtaV94hM1Jk16Q7EZp4dvcf2SgSTtSf2ebYZprq9yCqSdYqQjFh5om5bdAhqn38qLA4UpWAGnAg"
+        "fingerprint": "9f240a26",
+        "xpub": "tpubDC3uwjyaS8inzRmBh6zLZpwT99W1FmNm1SXn24SHe7RiJoRN7NxLHEbimYUKnq549mD3AsGBWmQXTWNrxJc4KwiAcs4W1AafBa1sPtzkaV4"
       },
-      "seconds": 1.556,
+      "seconds": 1.576,
       "status_after": {
         "crypto": {
           "answer": {
             "calls": 5,
-            "last_us": 650,
-            "total_us": 1888,
-            "worst_us": 650
+            "last_us": 643,
+            "total_us": 2207,
+            "worst_us": 911
           },
           "generate": {
             "calls": 1,
-            "last_us": 49,
-            "total_us": 49,
-            "worst_us": 49
+            "last_us": 50,
+            "total_us": 50,
+            "worst_us": 50
           },
           "is_locked": {
             "calls": 3,
             "last_us": 2,
-            "total_us": 5,
+            "total_us": 6,
             "worst_us": 2
           },
           "load_mnemonic": {
             "calls": 1,
-            "last_us": 19527,
-            "total_us": 19527,
-            "worst_us": 19527
+            "last_us": 19408,
+            "total_us": 19408,
+            "worst_us": 19408
           },
           "phrase": {
             "calls": 8,
-            "last_us": 2,
-            "total_us": 30,
-            "worst_us": 11
+            "last_us": 3,
+            "total_us": 34,
+            "worst_us": 9
           }
         },
         "event": "status",
@@ -450,8 +450,8 @@
     {
       "name": "again",
       "said": {
-        "fingerprint": "5a150483",
-        "xpub": "tpubDCCqmb927UiRkcoYw1hRhQLjuPkmVEbYppCddHYXYBUcV1SnaSDEDZAUr8tj2s3Q6VZ7jiazy9pZHnMfmRbkkvQW5sQXivdR7YtBnTnsiHJ"
+        "fingerprint": "7c672df4",
+        "xpub": "tpubDCUWgsgA2v4ZitrQRfsHCSSdR3b52Vswa3YWwvv17RFcvpShtgvEHBL48JZtgU1MkuLnWXyUzaZRhqfLHi5qxdE4vvp3uobhfW1RRDRBTvc"
       },
       "checks": {
         "another_key": true
@@ -481,7 +481,7 @@
         "export: the_code_is_derived_here": true,
         "export: the_device_says_the_same": true
       },
-      "seconds": 0.279,
+      "seconds": 0.278,
       "ok": true
     }
   ],
@@ -501,9 +501,9 @@
     "crypto": {
       "phrase": {
         "calls": 1,
-        "last_us": 5,
-        "total_us": 5,
-        "worst_us": 5
+        "last_us": 10,
+        "total_us": 10,
+        "worst_us": 10
       }
     },
     "event": "status",
