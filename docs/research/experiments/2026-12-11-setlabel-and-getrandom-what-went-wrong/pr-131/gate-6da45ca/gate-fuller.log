@@ -1,0 +1,210 @@
+gate run mode=all at=2026-12-10T08:07:23+01:00
+
+== compiled spec is up to date
+rust/model/spec.json up to date
+
+== generated Robot suites are up to date
+
+== port map has no dangling references
+states: 68/108 done
+menus: 17/22 done
+commands: 8/18 done
+port map: 93/148 rows done
+
+== legacy map is what the tree gives
+legacy 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf: 47 UX items -> ported 6, stubbed 30, specified 5, hardware-only 0, missing 6
+  app     total 7   ported 0 stubbed 4 specified 1 hardware-only 0 missing 2
+  menu    total 17  ported 0 stubbed 12 specified 2 hardware-only 0 missing 3
+  screen  total 23  ported 6 stubbed 14 specified 2 hardware-only 0 missing 1
+  new repo: screen templates rendered completely by the Slint window 23/23 (pending widget types: none); port/map.json rows: 93 done, 54 no test, 1 no ui element
+
+== coverage of the spec by the stories (informational)
+stories: 131
+transitions: 123/272 fired (107/177 of the simulator-testable ones = 60.5%, 58 need hardware fixtures)
+states: 75/108 seen (69.4%, 25 hardware-only)
+host commands: 9/18 exercised (18 simulator-testable)
+
+== spec integrity + story replay in the spec model
+spec: 108 states, 272 transitions, 22 menus, 23 screen templates, 18 host commands, 131 stories
+story divergence.bip85_bytes_refused: ok
+story divergence.bip85_wif_title: ok
+story divergence.bip85_xprv_title: ok
+story divergence.storage_delete_cancel: ok
+story divergence.settings_usb_error_with_key: ok
+story divergence.wallet_address_after_info: ok
+story onboarding.new_key: ok
+story onboarding.pin_mismatch: ok
+story onboarding.recover: ok
+story onboarding.recover_wrong_pin: ok
+story settings.navigate: ok
+story settings.change_pin: ok
+story wallets.browse_default: ok
+story wallets.rename: ok
+story xpubs.single_key: ok
+story bip85.derive_mnemonic: ok
+story host.setlabel: ok
+story host.backup: ok
+story host.signmessage: ok
+story host.getrandom: ok
+story host.addwallet: ok
+story host.sign_cancel: ok
+story host.sign_confirm: ok
+story host.addwallet_foreign: ok
+story settings.network_label: ok
+story wipe.cancel: ok
+story wipe.cancel_no_key: ok
+story home.menus_exact: ok
+story wipe.confirm: ok
+story pin.wrong_until_wipe: ok
+story crawl.001: ok
+story crawl.002: ok
+story crawl.003: ok
+story crawl.004: ok
+story crawl.005: ok
+story crawl.006: ok
+story crawl.007: ok
+story crawl.008: ok
+story crawl.009: ok
+story crawl.011: ok
+story crawl.012: ok
+story crawl.013: ok
+story crawl.014: ok
+story crawl.015: ok
+story crawl.016: ok
+story crawl.017: ok
+story crawl.018: ok
+story crawl.019: ok
+story crawl.020: ok
+story crawl.021: ok
+story crawl.022: ok
+story crawl.023: ok
+story crawl.024: ok
+story crawl.025: ok
+story crawl.026: ok
+story crawl.027: ok
+story crawl.028: ok
+story crawl.029: ok
+story crawl.030: ok
+story crawl.031: ok
+story crawl.032: ok
+story crawl.033: ok
+story crawl.034: ok
+story crawl.035: ok
+story crawl.036: ok
+story crawl.037: ok
+story crawl.038: ok
+story crawl.039: ok
+story edge.001: ok
+story edge.002: ok
+story edge.003: ok
+story edge.004: ok
+story edge.005: ok
+story edge.006: ok
+story edge.007: ok
+story edge.008: ok
+story edge.009: ok
+story edge.010: ok
+story edge.011: ok
+story edge.012: ok
+story edge.013: ok
+story edge.014: ok
+story edge.015: ok
+story edge.016: ok
+story edge.017: ok
+story edge.018: ok
+story edge.019: ok
+story edge.020: ok
+story edge.021: ok
+story edge.022: ok
+story edge.023: ok
+story edge.024: ok
+story edge.025: ok
+story edge.026: ok
+story edge.027: ok
+story edge.028: ok
+story edge.029: ok
+story edge.030: ok
+story edge.031: ok
+story edge.032: ok
+story edge.033: ok
+story edge.034: ok
+story edge.035: ok
+story edge.036: ok
+story edge.037: ok
+story edge.039: ok
+story edge.040: ok
+story edge.041: ok
+story edge.042: ok
+story edge.043: ok
+story edge.044: ok
+story edge.045: ok
+story edge.046: ok
+story edge.047: ok
+story edge.048: ok
+story edge.049: ok
+story edge.050: ok
+story edge.051: ok
+story edge.052: ok
+story edge.053: ok
+story edge.054: ok
+story edge.055: ok
+story edge.056: ok
+story edge.057: ok
+story edge.058: ok
+story edge.059: ok
+story edge.060: ok
+story wallet_type.taproot_recommended: ok
+story wallet_type.nested_segwit_recommended: ok
+story wallet_type.legacy_custom_derivation: ok
+story wallet_type.multisig_no_recommendation: ok
+integrity errors: 0, stories failed: 0/131
+
+== Robot: target=spec
+6 tests, 6 passed, 0 failed
+24 tests, 24 passed, 0 failed
+38 tests, 38 passed, 0 failed
+4 tests, 4 passed, 0 failed
+72 tests, 72 passed, 0 failed
+72 tests, 72 passed, 0 failed
+
+== Rust model replays the stories
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.70s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.79s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== Robot: target=rust_sim (Rust navigation + Slint renderer, private netns)
+6 tests, 6 passed, 0 failed
+24 tests, 24 passed, 0 failed
+38 tests, 38 passed, 0 failed
+4 tests, 4 passed, 0 failed
+72 tests, 72 passed, 0 failed
+72 tests, 72 passed, 0 failed
+
+== Robot: target=legacy_sim (real MicroPython firmware, private netns)
+6 tests, 6 passed, 0 failed
+24 tests, 24 passed, 0 failed
+38 tests, 38 passed, 0 failed
+4 tests, 4 passed, 0 failed
+72 tests, 72 passed, 0 failed
+72 tests, 72 passed, 0 failed
+
+== port map rows are what this gate run proves
+port/map.json is not what the evidence gives: run tools/gen_port_map.py
+proof: last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started
+stories: 131, proven on every executor: 72
+states: 108 rows, done 68 (0 of them on a screen the Slint window does not fully draw), exercised 73, never exercised 35
+commands: 18 rows, done 9 (0 of them on a screen the Slint window does not fully draw), exercised 9, never exercised 9
+menus: 22 rows, done 17 (0 of them on a screen the Slint window does not fully draw), exercised 18, never exercised 4
+rows by status: {'done': 94, 'no test': 53, 'no ui element': 1}
+GATE FAILED: gen_port_map --check
+== gate result: FAIL
