@@ -1,8 +1,8 @@
 {
  "schema": "specte-rs/experiment-backlog/1",
  "description": "Improvement backlog of the two loops around specte-rs. One entry per bounded change; 'measured' means an experiment produced numbers and nothing was changed; 'proposed' means nothing was run. Numbers in evidence are dated and must be re-measured before they are quoted. Field names follow the mission's suggested schema; JSON because every other machine-readable file of the repository is JSON.",
- "updated": "2026-12-09",
- "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026; the board lane of 2026-12-09 (the window of #48) added IMP-047; the session of the owner of 2026-12-09 (lane rust-anything, worktree specte-rs-rust-anything) added the evidence of the rust-anything spike to IMP-001, IMP-002, IMP-008, IMP-009, IMP-016 and IMP-026",
+ "updated": "2026-12-11",
+ "source": "owner mission of 2026-12-06 (continuous improvement) and the session that first executed it; the second session, 2026-12-06 afternoon, added IMP-018 to IMP-021 and the measurements of its four experiments; the same session in the evening of 2026-12-06 added IMP-022 to IMP-024 and the result of IMP-020; the hardware spike session of 2026-12-07 (lane specte-hil-spike) added IMP-027 and the inventory of its step 0 to IMP-013 and IMP-026; the board lane of 2026-12-09 (the window of #48) added IMP-047; the session of the owner of 2026-12-09 (lane rust-anything, worktree specte-rs-rust-anything) added the evidence of the rust-anything spike to IMP-001, IMP-002, IMP-008, IMP-009, IMP-016 and IMP-026; the lane kills-standins of 2026-12-11 (worktree specte-rs-kills-standins, #230) added IMP-048",
  "status_values": {
   "proposed": "described from evidence, nothing run",
   "measured": "an experiment produced numbers; no change to the product or the process yet",
@@ -1861,6 +1861,55 @@
     "docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md"
    ],
    "related": []
+  },
+  {
+   "id": "IMP-048",
+   "title": "What a pass of the stories proves where a stand-in is the witness: the 92 kills through a stand-in of #179",
+   "kind": "process-improvement",
+   "category": "metrics",
+   "priority": "P1",
+   "status": "owner-decision",
+   "hypothesis": "Most of what the story replay of rust/model kills, it kills through the counter of stand-ins (rust/model/tests/fallbacks.json), not through the expectations of the stories. A story that passes at tier A proves little about the value its stand-ins answer; the counter is the witness that sees more, and it counts without identifying.",
+   "evidence": [
+    "docs/research/exp/e/2026-12-10-mutants-under-every-test-after.json: story_kills_through_a_stand_in = 92 of 117 killed under the stories (killed-gate 97, killed-other 18, no-story 2); the JSON keeps no row of one, and the first run (-every-test.json) counts 12",
+    "2026-12-11, tools/research/mutate_model.py standins on the two JSONs with the tree of the record (5b0e012) enumerated: 117 killed, 92 and 12 through a stand-in, 0 rows kept; the 117 named by --unnamed in docs/research/experiments/2026-12-11-kills-through-a-stand-in/killed-under-the-stories.json (lib.rs 115, crypto.rs 2)",
+    "one real replay on a plain copy of 5b0e012 (2026-12-11): lib.rs:1281:28:eq_to_ne in wallet_before is killed by the stand-in alone, no step of any of the 132 stories differs, 40 gate stories pass through one `recorded generate` more than the journal keeps, 33 of them stories on which the unmutated model asks nothing of the wallet (docs/research/experiments/2026-12-11-kills-through-a-stand-in/one-mutant.json)",
+    "the journal of the unmutated model on that tree: 99 of 132 stories pass through a stand-in; 151 stand-ins distinct per story: recorded 133, placeholder 14, rule 3, shaped 1",
+    "score under the stories on that tree: 117 of 448 = 26.1 %; through a stand-in 92 = 20.5 % (78.6 % of the kills); by an expectation alone at most 25 = 5.6 %; the bracket closes only by a replay of the 117",
+    "cost of a replay on this host, by the measure of one mutant under heavy: 3.7 s the first build, 0.4 s the build of a mutant, 1.6 s the replay, 10 s the whole run with two controls"
+   ],
+   "affected_components": [
+    "tools/research/mutate_model.py",
+    "tools/research/test_mutate_model.py",
+    "rust/model/tests/stories.rs",
+    "rust/model/tests/fallbacks.json",
+    "docs/coordination/OBLIGATIONS.md"
+   ],
+   "baseline_metric": "kills of the story replay of rust/model that name a stand-in story: 92 of 117 (78.6 %) on the tree 5b0e012; source: story_kills_through_a_stand_in and mutants.under_the_stories of docs/research/exp/e/2026-12-10-mutants-under-every-test-after.json, read 2026-12-11",
+   "measured": "2026-12-11: the record keeps the count alone, 92 of 117, no row and no scratch. One of the 92 replayed: killed by the stand-in alone, 40 stories. The table by story for the 92 does not exist yet: it takes a replay of the 117, about four minutes on one worker by the measure of one mutant.",
+   "artifacts": [
+    "docs/research/experiments/2026-12-11-kills-through-a-stand-in.md",
+    "docs/research/experiments/2026-12-11-kills-through-a-stand-in/one-mutant.json",
+    "docs/research/experiments/2026-12-11-kills-through-a-stand-in/one-mutant.md",
+    "docs/research/experiments/2026-12-11-kills-through-a-stand-in/record.md",
+    "docs/research/experiments/2026-12-11-kills-through-a-stand-in/killed-under-the-stories.json"
+   ],
+   "experiment": "In a plain copy of 5b0e012 with the tool of #230: run --mutants killed-under-the-stories.json (4 workers, -j 4, under heavy), report --json, standins --record ... --out: the table by story for the 92, with the stand-ins named and the column of the kills the stand-in alone witnessed. Then order the stories by it. No story, no judge and no model is changed by the replay.",
+   "success_criteria": "The table by story exists for the 92 with the stand-in named; the owner has the order of the stories; every story of the column of the stand-in alone either gets an expectation on the value its stand-in answers, or runs at tier B, or says in the ledger why the journal is witness enough.",
+   "related": [
+    "IMP-002",
+    "IMP-008",
+    "docs/coordination/OBLIGATIONS.md",
+    "#155",
+    "#179",
+    "#230"
+   ],
+   "dependencies": [
+    "the word of the coordinator for a replay of 117 mutants on the host"
+   ],
+   "risk": "low: a tool, its tests and documents; no story, no judge and no model changed",
+   "estimated_effort": "small",
+   "owner_approval_required": true
   }
  ]
 }
