@@ -4152,6 +4152,7 @@ dependencies = [
 name = "specte-crypto"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "bip39 3.0.0",
  "bitcoin",
  "serde_json",

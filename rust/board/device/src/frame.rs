@@ -220,19 +220,8 @@ fn records(pixels: &[u8], mut emit: impl FnMut(&[u8])) -> (u32, u32) {
 
 /// Standard base64 with padding, as `base64.b64decode` reads it.
 fn base64(data: &[u8]) -> String {
-    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
-    for group in data.chunks(3) {
-        let n = (u32::from(group[0]) << 16)
-            | (u32::from(*group.get(1).unwrap_or(&0)) << 8)
-            | u32::from(*group.get(2).unwrap_or(&0));
-        let letter = |shift: u32| ALPHABET[(n >> shift) as usize & 63] as char;
-        out.push(letter(18));
-        out.push(letter(12));
-        out.push(if group.len() > 1 { letter(6) } else { '=' });
-        out.push(if group.len() > 2 { letter(0) } else { '=' });
-    }
-    out
+    use base64::Engine as _;
+    base64::engine::general_purpose::STANDARD.encode(data)
 }
 
 #[cfg(test)]
@@ -265,6 +254,8 @@ mod tests {
         (header.unwrap(), records, parts)
     }
 
+    /// The decoder's side of the format, written here and not taken from the crate the
+    /// encoder uses: the test would else be the crate agreeing with itself.
     fn unbase64(text: &str) -> Vec<u8> {
         let value = |c: char| match c {
             'A'..='Z' => c as u8 - b'A',
