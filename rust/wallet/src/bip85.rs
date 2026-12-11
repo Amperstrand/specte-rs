@@ -7,10 +7,10 @@
 //! the test mnemonic of the spec: the same words, keys and bytes.
 //!
 //! **Why code of our own** (AGENTS.md: a crate in use before code of our own, and an issue
-//! that says why): #171. The crates of the ecosystem that derive BIP-85 need an operating
-//! system: `bip85_extended` 1.1.0 uses `std::fmt` of its own and `std` through what it
-//! depends on, does not build for `thumbv7em-none-eabihf`, and `bip85` 0.1.1 is on another
-//! `bitcoin` than this crate. The
+//! that says why): #171. The crates of the ecosystem that derive BIP-85 cannot be taken by
+//! the firmware: `bip85_extended` 1.1.0 needs an operating system (`std::fmt` of its own,
+//! and `std` through what it depends on) and does not build for `thumbv7em-none-eabihf`;
+//! `bip85` 0.1.1 is on another `bitcoin` than this crate. The
 //! firmware has no operating system, so the composition stays, about sixty lines over the
 //! crates' BIP-32 ([`HdKey`]), HMAC-SHA512 (`bitcoin::hashes`), words (`bip39`) and base58.
 //! Where the tests run it is held to `bip85_extended` 1.1.0 (MIT): the host and the board
@@ -193,9 +193,8 @@ mod tests {
         ] {
             assert_eq!(derive_mnemonic(&root, words, index).expect("mnemonic"), expected, "{words} words at {index}");
         }
-        // the key of the xprv is the second half of the entropy, its chain code the first
-        let entropy = derive_entropy(&root, APP_XPRV, &[1]).expect("entropy");
-        assert_eq!(HdKey::from_raw(xprv_bytes(&entropy)).expect("key"), HdKey::parse(&derive_xprv(&root, 1).expect("xprv")).expect("parsed"));
+        // (the order of the two halves of the xprv is held by the xprv of the two tests with
+        // vectors: `the_vectors_of_the_bip` and `the_key_the_xprv_and_the_entropy_are_the_firmware_s`)
     }
 
     /// The WIF, the master private key and the entropy the firmware derives from the test

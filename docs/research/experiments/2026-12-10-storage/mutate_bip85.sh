@@ -26,13 +26,13 @@ if git grep -n "MUTATION" -- rust/wallet/src >/dev/null 2>&1; then
   exit 2
 fi
 UNBUILT=$(mktemp -t specte-wallet-unbuilt.XXXXXX)
-restore() { git checkout -- "$FILE" || echo "THE SOURCE COULD NOT BE PUT BACK: git checkout failed on $FILE" >&2; rm -f "$UNBUILT"; }
+restore() { git checkout -- "$FILE" || { echo "THE SOURCE COULD NOT BE PUT BACK: git checkout failed on $FILE" >&2; return 1; }; rm -f "$UNBUILT"; }
 trap 'restore; exit 130' INT TERM HUP
 trap restore EXIT
 echo "commit $(git rev-parse HEAD), bip85.rs sha256 $(sha256sum "$FILE" | cut -c1-64)"
 mutate() {  # name old new
   local NAME=$1
-  restore
+  restore || { echo "REFUSED: $FILE could not be put back before $NAME: nothing more runs" >&2; exit 1; }
   if ! python3 - "$CHECKOUT/$FILE" "$2" "$3" <<'PY'
 import sys
 path, old, new = sys.argv[1], sys.argv[2].encode().decode("unicode_escape"), sys.argv[3].encode().decode("unicode_escape")
@@ -68,7 +68,7 @@ mutate "BA2: the halves of the xprv swapped (the key first, as BIP-32 would)" ' 
 mutate "BA3: the mnemonic under the application of the xprv" 'const APP_MNEMONIC: u32 = 39;' 'const APP_MNEMONIC: u32 = 32; // MUTATION'
 mutate "BA4: the WIF takes the second half of the entropy" 'bitcoin::secp256k1::SecretKey::from_slice(&entropy[..32])' 'bitcoin::secp256k1::SecretKey::from_slice(&entropy[32..]) /* MUTATION */'
 mutate "BA5: a byte of hex in uppercase" 'bytes.to_hex_string(Case::Lower)' 'bytes.to_hex_string(Case::Upper) // MUTATION'
-restore
+restore || { echo "REFUSED: $FILE could not be put back: it is NOT as committed" >&2; exit 1; }
 trap - EXIT INT TERM HUP
 LEFT=$(git status --porcelain -- "$FILE" | wc -l)
 MARKED=$(git grep -c MUTATION -- rust/wallet/src | wc -l)

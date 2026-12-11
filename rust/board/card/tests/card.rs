@@ -220,12 +220,12 @@ fn no_room_is_no_room_and_nothing_is_written() {
     assert_eq!(card.read("almost.txt"), Ok(almost));
 }
 
-/// A root directory that is full is a card without room: said before anything is written
-/// of the file that does not go in. The volumes the legacy mounts are FAT12 and FAT16 (the
-/// card is mounted raw), whose root directory has a fixed count of entries, and a file
-/// needs one (more when its name is long): the directory is full long before the clusters
-/// are. A file the card holds is replaced all the same, as the legacy truncates it where
-/// it is (`sd.open(filename, "w")`).
+/// A root directory that is full is a card without room: said before the data is written.
+/// The volumes the legacy mounts are FAT12 and FAT16 (the card is mounted raw), whose root
+/// directory has a fixed count of entries, and a file takes two to four of them: the
+/// directory is full long before the clusters are. A file the card holds is not removed for
+/// a save that does not go in: it stays as it is (the legacy truncates it where it is: the
+/// doc comment of the crate says so).
 #[test]
 fn a_root_directory_that_is_full_is_a_card_without_room() {
     let mut card = small();
@@ -246,10 +246,15 @@ fn a_root_directory_that_is_full_is_a_card_without_room() {
     assert_eq!(error, StorageError::NoRoom, "a directory without a free entry is a card without room");
     assert!(written.len() > 16, "{} files went in", written.len());
     assert_eq!(names(&mut card), written);
-    // a file the card holds is replaced, though no entry is free
-    card.write(&written[0], b"new").expect("a file the card holds is replaced");
-    assert_eq!(card.read(&written[0]), Ok(b"new".to_vec()));
+    // a file the card holds is not removed for a save that does not go in
+    let before = card.read(&written[0]).expect("the file the card holds");
+    assert_eq!(card.write(&written[0], b"new"), Err(StorageError::NoRoom), "no room for the temporary file beside it");
+    assert_eq!(card.read(&written[0]), Ok(before), "the file the card holds is as it was");
     assert_eq!(names(&mut card), written, "and no other came");
+    // a place is made on the card, and a file goes in
+    card.remove(&written[1]).expect("a file removed");
+    card.write("another.txt", b"new").expect("written");
+    assert_eq!(card.read("another.txt"), Ok(b"new".to_vec()));
 }
 
 /// A device that is not a FAT volume: the card is there, and every call says it cannot be

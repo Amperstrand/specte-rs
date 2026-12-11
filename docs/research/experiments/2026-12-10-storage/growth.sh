@@ -31,7 +31,9 @@ cd "$CHECKOUT" || exit 1
   echo "ceiling $MEM, swap 0, one thread of test"
   echo "started $(date -u +%FT%TZ)"
 }
-BIN=$(cd rust && under 6G cargo test -q -p specte-model --test storage --no-run --message-format=json 2>/dev/null | python3 -c "
+# The build is under a ceiling. What it says on stderr is kept (a command substitution would
+# drop it, with the line that says the ceiling was not made) and shown if the build fails.
+BIN=$(cd rust && under 6G cargo test -q -p specte-model --test storage --no-run --message-format=json 2> "$KEEP/growth-$LABEL.build" | python3 -c "
 import json, sys
 for line in sys.stdin:
     try:
@@ -41,7 +43,9 @@ for line in sys.stdin:
     if m.get('reason') == 'compiler-artifact' and m.get('executable') and m.get('target', {}).get('name') == 'storage':
         print(m['executable'])
 " | tail -1)
-[ -n "$BIN" ] || { echo "THE TESTS DO NOT BUILD: no evidence"; exit 1; }
+ceiling_kept || { echo "REFUSED: the build had no ceiling: no evidence" >&2; exit 97; }
+[ -n "$BIN" ] || { echo "THE TESTS DO NOT BUILD: no evidence"; tail -20 "$KEEP/growth-$LABEL.build" | cut -c1-200; exit 1; }
+rm -f "$KEEP/growth-$LABEL.build"
 # two checkouts share a build directory, and cargo names a test by its package, not by its
 # content: the binary is kept under its label before the next build replaces it. It is a
 # test binary that may grow without end (that is what is measured): it is removed at the end,
@@ -72,10 +76,14 @@ grep -v "^$" "$KEEP/growth-$LABEL.out" | grep -E "^test |^running|test result|pa
 echo "most memory the binary held: $(( PEAK / 1024 )) MiB (ceiling $MEM), read from outside every fifth of a second"
 # what the kernel says of the kill, where the journal of the kernel can be read
 journalctl -k --since "$SINCE" --no-pager 2>/dev/null | grep -i "out of memory" | sed 's/^.*kernel: //' | cut -c1-240
-# bounded.sh says on stderr when it could not make the ceiling and ran the binary unbounded
-if grep -q "UNBOUNDED" "$KEEP/growth-$LABEL.out"; then
+# the exit of the binary: the last line says how it ended (137: the ceiling killed it)
+echo "ended $(date -u +%FT%TZ) after $(( $(date +%s) - T0 )) s, exit $RC"
+# bounded.sh says on stderr when it could not make the ceiling and ran the binary unbounded:
+# then the growth is no evidence, and the exit code of the script says so
+if grep -q "runs UNBOUNDED" "$KEEP/growth-$LABEL.out"; then
   echo "REFUSED: the binary ran UNBOUNDED: its ceiling was not made, and its growth is no evidence" >&2
   exit 97
 fi
-ceiling_kept
-echo "ended $(date -u +%FT%TZ) after $(( $(date +%s) - T0 )) s, exit $RC"
+# the exit of the script is the verdict on the ceiling, and nothing printed after it
+ceiling_kept || exit 97
+exit "$RC"

@@ -8,12 +8,8 @@
 #   ceiling_needed          refuses (exit 2) unless a ceiling can be made here
 #   under <mem> <cmd...>    the command under a ceiling of its own
 #   ceiling_kept            false if a command ran without its ceiling: the run is no evidence
-#   left_running            what this session left running: the loopback, its console and the
-#                          simulator of the legacy, in the cgroup of this shell or under it
-#
-# (A process of this session is in the cgroup of the shell that runs the script, or under it:
-# a scope of bounded.sh is a child of it. The host runs consoles and simulators of other
-# lanes, which are not counted.)
+#   left_running            what this run of this script left running: every process that
+#                          carries the mark of the run in its environment
 #
 # $BOUNDED names the script that makes the ceiling ($HOME/specte-virt/lanes/bounded.sh).
 # It is asked for and not trusted by its name: it must be the script that sets MemoryMax,
@@ -21,6 +17,9 @@
 # UNBOUNDED when the scope cannot be made, and says so on stderr. `under` reads that: in
 # the shell of the script it ends it (exit 97); in a subshell of a pipe it keeps the fact,
 # and `ceiling_kept`, at the end of the script, says that the run is no evidence.
+
+CEILING_REFUSED=
+SPECTE_LANE_RUN=
 
 ceiling_needed() {
   BOUNDED=${BOUNDED:-$HOME/specte-virt/lanes/bounded.sh}
@@ -33,50 +32,66 @@ ceiling_needed() {
     echo "REFUSED: a scope cannot be made with the user manager (systemd-run --user --scope -- true fails): no ceiling here" >&2
     exit 2
   }
+  # the mark of this run: every process it starts carries it in its environment, a scope of
+  # bounded.sh included, and `left_running` finds a process by it and by nothing else
+  SPECTE_LANE_RUN="lane-$$-$(date +%s)-$RANDOM"
+  export SPECTE_LANE_RUN
+  # where a command without its ceiling is kept in mind: under the temporary directory
+  # approved for the tools where there is one
+  if [ -d /tmp/opencode ]; then TMPDIR=/tmp/opencode; fi
   CEILING_REFUSED=$(mktemp -t ceiling-refused-XXXXXX)
 }
 
 ceiling_kept() {
-  if [ -s "$CEILING_REFUSED" ]; then
+  if [ -n "$CEILING_REFUSED" ] && [ -s "$CEILING_REFUSED" ]; then
     echo "REFUSED: a command of this run had no ceiling, and the run is no evidence:" >&2
     sed 's/^/  /' "$CEILING_REFUSED" >&2
+    rm -f "$CEILING_REFUSED"
     return 1
   fi
+  rm -f "$CEILING_REFUSED"
   return 0
 }
 
 under() {
-  local mem=$1 rc err
+  local mem=$1 rc err unbounded=0
   shift
   err=$(mktemp -t ceiling-XXXXXX)
   BOUNDED_MEM=$mem "$BOUNDED" "$@" 2> "$err"
   rc=$?
-  # what the command said on stderr, after it ended (the ceiling is read from it first)
+  # bounded.sh says on stderr when it could not make the ceiling: read before the rest
+  grep -q "runs UNBOUNDED" "$err" && unbounded=1
+  # what the command said on stderr, after it ended
   cat "$err" >&2
-  if grep -q "UNBOUNDED" "$err"; then
-    rm -f "$err"
+  rm -f "$err"
+  if [ "$unbounded" = 1 ]; then
     { echo "the ceiling was not applied to: $*"; } >> "$CEILING_REFUSED"
     echo "REFUSED: the ceiling was not applied to: $* (nothing more runs, and the run is no evidence)" >&2
     # in the shell of the script this ends it; in a subshell of a pipe the fact is kept
     [ "$BASHPID" = "$$" ] && exit 97
     return 97
   fi
-  rm -f "$err"
   return $rc
 }
 
+# What this run left running. A process that carries the mark of the run in its environment
+# was started by it, directly or not (a console, the loopback it serves, a simulator of the
+# legacy), whatever its cgroup: the scopes of bounded.sh are siblings of the shell's, and
+# other lanes run consoles and simulators with the same names. The shell that calls and its
+# caller carry the mark too: they are left out.
 left_running() {
-  local mine pid pids=""
-  mine=$(cut -d: -f3 /proc/self/cgroup 2>/dev/null)
-  for pid in $(pgrep -u "$(id -u)" -f "examples/loopback|loopback_console[.]py|micropython_unix" 2>/dev/null); do
-    case "$(cut -d: -f3 "/proc/$pid/cgroup" 2>/dev/null)" in
-      "$mine"|"$mine"/*) pids="$pids $pid";;
-    esac
+  local pid pids=""
+  for pid in $(pgrep -u "$(id -u)" 2>/dev/null); do
+    [ "$pid" = "$$" ] && continue
+    [ "$pid" = "$PPID" ] && continue
+    if tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null | grep -q -x "SPECTE_LANE_RUN=$SPECTE_LANE_RUN"; then
+      pids="$pids $pid"
+    fi
   done
   pids=${pids# }
   if [ -z "$pids" ]; then
     echo "nothing"
   else
-    for pid in $pids; do ps -o pid=,etimes=,args= -p "$pid" 2>/dev/null | cut -c1-140; done
+    for pid in $pids; do ps -o pid=,etimes=,args= -p "$pid" 2>/dev/null | cut -c1-150; done
   fi
 }

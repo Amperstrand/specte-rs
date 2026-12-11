@@ -345,6 +345,18 @@ pub fn recommended_type(derivation: &str) -> Option<&'static str> {
     None
 }
 
+/// The number typed on a numeric screen, as the legacy reads it (`int(text)`: a number as
+/// large as was typed). Digits alone are a number; one too large for the model to hold is
+/// the largest it holds: the legacy refuses an account number and an index of BIP-85 from
+/// 2^31 on, and so the model does (`saves`), where a number read as zero was written as the
+/// file of the account or the index 0, with a success shown. Anything else is `None`.
+pub fn typed_number(text: &str) -> Option<i64> {
+    if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    Some(text.parse::<i64>().unwrap_or(i64::MAX))
+}
+
 /// The derivation the custom derivation screen of the legacy application builds from the keys
 /// typed on its keyboard (DerivationScreen.cb): a key is added, except that "h" after a digit
 /// adds "h/", and "/" is added only after a digit or an "h". The same rule as typed_path in the
@@ -1799,8 +1811,9 @@ impl Model {
                         "changed" => Val::Bool(true),
                         "-1" => Val::Int(self.int_var("attempts_left") - 1),
                         "attempts_max" => Val::Int(self.int_var("attempts_max")),
-                        "account_input or 0" => Val::Int(self.str_var("account_input").parse::<i64>().unwrap_or(0)),
-                        "account_input or account" => Val::Int(self.str_var("account_input").parse::<i64>().map(|v| if self.str_var("account_input").is_empty() { self.int_var("account") } else { v }).unwrap_or_else(|_| self.int_var("account"))),
+                        "account_input or 0" => Val::Int(typed_number(&self.str_var("account_input")).unwrap_or(0)),
+                        "account_input or account" => Val::Int(typed_number(&self.str_var("account_input"))
+                            .unwrap_or_else(|| self.int_var("account"))),
                         "m/$text" => Val::Str(typed_path(&self.str_var("account_input"))),
                         "12 + 6*item for mnemonics" => Val::Int(12 + 6 * self.int_var("bip85.item")),
                         "derived" => Val::Str("derived mnemonic".into()),

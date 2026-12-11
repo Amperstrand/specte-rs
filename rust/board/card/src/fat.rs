@@ -66,7 +66,17 @@ impl<B> Slot<B> {
 ///
 /// Never a file of the name that is part old and part new, and never a part of the new one
 /// under the name: `a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one`, in the
-/// tests of the crate, puts the device back as it was after each block of a save. A
+/// tests of the crate, puts the device back as it was after each block of a save.
+///
+/// **A directory without room.** The root directory of FAT12 and FAT16 has a fixed count of
+/// entries, and a file takes two to four of them (`fatfs` writes its long name and a short
+/// one): it is full long before the clusters are. A save that does not go in is a card
+/// without room, said before the data is written; a file the card holds is not removed for
+/// it, and stays as it is (the legacy truncates it where it is, and goes on). Where the
+/// directory has fewer free entries than the name needs, `fatfs` may have written part of
+/// the long name when it stops: an entry that belongs to no file, which `fsck` reports and
+/// takes back, and no file is touched.
+///
 /// A temporary file that a loss of power left is removed before the next write of that
 /// name; nothing else touches it.
 pub struct Fat<B: BlockDevice> {
@@ -151,9 +161,9 @@ impl<B: BlockDevice> Fat<B> {
     }
 
     /// The name a file is written under before it is put under its own: `tmp` for its
-    /// extension (`Default.tmp` for `Default.json`). The entries of the directory it needs are those of the name or fewer, so
-    /// that a card whose root directory is full still replaces a file it holds: the entries
-    /// of the old file are enough for the temporary one.
+    /// extension (`Default.tmp` for `Default.json`). The entries of the directory it needs
+    /// are those of the name or fewer: a directory with room for the name has room for the
+    /// save.
     pub fn temporary(name: &str) -> String {
         let with_tmp = match name.rfind('.') {
             Some(at) if at > 0 => format!("{}.tmp", &name[..at]),
@@ -178,20 +188,12 @@ impl<B: BlockDevice> Fat<B> {
         // what a loss of power left of an earlier save of this name
         let _ = root.remove(&temp);
         // The root directory of FAT12 and FAT16 has a fixed count of entries, and a file
-        // needs one (more when its name is long): with none free, `fatfs`
-        // takes the directory for ended and writes its entry past it, where nothing takes
-        // the write (`WriteZero`). The file does not go in: that is a card without room. A file the card holds is replaced
-        // all the same, as the legacy truncates it where it is (`sd.open(filename, "w")`):
-        // the old file goes first, and the window with no file of the name is one the
-        // doc comment of the crate names.
-        let mut file = match root.create_file(&temp) {
-            Ok(file) => file,
-            Err(error) if error.kind() == ErrorKind::WriteZero && is_file(&root, name)? => {
-                root.remove(name)?;
-                root.create_file(&temp).map_err(directory_full)?
-            }
-            Err(error) => return Err(directory_full(error)),
-        };
+        // takes two to four of them: with too few free, `fatfs` takes the directory for
+        // ended and writes past it, where nothing takes the write (`WriteZero`). The file
+        // does not go in: that is a card without room. Nothing was removed before this
+        // point: a file the card holds stays as it is (the doc comment of the crate says
+        // what the legacy does there).
+        let mut file = root.create_file(&temp).map_err(directory_full)?;
         file.truncate()?;
         let written = file.write_all(data).and_then(|()| file.flush());
         drop(file);
@@ -206,8 +208,8 @@ impl<B: BlockDevice> Fat<B> {
 
 /// The error of a directory without a free entry, as the error `fatfs` gives when no
 /// cluster is left (src/table.rs): the card has no room either way, and `failed` reads it so.
-/// A device that failed under the filesystem is still read as that (`io_error` comes first
-/// there).
+/// A volume whose flag says that a read or a write failed under the filesystem is still read
+/// as that (`io_error` comes first there).
 fn directory_full(error: io::Error) -> io::Error {
     if error.kind() == ErrorKind::WriteZero {
         io::Error::new(io::ErrorKind::Other, "No space left on device")

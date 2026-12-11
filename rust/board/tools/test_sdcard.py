@@ -303,11 +303,11 @@ class TheCardOfTheLoopback(unittest.TestCase):
 
     def test_a_full_root_directory_shows_no_room_and_the_card_stays_clean(self):
         # The root directory of FAT12 and FAT16 holds a fixed count of entries (512 on this
-        # image): a card can take no new file while its clusters are free. It is filled from
-        # the host with empty files, an entry each, with `Default.json` among them. A new
-        # file is refused by the device with the error of a card without room; `Default.json`
-        # is replaced all the same, as the legacy truncates it where it is. The card is as it
-        # was, and clean.
+        # image), and a file takes two or more: a card can take no new file while its
+        # clusters are free. It is filled from the host with empty files, an entry each,
+        # with `Default.json` among them, old. A new file is refused by the device with the
+        # error of a card without room; so is the replacement of `Default.json`, which stays
+        # as it was (the legacy truncates it where it is). The card is as it was, and clean.
         if not legacy_there():
             self.skipTest(f"the tree of the legacy is not at {legacy_files.ROOT}")
         image = self.image()
@@ -334,13 +334,13 @@ class TheCardOfTheLoopback(unittest.TestCase):
             prompt = TO["wallet"](loop)
             self.assertEqual(prompt["title"], "Overwrite?")
             alert = loop.click("Confirm")
-            self.assertEqual(alert["title"], "Success!", "a file the card holds is replaced")
+            self.assertEqual((alert["title"], alert["message"]), ("Unknown error", "the card is full"), "the replacement does not go in either")
             # the way back from here shows the export of the wallet twice: an eighth stale
             # push, on main (#188), which is not of this test
         finally:
             loop.close()
         self.assertEqual([entry.name for entry in sdcard.list_(image)], [entry.name for entry in held])
-        self.assertEqual(sdcard.cat(image, "Default.json"), legacy_files.files_of()["Default.json"])
+        self.assertEqual(sdcard.cat(image, "Default.json"), b"old", "the file the card holds is as it was")
         self.assertEqual(sdcard.fsck(image)[0], 0)
 
     def test_without_a_card_the_saves_show_the_error_of_the_legacy(self):

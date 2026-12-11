@@ -27,6 +27,8 @@ export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4} PYTHONDONTWRITEBYTECODE=1
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/specte-virt/target/storage}
 : "${SPECTER_LEGACY_ROOT:?set SPECTER_LEGACY_ROOT (legacy_root.sh makes a root)}"
 ceiling_needed
+command -v ss > /dev/null || { echo "REFUSED: ss is needed to end a console by its port" >&2; exit 2; }
+LOOPBACK_OF_RUN=$WORK/
 if [ "$(readlink -f "$A_TARGET")" = "$(readlink -f "$CARGO_TARGET_DIR")" ]; then
   echo "REFUSED: A_TARGET ($A_TARGET) is the build directory of the checkout: the loopback of A would take the place of the one of the head" >&2
   exit 2
@@ -56,7 +58,8 @@ cd "$CHECKOUT" || exit 1
 # The console on a port is the process that listens on 127.0.0.1 and that port. It is not
 # the job the script started: `under` runs it in a subshell, and the PID of the job is the
 # subshell's (on 2026-12-10 four consoles stayed on their ports after the run for that
-# reason). The port is taken before the run begins, so only the console of this run is on it.
+# reason). The port is looked at before the run begins, not taken: a console is ended only if its
+# command line is the console of this run.
 listener_of() {
   ss -ltnp 2>/dev/null | awk -v port="$1" '$4 == "127.0.0.1:" port' | sed -n 's/.*pid=\([0-9][0-9]*\).*/\1/p' | head -1
 }
@@ -64,6 +67,11 @@ stop_port() {
   local pid
   pid=$(listener_of "$1")
   [ -n "$pid" ] || return 0
+  # only a console of this run is ended: the port is looked at before the run, not taken
+  case "$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)" in
+    *loopback_console.py*"$LOOPBACK_OF_RUN"*) ;;
+    *) echo "REFUSED: the process on the port $1 (pid $pid) is not a console of this run: left alone" >&2; return 1;;
+  esac
   kill "$pid" 2>/dev/null
   for _ in 1 2 3 4 5 6 7 8 9 10; do
     kill -0 "$pid" 2>/dev/null || return 0

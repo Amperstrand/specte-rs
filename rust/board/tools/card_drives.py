@@ -82,8 +82,9 @@ def back_from_account(click, screen) -> None:
 
 
 def to_range_save(click, command, first: str, last: str, choice: str = "Specter-DIY (plaintext)") -> dict:
-    """"Export multiple accounts": the first and the last account on two numeric screens, then
-    the format (src/apps/xpubs/xpubs.py:111-135). The legacy takes the smaller first."""
+    """The way of "Export multiple accounts": the first and the last account on two numeric
+    screens, then the format (src/apps/xpubs/xpubs.py:111-135). The legacy takes the smaller
+    first."""
     click("Master public keys")
     click("Export multiple accounts")
     _entry(click, command, first)

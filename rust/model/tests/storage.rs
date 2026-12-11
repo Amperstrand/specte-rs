@@ -494,7 +494,7 @@ fn a_range_of_accounts() {
 
 /// The rest of the ways of a range with files there: a Confirm is followed by the question
 /// for the next file that is there; the alert comes whatever was left, as the legacy shows
-/// it (src/apps/xpubs/xpubs.py:196-206); its Close ends the app (:139, `return False`); the
+/// it (src/apps/xpubs/xpubs.py:196-206); its OK ends the app (:139, `return False`); the
 /// one file of Specter-DIY asks once (:180-184); Back gives the format None, and its files
 /// ask too (:175, :196-199 through `save_all_to_sd`).
 #[test]
@@ -594,20 +594,45 @@ fn what_the_legacy_refuses_writes_nothing() {
     click(&mut model, "OK");
     assert_eq!(model.state, "menu.main");
 
-    // an index of BIP-85 from 2^31 on: the app checks nothing and the embit raises
+    // an index of BIP-85 from 2^31 on: the app checks nothing and the embit raises. An
+    // entry too large for the model to hold is read as what it is (the largest it holds),
+    // not as zero: the file of the index 0 was written for it, with a success shown
+    for entry in ["4294967297", "99999999999999999999"] {
+        let (mut model, held) = model_with(&spec, "boot", Told::default());
+        to_main_menu(&mut model, &spec);
+        click(&mut model, "Deterministic derivation (BIP-85)");
+        click(&mut model, "12-word mnemonic");
+        assert_eq!(model.state, "numeric.bip85_index");
+        for digit in entry.chars() {
+            model.act(&Action::Digits(digit.to_string())).expect("a digit");
+        }
+        model.act(&Action::Key(OK.to_string())).expect("the key of the entry");
+        assert_eq!(model.state, "bip85.mnemonic", "{entry}");
+        let shown = click(&mut model, "Save to SD card");
+        assert_eq!(error(&model, &shown), ("dyn.error", "Unknown error", "ValueError: Path elements must be less than 2^31"), "{entry}");
+        assert!(held.writes().is_empty(), "{entry}: no file for an index the legacy cannot derive");
+    }
+    // an entry too large to hold, as the first account of a range: not the current account
+    let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), "99999999999999999999", "1");
+    let shown = click(&mut model, "Specter-DIY (plaintext)");
+    assert_eq!(error(&model, &shown), ("dyn.error", "Application error", "Account number too large"));
+    assert!(held.writes().is_empty());
+
+    // one account: the app raises on its numeric screen (src/apps/xpubs/xpubs.py:93-95);
+    // the spec has no row there (#197), so the model refuses at the save
     let (mut model, held) = model_with(&spec, "boot", Told::default());
     to_main_menu(&mut model, &spec);
-    click(&mut model, "Deterministic derivation (BIP-85)");
-    click(&mut model, "12-word mnemonic");
-    assert_eq!(model.state, "numeric.bip85_index");
-    for digit in "4294967297".chars() {
+    click(&mut model, "Master public keys");
+    click(&mut model, "Change account number");
+    assert_eq!(model.state, "numeric.account");
+    for digit in "2147483648".chars() {
         model.act(&Action::Digits(digit.to_string())).expect("a digit");
     }
     model.act(&Action::Key(OK.to_string())).expect("the key of the entry");
-    assert_eq!(model.state, "bip85.mnemonic");
-    let shown = click(&mut model, "Save to SD card");
-    assert_eq!(error(&model, &shown), ("dyn.error", "Unknown error", "ValueError: Path elements must be less than 2^31"));
-    assert!(held.writes().is_empty(), "no file for an index the legacy cannot derive");
+    click(&mut model, "Export all keys for this account");
+    let shown = click(&mut model, "Cold Card (json)");
+    assert_eq!(error(&model, &shown), ("dyn.error", "Application error", "Account number too large"));
+    assert!(held.writes().is_empty(), "no file for an account the legacy refuses");
 
     // a count of bytes outside 16 to 64 is refused by the spec on its own screen, where
     // the app raises (src/apps/bip85.py:162-166; the row is recorded, `alert.bip85_bytes`):
@@ -708,7 +733,10 @@ fn a_range_too_large_is_refused_by_the_card() {
     click(&mut model, "Cold Card (json)");
     assert_eq!(model.state, "dyn.error", "a card with room for more is answered as full past the bound");
     assert_eq!(held.writes().len(), FILES_OF_ONE_SAVE, "the model stops before the card does");
-    let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), "0", "50000000");
+    // The range is four times the bound, not fifty million accounts: where the bound is put
+    // out this part ends by itself and fails on its count, it does not grow (a run at
+    // 23227ab had the part above grow under that mutant, and the ceiling killed it).
+    let (mut model, held) = to_the_format_menu_of(&spec, Told::default(), "0", &(4 * FILES_OF_ONE_SAVE as u32 - 1).to_string());
     click(&mut model, "Cold Card (json)");
     assert_eq!(model.state, "dyn.error", "a card that refuses nothing is answered as full past the bound");
     assert_eq!(held.names().len(), FILES_OF_ONE_SAVE, "the files of one save are bounded");

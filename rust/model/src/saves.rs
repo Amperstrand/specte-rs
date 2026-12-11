@@ -268,7 +268,9 @@ fn not_loaded() -> String {
 
 /// An account number from 2^31 on: the app of the xpubs refuses it with its own error,
 /// for one account on its numeric screen (src/apps/xpubs/xpubs.py:93-95) and for a range
-/// before anything is written, after the format was chosen (:172-173).
+/// before anything is written, after the format was chosen (:172-173). The spec has no row
+/// for the numeric screen (#197), so for one account the model refuses here, at the save,
+/// later than the legacy; nothing is written either way.
 fn account_too_large() -> String {
     String::from("Application error: Account number too large")
 }

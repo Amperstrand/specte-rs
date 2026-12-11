@@ -9,7 +9,7 @@
 # the card), and $HOME/specte-virt/lanes/bounded.sh (or $BOUNDED). Without a ceiling it refuses:
 # on 2026-12-10 a test of this lane grew to 19.9 GB and thrashed its host (growth/README.md).
 # Every command runs from the root of the checkout, with its output kept under $KEEP
-# (~/.specte-virt/lanes/storage-scratch by default) and summed up here; the last 60 lines
+# ($HOME/specte-virt/lanes/storage-scratch by default) and summed up here; the last 60 lines
 # are printed for a check that fails.
 set -u
 . "$(dirname "$0")/ceiling.sh"
@@ -87,6 +87,6 @@ if grep -q "cannot check the port map" "$KEEP/check-$N.log"; then
 fi
 tail -2 "$KEEP/check-$N.log" | cut -c1-200
 
-echo "== left running by this session (the loopback, its console, the simulator of the legacy): $(left_running)"
+echo "== left running by this run (by the mark of the run in the environment of the process): $(left_running | head -3 | tr '\n' ';')"
 echo "== $(date -u +%FT%TZ) failed checks:${FAILED:- none}"
 ceiling_kept && [ -z "$FAILED" ]
