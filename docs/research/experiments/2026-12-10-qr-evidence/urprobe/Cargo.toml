@@ -1,0 +1,7 @@
+[package]
+name = "urprobe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+gm65-scanner = { path = "<the checkout of Amperstrand/gm65-scanner>/crates/gm65-scanner", default-features = false }

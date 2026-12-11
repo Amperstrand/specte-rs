@@ -135,6 +135,13 @@ a fountain-coded `UR:CRYPTO-PSBT/<seq>-<len>/<fragment>`, a different frame ever
 here, `UR:BYTES/<i>OF<n>/<hash>/…` where it does not fit. The port has none of the three: no card
 on its loopback, and no screen that shows a PSBT.
 
+**The decoder of the organization takes none of these frames.** `gm65-scanner` 0.2.0 at `4af8c1b`
+(`decoder.rs`: `classify_payload`, `parse_ur_fragment`, `UrDecoder`) was run on the eleven
+(`urprobe/` beside this file; its output is `urprobe.out.txt`): all eleven are classed `PlainText`
+and none is parsed. The crate looks for `ur:` in lower case and for fragments named
+`<index>-<total>/<hash>/<data>`; the legacy writes `UR:`, and for a PSBT a fountain sequence
+`<seq>-<len>/<fragment>` whose `seq` is above `len` in eight of the ten frames read here.
+
 **The two decoders.** They agree on every picture with a code: 11 of the port, 34 of the legacy.
 The smallest module both read is 5.0 px (the legacy's 24 words in plaintext, version 8 at level L
 in 296 px); the narrowest light margin is 2.9 modules (the legacy's address code: 30 px around a
