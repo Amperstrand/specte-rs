@@ -309,8 +309,10 @@ class TheEvidence(unittest.TestCase):
 class TheExpectations(unittest.TestCase):
     def test_made_again_with_the_legacy_s_embit(self) -> None:
         embit_src = os.environ.get("SPECTER_QR_EMBIT_SRC")
-        request = {"moments": [{"name": m["name"], "expect": m["expect"]} for m in tool.moments() if m["expect"]],
-                   "words": {"test12": journey.TEST_WORDS, "words24": journey.WORDS24}, "embit_src": embit_src, "legacy_root": None}
+        # the moment of a key the device made is left out: its words differ at every run
+        request = {"moments": [{"name": m["name"], "expect": m["expect"]} for m in tool.moments()
+                               if m["expect"] and m["name"] != "xpub.generated"],
+                   "words": {"test12": journey.TEST_WORDS, "words24": journey.WORDS_24}, "embit_src": embit_src, "legacy_root": None}
         done = subprocess.run([EMBIT_PYTHON, str(HERE / "qr_expectations.py")], input=json.dumps(request), capture_output=True, text=True)
         self.assertEqual(0, done.returncode, done.stderr[-2000:])
         made = json.loads(done.stdout)["moments"]
