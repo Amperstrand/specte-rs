@@ -8,6 +8,7 @@
   python3 tools/research/mutate_model.py oreport --scratch DIR [--json OUT.json]
   python3 tools/research/mutate_model.py variants --scratch DIR --robot SUITE.robot [--jobs N] [--limit N]
   python3 tools/research/mutate_model.py vreport --scratch DIR [--json OUT.json]
+  python3 tools/research/mutate_model.py standins --record OUT.json [OUT.json ...] [--mutants FILE.json] [--out TABLE.md]
 
 The method's fallback for a missing mutation tool (Q3): a hand-made mutant set, applied to a scratch
 copy of `rust/`, judged by the tests of the crate itself.
@@ -24,15 +25,21 @@ copy of `rust/`, judged by the tests of the crate itself.
   overruns its time `build-timeout`), run (exit 0 with the test passed is `alive`; the harness
   judging the test `FAILED` is `killed`, with the failing stories read from the assertion (a step
   that went otherwise, or a stand-in the journal of `tests/fallbacks.json` does not keep), or
-  `no-story` where the assertion names none; over the time limit is `timeout`; a process that ends
-  without the harness judging the test is `no-end`). A hang and a run that never was are never a
-  kill. Each worker judges the unmutated model before its first mutant and after its last one, and
-  stops if it is not `alive`. Results are appended to `DIR/results.jsonl`; a second call judges the
-  mutants that have no verdict, and those whose verdict says nothing of them (`--again`). The verdicts
-  a stopped worker wrote before it stopped stand.
+   `no-story` where the assertion names none; over the time limit is `timeout`; a process that ends
+   without the harness judging the test is `no-end`). A hang and a run that never was are never a
+   kill. The test runs with `--nocapture`, so the journal it prints is read in every run: a killed
+   row keeps, per story that names a stand-in, what it passed through and what the journal keeps,
+   and the stand-ins of the story; a control row keeps the journal of the unmutated model.
+   Each worker judges the unmutated model before its first mutant and after its last one, and
+   stops if it is not `alive`. Results are appended to `DIR/results.jsonl`; a second call judges the
+   mutants that have no verdict, and those whose verdict says nothing of them (`--again`). The verdicts
+   a stopped worker wrote before it stopped stand.
 - `report` classifies every mutant: killed by a story of the gate suite, killed only by another
-  story, killed with no story named, timeout, no end, build timeout, alive, unviable; counts per
-  file and per operator; which stories kill what.
+   story, killed with no story named, timeout, no end, build timeout, alive, unviable; counts per
+  file and per operator; which stories kill what; and one row per kill that went through a
+  stand-in (the stories a step of which went otherwise; none: the stand-in alone killed it; the
+  stand-ins the story passed through on the mutant and not on the unmutated model), with the
+  count by story.
 - `others` takes the mutants a class of the story run leaves (`alive` by default) and runs every
   other test of the crate on each: the unit tests of the library and every integration test of
   `rust/model/tests` beside `stories`, each executable alone with one thread, then the doc tests
@@ -48,6 +55,11 @@ copy of `rust/`, judged by the tests of the crate itself.
 - `vreport` reads the variant runs: a variant kills a mutant when it `FAIL`s there, differs from its
   result on the unmutated model, and the original story still passes on the mutant. A variant that
   times out, or that never ran, is counted apart and kills nothing.
+- `standins` reads the JSON a report or an oreport wrote and writes the table by story of the
+  kills that went through a stand-in, with the stand-in named, and the line that says what the
+  record keeps: an `oreport` as it was (before the rows were kept) keeps the count alone. With
+  `--mutants`, the mutants of the tree of the record of which the record keeps no row are named
+  by file and by function.
 
 Nothing in the repository is written by the work of the tool: the scratch, the copies, the mutants,
 the results and the runs of Robot live in `DIR`, and a scratch, an output of `enumerate` or a name
@@ -96,6 +108,11 @@ FILTER = (
 )
 FAIL_LINE = re.compile(r"^  - (\S+) step \d+: ", re.M)
 STANDIN_LINE = re.compile(r"^  - (\S+) passes through \d+ stand-ins", re.M)
+# the two lines the journal writes of a story: what it passed through, and what it keeps
+STANDIN_MORE = re.compile(r"^  - (\S+) passes through (\d+) stand-ins; tests/fallbacks\.json keeps (\d+)", re.M)
+STANDIN_FEWER = re.compile(r"^  - (\S+) passes through (\d+) stand-ins now, fewer than the (\d+) in tests/fallbacks\.json", re.M)
+# a line of the journal the test prints: the story, the step, the kind, the call of the wallet, what was asked for
+JOURNAL_LINE = re.compile(r"^stand-in\t(\S+)\t(\S+)\t(\S+)\t(\S+)\t(.*)$", re.M)
 KILLED_BUILD = re.compile(r"signal: *\d+|SIGKILL|SIGTERM|out of memory", re.I)
 # what a second call takes again: the outcomes that say nothing of the mutant
 AGAIN = ["no-end", "build-timeout"]
@@ -548,22 +565,32 @@ def build(cwd: Path, env: dict, args: list[str], package: str = PACKAGE):
 def run_test(exe: str, env: dict, timeout: int, story: str | None = None) -> dict:
     """The story replay run alone: outcome, the stories its assertion names (`failing`: a step
     that went otherwise; `standins`: a stand-in the journal of `tests/fallbacks.json` does not
-    keep), seconds and detail. `killed` only where the harness judged the test FAILED and the
-    assertion names a story, in a line of either kind; `no-story` where it judged it FAILED and
-    none is named (the test panicked); `no-end` where the process ended without a verdict; `timeout`."""
+    keep; `steps`: those of `failing` a step of which went otherwise), seconds and detail.
+    `killed` only where the harness judged the test FAILED and the assertion names a story, in
+    a line of either kind (more stand-ins than the journal keeps, or fewer); `no-story` where it
+    judged it FAILED and none is named (the test panicked); `no-end` where the process ended
+    without a verdict; `timeout`. The journal the test prints is read too (`--nocapture`, so a
+    story that passes prints it): `counts` is {story: [what it passed through, what the journal
+    keeps]} as the assertion names them, and `lines` {story: [[kind, call, what], ...]}, the
+    same stand-in asked for again being one line, as the test counts it."""
     e = dict(env)
     if story:
         e["SPECTE_MUTANT_STORY"] = story
     else:
         e.pop("SPECTE_MUTANT_STORY", None)
     t0 = time.time()
-    rec = {"failing": [], "standins": [], "detail": ""}
+    rec = {"failing": [], "standins": [], "steps": [], "counts": {}, "lines": {}, "detail": ""}
     try:
-        p = subprocess.run([exe, "--test-threads=1"], capture_output=True, text=True, timeout=timeout, env=e)
+        p = subprocess.run([exe, "--test-threads=1", "--nocapture"], capture_output=True, text=True, timeout=timeout, env=e)
     except subprocess.TimeoutExpired:
         return dict(rec, outcome="timeout", seconds=time.time() - t0)
     out = p.stdout + p.stderr
     rec["seconds"] = time.time() - t0
+    for m in JOURNAL_LINE.finditer(out):
+        line = [m.group(3), m.group(4), m.group(5)]
+        story = rec["lines"].setdefault(m.group(1), [])
+        if line not in story:
+            story.append(line)
     verdicts = verdicts_of(out)
     passed = [m for m in RESULT_LINE.finditer(out) if m.group(1) == "ok" and int(m.group(2)) > 0]
     if p.returncode == 0 and passed and not [v for v in verdicts.values() if v == "FAILED"]:
@@ -574,9 +601,11 @@ def run_test(exe: str, env: dict, timeout: int, story: str | None = None) -> dic
         return dict(rec, outcome="no-end")
     failing = sorted({m.group(1) for m in FAIL_LINE.finditer(out)})
     standins = sorted({m.group(1) for m in STANDIN_LINE.finditer(out)})
+    for pattern in (STANDIN_MORE, STANDIN_FEWER):
+        rec["counts"].update({m.group(1): [int(m.group(2)), int(m.group(3))] for m in pattern.finditer(out)})
     if not failing and not standins:
         return dict(rec, outcome="no-story")
-    return dict(rec, outcome="killed", failing=failing + [s for s in standins if s not in failing], standins=standins)
+    return dict(rec, outcome="killed", failing=failing + [s for s in standins if s not in failing], standins=standins, steps=failing)
 
 
 def first_not_alive(exe: str, env: dict, stories: list[str], timeout: int, most: int = 3) -> list[str]:
@@ -699,7 +728,12 @@ def cmd_run(a: argparse.Namespace) -> int:
             if got["outcome"] in ("timeout", "no-story", "no-end"):
                 # a hang, a panic, a run without an end: name the first stories that do not pass alone
                 rec["first_not_alive"] = first_not_alive(exes[STORIES], env, stories, a.story_timeout)
-            rec.update(outcome=got["outcome"], failing=got["failing"], standins=got["standins"], detail=got["detail"])
+            rec.update(outcome=got["outcome"], failing=got["failing"], standins=got["standins"], steps=got["steps"], detail=got["detail"])
+            if got["standins"]:
+                # what each story named passed through on the mutant, and the counts the assertion gave
+                rec["through"] = {s: {"counts": got["counts"].get(s), "lines": got["lines"].get(s, [])} for s in got["standins"]}
+            if m is None and got["outcome"] == "alive":
+                rec["journal"] = got["lines"]  # the stand-ins of the unmutated model, by story
             return rec
 
         rec = judge(None)
@@ -768,6 +802,162 @@ def record_stopped(*paths: Path) -> int:
     return 0
 
 
+# ----------------------------------------------------------------------------------------------
+# the kills that went through a stand-in
+# ----------------------------------------------------------------------------------------------
+def unmutated_journal(S: Path) -> dict:
+    """The stand-ins of the unmutated model by story, as the first control of the story run that
+    printed them keeps them: {} where none did (a record made before the tool kept the journal)."""
+    return next((r["journal"] for r in read_jsonl(S / "results.jsonl") if is_control(r["id"]) and r.get("journal")), {})
+
+
+def standin_name(line) -> str:
+    """A stand-in as the journal names it: its kind, the call of the wallet, what was asked for."""
+    kind, asked, what = (list(line) + ["", "", ""])[:3]
+    return " ".join(x for x in (kind, asked, " ".join(str(what).split())[:60]) if x)
+
+
+def standin_kills(recs: list[dict], journal: dict | None = None, mutants: dict | None = None) -> list[dict]:
+    """One row per mutant the stories killed through a stand-in, in the order of the files: the
+    class, every story the assertion named (`failing`), those a step of which went otherwise
+    (`steps`), those that passed through a number of stand-ins the journal does not keep
+    (`standins`), and `alone`: no step of any story went otherwise, the stand-in killed it. Per
+    story of `standins`, `through`: what it passed through and what the journal keeps (the two
+    numbers of the assertion), and against the unmutated model the stand-ins `added` and `gone`;
+    None where the record keeps neither the lines nor the journal."""
+    rows = []
+    for r in recs:
+        if not r.get("standins"):
+            continue
+        m = (mutants or {}).get(r["id"], {})
+        standins = list(r["standins"])
+        steps = r.get("steps", [s for s in r.get("failing", []) if s not in standins])
+        through = {}
+        for s in standins:
+            t = (r.get("through") or {}).get(s) or {}
+            lines, base = t.get("lines"), (journal.get(s, []) if journal else None)
+            both = lines is not None and base is not None
+            through[s] = {
+                "went_through": (t.get("counts") or [None, None])[0],
+                "keeps": (t.get("counts") or [None, None])[1],
+                "added": [l for l in lines if l not in base] if both else None,
+                "gone": [l for l in base if l not in lines] if both else None,
+            }
+        rows.append({"id": r["id"], "file": r["file"], "line": r["line"], "col": r.get("col"), "kind": r["kind"],
+                     "orig": m.get("orig"), "repl": m.get("repl"), "text": m.get("text"), "function": function_of(r["file"], r["line"]),
+                     "class": r["class"], "failing": r.get("failing", []), "steps": steps, "standins": standins,
+                     "alone": not steps, "through": through})
+    return sorted(rows, key=lambda r: (r["file"], r["line"], r["col"] or 0, r["kind"]))
+
+
+def standin_by_story(rows: list[dict]) -> dict:
+    """The rows by the story that names the stand-in, the most kills first: `kills` through it;
+    `no_step` of them name no step of a story; `alone` of them name it and nothing else; by
+    class; `passed_through`: {what it passed through / what the journal keeps: kills}; `added`
+    and `gone`: {the stand-in: kills}, where the record keeps them."""
+    table: dict = {}
+    for r in rows:
+        for s in r["standins"]:
+            d = table.setdefault(s, {"kills": 0, "no_step": 0, "alone": 0, "killed-gate": 0, "killed-other": 0,
+                                     "passed_through": {}, "added": {}, "gone": {}})
+            d["kills"] += 1
+            d["no_step"] += int(r["alone"])
+            d["alone"] += int(r["failing"] == [s])
+            if r["class"] in d:
+                d[r["class"]] += 1
+            t = r["through"][s]
+            if t["went_through"] is not None:
+                key = f"{t['went_through']}/{t['keeps']}"
+                d["passed_through"][key] = d["passed_through"].get(key, 0) + 1
+            for key, lines in (("added", t["added"]), ("gone", t["gone"])):
+                for l in lines or []:
+                    d[key][standin_name(l)] = d[key].get(standin_name(l), 0) + 1
+    return dict(sorted(table.items(), key=lambda kv: (-kv[1]["kills"], -kv[1]["alone"], kv[0])))
+
+
+def standin_line(rows: list[dict]) -> str:
+    """One line on the kills that went through a stand-in: how many, how many name no step of a
+    story, how many stories they name."""
+    return (f"kills through a stand-in: {len(rows)}; no step of a story otherwise: {sum(r['alone'] for r in rows)}; "
+            f"stories named: {len({s for r in rows for s in r['standins']})}")
+
+
+def standins_of(record: dict) -> dict:
+    """What a record keeps of the kills that went through a stand-in: `rows` (one row per kill in
+    a record written since the rows are kept; those of `by_class`, their lists cut at six, in a
+    `report` as it was; none in an `oreport` as it was, which keeps the count alone), the `count`
+    it gives, and the mutants killed under the stories by class."""
+    classes = record.get("classes") or record.get("mutants", {}).get("under_the_stories") or {}
+    killed = {c: classes.get(c, 0) for c in KILLED}
+    rows = record.get("kills_through_a_stand_in")
+    keeps = "one row per kill"
+    if not isinstance(rows, list):
+        keeps = "none: the count alone" if "by_class" not in record else "the rows of `by_class`, their lists cut at six"
+        rows = []
+        for c in KILLED:
+            for r in (record.get("by_class") or {}).get(c, []):
+                if r.get("standins"):
+                    rows.append({**r, "class": c, "steps": [s for s in r["failing"] if s not in r["standins"]],
+                                 "through": {s: {"went_through": None, "keeps": None, "added": None, "gone": None} for s in r["standins"]}})
+    for r in rows:
+        r["alone"] = not r["steps"]
+    return {"killed": killed, "killed_total": sum(killed.values()), "keeps": keeps, "rows": rows,
+            "count": record.get("story_kills_through_a_stand_in") if keeps.startswith("none") else len(rows), "by_story": standin_by_story(rows)}
+
+
+def killed_without_a_row(record: dict, mutants: list[dict]) -> list[dict]:
+    """The mutants of the list of which the record keeps no row: everything enumerated, less every
+    row it keeps (under the stories or under every test) and its unviable. In an `oreport` as it
+    was, they are the mutants killed under the stories."""
+    kept = {r["id"] for r in record.get("rows", [])} | {u["id"] for u in record.get("unviable", [])}
+    kept |= {r["id"] for rows in record.get("by_class", {}).values() for r in rows}
+    return [m for m in mutants if m["id"] not in kept]
+
+
+def _tally(items: list, key) -> str:
+    """`key(item) count` for each item, the most first."""
+    n: dict = {}
+    for it in items:
+        n[key(it)] = n.get(key(it), 0) + 1
+    return ", ".join(f"`{k}` {v}" for k, v in sorted(n.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def standin_markdown(name: str, got: dict, unnamed: list[dict] | None = None) -> str:
+    """The table by story of the kills that went through a stand-in, from what one record keeps,
+    with the line that says what the record keeps."""
+    killed = ", ".join(f"{c} {n}" for c, n in got["killed"].items() if n)
+    out = [f"Read from `{name}` by `tools/research/mutate_model.py standins`: {got['killed_total']} mutants killed under the stories ({killed}); "
+           f"through a stand-in: {got['count']}; rows of them the record keeps: {len(got['rows'])} ({got['keeps']}).", "",
+           "| story | kills through it | no step of a story otherwise | it alone | gate, other | passed through / the journal keeps | the stand-ins the kills added | the stand-ins the kills lost |",
+           "|---|---|---|---|---|---|---|---|"]
+
+    def counts(d: dict) -> str:
+        return ", ".join(f"`{k}` ×{v}" for k, v in sorted(d.items(), key=lambda kv: (-kv[1], kv[0])))
+
+    for story, d in got["by_story"].items():
+        out.append(f"| `{story}` | {d['kills']} | {d['no_step']} | {d['alone']} | {d['killed-gate']}, {d['killed-other']} | "
+                   f"{counts(d['passed_through'])} | {counts(d['added'])} | {counts(d['gone'])} |")
+    if unnamed is not None:
+        out += ["", f"Of the mutants of the list given with `--mutants`, {len(unnamed)} have no row in the record: "
+               + _tally(unnamed, lambda m: m["file"]) + "; by function: " + _tally(unnamed, lambda m: function_of(m["file"], m["line"])) + "."]
+    return "\n".join(out)
+
+
+def cmd_standins(a: argparse.Namespace) -> int:
+    """The table by story of the kills that went through a stand-in, one section per record the
+    reports wrote; nothing is written inside the checkout."""
+    mutants = json.loads(Path(a.mutants).read_text(encoding="utf-8")) if a.mutants else None
+    text = "\n\n".join(standin_markdown(Path(p).name, standins_of(json.loads(Path(p).read_text(encoding="utf-8"))),
+                                        killed_without_a_row(json.loads(Path(p).read_text(encoding="utf-8")), mutants) if mutants is not None else None) for p in a.record) + "\n"
+    if a.out:
+        a.out = outside_root(a.out, "--out")
+        a.out.write_text(text, encoding="utf-8")
+        print(f"written {a.out}")
+    else:
+        print(text, end="")
+    return 0
+
+
 def cmd_report(a: argparse.Namespace) -> int:
     S = a.scratch
     recs = judged_rows(S / "results.jsonl")
@@ -800,6 +990,8 @@ def cmd_report(a: argparse.Namespace) -> int:
     print(f"  gate stories that fail on no mutant: {len(idle)}")
     top = sorted(kills.items(), key=lambda kv: -kv[1])[:5]
     print("  most failing stories: " + ", ".join(f"{s}={k}" for s, k in top))
+    sk = standin_kills(recs, unmutated_journal(S), mutants)
+    print("  " + standin_line(sk))
     judged = {r["id"] for r in recs}
     if [i for i in mutants if i not in judged]:
         print(f"  {sum(1 for i in mutants if i not in judged)} mutant(s) of the list have no verdict here: {len(recs)} of {len(mutants)} do", file=sys.stderr)
@@ -850,6 +1042,9 @@ def cmd_report(a: argparse.Namespace) -> int:
             "counts": counts,
             "story_kills": dict(sorted(kills.items(), key=lambda kv: (-kv[1], kv[0]))),
             "kills_that_name_a_stand_in": sorted(r["id"] for r in recs if r.get("standins")),
+            "kills_through_a_stand_in": sk,
+            "kills_through_a_stand_in_by_story": standin_by_story(sk),
+            "the_journal_of_the_unmutated_model": unmutated_journal(S),
             "gate_stories_killing_no_mutant": idle,
             "stories_the_only_killer": dict(sorted(alone.items(), key=lambda kv: (-kv[1], kv[0]))),
             "by_class": {
@@ -1161,6 +1356,8 @@ def cmd_oreport(a: argparse.Namespace) -> int:
         print(f"  {f}: " + "  ".join(f"{c}={by_file[f][c]}" for c in OTHER_CLASSES if by_file[f].get(c)))
     top = sorted(killing.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
     print("  tests that fail on the most mutants: " + ", ".join(f"{t}={k}" for t, k in top))
+    sk = standin_kills(recs, unmutated_journal(S), mutants)
+    print("  " + standin_line(sk))
     if a.json:
         a.json = outside_root(a.json, "--json")
         summary = {
@@ -1173,7 +1370,10 @@ def cmd_oreport(a: argparse.Namespace) -> int:
                  "detail": " ".join(str(r.get("detail", "")).split())[:200]}
                 for r in sorted(recs, key=lambda r: (r["file"], r["line"], r.get("col", 0), r["kind"])) if r["class"] == "unviable"
             ],
-            "story_kills_through_a_stand_in": sum(1 for r in recs if r.get("standins")),
+            "story_kills_through_a_stand_in": len(sk),
+            "kills_through_a_stand_in": sk,
+            "kills_through_a_stand_in_by_story": standin_by_story(sk),
+            "the_journal_of_the_unmutated_model": unmutated_journal(S),
             "mutants_of_the_list_without_a_verdict_under_the_stories": len(mutants) - len(recs),
             "unmutated_model": {"start": (control or {}).get("outcome"), "ran": (control or {}).get("ran"), "total": (control or {}).get("total")},
             "tests_beside_the_stories": {"total": (control or {}).get("total"), "ignored": (control or {}).get("ignored"), "binaries": list((rows[0].get("binaries") or {}).keys())},
@@ -1469,6 +1669,12 @@ def main() -> int:
     )
     p.add_argument("--json", type=Path)
     p.set_defaults(fn=cmd_vreport)
+
+    p = sub.add_parser("standins")
+    p.add_argument("--record", type=Path, nargs="+", required=True, help="the JSON a report or an oreport wrote")
+    p.add_argument("--mutants", type=Path, help="the list `enumerate` wrote for the tree of the record: the mutants of it of which the record keeps no row are named")
+    p.add_argument("--out", type=Path, help="where to write the table; the screen by default, and refused inside the repository")
+    p.set_defaults(fn=cmd_standins)
 
     a = ap.parse_args()
     try:

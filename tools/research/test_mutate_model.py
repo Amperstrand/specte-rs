@@ -11,8 +11,11 @@ The fake cargo answers from `FAKE_CARGO` (`ok`, `error`, `error-on-mutant`, `han
 `FAKE_MUT` once the sources of the worker differ from the checkout (`pass`, `fail`, `fail-story`,
 `standin`, `panic`, `hang`, `crash`), and from `FAKE_CONTROL` on the unmutated model
 (`FAKE_END_CONTROL` for its second run, the last). A fake Robot writes what the harness writes
-against its working directory (`MUTATE_MODEL_PROBE/`).
+against its working directory (`MUTATE_MODEL_PROBE/`). The stories executable that prints the
+journal of the stand-ins is `FAKE_JOURNAL` (on a mutant, `FAKE_JOURNAL` gives what its kill
+names: `standin`, `one`, `edge`, `step-and-standin`), and writes its arguments to `FAKE_ARGS`.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -99,8 +102,13 @@ w = os.path.dirname(os.environ.get("CARGO_TARGET_DIR", "/none/target"))
 pristine = os.environ["FAKE_PRISTINE"]
 src = os.path.join(w, "rust", "model", "src")
 tests = {"stories": ["stories_replay_in_the_model"], "specte_model": ["lib_alpha", "lib_beta"],
-         "crypto": ["crypto_alpha", "crypto_beta"], "session_authz": ["authz_alpha", "authz_beta"]}[me]
-victim = tests[-1]
+         "crypto": ["crypto_alpha", "crypto_beta"], "session_authz": ["authz_alpha", "authz_beta"],
+         "storage": ["storage_alpha", "storage_beta"], "ways_back": ["ways_back_alpha", "ways_back_beta"]}[me]
+# `storage` and `ways_back` came with #172 and #210: they list their tests only under FAKE_EXTRA_TESTS,
+# so the counts the other tests assert are those of the four executables they were written with
+if me in ("storage", "ways_back") and not os.environ.get("FAKE_EXTRA_TESTS"):
+    tests = []
+victim = tests[-1] if tests else None
 def mutated():
     for f in os.listdir(pristine):
         p = os.path.join(src, f)
@@ -171,6 +179,46 @@ sys.exit(101 if bad else 0)
 
 ROBOT_TESTS = ["wallets.rename", "wallets.rename.drop_text"]
 
+# The stories executable as the journal makes it: the stand-ins it prints, and what a kill that
+# went through a stand-in says (more than the journal keeps, and fewer).
+FAKE_JOURNAL = r'''#!/usr/bin/env python3
+import os, sys
+w = os.path.dirname(os.environ.get("CARGO_TARGET_DIR", "/none/target"))
+pristine = os.environ["FAKE_PRISTINE"]
+src = os.path.join(w, "rust", "model", "src")
+mutated = any(os.path.isfile(os.path.join(src, f)) and open(os.path.join(src, f), "rb").read() != open(os.path.join(pristine, f), "rb").read()
+              for f in os.listdir(pristine))
+open(os.environ["FAKE_ARGS"], "a").write(" ".join(sys.argv[1:]) + "\n")
+mode = os.environ.get("FAKE_JOURNAL", "standin")
+JOURNAL = [("crawl.011", "setup", "recorded", "generate", ""), ("crawl.011", "2", "recorded", "generate", ""),
+           ("crawl.013", "2", "recorded", "answer", "xpub"), ("crawl.013", "5", "recorded", "generate", "")]
+MUTANT = {"standin": [("crawl.011", "setup", "recorded", "generate", ""), ("crawl.011", "2", "recorded", "generate", ""),
+                      ("crawl.011", "5", "placeholder", "wallet_address", "Default"), ("crawl.013", "2", "recorded", "answer", "xpub")],
+          "one": [("crawl.011", "setup", "recorded", "generate", ""), ("crawl.011", "2", "recorded", "generate", "")],
+          "edge": [("edge.007", "2", "recorded", "generate", "")],
+          "step-and-standin": [("crawl.011", "setup", "recorded", "generate", ""), ("crawl.011", "2", "recorded", "generate", ""),
+                               ("crawl.011", "5", "placeholder", "wallet_address", "Default"), ("crawl.013", "2", "recorded", "answer", "xpub")]}
+LINES = {"standin": "  - crawl.011 passes through 3 stand-ins; tests/fallbacks.json keeps 2\n"
+                    "  - crawl.013 passes through 1 stand-ins now, fewer than the 2 in tests/fallbacks.json: lower it there\n",
+         "one": "  - crawl.011 passes through 2 stand-ins; tests/fallbacks.json keeps 1\n",
+         "edge": "  - edge.007 passes through 7 stand-ins; tests/fallbacks.json keeps 6\n",
+         "step-and-standin": "  - crawl.011 passes through 3 stand-ins; tests/fallbacks.json keeps 2\n"
+                             "  - crawl.013 passes through 1 stand-ins now, fewer than the 2 in tests/fallbacks.json: lower it there\n"
+                             '  - crawl.010 step 3: screen: expected "menu", model shows "alert"\n'
+                             '  - crawl.011 step 4: button "Back" missing; model buttons ["OK"]\n'}
+for s, i, kind, asked, what in (MUTANT[mode] if mutated else JOURNAL):
+    print("stand-in\t%s\t%s\t%s\t%s\t%s" % (s, i, kind, asked, what))
+if not mutated:
+    print("stand-ins: 2 of 4 stories pass through one")
+    print("running 1 test\ntest stories_replay_in_the_model ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s")
+    sys.exit(0)
+print("running 1 test\ntest stories_replay_in_the_model ... FAILED\n")
+print("---- stories_replay_in_the_model stdout ----\n%d story step(s) failed:\n%s" % (LINES[mode].count("\n"), LINES[mode]))
+print("failures:\n    stories_replay_in_the_model")
+print("test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s")
+sys.exit(101)
+'''
+
 
 class Tool(unittest.TestCase):
     def setUp(self):
@@ -181,7 +229,7 @@ class Tool(unittest.TestCase):
         fake = self.tmp / "bin"
         fake.mkdir()
         (fake / "cargo").write_text(FAKE_CARGO)
-        for target in ("stories", "specte_model", "crypto", "session_authz"):
+        for target in ("stories", "specte_model", "crypto", "session_authz", "storage", "ways_back"):
             (fake / f"exe-{target}").write_text(FAKE_EXE)
         for p in fake.iterdir():
             p.chmod(0o755)
@@ -683,6 +731,146 @@ class EveryOtherTest(Tool):
         self.assertEqual(d["counts_by_operator"], {a["kind"]: {"failed": 1}, b["kind"]: {"alive": 1}})
         self.assertEqual([(r["id"], r["first_fail"], r["tests_ran"]) for r in d["rows"]], [(a["id"], "lib::lib_beta", 6), (b["id"], None, 6)])
         self.assertIn("alive under everything: 1", out)
+
+    def test_the_integration_tests_added_since_are_run_by_others(self):
+        """#172 and #210 added `storage` and `ways_back` to the tests of the crate: `others` runs them."""
+        self.set_env("FAKE_EXTRA_TESTS", "1")
+        rc, r, err = self.others("fail", "scratch-extra")
+        self.assertEqual((rc, r["outcome"]), (0, "failed"))
+        self.assertEqual((r["ran"], r["total"]), (10, 10))
+        self.assertIn("storage::storage_beta", r["failed"])
+        self.assertIn("ways_back::ways_back_beta", r["failed"])
+
+
+class KillsThroughAStandIn(Tool):
+    """A kill that went through a stand-in: what the row, the reports and the table keep of it,
+    and what a record that keeps the count alone says of itself."""
+
+    def journal_run(self, mode: str, scratch: str = "scratch") -> tuple[dict, Path]:
+        """`run` on one mutant, with the stories executable that prints the journal: (its row, the list of mutants)."""
+        fake = Path(os.environ["PATH"].split(os.pathsep)[0])
+        (fake / "exe-stories").write_text(FAKE_JOURNAL)
+        (fake / "exe-stories").chmod(0o755)
+        self.set_env("FAKE_ARGS", str(self.tmp / "args.txt"))
+        m = self.mutants(1)[0]
+        path = self.write_mutants([m])
+        self.scratch = self.tmp / scratch
+        self.set_env("FAKE_JOURNAL", mode)
+        rc, _, err = self.tool("run", "--scratch", self.scratch, "--mutants", path, "--jobs", "1")
+        self.assertEqual(rc, 0, err)
+        return self.the(self.scratch / "results.jsonl", m["id"]), path
+
+    def report(self, path: Path, name: str = "r.json") -> dict:
+        j = self.tmp / name
+        rc, out, err = self.tool("report", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        self.assertEqual(rc, 0, err)
+        return json.loads(j.read_text())
+
+    def test_the_stories_run_with_their_journal_printed_and_the_controls_keep_it(self):
+        r, _ = self.journal_run("standin")
+        args = (self.tmp / "args.txt").read_text().splitlines()
+        self.assertEqual(args, ["--test-threads=1 --nocapture"] * 3, "the control, the mutant, the control at the end")
+        controls = [x for x in self.rows_of(self.scratch / "results.jsonl") if x["id"] != r["id"]]
+        self.assertEqual([c["outcome"] for c in controls], ["alive", "alive"])
+        self.assertEqual(controls[0]["journal"], {"crawl.011": [["recorded", "generate", ""]],
+                                                  "crawl.013": [["recorded", "answer", "xpub"], ["recorded", "generate", ""]]})
+
+    def test_a_kill_through_a_stand_in_keeps_what_each_story_passed_through(self):
+        """more stand-ins than the journal keeps, and fewer: both are read, with their two numbers."""
+        r, _ = self.journal_run("standin")
+        self.assertEqual((r["outcome"], r["standins"], r["steps"], r["failing"]),
+                         ("killed", ["crawl.011", "crawl.013"], [], ["crawl.011", "crawl.013"]))
+        self.assertEqual(r["through"]["crawl.011"], {"counts": [3, 2], "lines": [["recorded", "generate", ""], ["placeholder", "wallet_address", "Default"]]})
+        self.assertEqual(r["through"]["crawl.013"], {"counts": [1, 2], "lines": [["recorded", "answer", "xpub"]]})
+
+    def test_the_reports_keep_one_row_per_kill_through_a_stand_in_and_the_count_by_story(self):
+        r, path = self.journal_run("step-and-standin")
+        d = self.report(path)
+        self.assertEqual((d["classes"]["killed-gate"], d["kills_that_name_a_stand_in"]), (1, [r["id"]]))
+        self.assertEqual(len(d["kills_through_a_stand_in"]), 1)
+        row = d["kills_through_a_stand_in"][0]
+        self.assertEqual((row["id"], row["class"], row["failing"], row["steps"], row["standins"], row["alone"]),
+                         (r["id"], "killed-gate", ["crawl.010", "crawl.011", "crawl.013"], ["crawl.010", "crawl.011"], ["crawl.011", "crawl.013"], False))
+        self.assertEqual(row["through"]["crawl.011"], {"went_through": 3, "keeps": 2, "added": [["placeholder", "wallet_address", "Default"]], "gone": []})
+        self.assertEqual(row["through"]["crawl.013"], {"went_through": 1, "keeps": 2, "added": [], "gone": [["recorded", "generate", ""]]})
+        by_story = {
+            "crawl.011": {"kills": 1, "no_step": 0, "alone": 0, "killed-gate": 1, "killed-other": 0,
+                          "passed_through": {"3/2": 1}, "added": {"placeholder wallet_address Default": 1}, "gone": {}},
+            "crawl.013": {"kills": 1, "no_step": 0, "alone": 0, "killed-gate": 1, "killed-other": 0,
+                          "passed_through": {"1/2": 1}, "added": {}, "gone": {"recorded generate": 1}},
+        }
+        self.assertEqual(d["kills_through_a_stand_in_by_story"], by_story)
+        self.assertEqual(d["the_journal_of_the_unmutated_model"]["crawl.013"], [["recorded", "answer", "xpub"], ["recorded", "generate", ""]])
+        j = self.tmp / "r.json"
+        rc, out, err = self.tool("standins", "--record", j)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("1 mutants killed under the stories (killed-gate 1); through a stand-in: 1; rows of them the record keeps: 1 (one row per kill)", out)
+        self.assertIn("| `crawl.011` | 1 | 0 | 0 | 1, 0 | `3/2` ×1 | `placeholder wallet_address Default` ×1 |  |", out)
+        self.assertIn("| `crawl.013` | 1 | 0 | 0 | 1, 0 | `1/2` ×1 |  | `recorded generate` ×1 |", out)
+        rc, out, err = self.tool("others", "--scratch", self.scratch, "--mutants", path, "--classes", "killed-gate", "--jobs", "1", "--test-timeout", "1", "--alone-timeout", "1")
+        self.assertEqual(rc, 0, err)
+        j = self.tmp / "o.json"
+        rc, out, err = self.tool("oreport", "--scratch", self.scratch, "--mutants", path, "--json", j)
+        self.assertEqual(rc, 0, err)
+        d = json.loads(j.read_text())
+        self.assertEqual((d["story_kills_through_a_stand_in"], d["kills_through_a_stand_in"], d["kills_through_a_stand_in_by_story"]), (1, [row], by_story))
+        self.assertIn("kills through a stand-in: 1; no step of a story otherwise: 0; stories named: 2", out)
+
+    def test_a_kill_by_the_stand_in_alone_names_no_step_of_a_story(self):
+        r, path = self.journal_run("one")
+        self.assertEqual((r["failing"], r["steps"]), (["crawl.011"], []))
+        d = self.report(path)
+        s = d["kills_through_a_stand_in_by_story"]["crawl.011"]
+        self.assertEqual((d["kills_through_a_stand_in"][0]["alone"], s["no_step"], s["alone"]), (True, 1, 1))
+
+    def test_a_kill_through_a_stand_in_of_a_story_outside_the_gate_is_killed_other(self):
+        r, path = self.journal_run("edge", "scratch-edge")
+        d = self.report(path, "e.json")
+        self.assertEqual((r["standins"], d["classes"]["killed-other"], d["kills_through_a_stand_in"][0]["class"]), (["edge.007"], 1, "killed-other"))
+
+    def test_a_record_made_before_the_lines_were_kept_still_gives_its_rows(self):
+        """the rows of a run made before: no line, no journal, no `steps`: the story is named, the stand-in is not."""
+        a, b = self.mutants(2)
+        path = self.write_mutants([a, b])
+        self.write_results([{"id": "control", "outcome": "alive"},
+                            dict(self.row(a, "killed", ["crawl.010", "crawl.011"]), standins=["crawl.011"]),
+                            dict(self.row(b, "killed", ["crawl.011"]), standins=["crawl.011"])])
+        d = self.report(path)
+        nothing = {"went_through": None, "keeps": None, "added": None, "gone": None}
+        self.assertEqual([(r["id"], r["alone"], r["through"]) for r in d["kills_through_a_stand_in"]],
+                         [(a["id"], False, {"crawl.011": nothing}), (b["id"], True, {"crawl.011": nothing})])
+        self.assertEqual(d["the_journal_of_the_unmutated_model"], {})
+
+    def test_a_record_that_keeps_the_count_alone_says_so_and_names_the_mutants_it_does_not(self):
+        """an oreport as it was: one integer, no row of a kill."""
+        a, b, c = self.mutants(3)
+        record = self.tmp / "oreport.json"
+        record.write_text(json.dumps({
+            "story_kills_through_a_stand_in": 2, "rows": [dict(self.row(a, "alive"), under_stories="alive")], "unviable": [],
+            "mutants": {"under_the_stories": {"killed-gate": 1, "killed-other": 1, "no-story": 0, "timeout": 0, "no-end": 0, "alive": 1, "build-timeout": 0, "unviable": 0}}}))
+        rc, out, err = self.tool("standins", "--record", record, "--mutants", self.write_mutants([a, b, c]))
+        self.assertEqual(rc, 0, err)
+        self.assertIn("2 mutants killed under the stories (killed-gate 1, killed-other 1); through a stand-in: 2; "
+                      "rows of them the record keeps: 0 (none: the count alone)", out)
+        self.assertIn("| story | kills through it |", out)
+        self.assertNotIn("| `", out)
+        self.assertIn("2 have no row in the record: `lib.rs` 2; by function: ", out)
+        inside = mm.ROOT / "build" / "stand-ins.md"
+        rc, out, err = self.tool("standins", "--record", record, "--out", inside)
+        self.assertEqual((rc, "refused" in err, inside.exists()), (2, True, False))
+        outside = self.tmp / "table.md"
+        rc, out, err = self.tool("standins", "--record", record, "--out", outside)
+        self.assertEqual((rc, outside.exists()), (0, True))
+
+    def test_a_report_as_it_was_gives_the_rows_of_its_by_class(self):
+        a = self.mutants(1)[0]
+        record = self.tmp / "report.json"
+        record.write_text(json.dumps({"classes": {"killed-gate": 1, "killed-other": 0, "no-story": 0},
+                                      "by_class": {"killed-gate": [dict(self.row(a, "killed", ["crawl.010", "crawl.011"]), standins=["crawl.011"])]}}))
+        rc, out, err = self.tool("standins", "--record", record)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("rows of them the record keeps: 1 (the rows of `by_class`, their lists cut at six)", out)
+        self.assertIn("| `crawl.011` | 1 | 0 | 0 | 1, 0 |  |  |  |", out)
 
 
 if __name__ == "__main__":
