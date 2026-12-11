@@ -5316,6 +5316,20 @@
     },
     {
      "action": "host",
+     "expect": {
+      "response": "error: Not my fingerprint"
+     },
+     "request": "signmessage 00000000/84h/1h/0h/0/0 ascii:hello specter"
+    },
+    {
+     "action": "host",
+     "expect": {
+      "response": "error: Invalid message encoding!"
+     },
+     "request": "signmessage m/84h/1h/0h/0/0 hello specter"
+    },
+    {
+     "action": "host",
      "confirm": "Confirm",
      "expect": {
       "response_regex": "^[A-Za-z0-9+/=]{88}$",
@@ -5337,7 +5351,7 @@
     "host",
     "usb"
    ],
-   "title": "signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error"
+   "title": "signmessage with another fingerprint or an unknown message encoding is refused before any screen; signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error"
   },
   {
    "id": "host.getrandom",

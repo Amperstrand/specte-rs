@@ -146,9 +146,10 @@
         "prompt.signmessage"
       ],
       "errors": {
-        "fingerprint": "error: Application error: Not my fingerprint",
-        "encoding": "error: Application error: Invalid message encoding!"
+        "fingerprint": "error: Not my fingerprint",
+        "encoding": "error: Invalid message encoding!"
       },
+      "note": "the app reads the path and message after the prefix: a path that does not begin with `m` must begin with the device's fingerprint (src/apps/signmessage/signmessage.py:46-49), checked before the message, and a message that begins with neither `ascii:` nor `base64:` is refused before any screen (src/apps/signmessage/signmessage.py:54-59); the USB host answers \"error: \" and the message of the error alone (src/hosts/usb.py:169-170: the error has no way to print its name, src/errors.py)",
       "source": "src/apps/signmessage/signmessage.py:23"
     },
     {

@@ -1316,7 +1316,7 @@
     },
     {
       "id": "host.signmessage",
-      "title": "signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error",
+      "title": "signmessage with another fingerprint or an unknown message encoding is refused before any screen; signmessage shows the text and path, confirm returns a base64 signature, cancel returns an error",
       "tags": [
         "host",
         "usb"
@@ -1350,6 +1350,20 @@
         {
           "action": "click",
           "label": "<DONE>"
+        },
+        {
+          "action": "host",
+          "request": "signmessage 00000000/84h/1h/0h/0/0 ascii:hello specter",
+          "expect": {
+            "response": "error: Not my fingerprint"
+          }
+        },
+        {
+          "action": "host",
+          "request": "signmessage m/84h/1h/0h/0/0 hello specter",
+          "expect": {
+            "response": "error: Invalid message encoding!"
+          }
         },
         {
           "action": "host",

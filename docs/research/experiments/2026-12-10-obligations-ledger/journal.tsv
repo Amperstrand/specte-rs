@@ -42,9 +42,9 @@ host.backup	2	recorded	generate		-
 host.backup	4	rule	mnemonic_is_valid		bip39:
 host.backup	5	rule	mnemonic_is_valid		bip39:
 host.backup	6	rule	mnemonic_is_valid		bip39:
-host.signmessage	5	placeholder	show_message	m/84h/1h/0h/0/0	signmessage
-host.signmessage	5	shaped	sign_message		signmessage
-host.signmessage	6	placeholder	show_message	m/84h/1h/0h/0/0	signmessage
+host.signmessage	7	placeholder	show_message	m/84h/1h/0h/0/0	signmessage
+host.signmessage	7	shaped	sign_message		signmessage
+host.signmessage	8	placeholder	show_message	m/84h/1h/0h/0/0	signmessage
 host.getrandom	2	recorded	generate		-
 host.addwallet	5	rule	check_wallet	Legacy	addwallet
 host.addwallet	7	rule	check_wallet	Legacy	addwallet

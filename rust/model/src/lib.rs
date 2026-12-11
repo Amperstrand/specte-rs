@@ -3788,6 +3788,33 @@ mod view_model_tests {
         }
     }
 
+    #[test]
+    fn a_message_request_the_app_refuses_is_refused_before_any_screen() {
+        let refused = [
+            ("signmessage 00000000/84h/1h/0h/0/0 ascii:hello specter", "error: Not my fingerprint"),
+            ("signmessage 00000000/84h/1h/0h/0/0 hello specter", "error: Not my fingerprint"),
+            ("signmessage m/84h/1h/0h/0/0 hello specter", "error: Invalid message encoding!"),
+            ("signmessage 73c5da0a/84h/1h/0h/0/0 hello specter", "error: Invalid message encoding!"),
+        ];
+        for (request, line) in refused {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            assert!(model.host_begin(request).is_none(), "{request:?}: no screen opens");
+            assert_eq!(model.host_result.as_deref(), Some(line), "{request:?}");
+            assert_eq!(model.state, "menu.main", "{request:?}");
+            assert!(model.stack.is_empty(), "{request:?}");
+        }
+        let accepted = [
+            "signmessage m/84h/1h/0h/0/0 ascii:hello specter",
+            "signmessage m/84h/1h/0h/0/0 base64:aGVsbG8=",
+            "signmessage 73c5da0a/84h/1h/0h/0/0 ascii:hello specter",
+        ];
+        for request in accepted {
+            let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+            let snap = model.host_begin(request).expect("prompt opens");
+            assert_eq!(snap.state, "prompt.signmessage", "{request:?}");
+        }
+    }
+
     /// The snapshot a host request reports is the first popup of that request, not that of an
     /// earlier request of the same kind in the story (#93). The story `host.setlabel` asks
     /// `setlabel Foo` and confirms, then `setlabel Bar` and cancels; the title of the prompt
