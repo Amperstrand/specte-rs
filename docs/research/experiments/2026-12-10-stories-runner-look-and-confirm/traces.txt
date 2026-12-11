@@ -1,0 +1,8 @@
+The traces the changed runner wrote for the three suites on the loopback (loopback.suites.log),
+against those of the board (2026-12-10-m2-story-suites-on-the-board/traces.tar.gz):
+
+101 stories with a trace of the board; 101 identical step for step (JSON equal)
+
+The 24 traces of the loopback run of legacy_v1 (loopback.legacy_v1.traces.tar.gz) are replayed by
+tools/test_run_stories.py: the verdicts of the run, story for story; and the 11 requests that name a
+confirm label each end on the screen they started from.

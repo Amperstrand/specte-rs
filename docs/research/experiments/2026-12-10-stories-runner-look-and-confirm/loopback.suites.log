@@ -1,0 +1,4 @@
+recorded     38 stories on 4 loopbacks: 35 pass, 3 skipped, 0 fail, 0 not judged, in 86 s; exit codes [0, 0, 0, 0]
+edges        59 stories on 4 loopbacks: 57 pass, 2 skipped, 0 fail, 0 not judged, in 124 s; exit codes [0, 0, 0, 0]
+wallet_types 4 stories on 4 loopbacks: 4 pass, 0 skipped, 0 fail, 0 not judged, in 12 s; exit codes [0, 0, 0, 0]
+all suites in 223 s, exit 0
