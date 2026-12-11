@@ -1,13 +1,13 @@
 # Lanes, generated from live state
 
-Written by `tools/lanes.py` at 2026-12-11T23:52Z. `origin/main` is `5cd156f tools: the loopback run is replayed on the stories it took, as the commit that landed it has them (#246)`. Not hand-edited.
+Written by `tools/lanes.py` at 2026-12-11T23:56Z. `origin/main` is `5cd156f tools: the loopback run is replayed on the stories it took, as the commit that landed it has them (#246)`. Not hand-edited.
 
 ## Worktrees
 
 | worktree | branch | ahead / behind `origin/main` | modified / untracked | last touched | last commit |
 |---|---|---|---|---|---|
 | `specte-rs` | `main` | 0 / 13 | 0 / 0 | - ago | 12-11 13:58Z research: the replay of the 117 kills under the stories: 92  |
-| `specte-rs-coord` | `wallet/core-and-vectors` | 0 / 182 | 2 / 4 | 110.2 h ago | 12-07 08:12Z window notes: closeout from live state
+| `specte-rs-coord` | `wallet/core-and-vectors` | 0 / 182 | 2 / 4 | 110.3 h ago | 12-07 08:12Z window notes: closeout from live state
  |
 | `specte-rs-coordinator` | `infra/coordinator-runbook` | 1 / 182 | 0 / 0 | - ago | 12-07 09:48Z coordination: runbook of the coordinator lane, and the lanes |
 | `specte-rs-gate-1210` | `detached` | 2 / 1 | 0 / 0 | - ago | 12-11 23:46Z gate union: origin/main + loopback (5e543de)
@@ -17,7 +17,7 @@ Written by `tools/lanes.py` at 2026-12-11T23:52Z. `origin/main` is `5cd156f tool
 | `specte-rs-infra-policy` | `infra/spec-policy-line` | 2 / 3 | 0 / 0 | - ago | 12-11 21:12Z ledger: a stand-in asked by a step that expects nothing is j |
 | `specte-rs-landing-review` | `detached` | 3 / 146 | 0 / 0 | - ago | 12-08 04:30Z Merge model/host-parity (4d95c51) for the gate of PR B2; not |
 | `specte-rs-ledger` | `coord/lanes-ledger-2026-12-09` | 1 / 105 | 0 / 0 | - ago | 12-09 12:02Z coordination: the lanes ledger of 2026-12-09, after the inte |
-| `specte-rs-loopback-as-ran` | `coord/records-checkpoint-7` | 0 / 0 | 0 / 7 | 1 min ago | 12-11 23:51Z tools: the loopback run is replayed on the stories it took,  |
+| `specte-rs-loopback-as-ran` | `coord/records-checkpoint-7` | 1 / 0 | 0 / 0 | - ago | 12-11 23:56Z coord: the seventh checkpoint, the manifests of the gates of |
 | `specte-rs-owner` | `stories/address-policy` | 5 / 3 | 0 / 0 | - ago | 12-11 21:29Z model: the firmware does not embed the comments of the reade |
 | `specte-rs-perf-tap` | `perf/legacy-tap-poll` | 1 / 37 | 0 / 0 | - ago | 12-11 10:27Z tools: the tap of the legacy simulator reads its commands ev |
 | `specte-rs-rewrite-harness` | `rewrite-harness` | 0 / 276 | 194 / 0 | 150.3 h ago | 12-05 14:52Z crawl the legacy firmware instead of trusting the spec; pari |
@@ -32,7 +32,6 @@ Written by `tools/lanes.py` at 2026-12-11T23:52Z. `origin/main` is `5cd156f tool
 | branch | tip | upstream | ahead / behind |
 |---|---|---|---|
 | `session/python-model-gate` | `c01032a` | origin/session/python-model-gate [gone] | 12 / 62 |
-| `tools/loopback-run-as-ran` | `5e543de` | origin/tools/loopback-run-as-ran [gone] | 1 / 1 |
 
 ## Branches on the remote
 
@@ -63,15 +62,15 @@ Written by `tools/lanes.py` at 2026-12-11T23:52Z. `origin/main` is `5cd156f tool
 
 ## Flags
 
-- `specte-rs-coord` (`wallet/core-and-vectors`) holds 6 uncommitted files, last touched 110.2 h ago.
+- `specte-rs-coord` (`wallet/core-and-vectors`) holds 6 uncommitted files, last touched 110.3 h ago.
 - `specte-rs-coordinator` is on `infra/coordinator-runbook`, 1 ahead of `origin/main`; the branch is not on the remote and has no pull request.
 - `specte-rs-hil-spike` is on `research/hardware-hil-spike`, 27 ahead of `origin/main`; the branch is not on the remote and has no pull request.
 - `specte-rs-ledger` is on `coord/lanes-ledger-2026-12-09`, 1 ahead of `origin/main`; the branch is not on the remote and has no pull request.
+- `specte-rs-loopback-as-ran` is on `coord/records-checkpoint-7`, 1 ahead of `origin/main`; the branch is not on the remote and has no pull request.
 - `specte-rs-rewrite-harness` (`rewrite-harness`) holds 194 uncommitted files, last touched 150.3 h ago.
 - `specte-rs-wallet-passphrase` is on `wallet/passphrase-key`, 4 ahead of `origin/main`; the branch is not on the remote and has no pull request.
 - `specte-rs-wallet-stack` is on `model/addresses`, 7 ahead of `origin/main`; the branch is not on the remote and has no pull request.
 - local branch `session/python-model-gate` is 12 ahead of `origin/main` and has no worktree.
-- local branch `tools/loopback-run-as-ran` is 1 ahead of `origin/main` and has no worktree.
 - `origin/amperstrand/specter-wallet-core` is 1 ahead of `origin/main` with no pull request.
 - `origin/amperstrand/test-quality` is 1 ahead of `origin/main` with no pull request.
 - `origin/perf/legacy-tap-poll` is 1 ahead of `origin/main` with no pull request.
