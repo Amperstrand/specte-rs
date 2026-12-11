@@ -1,0 +1,6 @@
+   Compiling specte-model v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/model)
+   Compiling specte-wallet v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/wallet)
+   Compiling specte-render v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/board/render)
+   Compiling specte-device v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/board/device)
+   Compiling specte-crypto v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/crypto)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.32s

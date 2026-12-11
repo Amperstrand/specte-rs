@@ -2562,7 +2562,10 @@ fn the_backup_of_the_legacy_loads_the_words_of_its_request() {
 
 /// The word `backup` alone, with or without anything after it, is the request of no app
 /// of the legacy, as any request that is not a mnemonic is: no panel, and the line of its
-/// host with the request as MicroPython prints it.
+/// host with what MicroPython prints of the request after its first 240 bytes: nothing,
+/// for a request no longer than them (#176; the legacy reads 240 to try them as a
+/// mnemonic, `stream.read(240)`, src/specter.py:653, and prints `stream.read(100)` after
+/// that, :707). The lines are the oracle's (`rust/board/device/tests/wire_vectors.json`).
 #[test]
 fn the_bare_word_backup_is_the_request_of_no_app() {
     let log = Log::default();
@@ -2570,15 +2573,70 @@ fn the_bare_word_backup_is_the_request_of_no_app() {
     assert!(model.host_begin("backup").is_none());
     assert_eq!(
         model.host_result.as_deref(),
-        Some("error: Can't find matching app for this request:\n\n b'backup'")
+        Some("error: Can't find matching app for this request:\n\n b''")
     );
     assert!(model.host_begin(&format!("backup {WORDS}")).is_none());
     assert_eq!(
         model.host_result.as_deref(),
-        Some(
-            "error: Can't find matching app for this request:\n\n b'backup abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'"
-        )
+        Some("error: Can't find matching app for this request:\n\n b''")
     );
+    assert_eq!(model.state, "menu.main");
+    assert!(!model.in_host_request());
+}
+
+/// What no app knows and makes no key is echoed as the legacy echoes it: the hundred bytes
+/// that follow the first 240 of the request, one hundred at most, and not one more; in the
+/// quotes MicroPython picks, with its escapes. The lines are what the legacy simulator
+/// answered on the wire to the same requests (#176: `usb_wire.py`, the cases of the echo).
+#[test]
+fn a_request_no_app_knows_is_echoed_from_its_240th_byte() {
+    let log = Log::default();
+    let (mut model, _) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
+    let line = |echo: &str| format!("error: Can't find matching app for this request:\n\n b{echo}");
+    let long = format!("x{}", "x".repeat(239));
+    for (request, echo) in [
+        // 240 bytes: nothing follows them
+        (long.clone(), line("''")),
+        // 241: the one byte that follows
+        (format!("{long}x"), line("'x'")),
+        // 340 and 341: a hundred bytes, and the 341st is not echoed
+        (
+            format!("{long}{}", "x".repeat(100)),
+            line(&format!("'{}'", "x".repeat(100))),
+        ),
+        (
+            format!("{long}{}", "x".repeat(101)),
+            line(&format!("'{}'", "x".repeat(100))),
+        ),
+        // the case of the vectors of the wire: 400 bytes
+        (
+            format!("{}{}{}", "y".repeat(240), "z".repeat(100), "w".repeat(60)),
+            line(&format!("'{}'", "z".repeat(100))),
+        ),
+        // a single quote and a backslash in the echo: double quotes, the backslash escaped
+        (
+            format!("{long}it's a \\ test '{}www", "x".repeat(82)),
+            line(&format!("\"it's a \\\\ test '{}www\"", "x".repeat(82))),
+        ),
+        // a double quote in the echo and no single one: single quotes
+        (
+            format!("{long}say \"hi\"{}", "x".repeat(92)),
+            line(&format!("'say \"hi\"{}'", "x".repeat(92))),
+        ),
+        // the words of a mnemonic after `backup`, three times over: what follows is theirs
+        (
+            format!("backup {WORDS}{WORDS}{WORDS}"),
+            line("' abandon abandon abandon abandon abandon about'"),
+        ),
+    ] {
+        assert!(model.host_begin(&request).is_none(), "{request:.240}");
+        assert_eq!(
+            model.host_result.as_deref(),
+            Some(echo.as_str()),
+            "{}…",
+            &request[..40]
+        );
+    }
     assert_eq!(model.state, "menu.main");
     assert!(!model.in_host_request());
 }
@@ -2596,9 +2654,11 @@ fn an_import_reads_the_first_line_of_the_request() {
         .expect("the words of the first line");
     assert_eq!(screen.state, "mnemonic.imported");
     assert_eq!(model.str_var("import words"), WORDS);
+    // a digital mnemonic is not in this build: refused as no app knows it, with what follows
+    // the first 240 bytes of the request printed (#176): nothing, for 48 digits
     let digits = "0000".repeat(12);
     assert!(model.host_begin(&digits).is_none());
-    let line = format!("error: Can't find matching app for this request:\n\n b'{digits}'");
+    let line = String::from("error: Can't find matching app for this request:\n\n b''");
     assert_eq!(model.host_result.as_deref(), Some(line.as_str()));
     assert!(!model.in_host_request());
 }

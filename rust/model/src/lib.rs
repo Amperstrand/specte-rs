@@ -42,7 +42,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 mod crypto;
 mod page;
 
-pub use crypto::{Crypto, Fallback, FallbackKind, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use crypto::{Crypto, Fallback, FallbackKind, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, MNEMONIC_READ, python_bytes, python_bytes_from, python_quoted, read_verify_address};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
 
 #[derive(Deserialize, Clone, Debug)]
@@ -1804,10 +1804,16 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
     }
 
     /// The line of the legacy's host for a request no app knows and that makes no key
-    /// (`maybe_import_mnemonic` refused it): the request as MicroPython prints its first
-    /// hundred bytes.
+    /// (`maybe_import_mnemonic` refused it): as MicroPython prints the hundred bytes that
+    /// follow the first [`MNEMONIC_READ`] of the request, `b''` for a request no longer than
+    /// them. The legacy read those first to try them as a mnemonic (`stream.read(240)`,
+    /// src/specter.py:653), and its `HostError` prints what its stream holds after that
+    /// (`stream.read(100)`, :707): not the head of the request (#176).
     fn no_app_knows(request: &str) -> String {
-        format!("error: Can't find matching app for this request:\n\n {}", python_bytes(request))
+        format!(
+            "error: Can't find matching app for this request:\n\n {}",
+            python_bytes_from(request, MNEMONIC_READ)
+        )
     }
 
     /// Answer of a command that needs no interaction (fingerprint, listwallets, ...):

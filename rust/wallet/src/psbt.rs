@@ -3,18 +3,20 @@
 //! behind a spent script, and `bitcoin` 0.32 ships no PSBT finalizer at all; those
 //! things are the code written here. Every other step is a call into a crate:
 //! `bitcoin::Psbt` decodes and encodes, `Psbt::sighash_ecdsa` computes the digest,
-//! `secp256k1::sign_ecdsa` signs, `miniscript::Descriptor::get_satisfaction` builds the
-//! final scripts and `Psbt::extract_tx` extracts the transaction.
+//! `secp256k1` signs (with the counter the legacy grinds for a low R, [`sign_digest`]),
+//! `miniscript::Descriptor::get_satisfaction` builds the final scripts and
+//! `Psbt::extract_tx` extracts the transaction.
 
 use alloc::format;
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
 use bitcoin::bip32::ChildNumber;
+use bitcoin::consensus::Decodable;
 use bitcoin::ecdsa::Signature;
 use bitcoin::hashes::Hash;
 use bitcoin::key::PublicKey;
-use bitcoin::psbt::{Input, Psbt, PsbtSighashType};
+use bitcoin::psbt::{Input, Output, Psbt, PsbtSighashType};
 use bitcoin::secp256k1::{Message, Secp256k1, SecretKey, Signing, Verification};
 use bitcoin::sighash::{EcdsaSighashType, SighashCache};
 use bitcoin::{Script, ScriptBuf, Transaction, WPubkeyHash, Witness};
@@ -30,6 +32,41 @@ pub const SIGHASH_ALL: EcdsaSighashType = EcdsaSighashType::All;
 pub const SIGHASH_NONE: EcdsaSighashType = EcdsaSighashType::None;
 /// `SIGHASH_SINGLE`
 pub const SIGHASH_SINGLE: EcdsaSighashType = EcdsaSighashType::Single;
+
+/// The longest DER the legacy accepts from a first nonce: above it R has 256 bits, and
+/// the legacy signs again (embit `src/embit/ec.py:218-232`, `len(sig.serialize()) > 70`).
+pub const GRIND_OVER: usize = 70;
+/// The last counter the legacy tries before it answers what it has (`if counter > 200`).
+pub const GRIND_AT_MOST: u32 = 200;
+
+/// Signs a digest as the legacy signs a PSBT input (`PrivateKey.sign` with its grind, embit
+/// `src/embit/ec.py:218-232`; `PSBTView.sign_input`, `psbtview.py:859-864`): with the nonce
+/// of RFC6979 alone, and while the DER is longer than [`GRIND_OVER`], again with the counter
+/// from 1 in 32 bytes little-endian as the extra nonce data, up to [`GRIND_AT_MOST`].
+///
+/// The nonce stays in the crate: a signature is `Secp256k1::sign_ecdsa` or
+/// `Secp256k1::sign_ecdsa_with_noncedata`, and nothing here comes near the curve. The
+/// grinding of the crate itself (`sign_ecdsa_low_r`) is Bitcoin Core's, with another counter:
+/// not the same bytes. A message is not signed this way by the legacy
+/// (`ecdsa_sign_recoverable`, `src/keystore/ram.py:83-86`), and is not here.
+pub fn sign_digest<C: Signing>(
+    secp: &Secp256k1<C>,
+    message: &Message,
+    secret: &SecretKey,
+) -> bitcoin::secp256k1::ecdsa::Signature {
+    let mut signature = secp.sign_ecdsa(message, secret);
+    let mut counter = 1u32;
+    while signature.serialize_der().len() > GRIND_OVER {
+        let mut noncedata = [0u8; 32];
+        noncedata[..4].copy_from_slice(&counter.to_le_bytes());
+        signature = secp.sign_ecdsa_with_noncedata(message, secret, &noncedata);
+        counter += 1;
+        if counter > GRIND_AT_MOST {
+            break;
+        }
+    }
+    signature
+}
 
 /// The sighash type with `SIGHASH_ANYONECANPAY` added.
 pub fn anyonecanpay(sighash_type: EcdsaSighashType) -> EcdsaSighashType {
@@ -93,6 +130,88 @@ pub fn decode_base64(text: &str) -> Result<Psbt, Error> {
 #[cfg(feature = "std")]
 pub fn encode_base64(psbt: &Psbt) -> String {
     psbt.to_string()
+}
+
+/// The magic of a PSBT and its global map, as the bytes hold them, with the separator that
+/// ends the map: everything before the map of the first input.
+pub fn global(psbt: &[u8]) -> Result<&[u8], Error> {
+    let error = Error::PSBTError;
+    let mut at = b"psbt\xff".len();
+    if psbt.get(..at) != Some(b"psbt\xff") {
+        return Err(error);
+    }
+    loop {
+        let (length, taken) = varint(psbt, at)?;
+        at += taken;
+        if length == 0 {
+            return Ok(&psbt[..at]);
+        }
+        let length = usize::try_from(length).map_err(|_| error)?;
+        let keys_end = at.checked_add(length).ok_or(error)?;
+        let (value, taken) = varint(psbt, keys_end)?;
+        at = keys_end
+            .checked_add(taken)
+            .and_then(|at| at.checked_add(usize::try_from(value).ok()?))
+            .filter(|end| *end <= psbt.len())
+            .ok_or(error)?;
+    }
+}
+
+/// A length of the PSBT format at `at`: its value, and how many bytes it took.
+fn varint(bytes: &[u8], at: usize) -> Result<(u64, usize), Error> {
+    let rest = bytes.get(at..).ok_or(Error::PSBTError)?;
+    let mut reader = rest;
+    let value = bitcoin::consensus::encode::VarInt::consensus_decode(&mut reader)
+        .map_err(|_| Error::PSBTError)?
+        .0;
+    Ok((value, rest.len() - reader.len()))
+}
+
+/// The PSBT as the legacy answers a `sign` with, byte for byte: what `PSBTView.write_to`
+/// writes with `CompressMode.PARTIAL` after `sign_psbtview` (embit `psbtview.py:897-943`,
+/// `src/apps/wallets/manager.py:1010-1037`), for a PSBT of version 0:
+///
+/// - the global map as the host sent it, byte for byte (`preprocess_psbt` copies it,
+///   `manager.py:867`): `sent` is [`global`] of the request;
+/// - by input, the witness utxo, the partial signatures, the sighash type, the redeem script
+///   and the witness script, and nothing else: no non-witness utxo (the view reads one without
+///   keeping it, `psbt.py:315-317`), no derivation, no final script and no unknown key
+///   (`InputScope.clear_metadata`, `psbt.py:206-223`, on an input read with `compress=True`),
+///   on every input, the device's or another wallet's;
+/// - by output, nothing: the separator alone (`OutputScope.clear_metadata`, `psbt.py:565-575`).
+///
+/// `signed` holds the signatures; its own global map is not read. The maps are written by
+/// `bitcoin::Psbt`.
+pub fn answer(sent: &[u8], signed: &Psbt) -> Result<Vec<u8>, Error> {
+    let error = Error::PSBTError;
+    if global(sent)? != sent {
+        return Err(error);
+    }
+    let mut reduced = Psbt {
+        unsigned_tx: signed.unsigned_tx.clone(),
+        version: signed.version,
+        xpub: signed.xpub.clone(),
+        proprietary: signed.proprietary.clone(),
+        unknown: signed.unknown.clone(),
+        inputs: Vec::with_capacity(signed.inputs.len()),
+        outputs: core::iter::repeat_n(Output::default(), signed.outputs.len()).collect(),
+    };
+    for input in &signed.inputs {
+        reduced.inputs.push(Input {
+            witness_utxo: input.witness_utxo.clone(),
+            partial_sigs: input.partial_sigs.clone(),
+            sighash_type: input.sighash_type,
+            redeem_script: input.redeem_script.clone(),
+            witness_script: input.witness_script.clone(),
+            ..Default::default()
+        });
+    }
+    let written = encode(&reduced);
+    let canonical = global(&written)?.len();
+    let mut out = Vec::with_capacity(sent.len() + written.len() - canonical);
+    out.extend_from_slice(sent);
+    out.extend_from_slice(&written[canonical..]);
+    Ok(out)
 }
 
 /// `SIGHASH_DEFAULT`: the number 0, which signs an input like `SIGHASH_ALL`.
@@ -385,7 +504,7 @@ impl Signer {
         let mut signed = Vec::new();
         for (secret, pubkey) in pairs.0.iter() {
             let signature = Signature {
-                signature: secp.sign_ecdsa(&message, secret),
+                signature: sign_digest(secp, &message, secret),
                 sighash_type: sighash_type(number)?,
             };
             psbt.inputs[index].partial_sigs.insert(*pubkey, signature);

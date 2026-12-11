@@ -918,7 +918,13 @@ fn a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing() {
     let said = finger(&mut session, &mut pointer, &mut slide, None);
     let signed = said.iter().find(|l| l["event"] == "host").expect("the host is answered");
     let result = signed["result"].as_str().unwrap_or_default();
-    assert!(result.starts_with("cHNi") && result.len() > tx.psbt().len(), "{result}");
+    // the answer is the legacy's (`specte_wallet::psbt::answer`): the signature on the input,
+    // and neither the non-witness utxo nor the derivation of the request, so a shorter text
+    // than the request: the signature is read in the PSBT, not guessed from its length
+    let answered = result.parse::<Psbt>().unwrap_or_else(|error| panic!("the answer is a PSBT: {error}: {result}"));
+    assert_eq!(answered.inputs.len(), 1, "{result}");
+    assert_eq!(answered.inputs[0].partial_sigs.len(), 1, "the signature of the device: {result}");
+    assert!(answered.inputs[0].non_witness_utxo.is_none() && answered.inputs[0].bip32_derivation.is_empty(), "{result}");
 }
 
 /// Inputs of two wallets of the device: the title names both, and both pages warn.
@@ -1076,7 +1082,10 @@ fn the_confirmation_answers_the_host_only_after_confirm() {
     assert_eq!(answered.len(), 1, "{answers:?}");
     let signed = answered[0]["result"].as_str().expect("the PSBT");
     assert!(signed.starts_with("cHNi"), "a PSBT: {signed}");
-    assert!(signed.len() > tx.psbt().len(), "a signature was added: {signed}");
+    // the answer of the legacy is shorter than the request (no non-witness utxo, no
+    // derivation): the signature is read in the PSBT, not guessed from its length
+    let answered = signed.parse::<Psbt>().expect("the answer is a PSBT");
+    assert!(answered.inputs.iter().all(|input| input.partial_sigs.len() == 1), "a signature was added: {signed}");
     assert!(!session.model().in_host_request());
 }
 

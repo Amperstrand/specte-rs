@@ -1,0 +1,199 @@
+<= specte-device loopback: a device that is all console; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+--- a command ended by CRLF
+> b'hello\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.013s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    same
+--- a command ended by a line feed alone
+> b'hello\n'
+< + 0.001s b'ACK\r\n'
+< + 0.001s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    same
+--- a command ended by a carriage return alone
+> b'hello\r'
+< + 0.000s b'ACK\r\n'
+< + 0.001s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    same
+--- the client's form: the start-over and the command in one write
+> b'\r\n\r\ngetlabel\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b'Specter-DIY\r\n'
+    same
+--- an empty command answers an empty line
+> b'\r\n'
+< + 0.000s b'ACK\r\n\r\n'
+    same
+--- the client's form of an empty command
+> b'\r\n\r\n\r\n'
+< + 0.000s b'ACK\r\n\r\n'
+    same
+--- the start-over alone leaves an empty command under way
+> b'\r\n\r\n'
+> b'\r\n'
+< + 0.401s b'ACK\r\n'
+< + 0.401s b'\r\n'
+    same
+--- the start-over drops what came before it
+> b'junk\r\n\r\ngetlabel\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b'Specter-DIY\r\n'
+    same
+--- the start-over drops the command under way
+> b'getlabel and ju'
+> b'\r\n\r\ngetlabel\r\n'
+< + 0.401s b'ACK\r\n'
+< + 0.401s b'Specter-DIY\r\n'
+    same
+--- what follows the start-over is kept until its end
+> b'old\r\n\r\ngetla'
+> b'bel\r\n'
+< + 0.401s b'ACK\r\n'
+< + 0.401s b'Specter-DIY\r\n'
+    same
+--- two line feeds start over
+> b'hello\n\ngetlabel\n'
+< + 0.000s b'ACK\r\n'
+< + 0.001s b'Specter-DIY\r\n'
+    same
+--- two carriage returns start over
+> b'hello\r\rgetlabel\r'
+< + 0.000s b'ACK\r\n'
+< + 0.001s b'Specter-DIY\r\n'
+    same
+--- a carriage return ends a command that holds two line feeds
+> b'hello\n\ngetlabel\r'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    same
+--- CRLF ends the command before two line feeds start over
+> b'getlabel\n\ngetlabel\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    same
+--- CRLF is looked for before two carriage returns start over
+> b'getlabel\r\rgetlabel\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    same
+--- of two commands in one read the second is thrown away
+> b'hello\r\ngetlabel\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    same
+--- an end that comes in two reads ends two commands
+> b'getlabel\r'
+> b'\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b'Specter-DIY\r\n'
+< + 0.401s b'ACK\r\n\r\n'
+    same
+--- three carriage returns: a start-over, then an empty command
+> b'hello\r\r\r'
+< + 0.000s b'ACK\r\n\r\n'
+    same
+--- a command with no end is no command
+> b'getlabel'
+    same
+--- a command longer than a read comes in reads of 64 bytes
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxx'
+> b'\r\n'
+< + 1.202s b'ACK\r\n'
+< + 1.203s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    same
+--- over 240 bytes the legacy echoes the hundred bytes that follow them
+> b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'
+> b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'
+> b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'
+> b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyzzzzzzzzzzzzzzzz'
+> b'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'
+> b'zzzzzzzzzzzzzzzzzzzzwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww'
+> b'wwwwwwwwwwwwwwww'
+> b'\r\n'
+< + 2.804s b'ACK\r\n'
+< + 2.805s b"error: Can't find matching app for this request:\n\n b'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'\r\n"
+    same
+--- 241 bytes: the legacy echoes the one byte that follows its first 240
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'\r\n'
+< + 1.602s b'ACK\r\n'
+< + 1.603s b"error: Can't find matching app for this request:\n\n b'x'\r\n"
+    same
+--- the echo of what follows the first 240 takes the quotes MicroPython picks
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxit's a \\ test 'x"
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxwwwwwwwwwwwwwwwwwwww'
+> b'\r\n'
+< + 2.404s b'ACK\r\n'
+< + 2.405s b'error: Can\'t find matching app for this request:\n\n b"it\'s a \\\\ test \'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxwww"\r\n'
+    same
+--- the wallets of the device
+> b'listwallets\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b'["Default"]\r\n'
+    same
+--- a long answer, in pieces of 32 bytes
+> b'getrandom 200\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.001s b'success\r\n'
+    stand_in (a difference of the recorded stand-in: the recorded wallet answers success to a valid getrandom count: its stories hold the two refusals alone (a difference of the recorded answer, said and not fixed))
+--- the words of a mnemonic the host sends, refused by the user
+> b'abandon abandon abandon abandon abandon abandon abandon abandon '
+> b'abandon abandon abandon about'
+> b'\r\n'
+< + 0.802s b'ACK\r\n'
+< + 1.904s b'error: User cancelled\r\n'
+    same
+--- set_mnemonic from a host: no app takes it
+> b'set_mnemonic abandon abandon abandon abandon abandon abandon aba'
+> b'ndon abandon abandon abandon abandon about'
+> b'\r\n'
+< + 0.802s b'ACK\r\n'
+< + 0.802s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    same
+--- the acknowledgement comes before the user is asked
+> b'setlabel Home\r\n'
+< + 0.000s b'ACK\r\n'
+< + 1.103s b'Home\r\n'
+    same
+--- the label the user confirmed
+> b'getlabel\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b'Home\r\n'
+    same
+--- a label the user refuses
+> b'setlabel Elsewhere\r\n'
+< + 0.000s b'ACK\r\n'
+< + 1.102s b'error: User cancelled'
+< + 1.102s b'\r\n'
+    same
+--- the label stayed
+> b'getlabel\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.001s b'Home\r\n'
+    same
+--- a label that is nothing is refused before any screen
+> b'setlabel\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b'error: Device label cannot be empty\r\n'
+    same
+--- a label of spaces alone is nothing
+> b'setlabel   \r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.001s b'error: Device label cannot be empty\r\n'
+    same
+--- the label is still the one confirmed
+> b'getlabel\r\n'
+< + 0.000s b'ACK\r\n'
+< + 0.000s b'Home\r\n'
+    same
+34 cases: 33 the same bytes, 0 of the same shape, 0 a known difference with its issue, 1 a difference of the recorded stand-in, 0 a difference that is new
+TOOL_EXIT=0

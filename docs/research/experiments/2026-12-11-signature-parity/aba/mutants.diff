@@ -1,0 +1,33 @@
+--- rust/wallet/src/psbt.rs	2026-12-11 05:32:22.570697492 +0100
++++ rust/wallet/src/psbt.rs	2026-12-11 05:32:48.419849538 +0100
+@@ -56,7 +56,7 @@
+ ) -> bitcoin::secp256k1::ecdsa::Signature {
+     let mut signature = secp.sign_ecdsa(message, secret);
+     let mut counter = 1u32;
+-    while signature.serialize_der().len() > GRIND_OVER {
++    while false && signature.serialize_der().len() > GRIND_OVER {
+         let mut noncedata = [0u8; 32];
+         noncedata[..4].copy_from_slice(&counter.to_le_bytes());
+         signature = secp.sign_ecdsa_with_noncedata(message, secret, &noncedata);
+--- rust/wallet/src/psbt.rs	2026-12-11 05:32:22.570697492 +0100
++++ rust/wallet/src/psbt.rs	2026-12-11 05:32:56.014303887 +0100
+@@ -55,7 +55,7 @@
+     secret: &SecretKey,
+ ) -> bitcoin::secp256k1::ecdsa::Signature {
+     let mut signature = secp.sign_ecdsa(message, secret);
+-    let mut counter = 1u32;
++    let mut counter = 0u32;
+     while signature.serialize_der().len() > GRIND_OVER {
+         let mut noncedata = [0u8; 32];
+         noncedata[..4].copy_from_slice(&counter.to_le_bytes());
+--- rust/wallet/src/psbt.rs	2026-12-11 05:32:22.570697492 +0100
++++ rust/wallet/src/psbt.rs	2026-12-11 05:33:03.589224200 +0100
+@@ -58,7 +58,7 @@
+     let mut counter = 1u32;
+     while signature.serialize_der().len() > GRIND_OVER {
+         let mut noncedata = [0u8; 32];
+-        noncedata[..4].copy_from_slice(&counter.to_le_bytes());
++        noncedata[..4].copy_from_slice(&counter.to_be_bytes());
+         signature = secp.sign_ecdsa_with_noncedata(message, secret, &noncedata);
+         counter += 1;
+         if counter > GRIND_AT_MOST {

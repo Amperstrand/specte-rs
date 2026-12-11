@@ -1,0 +1,164 @@
+   Compiling syn v3.0.10
+   Compiling serde_json v1.0.157
+   Compiling memchr v2.8.4
+   Compiling serde_derive v1.0.229
+   Compiling serde v1.0.229
+   Compiling specte-model v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/model)
+   Compiling bip39 v3.0.0
+   Compiling specte-wallet v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/wallet)
+   Compiling specte-render v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/board/render)
+   Compiling specte-device v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/board/device)
+   Compiling specte-crypto v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/crypto)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.21s
+     Running unittests src/lib.rs (/home/ubuntu/specte-virt/target/sig/x86_64-unknown-linux-gnu/debug/build/specte-device/45404bbff53085df/out/specte_device-45404bbff53085df)
+
+running 117 tests
+test frame::tests::a_frame_is_never_empty_on_the_wire ... ok
+test frame::tests::a_run_may_cross_the_end_of_a_row ... ok
+test frame::tests::a_part_holds_whole_records_and_one_more_when_full ... ok
+test frame::tests::the_lines_are_a_header_then_parts_from_1_and_the_pixels_come_back ... ok
+test frame::tests::what_cannot_be_read_is_refused_in_words ... ok
+test identity::tests::the_crc_is_the_one_of_the_manual ... ok
+test identity::tests::the_identity_is_said_in_hex ... ok
+test identity::tests::the_image_ends_where_the_initial_values_do ... ok
+test identity::tests::the_image_is_read_as_the_file_lays_it_out ... ok
+test lines::tests::a_bare_cr_is_dropped ... ok
+test lines::tests::a_cleared_line_buffer_starts_over ... ok
+test lines::tests::a_dropped_line_lets_the_next_one_through_intact ... ok
+test lines::tests::a_line_arriving_byte_by_byte_is_one_line ... ok
+test lines::tests::a_line_buffer_formats_and_fits ... ok
+test lines::tests::a_line_buffer_leaves_out_what_does_not_fit_whole_pieces ... ok
+test lines::tests::a_line_buffer_never_cuts_inside_a_character ... ok
+test lines::tests::a_line_exactly_the_size_of_the_buffer_fits ... ok
+test lines::tests::a_line_too_long_is_dropped_whole_and_counted ... ok
+test lines::tests::a_line_without_its_end_is_kept_until_it_comes ... ok
+test lines::tests::an_empty_line_is_an_empty_line ... ok
+test lines::tests::crlf_reads_the_same_as_lf ... ok
+test lines::tests::newline_ends_a_line ... ok
+test lines::tests::the_bytes_of_a_line_do_not_stay_in_the_reader ... ok
+test lines::tests::the_debug_of_a_reader_does_not_show_what_it_received ... ok
+test lines::tests::wipe_forgets_the_line_under_way_too ... ok
+test pointer::tests::a_finger_coming_down_is_one_down_event ... ok
+test pointer::tests::a_finger_far_enough_away_moves_and_takes_the_new_place ... ok
+test pointer::tests::a_finger_going_sideways_scrolls_nothing ... ok
+test pointer::tests::a_finger_that_leaves_or_comes_down_scrolls_nothing_and_takes_its_way_with_it ... ok
+test pointer::tests::a_move_cancels_the_tap ... ok
+test pointer::tests::a_second_tap_is_a_new_down ... ok
+test pointer::tests::a_slide_counts_its_way_in_rows ... ok
+test pointer::tests::a_threshold_below_one_still_debounces ... ok
+test pointer::tests::a_tremble_of_the_first_sample_does_not_count_as_a_move ... ok
+test pointer::tests::a_trembling_finger_does_not_move ... ok
+test pointer::tests::down_and_up_without_a_move_is_a_tap ... ok
+test pointer::tests::far_apart_coordinates_do_not_overflow ... ok
+test pointer::tests::lifting_the_finger_is_one_up_event_at_the_last_place ... ok
+test pointer::tests::no_finger_no_event ... ok
+test pointer::tests::the_way_back_is_counted_from_where_the_finger_turns ... ok
+test pointer::tests::what_is_left_of_a_way_is_forgotten_at_an_end_of_the_page ... ok
+test frame::tests::base64_is_the_standard_one_at_every_length ... ok
+test frame::tests::a_run_counts_its_length_and_changes_shape_twice ... ok
+test session::tests::a_bare_value_is_set_as_the_legacy_console_takes_it ... ok
+test session::tests::a_request_of_the_host_that_needs_no_screen_is_answered_on_the_line ... ok
+test session::tests::a_request_without_a_confirm_label_waits_for_the_user ... ok
+test session::tests::a_tap_on_a_switch_sends_the_toggle_row_of_its_state ... ok
+test session::tests::a_confirm_label_no_screen_offers_is_refused_and_the_request_waits ... ok
+test session::tests::a_click_answers_with_the_new_screen_then_an_acknowledgement ... ok
+test session::tests::a_pin_command_from_the_harness_is_taken_as_it_is ... ok
+test session::tests::a_tap_on_a_key_of_the_keypad_types_the_digit ... ok
+test session::tests::a_line_that_is_not_json_is_answered_not_ignored ... ok
+test session::tests::a_label_turned_down_on_the_panel_is_not_the_label ... ok
+test session::tests::a_command_the_model_refuses_answers_once_and_the_sequence_stays ... ok
+test session::tests::a_tap_on_next_of_an_empty_pin_submits_the_empty_pin_as_the_legacy_screen_does ... ok
+test session::tests::quit_ends_the_session ... ok
+test session::tests::a_tap_on_the_clear_key_starts_the_entry_over ... ok
+test session::tests::a_tap_on_next_of_a_pin_screen_submits_the_digits_typed ... ok
+test session::tests::fb_dumps_the_framebuffer_between_a_header_and_an_acknowledgement ... ok
+test session::tests::an_empty_line_and_line_noise_are_ignored ... ok
+test session::tests::a_tap_on_the_left_arrow_takes_the_last_digit ... ok
+test tap::tests::a_button_takes_the_tap_before_what_lies_under_it ... ok
+test tap::tests::a_button_that_cannot_be_pressed_takes_no_tap ... ok
+test tap::tests::a_key_is_found_under_a_tap_and_a_blank_cell_is_not_a_key ... ok
+test session::tests::an_unknown_command_is_refused ... ok
+test tap::tests::a_switch_is_found_under_a_tap_and_only_when_its_row_toggles ... ok
+test session::tests::a_request_with_a_confirm_label_is_driven_to_its_end ... ok
+test session::tests::a_tap_that_lands_on_nothing_is_silent ... ok
+test tap::tests::of_two_buttons_under_one_tap_the_one_drawn_last_takes_it ... ok
+test tap::tests::a_tap_lands_inside_the_box_of_a_widget_and_on_its_edges ... ok
+test session::tests::a_switch_the_model_has_no_row_for_is_refused_as_its_command_is ... ok
+test timed::tests::every_call_is_forwarded_and_timed ... ok
+test timed::tests::the_crypto_field_is_said_without_a_wallet_too ... ok
+test timed::tests::every_method_reaches_the_wallet_with_what_it_came_with ... ok
+test timed::tests::the_total_carries_into_its_high_half ... ok
+test session::tests::a_request_that_only_the_user_decides_is_answered_when_the_user_is_done ... ok
+test timed::tests::the_worst_and_the_total_add_up ... ok
+test wire::tests::a_carriage_return_ends_a_command_that_holds_line_feeds ... ok
+test wire::tests::a_command_is_ready_when_its_end_comes_and_an_empty_read_gives_nothing ... ok
+test wire::tests::a_command_of_the_limit_is_taken_and_one_byte_more_is_not ... ok
+test wire::tests::a_command_over_the_limit_in_one_read_is_said_once ... ok
+test session::tests::a_tap_on_a_button_does_what_the_command_does ... ok
+test session::tests::a_sign_request_confirmed_on_the_panel_shows_no_alert ... ok
+test wire::tests::a_command_over_the_limit_is_said_at_the_limit_and_dropped_to_its_end ... ok
+test wire::tests::a_doubled_end_starts_over ... ok
+test wire::tests::a_long_command_is_kept_whole_across_reads ... ok
+test wire::tests::a_read_without_an_end_is_kept_and_no_command_is_ready ... ok
+test wire::tests::a_stream_is_sent_in_pieces_of_32_bytes_then_an_empty_line ... ok
+test wire::tests::a_read_is_at_most_64_bytes ... ok
+test wire::tests::a_stream_of_32_bytes_is_one_piece_and_an_empty_line ... ok
+test wire::tests::a_stream_shorter_than_a_piece_is_one_write_and_an_empty_line ... ok
+test wire::tests::an_answer_is_success_a_line_of_error_or_a_stream ... ok
+test wire::tests::an_empty_command_is_ready_and_empty ... ok
+test wire::tests::an_end_that_comes_in_two_reads_ends_two_commands ... ok
+test wire::tests::carriage_return_and_line_feed_end_one_command_together ... ok
+test wire::tests::carriage_return_ends_a_command ... ok
+test wire::tests::find_and_after_last_say_where_a_part_is ... ok
+test wire::tests::line_feed_ends_a_command ... ok
+test wire::tests::nothing_read_gives_no_command ... ok
+test wire::tests::only_the_first_command_of_a_read_is_kept ... ok
+test wire::tests::respond_writes_the_data_then_the_end_of_a_line ... ok
+test wire::tests::the_acknowledgement_is_ack_and_the_end_of_a_line ... ok
+test wire::tests::the_empty_command_is_answered_with_an_empty_line ... ok
+test wire::tests::the_end_of_a_dropped_command_starts_over_with_what_follows ... ok
+test wire::tests::the_ends_are_looked_for_in_the_order_of_the_legacy ... ok
+test wire::tests::three_carriage_returns_start_over_and_end_an_empty_command ... ok
+test wire::tests::what_follows_a_doubled_end_is_kept_when_it_has_no_end_yet ... ok
+test wire::tests::what_follows_a_dropped_command_is_under_the_limit_too ... ok
+test wire::tests::the_legacy_receiver_keeps_a_command_of_any_length ... ok
+test session::tests::the_first_screen_is_the_one_the_model_boots_into ... ok
+test session::tests::the_clear_key_as_a_command_starts_the_entry_over_too ... ok
+test session::tests::fb_that_cannot_be_read_is_an_error_not_an_acknowledgement ... ok
+test session::tests::without_a_board_the_status_line_still_comes ... ok
+test session::tests::reset_is_asked_for_and_wipe_starts_the_device_over ... ok
+test session::tests::screen_is_sent_again_with_the_next_sequence ... ok
+test session::tests::the_spike_control_lines_say_what_the_board_knows ... ok
+test session::tests::the_way_the_model_keeps_is_bounded ... ok
+
+test result: ok. 117 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/review.rs (/home/ubuntu/specte-virt/target/sig/x86_64-unknown-linux-gnu/debug/build/specte-device/bfee5f00d638e6c8/out/review-bfee5f00d638e6c8)
+
+running 10 tests
+test the_font_of_the_board_is_as_wide_as_the_model_lays_out_pages ... ok
+test a_false_change_claim_is_refused_before_there_is_a_confirmation ... ok
+test unknown_inputs_are_warned_about_as_the_legacy_warns ... ok
+test an_input_of_no_wallet_is_asked_about_named_and_warned_about ... ok
+test an_output_that_may_be_change_is_shown_as_a_payment_and_says_so ... ok
+test a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing ... FAILED
+test a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line ... ok
+test inputs_of_two_wallets_of_the_device_are_named_and_warned_about ... ok
+test a_confirmation_is_bound_to_the_transaction_that_was_reviewed ... ok
+test the_confirmation_answers_the_host_only_after_confirm ... ok
+
+failures:
+
+---- a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing stdout ----
+
+thread 'a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing' (833407) panicked at device/tests/review.rs:921:5:
+cHNidP8BAP0rAQEAAAABoNSguEhGQ0iMRYNidb3PLKG/VCI5qmunK7xaWVHPsEQAAAAAAP3///8IgJaYAAAAAAAWABT8clCiEd7dxw7lonON5fB4FzUc74GWmAAAAAAAFgAU5zuaacY0VIVj9McvdqTiEJRh/1uClpgAAAAAABYAFPFQwTwGoUqzP0bf8DdXyZpmqsQPg5aYAAAAAAAWABTCh7QCYctVorHCze+NPZsYOItOOoSWmAAAAAAAFgAUh7XU0fsw74wEVcbd7mOQUbNXgsOFlpgAAAAAABYAFG9DHdrtyGP7him31e559jPfqOwvhpaYAAAAAAAWABRP4wKZxjqk+xuRJcH3SuNorCY4OUCBugEAAAAAFgAUfSIVg+x/ECOnGIzk6NKDb/lqrBMANQwAAAEBHwDh9QUAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgTPhpgmBAAwSz+UI8T/kDH0TViUdqzN1xBwdVSEK6FxsCIFUhDFnkwnZ/0t9hVs3yOr3CIKl4NTsXZ+5H6iIOhdjdAQAAAAAAAAAAAA==
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing
+
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+error: test failed, to rerun pass `-p specte-device --test review`

@@ -1,0 +1,81 @@
+   Compiling specte-model v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/model)
+   Compiling specte-wallet v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/wallet)
+   Compiling specte-crypto v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/crypto)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.63s
+     Running unittests src/lib.rs (/home/ubuntu/specte-virt/target/sig/debug/deps/specte_crypto-27db29fb4e7d3bd0)
+
+running 33 tests
+test base64::tests::the_decoder_refuses_what_is_not_the_standard_alphabet ... ok
+test message::tests::the_message_hash_is_the_electrum_one ... ok
+test sign::tests::amounts_are_printed_as_the_legacy_prints_them ... ok
+test sign::tests::addresses_are_grouped_as_the_legacy_groups_them ... ok
+test sign::tests::sequences_are_named ... ok
+test base64::tests::round_trip ... ok
+test sign::tests::the_title_names_four_wallets_at_most_and_counts_the_others ... ok
+test sign::tests::timestamps_are_dates ... ok
+test tests::a_new_key_needs_a_source_and_a_count_of_bip39 ... ok
+test tests::nothing_is_kept ... ok
+test tests::getrandom_answers_hex_within_the_limits ... ok
+test message::tests::the_blinding_key_is_a_wif ... ok
+test message::tests::the_blinding_key_is_the_slip_77_one ... ok
+test message::tests::the_screen_of_a_message_signature_shows_the_message ... ok
+test tests::an_invalid_mnemonic_is_refused ... ok
+test message::tests::a_message_signature_is_the_key_s_proof ... ok
+test tests::without_a_key_nothing_of_the_key_is_answered ... ok
+test tests::words_are_a_key_or_not_before_any_prompt ... ok
+test message::tests::the_request_is_read_as_the_legacy_reads_it ... ok
+test tests::the_address_screen_shows_what_the_legacy_shows ... ok
+test tests::the_requests_outside_the_table_are_refused ... ok
+test tests::unload_forgets_everything ... ok
+test tests::a_locked_device_answers_nothing_until_it_is_unlocked ... ok
+test tests::showaddr_answers_the_address_of_the_key_at_the_path ... ok
+test tests::wallet_names_are_quoted_as_json_quotes_them ... ok
+test tests::the_xpub_is_read_at_the_path_with_the_version_of_the_network ... ok
+test tests::showaddr_with_several_paths_looks_for_the_owner_from_the_first ... ok
+test tests::showaddr_refuses_what_the_legacy_refuses ... ok
+test tests::a_wallet_the_host_adds_is_checked ... ok
+test tests::the_default_wallet_is_the_legacy_one ... ok
+test tests::verify_address_finds_the_wallet_at_the_index ... ok
+test tests::a_passphrase_derives_the_key_again_from_the_words ... ok
+test sign::tests::the_port_answers_a_sign_with_the_bytes_of_the_oracle ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.25s
+
+     Running tests/recorded.rs (/home/ubuntu/specte-virt/target/sig/debug/deps/recorded-1b98964f9adf72a1)
+
+running 17 tests
+test an_already_signed_psbt_is_answered_as_it_came ... ok
+test the_examples_of_the_key_are_answered_as_recorded ... ok
+test a_lock_closes_the_transaction_read_for_the_signature ... ok
+test the_title_follows_the_order_of_the_inputs ... ok
+test data_is_shown_and_no_fee_is_not ... ok
+test a_zero_fingerprint_is_filled_where_the_key_is_the_devices ... FAILED
+test an_input_of_no_wallet_is_shown_and_left_alone ... ok
+test the_request_takes_the_line_breaks_of_a_host ... ok
+test a_wallet_detected_before_places_what_two_could ... ok
+test what_is_refused ... ok
+test the_example_is_reviewed_and_signed_as_recorded ... ok
+test a_watch_only_wallet_is_shown_and_not_signed ... ok
+test overlapping_wallets_count_an_input_once ... ok
+test the_signature_is_for_the_transaction_the_confirmation_names ... ok
+test the_sighash_choice_decides_what_is_signed ... ok
+test two_wallets_of_one_device_sign_their_own_inputs ... ok
+test nothing_stale_is_signed ... ok
+
+failures:
+
+---- a_zero_fingerprint_is_filled_where_the_key_is_the_devices stdout ----
+
+thread 'a_zero_fingerprint_is_filled_where_the_key_is_the_devices' (829871) panicked at crypto/tests/recorded.rs:774:5:
+assertion `left == right` failed
+  left: None
+ right: Some([115, 197, 218, 10])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_zero_fingerprint_is_filled_where_the_key_is_the_devices
+
+test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+error: test failed, to rerun pass `-p specte-crypto --test recorded`

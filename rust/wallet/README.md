@@ -12,7 +12,7 @@ extract), and the authorization that stands before it (`signing`). It replaces w
 | BIP-39 seed | legacy vectors (2) and the BIP-39 vectors | pass |
 | BIP-32 keys | legacy vectors (`bip32.derive` 140, `bip32.parse` 59) and the BIP-32/49/84 vectors | pass |
 | Descriptors of the legacy (`derive`, `parse`) | 1357 vectors recorded from the legacy test-suite | pass |
-| Signatures | 515 vectors recorded from the legacy signer (`PSBTView.sign_input`), HWI and BIP-174 PSBT vectors | pass, except what the ledger lists |
+| Signatures | 515 vectors recorded from the legacy signer (`PSBTView.sign_input`), HWI and BIP-174 PSBT vectors; and byte for byte since 2026-12-11: the 510 `psbt.sign` vectors of the legacy signer (264 signatures, `tests/legacy_der.rs` of the vectors crate) and 49 signatures the legacy simulator answered on the wire (`src/signing/oracle_answers.json`) | pass, except what the ledger lists |
 | Finalizer and extractor | 2 `psbt.finalize` and 2 `psbt.extract` vectors of BIP-174 and HWI (the finalizer vectors cover `sh(multi)` and `sh(wsh(multi))` only, see below); an own regression test for `pkh`; Bitcoin Core v27.1.0 on a private regtest node | pass: 9 forms on all 81 rows (the `pkh` defect, ledger 1, is fixed) |
 
 Gates at the end of the third run: `cargo test -p specte-wallet -p specte-wallet-vectors` 2335
@@ -87,6 +87,44 @@ Calls the legacy test-suite makes that Bitcoin does not validate are counted, ne
 Tagged out of slice in the vectors that carry them (tagged by the recorded property of the
 vector, never by the outcome of the crate): taproot 40, PSBTv2 24, global xpub with another
 version than xpub (Upub) 2.
+
+## The bytes of the legacy: the signature and the answer (2026-12-11)
+
+The crate signed with the first nonce of RFC6979 (`secp.sign_ecdsa`), where the legacy takes the
+next one until R is under 2^225 (`PrivateKey.sign` with its grind, embit `src/embit/ec.py:218-232`,
+behind `PSBTView.sign_input`, `psbtview.py:859-864`): about one signature in two was not the
+legacy's bytes, and had a high R (#181). `psbt::sign_digest` is the legacy's loop, on the nonce
+functions of the crate: `sign_ecdsa` once, then `sign_ecdsa_with_noncedata` with the counter in 32
+bytes little-endian from 1 to 200 while the DER is over 70 bytes. The nonce stays in the crate.
+The crate's own grinding (`sign_ecdsa_low_r`) is Bitcoin Core's, with another counter.
+
+The answer of a `sign` is the legacy's bytes too (#182, `psbt::answer`, called by
+`specte-crypto::sign::sign`): `PSBTView.write_to` with `CompressMode.PARTIAL` after
+`sign_psbtview` (embit `psbtview.py:897-943`, `src/apps/wallets/manager.py:1010-1037`). The
+global map is the request's bytes as the host sent them (`psbt::global`: the legacy copies it,
+`manager.py:867`); by input, the witness utxo, the partial signatures, the sighash type, the
+redeem script and the witness script, and nothing else: no non-witness utxo (the view reads one
+without keeping it, `psbt.py:315-317`), no derivation, no final script, no unknown key
+(`InputScope.clear_metadata`, `psbt.py:206-223`), on every input; by output, nothing
+(`psbt.py:565-575`). The finalizer of this crate (`psbt::finalize`) follows BIP-174 and keeps the
+utxos and the unknown fields of a finalized input: the answer of a sign is not a finalization.
+
+**Where that is not what BIP-174 asks.** BIP-174 asks a non-witness utxo for an input that spends
+a non-segwit output and says unknown key-value pairs "must pass those key-value pairs through
+when re-serializing": the legacy answers a P2PKH input with its signature alone and drops the
+unknown keys of the inputs and the outputs (it keeps those of the global map, which it copies).
+It also says "The Signer must only add data to a PSBT". The legacy is the oracle, and the port
+answers as it does; the host keeps its own PSBT and merges the signatures
+(`hwidevice.py:88-102`).
+
+Two things are held by tests, in `src/signing/oracle.rs` and `../wallet-vectors/tests/legacy_der.rs`:
+the 510 `psbt.sign` vectors of the legacy signer byte for byte, and `src/signing/oracle_answers.json`,
+what the legacy simulator (fa39eb7) answered on the wire to 48 requests of nine shapes, made by
+`rust/board/tools/legacy_answers.py record` with the digest, the derivation, the DER and the
+counter of every input. The first four tests of `oracle.rs` need nothing the branch adds: they
+hold the code of 2026-12-11 to the oracle too (A/B/A and three mutants:
+`docs/research/experiments/2026-12-11-signature-parity/aba/`). A message is not signed this way
+(`ecdsa_sign_recoverable`, `src/keystore/ram.py:83-86`, with no grind on either side).
 
 ## What is left out of the first slice
 

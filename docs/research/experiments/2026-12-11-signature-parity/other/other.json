@@ -1,0 +1,2611 @@
+{
+ "began": "2026-12-11T04:41:53Z",
+ "oracle": {
+  "code": "frozen",
+  "application": {
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd"
+  },
+  "tree": {
+   "head": "fa39eb7f9787",
+   "src": "clean",
+   "frozen": "current"
+  },
+  "binary": {
+   "path": "/home/ubuntu/specte-virt/ref/simulator-root/bin/micropython_unix",
+   "bytes": 2588088,
+   "sha256": "38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e",
+   "built": "2026-12-10 16:06"
+  }
+ },
+ "port": {
+  "board": "loopback",
+  "crypto": "specte-wallet",
+  "entropy": "host-urandom",
+  "event": "identity",
+  "renderer": "embedded-graphics",
+  "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+  "version": "0.1.0",
+  "wallet": true
+ },
+ "cases": {},
+ "rows": [
+  {
+   "name": "an output that claims the wallet's derivation and pays another script",
+   "request_text": "sign cHNidP8BAHECAAAAAW0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////AoCWmAAAAAAAFgAUBzSIMu+2UTnVNUO0o2gmdL5bQR9zWWICAAAAABYAFPbmwnL6bky5bX/zfkng4gvZyi56AAAAAAABAHECAAAAAbENrDe0VCrrieEmlFLweVODW+hP/QjxC5W8xgOUxtf9AAAAAAD9////AvMACycBAAAAFgAUA9tA743Wke7HxvSgNQ9G7mJMiKqA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAACICAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAA=\r\n",
+   "oracle": {
+    "writes": [
+     "b'sign cHNidP8BAHECAAAAAW0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4'",
+     "b'RAQAAAAD9////AoCWmAAAAAAAFgAUBzSIMu+2UTnVNUO0o2gmdL5bQR9zWWICAAA'",
+     "b'AABYAFPbmwnL6bky5bX/zfkng4gvZyi56AAAAAAABAHECAAAAAbENrDe0VCrrieE'",
+     "b'mlFLweVODW+hP/QjxC5W8xgOUxtf9AAAAAAD9////AvMACycBAAAAFgAUA9tA743'",
+     "b'Wke7HxvSgNQ9G7mJMiKqA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQA'",
+     "b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'",
+     "b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'",
+     "b'AACICAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQA'",
+     "b'AgAAAAIAAAAAAAAAAAAA=\\r\\n'"
+    ],
+    "reads": [
+     [
+      0.817,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      1.8084,
+      "b'cHNidP8BAHECAAAAAW0jSNjBynAR2w/b'"
+     ],
+     [
+      1.8085,
+      "b'aZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////AoCWmAAAAAAAFgAUBzSIMu+2'"
+     ],
+     [
+      1.8085,
+      "b'UTnVNUO0o2gmdL5bQR9zWWICAAAAABYA'"
+     ],
+     [
+      1.8085,
+      "b'FPbmwnL6bky5bX/zfkng4gvZyi56AAAA'"
+     ],
+     [
+      1.8085,
+      "b'AAABAR+A8PoCAAAAABYAFNDEo+8J6Ze2'"
+     ],
+     [
+      1.8085,
+      "b'6Z45flGP4+QaEYyhIgIC56slN7XUnpcD'"
+     ],
+     [
+      1.8085,
+      "b'Cargbp5J82zhyf671E7I4NHMoLT5wxlG'"
+     ],
+     [
+      1.8085,
+      "b'MEMCIHFdH/UyXQ86dMU9j0teH3Md+sfJ'"
+     ],
+     [
+      1.8086,
+      "b'uC2TgwVHuXNNAe8eAh8MFLv2FfRyZtL8'"
+     ],
+     [
+      1.8086,
+      "b'BjGNm1diGorcps2CarcVKvFr/FrIAQAA'"
+     ],
+     [
+      1.8086,
+      "b'AA=='"
+     ],
+     [
+      1.8086,
+      "b'\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": 1,
+    "tapped": 1,
+    "tap": "Confirm",
+    "screens": [
+     {
+      "labels": [
+       "Inputs:\n0.50000000 tBTC\nfrom \"Default\"",
+       "",
+       "Show detailed information                      ",
+       "0.10000000 tBTC to",
+       "bcrt1q qu6gsv h0kegn \nn4f4gw 62x6px wjl9ks \nglnpwk tz            ",
+       "0.39999859 tBTC to",
+       "bcrt1q 7mnvyu h6dext \njmtl7d lync8z p0vu5t \nn65x5f 76            ",
+       "Fee: 141 satoshi (0.00%)",
+       "1 INPUT",
+       "2 OUTPUTS"
+      ],
+      "event": "screen",
+      "network": "regtest",
+      "screen": "TransactionScreen",
+      "buttons": [
+       {
+        "text": "Cancel",
+        "g": [
+         20,
+         700,
+         210,
+         70
+        ],
+        "value": false,
+        "has_value": true
+       },
+       {
+        "text": "Confirm",
+        "g": [
+         250,
+         700,
+         210,
+         70
+        ],
+        "value": true,
+        "has_value": true
+       }
+      ],
+      "title": "Inputs:\n0.50000000 tBTC\nfrom \"Default\"",
+      "note": null,
+      "popup": true,
+      "widgets": [
+       {
+        "text": "Cancel",
+        "color": "#FFEEEEEE",
+        "x": 20,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "text": "Confirm",
+        "color": "#FFEEEEEE",
+        "x": 250,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "style": "title",
+        "h": 97,
+        "text": "Inputs:\n0.50000000 tBTC\nfrom \"Default\"",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 20,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 177,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "h": 24,
+        "text": "Show detailed information                      ",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 137,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "0.10000000 tBTC to",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 231,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 94,
+        "text": "bcrt1q qu6gsv h0kegn \nn4f4gw 62x6px wjl9ks \nglnpwk tz            ",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 272,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "0.39999859 tBTC to",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 396,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 94,
+        "text": "bcrt1q 7mnvyu h6dext \njmtl7d lync8z p0vu5t \nn65x5f 76            ",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 437,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "h": 30,
+        "text": "Fee: 141 satoshi (0.00%)",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 561,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "h": 24,
+        "text": "1 INPUT",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 187,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "h": 24,
+        "text": "2 OUTPUTS",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 324,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "role": "page",
+        "y": 157,
+        "h": 533,
+        "x": 0,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "icon",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 0,
+        "y": 0,
+        "x": 0,
+        "font": "roboto_22"
+       },
+       {
+        "on": false,
+        "h": 33,
+        "color": "#FFE5ECF2",
+        "role": "details_sw",
+        "t": "sw",
+        "w": 66,
+        "y": 133,
+        "x": 337,
+        "font": "roboto_22"
+       },
+       {
+        "h": 533,
+        "hidden": true,
+        "role": "page2",
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "y": 157,
+        "font": "roboto_28",
+        "x": 0
+       }
+      ],
+      "seq": 9
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "b'sign cHNidP8BAHECAAAAAW0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4'",
+     "b'RAQAAAAD9////AoCWmAAAAAAAFgAUBzSIMu+2UTnVNUO0o2gmdL5bQR9zWWICAAA'",
+     "b'AABYAFPbmwnL6bky5bX/zfkng4gvZyi56AAAAAAABAHECAAAAAbENrDe0VCrrieE'",
+     "b'mlFLweVODW+hP/QjxC5W8xgOUxtf9AAAAAAD9////AvMACycBAAAAFgAUA9tA743'",
+     "b'Wke7HxvSgNQ9G7mJMiKqA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZQA'",
+     "b'AAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwM'",
+     "b'JquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAA'",
+     "b'AACICAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQA'",
+     "b'AgAAAAIAAAAAAAAAAAAA=\\r\\n'"
+    ],
+    "reads": [
+     [
+      0.8018,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      0.8913,
+      "b'error: false-change: output 1: claims a derivation of the wallet, pays another script\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": null,
+    "tapped": null,
+    "tap": null,
+    "screens": []
+   },
+   "oracle_text": "cHNidP8BAHECAAAAAW0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////AoCWmAAAAAAAFgAUBzSIMu+2UTnVNUO0o2gmdL5bQR9zWWICAAAAABYAFPbmwnL6bky5bX/zfkng4gvZyi56AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlGMEMCIHFdH/UyXQ86dMU9j0teH3Md+sfJuC2TgwVHuXNNAe8eAh8MFLv2FfRyZtL8BjGNm1diGorcps2CarcVKvFr/FrIAQAAAA==",
+   "port_text": "error: false-change: output 1: claims a derivation of the wallet, pays another script"
+  },
+  {
+   "name": "two inputs signed once",
+   "request_text": "sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4Nb6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAABAHECAAAAARrooLHsP1b0OXcEMFhWlQUK3AsyptcvQjl1ir8cguUkAAAAAAD9////AvMACycBAAAAFgAU8h9+bBqfnxH9phMpL2y0eE9F+syA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=\r\n",
+   "oracle": {
+    "writes": [
+     "b'sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4'",
+     "b'RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3'",
+     "b'///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqh'",
+     "b'X2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4N'",
+     "b'b6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA'",
+     "b'1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD'",
+     "b'6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfN'",
+     "b's4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAABAHECAAA'",
+     "b'AARrooLHsP1b0OXcEMFhWlQUK3AsyptcvQjl1ir8cguUkAAAAAAD9////AvMACyc'",
+     "b'BAAAAFgAU8h9+bBqfnxH9phMpL2y0eE9F+syA8PoCAAAAABYAFNDEo+8J6Ze26Z4'",
+     "b'5flGP4+QaEYyhZgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKE'",
+     "b'iBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIA'",
+     "b'AAACAAAAAAAAAAAAAAAA=\\r\\n'"
+    ],
+    "reads": [
+     [
+      1.216,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      2.2071,
+      "b'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8C'"
+     ],
+     [
+      2.2071,
+      "b'r0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0'"
+     ],
+     [
+      2.2071,
+      "b'H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw'"
+     ],
+     [
+      2.2071,
+      "b'+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknz'"
+     ],
+     [
+      2.2072,
+      "b'bOHJ/rvUTsjg0cygtPnDGUcwRAIgXGlk'"
+     ],
+     [
+      2.2072,
+      "b'Q6mjoP4Iren7AKv2X3nhYwy1bU9AO32L'"
+     ],
+     [
+      2.2072,
+      "b'Ze6RM8sCICJhGi2I53xWfpq9SX7kMMNx'"
+     ],
+     [
+      2.2072,
+      "b'ek12s6+16BriBPI2q2VTAQABAR+A8PoC'"
+     ],
+     [
+      2.2072,
+      "b'AAAAABYAFNDEo+8J6Ze26Z45flGP4+Qa'"
+     ],
+     [
+      2.2072,
+      "b'EYyhIgIC56slN7XUnpcDCargbp5J82zh'"
+     ],
+     [
+      2.2072,
+      "b'yf671E7I4NHMoLT5wxlHMEQCICypXUKH'"
+     ],
+     [
+      2.2073,
+      "b'GPAsG1g6NlazkV3rwHU7AFjJFNv0vJvA'"
+     ],
+     [
+      2.2073,
+      "b'cCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEAAAA=\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": 1,
+    "tapped": 1,
+    "tap": "Confirm",
+    "screens": [
+     {
+      "labels": [
+       "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+       "",
+       "Show detailed information                      ",
+       "0.89999791 tBTC to",
+       "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+       "0.10000000 tBTC to",
+       "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+       "Fee: 209 satoshi (0.00%)",
+       "2 INPUTS",
+       "2 OUTPUTS"
+      ],
+      "event": "screen",
+      "network": "regtest",
+      "screen": "TransactionScreen",
+      "buttons": [
+       {
+        "text": "Cancel",
+        "g": [
+         20,
+         700,
+         210,
+         70
+        ],
+        "value": false,
+        "has_value": true
+       },
+       {
+        "text": "Confirm",
+        "g": [
+         250,
+         700,
+         210,
+         70
+        ],
+        "value": true,
+        "has_value": true
+       }
+      ],
+      "title": "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+      "note": null,
+      "popup": true,
+      "widgets": [
+       {
+        "text": "Cancel",
+        "color": "#FFEEEEEE",
+        "x": 20,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "text": "Confirm",
+        "color": "#FFEEEEEE",
+        "x": 250,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "style": "title",
+        "h": 97,
+        "text": "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 20,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 177,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "h": 24,
+        "text": "Show detailed information                      ",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 137,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "0.89999791 tBTC to",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 231,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 94,
+        "text": "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 272,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "0.10000000 tBTC to",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 396,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 94,
+        "text": "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 437,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "h": 30,
+        "text": "Fee: 209 satoshi (0.00%)",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 561,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "h": 24,
+        "text": "2 INPUTS",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 187,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "h": 24,
+        "text": "2 OUTPUTS",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 407,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "role": "page",
+        "y": 157,
+        "h": 533,
+        "x": 0,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "icon",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 0,
+        "y": 0,
+        "x": 0,
+        "font": "roboto_22"
+       },
+       {
+        "on": false,
+        "h": 33,
+        "color": "#FFE5ECF2",
+        "role": "details_sw",
+        "t": "sw",
+        "w": 66,
+        "y": 133,
+        "x": 337,
+        "font": "roboto_22"
+       },
+       {
+        "h": 533,
+        "hidden": true,
+        "role": "page2",
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "y": 157,
+        "font": "roboto_28",
+        "x": 0
+       }
+      ],
+      "seq": 15
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "b'sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4'",
+     "b'RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3'",
+     "b'///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqh'",
+     "b'X2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4N'",
+     "b'b6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA'",
+     "b'1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD'",
+     "b'6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfN'",
+     "b's4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAABAHECAAA'",
+     "b'AARrooLHsP1b0OXcEMFhWlQUK3AsyptcvQjl1ir8cguUkAAAAAAD9////AvMACyc'",
+     "b'BAAAAFgAU8h9+bBqfnxH9phMpL2y0eE9F+syA8PoCAAAAABYAFNDEo+8J6Ze26Z4'",
+     "b'5flGP4+QaEYyhZgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKE'",
+     "b'iBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIA'",
+     "b'AAACAAAAAAAAAAAAAAAA=\\r\\n'"
+    ],
+    "reads": [
+     [
+      1.2032,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      2.6953,
+      "b'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw'"
+     ],
+     [
+      2.6954,
+      "b'+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknz'"
+     ],
+     [
+      2.6954,
+      "b'bOHJ/rvUTsjg0cygtPnDGUcwRAIgXGlk'"
+     ],
+     [
+      2.6954,
+      "b'Q6mjoP4Iren7AKv2X3nhYwy1bU9AO32L'"
+     ],
+     [
+      2.6954,
+      "b'Ze6RM8sCICJhGi2I53xWfpq9SX7kMMNx'"
+     ],
+     [
+      2.6954,
+      "b'ek12s6+16BriBPI2q2VTAQABAR+A8PoC'"
+     ],
+     [
+      2.6954,
+      "b'AAAAABYAFNDEo+8J6Ze26Z45flGP4+Qa'"
+     ],
+     [
+      2.6954,
+      "b'EYyhIgIC56slN7XUnpcDCargbp5J82zh'"
+     ],
+     [
+      2.6954,
+      "b'yf671E7I4NHMoLT5wxlHMEQCICypXUKH'"
+     ],
+     [
+      2.6955,
+      "b'GPAsG1g6NlazkV3rwHU7AFjJFNv0vJvA'"
+     ],
+     [
+      2.6955,
+      "b'cCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEAAAA=\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": 1,
+    "tapped": 1,
+    "tap": "Confirm",
+    "screens": [
+     [
+      {
+       "text": "Cancel",
+       "value": null
+      },
+      {
+       "text": "Confirm",
+       "value": null
+      }
+     ]
+    ]
+   },
+   "oracle_text": "cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgXGlkQ6mjoP4Iren7AKv2X3nhYwy1bU9AO32LZe6RM8sCICJhGi2I53xWfpq9SX7kMMNxek12s6+16BriBPI2q2VTAQABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCICypXUKHGPAsG1g6NlazkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEAAAA=",
+   "port_text": "cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgXGlkQ6mjoP4Iren7AKv2X3nhYwy1bU9AO32LZe6RM8sCICJhGi2I53xWfpq9SX7kMMNxek12s6+16BriBPI2q2VTAQABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCICypXUKHGPAsG1g6NlazkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEAAAA="
+  },
+  {
+   "name": "one input finalized, one to sign",
+   "request_text": "sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4Nb6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAABAHECAAAAARrooLHsP1b0OXcEMFhWlQUK3AsyptcvQjl1ir8cguUkAAAAAAD9////AvMACycBAAAAFgAU8h9+bBqfnxH9phMpL2y0eE9F+syA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAABCGsCRzBEAiAsqV1ChxjwLBtYOjZWs5Fd68B1OwBYyRTb9LybwHAnoQIgBI3kyEynlmUOVQtncKG7xNT/A3Uak6505YBtZnPPvBUBIQLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGQAAAA==\r\n",
+   "oracle": {
+    "writes": [
+     "b'sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4'",
+     "b'RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3'",
+     "b'///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqh'",
+     "b'X2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4N'",
+     "b'b6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA'",
+     "b'1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD'",
+     "b'6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfN'",
+     "b's4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAABAHECAAA'",
+     "b'AARrooLHsP1b0OXcEMFhWlQUK3AsyptcvQjl1ir8cguUkAAAAAAD9////AvMACyc'",
+     "b'BAAAAFgAU8h9+bBqfnxH9phMpL2y0eE9F+syA8PoCAAAAABYAFNDEo+8J6Ze26Z4'",
+     "b'5flGP4+QaEYyhZgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKE'",
+     "b'iBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIA'",
+     "b'AAACAAAAAAAAAAAABCGsCRzBEAiAsqV1ChxjwLBtYOjZWs5Fd68B1OwBYyRTb9Ly'",
+     "b'bwHAnoQIgBI3kyEynlmUOVQtncKG7xNT/A3Uak6505YBtZnPPvBUBIQLnqyU3tdS'",
+     "b'elwMJquBunknzbOHJ/rvUTsjg0cygtPnDGQAAAA==\\r\\n'"
+    ],
+    "reads": [
+     [
+      1.4106,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      2.4104,
+      "b'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAA'"
+     ],
+     [
+      2.4105,
+      "b'AAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8C'"
+     ],
+     [
+      2.4105,
+      "b'r0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABb'"
+     ],
+     [
+      2.4105,
+      "b'qnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0'"
+     ],
+     [
+      2.4105,
+      "b'H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw'"
+     ],
+     [
+      2.4105,
+      "b'+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j'"
+     ],
+     [
+      2.4106,
+      "b'5BoRjKEiAgLnqyU3tdSelwMJquBunknz'"
+     ],
+     [
+      2.4106,
+      "b'bOHJ/rvUTsjg0cygtPnDGUcwRAIgXGlk'"
+     ],
+     [
+      2.4106,
+      "b'Q6mjoP4Iren7AKv2X3nhYwy1bU9AO32L'"
+     ],
+     [
+      2.4106,
+      "b'Ze6RM8sCICJhGi2I53xWfpq9SX7kMMNx'"
+     ],
+     [
+      2.4106,
+      "b'ek12s6+16BriBPI2q2VTAQABAR+A8PoC'"
+     ],
+     [
+      2.4106,
+      "b'AAAAABYAFNDEo+8J6Ze26Z45flGP4+Qa'"
+     ],
+     [
+      2.4106,
+      "b'EYyhIgIC56slN7XUnpcDCargbp5J82zh'"
+     ],
+     [
+      2.4106,
+      "b'yf671E7I4NHMoLT5wxlHMEQCICypXUKH'"
+     ],
+     [
+      2.4107,
+      "b'GPAsG1g6NlazkV3rwHU7AFjJFNv0vJvA'"
+     ],
+     [
+      2.4107,
+      "b'cCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEAAAA=\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": 1,
+    "tapped": 1,
+    "tap": "Confirm",
+    "screens": [
+     {
+      "labels": [
+       "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+       "",
+       "Show detailed information                      ",
+       "0.89999791 tBTC to",
+       "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+       "0.10000000 tBTC to",
+       "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+       "Fee: 209 satoshi (0.00%)",
+       "2 INPUTS",
+       "2 OUTPUTS"
+      ],
+      "event": "screen",
+      "network": "regtest",
+      "screen": "TransactionScreen",
+      "buttons": [
+       {
+        "text": "Cancel",
+        "g": [
+         20,
+         700,
+         210,
+         70
+        ],
+        "value": false,
+        "has_value": true
+       },
+       {
+        "text": "Confirm",
+        "g": [
+         250,
+         700,
+         210,
+         70
+        ],
+        "value": true,
+        "has_value": true
+       }
+      ],
+      "title": "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+      "note": null,
+      "popup": true,
+      "widgets": [
+       {
+        "text": "Cancel",
+        "color": "#FFEEEEEE",
+        "x": 20,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "text": "Confirm",
+        "color": "#FFEEEEEE",
+        "x": 250,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "style": "title",
+        "h": 97,
+        "text": "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 20,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 177,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "h": 24,
+        "text": "Show detailed information                      ",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 137,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "0.89999791 tBTC to",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 231,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 94,
+        "text": "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 272,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "0.10000000 tBTC to",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 396,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 94,
+        "text": "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 437,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "h": 30,
+        "text": "Fee: 209 satoshi (0.00%)",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 561,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "h": 24,
+        "text": "2 INPUTS",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 187,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "h": 24,
+        "text": "2 OUTPUTS",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 407,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "role": "page",
+        "y": 157,
+        "h": 533,
+        "x": 0,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "icon",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 0,
+        "y": 0,
+        "x": 0,
+        "font": "roboto_22"
+       },
+       {
+        "on": false,
+        "h": 33,
+        "color": "#FFE5ECF2",
+        "role": "details_sw",
+        "t": "sw",
+        "w": 66,
+        "y": 133,
+        "x": 337,
+        "font": "roboto_22"
+       },
+       {
+        "h": 533,
+        "hidden": true,
+        "role": "page2",
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "y": 157,
+        "font": "roboto_28",
+        "x": 0
+       }
+      ],
+      "seq": 21
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "b'sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4'",
+     "b'RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3'",
+     "b'///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqh'",
+     "b'X2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4N'",
+     "b'b6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA'",
+     "b'1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD'",
+     "b'6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfN'",
+     "b's4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAABAHECAAA'",
+     "b'AARrooLHsP1b0OXcEMFhWlQUK3AsyptcvQjl1ir8cguUkAAAAAAD9////AvMACyc'",
+     "b'BAAAAFgAU8h9+bBqfnxH9phMpL2y0eE9F+syA8PoCAAAAABYAFNDEo+8J6Ze26Z4'",
+     "b'5flGP4+QaEYyhZgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKE'",
+     "b'iBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIA'",
+     "b'AAACAAAAAAAAAAAABCGsCRzBEAiAsqV1ChxjwLBtYOjZWs5Fd68B1OwBYyRTb9Ly'",
+     "b'bwHAnoQIgBI3kyEynlmUOVQtncKG7xNT/A3Uak6505YBtZnPPvBUBIQLnqyU3tdS'",
+     "b'elwMJquBunknzbOHJ/rvUTsjg0cygtPnDGQAAAA==\\r\\n'"
+    ],
+    "reads": [
+     [
+      1.4034,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      1.4087,
+      "b'error: finalized-input: input 1: already finalized\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": null,
+    "tapped": null,
+    "tap": null,
+    "screens": []
+   },
+   "oracle_text": "cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgXGlkQ6mjoP4Iren7AKv2X3nhYwy1bU9AO32LZe6RM8sCICJhGi2I53xWfpq9SX7kMMNxek12s6+16BriBPI2q2VTAQABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCICypXUKHGPAsG1g6NlazkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEAAAA=",
+   "port_text": "error: finalized-input: input 1: already finalized"
+  },
+  {
+   "name": "every input finalized",
+   "request_text": "sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4Nb6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCIFxpZEOpo6D+CK3p+wCr9l954WMMtW1PQDt9i2XukTPLAiAiYRotiOd8Vn6avUl+5DDDcXpNdrOvtega4gTyNqtlUwEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAEAcQIAAAABGuigsew/VvQ5dwQwWFaVBQrcCzKm1y9COXWKvxyC5SQAAAAAAP3///8C8wALJwEAAAAWABTyH35sGp+fEf2mEykvbLR4T0X6zIDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFmAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCICypXUKHGPAsG1g6NlazkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAAA\r\n",
+   "oracle": {
+    "writes": [
+     "b'sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4'",
+     "b'RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3'",
+     "b'///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqh'",
+     "b'X2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4N'",
+     "b'b6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA'",
+     "b'1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD'",
+     "b'6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfN'",
+     "b's4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQ'",
+     "b'CIFxpZEOpo6D+CK3p+wCr9l954WMMtW1PQDt9i2XukTPLAiAiYRotiOd8Vn6avUl'",
+     "b'+5DDDcXpNdrOvtega4gTyNqtlUwEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyOD'",
+     "b'RzKC0+cMZAAEAcQIAAAABGuigsew/VvQ5dwQwWFaVBQrcCzKm1y9COXWKvxyC5SQ'",
+     "b'AAAAAAP3///8C8wALJwEAAAAWABTyH35sGp+fEf2mEykvbLR4T0X6zIDw+gIAAAA'",
+     "b'AFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFmAAAAAQEfgPD6AgAAAAAWABTQxKPvCem'",
+     "b'XtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cM'",
+     "b'ZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCICypXUKHGPAsG1g6Nla'",
+     "b'zkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1'",
+     "b'mc8+8FQEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAAA\\r\\n'"
+    ],
+    "reads": [
+     [
+      1.6132,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      3.5875,
+      "b'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8C'"
+     ],
+     [
+      3.5875,
+      "b'r0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0'"
+     ],
+     [
+      3.5875,
+      "b'H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw'"
+     ],
+     [
+      3.5876,
+      "b'+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j'"
+     ],
+     [
+      3.5876,
+      "b'5BoRjKEiAgLnqyU3tdSelwMJquBunknz'"
+     ],
+     [
+      3.5876,
+      "b'bOHJ/rvUTsjg0cygtPnDGUcwRAIgXGlk'"
+     ],
+     [
+      3.5876,
+      "b'Q6mjoP4Iren7AKv2X3nhYwy1bU9AO32L'"
+     ],
+     [
+      3.5876,
+      "b'Ze6RM8sCICJhGi2I53xWfpq9SX7kMMNx'"
+     ],
+     [
+      3.5876,
+      "b'ek12s6+16BriBPI2q2VTAQABAR+A8PoC'"
+     ],
+     [
+      3.5876,
+      "b'AAAAABYAFNDEo+8J6Ze26Z45flGP4+Qa'"
+     ],
+     [
+      3.5876,
+      "b'EYyhIgIC56slN7XUnpcDCargbp5J82zh'"
+     ],
+     [
+      3.5877,
+      "b'yf671E7I4NHMoLT5wxlHMEQCICypXUKH'"
+     ],
+     [
+      3.5877,
+      "b'GPAsG1g6NlazkV3rwHU7AFjJFNv0vJvA'"
+     ],
+     [
+      3.5877,
+      "b'cCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEAAAA=\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": 2,
+    "tapped": 2,
+    "tap": "Confirm",
+    "screens": [
+     {
+      "labels": [
+       "Warning!",
+       "\nThe transaction is already signed!\n\n\nAll inputs in this transaction\ncontain final witness or scriptsig.\n\n\nThere is no need to add any extra signatures.\n\n\nProceed anyway?"
+      ],
+      "event": "screen",
+      "network": "regtest",
+      "screen": "Prompt",
+      "buttons": [
+       {
+        "text": "Cancel",
+        "g": [
+         20,
+         700,
+         210,
+         70
+        ],
+        "value": false,
+        "has_value": true
+       },
+       {
+        "text": "Confirm",
+        "g": [
+         250,
+         700,
+         210,
+         70
+        ],
+        "value": true,
+        "has_value": true
+       }
+      ],
+      "title": "Warning!",
+      "note": null,
+      "popup": true,
+      "widgets": [
+       {
+        "text": "Cancel",
+        "color": "#FFEEEEEE",
+        "x": 20,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "text": "Confirm",
+        "color": "#FFEEEEEE",
+        "x": 250,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "Warning!",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 20,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 336,
+        "text": "\nThe transaction is already signed!\n\n\nAll inputs in this transaction\ncontain final witness or scriptsig.\n\n\nThere is no need to add any extra signatures.\n\n\nProceed anyway?",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 71,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "role": "page",
+        "y": 51,
+        "h": 600,
+        "x": 0,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "icon",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 0,
+        "y": 0,
+        "x": 0,
+        "font": "roboto_22"
+       }
+      ],
+      "seq": 27
+     },
+     {
+      "labels": [
+       "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+       "",
+       "Show detailed information                      ",
+       "0.89999791 tBTC to",
+       "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+       "0.10000000 tBTC to",
+       "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+       "Fee: 209 satoshi (0.00%)",
+       "2 INPUTS",
+       "2 OUTPUTS"
+      ],
+      "event": "screen",
+      "network": "regtest",
+      "screen": "TransactionScreen",
+      "buttons": [
+       {
+        "text": "Cancel",
+        "g": [
+         20,
+         700,
+         210,
+         70
+        ],
+        "value": false,
+        "has_value": true
+       },
+       {
+        "text": "Confirm",
+        "g": [
+         250,
+         700,
+         210,
+         70
+        ],
+        "value": true,
+        "has_value": true
+       }
+      ],
+      "title": "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+      "note": null,
+      "popup": true,
+      "widgets": [
+       {
+        "text": "Cancel",
+        "color": "#FFEEEEEE",
+        "x": 20,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "text": "Confirm",
+        "color": "#FFEEEEEE",
+        "x": 250,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "style": "title",
+        "h": 97,
+        "text": "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 20,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 177,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "h": 24,
+        "text": "Show detailed information                      ",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 137,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "0.89999791 tBTC to",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 231,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 94,
+        "text": "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 272,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "0.10000000 tBTC to",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 396,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 94,
+        "text": "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 437,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "h": 30,
+        "text": "Fee: 209 satoshi (0.00%)",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 561,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "h": 24,
+        "text": "2 INPUTS",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 187,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "h": 24,
+        "text": "2 OUTPUTS",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 407,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "role": "page",
+        "y": 157,
+        "h": 533,
+        "x": 0,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "icon",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 0,
+        "y": 0,
+        "x": 0,
+        "font": "roboto_22"
+       },
+       {
+        "on": false,
+        "h": 33,
+        "color": "#FFE5ECF2",
+        "role": "details_sw",
+        "t": "sw",
+        "w": 66,
+        "y": 133,
+        "x": 337,
+        "font": "roboto_22"
+       },
+       {
+        "h": 533,
+        "hidden": true,
+        "role": "page2",
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "y": 157,
+        "font": "roboto_28",
+        "x": 0
+       }
+      ],
+      "seq": 33
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "b'sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4'",
+     "b'RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3'",
+     "b'///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqh'",
+     "b'X2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4N'",
+     "b'b6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA'",
+     "b'1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD'",
+     "b'6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfN'",
+     "b's4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQ'",
+     "b'CIFxpZEOpo6D+CK3p+wCr9l954WMMtW1PQDt9i2XukTPLAiAiYRotiOd8Vn6avUl'",
+     "b'+5DDDcXpNdrOvtega4gTyNqtlUwEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyOD'",
+     "b'RzKC0+cMZAAEAcQIAAAABGuigsew/VvQ5dwQwWFaVBQrcCzKm1y9COXWKvxyC5SQ'",
+     "b'AAAAAAP3///8C8wALJwEAAAAWABTyH35sGp+fEf2mEykvbLR4T0X6zIDw+gIAAAA'",
+     "b'AFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFmAAAAAQEfgPD6AgAAAAAWABTQxKPvCem'",
+     "b'XtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cM'",
+     "b'ZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCICypXUKHGPAsG1g6Nla'",
+     "b'zkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1'",
+     "b'mc8+8FQEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAAA\\r\\n'"
+    ],
+    "reads": [
+     [
+      1.6035,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      4.4087,
+      "b'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8C'"
+     ],
+     [
+      4.4087,
+      "b'r0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABb'"
+     ],
+     [
+      4.4087,
+      "b'qnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0'"
+     ],
+     [
+      4.4087,
+      "b'H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIA'"
+     ],
+     [
+      4.4088,
+      "b'AAABsQ2sN7RUKuuJ4SaUUvB5U4Nb6E/9'"
+     ],
+     [
+      4.4088,
+      "b'CPELlbzGA5TG1/0AAAAAAP3///8C8wAL'"
+     ],
+     [
+      4.4088,
+      "b'JwEAAAAWABQD20DvjdaR7sfG9KA1D0bu'"
+     ],
+     [
+      4.4088,
+      "b'YkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bp'"
+     ],
+     [
+      4.4088,
+      "b'njl+UY/j5BoRjKFlAAAAAQEfgPD6AgAA'"
+     ],
+     [
+      4.4088,
+      "b'AAAWABTQxKPvCemXtumeOX5Rj+PkGhGM'"
+     ],
+     [
+      4.4088,
+      "b'oSIGAuerJTe11J6XAwmq4G6eSfNs4cn+'"
+     ],
+     [
+      4.4088,
+      "b'u9ROyODRzKC0+cMZGHPF2gpUAACAAQAA'"
+     ],
+     [
+      4.4089,
+      "b'gAAAAIAAAAAAAAAAAAEIawJHMEQCIFxp'"
+     ],
+     [
+      4.4089,
+      "b'ZEOpo6D+CK3p+wCr9l954WMMtW1PQDt9'"
+     ],
+     [
+      4.4089,
+      "b'i2XukTPLAiAiYRotiOd8Vn6avUl+5DDDcXpNdrOvtega4gTyNqtlUwEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0'"
+     ],
+     [
+      4.4089,
+      "b'+cMZAAEAcQIAAAABGuigsew/VvQ5dwQwWFaVBQrcCzKm1y9COXWKvxyC5SQAAAAA'"
+     ],
+     [
+      4.409,
+      "b'AP3///8C8wALJwEAAAAWABTyH35sGp+fEf2mEykvbLR4T0X6zIDw+gIAAAAAFgAU'"
+     ],
+     [
+      4.409,
+      "b'0MSj7wnpl7bpnjl+UY/j5BoRjKFmAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq'"
+     ],
+     [
+      4.409,
+      "b'4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF'"
+     ],
+     [
+      4.409,
+      "b'2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCICypXUKHGPAsG1g6NlazkV3r'"
+     ],
+     [
+      4.409,
+      "b'wHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEhAuerJTe11J6XAwmq4G6eSfNs4cn+'"
+     ],
+     [
+      4.4091,
+      "b'u9ROyODRzKC0+cMZAAAA'"
+     ],
+     [
+      4.4091,
+      "b'\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": 2,
+    "tapped": 2,
+    "tap": "Confirm",
+    "screens": [
+     [
+      {
+       "text": "Cancel",
+       "value": null
+      },
+      {
+       "text": "Confirm",
+       "value": null
+      }
+     ],
+     [
+      {
+       "text": "Cancel",
+       "value": null
+      },
+      {
+       "text": "Confirm",
+       "value": null
+      }
+     ]
+    ]
+   },
+   "oracle_text": "cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgXGlkQ6mjoP4Iren7AKv2X3nhYwy1bU9AO32LZe6RM8sCICJhGi2I53xWfpq9SX7kMMNxek12s6+16BriBPI2q2VTAQABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCICypXUKHGPAsG1g6NlazkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEAAAA=",
+   "port_text": "cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4Nb6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCIFxpZEOpo6D+CK3p+wCr9l954WMMtW1PQDt9i2XukTPLAiAiYRotiOd8Vn6avUl+5DDDcXpNdrOvtega4gTyNqtlUwEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAEAcQIAAAABGuigsew/VvQ5dwQwWFaVBQrcCzKm1y9COXWKvxyC5SQAAAAAAP3///8C8wALJwEAAAAWABTyH35sGp+fEf2mEykvbLR4T0X6zIDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFmAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCICypXUKHGPAsG1g6NlazkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAAA"
+  },
+  {
+   "name": "every input finalized",
+   "request_text": "sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4Nb6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCIFxpZEOpo6D+CK3p+wCr9l954WMMtW1PQDt9i2XukTPLAiAiYRotiOd8Vn6avUl+5DDDcXpNdrOvtega4gTyNqtlUwEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAEAcQIAAAABGuigsew/VvQ5dwQwWFaVBQrcCzKm1y9COXWKvxyC5SQAAAAAAP3///8C8wALJwEAAAAWABTyH35sGp+fEf2mEykvbLR4T0X6zIDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFmAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCICypXUKHGPAsG1g6NlazkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAAA\r\n",
+   "oracle": {
+    "writes": [
+     "b'sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4'",
+     "b'RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3'",
+     "b'///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqh'",
+     "b'X2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4N'",
+     "b'b6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA'",
+     "b'1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD'",
+     "b'6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfN'",
+     "b's4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQ'",
+     "b'CIFxpZEOpo6D+CK3p+wCr9l954WMMtW1PQDt9i2XukTPLAiAiYRotiOd8Vn6avUl'",
+     "b'+5DDDcXpNdrOvtega4gTyNqtlUwEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyOD'",
+     "b'RzKC0+cMZAAEAcQIAAAABGuigsew/VvQ5dwQwWFaVBQrcCzKm1y9COXWKvxyC5SQ'",
+     "b'AAAAAAP3///8C8wALJwEAAAAWABTyH35sGp+fEf2mEykvbLR4T0X6zIDw+gIAAAA'",
+     "b'AFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFmAAAAAQEfgPD6AgAAAAAWABTQxKPvCem'",
+     "b'XtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cM'",
+     "b'ZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCICypXUKHGPAsG1g6Nla'",
+     "b'zkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1'",
+     "b'mc8+8FQEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAAA\\r\\n'"
+    ],
+    "reads": [
+     [
+      1.6141,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      3.59,
+      "b'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAA'"
+     ],
+     [
+      3.59,
+      "b'AAD9////fztN7R9f1x3JddhvtH7tcfMS'"
+     ],
+     [
+      3.59,
+      "b'Zp1QE6POxu0WUcoJkUsBAAAAAP3///8C'"
+     ],
+     [
+      3.59,
+      "b'r0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABb'"
+     ],
+     [
+      3.5901,
+      "b'qnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0'"
+     ],
+     [
+      3.5901,
+      "b'H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw'"
+     ],
+     [
+      3.5901,
+      "b'+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j'"
+     ],
+     [
+      3.5901,
+      "b'5BoRjKEiAgLnqyU3tdSelwMJquBunknz'"
+     ],
+     [
+      3.5901,
+      "b'bOHJ/rvUTsjg0cygtPnDGUcwRAIgXGlk'"
+     ],
+     [
+      3.5901,
+      "b'Q6mjoP4Iren7AKv2X3nhYwy1bU9AO32L'"
+     ],
+     [
+      3.5902,
+      "b'Ze6RM8sCICJhGi2I53xWfpq9SX7kMMNx'"
+     ],
+     [
+      3.5902,
+      "b'ek12s6+16BriBPI2q2VTAQABAR+A8PoC'"
+     ],
+     [
+      3.5902,
+      "b'AAAAABYAFNDEo+8J6Ze26Z45flGP4+Qa'"
+     ],
+     [
+      3.5902,
+      "b'EYyhIgIC56slN7XUnpcDCargbp5J82zh'"
+     ],
+     [
+      3.5902,
+      "b'yf671E7I4NHMoLT5wxlHMEQCICypXUKH'"
+     ],
+     [
+      3.5902,
+      "b'GPAsG1g6NlazkV3rwHU7AFjJFNv0vJvA'"
+     ],
+     [
+      3.5903,
+      "b'cCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEAAAA=\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": 2,
+    "tapped": 2,
+    "tap": "Confirm",
+    "screens": [
+     {
+      "labels": [
+       "Warning!",
+       "\nThe transaction is already signed!\n\n\nAll inputs in this transaction\ncontain final witness or scriptsig.\n\n\nThere is no need to add any extra signatures.\n\n\nProceed anyway?"
+      ],
+      "event": "screen",
+      "network": "regtest",
+      "screen": "Prompt",
+      "buttons": [
+       {
+        "text": "Cancel",
+        "g": [
+         20,
+         700,
+         210,
+         70
+        ],
+        "value": false,
+        "has_value": true
+       },
+       {
+        "text": "Confirm",
+        "g": [
+         250,
+         700,
+         210,
+         70
+        ],
+        "value": true,
+        "has_value": true
+       }
+      ],
+      "title": "Warning!",
+      "note": null,
+      "popup": true,
+      "widgets": [
+       {
+        "text": "Cancel",
+        "color": "#FFEEEEEE",
+        "x": 20,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "text": "Confirm",
+        "color": "#FFEEEEEE",
+        "x": 250,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "Warning!",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 20,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 336,
+        "text": "\nThe transaction is already signed!\n\n\nAll inputs in this transaction\ncontain final witness or scriptsig.\n\n\nThere is no need to add any extra signatures.\n\n\nProceed anyway?",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 71,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "role": "page",
+        "y": 51,
+        "h": 600,
+        "x": 0,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "icon",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 0,
+        "y": 0,
+        "x": 0,
+        "font": "roboto_22"
+       }
+      ],
+      "seq": 39
+     },
+     {
+      "labels": [
+       "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+       "",
+       "Show detailed information                      ",
+       "0.89999791 tBTC to",
+       "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+       "0.10000000 tBTC to",
+       "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+       "Fee: 209 satoshi (0.00%)",
+       "2 INPUTS",
+       "2 OUTPUTS"
+      ],
+      "event": "screen",
+      "network": "regtest",
+      "screen": "TransactionScreen",
+      "buttons": [
+       {
+        "text": "Cancel",
+        "g": [
+         20,
+         700,
+         210,
+         70
+        ],
+        "value": false,
+        "has_value": true
+       },
+       {
+        "text": "Confirm",
+        "g": [
+         250,
+         700,
+         210,
+         70
+        ],
+        "value": true,
+        "has_value": true
+       }
+      ],
+      "title": "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+      "note": null,
+      "popup": true,
+      "widgets": [
+       {
+        "text": "Cancel",
+        "color": "#FFEEEEEE",
+        "x": 20,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "text": "Confirm",
+        "color": "#FFEEEEEE",
+        "x": 250,
+        "font": "roboto_22",
+        "radius": 10,
+        "h": 70,
+        "role": "button",
+        "has_value": true,
+        "bg": "#FF506072",
+        "t": "btn",
+        "w": 210,
+        "y": 700
+       },
+       {
+        "style": "title",
+        "h": 97,
+        "text": "Inputs:\n1.00000000 tBTC\nfrom \"Default\"",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 20,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 177,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "h": 24,
+        "text": "Show detailed information                      ",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 137,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "0.89999791 tBTC to",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 231,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 94,
+        "text": "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 272,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "style": "title",
+        "h": 31,
+        "text": "0.10000000 tBTC to",
+        "role": "label",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 440,
+        "y": 396,
+        "x": 20,
+        "font": "roboto_28"
+       },
+       {
+        "h": 94,
+        "text": "bcrt1q 82590k trks05 \n8a5fgq q9h2ne l23cvc \ng0l8jg 22            ",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 437,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "h": 30,
+        "text": "Fee: 209 satoshi (0.00%)",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 561,
+        "x": 20,
+        "font": "roboto_mono_28"
+       },
+       {
+        "h": 24,
+        "text": "2 INPUTS",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 187,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "h": 24,
+        "text": "2 OUTPUTS",
+        "role": "label",
+        "color": "#FFE5ECF2",
+        "t": "label",
+        "w": 440,
+        "y": 407,
+        "x": 20,
+        "font": "roboto_22"
+       },
+       {
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "role": "page",
+        "y": 157,
+        "h": 533,
+        "x": 0,
+        "font": "roboto_28"
+       },
+       {
+        "h": 24,
+        "text": "",
+        "role": "icon",
+        "color": "#FFFFFFFF",
+        "t": "label",
+        "w": 0,
+        "y": 0,
+        "x": 0,
+        "font": "roboto_22"
+       },
+       {
+        "on": false,
+        "h": 33,
+        "color": "#FFE5ECF2",
+        "role": "details_sw",
+        "t": "sw",
+        "w": 66,
+        "y": 133,
+        "x": 337,
+        "font": "roboto_22"
+       },
+       {
+        "h": 533,
+        "hidden": true,
+        "role": "page2",
+        "color": "#FFFFFFFF",
+        "t": "page",
+        "w": 480,
+        "y": 157,
+        "font": "roboto_28",
+        "x": 0
+       }
+      ],
+      "seq": 45
+     }
+    ]
+   },
+   "port": {
+    "writes": [
+     "b'sign cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4'",
+     "b'RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3'",
+     "b'///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqh'",
+     "b'X2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4N'",
+     "b'b6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA'",
+     "b'1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD'",
+     "b'6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfN'",
+     "b's4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQ'",
+     "b'CIFxpZEOpo6D+CK3p+wCr9l954WMMtW1PQDt9i2XukTPLAiAiYRotiOd8Vn6avUl'",
+     "b'+5DDDcXpNdrOvtega4gTyNqtlUwEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyOD'",
+     "b'RzKC0+cMZAAEAcQIAAAABGuigsew/VvQ5dwQwWFaVBQrcCzKm1y9COXWKvxyC5SQ'",
+     "b'AAAAAAP3///8C8wALJwEAAAAWABTyH35sGp+fEf2mEykvbLR4T0X6zIDw+gIAAAA'",
+     "b'AFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFmAAAAAQEfgPD6AgAAAAAWABTQxKPvCem'",
+     "b'XtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cM'",
+     "b'ZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCICypXUKHGPAsG1g6Nla'",
+     "b'zkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1'",
+     "b'mc8+8FQEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAAA\\r\\n'"
+    ],
+    "reads": [
+     [
+      1.6031,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      4.408,
+      "b'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/b'"
+     ],
+     [
+      4.408,
+      "b'aZtNeoUC38psYKi4jlVQzp0z3H4RAQAA'"
+     ],
+     [
+      4.4081,
+      "b'AAD9////fztN7R9f1x3JddhvtH7tcfMS'"
+     ],
+     [
+      4.4081,
+      "b'Zp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0'"
+     ],
+     [
+      4.4081,
+      "b'H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIA'"
+     ],
+     [
+      4.4081,
+      "b'AAABsQ2sN7RUKuuJ4SaUUvB5U4Nb6E/9'"
+     ],
+     [
+      4.4081,
+      "b'CPELlbzGA5TG1/0AAAAAAP3///8C8wAL'"
+     ],
+     [
+      4.4081,
+      "b'JwEAAAAWABQD20DvjdaR7sfG9KA1D0bu'"
+     ],
+     [
+      4.4081,
+      "b'YkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bp'"
+     ],
+     [
+      4.4082,
+      "b'njl+UY/j5BoRjKFlAAAAAQEfgPD6AgAA'"
+     ],
+     [
+      4.4082,
+      "b'AAAWABTQxKPvCemXtumeOX5Rj+PkGhGM'"
+     ],
+     [
+      4.4082,
+      "b'oSIGAuerJTe11J6XAwmq4G6eSfNs4cn+'"
+     ],
+     [
+      4.4082,
+      "b'u9ROyODRzKC0+cMZGHPF2gpUAACAAQAA'"
+     ],
+     [
+      4.4082,
+      "b'gAAAAIAAAAAAAAAAAAEIawJHMEQCIFxp'"
+     ],
+     [
+      4.4082,
+      "b'ZEOpo6D+CK3p+wCr9l954WMMtW1PQDt9'"
+     ],
+     [
+      4.4082,
+      "b'i2XukTPLAiAiYRotiOd8Vn6avUl+5DDDcXpNdrOvtega4gTyNqtlUwEhAuerJTe1'"
+     ],
+     [
+      4.4083,
+      "b'1J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAEAcQIAAAABGuigsew/VvQ5dwQwWFaVBQrcCzKm1y9COXWKvxyC5SQAAAAA'"
+     ],
+     [
+      4.4083,
+      "b'AP3///8C8wALJwEAAAAWABTyH35sGp+f'"
+     ],
+     [
+      4.4083,
+      "b'Ef2mEykvbLR4T0X6zIDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFmAAAA'"
+     ],
+     [
+      4.4083,
+      "b'AQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF'"
+     ],
+     [
+      4.4083,
+      "b'2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCICypXUKHGPAsG1g6NlazkV3r'"
+     ],
+     [
+      4.4084,
+      "b'wHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8'"
+     ],
+     [
+      4.4084,
+      "b'FQEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAAA'"
+     ],
+     [
+      4.4084,
+      "b'\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": 2,
+    "tapped": 2,
+    "tap": "Confirm",
+    "screens": [
+     [
+      {
+       "text": "Cancel",
+       "value": null
+      },
+      {
+       "text": "Confirm",
+       "value": null
+      }
+     ],
+     [
+      {
+       "text": "Cancel",
+       "value": null
+      },
+      {
+       "text": "Confirm",
+       "value": null
+      }
+     ]
+    ]
+   },
+   "oracle_text": "cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgXGlkQ6mjoP4Iren7AKv2X3nhYwy1bU9AO32LZe6RM8sCICJhGi2I53xWfpq9SX7kMMNxek12s6+16BriBPI2q2VTAQABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCICypXUKHGPAsG1g6NlazkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEAAAA=",
+   "port_text": "cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4Nb6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD20DvjdaR7sfG9KA1D0buYkyIqoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFlAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCIFxpZEOpo6D+CK3p+wCr9l954WMMtW1PQDt9i2XukTPLAiAiYRotiOd8Vn6avUl+5DDDcXpNdrOvtega4gTyNqtlUwEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAEAcQIAAAABGuigsew/VvQ5dwQwWFaVBQrcCzKm1y9COXWKvxyC5SQAAAAAAP3///8C8wALJwEAAAAWABTyH35sGp+fEf2mEykvbLR4T0X6zIDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFmAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAEIawJHMEQCICypXUKHGPAsG1g6NlazkV3rwHU7AFjJFNv0vJvAcCehAiAEjeTITKeWZQ5VC2dwobvE1P8DdRqTrnTlgG1mc8+8FQEhAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZAAAA"
+  },
+  {
+   "name": "a JSON line of the console on the wire",
+   "request_text": "{\"cmd\": \"host\", \"request\": \"sign cHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNi\"}\r\n",
+   "oracle": {
+    "writes": [
+     "b'{\"cmd\": \"host\", \"request\": \"sign cHNicHNicHNicHNicHNicHNicHNicHN'",
+     "b'icHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHN'",
+     "b'icHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHN'",
+     "b'icHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHN'",
+     "b'icHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHN'",
+     "b'icHNicHNicHNicHNicHNicHNicHNicHNi\"}\\r\\n'"
+    ],
+    "reads": [
+     [
+      0.5033,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      0.5072,
+      "b'error: Failed parsing data\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": null,
+    "tapped": null,
+    "tap": null,
+    "screens": []
+   },
+   "port": {
+    "writes": [
+     "b'{\"cmd\": \"host\", \"request\": \"sign cHNicHNicHNicHNicHNicHNicHNicHN'",
+     "b'icHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHN'",
+     "b'icHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHN'",
+     "b'icHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHN'",
+     "b'icHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHN'",
+     "b'icHNicHNicHNicHNicHNicHNicHNicHNi\"}\\r\\n'"
+    ],
+    "reads": [
+     [
+      0.5014,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      0.5016,
+      "b\"error: Can't find matching app for this request:\\n\\n b'icHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHN'\""
+     ],
+     [
+      0.5017,
+      "b'\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": null,
+    "tapped": null,
+    "tap": null,
+    "screens": []
+   },
+   "oracle_text": "error: Failed parsing data",
+   "port_text": "error: Can't find matching app for this request:\n\n b'icHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHN'"
+  },
+  {
+   "name": "a software wallet export as Specter Desktop sends it",
+   "request_text": "{\"label\": \"A wallet of a host\", \"blockheight\": 0, \"descriptor\": \"wpkh([73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M/0/*)\"}\r\n",
+   "oracle": {
+    "writes": [
+     "b'{\"label\": \"A wallet of a host\", \"blockheight\": 0, \"descriptor\": '",
+     "b'\"wpkh([73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa'",
+     "b'5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9'",
+     "b'DsP4zbQ1M/0/*)\"}\\r\\n'"
+    ],
+    "reads": [
+     [
+      0.3114,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      0.3216,
+      "b'error: Wallet with this descriptor already exists\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": null,
+    "tapped": null,
+    "tap": null,
+    "screens": []
+   },
+   "port": {
+    "writes": [
+     "b'{\"label\": \"A wallet of a host\", \"blockheight\": 0, \"descriptor\": '",
+     "b'\"wpkh([73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa'",
+     "b'5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9'",
+     "b'DsP4zbQ1M/0/*)\"}\\r\\n'"
+    ],
+    "reads": [
+     [
+      0.3007,
+      "b'ACK\\r\\n'"
+     ],
+     [
+      0.301,
+      "b\"error: Can't find matching app for this request:\\n\\n b''\""
+     ],
+     [
+      0.301,
+      "b'\\r\\n'"
+     ]
+    ],
+    "marks": [
+     1000000000,
+     1000000000,
+     1000000000,
+     1000000000
+    ],
+    "taps": null,
+    "tapped": null,
+    "tap": null,
+    "screens": []
+   },
+   "oracle_text": "error: Wallet with this descriptor already exists",
+   "port_text": "error: Can't find matching app for this request:\n\n b''"
+  }
+ ],
+ "ended": "2026-12-11T04:42:45Z"
+}

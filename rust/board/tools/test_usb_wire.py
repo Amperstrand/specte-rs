@@ -289,7 +289,7 @@ class ThePortOnTheWire(WithAPort, unittest.TestCase):
     def test_the_vectors_are_the_oracles(self) -> None:
         names = [case["name"] for case in vectors()["cases"]]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(names), 32)
+        self.assertEqual(len(names), 34)
         self.assertEqual(vectors()["oracle"]["application"]["commit"][:7], "fa39eb7")
 
     def test_a_difference_is_held_by_an_issue_or_said_as_the_stand_ins(self) -> None:
@@ -411,6 +411,19 @@ class TheConsoleIsNotOnTheWire(WithTheRealKey, unittest.TestCase):
                 self.assertEqual(len(answer), 1, answer)
                 self.assertTrue(answer[0].startswith(ACK + "error: "), answer[0][:120])
                 self.assertEqual(self.asks(b"fingerprint\r\n"), before, "the device is as it was")
+
+    def test_a_request_no_app_knows_is_echoed_from_its_240th_byte(self) -> None:
+        """#176: the legacy reads 240 bytes of a request before it answers that no app knows
+        it (`stream.read(240)`, src/specter.py:653) and prints the hundred that follow them
+        (`stream.read(100)`, :707): nothing for a short request. The lines are the oracle's
+        (`wire_vectors.json`, the cases of the echo), here with the real wallet."""
+        line = "error: Can't find matching app for this request:\n\n b"
+        for request, echo in ((b"hello", "''"), (b"x" * 240, "''"), (b"x" * 241, "'x'"),
+                              (b"y" * 240 + b"z" * 100 + b"w" * 60, "'" + "z" * 100 + "'"),
+                              (b"x" * 240 + b"it's a \\ test '" + b"x" * 82 + b"w" * 20,
+                               "\"it's a \\\\ test '" + "x" * 82 + "www\"")):
+            with self.subTest(request=request[:60]):
+                self.assertEqual(self.asks(request + b"\r\n"), [f"{ACK}{line}{echo}\r\n"])
 
     def test_set_mnemonic_from_a_host_is_refused_and_the_key_stays(self) -> None:
         before = self.asks(b"fingerprint\r\n")

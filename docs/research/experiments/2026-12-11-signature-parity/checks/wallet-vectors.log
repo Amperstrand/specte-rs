@@ -1,0 +1,30 @@
+   Compiling specte-wallet-vectors v0.1.0 (/home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/wallet-vectors)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.51s
+     Running unittests src/bin/psbt_jobs.rs (/home/ubuntu/specte-virt/target/sig/debug/deps/psbt_jobs-9d50b3ffd84515f1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/legacy_der.rs (/home/ubuntu/specte-virt/target/sig/debug/deps/legacy_der-e690acab9de9c625)
+
+running 1 test
+test every_signature_of_the_legacy_signer_is_the_signature_of_the_port ... FAILED
+
+failures:
+
+---- every_signature_of_the_legacy_signer_is_the_signature_of_the_port stdout ----
+
+thread 'every_signature_of_the_legacy_signer_is_the_signature_of_the_port' (830375) panicked at wallet-vectors/tests/legacy_der.rs:165:17:
+psbt.sign/legacy-signing-002: input 1: the DER of the port is not the legacy's
+  port:   304402201ad33efacd607f9d41145913cda0fdbbf199538c202ebb4d13e69444563a513802204ecb9c07bb8433a31ca4722a0bfaaa22cdad8eb4652f4e0477d0e8ddd0700f9601
+  legacy: 304402205a84d0adb98e9c840b19eebc9d3e581f55422774e4c74ad698edef2a7392d08802206c3cf592e6a9e7cc8957c3e3f20660c3180849977bcc27c4a615a204d85f8e3401
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    every_signature_of_the_legacy_signer_is_the_signature_of_the_port
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p specte-wallet-vectors --test legacy_der`

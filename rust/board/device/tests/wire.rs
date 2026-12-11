@@ -13,7 +13,7 @@ use serde_json::Value as J;
 use specte_device::wire::{take, Command, Receiver, Sender, Taken, Written, ACK, EOL};
 
 const VECTORS: &str = include_str!("wire_vectors.json");
-const CASES: usize = 32;
+const CASES: usize = 34;
 
 #[test]
 fn the_codec_makes_of_every_case_what_the_oracle_made() {

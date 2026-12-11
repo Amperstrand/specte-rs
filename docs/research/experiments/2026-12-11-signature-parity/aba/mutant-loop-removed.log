@@ -1,0 +1,162 @@
+   Compiling specte-model v0.1.0 (/home/ubuntu/specte-virt/lanes/sig-scratch/ab-mutant-loop-removed/rust/model)
+   Compiling specte-wallet v0.1.0 (/home/ubuntu/specte-virt/lanes/sig-scratch/ab-mutant-loop-removed/rust/wallet)
+   Compiling specte-crypto v0.1.0 (/home/ubuntu/specte-virt/lanes/sig-scratch/ab-mutant-loop-removed/rust/crypto)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.73s
+     Running unittests src/lib.rs (/home/ubuntu/specte-virt/target/sig/debug/deps/specte_crypto-d123541029087e08)
+
+running 33 tests
+test base64::tests::the_decoder_refuses_what_is_not_the_standard_alphabet ... ok
+test message::tests::the_message_hash_is_the_electrum_one ... ok
+test sign::tests::amounts_are_printed_as_the_legacy_prints_them ... ok
+test sign::tests::addresses_are_grouped_as_the_legacy_groups_them ... ok
+test base64::tests::round_trip ... ok
+test sign::tests::sequences_are_named ... ok
+test sign::tests::the_title_names_four_wallets_at_most_and_counts_the_others ... ok
+test sign::tests::timestamps_are_dates ... ok
+test tests::a_new_key_needs_a_source_and_a_count_of_bip39 ... ok
+test tests::nothing_is_kept ... ok
+test tests::getrandom_answers_hex_within_the_limits ... ok
+test message::tests::the_screen_of_a_message_signature_shows_the_message ... ok
+test message::tests::the_blinding_key_is_a_wif ... ok
+test message::tests::the_blinding_key_is_the_slip_77_one ... ok
+test tests::an_invalid_mnemonic_is_refused ... ok
+test message::tests::a_message_signature_is_the_key_s_proof ... ok
+test tests::without_a_key_nothing_of_the_key_is_answered ... ok
+test tests::words_are_a_key_or_not_before_any_prompt ... ok
+test message::tests::the_request_is_read_as_the_legacy_reads_it ... ok
+test tests::the_default_wallet_is_the_legacy_one ... ok
+test tests::wallet_names_are_quoted_as_json_quotes_them ... ok
+test tests::showaddr_refuses_what_the_legacy_refuses ... ok
+test tests::unload_forgets_everything ... ok
+test tests::a_locked_device_answers_nothing_until_it_is_unlocked ... ok
+test tests::the_requests_outside_the_table_are_refused ... ok
+test tests::the_xpub_is_read_at_the_path_with_the_version_of_the_network ... ok
+test tests::showaddr_answers_the_address_of_the_key_at_the_path ... ok
+test tests::showaddr_with_several_paths_looks_for_the_owner_from_the_first ... ok
+test tests::the_address_screen_shows_what_the_legacy_shows ... ok
+test tests::a_wallet_the_host_adds_is_checked ... ok
+test tests::verify_address_finds_the_wallet_at_the_index ... ok
+test tests::a_passphrase_derives_the_key_again_from_the_words ... ok
+test sign::tests::the_port_answers_a_sign_with_the_bytes_of_the_oracle ... FAILED
+
+failures:
+
+---- sign::tests::the_port_answers_a_sign_with_the_bytes_of_the_oracle stdout ----
+
+thread 'sign::tests::the_port_answers_a_sign_with_the_bytes_of_the_oracle' (816705) panicked at crypto/src/sign.rs:1077:13:
+assertion `left == right` failed: single 5: the answer is the oracle's
+  left: "cHNidP8BAHECAAAAAU5cJh82qoMy8uyyDT9zigGUFcQXP+0GF9ptlG+SbdztAAAAAAD9////AoCWmAAAAAAAFgAUZ92SlcM9ALIbT/UNhhvNML6blDxzWWICAAAAABYAFLVdtjNIm8qXmBH0AaDM1ohcdDr1AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlIMEUCIQCEh16SQI1jY9LcmLgMIU/oT3twJYT7ELaBsrsznITxUAIgdn2HgkanSPl4wOan8NCMGZypGKWyir0ghoFKm5tgfR4BAAAA"
+ right: "cHNidP8BAHECAAAAAU5cJh82qoMy8uyyDT9zigGUFcQXP+0GF9ptlG+SbdztAAAAAAD9////AoCWmAAAAAAAFgAUZ92SlcM9ALIbT/UNhhvNML6blDxzWWICAAAAABYAFLVdtjNIm8qXmBH0AaDM1ohcdDr1AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIC8OseDly89xXp++h36beBlOD+OEMR0wRDc4w5gREMgCAiBFqANLWKail9oanF0bVap5ddBU7VP/3Ghi9Y8QNr6CXAEAAAA="
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    sign::tests::the_port_answers_a_sign_with_the_bytes_of_the_oracle
+
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+error: test failed, to rerun pass `-p specte-crypto --lib`
+     Running unittests src/lib.rs (/home/ubuntu/specte-virt/target/sig/debug/deps/specte_wallet-d23aa19ce4634c28)
+
+running 48 tests
+test mnemonic::tests::an_invalid_mnemonic_gives_no_key ... ok
+test key::tests::a_dropped_key_leaves_no_bytes_behind ... ok
+test psbt::tests::a_dropped_signer_leaves_no_secret_behind ... ok
+test psbt::tests::finalizes_one_p2pkh_input ... ok
+test key::tests::a_context_of_the_caller_derives_what_a_local_one_does ... ok
+test signing::oracle::the_answers_of_the_oracle_hold_the_global_map_and_the_essentials_alone ... ok
+test mnemonic::tests::the_seed_is_the_first_vector_of_bip39 ... ok
+test key::tests::the_debug_of_a_key_is_not_the_key ... ok
+test signing::oracle::the_answer_is_the_bytes_of_the_oracle ... FAILED
+test signing::tests::a_derivation_the_wallet_cannot_follow_is_denied ... ok
+test mnemonic::tests::the_passphrase_salts_the_seed_as_typed ... ok
+test signing::tests::a_cosigner_can_its_own_sighash_type ... ok
+test mnemonic::tests::the_root_key_is_the_key_of_the_seed ... ok
+test signing::oracle::every_signature_is_the_signature_of_the_oracle ... FAILED
+test signing::tests::a_finalized_input_of_the_wallet_is_denied ... ok
+test mnemonic::tests::the_passphrase_is_part_of_the_key ... ok
+test signing::tests::a_lock_time_that_no_input_enables_is_not_reported ... ok
+test signing::tests::bytes_after_the_psbt_are_refused ... ok
+test signing::tests::a_sighash_type_that_cannot_be_signed_is_denied ... ok
+test signing::tests::an_input_spending_another_transaction_is_denied ... ok
+test signing::tests::amounts_that_do_not_add_up_are_denied ... ok
+test signing::tests::a_derivation_of_the_seed_outside_the_descriptor_is_denied ... ok
+test signing::tests::an_input_of_another_wallet_of_the_seed_is_that_wallets ... ok
+test signing::tests::a_derivation_of_another_wallet_on_the_wallets_input_is_left_alone ... ok
+test signing::tests::a_signer_of_another_wallet_signs_nothing_and_says_so ... ok
+test signing::tests::input_claiming_the_wallet_with_another_script_is_denied ... ok
+test signing::tests::foreign_input_is_denied_unless_allowed ... ok
+test signing::tests::only_sign_all_with_no_default_input_is_nothing_to_sign ... ok
+test signing::oracle::the_first_nonce_is_high_exactly_where_the_oracle_grounds ... ok
+test signing::tests::only_sign_all_leaves_the_unusual_inputs_unsigned ... ok
+test signing::tests::output_claiming_change_and_paying_elsewhere_is_denied ... ok
+test signing::tests::input_claiming_the_wallet_with_another_key_is_denied ... ok
+test signing::tests::the_policy_does_not_print_its_keys ... ok
+test signing::tests::only_sign_all_does_not_take_a_type_that_cannot_be_signed ... ok
+test signing::tests::a_payment_to_a_receiving_address_is_shown_as_one ... ok
+test signing::tests::an_output_without_an_address_form_is_shown_by_its_script ... ok
+test signing::tests::an_input_missing_its_scripts_is_denied ... ok
+test signing::tests::a_denial_carries_the_summary ... ok
+test signing::tests::without_a_utxo_the_request_is_denied ... ok
+test signing::tests::the_spend_shown_is_the_wallets_own ... ok
+test signing::tests::unusual_sighash_is_denied_unless_allowed ... ok
+test signing::tests::request_with_nothing_of_the_wallet_is_denied ... ok
+test signing::tests::authorization_is_bound_to_the_bytes_and_signs_the_wallets_inputs ... ok
+test signing::tests::change_without_a_derivation_is_recognised_by_its_script ... ok
+test signing::tests::replaceable_is_what_bip_125_calls_it ... ok
+test signing::tests::review_shows_what_the_request_does ... ok
+test signing::oracle::three_mutants_of_the_grinding_differ_from_the_oracle ... ok
+test signing::tests::fee_limits_are_enforced ... ok
+
+failures:
+
+---- signing::oracle::the_answer_is_the_bytes_of_the_oracle stdout ----
+
+thread 'signing::oracle::the_answer_is_the_bytes_of_the_oracle' (816760) panicked at wallet/src/signing/oracle.rs:287:13:
+single 5: a high R
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- signing::oracle::every_signature_is_the_signature_of_the_oracle stdout ----
+
+thread 'signing::oracle::every_signature_is_the_signature_of_the_oracle' (816759) panicked at wallet/src/signing/oracle.rs:172:13:
+assertion `left == right` failed: single 5: input 0: the DER of the port is the oracle's
+  left: [48, 69, 2, 33, 0, 132, 135, 94, 146, 64, 141, 99, 99, 210, 220, 152, 184, 12, 33, 79, 232, 79, 123, 112, 37, 132, 251, 16, 182, 129, 178, 187, 51, 156, 132, 241, 80, 2, 32, 118, 125, 135, 130, 70, 167, 72, 249, 120, 192, 230, 167, 240, 208, 140, 25, 156, 169, 24, 165, 178, 138, 189, 32, 134, 129, 74, 155, 155, 96, 125, 30, 1]
+ right: [48, 68, 2, 32, 47, 14, 177, 224, 229, 203, 207, 113, 94, 159, 190, 135, 126, 155, 120, 25, 78, 15, 227, 132, 49, 29, 48, 68, 55, 56, 195, 152, 17, 16, 200, 2, 2, 32, 69, 168, 3, 75, 88, 166, 162, 151, 218, 26, 156, 93, 27, 85, 170, 121, 117, 208, 84, 237, 83, 255, 220, 104, 98, 245, 143, 16, 54, 190, 130, 92, 1]
+
+
+failures:
+    signing::oracle::every_signature_is_the_signature_of_the_oracle
+    signing::oracle::the_answer_is_the_bytes_of_the_oracle
+
+test result: FAILED. 46 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+error: test failed, to rerun pass `-p specte-wallet --lib`
+error: 2 targets failed:
+    `-p specte-crypto --lib`
+    `-p specte-wallet --lib`
+EXIT=101 at 2026-12-11T04:32:53Z dir=/home/ubuntu/specte-virt/lanes/sig-scratch/ab-mutant-loop-removed commit-of-the-port=branch + mutant-loop-removed
+    Blocking waiting for file lock on package cache
+   Compiling specte-wallet-vectors v0.1.0 (/home/ubuntu/specte-virt/lanes/sig-scratch/ab-mutant-loop-removed/rust/wallet-vectors)
+   Compiling specte-wallet v0.1.0 (/home/ubuntu/specte-virt/lanes/sig-scratch/ab-mutant-loop-removed/rust/wallet)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.13s
+     Running tests/legacy_der.rs (/home/ubuntu/specte-virt/target/sig/debug/deps/legacy_der-e690acab9de9c625)
+
+running 1 test
+test every_signature_of_the_legacy_signer_is_the_signature_of_the_port ... FAILED
+
+failures:
+
+---- every_signature_of_the_legacy_signer_is_the_signature_of_the_port stdout ----
+
+thread 'every_signature_of_the_legacy_signer_is_the_signature_of_the_port' (817348) panicked at wallet-vectors/tests/legacy_der.rs:62:70:
+/home/ubuntu/specte-virt/lanes/sig-scratch/ab-mutant-loop-removed/rust/wallet-vectors/../../vectors/legacy/signing.json: No such file or directory (os error 2)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    every_signature_of_the_legacy_signer_is_the_signature_of_the_port
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p specte-wallet-vectors --test legacy_der`
+EXIT=101 at 2026-12-11T04:32:55Z (the DER of the legacy's vectors) dir=/home/ubuntu/specte-virt/lanes/sig-scratch/ab-mutant-loop-removed

@@ -1,0 +1,10 @@
+host=ai-legion-small user=ubuntu began=2026-12-11T04:35:50Z
+worktree=/home/ubuntu/specte-virt/worktrees/specte-rs-sig head=44b2ce166252b1c229f49b483bac31b55476ede5 dirty=18 files
+cargo=cargo 1.99.0 (5f94df478 2026-08-27) rustc=rustc 1.99.0 (b940084d7 2026-09-28) mem ceiling=6G jobs=4 target=/home/ubuntu/specte-virt/target/sig
+rust-tests: rc=101 began=2026-12-11T04:35:50Z ended=2026-12-11T04:36:06Z
+wallet-vectors: rc=101 began=2026-12-11T04:36:06Z ended=2026-12-11T04:36:08Z
+loopback: rc=0 began=2026-12-11T04:36:08Z ended=2026-12-11T04:36:10Z
+host-test: rc=101 began=2026-12-11T04:36:10Z ended=2026-12-11T04:36:21Z
+tools: rc=0 began=2026-12-11T04:36:21Z ended=2026-12-11T04:39:35Z
+firmware: rc=0 began=2026-12-11T04:39:35Z ended=2026-12-11T04:40:13Z
+CHECKS_DONE 2026-12-11T04:40:13Z

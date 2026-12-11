@@ -13,6 +13,11 @@ miniscript = { version = "=13.2.0", default-features = false }
 bip39 = { version = "=3.0.0", default-features = false, features = ["alloc", "zeroize"] }
 zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
 
+[dev-dependencies]
+# The answers of the legacy simulator (rust/wallet/src/signing/oracle_answers.json) are the
+# oracle of the tests of the signature.
+serde_json = "=1.0.157"
+
 [features]
 default = ["std"]
 std = ["bitcoin/std", "bitcoin/base64", "miniscript/std", "bip39/std"]

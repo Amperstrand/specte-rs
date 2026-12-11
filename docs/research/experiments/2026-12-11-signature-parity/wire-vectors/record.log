@@ -1,0 +1,210 @@
+--- a command ended by CRLF
+> b'hello\r\n'
+< + 0.064s b'ACK\r\n'
+< + 0.067s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    1 exchange(s), as the case means
+--- a command ended by a line feed alone
+> b'hello\n'
+< + 0.017s b'ACK\r\n'
+< + 0.021s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    1 exchange(s), as the case means
+--- a command ended by a carriage return alone
+> b'hello\r'
+< + 0.005s b'ACK\r\n'
+< + 0.008s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    1 exchange(s), as the case means
+--- the client's form: the start-over and the command in one write
+> b'\r\n\r\ngetlabel\r\n'
+< + 0.015s b'ACK\r\n'
+< + 0.018s b'Specter-DIY\r\n'
+    1 exchange(s), as the case means
+--- an empty command answers an empty line
+> b'\r\n'
+< + 0.003s b'ACK\r\n'
+< + 0.003s b'\r\n'
+    1 exchange(s), as the case means
+--- the client's form of an empty command
+> b'\r\n\r\n\r\n'
+< + 0.015s b'ACK\r\n'
+< + 0.015s b'\r\n'
+    1 exchange(s), as the case means
+--- the start-over alone leaves an empty command under way
+> b'\r\n\r\n'
+> b'\r\n'
+< + 0.408s b'ACK\r\n'
+< + 0.408s b'\r\n'
+    1 exchange(s), as the case means
+--- the start-over drops what came before it
+> b'junk\r\n\r\ngetlabel\r\n'
+< + 0.013s b'ACK\r\n'
+< + 0.017s b'Specter-DIY\r\n'
+    1 exchange(s), as the case means
+--- the start-over drops the command under way
+> b'getlabel and ju'
+> b'\r\n\r\ngetlabel\r\n'
+< + 0.413s b'ACK\r\n'
+< + 0.417s b'Specter-DIY\r\n'
+    1 exchange(s), as the case means
+--- what follows the start-over is kept until its end
+> b'old\r\n\r\ngetla'
+> b'bel\r\n'
+< + 0.407s b'ACK\r\n'
+< + 0.410s b'Specter-DIY\r\n'
+    1 exchange(s), as the case means
+--- two line feeds start over
+> b'hello\n\ngetlabel\n'
+< + 0.002s b'ACK\r\n'
+< + 0.005s b'Specter-DIY\r\n'
+    1 exchange(s), as the case means
+--- two carriage returns start over
+> b'hello\r\rgetlabel\r'
+< + 0.016s b'ACK\r\n'
+< + 0.020s b'Specter-DIY\r\n'
+    1 exchange(s), as the case means
+--- a carriage return ends a command that holds two line feeds
+> b'hello\n\ngetlabel\r'
+< + 0.013s b'ACK\r\n'
+< + 0.016s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    1 exchange(s), as the case means
+--- CRLF ends the command before two line feeds start over
+> b'getlabel\n\ngetlabel\r\n'
+< + 0.002s b'ACK\r\n'
+< + 0.005s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    1 exchange(s), as the case means
+--- CRLF is looked for before two carriage returns start over
+> b'getlabel\r\rgetlabel\r\n'
+< + 0.001s b'ACK\r\n'
+< + 0.004s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    1 exchange(s), as the case means
+--- of two commands in one read the second is thrown away
+> b'hello\r\ngetlabel\r\n'
+< + 0.008s b'ACK\r\n'
+< + 0.012s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    1 exchange(s), as the case means
+--- an end that comes in two reads ends two commands
+> b'getlabel\r'
+> b'\n'
+< + 0.021s b'ACK\r\n'
+< + 0.024s b'Specter-DIY\r\n'
+< + 0.411s b'ACK\r\n\r\n'
+    2 exchange(s), as the case means
+--- three carriage returns: a start-over, then an empty command
+> b'hello\r\r\r'
+< + 0.019s b'ACK\r\n'
+< + 0.019s b'\r\n'
+    1 exchange(s), as the case means
+--- a command with no end is no command
+> b'getlabel'
+    0 exchange(s), as the case means
+--- a command longer than a read comes in reads of 64 bytes
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxx'
+> b'\r\n'
+< + 1.219s b'ACK\r\n'
+< + 1.223s b"error: Can't find matching app for this request:\n\n b''"
+< + 1.223s b'\r\n'
+    1 exchange(s), as the case means
+--- over 240 bytes the legacy echoes the hundred bytes that follow them
+> b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'
+> b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'
+> b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'
+> b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyzzzzzzzzzzzzzzzz'
+> b'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'
+> b'zzzzzzzzzzzzzzzzzzzzwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww'
+> b'wwwwwwwwwwwwwwww'
+> b'\r\n'
+< + 2.805s b'ACK\r\n'
+< + 2.808s b"error: Can't find matching app for this request:\n\n b'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'\r\n"
+    1 exchange(s), as the case means
+--- 241 bytes: the legacy echoes the one byte that follows its first 240
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'\r\n'
+< + 1.606s b'ACK\r\n'
+< + 1.610s b"error: Can't find matching app for this request:\n\n b'x'\r\n"
+    1 exchange(s), as the case means
+--- the echo of what follows the first 240 takes the quotes MicroPython picks
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxit's a \\ test 'x"
+> b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+> b'xxxxxxxxxxxxxxxxxwwwwwwwwwwwwwwwwwwww'
+> b'\r\n'
+< + 2.409s b'ACK\r\n'
+< + 2.413s b'error: Can\'t find matching app for this request:\n\n b"it\'s a \\\\ test \'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxwww"\r\n'
+    1 exchange(s), as the case means
+--- the wallets of the device
+> b'listwallets\r\n'
+< + 0.019s b'ACK\r\n'
+< + 0.022s b'["Default"]\r\n'
+    1 exchange(s), as the case means
+--- a long answer, in pieces of 32 bytes
+> b'getrandom 200\r\n'
+< + 0.010s b'ACK\r\n'
+< + 0.014s b'62230a4d548bd5013793a46eb5e675e8e2599bfea8aa2693ba562d5cb3a3d5e8ed3f65e65af80bfeb41911a470019311'
+< + 0.014s b'cd0c275d7c0e55f0fe94a7ed039fb868aea12c1623be8091c2a2348eaad2b8cf'
+< + 0.014s b'319cee3b7bfa10a4ce32abaa625d0dc6'
+< + 0.014s b'b7c6965340bbbf9acf04ef1b00b6abad'
+< + 0.014s b'be4637d40ab41842ce293f9a67923b1a'
+< + 0.014s b'd99a092451beb1f5c9a3c0c6318302d7'
+< + 0.014s b'389092afd5fe52b40e2258659e2561fb'
+< + 0.014s b'3d52ee6577f1840793f4437dba62d8e2'
+< + 0.014s b'dd3dfad9c6aad47f44fc6f115950c567'
+< + 0.014s b'8b84b74c5a4c81dd'
+< + 0.014s b'\r\n'
+    1 exchange(s), as the case means
+--- the words of a mnemonic the host sends, refused by the user
+> b'abandon abandon abandon abandon abandon abandon abandon abandon '
+> b'abandon abandon abandon about'
+> b'\r\n'
+< + 0.819s b'ACK\r\n'
+< + 1.656s b'error: User cancelled\r\n'
+    1 exchange(s), as the case means
+--- set_mnemonic from a host: no app takes it
+> b'set_mnemonic abandon abandon abandon abandon abandon abandon aba'
+> b'ndon abandon abandon abandon abandon about'
+> b'\r\n'
+< + 0.808s b'ACK\r\n'
+< + 0.812s b"error: Can't find matching app for this request:\n\n b''\r\n"
+    1 exchange(s), as the case means
+--- the acknowledgement comes before the user is asked
+> b'setlabel Home\r\n'
+< + 0.006s b'ACK\r\n'
+< + 0.854s b'Home\r\n'
+    1 exchange(s), as the case means
+--- the label the user confirmed
+> b'getlabel\r\n'
+< + 0.007s b'ACK\r\n'
+< + 0.010s b'Home\r\n'
+    1 exchange(s), as the case means
+--- a label the user refuses
+> b'setlabel Elsewhere\r\n'
+< + 0.019s b'ACK\r\n'
+< + 0.877s b'error: User cancelled\r\n'
+    1 exchange(s), as the case means
+--- the label stayed
+> b'getlabel\r\n'
+< + 0.004s b'ACK\r\n'
+< + 0.008s b'Home\r\n'
+    1 exchange(s), as the case means
+--- a label that is nothing is refused before any screen
+> b'setlabel\r\n'
+< + 0.017s b'ACK\r\n'
+< + 0.020s b'error: Device label cannot be empty\r\n'
+    1 exchange(s), as the case means
+--- a label of spaces alone is nothing
+> b'setlabel   \r\n'
+< + 0.008s b'ACK\r\n'
+< + 0.011s b'error: Device label cannot be empty\r\n'
+    1 exchange(s), as the case means
+--- the label is still the one confirmed
+> b'getlabel\r\n'
+< + 0.004s b'ACK\r\n'
+< + 0.007s b'Home\r\n'
+    1 exchange(s), as the case means
+wrote /home/ubuntu/specte-virt/worktrees/specte-rs-sig/rust/board/device/tests/wire_vectors.json (34 cases, 0 pinned difference(s) kept)
+TOOL_EXIT=0

@@ -61,6 +61,9 @@ pub struct Pending {
     signers: Vec<Descriptor>,
     /// Every input was already signed when it came: the answer is the PSBT as it came.
     done: bool,
+    /// The magic and the global map of the request as the host sent them: the legacy copies
+    /// them into its answer as they came (`psbt::answer`).
+    global: Vec<u8>,
 }
 
 impl Pending {
@@ -108,6 +111,7 @@ pub fn review(
     let invalid = || refused("Invalid PSBT:\n\nthe bytes are not a PSBT");
     let bytes = base64::decode(&text).ok_or_else(invalid)?;
     let mut psbt = psbt::decode(&bytes).map_err(|_| invalid())?;
+    let global = psbt::global(&bytes).map_err(|_| invalid())?.to_vec();
     // what the device filled is what the user reads, and what is signed
     let bytes = if fill_zero_fingerprints(&mut psbt, key) {
         psbt::encode(&psbt)
@@ -154,6 +158,7 @@ pub fn review(
                 network,
                 signers: Vec::new(),
                 done: true,
+                global,
             },
         ));
     }
@@ -189,16 +194,21 @@ pub fn review(
             network,
             signers,
             done: false,
+            global,
         },
     ))
 }
 
-/// Signs the transaction that was read, under what the user chose: the PSBT as it was
-/// read, with a signature on every input of the wallets of the device the wallet crate
-/// can sign for, base64. Without a single signature it is the line the legacy has when
-/// it signed nothing. It
-/// is the serialization of the `bitcoin` crate, not the one of the legacy (which strips
-/// what it does not need): the signatures are the same.
+/// Signs the transaction that was read, under what the user chose, and answers as the
+/// legacy answers: the PSBT with a signature on every input of the wallets of the device the
+/// wallet crate can sign for, written as its `PSBTView` writes it (`psbt::answer`: the global
+/// map as the host sent it, and of every input the utxo, the signatures and the scripts),
+/// base64. Without a single signature it is the line the legacy has when it signed nothing.
+///
+/// A transaction whose every input was already signed when it came is answered as it came.
+/// The legacy signs it again and answers without the final scripts it came with (it drops
+/// them when it reads, embit `psbt.py:382-383`, `:393-394`): the port keeps them, and signs
+/// nothing twice. That is a choice of the port, not a behaviour of the legacy.
 pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, String> {
     if pending.done {
         return Ok(base64::encode(&pending.bytes));
@@ -207,6 +217,7 @@ pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, 
         bytes,
         network,
         signers,
+        global,
         ..
     } = pending;
     let secp = Secp256k1::new();
@@ -263,7 +274,9 @@ pub fn sign(key: &Loaded, pending: Pending, sighash: Sighash) -> Result<String, 
     if signatures == 0 {
         return Err(refused("We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it."));
     }
-    Ok(base64::encode(&psbt::encode(&current)))
+    psbt::answer(&global, &current)
+        .map(|answer| base64::encode(&answer))
+        .map_err(|_| refused("Unknown error"))
 }
 
 /// The other wallets of the device, for the policy of one of them.
@@ -1027,5 +1040,53 @@ mod tests {
         assert_eq!(utc(0), "1970-01-01 00:00:00 UTC");
         assert_eq!(utc(500_000_000), "1985-11-05 00:53:20 UTC");
         assert_eq!(utc(1_000_000_000), "2001-09-09 01:46:40 UTC");
+    }
+
+    /// The whole way of a `sign` on the port, read against the policy, signed and written,
+    /// answers the bytes the oracle answered for the same request: the vectors of
+    /// `rust/wallet/src/signing/oracle_answers.json` (the legacy simulator on the wire, made by
+    /// `rust/board/tools/legacy_answers.py record`), case by case, with the wallets the device
+    /// had. On the code of 2026-12-11 the signatures of about half the inputs had a high R
+    /// (#181), and every answer kept the non-witness utxo and the derivations of the request
+    /// (#182).
+    #[test]
+    fn the_port_answers_a_sign_with_the_bytes_of_the_oracle() {
+        use specte_model::Crypto;
+
+        const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+        let vectors: serde_json::Value =
+            serde_json::from_str(include_str!("../../wallet/src/signing/oracle_answers.json"))
+                .expect("the vectors parse");
+        let cases = vectors["cases"].as_array().expect("cases");
+        assert!(cases.len() >= 40, "{} cases", cases.len());
+        for case in cases {
+            let name = case["name"].as_str().expect("name");
+            let mut crypto = crate::RealCrypto::new(Network::Regtest);
+            crypto.load_words(WORDS).expect("the test mnemonic loads");
+            for request in case["wallets"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|w| w.as_str())
+            {
+                let (wallet, descriptor) = request
+                    .split_once('&')
+                    .expect("a wallet and its descriptor");
+                crypto
+                    .add_wallet(wallet, descriptor)
+                    .unwrap_or_else(|refused| panic!("{name}: {wallet}: {refused}"));
+            }
+            let review = crypto
+                .review(case["request"].as_str().expect("request"), "regtest")
+                .unwrap_or_else(|refused| panic!("{name}: the port refused to read it: {refused}"));
+            let answer = crypto
+                .sign(Sighash::Provided, review.digest)
+                .unwrap_or_else(|refused| panic!("{name}: the port refused to sign it: {refused}"));
+            assert_eq!(
+                answer,
+                case["oracle"].as_str().expect("oracle"),
+                "{name}: the answer is the oracle's"
+            );
+        }
     }
 }

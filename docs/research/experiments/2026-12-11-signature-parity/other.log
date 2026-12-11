@@ -1,0 +1,25 @@
+<= specte-device loopback: a device that is all console; console up
+<= {"buttons":[{"text":"Next ","value":null}],"event":"screen","labels":[],"message":"","note":"Remember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose your PIN code"}
+--- an output that claims the wallet's derivation and pays another script
+  oracle: 'cHNidP8BAHECAAAAAW0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////AoCWmAAAAAAAFgAUBzSIMu+2UTnVNUO0o2gmdL5bQR9zWWICAAAAABYAFPbmwnL6bky5bX/zfkng4gvZyi56AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlGMEMCIHFdH/UyXQ86dMU9j0teH3Md+sfJuC2TgwVHuXNN'
+  port:   'error: false-change: output 1: claims a derivation of the wallet, pays another script'
+--- two inputs signed once
+  oracle: 'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg'
+  port:   'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg'
+--- one input finalized, one to sign
+  oracle: 'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg'
+  port:   'error: finalized-input: input 1: already finalized'
+--- every input finalized
+  oracle: 'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg'
+  port:   'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4Nb6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD'
+--- every input finalized
+  oracle: 'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg'
+  port:   'cHNidP8BAJoCAAAAAm0jSNjBynAR2w/baZtNeoUC38psYKi4jlVQzp0z3H4RAQAAAAD9////fztN7R9f1x3JddhvtH7tcfMSZp1QE6POxu0WUcoJkUsBAAAAAP3///8Cr0ldBQAAAAAWABQ6qFfZY7QfQ/aJQABbqnn6o4ZhD4CWmAAAAAAAFgAUOqhX2WO0H0P2iUAAW6p5+qOGYQ8AAAAAAAEAcQIAAAABsQ2sN7RUKuuJ4SaUUvB5U4Nb6E/9CPELlbzGA5TG1/0AAAAAAP3///8C8wALJwEAAAAWABQD'
+--- a JSON line of the console on the wire
+  oracle: 'error: Failed parsing data'
+  port:   "error: Can't find matching app for this request:\n\n b'icHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHNicHN'"
+--- a software wallet export as Specter Desktop sends it
+  oracle: 'error: Wallet with this descriptor already exists'
+  port:   "error: Can't find matching app for this request:\n\n b''"
+wrote /home/ubuntu/specte-virt/worktrees/specte-rs-sig/docs/research/experiments/2026-12-11-signature-parity/other/other.json
+OTHER_EXIT=0

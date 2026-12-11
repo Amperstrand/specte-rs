@@ -1,0 +1,1006 @@
+{
+ "about": "What the legacy simulator (the oracle, fa39eb7) answered on its USB wire to `sign <psbt>`, for transactions of the test mnemonic of the stories on regtest, with for every input the digest, the derivation and the DER signature of the oracle. Replayed against the signer of the port by rust/wallet/src/signing/oracle.rs. Made by rust/board/tools/legacy_answers.py record.",
+ "legacy": {
+  "tree": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+  "f469-disco": "ada1de273a08701a7c504d6b348677246c48f957",
+  "embit": "eb6104fd85d3becabba628756cd5e1b75619f3a1",
+  "the grind": "src/embit/ec.py:218-232 (PrivateKey.sign)",
+  "the answer": "src/embit/psbtview.py:897-943 (PSBTView.write_to with CompressMode.PARTIAL); src/apps/wallets/manager.py:850-987 (preprocess_psbt), :1010-1037 (sign_psbtview)"
+ },
+ "oracle": {
+  "code": "frozen",
+  "application": {
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd"
+  },
+  "tree": {
+   "head": "fa39eb7f9787",
+   "src": "clean",
+   "frozen": "current"
+  },
+  "binary": {
+   "path": "/home/ubuntu/specte-virt/ref/simulator-root/bin/micropython_unix",
+   "bytes": 2588088,
+   "sha256": "38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e",
+   "built": "2026-12-10 16:06"
+  },
+  "recorded": "2026-12-11T04:11:43Z"
+ },
+ "cases": [
+  {
+   "name": "single 1",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAb7ciMjEpLSj1+S0WK5vcOUc3Z3LzobgKUa6yfb+h/PbAAAAAAD9////AnNZYgIAAAAAFgAUjc+omtvW7RiTaybtVZS5O8TdzySAlpgAAAAAABYAFAPcLT+rz/OZuDlSNe+aRaF63ciPAAAAAAABAHECAAAAAcVCte1Ej38kVFNpWypCFAOkxSHUS9fRniJUOOgI5Ta2AAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFABnX5UWm2vgfOq2NgByg5jpmQmlZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAb7ciMjEpLSj1+S0WK5vcOUc3Z3LzobgKUa6yfb+h/PbAAAAAAD9////AnNZYgIAAAAAFgAUjc+omtvW7RiTaybtVZS5O8TdzySAlpgAAAAAABYAFAPcLT+rz/OZuDlSNe+aRaF63ciPAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIAT+OhdtnhAh2xn36wQgeIFDhvYe7OCMukslC7vM/jfxAiBThEj1Gzny7Y4YVf+1U1+s8B0JBixVRf4/dVFz6MDeegEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "1ece6bc699bfb1f18ff53e895431fe33675aff805b49b39557266a799fed4018",
+     "der": "3044022004fe3a176d9e1021db19f7eb042078814386f61eece08cba4b250bbbccfe37f10220538448f51b39f2ed8e1855ffb5535facf01d09062c5545fe3f755173e8c0de7a",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 2",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAft9VS5S5Obu9JSLf0uuD5g3vdTPsJqOvw19OosLqUOFAQAAAAD9////AnNZYgIAAAAAFgAUouxF8HrofQcZMq4AMRr/Yryay2yAlpgAAAAAABYAFD3nFWHdvbDC43XMlrEsVgCb0G+dAAAAAAABAHECAAAAAb7ciMjEpLSj1+S0WK5vcOUc3Z3LzobgKUa6yfb+h/PbAQAAAAD9////AuYPECQBAAAAFgAUF5Z/vFNVTICWxkLlrFzoy3x/o9+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAft9VS5S5Obu9JSLf0uuD5g3vdTPsJqOvw19OosLqUOFAQAAAAD9////AnNZYgIAAAAAFgAUouxF8HrofQcZMq4AMRr/Yryay2yAlpgAAAAAABYAFD3nFWHdvbDC43XMlrEsVgCb0G+dAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCICqIfuDGynP0cE0MPYm8cDfMrWEiXegpcCr8RNYUHvDOAiAMwT85gJ1cRMlYakSCK1cbSh4UNw4RrIPjUeqiyopwUAEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "37d18e7dc1166eb8da5b4529e004f23623aa438a7063bdcd6075c8c6396fd921",
+     "der": "304402202a887ee0c6ca73f4704d0c3d89bc7037ccad61225de829702afc44d6141ef0ce02200cc13f39809d5c44c9586a44822b571b4a1e14370e11ac83e351eaa2ca8a7050",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 3",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAf8HKKx6yK2eFcaWRXkSimz0COG5u81lT2Ops+0U7Iv3AQAAAAD9////AnNZYgIAAAAAFgAUqRajb8gLWpeSTtjoj1ru1ogLSfWAlpgAAAAAABYAFNd1k7ZL5CJrZAVoV70Pm0KZ71+4AAAAAAABAHECAAAAAft9VS5S5Obu9JSLf0uuD5g3vdTPsJqOvw19OosLqUOFAAAAAAD9////AtkeFSEBAAAAFgAUzZFqAmca3TXPHITE9siZsfyTrDuA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAf8HKKx6yK2eFcaWRXkSimz0COG5u81lT2Ops+0U7Iv3AQAAAAD9////AnNZYgIAAAAAFgAUqRajb8gLWpeSTtjoj1ru1ogLSfWAlpgAAAAAABYAFNd1k7ZL5CJrZAVoV70Pm0KZ71+4AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIDZhlkkQUZ0coDww8cKcn6u2eN4xSoMfn2QPkiGRjaLjAiA0cG0e1O/vOMSztw874HzeyCNQeHcjItnSbPgG9/XBWAEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "f0b17f84443e40fdd1085d5d351ab30cbf5d2fe55f5e5fe47a762bcac6df5372",
+     "der": "304402203661964910519d1ca03c30f1c29c9fabb678de314a831f9f640f9221918da2e3022034706d1ed4efef38c4b3b70f3be07cdec8235078772322d9d26cf806f7f5c158",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 4",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAf8HKKx6yK2eFcaWRXkSimz0COG5u81lT2Ops+0U7Iv3AQAAAAD9////AnNZYgIAAAAAFgAUw/mjAKMQ+sPdjWTuI4sbF/+Pgp6AlpgAAAAAABYAFMYclTH+Pkah6OchtDOxCwXimhhyAAAAAAABAHECAAAAAft9VS5S5Obu9JSLf0uuD5g3vdTPsJqOvw19OosLqUOFAAAAAAD9////AtkeFSEBAAAAFgAUzZFqAmca3TXPHITE9siZsfyTrDuA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhZwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAf8HKKx6yK2eFcaWRXkSimz0COG5u81lT2Ops+0U7Iv3AQAAAAD9////AnNZYgIAAAAAFgAUw/mjAKMQ+sPdjWTuI4sbF/+Pgp6AlpgAAAAAABYAFMYclTH+Pkah6OchtDOxCwXimhhyAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIEk9lHVOBQIxnyed6RcrY2dtZifh/cTuWbG6hE7oWUbcAiBI4oKX9jwHfNLp9ZUf4G6yT1IuABRmp0ntVPTkQKZbRwEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "224588e6b3b2e97ca6a5da9ae76dcc56a39efe7973e77a661039e0f3f2821591",
+     "der": "30440220493d94754e0502319f279de9172b63676d6627e1fdc4ee59b1ba844ee85946dc022048e28297f63c077cd2e9f5951fe06eb24f522e001466a749ed54f4e440a65b47",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 5",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAU5cJh82qoMy8uyyDT9zigGUFcQXP+0GF9ptlG+SbdztAAAAAAD9////AoCWmAAAAAAAFgAUZ92SlcM9ALIbT/UNhhvNML6blDxzWWICAAAAABYAFLVdtjNIm8qXmBH0AaDM1ohcdDr1AAAAAAABAHECAAAAAbAagfN31S+j8mJ7vZL9WlbKFGvMupwMCIU0W/bybyinAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKG/PB8bAQAAABYAFNxp0kuoiGXwK9I0oKxYT1h0XrpeaQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAU5cJh82qoMy8uyyDT9zigGUFcQXP+0GF9ptlG+SbdztAAAAAAD9////AoCWmAAAAAAAFgAUZ92SlcM9ALIbT/UNhhvNML6blDxzWWICAAAAABYAFLVdtjNIm8qXmBH0AaDM1ohcdDr1AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIC8OseDly89xXp++h36beBlOD+OEMR0wRDc4w5gREMgCAiBFqANLWKail9oanF0bVap5ddBU7VP/3Ghi9Y8QNr6CXAEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "b82727818ffbc6bd76b5a7adb11f8d6fd6644cf9a563134768cdfdceb6ab720a",
+     "der": "304402202f0eb1e0e5cbcf715e9fbe877e9b78194e0fe384311d30443738c3981110c802022045a8034b58a6a297da1a9c5d1b55aa7975d054ed53ffdc6862f58f1036be825c",
+     "first_nonce_bytes": 71,
+     "grinds": 3
+    }
+   ]
+  },
+  {
+   "name": "single 6",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAUKnKR9zNzz743A2H61zHVaKOs2UGSX9P2oqpQPZkLKzAQAAAAD9////AnNZYgIAAAAAFgAUIeuXXr3X3k4R8Ze9eXROSdVZ7DyAlpgAAAAAABYAFOvFHvIKvf7tv1SXDuyH740hVfVoAAAAAAABAHECAAAAAU5cJh82qoMy8uyyDT9zigGUFcQXP+0GF9ptlG+SbdztAQAAAAD9////ArJLJBgBAAAAFgAUyN5ddHx/HyZl1o4WoyeNFKnA9iOA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhagAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAUKnKR9zNzz743A2H61zHVaKOs2UGSX9P2oqpQPZkLKzAQAAAAD9////AnNZYgIAAAAAFgAUIeuXXr3X3k4R8Ze9eXROSdVZ7DyAlpgAAAAAABYAFOvFHvIKvf7tv1SXDuyH740hVfVoAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCICFPaDvx7YDKg6XHj3cqmcH+8ivX68igUHkt2xSVRv8UAiBTfhHqgHr+Y7Ncs9Iea8MOk7hKF6mgOt08CmAB2AnG8wEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "9e11fec82d419310e9198e1437f6dab06d9e6c17668e43755f227275b778c4f1",
+     "der": "30440220214f683bf1ed80ca83a5c78f772a99c1fef22bd7ebc8a050792ddb149546ff140220537e11ea807afe63b35cb3d21e6bc30e93b84a17a9a03add3c0a6001d809c6f3",
+     "first_nonce_bytes": 71,
+     "grinds": 2
+    }
+   ]
+  },
+  {
+   "name": "single 7",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAATXz66hkOE3GMKrYVBTduOstOFTaK8bAcxNbKuMyaxeNAQAAAAD9////AoCWmAAAAAAAFgAUbbPwdDlknUIc2IPw2J7K3C24stdzWWICAAAAABYAFEikq5kr+gMCY+A2rll0Fwgus4ALAAAAAAABAHECAAAAAUKnKR9zNzz743A2H61zHVaKOs2UGSX9P2oqpQPZkLKzAAAAAAD9////AqVaKRUBAAAAFgAUVyBy2kPV9JQId9a3MfJcrUt9OIeA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhawAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAATXz66hkOE3GMKrYVBTduOstOFTaK8bAcxNbKuMyaxeNAQAAAAD9////AoCWmAAAAAAAFgAUbbPwdDlknUIc2IPw2J7K3C24stdzWWICAAAAABYAFEikq5kr+gMCY+A2rll0Fwgus4ALAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIHiBpUcRUlQOC+FuYOTQ8INjeWmhovQD8ksqZDhzCJeRAiAQR7/opRdaCTlHVTdJuOfiN/lsAIFionCsseQ2ShJaRAEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "456f418303d615410ceda317a01644ceac92eccb25a4929e8cdcb8cd9df83314",
+     "der": "304402207881a5471152540e0be16e60e4d0f083637969a1a2f403f24b2a64387308979102201047bfe8a5175a093947553749b8e7e237f96c008162a270acb1e4364a125a44",
+     "first_nonce_bytes": 71,
+     "grinds": 1
+    }
+   ]
+  },
+  {
+   "name": "single 8",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAATXz66hkOE3GMKrYVBTduOstOFTaK8bAcxNbKuMyaxeNAQAAAAD9////AoCWmAAAAAAAFgAUleeUR8+QIdOBTXN/lOF6B4wggHlzWWICAAAAABYAFFm+H3tbT7jDd5+KzF31RIVxL8mPAAAAAAABAHECAAAAAUKnKR9zNzz743A2H61zHVaKOs2UGSX9P2oqpQPZkLKzAAAAAAD9////AqVaKRUBAAAAFgAUVyBy2kPV9JQId9a3MfJcrUt9OIeA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhawAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAATXz66hkOE3GMKrYVBTduOstOFTaK8bAcxNbKuMyaxeNAQAAAAD9////AoCWmAAAAAAAFgAUleeUR8+QIdOBTXN/lOF6B4wggHlzWWICAAAAABYAFFm+H3tbT7jDd5+KzF31RIVxL8mPAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIG5bu0W8QHd6QEYqPf95sUkUrmDvDFPNcTTyXK/x/8HVAiARkyuUw2Wp+5cxuPBczAs2Nbxcoowxih2XGqJAs0D9RwEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "35829beec3c4fdfa87aa43fea346e91c34aa548bcb0d79703ff46d0cb165a859",
+     "der": "304402206e5bbb45bc40777a40462a3dff79b14914ae60ef0c53cd7134f25caff1ffc1d5022011932b94c365a9fb9731b8f05ccc0b3635bc5ca28c318a1d971aa240b340fd47",
+     "first_nonce_bytes": 71,
+     "grinds": 3
+    }
+   ]
+  },
+  {
+   "name": "single 9",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAYCAH0CwQlYgzdULjzAUW9XovuyXdvddH1KsRSI6FUJDAAAAAAD9////AnNZYgIAAAAAFgAUr5ENqjVxKms2//L9NNnyIC5OR2CAlpgAAAAAABYAFIQ/acUEl3pkHBSzAlZKQh0auLyhAAAAAAABAHECAAAAAarePiPGztS7RyJmFZ6ubSLnmUm/jjYsXlAJWrfQomMyAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGLeDMPAQAAABYAFBZB964f2oCcv6SGfn8Ei/EKx5C2bQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAYCAH0CwQlYgzdULjzAUW9XovuyXdvddH1KsRSI6FUJDAAAAAAD9////AnNZYgIAAAAAFgAUr5ENqjVxKms2//L9NNnyIC5OR2CAlpgAAAAAABYAFIQ/acUEl3pkHBSzAlZKQh0auLyhAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFQUdP51dZrPSZRM1DIjkRKL6CVmtPaCclfayeOUT7fVAiAIKQyhNITs5emU8pnZ2Xpe0etybbe3KBXemggLAX18SAEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "e5189d467046b852fa41a8b5a47828f676073ea4ca1d3ee92b62df88363b1a4e",
+     "der": "30440220541474fe75759acf49944cd4322391128be82566b4f6827257dac9e3944fb7d5022008290ca13484ece5e994f299d9d97a5ed1eb726db7b72815de9a080b017d7c48",
+     "first_nonce_bytes": 71,
+     "grinds": 2
+    }
+   ]
+  },
+  {
+   "name": "single 10",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAATAbZKlSz0DWZ5gZd9S9st20LOCnIg2p/RsbNMsebdqUAAAAAAD9////AoCWmAAAAAAAFgAUr4A9fAfgoTOhv0q6NYr5ePk7xHRzWWICAAAAABYAFMhW9L8bHhavmXlJwLNgGN4/75e3AAAAAAABAHECAAAAAYCAH0CwQlYgzdULjzAUW9XovuyXdvddH1KsRSI6FUJDAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKF+hzgMAQAAABYAFG6FBbp8EPuuw+jsiPpgcNFaYR3VbgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAATAbZKlSz0DWZ5gZd9S9st20LOCnIg2p/RsbNMsebdqUAAAAAAD9////AoCWmAAAAAAAFgAUr4A9fAfgoTOhv0q6NYr5ePk7xHRzWWICAAAAABYAFMhW9L8bHhavmXlJwLNgGN4/75e3AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIBdDwuoFCnUBJ6vWRMG2aVuQJsA4SLMw6qJrDc01QJ5hAiBOx9Tw0Dylmo1tMCr1xq0sZiAIEHe+eSw+L5vC8VmxLgEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "08666cc972f495898314a9451b4be9237df9d7b8e3a86359f62aa2bfba235643",
+     "der": "304402201743c2ea050a750127abd644c1b6695b9026c03848b330eaa26b0dcd35409e6102204ec7d4f0d03ca59a8d6d302af5c6ad2c6620081077be792c3e2f9bc2f159b12e",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 11",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAATAbZKlSz0DWZ5gZd9S9st20LOCnIg2p/RsbNMsebdqUAAAAAAD9////AnNZYgIAAAAAFgAUwVEZSzxyeTxi+WB1opJURlJdtSyAlpgAAAAAABYAFHlnWzagCwIBMQfIGCFl95+pEZYGAAAAAAABAHECAAAAAYCAH0CwQlYgzdULjzAUW9XovuyXdvddH1KsRSI6FUJDAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKF+hzgMAQAAABYAFG6FBbp8EPuuw+jsiPpgcNFaYR3VbgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAATAbZKlSz0DWZ5gZd9S9st20LOCnIg2p/RsbNMsebdqUAAAAAAD9////AnNZYgIAAAAAFgAUwVEZSzxyeTxi+WB1opJURlJdtSyAlpgAAAAAABYAFHlnWzagCwIBMQfIGCFl95+pEZYGAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIBWdb3reLI4jtSsuPcacXMeASbwg0q1IGSaMZ1/WH8FIAiBZfcg8Crkrcbw+174tc2CWSf981UAIDCmubOe/JyIFmQEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "7d30d886d0905fc4ba4586504d8c02e272508ddf17afdbaf65d3262bba0744d3",
+     "der": "30440220159d6f7ade2c8e23b52b2e3dc69c5cc78049bc20d2ad4819268c675fd61fc1480220597dc83c0ab92b71bc3ed7be2d73609649ff7cd540080c29ae6ce7bf27220599",
+     "first_nonce_bytes": 71,
+     "grinds": 2
+    }
+   ]
+  },
+  {
+   "name": "single 12",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAWIIaG/kCez5uPIRysOY6CYciJrLqehjc7x2nxf8opbwAQAAAAD9////AnNZYgIAAAAAFgAUFbcoV9N/94n8fOAFcx6+CKqy0qGAlpgAAAAAABYAFLGcX8l8ClINwrSjTBN+F1J3g+DDAAAAAAABAHECAAAAATAbZKlSz0DWZ5gZd9S9st20LOCnIg2p/RsbNMsebdqUAQAAAAD9////AnGWPQkBAAAAFgAUtBk720HGLF5kU0SJ6XXU52DhaA6A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhbwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAWIIaG/kCez5uPIRysOY6CYciJrLqehjc7x2nxf8opbwAQAAAAD9////AnNZYgIAAAAAFgAUFbcoV9N/94n8fOAFcx6+CKqy0qGAlpgAAAAAABYAFLGcX8l8ClINwrSjTBN+F1J3g+DDAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCICO3qm6wZkvQ9ox6vEtSjMTZnc62yH42uNNfAoxiZu/dAiAw7txWgFXcWvFE/u5oqyzdHHI2XrPUObJZkbwOYrc+hAEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "c3159e051fdf2cdb17ae0cbd076dfab1a00de50fcaa05a593e5fef65ad868650",
+     "der": "3044022023b7aa6eb0664bd0f68c7abc4b528cc4d99dceb6c87e36b8d35f028c6266efdd022030eedc568055dc5af144feee68ab2cdd1c72365eb3d439b25991bc0e62b73e84",
+     "first_nonce_bytes": 71,
+     "grinds": 2
+    }
+   ]
+  },
+  {
+   "name": "single 13",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAARfJLF6PZeQtQJG72XJv35Tsqb3IghDoi+7mQrgQTGwOAAAAAAD9////AnNZYgIAAAAAFgAU1L4JnrunuxvBRxzcj/W5Z/4J8/WAlpgAAAAAABYAFPHOqdn6XfkRAevKUj2Bc/3Kmf2cAAAAAAABAHECAAAAAWIIaG/kCez5uPIRysOY6CYciJrLqehjc7x2nxf8opbwAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFkpUIGAQAAABYAFJF0SglQwCaeb52P6b+H5CRssHUIcAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAARfJLF6PZeQtQJG72XJv35Tsqb3IghDoi+7mQrgQTGwOAAAAAAD9////AnNZYgIAAAAAFgAU1L4JnrunuxvBRxzcj/W5Z/4J8/WAlpgAAAAAABYAFPHOqdn6XfkRAevKUj2Bc/3Kmf2cAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIHK9OTyhKvHzitXhv8YMzEJSc9PlAAFlATTT6rtB67koAiBfh1URDioFHD/U0RfKvt4cfpPbKryRRZZLRtjDwP/0lQEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "d61cd082894b3ab687ff5fbf237aa02dda78882a94abe62b649cc12ef5b197ef",
+     "der": "3044022072bd393ca12af1f38ad5e1bfc60ccc425273d3e50001650134d3eabb41ebb92802205f8755110e2a051c3fd4d117cabede1c7e93db2abc9145964b46d8c3c0fff495",
+     "first_nonce_bytes": 71,
+     "grinds": 2
+    }
+   ]
+  },
+  {
+   "name": "single 14",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAd9Eiase/xC3ozFFDSiHb4HvFAl7+wPFObtBxpqgLJ1yAAAAAAD9////AoCWmAAAAAAAFgAUnm4CB2pgyg0Aj+Dv5EQ/p+PndWZzWWICAAAAABYAFPuPlmrnmxedWf/DP2hjs5cTF61hAAAAAAABAHECAAAAAfqM3PZS0xI6W0p4dy2FEike5kTB1JN3fApYDsR9RTsBAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFKw0wAAQAAABYAFB4ZfbeWcEFRKNDddS30xdHgRqfDcgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAd9Eiase/xC3ozFFDSiHb4HvFAl7+wPFObtBxpqgLJ1yAAAAAAD9////AoCWmAAAAAAAFgAUnm4CB2pgyg0Aj+Dv5EQ/p+PndWZzWWICAAAAABYAFPuPlmrnmxedWf/DP2hjs5cTF61hAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIBtOqzPs+V04krv1w/79ye4uPPJiOMVBIkDmsv71aGIlAiByryRyTpO5Pm0O60k7Q1BgVjcqUKimKC+wk4/Pta/z2QEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "5960dbd1771198dc71f0a198456100f77ddea96fd3c46ca10d6e14a4f8888ebe",
+     "der": "304402201b4eab33ecf95d3892bbf5c3fefdc9ee2e3cf26238c5412240e6b2fef5686225022072af24724e93b93e6d0eeb493b43506056372a50a8a6282fb0938fcfb5aff3d9",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 15",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAASP9qzf5+TqKNJOu6plxahcBaz3/vAIaZWjQhrXQrz3RAQAAAAD9////AoCWmAAAAAAAFgAUOuxbMUHw4zw9Xoj5eAdlTabQ6hFzWWICAAAAABYAFD/4QsZAdSYcMKG1Q6HcEjIrS8EqAAAAAAABAHECAAAAAd9Eiase/xC3ozFFDSiHb4HvFAl7+wPFObtBxpqgLJ1yAQAAAAD9////Aj3SUf0AAAAAFgAUu+cW6bCVIdipUdhzWNl9b/kdhGOA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhcwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAASP9qzf5+TqKNJOu6plxahcBaz3/vAIaZWjQhrXQrz3RAQAAAAD9////AoCWmAAAAAAAFgAUOuxbMUHw4zw9Xoj5eAdlTabQ6hFzWWICAAAAABYAFD/4QsZAdSYcMKG1Q6HcEjIrS8EqAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIG9nGC+grvoSYHYhMyAuxey9qlAJpzzxEQDpTVbvOJdpAiAShiv34LfdJRCtrCnXLR8QqIzYa1ECbAyGCon12OdJUAEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "e6be4f9d96e6734b62023846919a90b6f617044b442e5be8b3bdc16d8076e6e0",
+     "der": "304402206f67182fa0aefa1260762133202ec5ecbdaa5009a73cf11100e94d56ef389769022012862bf7e0b7dd2510adac29d72d1f10a88cd86b51026c0c860a89f5d8e74950",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 16",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAASP9qzf5+TqKNJOu6plxahcBaz3/vAIaZWjQhrXQrz3RAQAAAAD9////AnNZYgIAAAAAFgAUAAzNWAD5ELbCb3Z9PmkGuOFCdq+AlpgAAAAAABYAFLQBUExA/doyYytp81Mdop5y84X7AAAAAAABAHECAAAAAd9Eiase/xC3ozFFDSiHb4HvFAl7+wPFObtBxpqgLJ1yAQAAAAD9////Aj3SUf0AAAAAFgAUu+cW6bCVIdipUdhzWNl9b/kdhGOA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhcwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAASP9qzf5+TqKNJOu6plxahcBaz3/vAIaZWjQhrXQrz3RAQAAAAD9////AnNZYgIAAAAAFgAUAAzNWAD5ELbCb3Z9PmkGuOFCdq+AlpgAAAAAABYAFLQBUExA/doyYytp81Mdop5y84X7AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIAh31KWqKYZ62Fd2reAhoMM6BivzGYe4SYZoisxWPHgUAiAdPy5ymy2fmmwemMqOalYSKMo0Svk5EPxdy2BmZ30tUgEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "8c62757f1bcce55318fcdb3f1902ac508c2e5078d40d14e07eaefdccca891758",
+     "der": "304402200877d4a5aa29867ad85776ade021a0c33a062bf31987b84986688acc563c781402201d3f2e729b2d9f9a6c1e98ca8e6a561228ca344af93910fc5dcb6066677d2d52",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 17",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAQy1AoQhMLhyzreJwqq02N1CHI0HyAZurU6L5KUymHa7AQAAAAD9////AnNZYgIAAAAAFgAUjGqOJ9XVALNxSgF8OO/D9B4FDpKAlpgAAAAAABYAFGbRoDA12vNcxlEKEEBthvJ37aIxAAAAAAABAHECAAAAAT0jPlC7nz1DJ3RKqj+FAWaCUTs5i/izCGsCJAhxItEFAQAAAAD9////AiPwW/cAAAAAFgAUhAq+SEEROpa6OTYSKdMkkQBMuhCA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhQAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAQy1AoQhMLhyzreJwqq02N1CHI0HyAZurU6L5KUymHa7AQAAAAD9////AnNZYgIAAAAAFgAUjGqOJ9XVALNxSgF8OO/D9B4FDpKAlpgAAAAAABYAFGbRoDA12vNcxlEKEEBthvJ37aIxAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIC3D+6+7qzjF+5zqkNRAsT/IODicBy1Gtmr0EXP48A/xAiAfKAU8lqu6lIlrwT2YbE9lE98x+f5myfkgi/dqe1NEWgEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "d64ce6b26bdb5d331fedf2c77ef8daad7c38447c287cf8fb94676e676190f90e",
+     "der": "304402202dc3fbafbbab38c5fb9cea90d440b13fc838389c072d46b66af41173f8f00ff102201f28053c96abba94896bc13d986c4f6513df31f9fe66c9f9208bf76a7b53445a",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 18",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAQy1AoQhMLhyzreJwqq02N1CHI0HyAZurU6L5KUymHa7AQAAAAD9////AoCWmAAAAAAAFgAUEacMDkNxbul3bMIpMJjj8ZFO/ElzWWICAAAAABYAFL/nmX3/W0+Xep6MHc21EtmhTDkcAAAAAAABAHECAAAAAT0jPlC7nz1DJ3RKqj+FAWaCUTs5i/izCGsCJAhxItEFAQAAAAD9////AiPwW/cAAAAAFgAUhAq+SEEROpa6OTYSKdMkkQBMuhCA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhQAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAQy1AoQhMLhyzreJwqq02N1CHI0HyAZurU6L5KUymHa7AQAAAAD9////AoCWmAAAAAAAFgAUEacMDkNxbul3bMIpMJjj8ZFO/ElzWWICAAAAABYAFL/nmX3/W0+Xep6MHc21EtmhTDkcAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIGkFRJ5YqhaIm1JxpafOdsVXsGoeVs193Dwp8K6cAXFfAiBxqEX0VtF3WJp5eLs+q1CR8dfk91L1P3QSvTw0KT0MowEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "393b5d9c87e23ec8cd706d9a699a0752c5cdf619f75e0edc303058f1b3c26024",
+     "der": "304402206905449e58aa16889b5271a5a7ce76c557b06a1e56cd7ddc3c29f0ae9c01715f022071a845f456d177589a7978bb3eab5091f1d7e4f752f53f7412bd3c34293d0ca3",
+     "first_nonce_bytes": 71,
+     "grinds": 3
+    }
+   ]
+  },
+  {
+   "name": "single 19",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAe8p0XEapsIt3jRg9o946/24OV7gZ4/TMOQw8GzYPf/xAQAAAAD9////AoCWmAAAAAAAFgAU7J7W3uG4joGThdRT+cUCRA0m2nJzWWICAAAAABYAFJpA/41/fbOhWm5ZAj68uVyDvXtFAAAAAAABAHECAAAAAQy1AoQhMLhyzreJwqq02N1CHI0HyAZurU6L5KUymHa7AAAAAAD9////Ahb/YPQAAAAAFgAU+T9DnhH17ikYWsAAE+GXYfKEw+CA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhdgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAe8p0XEapsIt3jRg9o946/24OV7gZ4/TMOQw8GzYPf/xAQAAAAD9////AoCWmAAAAAAAFgAU7J7W3uG4joGThdRT+cUCRA0m2nJzWWICAAAAABYAFJpA/41/fbOhWm5ZAj68uVyDvXtFAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIB0v28pobggEiXhOmGVgORhQWR8Ui9nASdOrGMi57/LFAiBSlF8qG9I5DgzabEa3l2HSCzZqJhR1CbpAlF4VRSyW4wEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "3d1c5f47edf66ec6e2143d38711b19b38d0264cf80eb634886e997e9676f56c0",
+     "der": "304402201d2fdbca686e080489784e986560391850591f148bd9c049d3ab18c8b9eff2c5022052945f2a1bd2390e0cda6c46b79761d20b366a26147509ba40945e15452c96e3",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 20",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAT3gSa1YEmJNO2AXUKce28MhthiWA1jWxiMfinzMk02RAAAAAAD9////AoCWmAAAAAAAFgAUDDIQArR5kfce/9HYraj5ePHp4s9zWWICAAAAABYAFJFRVfk9XExSaTTSossR/OFNLIt7AAAAAAABAHECAAAAAe8p0XEapsIt3jRg9o946/24OV7gZ4/TMOQw8GzYPf/xAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEJDmbxAAAAABYAFE2jnVZeTqLBcqrD8IZotuP3CioMdwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAT3gSa1YEmJNO2AXUKce28MhthiWA1jWxiMfinzMk02RAAAAAAD9////AoCWmAAAAAAAFgAUDDIQArR5kfce/9HYraj5ePHp4s9zWWICAAAAABYAFJFRVfk9XExSaTTSossR/OFNLIt7AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIDD2s8FCpSsw1KRA2OvJ03I+3B7R556iK4/HwxgE1bA1AiA2JDK8s9T05AFQ4EdpXTbEcI1qfFYTGMs9g07786cCagEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "43368b7ca9f7647511d7017290030a7c8d12d5d5d35acce3bb3cbda7cb5173eb",
+     "der": "3044022030f6b3c142a52b30d4a440d8ebc9d3723edc1ed1e79ea22b8fc7c31804d5b0350220362432bcb3d4f4e40150e047695d36c4708d6a7c561318cb3d834efbf3a7026a",
+     "first_nonce_bytes": 71,
+     "grinds": 3
+    }
+   ]
+  },
+  {
+   "name": "single 21",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAT3gSa1YEmJNO2AXUKce28MhthiWA1jWxiMfinzMk02RAAAAAAD9////AnNZYgIAAAAAFgAU2rmyefryFoomA+TMWKofe9YGuM6AlpgAAAAAABYAFCUXdWuSwb8wTylH4JWukdoU8Bi/AAAAAAABAHECAAAAAe8p0XEapsIt3jRg9o946/24OV7gZ4/TMOQw8GzYPf/xAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEJDmbxAAAAABYAFE2jnVZeTqLBcqrD8IZotuP3CioMdwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAT3gSa1YEmJNO2AXUKce28MhthiWA1jWxiMfinzMk02RAAAAAAD9////AnNZYgIAAAAAFgAU2rmyefryFoomA+TMWKofe9YGuM6AlpgAAAAAABYAFCUXdWuSwb8wTylH4JWukdoU8Bi/AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIGeWXgou0MpbYgl/KeGRLzXvZ0GZ1CpWlBWyIEJLncXlAiBpXcMggYMfodZbb0oJQb3WqeMnzxk7XFGC19bGuNb6jQEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "e0eba5e438563693b562bacefa7fc39458e0413db7088a836afa130e146a15b2",
+     "der": "3044022067965e0a2ed0ca5b62097f29e1912f35ef674199d42a569415b220424b9dc5e50220695dc32081831fa1d65b6f4a0941bdd6a9e327cf193b5c5182d7d6c6b8d6fa8d",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 22",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAY3fzBpij3KpaNI5fafzx3mD5mDsU7/cjauNqsESw6SVAAAAAAD9////AnNZYgIAAAAAFgAUdMJfKrxXmFoiN93CiXLtYvGyTGuAlpgAAAAAABYAFHEWDp6yjpaC9bdhoHJSvas/v8PnAAAAAAABAHECAAAAAT3gSa1YEmJNO2AXUKce28MhthiWA1jWxiMfinzMk02RAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKH8HGvuAAAAABYAFLoHrVKEmdeJvtrabVl3DZg87L+heAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAY3fzBpij3KpaNI5fafzx3mD5mDsU7/cjauNqsESw6SVAAAAAAD9////AnNZYgIAAAAAFgAUdMJfKrxXmFoiN93CiXLtYvGyTGuAlpgAAAAAABYAFHEWDp6yjpaC9bdhoHJSvas/v8PnAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIDIhCOikdF1AWSZDTnhaIgfN42WpqRRBwYewH1iMhwP6AiBi6QgTn1ygc8s04NBv5RZ2OI8NIy/y06BL9hJUr2zBGAEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "ab718ef32337e40ed33ba0a7c5eb126b58994a349276ddddc9a866f2607f7f21",
+     "der": "30440220322108e8a4745d405926434e785a2207cde365a9a91441c187b01f588c8703fa022062e908139f5ca073cb34e0d06fe51676388f0d232ff2d3a04bf61254af6cc118",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 23",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAS+OelmNTnj8XM3YlrvvXnespJqG0f/DCZpO9xY4vanFAAAAAAD9////AoCWmAAAAAAAFgAUOmq+SFNNQI51Gdkh21YXrb2FqShzWWICAAAAABYAFAqtyhoip61i7b7xxlPtWZ3HUQ4kAAAAAAABAHECAAAAAY3fzBpij3KpaNI5fafzx3mD5mDsU7/cjauNqsESw6SVAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHvK3DrAAAAABYAFHrZIgCSwhX0XNAduWv/P394T3kDeQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAS+OelmNTnj8XM3YlrvvXnespJqG0f/DCZpO9xY4vanFAAAAAAD9////AoCWmAAAAAAAFgAUOmq+SFNNQI51Gdkh21YXrb2FqShzWWICAAAAABYAFAqtyhoip61i7b7xxlPtWZ3HUQ4kAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFEsAbWQtVmNo2Rt9yYz5Fo8I1qRZf+nF4qCzDGQbgH/AiB+JmUMB2E0SqWiY0kwRR97TG57EDWvYXnKmWPQu9xM2AEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "aa27fc25d7b25d800472074644ef0f3b779fcfb80ab831b7db47551207ed9a0f",
+     "der": "30440220512c01b590b5598da3646df72633e45a3c235a9165ffa7178a82cc31906e01ff02207e26650c0761344aa5a2634930451f7b4c6e7b1035af6179ca9963d0bbdc4cd8",
+     "first_nonce_bytes": 71,
+     "grinds": 1
+    }
+   ]
+  },
+  {
+   "name": "single 24",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAS+OelmNTnj8XM3YlrvvXnespJqG0f/DCZpO9xY4vanFAAAAAAD9////AnNZYgIAAAAAFgAU9JHsrEc4TedDSfc+9F3aL6nESxSAlpgAAAAAABYAFKONts8BIl/j9W2ci+7B/K3RIBi9AAAAAAABAHECAAAAAY3fzBpij3KpaNI5fafzx3mD5mDsU7/cjauNqsESw6SVAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHvK3DrAAAAABYAFHrZIgCSwhX0XNAduWv/P394T3kDeQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAS+OelmNTnj8XM3YlrvvXnespJqG0f/DCZpO9xY4vanFAAAAAAD9////AnNZYgIAAAAAFgAU9JHsrEc4TedDSfc+9F3aL6nESxSAlpgAAAAAABYAFKONts8BIl/j9W2ci+7B/K3RIBi9AAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCICO1LCED+K81fo7Vqsmx8S3f+qAMiUfTnaLIhYUMm8G5AiA/C9JcprW+aqO2rj97jdkP5Pg9Eh0UWrD9K+wQUtImpgEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "1c66c4cb9e33ea2d40619c5d21e09143bfe9aff2281f070286792519e6db4426",
+     "der": "3044022023b52c2103f8af357e8ed5aac9b1f12ddffaa00c8947d39da2c885850c9bc1b902203f0bd25ca6b5be6aa3b6ae3f7b8dd90fe4f83d121d145ab0fd2bec1052d226a6",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 25",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAY3fzBpij3KpaNI5fafzx3mD5mDsU7/cjauNqsESw6SVAAAAAAD9////AoCWmAAAAAAAFgAUkX6XhJITfX9mYKYkQuyV6g/bKgtzWWICAAAAABYAFL9CjceTopEq6wcuM3RdflE5qM7dAAAAAAABAHECAAAAAT3gSa1YEmJNO2AXUKce28MhthiWA1jWxiMfinzMk02RAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKH8HGvuAAAAABYAFLoHrVKEmdeJvtrabVl3DZg87L+heAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAY3fzBpij3KpaNI5fafzx3mD5mDsU7/cjauNqsESw6SVAAAAAAD9////AoCWmAAAAAAAFgAUkX6XhJITfX9mYKYkQuyV6g/bKgtzWWICAAAAABYAFL9CjceTopEq6wcuM3RdflE5qM7dAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIDOBAuHt296tR0diQpqo16D3BQfsaf+s4bnGVoSV3aWtAiBqrPBZd23we+288HofkOGvqakx7Ar8FBoq2RxB5OiE4QEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "819637984b0afbf56c00af651be3bd8c69269fc289a46d9e6276f65032548be9",
+     "der": "30440220338102e1eddbdead474762429aa8d7a0f70507ec69fface1b9c6568495dda5ad02206aacf059776df07bedbcf07a1f90e1afa9a931ec0afc141a2ad91c41e4e884e1",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 26",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAcqR+2VQQrIB/44R55Ha0DNL7dLw0/xmtlCoTH2mgcNQAAAAAAD9////AoCWmAAAAAAAFgAUoXAxHJj1koCZ6z/84LFx5fK6+GpzWWICAAAAABYAFBmttfvQbdqUNENVsGuIe4oCGsGrAAAAAAABAHECAAAAATokMQgFcD+8J9yfb6xkjv1k6r5j2C4UxCaolfyOnmDqAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGudoncAAAAABYAFJSq8NIUiECCGkkdmBM2c0EI79P3fgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAcqR+2VQQrIB/44R55Ha0DNL7dLw0/xmtlCoTH2mgcNQAAAAAAD9////AoCWmAAAAAAAFgAUoXAxHJj1koCZ6z/84LFx5fK6+GpzWWICAAAAABYAFBmttfvQbdqUNENVsGuIe4oCGsGrAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIDNzR4sHaR8aOwqblB1ekzrGwCwc0tzbJWRQi7KgW1DyAiAdfsQuzXvPTplm3ZP/1VzQuHLAliKx6JdFxucWW49dZQEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "943da6c62cb287f27382baf81178d24ec665c5144ecf9c83094bd6699193297b",
+     "der": "304402203373478b07691f1a3b0a9b941d5e933ac6c02c1cd2dcdb2564508bb2a05b50f202201d7ec42ecd7bcf4e9966dd93ffd55cd0b872c09622b1e89745c6e7165b8f5d65",
+     "first_nonce_bytes": 71,
+     "grinds": 3
+    }
+   ]
+  },
+  {
+   "name": "single 27",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAdHdYRZJ84GdY75Tixu3nZ7JnH3fMDzqZW4KwFgzwjTSAAAAAAD9////AoCWmAAAAAAAFgAUPWtrvPkTQOO/jhGhI2Dmt2GO5+tzWWICAAAAABYAFKp4OHn5ZRrHHg3dmCv8V+gQr9lAAAAAAAABAHECAAAAAcqR+2VQQrIB/44R55Ha0DNL7dLw0/xmtlCoTH2mgcNQAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGhhY7ZAAAAABYAFLVZcKYLfEYpsQCklHOF/EnF6NN0IQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAdHdYRZJ84GdY75Tixu3nZ7JnH3fMDzqZW4KwFgzwjTSAAAAAAD9////AoCWmAAAAAAAFgAUPWtrvPkTQOO/jhGhI2Dmt2GO5+tzWWICAAAAABYAFKp4OHn5ZRrHHg3dmCv8V+gQr9lAAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIHq/bfC5QVIlNbW5MrumwoV3BD41wrix34huQ6dsd9MCAiBKP7KMAN5Qh2pGT7IFgzizbRdAjlVSlx+yZF5Ozbaz9AEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "65a1489a26dc2217df7a36c1fb10926049fe56aa22630a46d74508702a449654",
+     "der": "304402207abf6df0b941522535b5b932bba6c28577043e35c2b8b1df886e43a76c77d30202204a3fb28c00de50876a464fb2058338b36d17408e5552971fb2645e4ecdb6b3f4",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 28",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAcqR+2VQQrIB/44R55Ha0DNL7dLw0/xmtlCoTH2mgcNQAAAAAAD9////AnNZYgIAAAAAFgAUvkue1r/Vox+sSn1FzUXExJCBhFmAlpgAAAAAABYAFN12Hf6AOsCBkcT9i+OHj3QuIKUbAAAAAAABAHECAAAAATokMQgFcD+8J9yfb6xkjv1k6r5j2C4UxCaolfyOnmDqAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGudoncAAAAABYAFJSq8NIUiECCGkkdmBM2c0EI79P3fgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAcqR+2VQQrIB/44R55Ha0DNL7dLw0/xmtlCoTH2mgcNQAAAAAAD9////AnNZYgIAAAAAFgAUvkue1r/Vox+sSn1FzUXExJCBhFmAlpgAAAAAABYAFN12Hf6AOsCBkcT9i+OHj3QuIKUbAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIE9rXz8cTwzSPiEmSFg3aAs/a+up5thLB8srmi1rnR9aAiAOvOJYaJKiv5HtYBr0QBVHbZxWSTLU5ZwzMeK27mIuIQEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "1c55abad59660e6a4f1d1bbf063275da4c0b49a2ea1e3a76ba1533331a891f06",
+     "der": "304402204f6b5f3f1c4f0cd23e2126485837680b3f6beba9e6d84b07cb2b9a2d6b9d1f5a02200ebce2586892a2bf91ed601af44015476d9c564932d4e59c3331e2b6ee622e21",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 29",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAVgd0o4458gDlbEQlS4x5PhpYK5S85tpJfrBn9Ynk8b8AAAAAAD9////AnNZYgIAAAAAFgAUHJDf4P7ii5xQJM8nIKqKyO3VD0+AlpgAAAAAABYAFGwAqs2pnmLvdK8a1VUQfX5JsgZzAAAAAAABAHECAAAAAbqQRZSQF6q8PmJ+OXYbivjNEv1jUMtNqVxmPqcOZ+TIAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKGHo5jTAAAAABYAFD8HfuiNigw/jR/1YbMSsa2P8bNPgQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAVgd0o4458gDlbEQlS4x5PhpYK5S85tpJfrBn9Ynk8b8AAAAAAD9////AnNZYgIAAAAAFgAUHJDf4P7ii5xQJM8nIKqKyO3VD0+AlpgAAAAAABYAFGwAqs2pnmLvdK8a1VUQfX5JsgZzAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIHPHjefSC6yKjGSux6TCkCgVtUj9GdqaHcjPxoY+taLgAiBq5A493CtAJ+mXT4sBwUJM0A87bRPOrSHj7RcOAfUCfwEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "a39c3dd6249a07b283d92492c450e9d04e0809a9a5eabd61d0b6110c28b85401",
+     "der": "3044022073c78de7d20bac8a8c64aec7a4c2902815b548fd19da9a1dc8cfc6863eb5a2e002206ae40e3ddc2b4027e9974f8b01c1424cd00f3b6d13cead21e3ed170e01f5027f",
+     "first_nonce_bytes": 71,
+     "grinds": 1
+    }
+   ]
+  },
+  {
+   "name": "single 30",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAfqM3PZS0xI6W0p4dy2FEike5kTB1JN3fApYDsR9RTsBAQAAAAD9////AoCWmAAAAAAAFgAUGTd88SSzzRp/XTofDIrT8PMs6ghzWWICAAAAABYAFJabspK84FGH3n8Csdn66m8ePneZAAAAAAABAHECAAAAARfJLF6PZeQtQJG72XJv35Tsqb3IghDoi+7mQrgQTGwOAQAAAAD9////Ale0RwMBAAAAFgAUjFw3lUY2S5nleIFwhbfF9hz7iCGA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhVwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAfqM3PZS0xI6W0p4dy2FEike5kTB1JN3fApYDsR9RTsBAQAAAAD9////AoCWmAAAAAAAFgAUGTd88SSzzRp/XTofDIrT8PMs6ghzWWICAAAAABYAFJabspK84FGH3n8Csdn66m8ePneZAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIG78fH84sHraH1I2IxSuF5b4uSSXFh5tBUNiIrcnp7IXAiAQsix+hPRQmSGM5kLG5+cbFWM+U0/zRndA7EZiMphKXAEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "9122f61dbcd5a026d0896086b0aa0a9be015725ea32d44d09b9ea7ea6972ef50",
+     "der": "304402206efc7c7f38b07ada1f52362314ae1796f8b92497161e6d05436222b727a7b217022010b22c7e84f45099218ce642c6e7e71b15633e534ff3467740ec466232984a5c",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 31",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAARBegW2wpSLmcL83qBfT5a0RHz4OBVNlMrFXFXLOMNg+AAAAAAD9////AoCWmAAAAAAAFgAUud5kSdfF8jnrAiwvVWEtUaz5nuNzWWICAAAAABYAFDj2AB24u2gwDF6NlWQQDqzia6ipAAAAAAABAHECAAAAARDOPkX+CWf7XbhcoFZnaFH12PVNp3BtnN5pCEVlkxzpAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFtwaLNAAAAABYAFJztI0U7Jbrsnw5obbdaal94kFMugwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAARBegW2wpSLmcL83qBfT5a0RHz4OBVNlMrFXFXLOMNg+AAAAAAD9////AoCWmAAAAAAAFgAUud5kSdfF8jnrAiwvVWEtUaz5nuNzWWICAAAAABYAFDj2AB24u2gwDF6NlWQQDqzia6ipAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIBToveVsrleIyp1p1r+hZ+0adEik36ZJqsVtHrJ2AWa4AiBpJrPkJiFaRIGvFBJBqifqvEX0Oxue906PwAUPGVZNeQEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "5519898d75de859fd5d43b2e22c05a514b4aaf63bae4d66438ee977370c5a1ea",
+     "der": "3044022014e8bde56cae5788ca9d69d6bfa167ed1a7448a4dfa649aac56d1eb2760166b802206926b3e426215a4481af141241aa27eabc45f43b1b9ef74e8fc0050f19564d79",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 32",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAcEQ3b8flQg1CT+ZzlHhDw1eUPN+8zVIf0p90RNE0LuZAQAAAAD9////AnNZYgIAAAAAFgAUXV3RXvYnNV23VWW/lL3uLkhfC9uAlpgAAAAAABYAFKufpVEnPhTSfwtWl7pcK5yfYCgrAAAAAAABAHECAAAAARBegW2wpSLmcL83qBfT5a0RHz4OBVNlMrFXFXLOMNg+AQAAAAD9////AmDQp8oAAAAAFgAUfEYwKjeRd/yFIaJzJY5g3km0AxmA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhhAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAcEQ3b8flQg1CT+ZzlHhDw1eUPN+8zVIf0p90RNE0LuZAQAAAAD9////AnNZYgIAAAAAFgAUXV3RXvYnNV23VWW/lL3uLkhfC9uAlpgAAAAAABYAFKufpVEnPhTSfwtWl7pcK5yfYCgrAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFV5ryfhF/WlniOVJsY92N8coS87VZf57Ep60i4smcDFAiBANM5t2JS75RSIpF+ASKCvxwwyCW1eL9Ekk1UJVQAjSQEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "dd2d6951839f7da4a8ce9474e9dd6eb35c83ae8107517139a92b6c4252e66fb6",
+     "der": "304402205579af27e117f5a59e239526c63dd8df1ca12f3b5597f9ec4a7ad22e2c99c0c502204034ce6dd894bbe51488a45f8048a0afc70c32096d5e2fd12493550955002349",
+     "first_nonce_bytes": 71,
+     "grinds": 1
+    }
+   ]
+  },
+  {
+   "name": "single 33",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAesl5B75isuFUU0Et7FrV0Zd7V1ScIHtm45gdE3hLrf2AQAAAAD9////AoCWmAAAAAAAFgAULzT1NF+7k29Ah8RcGpHXpO0tdcVzWWICAAAAABYAFGbAYRou1pWLY0m9xH8HFcd0m3mWAAAAAAABAHECAAAAAcEQ3b8flQg1CT+ZzlHhDw1eUPN+8zVIf0p90RNE0LuZAAAAAAD9////AlPfrMcAAAAAFgAUEvD5Z7Hq0rZAae1sllMLZntbGU+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhhQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAesl5B75isuFUU0Et7FrV0Zd7V1ScIHtm45gdE3hLrf2AQAAAAD9////AoCWmAAAAAAAFgAULzT1NF+7k29Ah8RcGpHXpO0tdcVzWWICAAAAABYAFGbAYRou1pWLY0m9xH8HFcd0m3mWAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIFxIFGksb67d0qRlytAPtJLYkLJR3ZBBG0RJkqCFT0OgAiBuar0Y08MoV7vTCmtcm7QgaumwiKevhMsvHmqo8x9aRwEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "8b8d4cbbf1c86d6ebd2d64b0e8ef7a2034126a57857c41c858f58d821865d2df",
+     "der": "304402205c4814692c6faeddd2a465cad00fb492d890b251dd90411b444992a0854f43a002206e6abd18d3c32857bbd30a6b5c9bb4206ae9b088a7af84cb2f1e6aa8f31f5a47",
+     "first_nonce_bytes": 71,
+     "grinds": 2
+    }
+   ]
+  },
+  {
+   "name": "single 34",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAWVOEhEwQmzBaVMWjGACwK6URqLtjsJr+K8UOdGVQUaAAAAAAAD9////AnNZYgIAAAAAFgAUlPVzWi0VBIFk5LMq9iKSajGmYNWAlpgAAAAAABYAFHvwgJrLHtUX2S2gVh+zNWWCrqYgAAAAAAABAHECAAAAAesl5B75isuFUU0Et7FrV0Zd7V1ScIHtm45gdE3hLrf2AAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFG7rHEAAAAABYAFLBF8q/xgzPRNEpAB/6EClP5hx35hgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAWVOEhEwQmzBaVMWjGACwK6URqLtjsJr+K8UOdGVQUaAAAAAAAD9////AnNZYgIAAAAAFgAUlPVzWi0VBIFk5LMq9iKSajGmYNWAlpgAAAAAABYAFHvwgJrLHtUX2S2gVh+zNWWCrqYgAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIC+SBHR1S4JrHATrCffz4bQ1fAzLquYcnojkSPrB40/7AiAYistXswtFfNa56FV3TR4DHe/EKrA20diBNiM2JWmbWAEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "c5f63ac4f234ed123a100f634f6f8a734694af4acbf9d27c60a9f244ef694ff2",
+     "der": "304402202f920474754b826b1c04eb09f7f3e1b4357c0ccbaae61c9e88e448fac1e34ffb0220188acb57b30b457cd6b9e855774d1e031defc42ab036d1d88136233625699b58",
+     "first_nonce_bytes": 71,
+     "grinds": 5
+    }
+   ]
+  },
+  {
+   "name": "single 35",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAdaVRcD0L/so1lIkIaIwKguNi/z2rb2W3UykcruWUZyrAQAAAAD9////AnNZYgIAAAAAFgAUf5bG+gsfe7l+0C7hm7xug3SgzImAlpgAAAAAABYAFGpQxX5YU1ozZceWzXTSglJa2YyXAAAAAAABAHECAAAAAWVOEhEwQmzBaVMWjGACwK6URqLtjsJr+K8UOdGVQUaAAQAAAAD9////Ajn9tsEAAAAAFgAUkmUlD7oGEPkVS9jFOx+5R3KhwXaA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhhwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAdaVRcD0L/so1lIkIaIwKguNi/z2rb2W3UykcruWUZyrAQAAAAD9////AnNZYgIAAAAAFgAUf5bG+gsfe7l+0C7hm7xug3SgzImAlpgAAAAAABYAFGpQxX5YU1ozZceWzXTSglJa2YyXAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIApaSJU5515Zk7Y8L3No2eo4tmvnrBE9QAfPC5VoxCnBAiBk8I5FrxQ131oKeq9OCzkbrhTUMnDBUqmXIPmvcre6agEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "d1d39cf58027069ec477a53b9a370ec551f9ec45014be2bbc088fcb0a962dfbc",
+     "der": "304402200a5a489539e75e5993b63c2f7368d9ea38b66be7ac113d4007cf0b9568c429c1022064f08e45af1435df5a0a7aaf4e0b391bae14d43270c152a99720f9af72b7ba6a",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 36",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAczs0I/bqFPg/MzCk9T8VdpU/l1Y2anunV6GsYOMZ3iTAQAAAAD9////AoCWmAAAAAAAFgAUAGEViHdhoyr8Nmf2sVHxLwIc4D9zWWICAAAAABYAFD+Vv4Io84G9zCAlOIQ2CyQenDrGAAAAAAABAHECAAAAAdaVRcD0L/so1lIkIaIwKguNi/z2rb2W3UykcruWUZyrAAAAAAD9////AiwMvL4AAAAAFgAUuRb/cpIjLj+a6yPuZxOR3BOU49aA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhiAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAczs0I/bqFPg/MzCk9T8VdpU/l1Y2anunV6GsYOMZ3iTAQAAAAD9////AoCWmAAAAAAAFgAUAGEViHdhoyr8Nmf2sVHxLwIc4D9zWWICAAAAABYAFD+Vv4Io84G9zCAlOIQ2CyQenDrGAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIHLQWQhE0TwWWAY1J5Fd1uREcQVRbfv/vbHP4gaWvRdNAiBHA603SPuTJS/ulZwbscXf9F8DWjGMWaWWL0JyGLCv8gEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "8066a5f0908d1e45d6861612c06af230597c9f346c57149bdaeaab4352be7428",
+     "der": "3044022072d0590844d13c1658063527915dd6e4447105516dfbffbdb1cfe20696bd174d02204703ad3748fb93252fee959c1bb1c5dff45f035a318c59a5962f427218b0aff2",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 37",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAe5Wx9t2VuI5y18rxyRMMpBA6Lbid35SzK+SCAAanwSGAAAAAAD9////AnNZYgIAAAAAFgAUHBmkPeQDu7qDTCj3FiSr9NMwfGaAlpgAAAAAABYAFAVLSDAvIuMHH0WgX+biBMLFnn4vAAAAAAABAHECAAAAAczs0I/bqFPg/MzCk9T8VdpU/l1Y2anunV6GsYOMZ3iTAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEfG8G7AAAAABYAFHHJoZ0R6TapnQkujHygb42Ua9ztiQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAe5Wx9t2VuI5y18rxyRMMpBA6Lbid35SzK+SCAAanwSGAAAAAAD9////AnNZYgIAAAAAFgAUHBmkPeQDu7qDTCj3FiSr9NMwfGaAlpgAAAAAABYAFAVLSDAvIuMHH0WgX+biBMLFnn4vAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIGxaetK3xWHehCaYLiSGSsxZld7x0fscqazUudagh8VcAiA2l87QIzg/ycbshqDaKbalJVG2y0ZYReayXMqmL41dugEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "0c7e546da813285c0dc6a9ebdb70405ee99d4daf70975e5bfa0626a3741588a4",
+     "der": "304402206c5a7ad2b7c561de8426982e24864acc5995def1d1fb1ca9acd4b9d6a087c55c02203697ced023383fc9c6ec86a0da29b6a52551b6cb465845e6b25ccaa62f8d5dba",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 38",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAdaVRcD0L/so1lIkIaIwKguNi/z2rb2W3UykcruWUZyrAQAAAAD9////AnNZYgIAAAAAFgAUTkcWwCCfw+FOAw6GMBks78PU8jGAlpgAAAAAABYAFE9YLnWa3WDeku4iSfh5KJaH3J9zAAAAAAABAHECAAAAAWVOEhEwQmzBaVMWjGACwK6URqLtjsJr+K8UOdGVQUaAAQAAAAD9////Ajn9tsEAAAAAFgAUkmUlD7oGEPkVS9jFOx+5R3KhwXaA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhhwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAdaVRcD0L/so1lIkIaIwKguNi/z2rb2W3UykcruWUZyrAQAAAAD9////AnNZYgIAAAAAFgAUTkcWwCCfw+FOAw6GMBks78PU8jGAlpgAAAAAABYAFE9YLnWa3WDeku4iSfh5KJaH3J9zAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIBHyiyI2bwbvW/vnoVz0oP1iG/Zx5UrHSpjJRcjQiCOzAiA67Z2rOP3rWiOxjGeWPfUcmvRmLCRokkZmN7x083s32QEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "ac1bd781003a212d8327707e63b0d8d2195b3546f23d05d010eb5d12b1a27b37",
+     "der": "3044022011f28b22366f06ef5bfbe7a15cf4a0fd621bf671e54ac74a98c945c8d08823b302203aed9dab38fdeb5a23b18c67963df51c9af4662c246892466637bc74f37b37d9",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "single 39",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAVedX9jCJzRq4TtKWF1jSLOxTCL/As15AWm02i701BCwAAAAAAD9////AoCWmAAAAAAAFgAULLgZSsddq1tTwuDe9Cbs3Pwcb11zWWICAAAAABYAFCMXHe+ccR9M68y4cnt3BgptW+wJAAAAAAABAHECAAAAAciz05po0Tr4dS38Ij1NwgSobH2ahn8khQ6ipRbI7RE+AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEFOcu1AAAAABYAFBkHYtxWT3XxsmC2QImOqYvQfznUiwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAVedX9jCJzRq4TtKWF1jSLOxTCL/As15AWm02i701BCwAAAAAAD9////AoCWmAAAAAAAFgAULLgZSsddq1tTwuDe9Cbs3Pwcb11zWWICAAAAABYAFCMXHe+ccR9M68y4cnt3BgptW+wJAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIC4EpVL0mRQA/znkv6HpjIhNAvFbedIb8oAEnD1cjeJbAiAkWfWAZI/HvUxGgCDeu6zixYQD1ZYyFm2J1l+W3XYfuwEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "76a900567c116727e75c3a72062bf350118987efd0f91c71f8601047b22b98c4",
+     "der": "304402202e04a552f4991400ff39e4bfa1e98c884d02f15b79d21bf280049c3d5c8de25b02202459f580648fc7bd4c468020debbace2c58403d59632166d89d65f96dd761fbb",
+     "first_nonce_bytes": 71,
+     "grinds": 5
+    }
+   ]
+  },
+  {
+   "name": "single 40",
+   "shape": "one input of the Default wallet, the change to the host",
+   "request": "cHNidP8BAHECAAAAAVedX9jCJzRq4TtKWF1jSLOxTCL/As15AWm02i701BCwAAAAAAD9////AnNZYgIAAAAAFgAUGtb08ChO7LakgGmlQhvM7cal07+AlpgAAAAAABYAFMEtPeTtNvLqJGGh8+v4PNneSJXCAAAAAAABAHECAAAAAciz05po0Tr4dS38Ij1NwgSobH2ahn8khQ6ipRbI7RE+AQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEFOcu1AAAAABYAFBkHYtxWT3XxsmC2QImOqYvQfznUiwAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAVedX9jCJzRq4TtKWF1jSLOxTCL/As15AWm02i701BCwAAAAAAD9////AnNZYgIAAAAAFgAUGtb08ChO7LakgGmlQhvM7cal07+AlpgAAAAAABYAFMEtPeTtNvLqJGGh8+v4PNneSJXCAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIAHESR/pDUcsMtkhb7DLpNNul1vc5JVujm0Datpq5HSwAiBX453txTvFyhMq7/MOO+RXn6lOXXlm3T/wd7ZbPpJS3wEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "1bb9dfc8eb5e7cdb332f560d1ddcc7e134e9b667ceb9dc68decfed820fbc6e05",
+     "der": "3044022001c4491fe90d472c32d9216fb0cba4d36e975bdce4956e8e6d036ada6ae474b0022057e39dedc53bc5ca132aeff30e3be4579fa94e5d7966dd3ff077b65b3e9252df",
+     "first_nonce_bytes": 71,
+     "grinds": 2
+    }
+   ]
+  },
+  {
+   "name": "two inputs",
+   "shape": "two inputs of the Default wallet, one output",
+   "request": "cHNidP8BAJoCAAAAAvqM3PZS0xI6W0p4dy2FEike5kTB1JN3fApYDsR9RTsBAQAAAAD9////PSM+ULufPUMndEqqP4UBZoJROzmL+LMIawIkCHEi0QUAAAAAAP3///8CgJaYAAAAAAAWABS3wGQXAMkmxyuzk5aExoWTrUbVEq9JXQUAAAAAFgAUKDGebIxLGSf6Qn75/du69lBABOMAAAAAAAEAcQIAAAABF8ksXo9l5C1AkbvZcm/flOypvciCEOiL7uZCuBBMbA4BAAAAAP3///8CV7RHAwEAAAAWABSMXDeVRjZLmeV4gXCFt8X2HPuIIYDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKFXAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAABAHECAAAAASP9qzf5+TqKNJOu6plxahcBaz3/vAIaZWjQhrXQrz3RAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEw4Vb6AAAAABYAFA/KDqbORqUvyPKNs/SAxM5bM+G5dAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAJoCAAAAAvqM3PZS0xI6W0p4dy2FEike5kTB1JN3fApYDsR9RTsBAQAAAAD9////PSM+ULufPUMndEqqP4UBZoJROzmL+LMIawIkCHEi0QUAAAAAAP3///8CgJaYAAAAAAAWABS3wGQXAMkmxyuzk5aExoWTrUbVEq9JXQUAAAAAFgAUKDGebIxLGSf6Qn75/du69lBABOMAAAAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUcwRAIgV6rD9IwBFJaehaO/90Rt/AmPwSqx6My1z70IIH6OVnQCIDrcGlegUoyN11Lq6S5plDNNUgMhrAY6CSGg4j3txKSEAQABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIAWA4c/0a7CRlsflWRTNQ/TAxN2r1GclIOkp6usLrgRmAiB7WYiap1Mry33ACxv9GqJeldiZC7kkqYfeqSEucqCnkgEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "f0195b04617aff7e1ca512ed6b46313418c3d844c5d35c99dba367e423948321",
+     "der": "3044022057aac3f48c0114969e85a3bff7446dfc098fc12ab1e8ccb5cfbd08207e8e567402203adc1a57a0528c8dd752eae92e6994334d520321ac063a0921a0e23dedc4a484",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    },
+    {
+     "index": 1,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "920513c935819c17908614f231acedb1714a1d88f42a8d35bc88f624261e188f",
+     "der": "304402200580e1cff46bb09196c7e55914cd43f4c0c4ddabd4672520e929eaeb0bae046602207b59889aa7532bcb7dc00b1bfd1aa25e95d8990bb924a987dea9212e72a0a792",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "change output",
+   "shape": "one input; the second output pays the wallet at its first address and names its derivation",
+   "request": "cHNidP8BAHECAAAAAR9y9Re4/3uwcN9XVL/UevveziNgD9RSJk7m8Kx5uIB/AAAAAAD9////AoCWmAAAAAAAFgAUPsNdHfiF2rXP3SqsUbTyTRM4QfdzWWICAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhAAAAAAABAHECAAAAAaZduMVA/XiBax65BJu7KA4/TRLwaHHAmHXHYoDSPFwsAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHeZdqsAAAAABYAFO8rcunrIVfp98kHz+3So71g23thjgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAACICAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8BAHECAAAAAR9y9Re4/3uwcN9XVL/UevveziNgD9RSJk7m8Kx5uIB/AAAAAAD9////AoCWmAAAAAAAFgAUPsNdHfiF2rXP3SqsUbTyTRM4QfdzWWICAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIBO6IQ8O37FiQWgMBzuMwV1NHwD/doV2KHXOtIGMpeepAiBmROXFJ2vMEffwoahzumZZ0dOuciv7OG28oR3BEPSj3AEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "e1f033c626f3ae21c9f3efe4d5233efa78a84e51799c54b6f38dccf6687535dc",
+     "der": "3044022013ba210f0edfb16241680c073b8cc15d4d1f00ff7685762875ceb4818ca5e7a902206644e5c5276bcc11f7f0a1a873ba6659d1d3ae722bfb386dbca11dc110f4a3dc",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "sighash type",
+   "shape": "the input names SIGHASH_ALL (01) as its type",
+   "request": "cHNidP8BAHECAAAAAR9y9Re4/3uwcN9XVL/UevveziNgD9RSJk7m8Kx5uIB/AAAAAAD9////AoCWmAAAAAAAFgAUPsNdHfiF2rXP3SqsUbTyTRM4QfdzWWICAAAAABYAFGCfwld0j0t7SZ/kGIElnbPp2i4IAAAAAAABAHECAAAAAaZduMVA/XiBax65BJu7KA4/TRLwaHHAmHXHYoDSPFwsAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHeZdqsAAAAABYAFO8rcunrIVfp98kHz+3So71g23thjgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEBAwQBAAAAIgYC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxkYc8XaClQAAIABAACAAAAAgAAAAAAAAAAAAAAA",
+   "oracle": "cHNidP8BAHECAAAAAR9y9Re4/3uwcN9XVL/UevveziNgD9RSJk7m8Kx5uIB/AAAAAAD9////AoCWmAAAAAAAFgAUPsNdHfiF2rXP3SqsUbTyTRM4QfdzWWICAAAAABYAFGCfwld0j0t7SZ/kGIElnbPp2i4IAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIAaNAWiexLqCjuuD1M/MZbEOJyE/XHtV8G1lenLG2b8+AiB6R1776uc/TXmxSEHrIksXqpm6MQDBlriObXSqDHCgjwEBAwQBAAAAAAAA",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "706af05789761b8e8f2afd384830dd1b6c780a19d615a46bf0e35c48437055c2",
+     "der": "30440220068d01689ec4ba828eeb83d4cfcc65b10e27213f5c7b55f06d657a72c6d9bf3e02207a475efbeae73f4d79b14841eb224b17aa99ba3100c196b88e6d74aa0c70a08f",
+     "first_nonce_bytes": 71,
+     "grinds": 3
+    }
+   ]
+  },
+  {
+   "name": "unknown keys",
+   "shape": "an unknown key in the global map, in the input and in the first output",
+   "request": "cHNidP8BAHECAAAAAR9y9Re4/3uwcN9XVL/UevveziNgD9RSJk7m8Kx5uIB/AAAAAAD9////AoCWmAAAAAAAFgAUPsNdHfiF2rXP3SqsUbTyTRM4QfdzWWICAAAAABYAFGCfwld0j0t7SZ/kGIElnbPp2i4IAAAAAA8HdW5rbm93bi1nbG9iYWwjdGhlIGdsb2JhbCBtYXAgaXMgY29waWVkIGFzIGl0IGNhbWUAAQBxAgAAAAGmXbjFQP14gWseuQSbuygOP00S8GhxwJh1x2KA0jxcLAEAAAAA/f///wKA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyh3mXarAAAAAAWABTvK3Lp6yFX6ffJB8/t0qO9YNt7YY4AAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgYC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxkYc8XaClQAAIABAACAAAAAgAAAAAAAAAAADgl1bmtub3duLWlucHV0FmRyb3BwZWQgZnJvbSB0aGUgaW5wdXQADwt1bmtub3duLW91dHB1dBdkcm9wcGVkIGZyb20gdGhlIG91dHB1dAAA",
+   "oracle": "cHNidP8BAHECAAAAAR9y9Re4/3uwcN9XVL/UevveziNgD9RSJk7m8Kx5uIB/AAAAAAD9////AoCWmAAAAAAAFgAUPsNdHfiF2rXP3SqsUbTyTRM4QfdzWWICAAAAABYAFGCfwld0j0t7SZ/kGIElnbPp2i4IAAAAAA8HdW5rbm93bi1nbG9iYWwjdGhlIGdsb2JhbCBtYXAgaXMgY29waWVkIGFzIGl0IGNhbWUAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSICAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZRzBEAiAGjQFonsS6go7rg9TPzGWxDichP1x7VfBtZXpyxtm/PgIgekde++rnP015sUhB6yJLF6qZujEAwZa4jm10qgxwoI8BAAAA",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "706af05789761b8e8f2afd384830dd1b6c780a19d615a46bf0e35c48437055c2",
+     "der": "30440220068d01689ec4ba828eeb83d4cfcc65b10e27213f5c7b55f06d657a72c6d9bf3e02207a475efbeae73f4d79b14841eb224b17aa99ba3100c196b88e6d74aa0c70a08f",
+     "first_nonce_bytes": 71,
+     "grinds": 3
+    }
+   ]
+  },
+  {
+   "name": "xpub after the version",
+   "shape": "a global xpub after the version field",
+   "request": "cHNidP9PAQSIsh4DDvSxr4AAAAA8jCA37kwWIdoNNI21EWNwmmItDSg43ebYQZxR9jAcYgO4jg++P2RjN+2TvAwPO4Q/z30lieXsiEdU5kAgJ6iQtBBzxdoKVAAAgAEAAIAAAACAAQBxAgAAAAEfcvUXuP97sHDfV1S/1Hr73s4jYA/UUiZO5vCsebiAfwAAAAAA/f///wKAlpgAAAAAABYAFD7DXR34hdq1z90qrFG08k0TOEH3c1liAgAAAAAWABRgn8JXdI9Le0mf5BiBJZ2z6douCAAAAAAAAQBxAgAAAAGmXbjFQP14gWseuQSbuygOP00S8GhxwJh1x2KA0jxcLAEAAAAA/f///wKA8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyh3mXarAAAAAAWABTvK3Lp6yFX6ffJB8/t0qO9YNt7YY4AAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgYC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxkYc8XaClQAAIABAACAAAAAgAAAAAAAAAAAAAAA",
+   "oracle": "cHNidP9PAQSIsh4DDvSxr4AAAAA8jCA37kwWIdoNNI21EWNwmmItDSg43ebYQZxR9jAcYgO4jg++P2RjN+2TvAwPO4Q/z30lieXsiEdU5kAgJ6iQtBBzxdoKVAAAgAEAAIAAAACAAQBxAgAAAAEfcvUXuP97sHDfV1S/1Hr73s4jYA/UUiZO5vCsebiAfwAAAAAA/f///wKAlpgAAAAAABYAFD7DXR34hdq1z90qrFG08k0TOEH3c1liAgAAAAAWABRgn8JXdI9Le0mf5BiBJZ2z6douCAAAAAAAAQEfgPD6AgAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSICAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZRzBEAiAGjQFonsS6go7rg9TPzGWxDichP1x7VfBtZXpyxtm/PgIgekde++rnP015sUhB6yJLF6qZujEAwZa4jm10qgxwoI8BAAAA",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "706af05789761b8e8f2afd384830dd1b6c780a19d615a46bf0e35c48437055c2",
+     "der": "30440220068d01689ec4ba828eeb83d4cfcc65b10e27213f5c7b55f06d657a72c6d9bf3e02207a475efbeae73f4d79b14841eb224b17aa99ba3100c196b88e6d74aa0c70a08f",
+     "first_nonce_bytes": 71,
+     "grinds": 3
+    }
+   ]
+  },
+  {
+   "name": "unknown global first",
+   "shape": "an unknown key of the global map before the unsigned transaction",
+   "request": "cHNidP8PCHVua25vd24tZ2xvYmFsFmJlZm9yZSB0aGUgdHJhbnNhY3Rpb24BAHECAAAAAR9y9Re4/3uwcN9XVL/UevveziNgD9RSJk7m8Kx5uIB/AAAAAAD9////AoCWmAAAAAAAFgAUPsNdHfiF2rXP3SqsUbTyTRM4QfdzWWICAAAAABYAFGCfwld0j0t7SZ/kGIElnbPp2i4IAAAAAAABAHECAAAAAaZduMVA/XiBax65BJu7KA4/TRLwaHHAmHXHYoDSPFwsAQAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHeZdqsAAAAABYAFO8rcunrIVfp98kHz+3So71g23thjgAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA=",
+   "oracle": "cHNidP8PCHVua25vd24tZ2xvYmFsFmJlZm9yZSB0aGUgdHJhbnNhY3Rpb24BAHECAAAAAR9y9Re4/3uwcN9XVL/UevveziNgD9RSJk7m8Kx5uIB/AAAAAAD9////AoCWmAAAAAAAFgAUPsNdHfiF2rXP3SqsUbTyTRM4QfdzWWICAAAAABYAFGCfwld0j0t7SZ/kGIElnbPp2i4IAAAAAAABAR+A8PoCAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgIC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxlHMEQCIAaNAWiexLqCjuuD1M/MZbEOJyE/XHtV8G1lenLG2b8+AiB6R1776uc/TXmxSEHrIksXqpm6MQDBlriObXSqDHCgjwEAAAA=",
+   "wallets": [],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/84h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c319",
+     "sighash": 1,
+     "digest": "706af05789761b8e8f2afd384830dd1b6c780a19d615a46bf0e35c48437055c2",
+     "der": "30440220068d01689ec4ba828eeb83d4cfcc65b10e27213f5c7b55f06d657a72c6d9bf3e02207a475efbeae73f4d79b14841eb224b17aa99ba3100c196b88e6d74aa0c70a08f",
+     "first_nonce_bytes": 71,
+     "grinds": 3
+    }
+   ]
+  },
+  {
+   "name": "P2SH-P2WPKH, a nested Segwit input",
+   "shape": "a coin of the wallet Wrapped of the device, added by the host: sh(wpkh([73c5da0a/49h/1h/0h]tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2/{0,1}/*))",
+   "request": "cHNidP8BAHECAAAAAWo5g+/91C5d2hXCG3dore3nHEgUgImOXrW7X1dhQMltAQAAAAD9////AoCWmAAAAAAAFgAUH/zBzicuVeAYRYN2Yz87m6gjsUlcWWICAAAAABYAFFL/gnQ5FbHI49wJIM0A78ILC5NhAAAAAAABAHMCAAAAAR9y9Re4/3uwcN9XVL/UevveziNgD9RSJk7m8Kx5uIB/AQAAAAD9////As9036kAAAAAF6kUThc5KD5fjOrDqn+5Q3iPazoURaKHgPD6AgAAAAAXqRQzbKoT4IuWCAoytdgY1ZtKs7NnQodfAAAAAQEggPD6AgAAAAAXqRQzbKoT4IuWCAoytdgY1ZtKs7NnQocBBBYAFDiXH3OTD2wUHZd6xP1KcnyFSTWzIgYDoa+ASsEIqKUXghmMLQNLKL+QyIA/WlP3Ynb6aaTq538Yc8XaCjEAAIABAACAAAAAgAAAAAAAAAAAAAAA",
+   "oracle": "cHNidP8BAHECAAAAAWo5g+/91C5d2hXCG3dore3nHEgUgImOXrW7X1dhQMltAQAAAAD9////AoCWmAAAAAAAFgAUH/zBzicuVeAYRYN2Yz87m6gjsUlcWWICAAAAABYAFFL/gnQ5FbHI49wJIM0A78ILC5NhAAAAAAABASCA8PoCAAAAABepFDNsqhPgi5YICjK12BjVm0qzs2dChyICA6GvgErBCKilF4IZjC0DSyi/kMiAP1pT92J2+mmk6ud/RzBEAiADVAambTc8jajeRweVOSLOTQbqamD62/gLv9QF+08/jAIgJOH6YE53vU8VpXk4qIv5w8irWAJQlcY97f+eOdor8BsBAQQWABQ4lx9zkw9sFB2XesT9SnJ8hUk1swAAAA==",
+   "wallets": [
+    "Wrapped&sh(wpkh([73c5da0a/49h/1h/0h]tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2/{0,1}/*))#j060xw2q"
+   ],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/49h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "03a1af804ac108a8a51782198c2d034b28bf90c8803f5a53f76276fa69a4eae77f",
+     "sighash": 1,
+     "digest": "abbbb4eb21dc73c96b9b68c1ebe1cd6bb496d23e686a65af1f28abd4998c857a",
+     "der": "30440220035406a66d373c8da8de4707953922ce4d06ea6a60fadbf80bbfd405fb4f3f8c022024e1fa604e77bd4f15a57938a88bf9c3c8ab58025095c63dedff9e39da2bf01b",
+     "first_nonce_bytes": 70,
+     "grinds": 0
+    }
+   ]
+  },
+  {
+   "name": "P2PKH, a legacy input",
+   "shape": "a coin of the wallet Legacy of the device, added by the host: pkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/{0,1}/*)",
+   "request": "cHNidP8BAHECAAAAASjTzW11iXppZ8AKWmvajqxAYl/venwglZVNTztidG/sAAAAAAD9////AoCWmAAAAAAAFgAUXcHiT4azRm0U5rf0wvZGVt+Idd4kWWICAAAAABYAFI/ifor3vobCCMKhuR41ZBgQvv4dAAAAAAABAI4CAAAAAWo5g+/91C5d2hXCG3dore3nHEgUgImOXrW7X1dhQMltAAAAABcWABQqI/Cv9bYZwJTfPnjrm1WVQ2JBE/3///8CgPD6AgAAAAAZdqkUOi1BRaTwmFI7PoEn8dqHz8VbjnmIrKWD5KYAAAAAGXapFJq8Yz1oIVgEcqggTaTOBw5PzOGOiKyQAAAAIgYCp0UTlXNTafLs38gpwPd06I7xMD3+Wy8E26qzClNd/dYYc8XaCiwAAIABAACAAAAAgAAAAAAAAAAAAAAA",
+   "oracle": "cHNidP8BAHECAAAAASjTzW11iXppZ8AKWmvajqxAYl/venwglZVNTztidG/sAAAAAAD9////AoCWmAAAAAAAFgAUXcHiT4azRm0U5rf0wvZGVt+Idd4kWWICAAAAABYAFI/ifor3vobCCMKhuR41ZBgQvv4dAAAAAAAiAgKnRROVc1Np8uzfyCnA93TojvEwPf5bLwTbqrMKU1391kcwRAIgeHNrBjzsAB8STOFc0r0QsXdPdWmigrhY7dPiCc3NIJECIEBhzS4ChTADKf2J4PgcoweYcrOq8CH2+w/OGMZunN1oAQAAAA==",
+   "wallets": [
+    "Wrapped&sh(wpkh([73c5da0a/49h/1h/0h]tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2/{0,1}/*))#j060xw2q",
+    "Legacy&pkh([73c5da0a/44h/1h/0h]tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba/{0,1}/*)#kf3jrjtl"
+   ],
+   "inputs": [
+    {
+     "index": 0,
+     "path": "m/44h/1h/0h/0/0",
+     "fingerprint": "73c5da0a",
+     "pubkey": "02a7451395735369f2ecdfc829c0f774e88ef1303dfe5b2f04dbaab30a535dfdd6",
+     "sighash": 1,
+     "digest": "d8d52a3a6fc58fa97255f59bd98ca42cf9ebdd67d7b3c861bc094bca76e53a8b",
+     "der": "3044022078736b063cec001f124ce15cd2bd10b1774f7569a282b858edd3e209cdcd209102204061cd2e0285300329fd89e0f81ca3079872b3aaf021f6fb0fce18c66e9cdd68",
+     "first_nonce_bytes": 71,
+     "grinds": 1
+    }
+   ]
+  }
+ ]
+}

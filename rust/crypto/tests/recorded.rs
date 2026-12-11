@@ -771,14 +771,21 @@ fn a_zero_fingerprint_is_filled_where_the_key_is_the_devices() {
     let signed = sign(&mut crypto, Sighash::Provided).expect("signed");
     assert_eq!(signatures(&signed)[0].len(), 1);
     let psbt = psbt::decode_base64(&signed).expect("psbt");
-    assert_eq!(
-        psbt.inputs[0]
-            .bip32_derivation
-            .values()
-            .next()
-            .map(|(fingerprint, _)| fingerprint.to_bytes()),
-        Some([0x73, 0xc5, 0xda, 0x0a])
-    );
+    // the fingerprint was filled, since the device signed: the signer signs an input by the
+    // derivations that carry the fingerprint of its root, and named by zeroes they carry
+    // none. The answer holds the signature under the key of the request, and no derivation:
+    // the legacy answers without them (`psbt::answer`), so the fill is not read back
+    let key = crypto
+        .key()
+        .expect("key")
+        .derive(&[84 + HARDENED, 1 + HARDENED, HARDENED, 1, 0])
+        .expect("derived")
+        .public_key_with(&Secp256k1::new())
+        .expect("public key");
+    let signed = &psbt.inputs[0].partial_sigs;
+    assert_eq!(signed.len(), 1, "one signature, for the key the request named by zeroes");
+    assert_eq!(signed.keys().next(), Some(&key));
+    assert!(psbt.inputs[0].bip32_derivation.is_empty());
     // the key of another seed named by zeroes: nothing is filled, and it is of no wallet
     let key = PublicKey::new(bitcoin::secp256k1::PublicKey::from_secret_key(
         &Secp256k1::new(),

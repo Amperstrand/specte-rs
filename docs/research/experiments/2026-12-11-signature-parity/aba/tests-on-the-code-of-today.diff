@@ -1,0 +1,66 @@
+diff -ru a/rust/crypto/src/sign.rs b/rust/crypto/src/sign.rs
+--- a/rust/crypto/src/sign.rs	2026-12-11 00:57:06.000000000 +0100
++++ b/rust/crypto/src/sign.rs	2026-12-11 05:32:40.544774255 +0100
+@@ -1028,4 +1028,40 @@
+         assert_eq!(utc(500_000_000), "1985-11-05 00:53:20 UTC");
+         assert_eq!(utc(1_000_000_000), "2001-09-09 01:46:40 UTC");
+     }
++
++    /// The whole way of a `sign` on the port, read against the policy, signed and written,
++     /// answers the bytes the oracle answered for the same request: the vectors of
++    /// `rust/wallet/src/signing/oracle_answers.json` (the legacy simulator on the wire, made by
++    /// `rust/board/tools/legacy_answers.py record`), case by case, with the wallets the device
++    /// had. On the code of 2026-12-11 the signatures of about half the inputs had a high R
++    /// (#181), and every answer kept the non-witness utxo and the derivations of the request
++    /// (#182).
++    #[test]
++    fn the_port_answers_a_sign_with_the_bytes_of_the_oracle() {
++        use specte_model::Crypto;
++
++        const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
++        let vectors: serde_json::Value = serde_json::from_str(include_str!(
++            "../../wallet/src/signing/oracle_answers.json"
++        ))
++        .expect("the vectors parse");
++        let cases = vectors["cases"].as_array().expect("cases");
++        assert!(cases.len() >= 40, "{} cases", cases.len());
++        for case in cases {
++            let name = case["name"].as_str().expect("name");
++            let mut crypto = crate::RealCrypto::new(Network::Regtest);
++            crypto.load_words(WORDS).expect("the test mnemonic loads");
++            for request in case["wallets"].as_array().into_iter().flatten().filter_map(|w| w.as_str()) {
++                let (wallet, descriptor) = request.split_once('&').expect("a wallet and its descriptor");
++                crypto.add_wallet(wallet, descriptor).unwrap_or_else(|refused| panic!("{name}: {wallet}: {refused}"));
++            }
++            let review = crypto
++                .review(case["request"].as_str().expect("request"), "regtest")
++                .unwrap_or_else(|refused| panic!("{name}: the port refused to read it: {refused}"));
++            let answer = crypto
++                .sign(Sighash::Provided, review.digest)
++                .unwrap_or_else(|refused| panic!("{name}: the port refused to sign it: {refused}"));
++            assert_eq!(answer, case["oracle"].as_str().expect("oracle"), "{name}: the answer is the oracle's");
++        }
++    }
+ }
+diff -ru a/rust/wallet/Cargo.toml b/rust/wallet/Cargo.toml
+--- a/rust/wallet/Cargo.toml	2026-12-11 00:57:06.000000000 +0100
++++ b/rust/wallet/Cargo.toml	2026-12-11 05:32:40.544078773 +0100
+@@ -20,3 +20,8 @@
+ # (`secp-lowmemory`) and the hash functions give up their specialised code (`small-hash`).
+ # `bitcoin_hashes` is a dependency only to switch that feature on.
+ low-memory = ["bitcoin/secp-lowmemory", "dep:bitcoin_hashes", "bitcoin_hashes/small-hash"]
++
++[dev-dependencies]
++# The answers of the legacy simulator (rust/wallet/src/signing/oracle_answers.json) are the
++# oracle of the tests of the signature.
++serde_json = "=1.0.157"
+diff -ru a/rust/wallet/src/signing.rs b/rust/wallet/src/signing.rs
+--- a/rust/wallet/src/signing.rs	2026-12-11 00:57:06.000000000 +0100
++++ b/rust/wallet/src/signing.rs	2026-12-11 05:32:40.544332577 +0100
+@@ -1011,4 +1011,6 @@
+ }
+ 
+ #[cfg(test)]
++mod oracle;
++#[cfg(test)]
+ mod tests;

@@ -325,16 +325,18 @@ impl RealCrypto {
                 Err(refused("the device asks before it answers this"))
             }
             "set_mnemonic" | "addasset" | "dumpassets" => Err(refused("not in this build")),
-            // no app knows the request: the legacy says so, and shows the request
+            // no app knows the request: the legacy says so, and prints the hundred bytes
+            // that follow the 240 it read to try it as a mnemonic (src/specter.py:653, :707)
             _ => Err(refused(format!(
                 "Can't find matching app for this request:\n\n {}",
-                // the legacy prints what is left of the request after it tried to read it
-                // as a mnemonic; the request is printed from its first byte here
-                specte_model::python_bytes(&if args.is_empty() {
-                    String::from(command)
-                } else {
-                    format!("{command} {args}")
-                })
+                specte_model::python_bytes_from(
+                    &if args.is_empty() {
+                        String::from(command)
+                    } else {
+                        format!("{command} {args}")
+                    },
+                    specte_model::MNEMONIC_READ
+                )
             ))),
         }
     }
@@ -1309,16 +1311,25 @@ mod tests {
         // command of that name
         assert_eq!(
             said(crypto.answer("backup", "", "")),
-            err("error: Can't find matching app for this request:\n\n b'backup'")
+            err("error: Can't find matching app for this request:\n\n b''")
         );
-        // no app knows it: the legacy says so, and shows the request as Python prints it
+        // no app knows it: the legacy says so, and prints the hundred bytes that follow the
+        // first 240 of the request (src/specter.py:653, :707): nothing, for a short one (#176)
         assert_eq!(
             said(crypto.answer("nonsense", "", "")),
-            err("error: Can't find matching app for this request:\n\n b'nonsense'")
+            err("error: Can't find matching app for this request:\n\n b''")
         );
         assert_eq!(
             said(crypto.answer("sign", "cHNidP8B", "")),
-            err("error: Can't find matching app for this request:\n\n b'sign cHNidP8B'")
+            err("error: Can't find matching app for this request:\n\n b''")
+        );
+        let long = format!("{}{}", "a".repeat(231), "z".repeat(100));
+        assert_eq!(
+            said(crypto.answer("nonsense", &long, "")),
+            err(&format!(
+                "error: Can't find matching app for this request:\n\n b'{}'",
+                "z".repeat(100)
+            ))
         );
     }
 

@@ -4087,6 +4087,7 @@ dependencies = [
  "bitcoin",
  "bitcoin_hashes",
  "miniscript",
+ "serde_json",
  "zeroize",
 ]
 

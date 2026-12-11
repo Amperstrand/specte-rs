@@ -1,0 +1,29 @@
+{
+ "began": "2026-12-11T04:07:56Z",
+ "ended": "2026-12-11T04:11:43Z",
+ "oracle": {
+  "code": "frozen",
+  "application": {
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd"
+  },
+  "tree": {
+   "head": "fa39eb7f9787",
+   "src": "clean",
+   "frozen": "current"
+  },
+  "binary": {
+   "path": "/home/ubuntu/specte-virt/ref/simulator-root/bin/micropython_unix",
+   "bytes": 2588088,
+   "sha256": "38c55f9d97c4f639a44ce713ae129f31b1453c59a5483fe4da533d3b122af03e",
+   "built": "2026-12-10 16:06"
+  }
+ },
+ "core": "Bitcoin Core version v27.1.0",
+ "bitcoind": "/home/ubuntu/.local/bin/bitcoind",
+ "embit": "0.8.0",
+ "secp256k1": "0.14.0",
+ "singles": 40,
+ "cases": 48,
+ "inputs": 49,
+ "that grind": 23
+}

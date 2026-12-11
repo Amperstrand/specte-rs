@@ -148,11 +148,24 @@ pub fn python_quoted(bytes: &[u8]) -> String {
     out
 }
 
-/// A text as MicroPython prints the bytes of it (`%r` of the legacy's `HostError`):
-/// `b'...'` around what [`python_quoted`] writes of its first hundred bytes.
-pub fn python_bytes(text: &str) -> String {
+/// How many bytes of a request the legacy reads before it answers that no app knows it:
+/// `maybe_import_mnemonic` reads 240 to try them as a mnemonic (`stream.read(240)`,
+/// src/specter.py:653), and the `HostError` that follows prints what the stream holds after
+/// them (`stream.read(100)`, :707).
+pub const MNEMONIC_READ: usize = 240;
+
+/// A text as MicroPython prints the bytes of it from the `skip`-th, a hundred at most
+/// (`%r` of the legacy's `HostError` once its stream has read `skip` bytes): `b'...'`
+/// around what [`python_quoted`] writes of them.
+pub fn python_bytes_from(text: &str, skip: usize) -> String {
     let bytes = text.as_bytes();
-    format!("b{}", python_quoted(&bytes[..bytes.len().min(100)]))
+    let rest = &bytes[bytes.len().min(skip)..];
+    format!("b{}", python_quoted(&rest[..rest.len().min(100)]))
+}
+
+/// A text as MicroPython prints the bytes of it from its first ([`python_bytes_from`] at 0).
+pub fn python_bytes(text: &str) -> String {
+    python_bytes_from(text, 0)
 }
 
 /// An integer as MicroPython's `int()` reads the index of a request to verify an
@@ -625,6 +638,24 @@ mod tests {
         assert_eq!(python_bytes("back\\slash"), "b'back\\\\slash'");
         assert_eq!(python_bytes("\u{7f}\u{0}\t"), "b'\\x7f\\x00\\t'");
         assert_eq!(python_bytes("\u{e9}"), "b'\\xc3\\xa9'");
+        // from the 240th byte: the hundred that follow the read of the legacy, no more
+        assert_eq!(python_bytes_from("nonsense", MNEMONIC_READ), "b''");
+        assert_eq!(python_bytes_from(&"x".repeat(240), MNEMONIC_READ), "b''");
+        assert_eq!(
+            python_bytes_from(&format!("{}ab", "x".repeat(240)), MNEMONIC_READ),
+            "b'ab'"
+        );
+        assert_eq!(
+            python_bytes_from(
+                &format!("{}{}", "x".repeat(240), "y".repeat(101)),
+                MNEMONIC_READ
+            ),
+            format!("b'{}'", "y".repeat(100))
+        );
+        assert_eq!(python_bytes_from(&"x".repeat(241), 240), "b'x'");
+        assert_eq!(python_bytes_from(&"x".repeat(241), 241), "b''");
+        assert_eq!(python_bytes_from(&"x".repeat(241), 242), "b''");
+        assert_eq!(python_bytes_from("a'b", 0), python_bytes("a'b"));
         // two bytes for the character, so the cut is at the hundredth byte
         let long = "\u{e9}".repeat(60);
         assert_eq!(python_bytes(&long).matches("xa9").count(), 50);

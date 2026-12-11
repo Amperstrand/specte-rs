@@ -1011,4 +1011,6 @@ fn input_bytes(
 }
 
 #[cfg(test)]
+mod oracle;
+#[cfg(test)]
 mod tests;
