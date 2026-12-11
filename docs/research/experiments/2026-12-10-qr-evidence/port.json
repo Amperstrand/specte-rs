@@ -1,6 +1,6 @@
 {
- "began": "2026-12-11T00:52:44Z",
- "ended": "2026-12-11T00:52:58Z",
+ "began": "2026-12-11T02:47:44Z",
+ "ended": "2026-12-11T02:47:59Z",
  "moments": [
   {
    "moment": "xpub.single",
@@ -175,8 +175,7 @@
      "click",
      "Single key"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "xpub.native",
@@ -355,8 +354,7 @@
      "click",
      "Single Native Segwit\nm/84h/1h/0h"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "xpub.taproot",
@@ -535,8 +533,7 @@
      "click",
      "Single Taproot\nm/86h/1h/0h"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "xpub.nested",
@@ -715,8 +712,7 @@
      "click",
      "Single Nested Segwit\nm/49h/1h/0h"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "xpub.multisig",
@@ -891,8 +887,7 @@
      "click",
      "Multisig"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "xpub.custom",
@@ -1115,8 +1110,7 @@
      "key",
      ""
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "xpub.words24",
@@ -1291,11 +1285,10 @@
      "click",
      "Single key"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
-   "moment": "xpub.generated",
+   "moment": "xpub.vector2",
    "side": "port",
    "reached": true,
    "identity": {
@@ -1322,9 +1315,9 @@
     ]
    },
    "png": {
-    "file": "port-xpub.generated.png",
-    "bytes": 9150,
-    "sha256": "f0b887b019db39fc"
+    "file": "port-xpub.vector2.png",
+    "bytes": 9085,
+    "sha256": "a1ff3b445505ea61"
    },
    "template_has_qr_row": true,
    "decoded": {
@@ -1333,8 +1326,8 @@
      "version": "0.23.93",
      "found": [
       {
-       "text": "tpubDDktiSuGYp8DQG8KD4SyQXXVd3DakZpBrLkvwxSssf2X5hfRGoyBFM7XMyh4FrTmgPr5kZnKDiGaiTk2N4UkcpJ3w3irEuZxduSCyzjwyps",
-       "hex": "7470756244446b7469537547597038445147384b4434537951585856643344616b5a7042724c6b76777853737366325835686652476f7942464d37584d7968344672546d675072356b5a6e4b4469476169546b324e34556b63704a337733697245755a7864755343797a6a77797073"
+       "text": "tpubDDA3frU31t8hSUKpX7UmhvJuDGG1r7UNzx85fQ49Xa15ax6Yby2sLQYCwCDWgdXQeb4iK8EZGKwRHDdKZTgvpHNi5WeUQn5ZBpEFSnM8FkE",
+       "hex": "7470756244444133667255333174386853554b705837556d68764a75444747317237554e7a783835665134395861313561783659627932734c5159437743445767645851656234694b38455a474b77524844644b5a54677670484e6935576555516e355a42704546536e4d38466b45"
       }
      ],
      "error": null
@@ -1345,8 +1338,8 @@
      "harder": false,
      "found": [
       {
-       "text": "tpubDDktiSuGYp8DQG8KD4SyQXXVd3DakZpBrLkvwxSssf2X5hfRGoyBFM7XMyh4FrTmgPr5kZnKDiGaiTk2N4UkcpJ3w3irEuZxduSCyzjwyps",
-       "hex": "7470756244446b7469537547597038445147384b4434537951585856643344616b5a7042724c6b76777853737366325835686652476f7942464d37584d7968344672546d675072356b5a6e4b4469476169546b324e34556b63704a337733697245755a7864755343797a6a77797073",
+       "text": "tpubDDA3frU31t8hSUKpX7UmhvJuDGG1r7UNzx85fQ49Xa15ax6Yby2sLQYCwCDWgdXQeb4iK8EZGKwRHDdKZTgvpHNi5WeUQn5ZBpEFSnM8FkE",
+       "hex": "7470756244444133667255333174386853554b705837556d68764a75444747317237554e7a783835665134395861313561783659627932734c5159437743445767645851656234694b38455a474b77524844644b5a54677670484e6935576555516e355a42704546536e4d38466b45",
        "version": "7",
        "ec_level": "M",
        "mask": 0,
@@ -1400,9 +1393,9 @@
     }
    },
    "crop": {
-    "file": "port-xpub.generated-card.png",
-    "bytes": 2344,
-    "sha256": "15976ae82ba3dcc3"
+    "file": "port-xpub.vector2-card.png",
+    "bytes": 2278,
+    "sha256": "cd1ab24e52d10810"
    },
    "crop_decoded": {
     "zbar": {
@@ -1410,8 +1403,8 @@
      "version": "0.23.93",
      "found": [
       {
-       "text": "tpubDDktiSuGYp8DQG8KD4SyQXXVd3DakZpBrLkvwxSssf2X5hfRGoyBFM7XMyh4FrTmgPr5kZnKDiGaiTk2N4UkcpJ3w3irEuZxduSCyzjwyps",
-       "hex": "7470756244446b7469537547597038445147384b4434537951585856643344616b5a7042724c6b76777853737366325835686652476f7942464d37584d7968344672546d675072356b5a6e4b4469476169546b324e34556b63704a337733697245755a7864755343797a6a77797073"
+       "text": "tpubDDA3frU31t8hSUKpX7UmhvJuDGG1r7UNzx85fQ49Xa15ax6Yby2sLQYCwCDWgdXQeb4iK8EZGKwRHDdKZTgvpHNi5WeUQn5ZBpEFSnM8FkE",
+       "hex": "7470756244444133667255333174386853554b705837556d68764a75444747317237554e7a783835665134395861313561783659627932734c5159437743445767645851656234694b38455a474b77524844644b5a54677670484e6935576555516e355a42704546536e4d38466b45"
       }
      ],
      "error": null
@@ -1422,8 +1415,8 @@
      "harder": false,
      "found": [
       {
-       "text": "tpubDDktiSuGYp8DQG8KD4SyQXXVd3DakZpBrLkvwxSssf2X5hfRGoyBFM7XMyh4FrTmgPr5kZnKDiGaiTk2N4UkcpJ3w3irEuZxduSCyzjwyps",
-       "hex": "7470756244446b7469537547597038445147384b4434537951585856643344616b5a7042724c6b76777853737366325835686652476f7942464d37584d7968344672546d675072356b5a6e4b4469476169546b324e34556b63704a337733697245755a7864755343797a6a77797073",
+       "text": "tpubDDA3frU31t8hSUKpX7UmhvJuDGG1r7UNzx85fQ49Xa15ax6Yby2sLQYCwCDWgdXQeb4iK8EZGKwRHDdKZTgvpHNi5WeUQn5ZBpEFSnM8FkE",
+       "hex": "7470756244444133667255333174386853554b705837556d68764a75444747317237554e7a783835665134395861313561783659627932734c5159437743445767645851656234694b38455a474b77524844644b5a54677670484e6935576555516e355a42704546536e4d38466b45",
        "version": "7",
        "ec_level": "M",
        "mask": 0,
@@ -1449,11 +1442,11 @@
     ],
     [
      "click",
-     "Generate new key"
+     "Enter recovery phrase"
     ],
     [
-     "words",
-     "generated"
+     "mnemonic",
+     "<12 words>"
     ],
     [
      "click",
@@ -1467,12 +1460,6 @@
      "click",
      "Single key"
     ]
-   ],
-   "found": {
-    "generated": "power please nuclear identify reform utility into flock medal pill exile pluck"
-   },
-   "words_pictures": [
-    "port-xpub.generated-words.png"
    ]
   },
   {
@@ -1649,8 +1636,7 @@
      "click",
      "Default"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "address.1",
@@ -1830,8 +1816,7 @@
      "click",
      ""
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "address.2",
@@ -2015,8 +2000,7 @@
      "click",
      ""
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "wallet.export",
@@ -2118,8 +2102,7 @@
      "click",
      "Show QR code"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "mnemonic.plain",
@@ -2134,6 +2117,10 @@
     "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
     "version": "0.1.0",
     "wallet": true
+   },
+   "panel": {
+    "picture": "port-mnemonic.plain-words.png",
+    "shown": "test12"
    },
    "screen": {
     "template": "qr_alert",
@@ -2219,6 +2206,10 @@
      "1234"
     ],
     [
+     "words",
+     "test12"
+    ],
+    [
      "click",
      "Show as QR code"
     ],
@@ -2226,8 +2217,7 @@
      "click",
      "Plaintext"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "mnemonic.seedqr",
@@ -2334,8 +2324,7 @@
      "click",
      "SeedQR (digits)"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "mnemonic.compact",
@@ -2442,8 +2431,7 @@
      "click",
      "Compact SeedQR (binary)"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "mnemonic24.plain",
@@ -2550,8 +2538,7 @@
      "click",
      "Plaintext"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "mnemonic24.seedqr",
@@ -2658,8 +2645,7 @@
      "click",
      "SeedQR (digits)"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "mnemonic24.compact",
@@ -2766,8 +2752,7 @@
      "click",
      "Compact SeedQR (binary)"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "bip85.mnemonic12",
@@ -2865,8 +2850,7 @@
      "click",
      "Show QR code"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "bip85.mnemonic24",
@@ -2964,8 +2948,7 @@
      "click",
      "Show QR code"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "bip85.mnemonic18",
@@ -3063,8 +3046,7 @@
      "click",
      "Show QR code"
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "bip85.wif",
@@ -3159,8 +3141,7 @@
      "key",
      ""
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "bip85.xprv",
@@ -3255,8 +3236,7 @@
      "key",
      ""
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "bip85.entropy32",
@@ -3355,8 +3335,7 @@
      "key",
      ""
     ]
-   ],
-   "found": {}
+   ]
   },
   {
    "moment": "tx.signed",
@@ -3412,7 +3391,7 @@
     ],
     "screens_of_a_qr_template": [],
     "answer_bytes": 592,
-    "answer": "cHNidP8BAHECAAAAAYqCXjKTuBc0gr4ni/NEmEEP5fMojKC6X+9VP4cpxOJaAAAAAAD9////AoCWmAAAAAAAFgAUfwbgMR/PTb/Tnb3GqndmCsyuE7dzWWICAAAAABYAFBfYg6bv1EROVp/3hCcp2G8YVGW3AAAAAAABAHECAAAAAU8pkH7ZvcivTkkvmRqFEFEh0YEFV8oHwObtUlzwQS4MAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFCsHHsTKg7q55Y0Fjko60m+9kx39ZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhAIsmuCaKYhCDPrgSmMBhwJzfEm0mRh1gCt2yEI+HmW02AiAn4PV8j1e+SQn6KkdCiQi9fA/Y+fFVBTY5yi2m0A1CcAEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="
+    "answer": "cHNidP8BAHECAAAAAbNP91/iE6TM8BPjq2x6GNmQlE4lzE48CSvLQqNs1vURAAAAAAD9////AoCWmAAAAAAAFgAU02ZTRrXZH0dcXBULJFj+6sOCPmVzWWICAAAAABYAFP/AB5Cnr5Zo7khhF3dPWSnJaMjpAAAAAAABAHECAAAAAW2lrZeXlpJ3JIPbueswpBz2zOG/D4JlI9BGyvNhXBIBAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFNh2B+MkuRxHzddaZhR4rOtWB7fGZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhALiXMYAWXFNkv94wWvdN6gnheNHd6JZ6IHfGWMqruSk1AiAKNrtFzK2ZjqBFuogJHnNKfEuXJF1JDNKXD8Yuq583LgEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="
    },
    "screen": {
     "template": "menu",
@@ -3489,11 +3468,10 @@
      "sign"
     ]
    ],
-   "found": {},
    "core": {
     "complete": true,
     "mempool": true,
-    "txid": "8f2afea0d097db90ecfe1270f54f10012e999042432093937cea0f13cabdcfd2",
+    "txid": "41e28c6fc8b9600bc59ed363ac3731e3683e7361b433eaa6fc35fc32fdf97038",
     "confirmations": 1
    },
    "against": {

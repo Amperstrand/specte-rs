@@ -1,14 +1,14 @@
 # the output of urprobe on the eleven frames of frames.txt (gm65-scanner 0.2.0 at 4af8c1b, 2026-12-11)
 # run from this directory: cargo run -q < frames.txt
-UR:CRYPTO-PSBT/1-2/LPADAOCFADBTCYUEM PlainText parsed=false
-UR:CRYPTO-PSBT/2-2/LPAOAOCFADBTCYUEM PlainText parsed=false
-UR:CRYPTO-PSBT/4-2/LPAAAOCFADBTCYUEM PlainText parsed=false
-UR:CRYPTO-PSBT/5-2/LPAHAOCFADBTCYUEM PlainText parsed=false
-UR:CRYPTO-PSBT/6-2/LPAMAOCFADBTCYUEM PlainText parsed=false
-UR:CRYPTO-PSBT/8-2/LPAYAOCFADBTCYUEM PlainText parsed=false
-UR:CRYPTO-PSBT/9-2/LPASAOCFADBTCYUEM PlainText parsed=false
-UR:CRYPTO-PSBT/10-2/LPBKAOCFADBTCYUE PlainText parsed=false
-UR:CRYPTO-PSBT/11-2/LPBDAOCFADBTCYUE PlainText parsed=false
-UR:CRYPTO-PSBT/13-2/LPBTAOCFADBTCYUE PlainText parsed=false
-UR:BYTES/TYQS5URNVF607QGQWYPQQQQQQXX PlainText parsed=false
+UR:CRYPTO-PSBT/1-2/LPADAOCFADBTCYVTD PlainText parsed=false
+UR:CRYPTO-PSBT/2-2/LPAOAOCFADBTCYVTD PlainText parsed=false
+UR:CRYPTO-PSBT/4-2/LPAAAOCFADBTCYVTD PlainText parsed=false
+UR:CRYPTO-PSBT/5-2/LPAHAOCFADBTCYVTD PlainText parsed=false
+UR:CRYPTO-PSBT/6-2/LPAMAOCFADBTCYVTD PlainText parsed=false
+UR:CRYPTO-PSBT/8-2/LPAYAOCFADBTCYVTD PlainText parsed=false
+UR:CRYPTO-PSBT/9-2/LPASAOCFADBTCYVTD PlainText parsed=false
+UR:CRYPTO-PSBT/10-2/LPBKAOCFADBTCYVT PlainText parsed=false
+UR:CRYPTO-PSBT/12-2/LPBNAOCFADBTCYVT PlainText parsed=false
+UR:CRYPTO-PSBT/13-2/LPBTAOCFADBTCYVT PlainText parsed=false
+UR:BYTES/TYQS5URNVF607QGQWYPQQQQQQYC PlainText parsed=false
 frames: 11, parsed by the crate: 0

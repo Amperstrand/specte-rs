@@ -33,7 +33,10 @@ it say what the key of the test mnemonic says it must?
    `enter_pin`...), each in a fresh simulator. The five journeys of `journey.py` that read a code
    (`export`, `export-more`, `derivation`, `words24`, `generate`) are on them, and the transaction
    of `recover`. Three lengths of the mnemonic are taken in each of its formats, and three of the
-   BIP-85 mnemonic; a key each device made is read from the panel with `tesseract`.
+   BIP-85 mnemonic; a third public vector, the second of BIP-39, gives a third key. **No device
+   is asked to make a key.** On the plaintext moment the panel of the export screen is read first,
+   with `tesseract`, and must show the vector: that is the guard of the tool
+   (`only_a_public_vector`).
 2. **Two decoders of different lineages** on the whole panel and on the card of the row:
    `zbarimg` 0.23.93 and `zxing-cpp` 3.2.2 (`zxingcpp`, in `requirements.txt`). zxing-cpp also
    names the version, the error correction level and the mask of each symbol.
@@ -47,9 +50,9 @@ it say what the key of the test mnemonic says it must?
    code calls it (`HDKey.from_seed(bip39.mnemonic_to_seed(words))`, `derive`, `to_public`,
    `detect_version`, `script.p2wpkh`, `Descriptor.branch`, `add_checksum`, `bip85`). The
    fingerprint of the test key is `73c5da0a`; the first derivation is held to the public vector of
-   BIP-84 before an expectation is written. The words of the two public vectors are the constants
-   of `journey.py`; the words of a key a device made are read from its panel and settled by two
-   things, the checksum of BIP-39 and the fingerprint that device answers. For the checksum of the
+   BIP-84, and the second vector to its published entropy, before an expectation is written. The
+   words are the public vectors and nothing else: two are the constants of `journey.py`, the third
+   is the second vector of BIP-39. For the checksum of the
    descriptor of the export, Bitcoin Core stands beside `embit` (`getdescriptorinfo`:
    `core_checksum` in `expectations.json`).
 5. **The PSBT** is `a_transaction_of_the_device` of `journey.py`, built by Bitcoin Core 27.1 in
@@ -76,7 +79,7 @@ either.
 | `xpub.multisig` | `tpubDFH9dgzveyD8zTbPUF…WZEheQ` | `[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZ…hGmq` | the same | different | equal |
 | `xpub.custom` (`derivation`) | `tpubDEYedo7QDFPdZvXgAY…g6HPfM` | `[73c5da0a/84h/1h/5h/7h]vpub5aWVWDw…s5CA` | the same | different | equal |
 | `xpub.words24` (`words24`) | `tpubDCWivZp6qaqCALCt8M…BmB4iB` | `[5436d724/84h/1h/0h]vpub5YUZnze…5H9kyV` | the same | different | equal |
-| `xpub.generated` (`generate`) | `tpubDDktiSuGYp8DQG8KD4…zjwyps` | `[66327053/84h/1h/0h]vpub5Y4u4h…WrgRf2` | each from the words of the key that device made | different | equal |
+| `xpub.vector2` (`generate`) | `tpubDDA3frU31t8hSUKpX7…nM8FkE` | `[b8688df1/84h/1h/0h]vpub5Z7t…eP5Kwt` | the same | different | equal |
 | `address.0`, `.1`, `.2` | `bitcoin:bcrt1q6rz28mcf…z3cppk` and the next two | the same bytes | the same bytes | **equal** | **equal** |
 | `wallet.export` | **no code** | `{"descriptor": "wpkh([73c5da0a/84h/1h/0h]tpubDC8m…/0/*)#evh9fu0w", "label": "Default"}` | the same bytes (the checksum: `embit` and Core) | no code | equal |
 | `mnemonic.plain` | **no code** | `abandon abandon … about` | the same bytes | no code | equal |
@@ -90,9 +93,9 @@ either.
 | `bip85.xprv` | **no code** | `xprv9s21ZrQH143…RfmmmG` | the same bytes | no code | equal |
 | `bip85.entropy32` | **no code** | `e477d4694160a3…8f8c45` | the same bytes | no code | equal |
 | `tx.signed` | **no code**: the main menu follows the confirmation | not reachable from the console (its USB host answers the PSBT itself too) | the signed PSBT the port answered, 592 bytes, which Core finalizes | no code | not reachable |
-| `sd.psbt.text` | not reachable: no card on the loopback | `cHNidP8BAHECAAAAAUth…EAAAA=` (356 bytes, one code) | the signed PSBT the legacy wrote to the card: the same bytes | not reachable | equal |
+| `sd.psbt.text` | not reachable: no card on the loopback | `cHNidP8BAHECAAAAAUf8…EAAAA=` (356 bytes, one code) | the signed PSBT the legacy wrote to the card: the same bytes | not reachable | equal |
 | `sd.psbt.crypto` | not reachable | `UR:CRYPTO-PSBT/1-2/LPADAOCF…`: **10 different frames in 6.3 s** | the same PSBT, in a fountain-coded UR | not reachable | not decoded |
-| `sd.psbt.bcur` | not reachable | `UR:BYTES/TYQS5URNVF607…FR3GN7` (one code) | the same PSBT, in a UR | not reachable | not decoded |
+| `sd.psbt.bcur` | not reachable | `UR:BYTES/TYQS5URNVF607…YLPTTT` (one code) | the same PSBT, in a UR | not reachable | not decoded |
 | `blinding.key` | not reachable (Liquid only) | not reachable (Liquid only) | — | not reachable | not reachable |
 
 The whole payloads are in `atlas.json`; the table of the tool is the last block of
@@ -105,9 +108,8 @@ The whole payloads are in `atlas.json`; the table of the tool is the last block 
 account's master public key alone, `tpub…`, 111 bytes. The legacy's is the origin and the key in
 its SLIP-132 form: `[73c5da0a/84h/1h/0h]vpub…` (taproot and m/44 have no SLIP-132 form: there the
 origin and `tpub…`). The key under both is the same key: each code of the port equals the form
-*neither switch* of its expectation (`matches` in the atlas), the key each device made included
-(the port's code for the key it made, the oracle's for its own; their words were read from their
-panels). On the port both switches are drawn on, and take no tap (its model's test says so:
+*neither switch* of its expectation (`matches` in the atlas), on three keys of the public vectors
+and one typed on the keypad. On the port both switches are drawn on, and take no tap (its model's test says so:
 `lib.rs:4116`); the code is the bare key whatever they say.
 
 **No code (13 moments, on six screens).** The screen is there, with its buttons, and the card of
@@ -156,8 +158,8 @@ PSBT is version 12, where the port's encoder stops at 10.
 (`src/hosts/sd.py:148-190`). *Text*: the base64 whole where one code holds it, as here (356
 bytes), else in parts `p<i>of<n> ` that follow each other every 500 ms. *Crypto-psbt*: a
 fountain-coded `UR:CRYPTO-PSBT/<seq>-<len>/<fragment>`, a different fragment every 500 ms
-(`src/gui/components/qrcode.py:26`): ten frames taken 0.65 s apart, from 0.3 s to 6.2 s, read ten
-different fragments (`1-2`, `2-2`, `4-2`, `5-2`, `6-2`, `8-2`, `9-2`, `10-2`, `11-2`, `13-2`: the
+(`src/gui/components/qrcode.py:26`): ten frames taken 0.65 s apart, from 0.35 s to 6.2 s, read ten
+different fragments (`1-2`, `2-2`, `4-2`, `5-2`, `6-2`, `8-2`, `9-2`, `10-2`, `12-2`, `13-2`: the
 fountain counts past the length of its sequence), and the whole was never on the screen. *Legacy
 BCUR*: one `UR:BYTES/…` here, `UR:BYTES/<i>OF<n>/<hash>/…` where it does not fit. The port has
 none of the three: no card on its loopback, and no screen that shows a PSBT.
@@ -204,11 +206,16 @@ from a picture.
 - The legacy encodes at level L (level Q for the SeedQR of 12 words, M for the SeedQR of 24 words
   and the BIP-85 mnemonic of 12 words), the port always at M with mask 0: another symbol for the
   same bytes, which is free (`docs/parity.md`).
-- **The words of a key the device made** are settled by the checksum of BIP-39 and by the
-  fingerprint the device answers, through the reader of `journey.py`. Pixels alone settle on a
-  wrong phrase now and then: on one run of each side a misread word made another phrase that
-  carried a checksum. A reading that cannot be settled is written down (`words_unsettled`) and
-  the moment has no expectation.
+- **Two phrases that the devices made were committed on this private branch** (in two commits of
+  its history and in the evidence of two earlier runs) and passed through the lane's session,
+  which is a model provider: the moment `xpub.generated` had each device make a key, and read
+  its panel. None was funded. They are gone from the tree; the history is for the owner's word
+  (Amperstrand/specte-rs#202). From now on the tool refuses one: a panel is read for words only
+  to be held against the public vectors (`only_a_public_vector`), and a run that reads anything
+  else stops before anything of it is written or printed.
+- **A word read wrong** is settled by the fingerprint of the vector wanted, through the reader of
+  `journey.py`: the checksum of BIP-39 alone took another phrase now and then, on a run of each
+  side, when the panel still showed a key the device had made.
 - **The keys in the evidence are test material and of no value**: the recovery phrases of the two
   keys the loopback and the simulator made for this run (in `atlas.json` and on four pictures),
   never funded and never to be; the BIP-85 private keys derived from the public test mnemonic.
@@ -237,7 +244,7 @@ from a picture.
         --embit-src /storage/src/specter-diy/f469-disco/libs/common/embit/src
 
 `run.sh` beside this file is that command, run from the root of the checkout. The port's step
-takes 20 s and the oracle's 85 s. The oracle must run in a network namespace of its own: on this
+takes 15 s and the oracle's 90 s. The oracle must run in a network namespace of its own: on this
 host the simulator's ports belong to other projects' (`~/specte-virt/bin/netns-exec`;
 `tools/netns-exec` elsewhere). `urprobe/` is run from its directory (`cargo run -q < frames.txt`)
 once its `Cargo.toml` names a checkout of `gm65-scanner`. The tests of the tool read this

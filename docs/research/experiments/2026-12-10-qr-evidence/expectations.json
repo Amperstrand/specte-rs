@@ -7,7 +7,8 @@
  "self_check": {
   "fingerprint": "73c5da0a",
   "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
-  "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk"
+  "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+  "vector2_entropy": "7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f"
  },
  "moments": {
   "xpub.single": {
@@ -101,26 +102,18 @@
    "payload": "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV",
    "from": "src/apps/xpubs/screens.py:8-27 (`XPubScreen`: the SLIP-132 key when the path has one, with the origin before it; both switches are on at :35 and :43) and src/apps/xpubs/xpubs.py (`show_xpub`: `detect_version`, then `[%s%s]` of the fingerprint and the path): embit bip32.HDKey.from_seed(bip39.mnemonic_to_seed(words)).derive(path).to_public().to_base58(version)"
   },
-  "xpub.generated": {
+  "xpub.vector2": {
    "kind": "xpub",
-   "payload": "[ee8daa20/84h/1h/0h]vpub5ZijasjkYB5oRsZE69tdnS17wyq2swL8UV8C2cbxmjWsEDNFhGnxrn8R5Xh6jYCh5D5Ze35KmHjSFi2HXooV8uUZ8mahPZGkWViWSuNztw9",
-   "oracle_payload": "[66327053/84h/1h/0h]vpub5Y4u4hBX9FLhC4jgpErkTymxjC991dtgb51VkbKCeW1BDvNr2KMx51xY8T8DKWaQLh669W1pXhFAq3Yyz8esjfZYDMVjUGTK5nw4pWrgRf2",
-   "port_payload": "[ee8daa20/84h/1h/0h]vpub5ZijasjkYB5oRsZE69tdnS17wyq2swL8UV8C2cbxmjWsEDNFhGnxrn8R5Xh6jYCh5D5Ze35KmHjSFi2HXooV8uUZ8mahPZGkWViWSuNztw9",
-   "fingerprint": "ee8daa20",
-   "xpub": "tpubDDktiSuGYp8DQG8KD4SyQXXVd3DakZpBrLkvwxSssf2X5hfRGoyBFM7XMyh4FrTmgPr5kZnKDiGaiTk2N4UkcpJ3w3irEuZxduSCyzjwyps",
-   "slip132": "vpub5ZijasjkYB5oRsZE69tdnS17wyq2swL8UV8C2cbxmjWsEDNFhGnxrn8R5Xh6jYCh5D5Ze35KmHjSFi2HXooV8uUZ8mahPZGkWViWSuNztw9",
-   "origin": "[ee8daa20/84h/1h/0h]",
-   "both switches on": "[ee8daa20/84h/1h/0h]vpub5ZijasjkYB5oRsZE69tdnS17wyq2swL8UV8C2cbxmjWsEDNFhGnxrn8R5Xh6jYCh5D5Ze35KmHjSFi2HXooV8uUZ8mahPZGkWViWSuNztw9",
-   "derivation path only": "[ee8daa20/84h/1h/0h]tpubDDktiSuGYp8DQG8KD4SyQXXVd3DakZpBrLkvwxSssf2X5hfRGoyBFM7XMyh4FrTmgPr5kZnKDiGaiTk2N4UkcpJ3w3irEuZxduSCyzjwyps",
-   "SLIP-132 only": "vpub5ZijasjkYB5oRsZE69tdnS17wyq2swL8UV8C2cbxmjWsEDNFhGnxrn8R5Xh6jYCh5D5Ze35KmHjSFi2HXooV8uUZ8mahPZGkWViWSuNztw9",
-   "neither switch": "tpubDDktiSuGYp8DQG8KD4SyQXXVd3DakZpBrLkvwxSssf2X5hfRGoyBFM7XMyh4FrTmgPr5kZnKDiGaiTk2N4UkcpJ3w3irEuZxduSCyzjwyps",
-   "from": "src/apps/xpubs/screens.py:8-27 (`XPubScreen`: the SLIP-132 key when the path has one, with the origin before it; both switches are on at :35 and :43) and src/apps/xpubs/xpubs.py (`show_xpub`: `detect_version`, then `[%s%s]` of the fingerprint and the path): embit bip32.HDKey.from_seed(bip39.mnemonic_to_seed(words)).derive(path).to_public().to_base58(version)",
-   "oracle_forms": {
-    "fingerprint": "66327053",
-    "xpub": "tpubDC74CGM39tP7ATJmw9R665JLQFXgtGNjxveEfwA7kRWq5Qg1brYATaweQu8AqpqUwsrcG2ioz7nKHoGipPL9DaP31ddtKckXDCemMg6VYhe",
-    "slip132": "vpub5Y4u4hBX9FLhC4jgpErkTymxjC991dtgb51VkbKCeW1BDvNr2KMx51xY8T8DKWaQLh669W1pXhFAq3Yyz8esjfZYDMVjUGTK5nw4pWrgRf2",
-    "origin": "[66327053/84h/1h/0h]"
-   }
+   "fingerprint": "b8688df1",
+   "xpub": "tpubDDA3frU31t8hSUKpX7UmhvJuDGG1r7UNzx85fQ49Xa15ax6Yby2sLQYCwCDWgdXQeb4iK8EZGKwRHDdKZTgvpHNi5WeUQn5ZBpEFSnM8FkE",
+   "slip132": "vpub5Z7tYHJX1F6HU5kjQCvS5pnXYCsTyUzKd6VLk4DEReVRjToP2RrewqZ6ekDZAKGL3QJCCbXZouQGpTuajD1fLNZDHEWKZRnM4QWYueP5Kwt",
+   "origin": "[b8688df1/84h/1h/0h]",
+   "both switches on": "[b8688df1/84h/1h/0h]vpub5Z7tYHJX1F6HU5kjQCvS5pnXYCsTyUzKd6VLk4DEReVRjToP2RrewqZ6ekDZAKGL3QJCCbXZouQGpTuajD1fLNZDHEWKZRnM4QWYueP5Kwt",
+   "derivation path only": "[b8688df1/84h/1h/0h]tpubDDA3frU31t8hSUKpX7UmhvJuDGG1r7UNzx85fQ49Xa15ax6Yby2sLQYCwCDWgdXQeb4iK8EZGKwRHDdKZTgvpHNi5WeUQn5ZBpEFSnM8FkE",
+   "SLIP-132 only": "vpub5Z7tYHJX1F6HU5kjQCvS5pnXYCsTyUzKd6VLk4DEReVRjToP2RrewqZ6ekDZAKGL3QJCCbXZouQGpTuajD1fLNZDHEWKZRnM4QWYueP5Kwt",
+   "neither switch": "tpubDDA3frU31t8hSUKpX7UmhvJuDGG1r7UNzx85fQ49Xa15ax6Yby2sLQYCwCDWgdXQeb4iK8EZGKwRHDdKZTgvpHNi5WeUQn5ZBpEFSnM8FkE",
+   "payload": "[b8688df1/84h/1h/0h]vpub5Z7tYHJX1F6HU5kjQCvS5pnXYCsTyUzKd6VLk4DEReVRjToP2RrewqZ6ekDZAKGL3QJCCbXZouQGpTuajD1fLNZDHEWKZRnM4QWYueP5Kwt",
+   "from": "src/apps/xpubs/screens.py:8-27 (`XPubScreen`: the SLIP-132 key when the path has one, with the origin before it; both switches are on at :35 and :43) and src/apps/xpubs/xpubs.py (`show_xpub`: `detect_version`, then `[%s%s]` of the fingerprint and the path): embit bip32.HDKey.from_seed(bip39.mnemonic_to_seed(words)).derive(path).to_public().to_base58(version)"
   },
   "address.0": {
    "kind": "address",
@@ -232,8 +225,8 @@
   }
  },
  "made_from": {
-  "port.json": "6c815acdb18bfd22",
-  "oracle.json": "0c9c47639c51c64b"
+  "port.json": "376a852247240c17",
+  "oracle.json": "b35f26ca8243e77f"
  },
  "core_checksum": {
   "descriptor": "wpkh([73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M/0/*)",
