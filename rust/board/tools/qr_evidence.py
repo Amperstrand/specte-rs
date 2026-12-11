@@ -21,9 +21,13 @@ directory, one JSON file per step and one PNG per moment and per side:
   projects on a shared host: `--netns` names the command that makes the namespace.
 - `expect`: what each payload must be, made by `qr_expectations.py` in a Python of its own, with
   the legacy's `embit`: nothing of the port computes it, and nothing of what the port computes is
-  in it. Two things come from the sides: the words of the public vectors, which are the constants
-  of `journey.py`, and the words of a key a device made, read from its panel and settled by the
-  checksum of BIP-39 and by the fingerprint that device answers.
+  in it. The words are the public vectors (two are the constants of `journey.py`, the third is
+  the second vector of BIP-39).
+
+No device is asked to make a key, and no phrase but the public vectors is accepted: where a
+moment reads the words of a panel (`("words", vector)`), what is read must be a public vector
+(`only_a_public_vector`), or the run stops before anything of it is written or printed: a side's
+pictures reach the directory of the evidence only when each of its moments is done (`publish`).
 - `table`: the three joined, one line per moment with its verdict on each side.
 
 The decoders are `zbarimg` (zbar) and `zxing-cpp` (its Python package `zxingcpp`). Neither is
@@ -80,6 +84,30 @@ TEST12, WORDS24 = journey.TEST_WORDS, journey.WORDS_24
 CARD_FILE = "test.psbt"
 # a frame of the legacy's simple animation: "p3of5 <the part of the payload>"
 PART = re.compile(r"^p(\d+)of(\d+) (.*)$", re.S)
+# The third public vector: the second of BIP-39 (the entropy 7f, sixteen times)
+VECTOR2 = "legal winner thank year wave sausage worth useful legal winner thank yellow"
+# The public vectors: the only recovery phrases this tool accepts. A device is never asked to
+# make a key (its entropy makes a phrase that nobody has published), and a panel is read for
+# words only to be held against one of these (`only_a_public_vector`).
+PUBLIC_VECTORS = {"test12": TEST12, "words24": WORDS24, "vector2": VECTOR2}
+THE_ERRORS = (journey.JourneyError, AssertionError, OSError, ValueError, subprocess.SubprocessError)
+
+
+class NotAPublicVector(journey.JourneyError):
+    """A panel showed a recovery phrase that is not one of the public vectors. The run stops:
+    nothing of that run reaches the directory of the evidence, and the phrase is neither written
+    nor printed, not even in the error."""
+
+
+def only_a_public_vector(phrase: str, wanted: str) -> str:
+    """`only_a_public_vector`, the guard of the tool: a phrase read from a panel must be one of
+    the public vectors, word for word. Said: which one. Anything else raises `NotAPublicVector`,
+    whose message names the vector wanted, never a word of the phrase."""
+    said = " ".join(phrase.split()).lower()
+    for name, vector in PUBLIC_VECTORS.items():
+        if said == vector:
+            return name
+    raise NotAPublicVector(f"a panel does not show a public vector ({wanted} is wanted there): the run stops here")
 
 
 # --------------------------------------------------------------------- the moments
@@ -88,9 +116,10 @@ PART = re.compile(r"^p(\d+)of(\d+) (.*)$", re.S)
 #   ("pin", "1234") ("click", "Close") ("mnemonic", <words>) ("key", "\uf00c")
 #   ("type", <text>) ("digits", "0") ("host", <request>)
 # Three steps are the tool's own:
-#   ("words", slot)   the panel shows a recovery phrase: it is captured and read with tesseract,
-#                     and kept under `slot` for the key the device made. The reading is settled by
-#                     the checksum of BIP-39 and by the fingerprint the device answers
+#   ("words", vector)  the panel shows a recovery phrase, and it must be the public vector named:
+#                     the panel is captured and read with tesseract, and what is read is held
+#                     against the public vectors (`only_a_public_vector`). Another phrase stops
+#                     the run before anything of it is written or printed
 #   ("sign",)         the port only: a transaction of Core is asked of the device over the console
 #                     and confirmed as a user would (`sign` of journey.py)
 #   ("card", "psbt")  the oracle only: the transaction is written to the card of the simulator
@@ -104,8 +133,8 @@ def recovered(words: str) -> list[tuple]:
 TO_XPUBS = [("click", "Master public keys")]
 TO_DEFAULT = [("click", "Wallets"), ("click", "Default")]
 TO_BIP85 = [("click", "Deterministic derivation (BIP-85)")]
-TO_MNEMONIC_QR = [("click", "Settings"), ("click", "Show recovery phrase"), ("click", "Confirm"), ("pin", PIN),
-                  ("click", "Show as QR code")]
+TO_MNEMONIC_EXPORT = [("click", "Settings"), ("click", "Show recovery phrase"), ("click", "Confirm"), ("pin", PIN)]
+TO_MNEMONIC_QR = TO_MNEMONIC_EXPORT + [("click", "Show as QR code")]
 
 # the xpub screens: the name, the derivation, the entry of "Select the key", whether the entry
 # lies under "Show more keys", and the journey of journey.py that passes there
@@ -161,11 +190,12 @@ def xpub_moments() -> list[dict]:
                 "steps": recovered(WORDS24) + TO_XPUBS + [("click", "Single key")],
                 "expect": {"kind": "xpub", "path": "m/84h/1h/0h", "words": "words24"},
                 "what": "a phrase of 24 words recovered, then Master public keys > Single key (m/84h/1h/0h)"})
-    out.append({"name": "xpub.generated", "screen": "xpub", "journey": "generate",
-                "steps": [("pin", PIN), ("pin", PIN), ("click", "Generate new key"), ("words", "generated"),
-                          ("click", DONE)] + TO_XPUBS + [("click", "Single key")],
-                "expect": {"kind": "xpub", "path": "m/84h/1h/0h", "words": "generated"},
-                "what": "a key the device made (its words are read from the panel): Master public keys > Single key"})
+    # the screen of the journey `generate`, with a third public vector in the place of the key a
+    # device makes: the tool never asks a device for a key of its own entropy
+    out.append({"name": "xpub.vector2", "screen": "xpub", "journey": "generate",
+                "steps": recovered(VECTOR2) + TO_XPUBS + [("click", "Single key")],
+                "expect": {"kind": "xpub", "path": "m/84h/1h/0h", "words": "vector2"},
+                "what": "the second vector of BIP-39 recovered (legal winner … yellow), then Master public keys > Single key: the screen of the journey `generate`"})
     return out
 
 
@@ -195,8 +225,10 @@ def moments() -> list[dict]:
                 "expect": {"kind": "wallet_export", "words": "test12", "label": "Default"},
                 "what": "Wallets > Default > Settings > Export wallet descriptor > Show QR code"})
     for form, label in MNEMONIC_FORMATS:
+        # the plaintext moment reads the panel of the export screen first: it must show the vector
+        to_export = TO_MNEMONIC_EXPORT + ([("words", "test12")] if form == "plain" else []) + [("click", "Show as QR code")]
         out.append({"name": f"mnemonic.{form}", "screen": "qr_alert", "journey": None,
-                    "steps": recovered(TEST12) + TO_MNEMONIC_QR + [("click", label)],
+                    "steps": recovered(TEST12) + to_export + [("click", label)],
                     "expect": {"kind": "mnemonic", "form": form, "words": "test12"},
                     "what": f"Settings > Show recovery phrase > Show as QR code > {label} (12 words)"})
     out.append({"name": "mnemonic24.plain", "screen": "qr_alert", "journey": None,
@@ -473,12 +505,12 @@ def parted(picture: Path, out: Path, at: float = 0.125, strip: float = 0.10) -> 
     return out
 
 
-def words_on(picture: Path, out: Path, fingerprint: str) -> dict:
+def words_on(picture: Path, out: Path, fingerprint: str | None = None) -> dict:
     """The recovery phrase a panel shows, as `words_on` of journey.py reads it from the parted
-    copy of its picture. Which reading is the right one is settled by two things: the phrase
-    carries the checksum of BIP-39, and it derives to `fingerprint`, the one the device answers
-    of its key. The checksum alone takes another phrase now and then (seen on a run of each
-    side: one word misread, and a phrase with a wrong word that carries a checksum)."""
+    copy of its picture. With `fingerprint`, a phrase is taken only if it derives to that key,
+    which settles a word the reading got wrong; without it, the checksum of BIP-39 alone is
+    what is asked (the checksum alone takes another phrase now and then: what comes out is held
+    against the public vectors by the caller, `read_the_panel`)."""
     return journey.words_on(parted(picture, out), fingerprint)
 
 
@@ -537,27 +569,36 @@ def moved(picture: Path, target: Path) -> Path:
     return target
 
 
-def opened() -> tuple[journey.Device, journey.LoopbackPort]:
+def opened(work: Path) -> tuple[journey.Device, journey.LoopbackPort]:
     """The port's device as it comes from a reset: the loopback started with the real wallet, its
     boot report and first screen read (`wait_for_boot`, as `Device.fresh` reads them). Its log of
-    the console goes to a directory of its own, gone with the moment."""
+    the console goes under `work`, gone with the run."""
     port = journey.LoopbackPort("regtest", more=["--wallet=real"])
     with contextlib.redirect_stdout(io.StringIO()):
         booted = wait_for_boot(port, 120.0)
     if not booted:
         port.close()
         raise journey.JourneyError("the loopback did not come up in 120 s")
-    return journey.Device(port, Path(tempfile.mkdtemp(prefix="specte-qr-log-"))), port
+    work.mkdir(parents=True, exist_ok=True)
+    return journey.Device(port, work), port
 
 
-def settle(line: dict, slot: str, picture: Path, out: Path, fingerprint: str) -> None:
-    """The words a panel showed, read from its picture (`words_on`) and kept under `slot`. A
-    reading that cannot be settled is written down under `words_unsettled`: the moment was
-    reached, and its code has no expectation then."""
+def read_the_panel(picture: Path, work: Path, wanted: str) -> dict:
+    """The recovery phrase a panel shows, read from its picture (`words_on` of journey.py) and
+    held against the public vectors. Read once with the fingerprint of the vector wanted, which
+    settles a word the eye of `tesseract` got wrong; where that reads nothing, once by the
+    checksum alone. What is read must be a public vector (`only_a_public_vector`), or the run
+    stops here: nothing of the panel is kept, and no word of it is written or printed, not even
+    in the error. Said: the vector the panel shows."""
     try:
-        line.setdefault("found", {})[slot] = words_of(words_on(picture, out, fingerprint))
-    except (journey.JourneyError, AssertionError, OSError, ValueError, subprocess.SubprocessError) as error:
-        line["words_unsettled"] = f"{type(error).__name__}: {error}"
+        said = words_of(words_on(picture, work / "parted.png", journey.fingerprint_of(PUBLIC_VECTORS[wanted])))
+    except THE_ERRORS:
+        try:
+            said = words_of(words_on(picture, work / "parted.png"))
+        except THE_ERRORS as error:
+            raise NotAPublicVector("the words of the panel could not be read, so they cannot be held against a "
+                                   f"public vector ({type(error).__name__}): the run stops here") from None
+    return {"shown": only_a_public_vector(said, wanted)}
 
 
 def against_signed(line: dict, signed: str | None, core: dict | None) -> dict:
@@ -585,61 +626,54 @@ def against_signed(line: dict, signed: str | None, core: dict | None) -> dict:
 
 
 class Port:
-    """The port on its loopback, with the real wallet: a fresh device per moment."""
+    """The port on its loopback, with the real wallet: a fresh device per moment. What it reads
+    goes to `stage`, and reaches the directory of the evidence only through `publish`."""
 
-    def __init__(self, out: Path):
-        self.out = out
+    def __init__(self, stage: Path):
+        self.stage = stage
+        self.work = stage / "work"
+        self.work.mkdir(parents=True, exist_ok=True)
 
     def moment(self, m: dict) -> dict:
         line = {"moment": m["name"], "side": "port", "reached": False}
         steps = steps_of(m, "port")
         if steps is None:
             return {**line, "attempted": False, "why": m.get("port") or "no steps for the port"}
-        device, port = opened()
+        device, port = opened(self.work / f"{m['name']}-log")
         core = None
-        pictures: dict[str, Path] = {}
         try:
             line["identity"] = device.control("!identity")
             for step in steps:
                 if step[0] == "words":
-                    pictures[step[1]] = self.take(device, m, "words")
+                    panel = self.take(device, m, "words")
+                    line["panel"] = {"picture": panel.name, **read_the_panel(panel, self.work, step[1])}
                 elif step[0] == "sign":
                     core = Core(shutil.which("bitcoind"))
                     line["sign"] = sign_on_port(device, core.transaction())
                 else:
                     device.command(line_of(step))
             line.update(self.capture(device, m))
-            line.update(reached=True, steps=told(steps), found={})
-            # the words are read once the device is at the screen of the moment: the fingerprint
-            # that settles the reading is asked of it then
-            for slot, picture in pictures.items():
-                line["words_pictures"] = sorted(path.name for path in pictures.values())
-                try:
-                    fingerprint = device.host("fingerprint")
-                except journey.JourneyError as error:
-                    line["words_unsettled"] = f"{type(error).__name__}: {error}"
-                    continue
-                settle(line, slot, picture, self.out / f"port-{m['name']}-words-parted.png", fingerprint)
+            line.update(reached=True, steps=told(steps))
             if "sign" in line:
                 line["core"] = core.judge(line["sign"]["answer"])
                 line["against"] = against_signed(line, line["sign"]["answer"], line["core"])
-        except (journey.JourneyError, AssertionError, OSError, ValueError, KeyError, subprocess.SubprocessError,
-                SystemExit) as error:
+        except NotAPublicVector:
+            raise  # the guard: the run stops, and nothing of it is published
+        except THE_ERRORS + (KeyError, SystemExit) as error:
             line["why"] = f"{type(error).__name__}: {error}"
         finally:
             if core is not None:
                 core.stop()
             port.close()
             device.log.close()
-            shutil.rmtree(device.out, ignore_errors=True)
         return line
 
     def take(self, device: journey.Device, m: dict, name: str) -> Path:
-        """The panel as a PNG, under the name of the evidence."""
+        """The panel as a PNG, under the name of the evidence (in the stage)."""
         picture = device.picture(name)
         if picture is None:
             raise journey.JourneyError("the panel could not be read")
-        return moved(picture, self.out / f"port-{m['name']}-{name}.png")
+        return moved(picture, self.stage / f"port-{m['name']}-{name}.png")
 
     def capture(self, device: journey.Device, m: dict) -> dict:
         from PIL import Image  # noqa: PLC0415
@@ -648,7 +682,7 @@ class Port:
         picture = device.picture(m["name"])
         if picture is None:
             raise journey.JourneyError("the panel could not be read")
-        target = moved(picture, self.out / f"port-{m['name']}.png")
+        target = moved(picture, self.stage / f"port-{m['name']}.png")
         image = Image.open(target).convert("RGB")
         box = qr_box(screen["template"])
         decoded = decode(image, target)
@@ -657,7 +691,7 @@ class Port:
         # the card of the row, cropped as the template gives its box, is read too where a card is
         # drawn: where none is, the crop would be a picture of the background
         if box is not None and out["geometry"]["card"]:
-            crop = self.out / f"port-{m['name']}-card.png"
+            crop = self.stage / f"port-{m['name']}-card.png"
             image.crop(box).save(crop)
             out.update(crop=png_of(crop), crop_decoded=decode(Image.open(crop).convert("RGB"), crop))
         return out
@@ -667,8 +701,8 @@ class Oracle:
     """The legacy firmware in its simulator, through the harness: a fresh simulator per moment.
     The logs of the simulators go to a directory of its own until `close`."""
 
-    def __init__(self, out: Path, legacy_root: Path, bitcoind: str | None):
-        self.out, self.legacy_root, self.bitcoind = out, legacy_root, bitcoind
+    def __init__(self, stage: Path, legacy_root: Path, bitcoind: str | None):
+        self.stage, self.legacy_root, self.bitcoind = stage, legacy_root, bitcoind
         self.workdir = Path(tempfile.mkdtemp(prefix="specte-qr-oracle-"))
         sys.path.insert(0, str(ROOT / "python"))
         from specter_harness.device import DeviceSession  # noqa: PLC0415
@@ -687,7 +721,6 @@ class Oracle:
         session = self.session_class(target="legacy_sim", legacy_root=self.legacy_root, network="regtest", fresh=True,
                                      screenshots=True, log_path=log, artifacts=str(self.workdir / "artifacts"))
         core = None
-        pictures: dict[str, Path] = {}
         try:
             line["identity"] = {key: session._backend.identity_info[key] for key in ("code", "application", "tree", "sd")}
             line["identity"]["binary"] = {key: session._backend.identity_info["binary"][key] for key in ("bytes", "sha256", "built")}
@@ -697,25 +730,17 @@ class Oracle:
                     self.card(session).mkdir(parents=True, exist_ok=True)
                     (self.card(session) / CARD_FILE).write_text(core.transaction())
                 elif step[0] == "words":
-                    pictures[step[1]] = self.shot(session, "oracle", f"{m['name']}-words")
+                    panel = self.shot(session, "oracle", f"{m['name']}-words")
+                    line["panel"] = {"picture": panel.name, **read_the_panel(panel, self.workdir, step[1])}
                 else:
                     harness_step(session, step)
             line.update(self.capture(session, m, m.get("frames", 1), m.get("every", 0.0)))
-            line.update(reached=True, steps=told(steps), found={})
-            if pictures:
-                line["words_pictures"] = sorted(path.name for path in pictures.values())
-            # the fingerprint that settles the reading is asked over USB, which the legacy opens
-            # from its main menu on
-            for slot, picture in pictures.items():
-                try:
-                    fingerprint = session.host_query("fingerprint").decode().strip()
-                except (AssertionError, OSError, TimeoutError) as error:
-                    line["words_unsettled"] = f"{type(error).__name__}: {error}"
-                    continue
-                settle(line, slot, picture, self.out / f"oracle-{m['name']}-words-parted.png", fingerprint)
+            line.update(reached=True, steps=told(steps))
             if core is not None:
                 line["card"] = self.judge_card(core, session)
                 line["against"] = against_signed(line, line["card"].get("text"), line["card"].get("core"))
+        except NotAPublicVector:
+            raise  # the guard: the run stops, and nothing of it is published
         except (AssertionError, OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError, RuntimeError,
                 journey.JourneyError, TimeoutError) as error:
             line["why"] = f"{type(error).__name__}: {error}"
@@ -736,8 +761,8 @@ class Oracle:
         return Path(session._backend.cwd) / "fs" / "sd"
 
     def shot(self, session, side: str, name: str) -> Path:
-        """The display as a PNG, under the name of the evidence."""
-        return moved(session.capture(name), self.out / f"{side}-{name}.png")
+        """The display as a PNG, under the name of the evidence (in the stage)."""
+        return moved(session.capture(name), self.stage / f"{side}-{name}.png")
 
     def judge_card(self, core: Core, session) -> dict:
         """What the legacy wrote back to the card, and Core on it. The signed PSBT is kept in the
@@ -757,7 +782,7 @@ class Oracle:
         began = time.monotonic()
         for i in range(frames):
             shot = session.capture(f"{m['name']}-{i}")
-            target = self.out / f"oracle-{m['name']}{'-' + str(i) if frames > 1 else ''}.png"
+            target = self.stage / f"oracle-{m['name']}{'-' + str(i) if frames > 1 else ''}.png"
             moved(shot, target)
             image = Image.open(target).convert("RGB")
             decoded = decode(image, target)
@@ -773,7 +798,7 @@ class Oracle:
         for reading in readings:
             said = [symbol["text"] for symbol in reading["decoded"]["zxing"]["found"]]
             if said in seen:
-                (self.out / reading["png"]["file"]).unlink()
+                (self.stage / reading["png"]["file"]).unlink()
                 reading["png"] = None
             else:
                 seen.append(said)
@@ -857,11 +882,9 @@ def judge(line: dict | None, expectation: dict | None, side: str) -> dict:
         if against["same_bytes"] and against["core_finalizes"]:
             return {"verdict": "equal", "detail": "the code says the signed PSBT of that side, which Core finalizes"}
         return {"verdict": "different", "detail": "the code does not say the signed PSBT of that side"}
-    want = expectation[f"{side}_payload"] if f"{side}_payload" in expectation else expectation.get("payload")
+    want = expectation.get("payload")
     want_hex = expectation.get("hex")
     if want is None and want_hex is None:
-        if line.get("words_unsettled"):
-            return {"verdict": "no expectation", "detail": "the words of the key the device made could not be settled: " + line["words_unsettled"]}
         return {"verdict": "no expectation", "detail": expectation.get("from", "no expectation for this moment")}
     same = (shown["text"] == want) if want is not None else (shown.get("hex") == want_hex)
     if same:
@@ -915,19 +938,53 @@ def table(atlas: dict) -> str:
 
 
 # ------------------------------------------------------------------------- main
-def chosen(args) -> list[dict]:
-    names = [name for name in (args.only or "").split(",") if name]
+def chosen(only: str | None) -> list[dict]:
+    """The moments chosen: all of them, or those whose name is one of the comma-separated
+    `only`."""
+    names = [name for name in (only or "").split(",") if name]
     return [m for m in moments() if not names or any(m["name"] == name or m["name"].startswith(name + ".") for name in names)]
 
 
-def say(line: dict) -> None:
+def told_by(line: dict) -> str:
+    """A line of a moment as the run reports it (once the side is published)."""
     geometry = line.get("geometry") or {}
     state = "reached" if line.get("reached") else "NOT REACHED: " + str(line.get("why"))[:400]
     frames = frames_of(line)
     first = short(frames[0]["text"]) if frames else "**no code**"
-    print(f"- {line['side']} {line['moment']}: {state} | {first}{'' if len(frames) < 2 else f' (+{len(frames) - 1} more)'} | "
-          f"decoders {(line.get('decoded') or {}).get('agree')} | module {geometry.get('module_px')} px, "
-          f"margin {geometry.get('margin_px')}", flush=True)
+    return (f"- {line['side']} {line['moment']}: {state} | {first}{'' if len(frames) < 2 else f' (+{len(frames) - 1} more)'} | "
+            f"decoders {(line.get('decoded') or {}).get('agree')} | module {geometry.get('module_px')} px, "
+            f"margin {geometry.get('margin_px')}")
+
+
+def collect(side: str, make_side, wanted: list[dict]) -> tuple[list[dict], list[str], Path]:
+    """Every moment of a side, read into a directory of its own (the stage). Said: the lines, the
+    report, and the stage, for `publish`. A guard that refuses ends this, and the stage goes with
+    it: nothing of the run is left, so nothing of it can be published."""
+    stage = Path(tempfile.mkdtemp(prefix=f"specte-qr-{side}-"))
+    report: list[str] = []
+    lines: list[dict] = []
+    side_ = make_side(stage)
+    try:
+        for m in wanted:
+            report.append(f"{side}: {m['name']} ...")
+            lines.append(side_.moment(m))
+            report.append(told_by(lines[-1]))
+    except BaseException:
+        shutil.rmtree(stage, ignore_errors=True)
+        raise
+    return lines, report, stage
+
+
+def publish(side: str, stage: Path, lines: list[dict], out: Path, began: str) -> None:
+    """What a side read, put into the directory of the evidence once every moment is done: the
+    pictures of the run take the place of the ones of the run before, then the lines are written.
+    A run that stops before it (a phrase that is not of the public vectors) publishes nothing."""
+    for old in out.glob(f"{side}-*.png"):
+        old.unlink()
+    for picture in sorted(stage.glob(f"{side}-*.png")):
+        moved(picture, out / picture.name)
+    (out / f"{side}.json").write_text(json.dumps({"began": began, "ended": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                                                 "moments": lines}, indent=1, ensure_ascii=False) + "\n")
 
 
 def run_port(args, out: Path) -> int:
@@ -935,16 +992,14 @@ def run_port(args, out: Path) -> int:
         print("!! --loopback names the loopback built with the real wallet (rust/board: cargo build --target <host> "
               "-p specte-device --example loopback)", file=sys.stderr)
         return 2
-    os.environ["SPECTE_LOOPBACK"] = str(Path(args.loopback).resolve())
-    side = Port(out)
+    os.environ["SPECTER_LOOPBACK"] = str(Path(args.loopback).resolve())
     began = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    lines = []
-    for m in chosen(args):
-        print(f"port: {m['name']} ...", flush=True)
-        lines.append(side.moment(m))
-        say(lines[-1])
-    (out / "port.json").write_text(json.dumps({"began": began, "ended": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                                               "moments": lines}, indent=1, ensure_ascii=False) + "\n")
+    lines, report, stage = collect("port", Port, chosen(args.only))
+    try:
+        publish("port", stage, lines, out, began)
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    print("\n".join(report), flush=True)
     return 0
 
 
@@ -958,18 +1013,24 @@ def run_oracle(args, out: Path) -> int:
             sys.executable, str(Path(__file__).resolve()), "oracle", "--out", str(out), "--only", args.only or "",
             "--netns", "", "--legacy-root", str(args.legacy_root)]
         return subprocess.call(command)
-    side = Oracle(out, Path(args.legacy_root), shutil.which("bitcoind"))
     began = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    lines = []
+    made: dict = {}
+
+    def make(stage: Path) -> Oracle:
+        made["side"] = Oracle(stage, Path(args.legacy_root), shutil.which("bitcoind"))
+        return made["side"]
+
     try:
-        for m in chosen(args):
-            print(f"oracle: {m['name']} ...", flush=True)
-            lines.append(side.moment(m))
-            say(lines[-1])
+        lines, report, stage = collect("oracle", make, chosen(args.only))
     finally:
-        side.close()
-    (out / "oracle.json").write_text(json.dumps({"began": began, "ended": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                                                 "moments": lines}, indent=1, ensure_ascii=False) + "\n")
+        # the logs and the artifacts of the simulators: gone with the run, published or refused
+        if "side" in made:
+            made["side"].close()
+    try:
+        publish("oracle", stage, lines, out, began)
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    print("\n".join(report), flush=True)
     return 0
 
 
@@ -1000,16 +1061,9 @@ def run_expect(args, out: Path) -> int:
         print("!! --embit-python names the Python of a venv with the legacy's embit importable (qr_expectations.py says how)",
               file=sys.stderr)
         return 2
-    # the words of the two public vectors (the constants of journey.py), and those the panels
-    # showed for the key each device made
-    words = {"test12": TEST12, "words24": WORDS24}
-    for side in ("port", "oracle"):
-        path = out / f"{side}.json"
-        if path.exists():
-            for line in json.loads(path.read_text())["moments"]:
-                for slot, phrase in (line.get("found") or {}).items():
-                    words[f"{side}:{slot}"] = phrase
-    request = {"moments": [{"name": m["name"], "expect": m["expect"]} for m in chosen(args) if m["expect"]], "words": words,
+    # the public vectors, and nothing else: two are the constants of journey.py, the third is BIP-39's
+    words = dict(PUBLIC_VECTORS)
+    request = {"moments": [{"name": m["name"], "expect": m["expect"]} for m in chosen(args.only) if m["expect"]], "words": words,
                "embit_src": args.embit_src, "legacy_root": str(Path(args.legacy_root).resolve())}
     done = subprocess.run([python, str(HERE / "qr_expectations.py")], input=json.dumps(request), capture_output=True, text=True)
     if done.returncode:
@@ -1095,10 +1149,15 @@ def main() -> int:
         return 2
     steps = {"port": [run_port], "oracle": [run_oracle], "expect": [run_expect], "table": [run_table],
              "all": [run_port, run_oracle, run_expect, run_table]}[args.step]
-    for step in steps:
-        code = step(args, out)
-        if code:
-            return code
+    try:
+        for step in steps:
+            code = step(args, out)
+            if code:
+                return code
+    except NotAPublicVector as refused:
+        # the guard: nothing of the run was published or printed; this is all it says
+        print(f"!! {refused}", file=sys.stderr)
+        return 1
     return 0
 
 

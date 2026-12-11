@@ -5,7 +5,8 @@
 
 What needs no device: the moments and their steps, the geometry read from pixels (on pictures the
 test draws: a card, a finder pattern, the seam of one pixel that the pictures of the legacy
-carry), the verdicts, the joining of the frames of an animation, and the table. What needs the
+carry), the verdicts, the joining of the frames of an animation, the table, and the guard that
+refuses a phrase which is not of the public vectors (nothing is written or printed then). What needs the
 evidence of the unit: the pictures committed under `docs/research/experiments/` are read again
 with both decoders, and what they say is held against the atlas committed beside them. What is
 skipped where it is not there: `zbarimg`, the evidence, and the Python of a venv with the legacy's
@@ -96,11 +97,26 @@ class TheMoments(unittest.TestCase):
                         tool.line_of(step)
 
     def test_a_moment_is_chosen_by_its_name_or_its_group(self) -> None:
-        class Args:
-            only = "xpub.single,blinding"
-        chosen = [m["name"] for m in tool.chosen(Args)]
-        self.assertEqual(["xpub.single", "blinding.key"], chosen)
-        self.assertEqual(len(tool.moments()), len(tool.chosen(type("Args", (), {"only": None})())))
+        self.assertEqual(["xpub.single", "blinding.key"], [m["name"] for m in tool.chosen("xpub.single,blinding")])
+        self.assertEqual(len(tool.moments()), len(tool.chosen(None)))
+
+    def test_no_device_is_asked_to_make_a_key(self) -> None:
+        # the screen of the journey `generate` is reached with a phrase of the public vectors
+        names = [m["name"] for m in tool.moments()]
+        self.assertIn("xpub.vector2", names)
+        self.assertNotIn("xpub.generated", names)
+        self.assertEqual(["generate"], [m["journey"] for m in tool.moments() if m["name"] == "xpub.vector2"])
+        for m in tool.moments():
+            for side in ("port", "oracle"):
+                self.assertNotIn(("click", "Generate new key"), tool.steps_of(m, side) or [], m["name"])
+        # every phrase the tool recovers or reads a panel for is a public vector
+        for m in tool.moments():
+            for step in tool.steps_of(m, "port") or tool.steps_of(m, "oracle") or []:
+                if step[0] == "mnemonic":
+                    self.assertIn(" ".join(step[1].split()), tool.PUBLIC_VECTORS.values(), m["name"])
+                if step[0] == "words":
+                    self.assertIn(step[1], tool.PUBLIC_VECTORS)
+        self.assertEqual({"test12", "words24", "vector2"}, set(tool.PUBLIC_VECTORS))
 
 class TheLines(unittest.TestCase):
     def test_a_step_is_one_line_of_the_console(self) -> None:
@@ -219,66 +235,85 @@ class TheVerdicts(unittest.TestCase):
         self.assertEqual("equal", tool.judge(raw, {"kind": "mnemonic", "hex": "00" * 16}, "oracle")["verdict"])
         self.assertEqual("different", tool.judge(raw, {"kind": "mnemonic", "hex": "00" * 15 + "01"}, "oracle")["verdict"])
 
-    def test_a_key_the_device_made_is_judged_by_its_own_side(self) -> None:
-        want = {"kind": "xpub", "payload": "[aaaa]", "oracle_payload": "[bbbb]"}
-        self.assertEqual("equal", tool.judge(self.line("[bbbb]"), want, "oracle")["verdict"])
-        self.assertEqual("different", tool.judge(self.line("[bbbb]"), want, "port")["verdict"])
+    def test_the_words_of_a_panel_are_held_to_the_public_vectors(self) -> None:
+        # the guard: only_a_public_vector
+        self.assertEqual("test12", tool.only_a_public_vector(" ".join(["abandon"] * 11 + ["about"]), "test12"))
+        self.assertEqual("words24", tool.only_a_public_vector("  ".join(["abandon"] * 23 + ["art"]).upper(), "test12"))
+        self.assertEqual("vector2", tool.only_a_public_vector(tool.VECTOR2, "vector2"))
+        # a phrase that is not of the vectors: the run stops, and the message has no word of it
+        other = "legal winner thank year wave sausage worth useful legal winner thank xeno"
+        with self.assertRaises(tool.NotAPublicVector) as refused:
+            tool.only_a_public_vector(other, "test12")
+        message = str(refused.exception)
+        self.assertIn("does not show a public vector", message)
+        for word in other.split():
+            self.assertNotIn(word, message)
+        self.assertTrue(issubclass(tool.NotAPublicVector, journey.JourneyError))
 
-    def test_a_signed_psbt_against_what_the_side_signed(self) -> None:
-        base = {"kind": "signed_psbt"}
-        compared = {"format": "text", "compared": True, "every_part_read": True, "same_bytes": True, "core_finalizes": True}
-        # the port: the answer of the console; the oracle: the file on the card. Same verdicts
-        for side in ("port", "oracle"):
-            same = self.line("cHNi", sign={"answer": "cHNi"}, against=compared)
-            self.assertEqual("equal", tool.judge(same, base, side)["verdict"], side)
-            other = self.line("cHNi", sign={"answer": "cHNj"}, against={**compared, "same_bytes": False})
-            self.assertEqual("different", tool.judge(other, base, side)["verdict"], side)
-        ur = self.line("UR:BYTES/x", "UR:BYTES/y", against={"format": "UR", "compared": False, "why": "a UR is not put together here"})
-        self.assertEqual("not decoded", tool.judge(ur, base, "oracle")["verdict"])
-        one_ur = self.line("UR:BYTES/x", against={"format": "UR", "compared": False, "why": "a UR is not put together here"})
-        self.assertEqual("not decoded", tool.judge(one_ur, base, "oracle")["verdict"])
-        parts = self.line("p1of2 a", "p2of2 b", against={"format": "text", "compared": False, "every_part_read": False, "why": ""})
-        self.assertEqual("not decoded", tool.judge(parts, base, "oracle")["verdict"])
-        none = self.line("cHNi", against={"format": None, "compared": False, "why": "nothing was read"})
-        self.assertEqual("no expectation", tool.judge(none, base, "port")["verdict"])
+    def test_nothing_is_written_or_printed_when_the_guard_refuses(self) -> None:
+        import contextlib  # noqa: PLC0415
+        import io  # noqa: PLC0415
 
-    def test_against_a_signed_psbt(self) -> None:
-        def read(*texts):
-            return {"decoded": {"zxing": {"found": [{"text": text} for text in texts]}, "zbar": {"found": []}}}
+        class Side:
+            """A side whose second moment reads a panel that is not of the vectors."""
 
-        # whole, in base64: the same text
-        whole = tool.against_signed(read("cHNidP8="), "cHNidP8=", {"complete": True})
-        self.assertEqual((whole["compared"], whole["same_bytes"], whole["core_finalizes"]), (True, True, True))
-        # the card holds the PSBT as the request gave it: the bytes themselves
-        self.assertTrue(tool.against_signed(read("cHNidP8="), "psbt\u00ff", None)["same_bytes"])
-        self.assertFalse(tool.against_signed(read("cHNidP8="), "cHNieP8=", None)["same_bytes"])
-        # in parts that name themselves: put together where every part was read
-        parts = {"frames": [read("p1of2 cHNi"), read("p2of2 dP8=")], "rejoined": {"parts": 2, "joined": "cHNidP8="}}
-        self.assertTrue(tool.against_signed(parts, "cHNidP8=", {"complete": True})["same_bytes"])
-        short = {"frames": [read("p1of2 cHNi")], "rejoined": {"parts_read": [1], "parts": 2}}
-        self.assertFalse(tool.against_signed(short, "cHNidP8=", {"complete": True})["compared"])
-        self.assertEqual("UR", tool.against_signed(read("UR:BYTES/x"), "x", None)["format"])
-        self.assertEqual("nothing was read", tool.against_signed(read(), "x", None)["why"])
+            def __init__(self, stage: Path):
+                self.stage = stage
 
-    def test_words_that_cannot_be_settled(self) -> None:
-        line = {"reached": True}
+            def moment(self, m: dict) -> dict:
+                if m["name"] == "mnemonic.plain":
+                    (self.stage / "port-mnemonic.plain-words.png").write_bytes(b"the panel: not kept")
+                    raise tool.NotAPublicVector("a panel does not show a public vector (test12 is wanted there): the run stops here")
+                (self.stage / "port-xpub.single.png").write_bytes(b"a code")
+                return {"moment": m["name"], "side": "port", "reached": True}
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "evidence"
+            out.mkdir()
+            (out / "port-before.png").write_bytes(b"the run before")
+            said, err = io.StringIO(), io.StringIO()
+            before = sorted(p.name for p in Path(tempfile.gettempdir()).glob("specte-qr-*"))
+            with contextlib.redirect_stdout(said), contextlib.redirect_stderr(err):
+                with self.assertRaises(tool.NotAPublicVector):
+                    tool.collect("port", Side, tool.chosen("xpub.single,mnemonic.plain"))
+            after = sorted(p.name for p in Path(tempfile.gettempdir()).glob("specte-qr-*"))
+            # nothing printed, nothing published, and the stage is gone with the panel it held
+            self.assertEqual(("", ""), (said.getvalue(), err.getvalue()))
+            self.assertEqual(["port-before.png"], sorted(p.name for p in out.iterdir()))
+            self.assertEqual(before, after)
+
+    def test_a_panel_that_cannot_be_read_is_refused_too(self) -> None:
+        # words that cannot be read cannot be held against a vector: refused, and no word in the error
         with tempfile.TemporaryDirectory() as directory:
             picture = Path(directory) / "panel.png"
             picture.touch()
-            tool.settle(line, "generated", picture, Path(directory) / "parted.png", "73c5da0a")
-        self.assertEqual({}, line.get("found", {}))
-        # an empty file is no picture: the reader's error is the one written down
-        self.assertTrue(line["words_unsettled"].startswith("UnidentifiedImageError:"), line["words_unsettled"])
-        seen = self.line("tpub")
-        seen["words_unsettled"] = line["words_unsettled"]
-        self.assertIn("could not be settled", tool.judge(seen, {"kind": "xpub", "payload": None, "port_why": "not read"}, "port")["detail"])
-        # a side without words of its own is not judged against the other side's words
-        want = {"kind": "xpub", "payload": "[port]", "oracle_payload": None}
-        self.assertEqual("no expectation", tool.judge(self.line("[port]"), want, "oracle")["verdict"])
+            with self.assertRaises(tool.NotAPublicVector) as refused:
+                tool.read_the_panel(picture, Path(directory), "test12")
+            self.assertIn("could not be read", str(refused.exception))
 
-    def test_no_expectation(self) -> None:
-        self.assertEqual("no expectation", tool.judge(self.line("x"), None, "port")["verdict"])
-        self.assertEqual("no expectation", tool.judge(self.line("x"), {"kind": "x", "payload": None}, "port")["verdict"])
+    def test_the_run_publishes_only_whole(self) -> None:
+        class Side:
+            def __init__(self, stage: Path):
+                self.stage = stage
+
+            def moment(self, m: dict) -> dict:
+                (self.stage / f"port-{m['name']}.png").write_bytes(b"a code")
+                return {"moment": m["name"], "side": "port", "reached": True}
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "evidence"
+            out.mkdir()
+            (out / "port-old.png").write_bytes(b"the run before")
+            lines, report, stage = tool.collect("port", Side, tool.chosen("xpub.single,address.0"))
+            # read, in the stage: nothing is in the directory of the evidence yet
+            self.assertEqual(["port-old.png"], sorted(p.name for p in out.iterdir()))
+            self.assertEqual({"port-xpub.single.png", "port-address.0.png"}, {p.name for p in stage.glob("port-*.png")})
+            tool.publish("port", stage, lines, out, "2026-12-11T00:00:00Z")
+            self.assertEqual(["port-address.0.png", "port-xpub.single.png", "port.json"], sorted(p.name for p in out.iterdir()))
+            self.assertEqual(2, len(json.loads((out / "port.json").read_text())["moments"]))
+            shutil.rmtree(stage)
+            self.assertIn("- port xpub.single: reached", report[1])
+
 
 class TheFrames(unittest.TestCase):
     def test_the_verdicts_of_the_atlas_are_the_tool_s(self) -> None:
@@ -378,17 +413,14 @@ class TheEvidence(unittest.TestCase):
 class TheExpectations(unittest.TestCase):
     def test_made_again_with_the_legacy_s_embit(self) -> None:
         embit_src = os.environ.get("SPECTER_QR_EMBIT_SRC")
-        # the moment of a key the device made is left out: its words differ at every run
-        request = {"moments": [{"name": m["name"], "expect": m["expect"]} for m in tool.moments()
-                               if m["expect"] and m["name"] != "xpub.generated"],
-                   "words": {"test12": journey.TEST_WORDS, "words24": journey.WORDS_24}, "embit_src": embit_src, "legacy_root": None}
+        request = {"moments": [{"name": m["name"], "expect": m["expect"]} for m in tool.moments() if m["expect"]],
+                   "words": dict(tool.PUBLIC_VECTORS), "embit_src": embit_src, "legacy_root": None}
         done = subprocess.run([EMBIT_PYTHON, str(HERE / "qr_expectations.py")], input=json.dumps(request), capture_output=True, text=True)
         self.assertEqual(0, done.returncode, done.stderr[-2000:])
         made = json.loads(done.stdout)["moments"]
         committed = json.loads((EVIDENCE / "expectations.json").read_text())["moments"]
+        self.assertEqual(set(committed), set(made))
         for name, expectation in made.items():
-            if name == "xpub.generated":
-                continue  # the words of a key the device made differ at every run
             self.assertEqual({k: v for k, v in committed[name].items() if k != "from"},
                              {k: v for k, v in expectation.items() if k != "from"}, name)
 

@@ -21,11 +21,12 @@ checkout of the port, from the requirements of the legacy:
 
 For every kind of moment the file says where the payload comes from: the line of the legacy that
 decides it, and the call of `embit` that derives the keys. Nothing here is computed by the port,
-and nothing here is taken from `journey.py`. What comes in the request is the words: those of the
-public vectors (which `qr_evidence.py` holds from the constants of `journey.py`, and which the
-first derivation is held to, `SELF_CHECK`), and those of a key a device made, which were read
-from its panel and settled by the checksum of BIP-39 and by the fingerprint that device answers.
-A wrong tree of embit stops the file before any expectation is written.
+and nothing here is taken from `journey.py`. What comes in the request is the words of the
+public vectors, and nothing else: two are the constants of `journey.py`, the third is the second
+vector of BIP-39. No device is asked to make a key, and no phrase of one is accepted here. The
+derivations are held to the published numbers before any expectation is written (`SELF_CHECK`):
+the fingerprint, the account and the first address of the first vector, and the entropy of the
+second. A wrong tree of embit stops the file there.
 """
 
 from __future__ import annotations
@@ -40,9 +41,11 @@ from pathlib import Path
 
 # the public test vector of BIP-84 (the words "abandon" eleven times and "about"): what its
 # account is on testnet, m/84h/1h/0h, and its first receiving address
+# ... and the second vector of BIP-39: its phrase is the words of the entropy 7f, sixteen times
+VECTOR2_ENTROPY = "7f" * 16
 SELF_CHECK = {"fingerprint": "73c5da0a",
               "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
-              "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk"}
+              "address": "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk", "vector2_entropy": VECTOR2_ENTROPY}
 
 
 def embit_at(src: str | None, legacy_root: str | None) -> tuple[object, Path]:
@@ -170,32 +173,15 @@ def main() -> int:
     words = request["words"]
     forms = keys.xpub_forms(words["test12"], "m/84h/1h/0h")
     seen = {"fingerprint": forms["fingerprint"], "xpub": forms["xpub"],
-            "address": keys.address(words["test12"], "m/84h/1h/0h", 0)}
+            "address": keys.address(words["test12"], "m/84h/1h/0h", 0),
+            "vector2_entropy": keys.bip39.mnemonic_to_bytes(words["vector2"]).hex()}
     if seen != SELF_CHECK:
-        raise SystemExit(f"embit at {src} does not derive the public vector of BIP-84: {seen}")
+        raise SystemExit(f"embit at {src} does not derive the published vectors: {seen}")
     out = {"embit": {"src": str(src), "commit": commit_of(src), "python": sys.version.split()[0]},
            "self_check": seen, "moments": {}}
     for m in request["moments"]:
         spec = dict(m["expect"])
-        if m["name"] == "xpub.generated":
-            # a key the device made: the words differ on the two sides, so the expectation of each
-            # is made from the words its own panel showed (`payload` is the port's). Where they
-            # could not be read, that side has none, and the line says why
-            out["moments"][m["name"]] = {"kind": "xpub", "payload": None, "oracle_payload": None}
-            for side in ("port", "oracle"):
-                phrase = words.get(f"{side}:generated")
-                if not phrase:
-                    out["moments"][m["name"]].update({f"{side}_why": f"the words were not read from the panel of the {side}"})
-                    continue
-                expectation_ = expect(keys, {**spec, "words": f"{side}:generated"}, words)
-                wanted = {f"{side}_payload": expectation_["payload"]}
-                if side == "port":
-                    wanted.update(expectation_)
-                else:
-                    wanted.update({"oracle_forms": {key: expectation_[key] for key in ("fingerprint", "xpub", "slip132", "origin")}})
-                out["moments"][m["name"]].update(wanted)
-        else:
-            out["moments"][m["name"]] = expect(keys, spec, words)
+        out["moments"][m["name"]] = expect(keys, spec, words)
     json.dump(out, indent=1, ensure_ascii=False, fp=sys.stdout)
     print()
     return 0
