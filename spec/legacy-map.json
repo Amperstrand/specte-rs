@@ -71,8 +71,7 @@
   },
   "port_map": {
    "done": 97,
-   "no test": 50,
-   "unmapped": 3,
+   "no test": 53,
    "no ui element": 1
   }
  },
@@ -244,14 +243,14 @@
       "states:numeric.bip85_bytes": "done",
       "states:numeric.bip85_index": "done",
       "states:prompt.backup": "done",
-      "states:prompt.bip85_overwrite_sd": "unmapped",
+      "states:prompt.bip85_overwrite_sd": "no test",
       "states:prompt.setlabel": "no test",
       "menus:bip85.menu": "done"
      }
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 1 no test, 1 unmapped"
+     "port/map.json: 2 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
@@ -2029,7 +2028,7 @@
       "states:numeric.account": "done",
       "states:numeric.account_end": "done",
       "states:numeric.account_start": "done",
-      "states:prompt.xpubs_overwrite_sd": "unmapped",
+      "states:prompt.xpubs_overwrite_sd": "no test",
       "states:wallet.name_input": "done",
       "states:xpubs.create_wallet": "done",
       "states:xpubs.menu": "done",
@@ -2043,7 +2042,7 @@
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 5 no test, 1 unmapped"
+     "port/map.json: 6 no test"
     ],
     "legacy_quirks": 0,
     "notes": [
