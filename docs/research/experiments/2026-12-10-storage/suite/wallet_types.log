@@ -1,0 +1,6 @@
+wallet_type.taproot_recommended PASS 8/8 steps    8.8 s
+wallet_type.nested_segwit_recommended PASS 8/8 steps    8.8 s
+wallet_type.legacy_custom_derivation PASS 9/9 steps    9.8 s
+wallet_type.multisig_no_recommendation PASS 7/7 steps    7.8 s
+{"target": "serial", "suite": "wallet_types", "stories": {"wallet_type.taproot_recommended": {"ok": true, "steps_total": 8, "seconds": 8.8, "steps_passed": 8}, "wallet_type.nested_segwit_recommended": {"ok": true, "steps_total": 8, "seconds": 8.8, "steps_passed": 8}, "wallet_type.legacy_custom_derivation": {"ok": true, "steps_total": 9, "seconds": 9.8, "steps_passed": 9}, "wallet_type.multisig_no_recommendation": {"ok": true, "steps_total": 7, "seconds": 7.8, "steps_passed": 7}}, "board": {"sd": true}, "identity": {"firmware": null, "head_end": null, "tail_end": null, "device": null, "git": null, "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf", "board": "loopback"}, "passed": 4, "failed": 0, "skipped": 0, "not_judged": 0}
+exit 0

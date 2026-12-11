@@ -1,55 +1,79 @@
-== head 6ef572a (the same sources, checked before the commit); 2026-12-10T17:01:11Z
-== rust: cargo test -p specte-model
-test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
-test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
-test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+== head 51343b8 (29 paths not committed); 2026-12-11T00:00:44Z
+== ceiling: BOUNDED_MEM=6G for what is built and tested, CARGO_BUILD_JOBS=4, target /home/ubuntu/specte-virt/target/storage
+== SPECTER_LEGACY_ROOT=/home/ubuntu/specte-virt/lanes/storage-scratch/legacy-root
+== rust: cargo test --workspace
+   (exit 0, 30 s, 2766 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-1.log)
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.81s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.80s
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.76s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-== rust: cargo test -p specte-wallet
-test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+test result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-== rust: cargo test -p specte-crypto
-test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
-test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.76s
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.12s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: variable does not need to be mutable
+warning: unused variable: `drawn`
+warning: variable does not need to be mutable
+warning: variable does not need to be mutable
+warning: function `take_clicked` is never used
+warning: `specte-sim` (bin "specte-sim" test) generated 5 warnings (run `cargo fix --bin "specte-sim" -p specte-sim --tests` to apply 4 suggestions)
 == rust/board: cargo host-test
+   (exit 0, 18 s, 202 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-2.log)
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
-test result: ok. 82 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.12s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+test result: ok. 87 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.36s
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.35s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == rust/board: cargo build (the firmware, thumbv7em-none-eabihf)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
-
+   (exit 0, 0 s, 5 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-3.log)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
+== rust/board: the example of the device for the host (what the suites drive)
+   (exit 0, 0 s, 1 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-4.log)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+== the firmware, release, the profile of the board (size: text data bss; the chip has 2,097,152 bytes of flash)
+   (exit 0, 6 s, 0 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-5.log)
+   recorded answers: text 875508 data 80 bss 7920 left 1221564
+   (exit 0, 15 s, 0 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-6.log)
+   --features wallet: text 1740888 data 84 bss 8400 left 356180
 == .venv/bin/python -m unittest discover -s rust/board/tools -p 'test_*.py'
-Ran 81 tests in 2.758s
-OK (skipped=3)
-(with SPECTER_LEGACY_ROOT set; the one skipped is test_vcard.TheSeat.test_the_card_answers_under_the_lease, which needs the bench: not of this lane)
+   (exit 0, 6 s, 44 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-7.log)
+/usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name=6>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...........................s
+----------------------------------------------------------------------
+Ran 94 tests in 5.565s
 
+OK (skipped=1)
 == .venv/bin/python tools/validate_spec.py
-integrity errors: 0, stories failed: 0/131
-== tools/gen_port_map.py --check
+   (exit 0, 0 s, 143 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-8.log)
+spec: 111 states, 293 transitions, 22 menus, 23 screen templates, 18 host commands, 141 stories
+integrity errors: 0, stories failed: 0/141
+== what is generated is what the tools write
+   (exit 0, 0 s, 1 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-9.log)
+rust/model/spec.json up to date
+   (exit 0, 0 s, 0 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-10.log)
+   (exit 0, 1 s, 5 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-11.log)
+  screen  total 23  ported 7 stubbed 13 specified 2 hardware-only 0 missing 1
+  new repo: screen templates rendered completely by the Slint window 23/23 (pending widget types: none); port/map.json rows: 97 done, 50 no test, 3 unmapped, 1 no ui element
+   (exit 2, 0 s, 1 lines in /home/ubuntu/specte-virt/lanes/storage-scratch/check-12.log)
 no gate outputs under build/ (tools/gate.sh writes them): cannot check the port map
-   (exit code 0: nothing is checked and nothing is written)
-== tools/legacy_map.py --check
-legacy 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf: 47 UX items -> ported 6, stubbed 30, specified 5, hardware-only 0, missing 6
-  app     total 7   ported 0 stubbed 4 specified 1 hardware-only 0 missing 2
-  menu    total 17  ported 0 stubbed 12 specified 2 hardware-only 0 missing 3
-  screen  total 23  ported 6 stubbed 14 specified 2 hardware-only 0 missing 1
-  new repo: screen templates rendered completely by the Slint window 23/23 (pending widget types: none); port/map.json rows: 94 done, 53 no test, 3 unmapped, 1 no ui element
-STALE: spec/legacy-map.json differs from the legacy tree and the spec; run tools/legacy_map.py --write
-   (it says STALE and exits 0)
-
-== the firmware, release, the profile of the board (readelf -SW, allocatable sections): text / data / bss / left of 2,097,152
-main 2a6c24c, recorded answers: 765440 80 7776 1331632
-main 2a6c24c, wallet:            1621564 84 8256 475504
-head, recorded answers:          792944 80 7792 1304128
-head, wallet:                    1654892 84 8272 442176
+   not checkable here (the outputs of the gate are not under build/): checked where the gate runs
+no gate outputs under build/ (tools/gate.sh writes them): cannot check the port map
+== left running by this session (the loopback, its console, the simulator of the legacy): nothing
+== 2026-12-11T00:02:00Z failed checks: none

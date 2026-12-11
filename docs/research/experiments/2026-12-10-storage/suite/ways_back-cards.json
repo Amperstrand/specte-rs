@@ -1,0 +1,109 @@
+{
+ "suite": "ways_back",
+ "passed": 9,
+ "failed": 0,
+ "skipped": 0,
+ "board": {
+  "sd": true
+ },
+ "stories": [
+  {
+   "id": "ways_back.bip85_mnemonic_saved",
+   "card": "0002.img",
+   "ok": true,
+   "files": [
+    [
+     "bip85-3c967838-mnemonic-12-1.txt",
+     82
+    ]
+   ],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "ways_back.bip85_wif_saved",
+   "card": "0003.img",
+   "ok": true,
+   "files": [
+    [
+     "bip85-881369f5-wif-1.txt",
+     52
+    ]
+   ],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "ways_back.bip85_xprv_saved",
+   "card": "0004.img",
+   "ok": true,
+   "files": [
+    [
+     "bip85-2ea57bae-xprv-1.txt",
+     111
+    ]
+   ],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "ways_back.bip85_entropy_saved",
+   "card": "0005.img",
+   "ok": true,
+   "files": [
+    [
+     "bip85-7e3e6638-hex-32-0.txt",
+     64
+    ]
+   ],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "ways_back.mnemonic_saved",
+   "card": "0006.img",
+   "ok": true,
+   "files": [
+    [
+     "pill.txt",
+     74
+    ]
+   ],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "ways_back.rename_back",
+   "card": "0007.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "ways_back.rename_done",
+   "card": "0008.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "ways_back.delete_cancel",
+   "card": "0009.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "ways_back.delete_confirm",
+   "card": "0010.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  }
+ ],
+ "cards_wrong": 0
+}

@@ -1,0 +1,7 @@
+1
+1
+A1-main-final: /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/A1-main-final/recorded.log:3 /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/A1-main-final/edges.log:2  | files in the cards: 0 | exit 0
+B-head-final: /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/B-head-final/recorded.log:3 /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/B-head-final/edges.log:2  | files in the cards: 5 | exit 0
+A2-main-final: /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/A2-main-final/recorded.log:3 /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/A2-main-final/edges.log:2  | files in the cards: 0 | exit 0
+bf8a7cc7293a267d23ca5b19671fc20368229d1e16be177d0cbff0a736addf1b  /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/target/x86_64-unknown-linux-gnu/debug/examples/loopback
+7ff02b91b841696b4701cf50f64a8a36968fca89a64ecf7109a5f9c44a6ac87a  /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/loopback-head-final

@@ -8,6 +8,12 @@
 #   ceiling_needed          refuses (exit 2) unless a ceiling can be made here
 #   under <mem> <cmd...>    the command under a ceiling of its own
 #   ceiling_kept            false if a command ran without its ceiling: the run is no evidence
+#   left_running            what this session left running: the loopback, its console and the
+#                          simulator of the legacy, in the cgroup of this shell or under it
+#
+# (A process of this session is in the cgroup of the shell that runs the script, or under it:
+# a scope of bounded.sh is a child of it. The host runs consoles and simulators of other
+# lanes, which are not counted.)
 #
 # $BOUNDED names the script that makes the ceiling ($HOME/specte-virt/lanes/bounded.sh).
 # It is asked for and not trusted by its name: it must be the script that sets MemoryMax,
@@ -57,4 +63,20 @@ under() {
   fi
   rm -f "$err"
   return $rc
+}
+
+left_running() {
+  local mine pid pids=""
+  mine=$(cut -d: -f3 /proc/self/cgroup 2>/dev/null)
+  for pid in $(pgrep -u "$(id -u)" -f "examples/loopback|loopback_console[.]py|micropython_unix" 2>/dev/null); do
+    case "$(cut -d: -f3 "/proc/$pid/cgroup" 2>/dev/null)" in
+      "$mine"|"$mine"/*) pids="$pids $pid";;
+    esac
+  done
+  pids=${pids# }
+  if [ -z "$pids" ]; then
+    echo "nothing"
+  else
+    for pid in $pids; do ps -o pid=,etimes=,args= -p "$pid" 2>/dev/null | cut -c1-140; done
+  fi
 }

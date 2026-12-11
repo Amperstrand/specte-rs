@@ -1,28 +1,32 @@
-commit 5265257dd822a74835ea1fb5f265b02e32d9b424
-rust/model/src/saves.rs sha256 22a1f8b1acc748c593fdc6b58875bf1bb3b9f67efcff923a35e9a188e841f2e2
+commit 51343b8a00a65599e5662ee3aed3876c2c74540a
+rust/model/src/saves.rs sha256 d99c76e99ae6629ae6210159d1a6d362a4092701ca304b55e1fbf56fab8c5bbc
 rust/model/src/lib.rs sha256 7012b512c7918fdee7dcbba448fb237aa8c2f8a0fccdba231075fad79e1bc326
 === MU1: the write put out (its call commented) (in rust/model/src/saves.rs)
 test the_mnemonic_in_plaintext_is_the_first_word ... FAILED
+test the_saves_write_the_files_of_the_legacy ... FAILED
 test a_range_of_accounts ... FAILED
 test a_card_that_fails_shows_no_success ... FAILED
-test the_saves_write_the_files_of_the_legacy ... FAILED
-test a_file_that_is_there_already_is_asked_about ... FAILED
 test a_range_too_large_is_refused_by_the_card ... FAILED
+test the_ways_of_a_range_with_files_there ... FAILED
+test a_file_that_is_there_already_is_asked_about ... FAILED
+test what_the_legacy_refuses_writes_nothing ... FAILED
 test without_a_card_the_legacy_refuses_as_it_does ... FAILED
 test the_way_back_after_the_question_shows_the_screen_under_once ... FAILED
     the_mnemonic_in_plaintext_is_the_first_word: read: NotFound
+    the_saves_write_the_files_of_the_legacy: assertion `left == right` failed: crawl.013: the file of the legacy, and the only one
     a_range_of_accounts: assertion `left == right` failed: the first file, before the question
     a_card_that_fails_shows_no_success: assertion `left == right` failed: crawl.013: Unknown error: the card is full
-    the_saves_write_the_files_of_the_legacy: assertion `left == right` failed: crawl.013: the file of the legacy, and the only one
-    a_file_that_is_there_already_is_asked_about: assertion `left != right` failed: crawl.013: the new file
     a_range_too_large_is_refused_by_the_card: assertion `left == right` failed: three files were asked of the card, one at a time
+    the_ways_of_a_range_with_files_there: assertion `left == right` failed: the first, the second after its Confirm, the third after its own
+    a_file_that_is_there_already_is_asked_about: assertion `left != right` failed: crawl.013: the new file
+    what_the_legacy_refuses_writes_nothing: assertion `left == right` failed: the files are the first 1024 accounts, and no more
     without_a_card_the_legacy_refuses_as_it_does: assertion `left == right` failed: divergence.bip85_wif_title
     the_way_back_after_the_question_shows_the_screen_under_once: assertion `left != right` failed
-test result: FAILED. 2 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: FAILED. 2 passed; 10 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
 test stories_replay_in_the_model ... FAILED
     stories_replay_in_the_model: 12 story step(s) failed:
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.74s
-  killed by a memory ceiling during this mutant: 0
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.72s
+  no test was killed by the ceiling
 === MU2: the name of the mnemonic of BIP-85 says words for mnemonic (in rust/model/src/saves.rs)
 test the_saves_write_the_files_of_the_legacy ... FAILED
 test the_way_back_after_the_question_shows_the_screen_under_once ... FAILED
@@ -30,45 +34,53 @@ test a_file_that_is_there_already_is_asked_about ... FAILED
     the_saves_write_the_files_of_the_legacy: crawl.019: the alert names the file: {{Mnemonic|Data}} is saved as
     the_way_back_after_the_question_shows_the_screen_under_once: assertion `left == right` failed: Cancel
     a_file_that_is_there_already_is_asked_about: assertion `left == right` failed: crawl.019
-test result: FAILED. 7 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
-  killed by a memory ceiling during this mutant: 0
+test result: FAILED. 9 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+  no test was killed by the ceiling
 === MU3: a newline after the content (in rust/model/src/saves.rs)
 test the_mnemonic_in_plaintext_is_the_first_word ... FAILED
 test the_saves_write_the_files_of_the_legacy ... FAILED
 test a_range_of_accounts ... FAILED
+test the_ways_of_a_range_with_files_there ... FAILED
     the_mnemonic_in_plaintext_is_the_first_word: assertion `left == right` failed: the words, and nothing else
     the_saves_write_the_files_of_the_legacy: assertion `left == right` failed: crawl.013: what the legacy writes, no newline at the end
     a_range_of_accounts: assertion `left == right` failed
-test result: FAILED. 7 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
-  killed by a memory ceiling during this mutant: 0
+    the_ways_of_a_range_with_files_there: assertion `left == right` failed: Confirm: the whole range in the one file
+test result: FAILED. 8 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+  no test was killed by the ceiling
 === MU4: no question before a file that is there (in rust/model/src/saves.rs)
+test a_range_of_accounts ... FAILED
+test the_ways_of_a_range_with_files_there ... FAILED
 test a_file_that_is_there_already_is_asked_about ... FAILED
 test the_mnemonic_in_plaintext_is_the_first_word ... FAILED
-test a_range_of_accounts ... FAILED
 test the_way_back_after_the_question_shows_the_screen_under_once ... FAILED
 test a_card_that_fails_shows_no_success ... FAILED
+    a_range_of_accounts: assertion `left == right` failed: the first account is written, the second is asked of the user
+    the_ways_of_a_range_with_files_there: assertion `left == right` failed
     a_file_that_is_there_already_is_asked_about: crawl.013: nothing is written before the answer
     the_mnemonic_in_plaintext_is_the_first_word: assertion `left == right` failed
-    a_range_of_accounts: assertion `left == right` failed: the first account is written, the second is asked of the user
     the_way_back_after_the_question_shows_the_screen_under_once: assertion `left == right` failed
     a_card_that_fails_shows_no_success: assertion `left == right` failed
-test result: FAILED. 5 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
-  killed by a memory ceiling during this mutant: 0
+test result: FAILED. 6 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+  no test was killed by the ceiling
 === MU6: the alert of an error cannot be left (its OK refused) (in rust/model/src/lib.rs)
+test what_the_legacy_refuses_writes_nothing ... FAILED
 test without_a_card_the_legacy_refuses_as_it_does ... FAILED
+    what_the_legacy_refuses_writes_nothing: OK was refused: no transition for "click" in state "dyn.error"
     without_a_card_the_legacy_refuses_as_it_does: OK was refused: no transition for "click" in state "dyn.error"
-test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
-  killed by a memory ceiling during this mutant: 0
+test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+  no test was killed by the ceiling
 === MU7: the card answers file_exists for a row that saves nothing (the keystore of the flash) (in rust/model/src/lib.rs)
 test the_flag_of_the_card_is_the_card_s_only_where_the_row_saves ... FAILED
     the_flag_of_the_card_is_the_card_s_only_where_the_row_saves: assertion `left == right` failed
-test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
-  killed by a memory ceiling during this mutant: 0
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+  no test was killed by the ceiling
 === MU8: the loop of a range has no end of its own (the bound of the files of one save put out) (in rust/model/src/saves.rs)
+test what_the_legacy_refuses_writes_nothing ... FAILED
 test a_range_too_large_is_refused_by_the_card ... FAILED
+    what_the_legacy_refuses_writes_nothing: assertion `left == right` failed: the files are the first 1024 accounts, and no more
     a_range_too_large_is_refused_by_the_card: assertion `left == right` failed: the model stops before the card does
-test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
-  killed by a memory ceiling during this mutant: 0
+test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+  no test was killed by the ceiling
 === MU5: the failure of the card shown as success (the error swallowed) (in rust/model/src/saves.rs)
 test a_card_that_fails_shows_no_success ... FAILED
 test a_range_too_large_is_refused_by_the_card ... FAILED
@@ -76,7 +88,22 @@ test without_a_card_the_legacy_refuses_as_it_does ... FAILED
     a_card_that_fails_shows_no_success: assertion `left == right` failed: crawl.013: Unknown error: the card is full
     a_range_too_large_is_refused_by_the_card: assertion `left == right` failed: three files were asked of the card, one at a time
     without_a_card_the_legacy_refuses_as_it_does: assertion `left == right` failed: divergence.bip85_wif_title
-test result: FAILED. 7 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
-  killed by a memory ceiling during this mutant: 0
+test result: FAILED. 9 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+  no test was killed by the ceiling
+=== MU9: an index of BIP-85 cut to what fits (2^32+1 derived as 1 and written under its own name) (in rust/model/src/saves.rs)
+test what_the_legacy_refuses_writes_nothing ... FAILED
+    what_the_legacy_refuses_writes_nothing: assertion `left == right` failed
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+  no test was killed by the ceiling
+=== MU10: a range not refused whole before its first file (its last account from 2^31 on) (in rust/model/src/saves.rs)
+test what_the_legacy_refuses_writes_nothing ... FAILED
+    what_the_legacy_refuses_writes_nothing: assertion `left == right` failed: 0 to 2147483648, Cold Card (json)
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+  no test was killed by the ceiling
+=== MU11: a range in the format of Cold Card without its card says the line of the mount (in rust/model/src/saves.rs)
+test saves::tests::the_errors_are_the_legacy_s_lines ... FAILED
+    saves::tests::the_errors_are_the_legacy_s_lines: assertion `left == right` failed
+test result: FAILED. 73 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+  no test was killed by the ceiling
 === restored: 0 changes in rust/model/src/saves.rs rust/model/src/lib.rs, 0 files with a mutation
-=== mutants without evidence: 0 of 8
+=== mutants without evidence: 0 of 11

@@ -1,0 +1,15 @@
+- identity: PASS in 0 s
+- recover: PASS in 0.077 s
+- export: PASS in 0.156 s
+- card: PASS in 1.08 s
+- export-more: PASS in 0.37 s (a defect the port had, taken by #40)
+- derivation: PASS in 0.195 s (a defect the port had, taken by #42)
+- passphrase: PASS in 0.114 s (a defect the port had, taken by #51)
+- session: PASS in 0.135 s (a defect the port had, taken by #40)
+- reset: PASS in 0.103 s
+- generate: PASS in 1.564 s: 8f3cb68d
+- again: PASS in 0.157 s
+- words24: PASS in 0.279 s
+PASS: journey.json and console.log are in /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/journey
+/home/ubuntu/specte-virt/worktrees/specte-rs-storage/rust/board/tools/journey.py:370: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  lit = [max(column.crop((0, y, column.width, y + 1)).getdata()) > 96 for y in range(height)]

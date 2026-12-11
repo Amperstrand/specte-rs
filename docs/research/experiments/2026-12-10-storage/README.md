@@ -1,17 +1,25 @@
 # The card is a file: the port writes what the legacy writes, and the suites prove it
 
-Date: 2026-12-10 (lane `storage`, one shot, on the host ai-legion-small; no board was touched).
-Issues: #136 (steps 2 and 3 of its plan), #54 (milestone 2), #171 (the BIP-85 of the firmware),
-#177 (the way back from an alert of a save), #172 (the pull request of the lane). The runs were
-made on the branch `board/storage-seam` at `cf3812d`, with a build directory of its own.
+Date: 2026-12-10 and 11 (lane `storage`, one shot, on the host ai-legion-small; no board was
+touched). Issues: #136 (steps 2 and 3 of its plan), #54 (milestone 2), #171 (the BIP-85 of the
+port), #172 (the pull request of the lane), #177 and #188 (the way back from an alert of a
+save), #193 (a test that grew to 19.9 GB), #194 (the alert of an error), #196 (the obligations
+ledger and the lines of the card), #197 (the numeric screens of the legacy).
+
+**Where the numbers come from.** One run of `evidence.sh` at `51343b8` (with `main` at
+`10afdce` merged), every build and every test under a memory ceiling: the four story suites,
+the journeys, A/B/A, the checks and the mutants. `host-checks.txt` was made again after the
+last change to the scripts (sources unchanged): it names its own head. `run-final.log` is
+the log of the run.
 
 ## Question
 
-The five stories that save a file passed on `main` with a loopback that said a card was present
-and wrote nothing (`2026-12-10-virtual-board.md`): the suites proved the screens, not the
-storage. With a storage behind the seam and a card that is a FAT image, three things are asked:
+The five stories that save a file passed on `main` with a loopback that said a card was
+present and wrote nothing (`2026-12-10-virtual-board.md`): the suites proved the screens, not
+the storage. With a storage behind the seam and a card that is a FAT image, three things are
+asked:
 
-1. Do both story suites pass on the loopback with the real wallet **and a card**, none skipped?
+1. Do the story suites pass on the loopback with the real wallet **and a card**, none skipped?
 2. Is what is in the image afterwards what the legacy writes: its names, its bytes?
 3. Does a test that reads the file fail where nothing was written?
 
@@ -19,136 +27,191 @@ storage. With a storage behind the seam and a card that is a FAT image, three th
 
 - **The seam.** `Storage` in `rust/model/src/storage.rs` (present, list, exists, read, write,
   remove; every call answers an error that says what happened). The two flags of the card
-  (`sd_absent`, `file_exists`) are answered by the card when a guard reads them. The write is an
-  effect of the row the legacy writes in (`rust/model/src/saves.rs`): one function per save
-  names the file, cited to the file and line of the legacy, and the same function names the file
-  of the write.
-- **The card.** `rust/board/card`: `fatfs` 0.3.6 over a block device; on the host the device is
-  the image file. The loopback takes `--sd=<image>`; `loopback_console.py --sd IMAGE --sd-keep
-  DIR` gives every device a copy of the image, so that a fresh device has a fresh card.
+  (`sd_absent`, `file_exists`) are answered by the card when a guard reads them. The write is
+  an effect of the row the legacy writes in (`rust/model/src/saves.rs`): one function per
+  save names the file, cited to the file and line of the legacy, and the same function names
+  the file of the write.
+- **The card.** `rust/board/card`: `fatfs` 0.3.6 over a block device; on the host the device
+  is the image file. A file is written under a temporary name and put under its own once it
+  is whole on the device. The loopback takes `--sd=<image>`; `loopback_console.py --sd IMAGE
+  --sd-keep DIR` gives every device a copy of the image, so that a fresh device has a fresh
+  card.
 - **What reads an image is never the port.** `rust/board/tools/sdcard.py`: `make` (`mkfs.vfat
   -I`: raw, as the legacy mounts its card), `list`, `cat`, `put`, `get` (`mtools`), `fsck`
   (`fsck.fat -n`).
 - **The expectations are the legacy's own.** `rust/board/tools/legacy_files.py` runs the
   functions of the legacy under CPython, from its tree (`Descriptor.branch`, `add_checksum`,
-  `XpubApp._dump_account`, `bip85.derive_*` of the embit the firmware vendors), with a keystore
-  that answers what the legacy's keystore answers for the test mnemonic. For a key made on the
-  device the bytes cannot be known in advance: there the form of the file is checked
-  (`verify_run.py`: the checksum of BIP-380, every key decodes and sits at its depth and index,
-  the mnemonic is one BIP-39 accepts).
-- **Three kinds of runs**, each kept here:
-  1. both suites through `tools/run_stories.py` against the console with a card
+  `XpubApp._dump_account`, `bip85.derive_*` of the embit the firmware vendors, imported from
+  the tree and never from an embit installed on the host), with a keystore that answers what
+  the legacy's keystore answers for the test mnemonic. For a key made on the device the bytes
+  cannot be known in advance: there the form of the file is checked (`verify_run.py`: the
+  checksum of BIP-380, every key decodes and sits at its depth and index, a mnemonic is one
+  BIP-39 accepts).
+- **The runs**, each kept here and made by `evidence.sh`:
+  1. the four story suites through `tools/run_stories.py` against the console with a card
      (`run_suites.sh`), then `verify_run.py` on the card of every story;
-  2. A/B/A on the five stories (`run_aba.sh`): A is `main` at `2a6c24c` in a plain copy, with
+  2. the journeys on the loopback, the one of the card included (`journey.py --card`);
+  3. A/B/A on the five stories (`run_aba.sh`): A is `main` at `2a6c24c` in a plain copy, with
      its loopback changed in the copy alone to answer `"sd": true`; B is the head;
-  3. mutations: the write put out, the file left under its temporary name, a newline added,
-  the question before a file removed, the failure of the card swallowed
-     (`mutation-model.txt`, `mutation-device.txt`).
-- And beside them: `cargo test -p specte-model`, `-p specte-wallet`, `-p specte-crypto`;
-  `cargo host-test` and `cargo build` in `rust/board`; the Python tests of the tools of the
-  board (`host-checks.txt`); the journey of the card (`journey-card.json`).
+  4. the mutants (`mutate_model.sh`, `mutate_device.sh`, `mutate_bip85.sh`);
+  5. every check (`checks.sh`).
+- `legacy_root.sh` makes the tree of the legacy as the tools read it (`SPECTER_LEGACY_ROOT`);
+  `ceiling.sh` is what every script sources to run under a memory ceiling, or refuse.
 
 ## Result
 
-### 1. Both suites, with the real wallet and a card (`suite-recorded.log`, `suite-edges.log`)
+### 1. The four story suites, with the real wallet and a card (`suite/`)
 
-| run | suite | stories | pass | skipped | fail | steps judged | cards wrong |
-|---|---|---|---|---|---|---|---|
-| head `cf3812d`, wallet and card | `recorded` | 38 | 38 | 0 | 0 | 256 | 0 of 38 |
-| head `cf3812d`, wallet and card | `edges` | 59 | 59 | 0 | 0 | 383 | 0 of 59 |
-| `main` `cd4e6de`, wallet, no card (the note of the morning) | `recorded` | 38 | 35 | 3 | 0 | 253 | |
-| `main` `cd4e6de`, wallet, no card (the note of the morning) | `edges` | 59 | 57 | 2 | 0 | 380 | |
+| suite | stories | pass | skipped | fail | cards wrong |
+|---|---|---|---|---|---|
+| `recorded` | 38 | 38 | 0 | 0 | 0 of 38 |
+| `edges` | 59 | 59 | 0 | 0 | 0 of 59 |
+| `wallet_types` | 4 | 4 | 0 | 0 | 0 of 4 |
+| `ways_back` | 9 | 9 | 0 | 0 | 0 of 9 |
 
-97 stories, 0 skipped, 0 fail. The three and the two that were skipped are the card: they run
-now, and each leaves one file on its card (`suite-cards.txt` has the listing of every card;
-`suite-cards.json` what was checked):
+110 stories, 0 skipped, 0 fail (`suite/verify.txt`; the logs are `suite/<suite>.log`, the
+listing of every card `suite/<suite>-cards.txt`, what was checked of each
+`suite/<suite>-cards.json`; `suite/loopback.sha256` is the binary that was driven). On
+`main` at `cd4e6de`, without a card, the three and the two that were skipped are these very
+stories: they run now, and each leaves one file on its card:
 
 | story | what it saves | the file on its card | bytes |
 |---|---|---|---|
 | `crawl.013` | the descriptor of the wallet `Default` | `Default.json` | 188 |
-| `crawl.019` | a mnemonic of BIP-85, 12 words, index 1 | `bip85-<fingerprint>-mnemonic-12-1.txt` | 72 to 74 |
-| `crawl.020`, `edge.007` | one key, `m/84h/1h/0h` | `<fingerprint>-84h-1h-0h.txt` | 111 |
+| `crawl.019`, `ways_back.bip85_mnemonic_saved` | a mnemonic of BIP-85, 12 words, index 1 | `bip85-<fingerprint>-mnemonic-12-1.txt` | 68 and 82 in these runs |
+| `crawl.020`, `edge.007` | one key, `m/84h/1h/0h` | `<fingerprint>-84h-1h-0h.txt` | 131 |
 | `edge.036` | every key of the account 0, Specter-DIY | `specter-diy-<fingerprint>-0-all.txt` | 798 |
+| `ways_back.bip85_wif_saved` | a WIF of BIP-85, index 1 | `bip85-<fingerprint>-wif-1.txt` | 52 |
+| `ways_back.bip85_xprv_saved` | an xprv of BIP-85, index 1 | `bip85-<fingerprint>-xprv-1.txt` | 111 |
+| `ways_back.bip85_entropy_saved` | 32 bytes of entropy of BIP-85 | `bip85-<fingerprint>-hex-32-0.txt` | 64 |
+| `ways_back.mnemonic_saved` | the mnemonic in plaintext | `<first word>.txt` | 74 |
 
-Every other card is empty; every card is clean for `fsck.fat -n`; no `<name>.tmp` is left.
+Every other card is empty; every card is clean for `fsck.fat -n`; no temporary file is left.
+The key of these stories is made on the device, so their files are checked for their form.
 
 ### 2. The bytes are the legacy's (fixed key: the test mnemonic)
 
 `rust/board/tools/test_sdcard.py` and the journey of the card drive the loopback with the real
-wallet, load the test mnemonic, and read the image back with the DOS tools. Seven files, each
-equal, byte for byte, to what the legacy's functions write (`journey-card/card/`):
+wallet, load the test mnemonic, and read the image back with the DOS tools. Nine files in the
+journey of the card (`journey/`), each equal, byte for byte, to what the legacy's functions
+write, and four more in the test of a range of accounts:
 
 | file | bytes | made by |
 |---|---|---|
 | `Default.json` | 188 | `Descriptor.branch(0)`, `add_checksum`, the object of `export_menu` |
 | `specter-diy-73c5da0a-0-all.txt` | 798 | `XpubApp._dump_account`, six lines |
 | `ckcc-73c5da0a-0-all.json` | 1,981 | `XpubApp._dump_account`, the JSON of Cold Card |
-| `73c5da0a-84h-1h-0h.txt` | 111 | the key of the screen, `tpub…` |
+| `73c5da0a-84h-1h-0h.txt` | 131 | the key of the screen: the origin, then the key in the version SLIP-132 gives its account type |
 | `bip85-73c5da0a-mnemonic-12-1.txt` | 73 | `bip85.derive_mnemonic` |
 | `bip85-73c5da0a-wif-1.txt` | 52 | `bip85.derive_wif` |
+| `bip85-73c5da0a-xprv-1.txt` | 111 | `bip85.derive_xprv` |
+| `bip85-73c5da0a-hex-32-1.txt` | 64 | `bip85.derive_hex` |
 | `abandon.txt` | 93 | the words of the mnemonic |
+| `specter-diy-73c5da0a-1-3.txt`, `ckcc-73c5da0a-{1,2,3}-all.json` | | `_dump_account` for each account of a range |
 
 The wallet's answers are held to the same files in Rust (`rust/crypto`,
 `the_files_are_the_legacy_s`, against `rust/crypto/tests/files-of-the-legacy/`). No newline
 where the legacy writes none; one after every line of the account file of Specter-DIY.
+
+The twelve journeys pass (`journey-run.log`): identity, recover, export, **card**, export-more,
+derivation, passphrase, session, reset, generate, again, words24.
 
 ### 3. A/B/A on the five stories (`aba/`)
 
 | run | the five stories | files in their cards |
 |---|---|---|
 | A1: `main` at `2a6c24c`, its loopback saying `"sd": true` | 5 pass | 0 |
-| B: the head `cf3812d`, with an image | 5 pass | 5 |
+| B: the head `51343b8`, with an image | 5 pass | 5 |
 | A2: `main` again | 5 pass | 0 |
 
-`aba/binaries.txt` has the SHA-256 of the two loopbacks. The copy of `main` is `git archive
+`aba-run.log` has the SHA-256 of the two loopbacks. The copy of `main` is `git archive
 2a6c24c` under a directory of work, not a worktree; its loopback differs from the one built
 from `main` by one word (`"sd": false` made `true`), and by nothing else.
 
 The stories pass in A and in B alike: they judge screens. The check of the files tells them
 apart.
 
-### 4. Mutations (`mutation-model.txt`, `mutation-device.txt`; `mutate_model.sh` makes the first)
+### 4. Mutations (`mutation-model.txt`, `mutation-device.txt`, `mutation-bip85.txt`)
 
-Each mutation was made in the source, the tests were run, and the source was put back; the
-last line of each log is the run on the source as it is.
+Each mutant is made in the source, the tests are run, and the source is put back from git;
+the last block of each log is the run on the source as it is. A mutant is no evidence if its
+anchor is not found, if it does not compile, or if a test grows under it and the ceiling
+kills it: the script says so, counts it, and exits 1. None of the 21 is.
 
-| mutation | `rust/model/tests/storage.rs` (7) | the card crate (7) | `test_sdcard.py` (9) | the journey of the card | the five stories |
-|---|---|---|---|---|---|
-| **MU1**: the write put out (its call commented) | 6 fail; and the journal of the stand-ins says 7 stories pass through fewer | (not its code) | 5 fail | **FAIL**: `DosFailed: mtype could not read Default.json` | **5 pass, 0 files in their cards** |
-| **MC1**: the file left under `<name>.tmp` (no rename) | | 5 fail | 2 fail: `test_every_save_writes_the_file_of_the_legacy`, `test_the_second_save_asks_and_cancel_keeps_the_old_bytes` | **FAIL**: the same error | **5 pass**, 5 files named `*.tmp` |
-| **MC2**: a newline written after the content | 3 fail | 5 fail | 2 fail (the same two) | **FAIL**: `the_files_are_the_legacy_s_under_its_names`, `the_bytes_are_the_legacy_s` | 5 pass |
-| MU2: the name of the mnemonic of BIP-85 says `words` for `mnemonic` | 2 fail | | | | |
-| MU3: a newline after the content (in the model) | 3 fail | | | | |
-| MU4: no question before a file that is there | 4 fail | | | | |
-| MU5: the failure of the card swallowed (a success shown) | 2 fail | | | | |
-| none (the source as it is) | 7 pass | 7 pass | 9 pass | PASS | 5 pass, 5 files |
+**The model** (`mutate_model.sh`, at `51343b8`): the tests of the storage are 12.
+
+| mutant | tests that fail |
+|---|---|
+| **MU1**: the write put out | 10 of 12, and the replay of the stories |
+| MU2: the name of the mnemonic of BIP-85 says `words` | 3 |
+| MU3: a newline after the content | 4 |
+| MU4: no question before a file that is there | 6 |
+| MU6: the alert of an error cannot be left | 2 |
+| MU7: the card answers `file_exists` for a row that saves nothing | 1 |
+| **MU8**: the end of its own that a range has, put out | 2, on their counts: no test grows |
+| **MU5**: the failure of the card shown as success | 3 |
+| MU9: an index of BIP-85 cut to what fits | 1 |
+| MU10: a range not refused whole before its first file | 1 |
+| MU11: a range in Cold Card without its card says the line of the mount | the unit test of the lines |
+
+**The card** (`mutate_device.sh`): the tests of the crate are 9, those of the tools 11.
+
+| mutant | the card crate | `test_sdcard.py` | the journey of the card |
+|---|---|---|---|
+| **MD1**: the write put out | 7 fail | 7 fail | **FAIL**: `DosFailed: mtype could not read Default.json` |
+| **MD2**: the file stays under its temporary name | 6 fail | 3 fail, 1 error | **FAIL**: the same error |
+| **MD3**: a newline after the bytes | 6 fail | 4 fail | **FAIL**: `the_files_are_the_legacy_s_under_its_names`, `the_bytes_are_the_legacy_s` |
+| MD5: the card says a file is not there | 4 fail | 3 fail | pass |
+| MD4: no room is not said before anything is written | 1 fail | 1 fail | pass |
+| none (the source as it is) | 9 pass | 11 pass | pass |
+
+**The BIP-85** (`mutate_bip85.sh`): five mutants of `rust/wallet/src/bip85.rs` (the HMAC keyed
+with another message, the halves of the xprv swapped, the mnemonic under the application of
+the xprv, the WIF from the second half, a byte of hex in uppercase); each fails 3 or 4 of the
+5 tests of the module, and each is seen by `the_crate_of_the_ecosystem_derives_the_same`.
 
 The tests that read a file fail for every mutation that changes a file, and the journey of the
-card fails with it. The five stories pass under MU1, MC1 and MC2 as under the source as it
-is: they judge screens.
-
-Under MU1 the journal of the stand-ins says it too: with the write gone the memory card has
-no line to write, and seven stories pass through fewer stand-ins than
-`rust/model/tests/fallbacks.json` keeps.
-
-A mutation that does not compile is no evidence: the script says so and goes on (a first MU2,
-which dropped an argument of a `format!`, was refused by the compiler).
+card fails with it. The five stories pass under every mutant of the card as under the source:
+they judge screens.
 
 ### 5. The negative ways (`test_sdcard.py`)
 
 Without `--sd`: `!status` says `"sd": false`, and each save ends in the error of the legacy
-(`Wallet error`, `Application error`, `Unknown error`, `Keystore error`). A damaged boot sector:
-the card is there, every save ends in `Unknown error`, and the image is unchanged, byte for
-byte. A card filled from the host: `Unknown error`, no file, the volume clean. A card told to
-fail between the question and the write (`--sd-fail=1`): "Overwrite?" is asked, Confirm ends in
-`Unknown error`, and the old file is as it was. A file that is there already: "Overwrite?" is
-asked before anything is written; Cancel keeps the old bytes.
+(`Wallet error`, `Application error`, `Unknown error`, `Keystore error`); OK on it returns to
+the main menu. A damaged boot sector: the card is there, every save ends in `Unknown error`,
+and the image is unchanged, byte for byte. A card filled from the host: `Unknown error`, no
+file, the volume clean. A root directory that is full (FAT12 and FAT16 hold a fixed count of
+entries): a new file is refused with "the card is full", and a file the card holds is
+replaced, as the legacy truncates it where it is. A card told to fail between the question
+and the write (`--sd-fail=1`): "Overwrite?" is asked, Confirm ends in `Unknown error`, and the
+old file is as it was. A file that is there already: "Overwrite?" is asked before anything is
+written; Cancel keeps the old bytes. A range of accounts, 3 to 1 and 1 to 3: one file in the
+format of Specter-DIY, three in the format of Cold Card, the bytes of the legacy.
+
+### 6. Every check (`host-checks.txt`, `checks.sh`)
+
+`cargo test --workspace` in `rust/`; `cargo host-test` in `rust/board`; the firmware builds
+for the board; the example of the device builds for the host; the 94 tests of the tools of the
+board (1 skipped: a seat of the bench); `tools/validate_spec.py`: integrity errors 0, stories
+failed 0/141; what is generated is what the tools write (`compile_spec`, `gen_robot`,
+`legacy_map` answer "up to date" to `--check`). `tools/gen_port_map.py --check` cannot check
+without the outputs of the gate, which this lane does not run.
+
+## The growth of a test (#193)
+
+On 2026-12-10 the binary of the tests of the storage grew to 19.9 GB on the host, which was
+rebooted at the owner's word. Two causes: a mutation left in the tree by a run cut short and
+committed unseen (`e6d81e7`: the write of a save no longer answered its error), and a loop
+whose end was the card's alone. What holds it, and the logs under a ceiling of 2G, are in
+`growth/README.md`: at `e6d81e7` the binary is killed at 2022 MiB; with the fix (`5265257`)
+the ten tests of then pass in 0.77 s and it holds 12 MiB at most. Every script of this
+directory runs under a ceiling or refuses (`ceiling.sh`).
 
 ## What this says
 
-1. **A success screen now stands for a file.** On the port, each of the five stories leaves the
-   file the legacy names, and the bytes are the legacy's where the key is known.
-2. **Milestone 2 is reached in the virtual loopback, the card included**: 97 of 97 stories,
+1. **A success screen now stands for a file.** On the port, each of the ten stories that save
+   leaves the file the legacy names, and the bytes are the legacy's where the key is known.
+2. **Milestone 2 is reached in the virtual loopback, the card included**: 110 of 110 stories,
    none skipped, with the wallet and a card.
 3. **The suites alone cannot tell a storage from its screen** (A and B pass alike). What tells
    is a test that reads the card with a tool that is not the port. The journey of the card and
@@ -162,52 +225,81 @@ asked before anything is written; Cancel keeps the old bytes.
 ## What it does not say
 
 - **Nothing of the board.** The card is a file on a host. The slot of the board has no backend
-  (`fatfs` without `std` needs a nightly toolchain; the BSP has no driver of the slot: #172).
+  (the third change of the brief was not made: `fatfs` without `std` needs a nightly
+  toolchain, and the BSP has no driver of the slot). The firmware has the absent card: a save
+  on the board shows the error of the legacy, never a success with nothing written.
 - **The bytes are the legacy's for the test mnemonic alone.** For a key made on the device the
   files are checked for their form and their consistency, not against the key: the legacy's
   functions need the words, and the stories mask them.
 - **The card as a host is not ported.** "Open SD card file" still answers "No matching files
-  found on the SD card" whatever the card holds: every card is empty when a story begins, so
-  the answer is true in these runs, and it would be false on a card with a `.psbt`, `.txt` or
-  `.json` file (the import and the signed file of `src/hosts/sd.py` are another unit).
+  found on the SD card" whatever the card holds. Every card is empty when a story begins, so
+  the answer is true in these runs; a session that saves a file and then opens the card would
+  see the difference. `Storage::list`, `read` and `remove` are there for it; the import and
+  the signed file of `src/hosts/sd.py` are another unit.
+- **One run of each.** The figures are those of these runs, on this host, on this day.
 
 ## Limits
 
-- The files carry no time: `fatfs` writes `1980-00-00 0:00` (its default `TimeProvider`), where
-  the legacy stamps the clock of the device.
-- The port shows the screen under an alert of a save twice on the way back (#177): the drives
-  of the card take the extra tap.
+- **The journal of the stand-ins owes more, and the ledger does not read it** (#196). Twelve
+  stories pass through more stand-ins than on `main`, and three kinds of stand-in have no
+  class in `tools/obligations.py`, whose `--check` refuses this tree. For the owner.
+- The files carry no time: `fatfs` writes `1980-00-00 0:00` (its default `TimeProvider`),
+  where the legacy stamps the clock of the device.
 - The alert of BIP-85 says `{{Mnemonic|Data}} is saved as`: the prose alternation of the spec,
   printed as it is; the legacy says `Mnemonic` or `Data`. Not changed here.
-- The state `error` of the model shows the title of the error alone, where the legacy shows its
-  message too: every error row of the spec, not the card's.
+- The spec model shows the alert of an error with Back and no way out of it, where the legacy
+  shows OK and returns to the main menu (#194). The Rust model does what the legacy does.
+- The numeric screens of the legacy refuse a number from 2^31 on, and the spec has no row for
+  it (#197): the Rust model refuses at the save, with the line of the legacy, and writes
+  nothing; the screens before the save are shown all the same.
+- A range has an end of its own in the port, `FILES_OF_ONE_SAVE` (1024 files; #193). The bound
+  is the port's and not the legacy's: past it the save ends with the line of a card that has
+  no room, where the legacy would go on. It is above what the root directory of a FAT12 or
+  FAT16 card holds.
+- Past that bound, and on a card that is full, the port says `Unknown error: the card is
+  full`; by its `handle_exception` (src/specter.py:145-154) the legacy shows the alert of an
+  error it did not expect, with the traceback of the exception (`OSError`). Read in the
+  source: no card was filled at the board.
 - `tools/gen_port_map.py --check` cannot check without the outputs of a gate, which this lane
-  does not run; `tools/legacy_map.py --check` says `STALE` (the three prompts added to the spec
-  are unmapped in `port/map.json` until the gate regenerates the port map). Both files are left
-  as they are.
-- One run of each: the figures are those of these runs, on this host, on this day.
-- **The seam costs flash.** The firmware, release, the profile of the board (`host-checks.txt`):
-  with the wallet 1,654,892 bytes of text where `main` at `2a6c24c` has 1,621,564 (+33,328);
-  442,176 are left of the 2 MiB. The firmware has the absent card: the slot of the board has no
-  backend, and a save on the board shows the error of the legacy, never a success with nothing
-  written.
+  does not run; `port/map.json` is as `main` leaves it.
+
+## The flash
+
+The firmware, release, the profile of the board (`host-checks.txt`; text, data, bss, and what
+is left of the 2,097,152 bytes of the chip):
+
+| firmware | this branch, `51343b8` | `main` at `10afdce` | the lane costs |
+|---|---|---|---|
+| the recorded answers | 875,508, 80, 7,920: 1,221,564 left | 847,056, 80, 7,904: 1,250,016 left | +28,452 |
+| with the wallet | 1,740,888, 84, 8,400: 356,180 left | 1,705,420, 84, 8,384: 391,648 left | +35,468 |
+
+(`main` was built for this table in a directory of its own, with the same toolchain and the
+same profile.)
+
+## The files
+
+| file | what it holds |
+|---|---|
+| `evidence.sh` | the run of everything at a committed head, under ceilings |
+| `ceiling.sh` | what the scripts source: `ceiling_needed`, `under`, `ceiling_kept`, `left_running` |
+| `run_suites.sh`, `verify_run.py`, `suite/` | the four story suites with a card, and what every card holds |
+| `journey-run.log`, `journey/` | the twelve journeys; the nine files of the journey of the card |
+| `run_aba.sh`, `aba-run.log`, `aba/` | A/B/A on the five stories |
+| `mutate_model.sh`, `mutate_device.sh`, `mutate_bip85.sh`, `mutation-*.txt` | the mutants and what each fails |
+| `checks.sh`, `host-checks.txt` | every check of the lane |
+| `growth.sh`, `growth/` | the test that grew (#193), and `growth/README.md` |
+| `legacy_root.sh` | the tree of the legacy as the tools read it |
 
 ## Reproduce
 
-From the checkout, with `mkfs.vfat`, `mtools` and `fsck.fat` on the host, and
-`SPECTER_LEGACY_ROOT` naming the tree of the legacy (its `f469-disco/libs/common/embit/src` and
-its `src`):
+From the root of a checkout, with `mkfs.vfat`, `mtools` and `fsck.fat` on the host:
 
-    .venv/bin/python -m unittest discover -s rust/board/tools -p 'test_*.py'
-    .venv/bin/python rust/board/tools/journey.py --loopback --real --card --no-core --out build/journey-card
-    docs/research/experiments/2026-12-10-storage/run_suites.sh . build/storage-run <label>
-    docs/research/experiments/2026-12-10-storage/verify_run.py --keep build/storage-run/<label>/recorded --suite recorded
-    docs/research/experiments/2026-12-10-storage/verify_run.py --keep build/storage-run/<label>/edges --suite edges
+    docs/research/experiments/2026-12-10-storage/legacy_root.sh     # SPECTER_LEGACY_ROOT
+    SPECTER_LEGACY_ROOT=<it> docs/research/experiments/2026-12-10-storage/evidence.sh <label>
+
+and alone:
+
+    SPECTER_LEGACY_ROOT=<it> .venv/bin/python -m unittest discover -s rust/board/tools -p 'test_*.py'
+    SPECTER_LOOPBACK=<the example built for the host> .venv/bin/python rust/board/tools/journey.py --loopback --real --card --no-core --out build/journey
+    docs/research/experiments/2026-12-10-storage/run_suites.sh . build/suites <label>
     docs/research/experiments/2026-12-10-storage/run_aba.sh . build/aba 2a6c24c <label>
-
-## Next
-
-- The backend of the slot of the board (#172 says what it needs): then the journeys and both
-  suites on the board with a card in it (#39, #54).
-- The card as a host: the import of a transaction and the signed file back (`src/hosts/sd.py`).
-- #177, and the three limits above, each a small change to the spec with a test beside it.

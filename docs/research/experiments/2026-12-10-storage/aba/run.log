@@ -1,5 +1,0 @@
-A1-main-final: /tmp/opencode/storage/ab/A1-main-final/recorded.log:3 /tmp/opencode/storage/ab/A1-main-final/edges.log:2  | files in the cards: 0
-B-head-final: /tmp/opencode/storage/ab/B-head-final/recorded.log:3 /tmp/opencode/storage/ab/B-head-final/edges.log:2  | files in the cards: 5
-A2-main-final: /tmp/opencode/storage/ab/A2-main-final/recorded.log:3 /tmp/opencode/storage/ab/A2-main-final/edges.log:2  | files in the cards: 0
-fb38f58f9543ac0f54a5498f2a693096bafe757e64f52cd07b3c2c2bd59a670e  /tmp/opencode/storage/ab/target/x86_64-unknown-linux-gnu/debug/examples/loopback
-965399f12c8389553bb230ae266d18f4f96d2dbcaa0f37876baaa1087c0963c2  /home/ubuntu/specte-virt/target/storage/x86_64-unknown-linux-gnu/debug/examples/loopback

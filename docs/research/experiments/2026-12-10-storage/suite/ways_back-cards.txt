@@ -1,0 +1,59 @@
+== ways_back.bip85_mnemonic_saved (0002.img)
+Directory for ::/
+
+BIP85-~1 TXT        82 1980-00-00   0:00  bip85-3c967838-mnemonic-12-1.txt
+        1 file                   82 bytes
+                          8 355 840 bytes free
+
+== ways_back.bip85_wif_saved (0003.img)
+Directory for ::/
+
+BIP85-~1 TXT        52 1980-00-00   0:00  bip85-881369f5-wif-1.txt
+        1 file                   52 bytes
+                          8 355 840 bytes free
+
+== ways_back.bip85_xprv_saved (0004.img)
+Directory for ::/
+
+BIP85-~1 TXT       111 1980-00-00   0:00  bip85-2ea57bae-xprv-1.txt
+        1 file                  111 bytes
+                          8 355 840 bytes free
+
+== ways_back.bip85_entropy_saved (0005.img)
+Directory for ::/
+
+BIP85-~1 TXT        64 1980-00-00   0:00  bip85-7e3e6638-hex-32-0.txt
+        1 file                   64 bytes
+                          8 355 840 bytes free
+
+== ways_back.mnemonic_saved (0006.img)
+Directory for ::/
+
+PILL     TXT        74 1980-00-00   0:00  pill.txt
+        1 file                   74 bytes
+                          8 355 840 bytes free
+
+== ways_back.rename_back (0007.img)
+Directory for ::/
+
+No files
+                          8 357 888 bytes free
+
+== ways_back.rename_done (0008.img)
+Directory for ::/
+
+No files
+                          8 357 888 bytes free
+
+== ways_back.delete_cancel (0009.img)
+Directory for ::/
+
+No files
+                          8 357 888 bytes free
+
+== ways_back.delete_confirm (0010.img)
+Directory for ::/
+
+No files
+                          8 357 888 bytes free
+

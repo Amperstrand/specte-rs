@@ -86,5 +86,5 @@ PORTS=""
 for port in 7101 7102 7103 7104 7105; do
   ss -ltn 2>/dev/null | awk '{ print $4 }' | grep -q -E "[:.]$port\$" && PORTS="$PORTS $port"
 done
-echo "loopback(s) of the lane: $(pgrep -f "[s]torage-scratch/evidence/.*loopback|[t]arget/storage/.*loopback" | wc -l), consoles of the lane: $(pgrep -f "[s]pecte-rs-storage/.venv/bin/python rust/board/tools/loopback_console.py" | wc -l), a console left on a port:${PORTS:- none}" | tee -a "$HERE/run-$LABEL.log"
+echo "left running by this session (the loopback, its console, the simulator of the legacy): $(left_running | head -3 | tr '\n' ';') ; a console left on a port:${PORTS:- none}" | tee -a "$HERE/run-$LABEL.log"
 [ -z "$PORTS" ]

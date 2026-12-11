@@ -1,0 +1,25 @@
+== evidence of 51343b8, label final, 2026-12-10T23:43:59Z: started
+== 1. the story suites with the real wallet and a card (2026-12-10T23:43:59Z)
+recorded: 38 stories, 38 pass, 0 skipped, 0 fail; board: {'sd': True}; recorded/run.log
+edges: 59 stories, 59 pass, 0 skipped, 0 fail; board: {'sd': True}; edges/run.log
+wallet_types: 4 stories, 4 pass, 0 skipped, 0 fail; board: {'sd': True}; wallet_types/run.log
+ways_back: 9 stories, 9 pass, 0 skipped, 0 fail; board: {'sd': True}; ways_back/run.log
+done final (some run ended otherwise than well: 0; a console left on a port: none)
+== 2. the journeys, the one of the card included (2026-12-10T23:52:03Z)
+journeys exit 0: 12 pass, 0 fail; PASS: journey.json and console.log are in /home/ubuntu/spect
+== 3. A/B/A on the five stories that save (A: the base 2a6c24c with its loopback made to say a card is there) (2026-12-10T23:52:08Z)
+1
+1
+A1-main-final: /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/A1-main-final/recorded.log:3 /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/A1-main-final/edges.log:2  | files in the cards: 0 | exit 0
+B-head-final: /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/B-head-final/recorded.log:3 /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/B-head-final/edges.log:2  | files in the cards: 5 | exit 0
+A2-main-final: /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/A2-main-final/recorded.log:3 /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/A2-main-final/edges.log:2  | files in the cards: 0 | exit 0
+bf8a7cc7293a267d23ca5b19671fc20368229d1e16be177d0cbff0a736addf1b  /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/target/x86_64-unknown-linux-gnu/debug/examples/loopback
+7ff02b91b841696b4701cf50f64a8a36968fca89a64ecf7109a5f9c44a6ac87a  /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/loopback-head-final
+== 4. every check (2026-12-10T23:55:09Z)
+checks exit 0 : == 2026-12-10T23:56:28Z failed checks: none
+== 5. the mutants (2026-12-10T23:56:28Z)
+mutate_model exit 0 : === mutants without evidence: 0 of 11
+mutate_bip85 exit 0 : === mutants without evidence: 0 of 5
+mutate_device exit 0 : === mutants without evidence: 0 of 5 (the restored run among them if it gave none)
+== ended: nothing left running of the lane (2026-12-10T23:58:22Z)
+loopback(s) of the lane: 0, consoles of the lane: 0, a console left on a port: none

@@ -87,7 +87,6 @@ if grep -q "cannot check the port map" "$KEEP/check-$N.log"; then
 fi
 tail -2 "$KEEP/check-$N.log" | cut -c1-200
 
-# the brackets keep the pattern from matching this script's own command line
-echo "== nothing left running of the lane: $(pgrep -f "[t]arget/storage/.*loopback" | wc -l) loopback(s), $(pgrep -f "[b]in/micropython_unix" | wc -l) legacy simulator(s)"
+echo "== left running by this session (the loopback, its console, the simulator of the legacy): $(left_running)"
 echo "== $(date -u +%FT%TZ) failed checks:${FAILED:- none}"
 ceiling_kept && [ -z "$FAILED" ]

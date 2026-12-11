@@ -1,4 +1,4 @@
-commit 5d74828d90cb276318b40f4b5996f6064c9ebfaf, bip85.rs sha256 809c4d72ef7511b4199afe61b1398fa2405fa6b51e4c2734dcde19d2345787d2
+commit 51343b8a00a65599e5662ee3aed3876c2c74540a, bip85.rs sha256 3057133dc71e040af9783f8dd287f08cfda6c8d74d8734911036f997482fc3dc
 === BA1: the HMAC keyed with another message (bip-entropy-from-x)
 test bip85::tests::the_vectors_of_the_bip ... FAILED
 test bip85::tests::the_key_the_xprv_and_the_entropy_are_the_firmware_s ... FAILED
@@ -12,13 +12,11 @@ test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 43 filtered out;
 === BA2: the halves of the xprv swapped (the key first, as BIP-32 would)
 test bip85::tests::the_vectors_of_the_bip ... FAILED
 test bip85::tests::the_key_the_xprv_and_the_entropy_are_the_firmware_s ... FAILED
-test bip85::tests::the_answers_of_the_firmware_for_the_test_mnemonic ... FAILED
 test bip85::tests::the_crate_of_the_ecosystem_derives_the_same ... FAILED
     bip85::tests::the_vectors_of_the_bip: assertion `left == right` failed: the xprv of the BIP
     bip85::tests::the_key_the_xprv_and_the_entropy_are_the_firmware_s: assertion `left == right` failed: xprv at 0
-    bip85::tests::the_answers_of_the_firmware_for_the_test_mnemonic: assertion `left == right` failed
     bip85::tests::the_crate_of_the_ecosystem_derives_the_same: assertion `left == right` failed: xprv at 0
-test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.04s
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.04s
 === BA3: the mnemonic under the application of the xprv
 test bip85::tests::the_vectors_of_the_bip ... FAILED
 test bip85::tests::the_answers_of_the_firmware_for_the_test_mnemonic ... FAILED
