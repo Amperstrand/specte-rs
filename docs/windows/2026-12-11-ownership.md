@@ -277,3 +277,40 @@ as said in section 5. What landed is in section 8.
   - **Next:** this docs PR (`AGENTS.md` lane-end line, `tools/land.sh`, closing `hermes.md`,
     handoff index, manifests of #232 and #212), board image build + run when `f469-specter-film`
     frees, digest of open decisions, then lanes one at a time (#179 twelve stories, #88, #224, #124).
+
+- **Sixth checkpoint (18:50Z, `main` at `7328b47`, coordinator `w16:p4R`):** autonomous product
+  completion and ecosystem alignment phase started from `41f2106`.
+  - **Landed:** #235 (`model/card-seam`, `7328b47`, 18:46:08Z, tree `4fa05a74` == gated union
+    `97fba502`). Gate PASS: 104/104 `spec`, 2,648 Rust tests, 104/104 `rust_sim`, 104/104
+    `legacy_sim`, `gen_port_map --check` 101 done / 49 no test / 1 no ui element. Manifest
+    committed as `docs/coordination/runs/2026-12-11T18-28-15Z-gate-97fba50.json`. Completed lane
+    worktree `specte-rs-card-seam` and local branch `model/card-seam` removed.
+  - **Fresh reproducible firmware baseline (`7328b47`, `--features wallet`, `opt-level = "s"`):**
+    `specte-board.bin` = **1,862,716 B** (`text` 1,862,628 B, `data` 84 B, `bss` 8,320 B;
+    234,436 B free of 2 MiB flash; `crc32 = 0x477ee259`, `sha256 = 70655857…`, built in 42.2 s).
+  - **Bounded upstream research completed (A–D, read-only):**
+    - A (QR/UR): `qrcodegen-no-heap` 1.8.1 (MIT, local cache, used by `gm65-scanner`) for #200;
+      `foundation-ur` 0.5.1 (MIT, Passport 2) for #201 (reject `foundation-urtypes` GPL-3.0-or-later).
+    - B (Storage): `rafalh/rust-fatfs` `master` rev `38b3a795` (MIT, `no_std + alloc + lfn`) over
+      `embassy-stm32` 0.6.0 4-bit `SDIO` (`PC8..12`, `PD2`, `PG2`, `DMA2_CH3`) with BPB validation
+      and raw+MBR support (`embedded-sdmmc` disqualified on read-only LFN / no rename / no raw / no FAT12).
+    - C (Security): concrete hardening units for `Model.vars` plain-`String` secret cleanup,
+      `ZeroizingSecretKey` + `zeroize_stack`, `RealCrypto::sign` fail-closed pending invalidation,
+      lock checks on `rename_wallet`/`remove_wallet`, and RNG volatile clear + CRNGT + SHA-256
+      conditioning.
+    - D (Duplication & runtime data): `rust/model/spec.json` is 672,978 B; runtime-only minified
+      representation (dropping `stories`, `test_mnemonic`, `source`, `example`) is 137,399 B
+      (**535,579 B / 79.6% reduction**); `base64` 0.22.1 and `png` 0.18.1 are already in
+      `rust/Cargo.lock`.
+  - **Next (sequential, small independently landable PRs):**
+    1. This PR: permanent ecosystem-first engineering policy in `AGENTS.md`, gate manifest of #235,
+       checkpoint 6, `STATUS.md`.
+    2. Replace custom Base64 (`rust/crypto/src/base64.rs` -> `base64` crate, `no_std + alloc`).
+    3. Consolidate PNG generation (`rust/sim/src/png.rs` + `rust/board/render/src/png.rs` -> `png` crate on host).
+    4. Replace custom QR encoder (`qrcodegen-no-heap`, #200, ZBar + ZXing verified).
+    5. Remove development data from embedded firmware (#217, runtime-only spec).
+    6. Security hardening (plain-`String` secret cleanup, `ZeroizingSecretKey`, fail-closed pending tx, lock guards, RNG hardening).
+    7. Foundation-compatible UR / animated QR communication (#201).
+    8. Genuine embedded FAT storage (`rust-fatfs` `no_std` + STM32 SDMMC).
+    9. Hardware-faithful interactive simulator (`embedded-graphics-simulator` over `specte-device`).
+    10. Physical USB transport adapter, Bitcoin simplification, and permanent Sparrow regtest regression.

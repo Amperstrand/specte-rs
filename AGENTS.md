@@ -77,15 +77,52 @@ developments (`docs/windows/2026-12-11-ownership.md`, section 1).
   is, and what it is not"), an experiment in agentic porting and in auditing by
   reimplementing. It is not a wallet for mainnet, and it is not a fork of the wallets
   it mirrors: their repositories are read, never changed.
-- Prefer a crate in use to code of our own for crypto and primitives: keys, signatures,
-  hashes, seeds, scripts, descriptors, the encodings of the wire and of the QR codes. The
-  crates the Rust wallet ecosystem builds on are listed in
-  `docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md`. This is advice, not a
-  gate. To write one of these ourselves, open an issue on this repository that says why,
-  and name it in the module. Mocks and stand-ins in tests (the recorded answers, a fake
-  device) are fine and need no issue.
+- Ecosystem-first engineering is a required engineering practice (see `## Ecosystem-first engineering`
+  below). Custom cryptography, primitives and protocol codecs still require an issue on this
+  repository explaining why, named in the module. Test-only mocks and stand-ins (the recorded
+  answers, a fake device) are permitted when explicitly identified and need no issue.
 - Report in English. A session ends with six headings: Outcome, State, Validation, Blockers,
   Next, Cleanup.
+
+## Ecosystem-first engineering
+
+Before implementing or substantially rewriting a generic capability, every agent must investigate:
+
+1. Existing implementations within this repository.
+2. Applicable standards.
+3. Established ecosystem libraries (see `docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md`
+   and upstream references: Foundation Passport Core / `foundation-rs` / KeyOS, BitBox02 firmware,
+   Validating Lightning Signer, Portal, `rust-bitcoin`, Embassy, `embedded-graphics`).
+4. Actual upstream consumers (verify manifests, feature flags, pinned versions and production call
+   sites; do not assume a declared dependency is used in production firmware).
+5. Relevant security and architectural patterns.
+6. Licensing (Specte-rs is MIT-licensed; verify direct and transitive dependency licenses before
+   adopting; do not introduce incompatible distribution obligations without an explicit owner
+   decision).
+7. Maintenance status.
+8. Embedded compatibility (`no_std`, `alloc`, stable toolchain pin, STM32F469 target).
+9. Resource requirements (flash, static RAM, stack, heap, latency).
+10. Independent verification strategy.
+
+This requirement applies to: Bitcoin functionality, cryptography, protocol codecs, QR
+communication, filesystems, hardware drivers, entropy, secret management, UI components, layout,
+state machines, test tooling, build infrastructure, and scheduling and orchestration.
+
+- Prefer established implementations whenever they meet the actual requirements. Keep legacy
+  compatibility behaviour in thin adapters rather than carrying custom generic implementations.
+- Custom generic implementations require a documented justification proportionate to their
+  complexity and risk. For custom cryptography, primitives and protocol codecs, open an issue on
+  this repository stating why and name that issue in the module.
+- Test-only mocks and stand-ins are permitted when explicitly identified.
+- Do not remove application-level security policy or signing authorization merely because a
+  community library provides low-level signing or wallet primitives.
+- For every new dependency added, record in the PR or research note: purpose, version, source,
+  license, actual upstream usage, maintenance, security considerations, transitive dependencies,
+  required features, embedded compatibility, flash and memory impact, and verification evidence.
+- Every work-unit closeout should identify additional opportunities to remove duplication, adopt
+  established libraries, simplify architecture, reuse existing components, or replace repeated
+  manual work with deterministic generation. Record actionable opportunities in the existing
+  obligations ledger or research registry; do not create another backlog.
 
 ## The reasoning effort of a session
 
