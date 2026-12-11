@@ -4,7 +4,9 @@
 `research/kills-through-a-stand-in`, pull request #230. It takes up the finding that #179 left open. The tiers
 and the classes of stand-in are those of `docs/coordination/OBLIGATIONS.md` (#155): tier A is the
 characterization gate, recorded expectations against recorded answers; a stand-in there is `recorded`,
-`placeholder`, `rule` or `shaped`.
+`placeholder`, `rule` or `shaped`. The replay of the 117 and the table by story for
+the whole 92 were added by the coordinator `w16:p4N` on 2026-12-11: the section "The replay of the
+117".
 
 ## The question
 
@@ -85,6 +87,7 @@ worker by that measure, and one to two on four.
 
 - **One mutant was replayed, not 92.** That it was killed by the stand-in alone says nothing of the other 91:
   the lane chose `lib.rs:1281` by reading, before it ran.
+  Closed by the coordinator the same day: the section "The replay of the 117".
 - **The journal counts; it does not identify.** The assertion of `stories.rs` compares, per story, a number of
   stand-ins distinct. A mutant that swaps two stand-ins of one story and keeps the count passes the assertion.
   The rows the tool keeps now hold the lines, so a replay shows such a swap; the verdict of the test does not.
@@ -96,6 +99,40 @@ worker by that measure, and one to two on four.
   `main`, and a verdict on a line of its own is read.
 - **The committed JSONs of #179 are as they were.** They were not rewritten: without the scratch, a JSON written
   by hand would be a record nobody measured.
+
+## The replay of the 117 (the coordinator `w16:p4N`, 2026-12-11T13:43:47Z to 13:46:01Z)
+
+The lane stopped at one mutant and left the replay of the whole list to the coordinator's
+word. It was given on #50 and the replay ran the same day: the same plain copy of `5b0e012`,
+the tool as #230 left it, `run --jobs 2 --build-jobs 4` under `heavy`, two minutes and
+fourteen seconds. Three files beside this note, all written by the tool from that one run:
+`replay-117.json` (the record), `replay-117.md` (the table by story), `replay-117-report.md`
+(the report); `replay-117-run.log` is what the run printed.
+
+1. **The classes are those of the record.** 117 mutants judged: killed-gate 97,
+   killed-other 18, no-story 2; no timeout, no run without an end, no alive, no build
+   timeout, nothing unviable. The unmutated model was judged alive before the first mutant
+   and after the last one, by both workers (`replay-117-run.log`).
+2. **92 of the 117 went through a stand-in:** 81 of the 97 gate kills and 11 of the 18
+   other kills. The count of the second run of #179, now with one row per kill.
+3. **The bracket of "What this says" is closed.** 80 of the 92 are seen by an expectation
+   too (a step of a story went otherwise); 12 are seen by the stand-in alone. By an
+   expectation alone, 25 + 80 = 105 of the 448 viable mutants are killed: 23.4 % (the
+   bracket ran from 5.6 % to 26.1 %). The counter of stand-ins is the only witness of 12:
+   2.7 % of the 448, 10.3 % of the 117.
+4. **The 12** are in four functions: `act` 4, `wallet_before` 3, `phrase_for` 3,
+   `words_leave_with_their_screens` 2. Two name one story; the others name from 11 to 132
+   stories: `lib.rs:1111:28:eq_to_ne` (`act`) is witnessed by the counter of every one of the
+   132 stories, and no expectation of any of them sees it.
+5. **Which stories get a real implementation first is the owner's** (#179, with a
+   RECOMMENDED DEFAULT). What the table gives for that order: every one of the 132 stories
+   is the only witness of at least one of the 12, and twelve stories are the only witness of
+   8 of them (`crawl.001`, `crawl.008`, `crawl.009`, `crawl.013`, `crawl.014`, `crawl.015`,
+   `divergence.wallet_address_after_info`, `edge.003`, `edge.004`, `edge.005`,
+   `wallets.browse_default`, `wallets.rename`). Separately, six stories are named alone by
+   kills (`host.sign_confirm` 9, `wallet_type.legacy_custom_derivation` 7,
+   `wallets.rename` 3, `host.getrandom` 2, `edge.048` 2, `settings.change_pin` 1); of
+   those 24 kills, 22 are seen by an expectation too.
 
 ## How to reproduce
 
