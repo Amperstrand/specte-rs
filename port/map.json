@@ -3,9 +3,9 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-11T11:49:05+01:00",
-  "stories": 164,
-  "proven_stories": 104,
+  "gate_run": "2026-12-12T00:07:54+01:00",
+  "stories": 165,
+  "proven_stories": 105,
   "rows_by_status": {
    "done": 101,
    "no test": 49,
@@ -598,7 +598,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
@@ -764,7 +765,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/specter.py:174 (Specter.setup)"
   },
@@ -963,7 +965,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
@@ -1128,7 +1131,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/specter.py:243 (Specter.initmenu)",
    "rendered": true
@@ -1227,7 +1231,8 @@
     "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
@@ -1363,7 +1368,8 @@
     "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/specter.py:334 (Specter.mainmenu)",
    "rendered": true
@@ -1484,7 +1490,8 @@
     "ways_back.rename_done",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
@@ -1591,7 +1598,8 @@
     "ways_back.rename_done",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/gui/screens/mnemonic.py:49 (NewMnemonicScreen)",
    "rendered": true
@@ -1944,7 +1952,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
@@ -2110,7 +2119,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/keystore/ram.py:322 (RAMKeyStore.setup_pin)",
    "rendered": true
@@ -2222,7 +2232,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
@@ -2388,7 +2399,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/keystore/ram.py:336",
    "rendered": true
@@ -3000,10 +3012,12 @@
    "rust": "rust/model",
    "ui": "screen:wallet_confirm",
    "tests": [
-    "host.addwallet"
+    "host.addwallet",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
-    "host.addwallet"
+    "host.addwallet",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/wallets/screens.py:173 (ConfirmWalletScreen)",
    "rendered": true
@@ -3099,11 +3113,13 @@
    "ui": "screen:input",
    "tests": [
     "crawl.006",
-    "ways_back.xpubs_name_input_back"
+    "ways_back.xpubs_name_input_back",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "crawl.006",
-    "ways_back.xpubs_name_input_back"
+    "ways_back.xpubs_name_input_back",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/xpubs.py:373",
    "rendered": true
@@ -3191,7 +3207,8 @@
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "crawl.006",
@@ -3221,7 +3238,8 @@
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/screens.py:8 (XPubScreen)",
    "rendered": true
@@ -3236,7 +3254,8 @@
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
-    "ways_back.xpubs_type_menu_back"
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "crawl.006",
@@ -3245,7 +3264,8 @@
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
-    "ways_back.xpubs_type_menu_back"
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/xpubs.py:311 (create_wallet)",
    "rendered": true
@@ -3277,7 +3297,8 @@
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "crawl.002",
@@ -3318,7 +3339,8 @@
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu)",
    "rendered": true
@@ -3708,7 +3730,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
@@ -3873,7 +3896,8 @@
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/specter.py:243 (Specter.initmenu)",
    "rendered": true
@@ -3972,7 +3996,8 @@
     "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
@@ -4108,7 +4133,8 @@
     "ways_back.xpubs_type_menu_back",
     "wipe.cancel",
     "wipe.confirm",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/specter.py:334 (Specter.mainmenu)",
    "rendered": true
@@ -4510,7 +4536,8 @@
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
-    "ways_back.xpubs_type_menu_back"
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "crawl.006",
@@ -4519,7 +4546,8 @@
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
-    "ways_back.xpubs_type_menu_back"
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/xpubs.py:311 (XpubApp.create_wallet)",
    "rendered": true
@@ -4551,7 +4579,8 @@
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "exercised_by": [
     "crawl.002",
@@ -4592,7 +4621,8 @@
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
     "ways_back.xpubs_type_menu_back",
-    "xpubs.single_key"
+    "xpubs.single_key",
+    "xpubs.wallet_confirm"
    ],
    "source": "src/apps/xpubs/xpubs.py:31 (XpubApp.menu, show_all=False)",
    "rendered": true
