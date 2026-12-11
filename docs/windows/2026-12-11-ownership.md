@@ -314,3 +314,57 @@ as said in section 5. What landed is in section 8.
     8. Genuine embedded FAT storage (`rust-fatfs` `no_std` + STM32 SDMMC).
     9. Hardware-faithful interactive simulator (`embedded-graphics-simulator` over `specte-device`).
     10. Physical USB transport adapter, Bitcoin simplification, and permanent Sparrow regtest regression.
+
+- **Seventh checkpoint (23:55Z, `main` at `5cd156f`, coordinator `w16:p4R`):** nine pull requests
+  landed since the sixth, each on a green gate on the union, with the tree of `main` compared with
+  the gated tree.
+  - **Landed:** #236, the policy of `AGENTS.md`, the manifest of #235 and the sixth checkpoint
+    (`af9d7e2`, 20:52:20Z); #237, the base64 of the wire from the `base64` crate, #74 (`6586f15`,
+    21:04:20Z); #238, the PNG files of the evidence from the `png` crate (`cfab932`, 21:16:19Z);
+    #239, the firmware embeds the part of the spec it reads at boot, #217: 531,600 bytes of the
+    flash back (`e8006e6`, 21:33:20Z); #240, the QR encoder of the widget rows from
+    `qrcodegen-no-heap`, #200 (`e62ec2a`, 21:47:02Z); #241, the `signmessage` row of #88, under the
+    word of comment 7624258956 (`b93b3c5`, 22:00:09Z); #244, the finding of #124 (`a2a56b0`,
+    23:24:58Z); #245, the row of #224 (`f65bda0`, 23:43:43Z); #246, the loopback run replayed on
+    the stories it took (`5cd156f`, 23:51:15Z).
+  - **Item 6 of the owner's words is done:** the three rows under D1, each in one pull request.
+    For #244 and #245 two fresh sessions were started by hand, each alone in its own worktree, with
+    one pull request each; both ended when their pull request was in.
+  - **Item 1, the first unit of #179:** #242 (the spec model draws the line of the policy on the
+    screens of a wallet, and two corrections to the ledger) and #243, on #242 (the screen event of
+    the model carries the line; three stories expect it on ten steps; the firmware stops embedding
+    the comments of the reader). Both gated PASS; both are drafts that wait for the word. The
+    digest is on #179 (comment 7635658427), with two questions for the nine recorded stories left.
+  - **Ten digests of the decisions still open** were posted on their issues, with an index on #50
+    (comment 7633857322).
+  - **Images:** after #241, with the wallet 1,335,492 bytes and without it 476,080; after #245,
+    1,342,356 and 483,856. The step of #245 is code of the Rust model for the list of the saved key
+    files (6,504 and 7,400 bytes of `text`); it is said on #245 and on #224, since no gate holds a
+    budget of size.
+  - **What the gates taught in this stretch:**
+    - A pull request that makes a story prove rows moves `port/map.json`, and nothing writes it but
+      a gate run. The road is: the gate; `tools/gen_port_map.py` in the worktree of the gate; then
+      `tools/legacy_map.py --write`, which reads the port map; then `tools/obligations.py --write`,
+      which cites the lines of both; then the gate again. #244 took three runs (the third for a
+      ledger not written again after the map: the coordinator's miss), #245 two.
+    - Two tests of `tools/test_run_stories.py` were red on `main` from the landing of #241, and no
+      gate runs that suite: fixed by #246.
+    - The branch of #245 was rebased on `main` after #244 landed, and the push that publishes a
+      rebased branch replaces the head before it. Nobody asked for that; a branch that needs `main`
+      gets a merge from here on.
+  - **Hygiene:** the worktrees, the local branches and the build directories of the three lanes
+    whose pull requests are merged (`specte-rs-guard-name`, `specte-rs-select-files`,
+    `specte-rs-signmessage`): removed, 8.2 GB. Worktrees 21 to 18. Not this coordinator's, and left
+    for the owner: `/root/.cargo-target-specte-rs-card-seam` (4.3 GB; the lane `card-seam`, whose
+    #235 is merged) and `/root/.cargo-target-specte-rust-anything` (3.4 GB; the worktree
+    `specte-rs-rust-anything`, parked). The disk of ai-legion: 93 % used, 70 GB free.
+  - **Numbers** (`tools/status.py` on `5cd156f`): 157 of 319 transitions fired (128 of 181 that the
+    simulator can test, 70.7 %); 83 of 111 states seen (74.8 %); 9 of 18 host commands; the port map
+    102 `done`, 48 `no test`, 1 `no ui element`; 166 stories (50 written by hand, 57 recorded in
+    the gate tier, 59 recorded edges in the nightly tier).
+  - **What waits for the owner:** the word on #242, then #243; Q1 and Q2 of the nine recorded
+    stories on #179; the word on #180 (digest 7633814281); whether #124 and #224 close as they are;
+    the board run, when the seat `f469-specter-film` frees.
+  - **Next:** #243 rebased and landed when #242 has its word; #215, which conflicts with `main` in
+    `tools/gate.sh`, in its own lane after #180; then the units after the sixth checkpoint that are
+    not landed: the hardening of the secrets of the model, the UR codes (#201), the storage on FAT.
