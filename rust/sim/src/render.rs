@@ -56,10 +56,15 @@ fn qr_image(qr: &specte_model::QrVm) -> slint::SharedPixelBuffer<slint::Rgb8Pixe
     let mut buffer = slint::SharedPixelBuffer::<slint::Rgb8Pixel>::new(side, side);
     let (card, dark) = (rgb(&qr.card), rgb(&qr.module));
     let (lo, hi) = (qr.quiet as u32, qr.quiet as u32 + qr.n as u32);
+    // the space "Toggle transcribe" leaves around every module (see the renderer of the board)
+    let inset = (qr.spacing.max(0) as u32).min(zoom / 2);
     for (i, px) in buffer.make_mut_slice().iter_mut().enumerate() {
-        let (x, y) = ((i as u32 % side) / zoom, (i as u32 / side) / zoom);
+        let (px_x, px_y) = (i as u32 % side, i as u32 / side);
+        let (x, y) = (px_x / zoom, px_y / zoom);
+        let apart = px_x % zoom < inset || px_y % zoom < inset || px_x % zoom >= zoom - inset || px_y % zoom >= zoom - inset;
         let on = (lo..hi).contains(&x) && (lo..hi).contains(&y)
-            && qr.modules[((y - lo) * qr.n as u32 + (x - lo)) as usize];
+            && qr.modules[((y - lo) * qr.n as u32 + (x - lo)) as usize]
+            && !(inset > 0 && apart);
         *px = if on { dark } else { card };
     }
     buffer

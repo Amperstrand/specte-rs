@@ -1,0 +1,1359 @@
+[
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": true,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.wallet_export",
+  "moment": "wallet.export",
+  "legacy": "7b2264657363726970746f72223a202277706b68285b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d2f302f2a29236576683966753077222c20226c6162656c223a202244656661756c74227d",
+  "legacy_text": "{\"descriptor\": \"wpkh([73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M/0/*)#evh9fu0w\", \"label\": \"Default\"}",
+  "port_zbar": null,
+  "port_zxing": null,
+  "port_picture": "01-qr.wallet_export-wallet.export.png",
+  "legacy_picture": "qr.wallet_export-wallet.export.png",
+  "screen": [
+   "QRAlert",
+   "qr_alert"
+  ],
+  "title": [
+   "Export wallet Default",
+   "Export wallet Default"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "Scan this QR code with compatible software wallet",
+   "Scan this QR code with compatible software wallet"
+  ],
+  "buttons": [
+   [
+    "Close"
+   ],
+   [
+    "Close"
+   ]
+  ],
+  "switches": [
+   {},
+   null
+  ],
+  "verdict": "no code"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.mnemonic_plaintext",
+  "moment": "mnemonic.plain",
+  "legacy": "6162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e206162616e646f6e2061626f7574",
+  "legacy_text": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "port_zbar": null,
+  "port_zxing": null,
+  "port_picture": "01-qr.mnemonic_plaintext-mnemonic.plain.png",
+  "legacy_picture": "qr.mnemonic_plaintext-mnemonic.plain.png",
+  "screen": [
+   "QRAlert",
+   "qr_alert"
+  ],
+  "title": [
+   "Your mnemonic as QR code",
+   "Your mnemonic as QR code"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+   ""
+  ],
+  "buttons": [
+   [
+    "Toggle transcribe",
+    "Close"
+   ],
+   [
+    "Toggle transcribe",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {},
+   null
+  ],
+  "verdict": "no code"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.mnemonic_seedqr",
+  "moment": "mnemonic.seedqr",
+  "legacy": "303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303033",
+  "legacy_text": "000000000000000000000000000000000000000000000003",
+  "port_zbar": null,
+  "port_zxing": null,
+  "port_picture": "01-qr.mnemonic_seedqr-mnemonic.seedqr.png",
+  "legacy_picture": "qr.mnemonic_seedqr-mnemonic.seedqr.png",
+  "screen": [
+   "QRAlert",
+   "qr_alert"
+  ],
+  "title": [
+   "Your mnemonic as QR code",
+   "Your mnemonic as QR code"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "000000000000000000000000000000000000000000000003",
+   ""
+  ],
+  "buttons": [
+   [
+    "Toggle transcribe",
+    "Close"
+   ],
+   [
+    "Toggle transcribe",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {},
+   null
+  ],
+  "verdict": "no code"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.mnemonic_compact",
+  "moment": "mnemonic.compact",
+  "legacy": "00000000000000000000000000000000",
+  "legacy_text": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+  "port_zbar": null,
+  "port_zxing": null,
+  "port_picture": "01-qr.mnemonic_compact-mnemonic.compact.png",
+  "legacy_picture": "qr.mnemonic_compact-mnemonic.compact.png",
+  "screen": [
+   "QRAlert",
+   "qr_alert"
+  ],
+  "title": [
+   "Your mnemonic as QR code",
+   "Your mnemonic as QR code"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "00000000000000000000000000000000",
+   ""
+  ],
+  "buttons": [
+   [
+    "Toggle transcribe",
+    "Close"
+   ],
+   [
+    "Toggle transcribe",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {},
+   null
+  ],
+  "verdict": "no code"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.bip85_mnemonic12",
+  "moment": "bip85.mnemonic12",
+  "legacy": "70726f737065722073686f72742072616d7020707265706172652065786368616e67652073746f7665206c69666520736e61636b20636c69656e7420656e6f75676820707572706f736520666f6c64",
+  "legacy_text": "prosper short ramp prepare exchange stove life snack client enough purpose fold",
+  "port_zbar": null,
+  "port_zxing": null,
+  "port_picture": "01-qr.bip85_mnemonic12-bip85.mnemonic12.png",
+  "legacy_picture": "qr.bip85_mnemonic12-bip85.mnemonic12.png",
+  "screen": [
+   "QRAlert",
+   "qr_alert"
+  ],
+  "title": [
+   "Derived 12-word mnemonic",
+   "Derived 12-word mnemonic"
+  ],
+  "note": [
+   "index: 0",
+   "index: 0"
+  ],
+  "message": [
+   "prosper short ramp prepare exchange stove life snack client enough purpose fold",
+   ""
+  ],
+  "buttons": [
+   [
+    "Close"
+   ],
+   [
+    "Close"
+   ]
+  ],
+  "switches": [
+   {},
+   null
+  ],
+  "verdict": "no code"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.bip85_mnemonic18",
+  "moment": "bip85.mnemonic18",
+  "legacy": "77696e7465722062726f74686572207374616d702070726f7669646520756e69666f726d2075736566756c20646f63746f722070726576656e742076656e75652075707065722070656173616e74206175746f207669657720636c7562206e65787420636c65726b20746f6e6520666f78",
+  "legacy_text": "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox",
+  "port_zbar": null,
+  "port_zxing": null,
+  "port_picture": "01-qr.bip85_mnemonic18-bip85.mnemonic18.png",
+  "legacy_picture": "qr.bip85_mnemonic18-bip85.mnemonic18.png",
+  "screen": [
+   "QRAlert",
+   "qr_alert"
+  ],
+  "title": [
+   "Derived 18-word mnemonic",
+   "Derived 18-word mnemonic"
+  ],
+  "note": [
+   "index: 0",
+   "index: 0"
+  ],
+  "message": [
+   "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox",
+   ""
+  ],
+  "buttons": [
+   [
+    "Close"
+   ],
+   [
+    "Close"
+   ]
+  ],
+  "switches": [
+   {},
+   null
+  ],
+  "verdict": "no code"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.bip85_mnemonic24",
+  "moment": "bip85.mnemonic24",
+  "legacy": "737469636b20657861637420737069636520736f636b2066696c7465722067696e676572206d757365756d20686f727365206b6974206d756c7469706c79206d616e75616c20776561722067726965662064656d616e642064657269766520616c657274207175697a206661756c7420646563656d626572206c617661207069637475726520696d6d756e6520646563616465206a6167756172",
+  "legacy_text": "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar",
+  "port_zbar": null,
+  "port_zxing": null,
+  "port_picture": "01-qr.bip85_mnemonic24-bip85.mnemonic24.png",
+  "legacy_picture": "qr.bip85_mnemonic24-bip85.mnemonic24.png",
+  "screen": [
+   "QRAlert",
+   "qr_alert"
+  ],
+  "title": [
+   "Derived 24-word mnemonic",
+   "Derived 24-word mnemonic"
+  ],
+  "note": [
+   "index: 0",
+   "index: 0"
+  ],
+  "message": [
+   "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar",
+   ""
+  ],
+  "buttons": [
+   [
+    "Close"
+   ],
+   [
+    "Close"
+   ]
+  ],
+  "switches": [
+   {},
+   null
+  ],
+  "verdict": "no code"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.bip85_wif",
+  "moment": "bip85.wif",
+  "legacy": "4c355a485372553561754b484b4a754b344b6e794a4d383567455243786a526e42544265375a544264466d5343556a504e417272",
+  "legacy_text": "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr",
+  "port_zbar": null,
+  "port_zxing": null,
+  "port_picture": "01-qr.bip85_wif-bip85.wif.png",
+  "legacy_picture": "qr.bip85_wif-bip85.wif.png",
+  "screen": [
+   "QRWithSD",
+   "qr_with_sd"
+  ],
+  "title": [
+   "Derived private key",
+   "Derived private key"
+  ],
+  "note": [
+   "index: 0",
+   "index: 0"
+  ],
+  "message": [
+   "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr",
+   ""
+  ],
+  "buttons": [
+   [
+    "Save to SD card",
+    "Close"
+   ],
+   [
+    "Save to SD card",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {},
+   null
+  ],
+  "verdict": "no code"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.bip85_xprv",
+  "moment": "bip85.xprv",
+  "legacy": "78707276397332315a7251483134334b3337386f32716f54664a655a474d534748526b6675796f5365625450475142483164734d6274347442575856674c5962576b7637504b3943325276596b4a41335666426a6b676453357246536167624669635a756e6e64716452666d6d6d47",
+  "legacy_text": "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG",
+  "port_zbar": null,
+  "port_zxing": null,
+  "port_picture": "01-qr.bip85_xprv-bip85.xprv.png",
+  "legacy_picture": "qr.bip85_xprv-bip85.xprv.png",
+  "screen": [
+   "QRWithSD",
+   "qr_with_sd"
+  ],
+  "title": [
+   "Derived master private key",
+   "Derived master private key"
+  ],
+  "note": [
+   "index: 0",
+   "index: 0"
+  ],
+  "message": [
+   "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG",
+   ""
+  ],
+  "buttons": [
+   [
+    "Save to SD card",
+    "Close"
+   ],
+   [
+    "Save to SD card",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {},
+   null
+  ],
+  "verdict": "no code"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.bip85_entropy32",
+  "moment": "bip85.entropy32",
+  "legacy": "65343737643436393431363061333834623238656532663732623534656463663038323266643665316565313738303434373435356364626564386638633435",
+  "legacy_text": "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45",
+  "port_zbar": null,
+  "port_zxing": null,
+  "port_picture": "01-qr.bip85_entropy32-bip85.entropy32.png",
+  "legacy_picture": "qr.bip85_entropy32-bip85.entropy32.png",
+  "screen": [
+   "QRWithSD",
+   "qr_with_sd"
+  ],
+  "title": [
+   "Derived 32-byte entropy",
+   "Derived 32-byte entropy"
+  ],
+  "note": [
+   "index: 0",
+   "index: 0"
+  ],
+  "message": [
+   "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45",
+   ""
+  ],
+  "buttons": [
+   [
+    "Save to SD card",
+    "Close"
+   ],
+   [
+    "Save to SD card",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {},
+   null
+  ],
+  "verdict": "no code"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.xpub_single_key",
+  "moment": "xpub.single",
+  "legacy": "5b37336335646130612f3834682f31682f30685d76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+  "legacy_text": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+  "port_zbar": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "port_zxing": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "port_picture": "01-qr.xpub_single_key-xpub.single.png",
+  "legacy_picture": "qr.xpub_single_key-xpub.single.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": true,
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "the code",
+  "refused": [
+   "Use SLIP-132: no transition for \"click\" in state \"xpub.show\""
+  ],
+  "story": "qr.xpub_single_key",
+  "moment": "xpub.single.noslip",
+  "legacy": "5b37336335646130612f3834682f31682f30685d747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "legacy_text": "[73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+  "port_zbar": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "port_zxing": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "port_picture": "02-qr.xpub_single_key-xpub.single.noslip.png",
+  "legacy_picture": "qr.xpub_single_key-xpub.single.noslip.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[73c5da0a/84h/1h/0h]tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": false,
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "the code",
+  "refused": [
+   "Show derivation path: no transition for \"click\" in state \"xpub.show\""
+  ],
+  "story": "qr.xpub_single_key",
+  "moment": "xpub.single.plain",
+  "legacy": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "legacy_text": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+  "port_zbar": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "port_zxing": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "port_picture": "03-qr.xpub_single_key-xpub.single.plain.png",
+  "legacy_picture": "qr.xpub_single_key-xpub.single.plain.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": false,
+    "prefix_switch": false
+   },
+   null
+  ],
+  "verdict": "equal"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "the code",
+  "refused": [
+   "Use SLIP-132: no transition for \"click\" in state \"xpub.show\""
+  ],
+  "story": "qr.xpub_single_key",
+  "moment": "xpub.single.nopath",
+  "legacy": "76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+  "legacy_text": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+  "port_zbar": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "port_zxing": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "port_picture": "04-qr.xpub_single_key-xpub.single.nopath.png",
+  "legacy_picture": "qr.xpub_single_key-xpub.single.nopath.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": true,
+    "prefix_switch": false
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.xpub_native_segwit",
+  "moment": "xpub.native",
+  "legacy": "5b37336335646130612f3834682f31682f30685d76707562355936636a6737384747754e4c736150686d597369773467595833486f51695242695377446142584b556166437439624e775751696974446b35565a35425678596e5164776f5479585373324a48525041676a41767462427266385a68445965326a574171765a566e7363",
+  "legacy_text": "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+  "port_zbar": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "port_zxing": "747075624443386d734647654775776e4b473955706737444d32623444615271673343555a613567387632535251364b344e536b785567643748734c3258565762566d3339794241344c4178797351416d3339377a775153516f516765774769595a71724139447350347a6251314d",
+  "port_picture": "01-qr.xpub_native_segwit-xpub.native.png",
+  "legacy_picture": "qr.xpub_native_segwit-xpub.native.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[73c5da0a/84h/1h/0h]vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": true,
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.xpub_multisig_native",
+  "moment": "xpub.multisig_native",
+  "legacy": "5b37336335646130612f3438682f31682f30682f32685d56707562356e3935644d5a7244486a36536542674a316f7a34466165324e32654a4e75574b3356544b446232647a47704d464c55484c6d74794466656e37416151787751356d5a6e4d79586456726b45616f4d4c56544838466d56425256575047465957686d744455476568476d71",
+  "legacy_text": "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+  "port_zbar": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551",
+  "port_zxing": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551",
+  "port_picture": "01-qr.xpub_multisig_native-xpub.multisig_native.png",
+  "legacy_picture": "qr.xpub_multisig_native-xpub.multisig_native.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": true,
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.xpub_taproot",
+  "moment": "xpub.taproot",
+  "legacy": "5b37336335646130612f3836682f31682f30685d74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58",
+  "legacy_text": "[73c5da0a/86h/1h/0h]tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+  "port_zbar": "74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58",
+  "port_zxing": "74707562444466767a6864565634756e736f4b74356145366463734e736665576254676d4c5a5069384c51445955327869787259656d4d66574a334261566e6548337537444251655064547768707962614b52553935706936504d55744c50424a4c565152707a456e6a666a5a7a58",
+  "port_picture": "01-qr.xpub_taproot-xpub.taproot.png",
+  "legacy_picture": "qr.xpub_taproot-xpub.taproot.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[73c5da0a/86h/1h/0h]tpubDDfvzhdVV4unsoKt5aE6dcsNsfeWbTgmLZPi8LQDYU2xixrYemMfWJ3BaVneH3u7DBQePdTwhpybaKRU95pi6PMUtLPBJLVQRpzEnjfjZzX",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.xpub_nested_segwit",
+  "moment": "xpub.nested",
+  "legacy": "5b37336335646130612f3439682f31682f30685d757075623545465536354874563554656953486d5a5a6d374655666642477938554b65717037767734336a5962765a50706f5673675539336f616337576b3375366d6f4b656741455774474e4638446568726e48747632315858454d5952556f6348716775796a6b6e464859666759",
+  "legacy_text": "[73c5da0a/49h/1h/0h]upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY",
+  "port_zbar": "7470756244443774584b384b65513359593833795771373535664859324a573848613851373635746b6e554d357253766a506347576655707044464d70513153637a694b6657335a4e745a764144374d33753762537337486f666a5444334b50335978504b37583668775638526b32",
+  "port_zxing": "7470756244443774584b384b65513359593833795771373535664859324a573848613851373635746b6e554d357253766a506347576655707044464d70513153637a694b6657335a4e745a764144374d33753762537337486f666a5444334b50335978504b37583668775638526b32",
+  "port_picture": "01-qr.xpub_nested_segwit-xpub.nested.png",
+  "legacy_picture": "qr.xpub_nested_segwit-xpub.nested.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[73c5da0a/49h/1h/0h]upub5EFU65HtV5TeiSHmZZm7FUffBGy8UKeqp7vw43jYbvZPpoVsgU93oac7Wk3u6moKegAEWtGNF8DehrnHtv21XXEMYRUocHqguyjknFHYfgY",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": true,
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.xpub_multisig_nested",
+  "moment": "xpub.multisig_nested",
+  "legacy": "5b37336335646130612f3438682f31682f30682f31685d5570756235544a704b6774773463426361416f6d3774797147317955336753736a5456506b77577552393776677243684873543453364d396433424a336a526d556743554a5a353847555a686b577436654755564d377364697a6165755a717643363154475253503433564876476d",
+  "legacy_text": "[73c5da0a/48h/1h/0h/1h]Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm",
+  "port_zbar": "747075624446483964677a7665794438794851623856727047384659417577634c4d484d6a653243436362426f31467061477a5956744a6559597863596752715354746135757455467473386e5050487339433262716f78726579356a696136447766396d7077725071375976634a",
+  "port_zxing": "747075624446483964677a7665794438794851623856727047384659417577634c4d484d6a653243436362426f31467061477a5956744a6559597863596752715354746135757455467473386e5050487339433262716f78726579356a696136447766396d7077725071375976634a",
+  "port_picture": "01-qr.xpub_multisig_nested-xpub.multisig_nested.png",
+  "legacy_picture": "qr.xpub_multisig_nested-xpub.multisig_nested.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[73c5da0a/48h/1h/0h/1h]Upub5TJpKgtw4cBcaAom7tyqG1yU3gSsjTVPkwWuR97vgrChHsT4S6M9d3BJ3jRmUgCUJZ58GUZhkWt6eGUVM7sdizaeuZqvC61TGRSP43VHvGm",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": true,
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.xpub_multisig",
+  "moment": "xpub.multisig",
+  "legacy": "5b37336335646130612f3438682f31682f30682f32685d56707562356e3935644d5a7244486a36536542674a316f7a34466165324e32654a4e75574b3356544b446232647a47704d464c55484c6d74794466656e37416151787751356d5a6e4d79586456726b45616f4d4c56544838466d56425256575047465957686d744455476568476d71",
+  "legacy_text": "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+  "port_zbar": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551",
+  "port_zxing": "747075624446483964677a76657944387a5462505546754c72476d4379644e76786568794e6455584b4a41514e387834615a346a36555a7147666e71467244344e7179615456474b62764557353474737650544b32556f5362434331504a593869434e6977544c3352575a45686551",
+  "port_picture": "01-qr.xpub_multisig-xpub.multisig.png",
+  "legacy_picture": "qr.xpub_multisig-xpub.multisig.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[73c5da0a/48h/1h/0h/2h]Vpub5n95dMZrDHj6SeBgJ1oz4Fae2N2eJNuWK3VTKDb2dzGpMFLUHLmtyDfen7AaQxwQ5mZnMyXdVrkEaoMLVTH8FmVBRVWPGFYWhmtDUGehGmq",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": true,
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.xpub_custom",
+  "moment": "xpub.custom",
+  "legacy": "5b37336335646130612f3834682f31682f35682f37685d76707562356157565744777443634d44625878623364614c4c634c7575315772365963506d534c46504a356f6966464e594a64595a71594b3646387443504e485257427978554c4d773779706e505539796a5966355958483855503843316176714d5a4b6a76353737556b73354341",
+  "legacy_text": "[73c5da0a/84h/1h/5h/7h]vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA",
+  "port_zbar": "7470756244455965646f3751444650645a765867415938667868734861347550794236543948787a4a64766970616d32506e7669394e69585570377a55714e45777054345a663674336567704570314a53564750756f4359635043637a486a3567687258734b6e6f6567364850664d",
+  "port_zxing": "7470756244455965646f3751444650645a765867415938667868734861347550794236543948787a4a64766970616d32506e7669394e69585570377a55714e45777054345a663674336567704570314a53564750756f4359635043637a486a3567687258734b6e6f6567364850664d",
+  "port_picture": "01-qr.xpub_custom-xpub.custom.png",
+  "legacy_picture": "qr.xpub_custom-xpub.custom.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[73c5da0a/84h/1h/5h/7h]vpub5aWVWDwtCcMDbXxb3daLLcLuu1Wr6YcPmSLFPJ5oifFNYJdYZqYK6F8tCPNHRWByxULMw7ypnPU9yjYf5YXH8UP8C1avqMZKjv577Uks5CA",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": true,
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.xpub_account1",
+  "moment": "xpub.account1",
+  "legacy": "5b37336335646130612f3834682f31682f31685d76707562355936636a6737384747754e516550724c656371774d43474c377838595947464b714e354c436369694d41755857506a7773583970765868714b4a646b7a44656f4539787646474d316a3663564c5071484556444b35696442417965354c7a577971786a5863656e333538",
+  "legacy_text": "[73c5da0a/84h/1h/1h]vpub5Y6cjg78GGuNQePrLecqwMCGL7x8YYGFKqN5LCciiMAuXWPjwsX9pvXhqKJdkzDeoE9xvFGM1j6cVLPqHEVDK5idBAye5LzWyqxjXcen358",
+  "port_zbar": "747075624443386d734647654775776e50327877545a42425a53696531424c6752416b4a68677a70465954647047675a4e7a67755851684e44565770376d4a62484a556a51517656326d794c5539646b78363761375641556e7a59377954376e7668486a37466753346f4e69767671",
+  "port_zxing": "747075624443386d734647654775776e50327877545a42425a53696531424c6752416b4a68677a70465954647047675a4e7a67755851684e44565770376d4a62484a556a51517656326d794c5539646b78363761375641556e7a59377954376e7668486a37466753346f4e69767671",
+  "port_picture": "01-qr.xpub_account1-xpub.account1.png",
+  "legacy_picture": "qr.xpub_account1-xpub.account1.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[73c5da0a/84h/1h/1h]vpub5Y6cjg78GGuNQePrLecqwMCGL7x8YYGFKqN5LCciiMAuXWPjwsX9pvXhqKJdkzDeoE9xvFGM1j6cVLPqHEVDK5idBAye5LzWyqxjXcen358",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": true,
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "snapshot",
+  "refused": [],
+  "story": "qr.xpub_words24",
+  "moment": "xpub.single24",
+  "legacy": "5b35343336643732342f3834682f31682f30685d767075623559555a6e7a656170776e6e4277646f31545231443534667574507874534463444b6b7a69447a6f6b636a7368414675794c5650377662484a4155503339316f68706573347572396133794548327962455156737a62326b44796258656e4b55646e3246723548396b7956",
+  "legacy_text": "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV",
+  "port_zbar": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+  "port_zxing": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+  "port_picture": "01-qr.xpub_words24-xpub.single24.png",
+  "legacy_picture": "qr.xpub_words24-xpub.single24.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[5436d724/84h/1h/0h]vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": true,
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "the code",
+  "refused": [
+   "Use SLIP-132: no transition for \"click\" in state \"xpub.show\""
+  ],
+  "story": "qr.xpub_words24",
+  "moment": "xpub.single24.noslip",
+  "legacy": "5b35343336643732342f3834682f31682f30685d7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+  "legacy_text": "[5436d724/84h/1h/0h]tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+  "port_zbar": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+  "port_zxing": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+  "port_picture": "02-qr.xpub_words24-xpub.single24.noslip.png",
+  "legacy_picture": "qr.xpub_words24-xpub.single24.noslip.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "[5436d724/84h/1h/0h]tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": false,
+    "prefix_switch": true
+   },
+   null
+  ],
+  "verdict": "different"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "the code",
+  "refused": [
+   "Show derivation path: no transition for \"click\" in state \"xpub.show\""
+  ],
+  "story": "qr.xpub_words24",
+  "moment": "xpub.single24.plain",
+  "legacy": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+  "legacy_text": "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+  "port_zbar": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+  "port_zxing": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+  "port_picture": "03-qr.xpub_words24-xpub.single24.plain.png",
+  "legacy_picture": "qr.xpub_words24-xpub.single24.plain.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "tpubDCWivZp6qaqCALCt8MyLqAb3awnWm4hfbBPjdZqirYFXYeZ5YsfbWVaPacULZTGtK1RPBSZ92UWNjnhL4fB9UVrF2FjgW8cgmBjxPBmB4iB",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": false,
+    "prefix_switch": false
+   },
+   null
+  ],
+  "verdict": "equal"
+ },
+ {
+  "same": {
+   "title": true,
+   "note": true,
+   "message": false,
+   "buttons": true
+  },
+  "caption_from": "the code",
+  "refused": [
+   "Use SLIP-132: no transition for \"click\" in state \"xpub.show\""
+  ],
+  "story": "qr.xpub_words24",
+  "moment": "xpub.single24.nopath",
+  "legacy": "767075623559555a6e7a656170776e6e4277646f31545231443534667574507874534463444b6b7a69447a6f6b636a7368414675794c5650377662484a4155503339316f68706573347572396133794548327962455156737a62326b44796258656e4b55646e3246723548396b7956",
+  "legacy_text": "vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV",
+  "port_zbar": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+  "port_zxing": "7470756244435769765a703671617143414c4374384d794c7141623361776e576d3468666242506a645a71697259465859655a3559736662575661506163554c5a5447744b31525042535a393255574e6a6e684c346642395556724632466a67573863676d426a7850426d42346942",
+  "port_picture": "04-qr.xpub_words24-xpub.single24.nopath.png",
+  "legacy_picture": "qr.xpub_words24-xpub.single24.nopath.png",
+  "screen": [
+   "XPubScreen",
+   "xpub"
+  ],
+  "title": [
+   "Your master public key",
+   "Your master public key"
+  ],
+  "note": [
+   "",
+   ""
+  ],
+  "message": [
+   "vpub5YUZnzeapwnnBwdo1TR1D54futPxtSDcDKkziDzokcjshAFuyLVP7vbHJAUP391ohpes4ur9a3yEH2ybEQVszb2kDybXenKUdn2Fr5H9kyV",
+   ""
+  ],
+  "buttons": [
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ],
+   [
+    " Save to SD",
+    " Create wallet",
+    "Close"
+   ]
+  ],
+  "switches": [
+   {
+    "slip_switch": true,
+    "prefix_switch": false
+   },
+   null
+  ],
+  "verdict": "different"
+ }
+]

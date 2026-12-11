@@ -218,8 +218,16 @@
         "text": "bitcoin:{{address}}"
       },
       "xpub": {
-        "text": "{{xpub_m44h1h0h}}",
-        "message": "[{{origin}}]{{xpub_m44h1h0h}}"
+        "text": "{{xpub.path_part}}{{xpub.key_part}}",
+        "message": "{{xpub.path_part}}{{xpub.key_part}}"
+      },
+      "qr_alert": {
+        "text": "{{qr_message}}",
+        "hex": "{{qr_message_hex}}"
+      },
+      "qr_with_sd": {
+        "text": "{{qr_message}}",
+        "hex": "{{qr_message_hex}}"
       }
     },
     "switches": {
