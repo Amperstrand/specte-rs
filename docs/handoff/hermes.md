@@ -1,6 +1,14 @@
 # Handover: overseeing the two loops of specte-rs
 
-Updated 2026-12-10 13:50 UTC by the coordinator session of the window of 2026-12-10 (OpenCode, Herdr pane
+Updated 2026-12-11 10:39Z by the session that owns the coordination of the repository since that day (OpenCode,
+Herdr pane `w16:p4N`, agent `specte-rs-owner`), on the owner's word: the word, what the takeover did, the state it took
+over, what waits for the owner and the order of the next units are in `docs/windows/2026-12-11-ownership.md` (read it
+first); the handovers of the eight sessions are the comments of #50 between 10:17Z and 10:36Z on that day. Sections 2, 5
+and 8 below are as they stood on 2026-12-09: where they differ from that note, the note is right. State at 10:36Z: `main`
+at `e9002a8`; no claim stands; the five drafts #180, #212, #215, #213 and #211 are open, four of them for the owner;
+nothing of the repository runs on either host; the board runs the image of `main` at `dd3e799`, and the campaign of the
+bench is on it.
+Before that 2026-12-10 13:50 UTC by the coordinator session of the window of 2026-12-10 (OpenCode, Herdr pane
 `w16:p41`): the owner's direction of that day, the grant, the lanes, the work units and the checkpoints of the window
 are in `docs/windows/2026-12-10-completion-window.md` (read it first). Sections 2, 5 and 8 below are as the Hermes
 session left them; that session is a lane in this window. State at 13:50Z (checkpoint 3 of the note): `main` at
@@ -348,6 +356,7 @@ start and one when you stop.
 | 2026-12-08 05:42 to 05:57 UTC | Hermes cron `specte-rs-research-wake`, third fire | EXP-A, step 4: candidate contracts for the traced functions with a Rust counterpart, replayed with the vector dispatcher: stopped | done: PR https://github.com/Amperstrand/specte-rs/pull/29, branch `research/EXP-A-20261208`, commit `c35e5f4`: `tools/research/contracts_from_trace.py` (new), `docs/research/exp/a/counterparts.json` (new), `docs/research/exp/a/2026-12-08-contracts.json` (new, masked), README step 4, registry (EXP-A `running` to `done`, evidence, four follow-ups). One counterpart is driven (`embit.bip39.mnemonic_is_valid` to `specte_wallet::mnemonic::is_valid`): 493 comparable vectors, 379 agree, 114 differ (double, leading and trailing spaces: the port accepts, the firmware rejects); 572 polymod and 7 is_liquid vectors have no port. Nobody holds EXP-A now. Worktree removed. |
 | 2026-12-09 05:41 UTC | Hermes cron `specte-rs-research-wake`, fourth fire | EXP-E, step 2: the mutation baseline of `rust/model` under the story suites (a hand-made mutant set; `cargo install cargo-mutants` tried in parallel for Q3), then the mutants the amplified variants of `wallets.rename` kill | in progress: own worktree `specte-rs-research-20261209`, branch `research/EXP-E-20261209`, from `origin/main` `6586e9a` (PRs #7, #9 and #29 are merged or being merged; the claim log has no holder of EXP-E since 2026-12-07 06:55 CET). |
 | 2026-12-09 05:41 to 06:24 UTC | Hermes cron `specte-rs-research-wake`, fourth fire | EXP-E, step 2: the mutation baseline of `rust/model`, and the mutants the amplified variants of `wallets.rename` kill: stopped | done: PR https://github.com/Amperstrand/specte-rs/pull/49, branch `research/EXP-E-20261209`, commit `43b1691`: `tools/research/mutate_model.py` (new), `docs/research/exp/e/2026-12-09-mutation-baseline.md` and two JSON files (new), registry (EXP-E `running` to `done`, evidence, Q3 answered, four follow-ups added, one extended). 373 hand-made mutants against all 120 stories: 71 killed by the 55 gate stories, 4 only by another story, 294 alive, 4 unviable (19.2 % of the 369 viable); the 298 candidates on `rust_sim` with the story and its four variants: the original story fails on 12 that the crate's replay passes, the three variants the legacy simulator accepted kill 0. `cargo-mutants` 27.1.0 installs from source in 27 s (under scratch, not the shared bin) and was not run. Step 1's finding 1 no longer reproduces on `main` (`6bea5bb`). `tools/gate.sh` not run (no file it judges changed). Nobody holds EXP-E now. Worktree removed. |
+| 2026-12-11 10:12 to 10:39Z | opencode `w16:p4N` (`specte-rs-owner`), on the owner's word: it takes over the ownership of the repository from the other sessions | the takeover: the keeper of the mission ended by its `CLOSEOUT`; eight sessions handed over on #50; the state taken over is comment 7617662779 there and `docs/windows/2026-12-11-ownership.md` | no claim taken; nothing killed, closed or removed; `docs/coordination/STATUS.md` written again by `tools/lanes.py`; no rule, tool or firmware file changed |
 
 The times of the first line are CET, of the second UTC.
 
@@ -489,6 +498,10 @@ questions and follow-ups is `docs/research/registry.json`
 
 ## 10. History of this file
 
+- 2026-12-11, 10:12 to 10:39Z: the session `w16:p4N` took over the ownership of the repository on the owner's word
+  (`docs/windows/2026-12-11-ownership.md`): the header above replaced, one line in the claim log, the ledger of
+  `docs/coordination/STATUS.md` written again, the pointer of the runbook. Branch `coord/ownership-2026-12-11`, on a
+  green gate.
 - 2026-12-09, from 10:35 UTC: the Hermes session replaced section 8 after the owner's decisions of 2026-12-09 (`e47a9f7`, #64),
   noted D1 under sections 5 and 7, banked its measurement of 12-08 (`docs/research/experiments/2026-12-08-llm-usage.md`,
   `IMP-017`), brought the roadmap of #50 to its third version and said on #58 what should come first. Branch
