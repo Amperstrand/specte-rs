@@ -389,6 +389,12 @@ class ATreeMadeForTheTest(unittest.TestCase):
         self.assertEqual(read(), (["nothing"], ["nothing"], "nowhere", [["placeholder", "wallet_address", "Default"]]))
         story(self.root, [dict(address, expect={"screen": "wallet_address", "message": "Native Segwit, single key"})])
         self.assertEqual(read(), (["value"], ["value"], "the story", []))
+        # a click that expects nothing, then a step that only expects: the latter judges what the click asked,
+        # and only by what it looks at
+        story(self.root, [address, {"expect": {"screen": "wallet_address", "message": "Native Segwit, single key"}}])
+        self.assertEqual(read(), (["value"], ["value"], "the story", []))
+        story(self.root, [address, {"expect": {"screen": "wallet_address", "title_contains": "Default"}}])
+        self.assertEqual(read(), (["nothing"], ["nothing"], "nowhere", [["placeholder", "wallet_address", "Default"]]))
         # a call this tool cannot read is refused, not guessed
         stands((0, "recorded", "mystery", ""))
         self.refused("a stand-in this tool does not read: mystery")

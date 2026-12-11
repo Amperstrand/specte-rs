@@ -840,8 +840,19 @@ def build(root: Path = ROOT) -> OrderedDict:
         compares = list(how)
         if any(isinstance(i, int) and i >= len(story["steps"]) for ss in steps.get(sid, {}).values() for i in ss):
             raise Refused(f"{sid}: the journal names a step the story has not: record the journal of this tree again")
-        at = [[(i, HOW[stand_rank(s[1], story["steps"][i])] if isinstance(i, int) else "nothing")
-               for i in steps.get(sid, {}).get(s, ("setup",))] for s in rests]
+
+        def judged(i: int, call: str) -> tuple[int, str]:
+            """The step that judges what step `i` asked, and how. A step expects what its own action left
+            on the screen, and so does the step after it where that one expects and does nothing else:
+            the two are one look, written as the stories that were recorded are (the click, then what
+            the screen shows). Of the two looks the stronger says how, and names the step."""
+            here = (i, stand_rank(call, story["steps"][i]))
+            after = story["steps"][i + 1] if i + 1 < len(story["steps"]) else {}
+            there = (i + 1, stand_rank(call, after)) if not after.get("action") else here
+            step, rank = there if there[1] > here[1] else here
+            return step, HOW[rank]
+
+        at = [[((i, "nothing") if not isinstance(i, int) else judged(i, s[1])) for i in steps.get(sid, {}).get(s, ("setup",))] for s in rests]
         level = [HOW[min(LEVEL[lv] for _, lv in a)] for a in at]
         seen = [HOW[max(LEVEL[lv] for _, lv in a)] for a in at]
         least = [min(a, key=lambda p: LEVEL[p[1]])[0] for a in at]

@@ -73,13 +73,13 @@
    "in_the_gate": 62,
    "in_the_nightly": 16,
    "blind": 28,
-   "comparing": 47,
+   "comparing": 49,
    "comparing_a_shape": 5,
-   "judged_by_the_story": 37,
-   "judged_elsewhere": 35,
-   "judged_nowhere": 1,
+   "judged_by_the_story": 39,
+   "judged_elsewhere": 34,
+   "judged_nowhere": 0,
    "judged_at": {
-    "B": 23,
+    "B": 25,
     "C": 12,
     "D": 16
    }
@@ -541,10 +541,12 @@
    "n": 15
   },
   {
-   "title": "39 stories that pass at tier A on `a recorded answer` and compare it: keep the comparison where the answer is computed, with the real wallet",
+   "title": "41 stories that pass at tier A on `a recorded answer` and compare it: keep the comparison where the answer is computed, with the real wallet",
    "closes": [
     "STANDIN.divergence.bip85_bytes_refused",
     "STANDIN.onboarding.recover",
+    "STANDIN.xpubs.single_key",
+    "STANDIN.bip85.derive_mnemonic",
     "STANDIN.host.sign_cancel",
     "STANDIN.wipe.cancel",
     "STANDIN.qr.bip85_mnemonic12",
@@ -652,30 +654,6 @@
    "n": 18
   },
   {
-   "title": "7 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
-   "closes": [
-    "STANDIN.xpubs.single_key",
-    "STANDIN.bip85.derive_mnemonic",
-    "STANDIN.host.sign_confirm",
-    "STANDIN.qr.mnemonic_plaintext",
-    "STANDIN.qr.mnemonic_seedqr",
-    "STANDIN.qr.mnemonic_compact",
-    "STANDIN.edge.048"
-   ],
-   "why": "in the gate `m/84h/1h/0h` is a recorded",
-   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
-   "verification": "B, then C, then D",
-   "tier": "B, C, D",
-   "executors": [
-    "rust_sim+wallet",
-    "loopback",
-    "board"
-   ],
-   "claimed": "",
-   "kind": "stand-in",
-   "n": 19
-  },
-  {
    "title": "1 story that passes at tier A on `mnemonic_is_valid` and compares it: keep the comparison where the answer is computed, with the real wallet",
    "closes": [
     "STANDIN.host.backup"
@@ -691,7 +669,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 20
+   "n": 19
   },
   {
    "title": "1 story that passes at tier A on `show_message`, `sign_message` and compares it: keep the comparison where the answer is computed, with the real wallet",
@@ -709,7 +687,7 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 21
+   "n": 20
   },
   {
    "title": "2 stories that pass at tier A on `check_wallet` and compare it: keep the comparison where the answer is computed, with the real wallet",
@@ -718,6 +696,28 @@
     "STANDIN.host.addwallet_foreign"
    ],
    "why": "in the gate `Legacy` is a placeholder",
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "claimed": "",
+   "kind": "stand-in",
+   "n": 21
+  },
+  {
+   "title": "5 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
+   "closes": [
+    "STANDIN.host.sign_confirm",
+    "STANDIN.qr.mnemonic_plaintext",
+    "STANDIN.qr.mnemonic_seedqr",
+    "STANDIN.qr.mnemonic_compact",
+    "STANDIN.edge.048"
+   ],
+   "why": "in the gate `psbt` is a recorded; `sign` is a recorded",
    "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
    "verification": "B, then C, then D",
    "tier": "B, C, D",
@@ -5247,25 +5247,29 @@
    "cannot_see": [],
    "compares": [],
    "compares_how": {},
-   "compares_value": [],
-   "judged": "nowhere",
+   "compares_value": [
+    [
+     "recorded",
+     "xpub_export",
+     "m/84h/1h/0h"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
-    6
+    7
    ],
    "most": [
-    6
+    7
    ],
    "blind": [],
    "judged_elsewhere": {},
-   "nowhere": [
-    "m/84h/1h/0h"
-   ],
+   "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `m/84h/1h/0h` is a recorded"
   },
@@ -5299,28 +5303,28 @@
    "cannot_see": [],
    "compares": [],
    "compares_how": {},
-   "compares_value": [],
-   "judged": "elsewhere",
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
-    8
+    9
    ],
    "most": [
-    8
+    9
    ],
    "blind": [],
-   "judged_elsewhere": {
-    "mnemonic": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ]
-   },
+   "judged_elsewhere": {},
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `mnemonic` is a recorded"
@@ -17687,26 +17691,30 @@
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
-   "compares_value": [],
-   "judged": "nowhere",
+   "compares_value": [
+    [
+     "recorded",
+     "xpub_export",
+     "m/84h/1h/0h"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
-    6
+    7
    ],
    "most": [
-    6
+    7
    ],
    "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
-   "nowhere": [
-    "m/84h/1h/0h"
-   ],
+   "nowhere": [],
    "skipped_for": {},
    "evidence": [
     "spec/stories/legacy_v1.json:953",
@@ -17732,29 +17740,29 @@
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
-   "compares_value": [],
-   "judged": "elsewhere",
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "judged": "the story",
    "level": [
-    "nothing"
+    "value"
    ],
    "seen": [
-    "nothing"
+    "value"
    ],
    "least": [
-    8
+    9
    ],
    "most": [
-    8
+    9
    ],
    "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {
-    "mnemonic": [
-     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
-     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
-     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
-    ]
-   },
+   "judged_elsewhere": {},
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -25364,6 +25372,7 @@
    ],
    "asked_of_the_wallet": true,
    "own_answer_compared_by": [
+    "bip85.derive_mnemonic",
     "qr.bip85_mnemonic12",
     "qr.bip85_mnemonic18",
     "qr.bip85_mnemonic24"
@@ -27200,7 +27209,8 @@
     "wallet_type.nested_segwit_recommended",
     "wallet_type.taproot_recommended",
     "ways_back.xpubs_name_input_back",
-    "ways_back.xpubs_type_menu_back"
+    "ways_back.xpubs_type_menu_back",
+    "xpubs.single_key"
    ],
    "own_answer_compared_by_shape": [],
    "own_answer_computed_in": [
