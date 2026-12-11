@@ -413,8 +413,9 @@ fn the_way_back_from_the_creation_of_a_wallet_shows_the_menu_of_the_keys_once() 
 /// (src/apps/xpubs/xpubs.py:378-387, src/apps/wallets/manager.py:671-681): Done on the name
 /// screen is taken once a name is typed and shows the confirmation of the wallet. The row
 /// pushes nothing, so Confirm is back on the menu of the keys once, the wallet made, and one
-/// Back more reaches the main menu. Until #124 the row of Done was one no model took: its
-/// guard named the variable of the name with its spaces.
+/// Back more reaches the main menu. The story `xpubs.wallet_confirm` stops on the confirmation:
+/// the wallet of the port makes no wallet on the device yet. Until #124 the row of Done was one
+/// no model took: its guard named the variable of the name with its spaces.
 #[test]
 fn the_wallet_made_from_the_screen_of_a_key_is_back_on_the_menu_of_the_keys_once() {
     let mut model = at_the_xpub();
@@ -426,7 +427,7 @@ fn the_wallet_made_from_the_screen_of_a_key_is_back_on_the_menu_of_the_keys_once
     click(&mut model, "Legacy");
     // Done with nothing typed: the legacy refuses the key (`min_length=1`), the screen stays
     let refused = model
-        .act(&Action::Key(DONE.into()))
+        .act(&Action::Click(DONE.into()))
         .expect_err("Done with nothing typed");
     assert!(refused.contains("wallet.name_input"), "{refused}");
     assert_eq!(
@@ -434,9 +435,7 @@ fn the_wallet_made_from_the_screen_of_a_key_is_back_on_the_menu_of_the_keys_once
         ("wallet.name_input", vec!["menu.main", "xpubs.menu"])
     );
     model.act(&Action::Text("My wallet".into())).expect("typed");
-    model
-        .act(&Action::Key(DONE.into()))
-        .expect("Done with a name typed");
+    click(&mut model, DONE);
     assert_eq!(
         (
             model.state.as_str(),
@@ -483,7 +482,7 @@ fn the_seven_rows_push_nothing() {
         ("storage.select_file", "alert.key_deleted", "select"),
         ("xpub.show", "xpubs.create_wallet", "click"),
         ("xpubs.create_wallet", "wallet.name_input", "click"),
-        ("wallet.name_input", "wallet.confirm", "key"),
+        ("wallet.name_input", "wallet.confirm", "click"),
     ] {
         let rows: Vec<&Transition> = spec
             .transitions

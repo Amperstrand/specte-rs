@@ -13,13 +13,12 @@ src/apps/xpubs/xpubs.py:349-379). The rows push nothing now and the way back tak
 
 What each test holds: the screen the way back lands on, the stack as it was before the detour,
 and that the tap after it leaves. spec/stories/ways_back_v1.json walks the same ways on every
-executor as the legacy simulator showed them. Three ways are here only: the way by the `title`
-row of the address screen, because the simulators have no button for it; the way back after a
+executor as the legacy simulator showed them. Two ways are here only: the way by the `title` row
+of the address screen, because the simulators have no button for it; and the way back after a
 delete on flash, because the models list the wallets where the legacy lists the saved key
-files; and the wallet made at the end of the chain of the master public keys, which both
-models walk since the guard of its Done reads the name of the variable whole (#124), but no
-story fires: the row takes a key with the caption of Done, which the story runners send by its
-first character alone, and the port refuses a wallet made on the device
+files. The chain of the master public keys is walked to its end here alone: the story
+xpubs.wallet_confirm (spec/stories/legacy_v1.json) walks it to the confirmation, and no story
+goes on from there, the wallet of the port making no wallet on the device yet
 (rust/crypto/README.md:178).
 """
 from __future__ import annotations
@@ -399,21 +398,20 @@ class TheWayBackFromTheCreationOfAWalletFromAKey(unittest.TestCase):
 
     def test_done_with_a_name_and_confirm_show_the_menu_of_the_keys_once(self):
         # the chain walked to its end, as the legacy simulator recorded it (the way
-        # xpubs_wallet_created): the Done of the name screen is a `key` row, taken by the key with
-        # its caption once a name is typed, and the confirmation puts no
+        # xpubs_wallet_created): Done is taken once a name is typed, and the confirmation puts no
         # entry of its own on the stack, so Confirm is back on the menu of the keys once, the wallet
-        # made. Until #124 the guard of the row named the variable of the name with its spaces, and
-        # no model read it
+        # made. The story xpubs.wallet_confirm stops on the confirmation: the wallet of the port
+        # makes no wallet on the device yet. Until #124 the guard of the row named the variable of
+        # the name with its spaces, and no model read it
         model = at_the_xpub()
         wallets_before = list(model.vars["wallets"])
-        done = {"do": "key", "value": "\uf00c Done"}
         model.act(click("\uf067 Create wallet"))
         model.act(click("Legacy"))
         with self.assertRaises(SpecError):
-            model.act(done)
+            model.act(click("\uf00c Done"))
         self.assertEqual((model.state, model.stack), ("wallet.name_input", ["menu.main", "xpubs.menu"]), "nothing typed: Done is refused")
         model.act(text("My wallet"))
-        self.assertEqual(model.act(done)["title"], 'Add wallet "My wallet"?')
+        self.assertEqual(model.act(click("\uf00c Done"))["title"], 'Add wallet "My wallet"?')
         self.assertEqual((model.state, model.stack), ("wallet.confirm", ["menu.main", "xpubs.menu"]),
                          "the confirmation put no entry of its own on the stack")
         model.act(click("Confirm"))

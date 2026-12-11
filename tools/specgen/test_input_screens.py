@@ -97,7 +97,7 @@ class AnInputScreenStartsEmptyAtEveryEntry(unittest.TestCase):
         self.assertEqual((model.state, model.vars["new_wallet_name"]), ("wallet.name_input", ""))
         model.act(text("Savings"))
         self.assertEqual(model.vars["new_wallet_name"], "Savings")
-        self.assertEqual(model.act({"do": "key", "value": "\uf00c Done"})["title"], 'Add wallet "Savings"?')
+        self.assertEqual(model.act(click("Done"))["title"], 'Add wallet "Savings"?')
 
     def test_the_name_of_a_seed_by_the_row_of_the_medium(self):
         model = SpecModel(self.spec, start="storage.media")

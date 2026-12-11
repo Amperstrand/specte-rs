@@ -4243,14 +4243,14 @@ mod view_model_tests {
         model.act(&Action::Click("Native Segwit".into())).expect("the type of the wallet");
         assert_eq!((model.state.as_str(), model.str_var("new_wallet_name").as_str()), ("wallet.name_input", ""));
         let refused = model
-            .act(&Action::Key("\u{F00C} Done".into()))
+            .act(&Action::Click("\u{F00C} Done".into()))
             .expect_err("Done with nothing typed");
         assert!(refused.contains("wallet.name_input"), "{refused}");
         assert_eq!(model.state, "wallet.name_input");
         model.act(&Action::Text("Savings".into())).expect("typed");
         assert_eq!((areas_of(&model)[0].0.as_str(), model.str_var("new_wallet_name").as_str()), ("Savings", "Savings"));
         let shown = model
-            .act(&Action::Key("\u{F00C} Done".into()))
+            .act(&Action::Click("\u{F00C} Done".into()))
             .expect("Done with a name typed");
         assert_eq!(
             (shown.state.as_str(), shown.title.as_str()),

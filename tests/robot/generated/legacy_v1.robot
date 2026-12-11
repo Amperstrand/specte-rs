@@ -214,6 +214,32 @@ xpubs.single_key
     Click Button    <BACK>
     Device Should Show    screen=menu    buttons=["Wallets", "Settings"]
 
+xpubs.wallet_confirm
+    [Documentation]    Master public keys: a wallet from the screen of a key: Done on the name screen with a name typed shows the confirmation of the wallet
+    [Tags]    xpubs    smoke
+    [Setup]    Start Device    target=${SPECTER_TARGET}    network=${SPECTER_NETWORK}
+    [Teardown]    Run Keywords    Save Story Trace    ${OUTPUT DIR}/traces/${SPECTER_TARGET}/xpubs.wallet_confirm.json
+    ...    AND    Stop Device
+    Enter PIN    1234
+    Device Should Show    screen=pin    title=Confirm your PIN code    buttons=["<NEXT>"]
+    Enter PIN    1234
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Generate new key", "Enter recovery phrase", "Import recovery phrase", "Load key", "Device settings"]
+    Click Button    Generate new key
+    Device Should Show    screen=mnemonic_new    title=Your recovery phrase\:    buttons=["<BACK>", "<DONE>"]
+    Click Button    <DONE>
+    Device Should Show    screen=menu    title=What do you want to do?    buttons=["Wallets", "Master public keys", "Scan QR code", "Open SD card file", "Lock device", "Settings"]
+    Click Button    Master public keys
+    Device Should Show    screen=menu    title=Select the key    note=Current account number\: 0    buttons=["Single key", "Multisig", "Show more keys", "Change account number", "Enter custom derivation", "Export multiple accounts", "<BACK>"]
+    Click Button    Single key
+    Device Should Show    screen=xpub    title=Your master public key    buttons=["<SAVE>", "<PLUS>", "Close"]
+    Click Button    <PLUS>
+    Device Should Show    screen=menu    title=Select wallet type to create    buttons=["Native Segwit", "Nested Segwit", "Legacy", "Taproot", "<BACK>"]
+    Click Button    Legacy
+    Device Should Show    screen=input    title=Name your wallet
+    Type Text    My wallet
+    Click Button    <DONE>
+    Device Should Show    screen=wallet_confirm    title=Add wallet "My wallet"?    buttons=["Cancel", "Confirm"]
+
 bip85.derive_mnemonic
     [Documentation]    BIP-85: derive a 12-word mnemonic at index 0, show it, close back to the derivation menu
     [Tags]    bip85    smoke

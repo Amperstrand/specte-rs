@@ -164,17 +164,15 @@ class LiveRows(unittest.TestCase):
     def test_done_on_the_wallet_name_screen_is_live(self):
         """The guard of Done names the variable of the name typed on the screen, and both parsers read
         it whole: the name has no space in it. With spaces both read `new`, which is not a variable,
-        and the row was dead in both models while the legacy takes the key (#124). Both models
-        take it by a key with the caption of Done. No story fires it yet: the story runners send a
-        key by its first character alone, and the way it is on makes a wallet on the device, which
-        the port refuses by design (rust/crypto/README.md:178). Both models walk the way
-        (test_ways_back.py)."""
+        and the row was dead in both models while the legacy takes the key (#124). The row is the
+        click of the caption of Done, as on the other screens of text, and a story walks the way to
+        the confirmation: xpubs.wallet_confirm."""
         r = one(**{"from": "wallet.name_input", "to": "wallet.confirm"})
-        self.assertEqual((r["do"], r["arg"], r["when"]), ("key", "\uf00c Done", "new_wallet_name != ''"))
+        self.assertEqual((r["do"], r["arg"], r["when"]), ("click", "\uf00c Done", "new_wallet_name != ''"))
         self.assertEqual(r["reasons"], [])
         self.assertTrue(r["live"] and r["selectable"] and r["guard_sat"], r)
         self.assertEqual(compile_spec.compile_guard(r["when"]), ["!=", ["var", "new_wallet_name"], ["lit", ""]])
-        self.assertEqual(r["stories"], [], "no story walks the way yet")
+        self.assertEqual(r["stories"], ["xpubs.wallet_confirm"])
 
     def test_the_interpreter_takes_done_once_a_name_is_typed(self):
         base = {"pin_set": True, "first_boot": False, "network": "regtest", "mnemonic_loaded": True,
@@ -186,15 +184,31 @@ class LiveRows(unittest.TestCase):
         # nothing typed: the legacy refuses the key (`min_length=1`, src/apps/xpubs/xpubs.py:376)
         self.assertIs(eval_expr("new_wallet_name != ''", m.vars, {}), False)
         with self.assertRaises(SpecError):
-            m.act({"do": "key", "value": "\uf00c Done"})
+            m.act({"do": "click", "label": "\uf00c Done"})
         self.assertEqual(m.state, "wallet.name_input")
         m.act({"do": "text", "value": "My wallet"})
         self.assertEqual(m.vars["new_wallet_name"], "My wallet")
         self.assertIs(eval_expr("new_wallet_name != ''", m.vars, {}), True)
         self.assertIs(common.rust_eval(compile_spec.compile_guard("new_wallet_name != ''"),
                                        {"new_wallet_name": "My wallet"}, {}), True)
-        shown = m.act({"do": "key", "value": "\uf00c Done"})
+        shown = m.act({"do": "click", "label": "\uf00c Done"})
         self.assertEqual((shown["state"], shown["title"]), ("wallet.confirm", 'Add wallet "My wallet"?'))
+
+
+class TheKeyRows(unittest.TestCase):
+    """A row that takes a key takes one key of a keyboard: its argument is one character. A key with
+    a caption is a click on its caption, which every story runner sends; the Done of the name screen
+    of a new wallet was the one row otherwise, and no story could walk it (#124)."""
+
+    def test_no_key_row_carries_a_caption(self):
+        keys = [t for t in SPEC["transitions"] if t.get("do") == "key"]
+        self.assertGreater(len(keys), 10)
+        self.assertEqual({len(t["arg"]) for t in keys}, {1}, [(t["from"], t["arg"]) for t in keys])
+
+    def test_the_done_of_every_screen_of_text_is_the_click_of_its_caption(self):
+        done = [t["from"] for t in SPEC["transitions"] if (t.get("do"), t.get("arg")) == ("click", "\uf00c Done")]
+        self.assertEqual(sorted(done), ["input.passphrase", "mnemonic.new", "mnemonic.recover", "storage.name",
+                                        "storage.name", "wallet.name_input", "wallet.rename", "wallet.rename"])
 
 
 class TheGuardLanguage(unittest.TestCase):

@@ -35,6 +35,8 @@ wallets.rename	5	placeholder	wallet_address	Default	-
 wallets.rename	12	placeholder	wallet_address	Savings	-
 xpubs.single_key	2	recorded	generate		-
 xpubs.single_key	6	recorded	xpub_export	m/84h/1h/0h	-
+xpubs.wallet_confirm	4	recorded	generate		-
+xpubs.wallet_confirm	10	recorded	xpub_export	m/84h/1h/0h	-
 bip85.derive_mnemonic	2	recorded	generate		-
 bip85.derive_mnemonic	8	recorded	bip85	mnemonic	-
 host.setlabel	2	recorded	generate		-
