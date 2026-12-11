@@ -1,4 +1,4 @@
-== evidence of 3c640a7, label final: started 2026-12-11T02:29:57Z
+== evidence of b87c9ae, label final: started 2026-12-11T02:59:29Z
 == 1. the story suites with the real wallet and a card
 recorded: 38 stories, 38 pass, 0 skipped, 0 fail; board: {'sd': True}; recorded/run.log
 edges: 59 stories, 59 pass, 0 skipped, 0 fail; board: {'sd': True}; edges/run.log
@@ -14,11 +14,11 @@ A2-main-final: /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/A2-ma
 bf8a7cc7293a267d23ca5b19671fc20368229d1e16be177d0cbff0a736addf1b  /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/target/x86_64-unknown-linux-gnu/debug/examples/loopback
 c06e326dab13be0b74c6aa57810353f3928a74a9f4c98c624cd80bdf46d22b99  /home/ubuntu/specte-virt/lanes/storage-scratch/evidence/aba/loopback-head-final
 == 4. every check
-== checks exit 0: == 2026-12-11T02:42:11Z failed checks: none
+== checks exit 0: == 2026-12-11T03:11:40Z failed checks: none
 == 5. the mutants
 == mutate_model exit 0: === mutants without evidence: 0 of 13
 == mutate_bip85 exit 0: === mutants without evidence: 0 of 5
 == mutate_device exit 0: === mutants without evidence: 0 of 6 (the restored run among them if it gave none)
-== ended 2026-12-11T02:50:47Z
+== ended 2026-12-11T03:20:15Z
 == left running by this run: nothing; a console left on a port: none; paths not as committed under rust, spec, tools: 0
 == every step ended well

@@ -1,13 +1,13 @@
-commit 3c640a7178343c5ac4cac7840ce505ec4780fd4a, bip85.rs sha256 d0ca0fa1fa87f9022a400b4d8c5583b0dd66e6a6994f6136360205a619bae20e
+commit b87c9ae84abf4adb0c129e26ba0034ea9229d771, bip85.rs sha256 d0ca0fa1fa87f9022a400b4d8c5583b0dd66e6a6994f6136360205a619bae20e
 === BA1: the HMAC keyed with another message (bip-entropy-from-x)
 test bip85::tests::the_vectors_of_the_bip ... FAILED
 test bip85::tests::the_key_the_xprv_and_the_entropy_are_the_firmware_s ... FAILED
-test bip85::tests::the_answers_of_the_firmware_for_the_test_mnemonic ... FAILED
 test bip85::tests::the_crate_of_the_ecosystem_derives_the_same ... FAILED
+test bip85::tests::the_answers_of_the_firmware_for_the_test_mnemonic ... FAILED
     bip85::tests::the_vectors_of_the_bip: assertion `left == right` failed: the entropy of the BIP at m/83696968h/0h/0h
     bip85::tests::the_key_the_xprv_and_the_entropy_are_the_firmware_s: assertion `left == right` failed: wif at 0
-    bip85::tests::the_answers_of_the_firmware_for_the_test_mnemonic: assertion `left == right` failed: 12 words at 0
     bip85::tests::the_crate_of_the_ecosystem_derives_the_same: assertion `left == right` failed: 12 words at 0
+    bip85::tests::the_answers_of_the_firmware_for_the_test_mnemonic: assertion `left == right` failed: 12 words at 0
 test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.02s
 === BA2: the halves of the xprv swapped (the key first, as BIP-32 would)
 test bip85::tests::the_vectors_of_the_bip ... FAILED
@@ -19,11 +19,11 @@ test bip85::tests::the_crate_of_the_ecosystem_derives_the_same ... FAILED
 test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.04s
 === BA3: the mnemonic under the application of the xprv
 test bip85::tests::the_vectors_of_the_bip ... FAILED
-test bip85::tests::the_answers_of_the_firmware_for_the_test_mnemonic ... FAILED
 test bip85::tests::the_crate_of_the_ecosystem_derives_the_same ... FAILED
+test bip85::tests::the_answers_of_the_firmware_for_the_test_mnemonic ... FAILED
     bip85::tests::the_vectors_of_the_bip: assertion `left == right` failed: 12 words at index 0
-    bip85::tests::the_answers_of_the_firmware_for_the_test_mnemonic: assertion `left == right` failed: 12 words at 0
     bip85::tests::the_crate_of_the_ecosystem_derives_the_same: assertion `left == right` failed: 12 words at 0
+    bip85::tests::the_answers_of_the_firmware_for_the_test_mnemonic: assertion `left == right` failed: 12 words at 0
 test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.02s
 === BA4: the WIF takes the second half of the entropy
 test bip85::tests::the_vectors_of_the_bip ... FAILED

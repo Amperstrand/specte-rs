@@ -37,7 +37,7 @@ No files
 == edge.007 (0008.img)
 Directory for ::/
 
-C73B87~1 TXT       131 1980-00-00   0:00  c73b876f-84h-1h-0h.txt
+BA3954~1 TXT       131 1980-00-00   0:00  ba395487-84h-1h-0h.txt
         1 file                  131 bytes
                           8 355 840 bytes free
 
@@ -212,7 +212,7 @@ No files
 == edge.036 (0037.img)
 Directory for ::/
 
-SPECTE~1 TXT       798 1980-00-00   0:00  specter-diy-f0127179-0-all.txt
+SPECTE~1 TXT       798 1980-00-00   0:00  specter-diy-8b75e04d-0-all.txt
         1 file                  798 bytes
                           8 355 840 bytes free
 

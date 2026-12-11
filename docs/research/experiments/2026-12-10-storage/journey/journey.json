@@ -1,5 +1,5 @@
 {
-  "began": "2026-12-11T02:38:02Z",
+  "began": "2026-12-11T03:07:33Z",
   "target": "loopback",
   "journeys": [
     {
@@ -42,9 +42,9 @@
         "crypto": {
           "answer": {
             "calls": 2,
-            "last_us": 793,
-            "total_us": 800,
-            "worst_us": 793
+            "last_us": 609,
+            "total_us": 622,
+            "worst_us": 609
           },
           "is_locked": {
             "calls": 2,
@@ -54,15 +54,15 @@
           },
           "load_mnemonic": {
             "calls": 1,
-            "last_us": 18792,
-            "total_us": 18792,
-            "worst_us": 18792
+            "last_us": 18914,
+            "total_us": 18914,
+            "worst_us": 18914
           },
           "phrase": {
             "calls": 4,
-            "last_us": 2,
-            "total_us": 27,
-            "worst_us": 15
+            "last_us": 3,
+            "total_us": 15,
+            "worst_us": 5
           }
         },
         "event": "status",
@@ -81,7 +81,7 @@
         "the_code_is_derived_here": true,
         "the_device_says_the_same": true
       },
-      "seconds": 0.153,
+      "seconds": 0.154,
       "ok": true
     },
     {
@@ -146,7 +146,7 @@
       "not_checked": {
         "the message of the alert of BIP-85": "the port prints {{Mnemonic|Data}} where the legacy says Mnemonic or Data (src/apps/bip85.py:133, :184)"
       },
-      "seconds": 1.09,
+      "seconds": 1.08,
       "ok": true
     },
     {
@@ -211,7 +211,7 @@
       "not_checked": {
         "the message of the alert of BIP-85": "the port prints {{Mnemonic|Data}} where the legacy says Mnemonic or Data (src/apps/bip85.py:133, :184)"
       },
-      "seconds": 1.09,
+      "seconds": 1.08,
       "ok": true
     },
     {
@@ -247,7 +247,7 @@
           "picture": "04-exportm-49h-1h-0h.png"
         }
       ],
-      "seconds": 0.37,
+      "seconds": 0.368,
       "ok": true
     },
     {
@@ -264,7 +264,7 @@
       "code": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
       "said": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
       "derived": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
-      "seconds": 0.194,
+      "seconds": 0.193,
       "ok": true
     },
     {
@@ -290,7 +290,7 @@
         "fingerprint": "6090b661",
         "xpub": "tpubDDGvosuctbQjWPd2aqe1a3yR1C2LvbeUBni5DyG2mAGmJfkUdYza5RAChEruy6SoxX1V1S2DF24TanufVYPpQo8So9RsDmM1StdhrRJWxdt"
       },
-      "seconds": 0.113,
+      "seconds": 0.111,
       "ok": true
     },
     {
@@ -311,13 +311,13 @@
         "fingerprint": "73c5da0a",
         "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
       },
-      "boot_seconds": 0.088,
-      "seconds": 0.134,
+      "boot_seconds": 0.09,
+      "seconds": 0.135,
       "ok": true
     },
     {
       "name": "reset",
-      "boot_seconds": 0.087,
+      "boot_seconds": 0.089,
       "first_screen": "PinScreen",
       "said": {
         "fingerprint": "error: Device is locked"
@@ -333,61 +333,61 @@
         "the_words_of_the_host_are_refused_without_a_pin": true,
         "no_screen_opens_over_the_pin_pad": true
       },
-      "seconds": 0.1,
+      "seconds": 0.102,
       "ok": true
     },
     {
       "name": "generate",
       "picture": "06-recovery-phrase.png",
       "words": [
-        "black",
-        "spread",
-        "view",
-        "dragon",
-        "slide",
-        "method",
-        "beyond",
-        "kid",
-        "great",
-        "broccoli",
-        "tunnel",
-        "essay"
+        "gorilla",
+        "large",
+        "humble",
+        "question",
+        "habit",
+        "another",
+        "force",
+        "output",
+        "pass",
+        "letter",
+        "mountain",
+        "aim"
       ],
       "read": [
-        "black",
-        "spread",
-        "yiew",
-        "dragon",
-        "slide",
-        "method",
-        "beyond",
-        "kid",
-        "sreat",
-        "broccoli",
-        "tunnel",
-        "essay"
+        "gorilla",
+        "large",
+        "humble",
+        "question",
+        "habit",
+        "another",
+        "force",
+        "output",
+        "pass",
+        "letter",
+        "mountain",
+        "aim"
       ],
       "whole": [
         "phrase",
         "write",
         "never",
-        "black",
-        "spread",
-        "view",
-        "dragon",
-        "slide",
-        "method",
-        "beyond",
-        "kid",
-        "great",
-        "broccoli",
-        "tunnel",
-        "essay"
+        "gorilla",
+        "large",
+        "humble",
+        "question",
+        "habit",
+        "another",
+        "force",
+        "output",
+        "pass",
+        "letter",
+        "mountain",
+        "aim"
       ],
       "settled_by_the_checksum": [],
       "export": {
         "name": "export",
-        "code": "tpubDDFuLbzSMqqzDNUQb9R2fyC8w5avQS6zzp1BVNUA9Kw7QXzhD5UQgx5cniQpKLii2aBSGu8L9zYsGQD2bBJyShh2EJFtun37a4VC5Fzv78J",
+        "code": "tpubDCR3HjMPr34uopjriXV2zdfn6KvzsjGqFtaV94hM1Jk16Q7EZp4dvcf2SgSTtSf2ebYZprq9yCqSdYqQjFh5om5bdAhqn38qLA4UpWAGnAg",
         "picture": "07-export.png",
         "checks": {
           "the_code_is_derived_here": true,
@@ -402,23 +402,23 @@
         "the_code_on_the_panel_is_derived_from_the_words": true
       },
       "said": {
-        "fingerprint": "40b3181c",
-        "xpub": "tpubDDFuLbzSMqqzDNUQb9R2fyC8w5avQS6zzp1BVNUA9Kw7QXzhD5UQgx5cniQpKLii2aBSGu8L9zYsGQD2bBJyShh2EJFtun37a4VC5Fzv78J"
+        "fingerprint": "5124da4f",
+        "xpub": "tpubDCR3HjMPr34uopjriXV2zdfn6KvzsjGqFtaV94hM1Jk16Q7EZp4dvcf2SgSTtSf2ebYZprq9yCqSdYqQjFh5om5bdAhqn38qLA4UpWAGnAg"
       },
-      "seconds": 1.543,
+      "seconds": 1.556,
       "status_after": {
         "crypto": {
           "answer": {
             "calls": 5,
-            "last_us": 655,
-            "total_us": 1931,
-            "worst_us": 655
+            "last_us": 650,
+            "total_us": 1888,
+            "worst_us": 650
           },
           "generate": {
             "calls": 1,
-            "last_us": 52,
-            "total_us": 52,
-            "worst_us": 52
+            "last_us": 49,
+            "total_us": 49,
+            "worst_us": 49
           },
           "is_locked": {
             "calls": 3,
@@ -428,15 +428,15 @@
           },
           "load_mnemonic": {
             "calls": 1,
-            "last_us": 19059,
-            "total_us": 19059,
-            "worst_us": 19059
+            "last_us": 19527,
+            "total_us": 19527,
+            "worst_us": 19527
           },
           "phrase": {
             "calls": 8,
-            "last_us": 3,
-            "total_us": 34,
-            "worst_us": 9
+            "last_us": 2,
+            "total_us": 30,
+            "worst_us": 11
           }
         },
         "event": "status",
@@ -450,13 +450,13 @@
     {
       "name": "again",
       "said": {
-        "fingerprint": "d028c0b0",
-        "xpub": "tpubDDg5QJwbkpcCkcmqMRRy3Qa6HhkWAMdu1B8n8uQU4y2MY8o4LaSZu59Hm2EP3t2uGTgf65aruRCn2PnYiXxyzaGcU6Jm1WHQGG1qjmrL7AR"
+        "fingerprint": "5a150483",
+        "xpub": "tpubDCCqmb927UiRkcoYw1hRhQLjuPkmVEbYppCddHYXYBUcV1SnaSDEDZAUr8tj2s3Q6VZ7jiazy9pZHnMfmRbkkvQW5sQXivdR7YtBnTnsiHJ"
       },
       "checks": {
         "another_key": true
       },
-      "seconds": 0.155,
+      "seconds": 0.154,
       "ok": true
     },
     {
@@ -473,7 +473,7 @@
           "the_code_is_derived_here": true,
           "the_device_says_the_same": true
         },
-        "seconds": 0.109
+        "seconds": 0.108
       },
       "checks": {
         "the_fingerprint_is_derived_here": true,
@@ -481,7 +481,7 @@
         "export: the_code_is_derived_here": true,
         "export: the_device_says_the_same": true
       },
-      "seconds": 0.28,
+      "seconds": 0.279,
       "ok": true
     }
   ],
@@ -501,9 +501,9 @@
     "crypto": {
       "phrase": {
         "calls": 1,
-        "last_us": 8,
-        "total_us": 8,
-        "worst_us": 8
+        "last_us": 5,
+        "total_us": 5,
+        "worst_us": 5
       }
     },
     "event": "status",
