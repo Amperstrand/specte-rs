@@ -15,8 +15,10 @@ import base64
 import itertools
 import json
 import re
+import subprocess
 import sys
 import tarfile
+import tempfile
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -36,6 +38,8 @@ CLASS_OF = {template: legacy for legacy, template in LEGACY_CLASS_TO_TEMPLATE.it
 STORIES = ROOT / "spec" / "stories"
 BOARD_RUN = ROOT / "docs" / "research" / "experiments" / "2026-12-10-m2-story-suites-on-the-board"
 LOOPBACK_RUN = ROOT / "docs" / "research" / "experiments" / "2026-12-10-stories-runner-look-and-confirm"
+# the commit that landed the loopback run (#187): the stories it took are read there
+LOOPBACK_AT = "023fd1e6c0b01992b1a11fd1d7a7762173674627"
 
 
 def same_screen(a: dict, b: dict) -> bool:
@@ -533,15 +537,35 @@ class TheAnswerOfASign(unittest.TestCase):
                      f"the traces of the loopback run are not under {LOOPBACK_RUN}")
 class TheLoopbackRunOfLegacyV1(unittest.TestCase):
     """The 24 stories of legacy_v1 on the traces of the run of 2026-12-10 that the fix made on the
-    loopback, the evidence of #187: replayed here, they give the verdicts of that run, story for story."""
+    loopback, the evidence of #187: replayed here, they give the verdicts of that run, story for
+    story.
+
+    Replayed as the run took them: the stories are read as the file was at the commit that landed
+    the run, not as the file is. A story gains steps after a run (`host.signmessage` gained two
+    with #241), and the traces of the run say nothing of the steps that came after."""
 
     def load(self):
         log = (LOOPBACK_RUN / "loopback.legacy_v1.after.log").read_text()
         run = json.loads([line for line in log.splitlines() if line.startswith('{"target":')][-1])
         tar = tarfile.open(LOOPBACK_RUN / "loopback.legacy_v1.traces.tar.gz")
+        shown = subprocess.run(["git", "show", f"{LOOPBACK_AT}:spec/stories/legacy_v1.json"],
+                               cwd=ROOT, capture_output=True, text=True)
+        if shown.returncode != 0:
+            tar.close()
+            self.skipTest(f"the commit {LOOPBACK_AT[:7]}, which landed the run, is not in this checkout")
+        with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8") as kept:
+            kept.write(shown.stdout)
+            kept.flush()
+            stories = R.load_stories("recorded", [], Path(kept.name))
         # the run holds the 24 stories legacy_v1.json had on 2026-12-10, and the tar holds their traces alone
-        stories = R.load_stories("recorded", [], STORIES / "legacy_v1.json")
         return run, tar, [s for s in stories if s["id"] in run["stories"]]
+
+    def test_every_story_the_run_took_is_still_in_the_file(self):
+        """The evidence keeps saying of the file what it said: no story it ran was dropped since."""
+        run, tar, _ = self.load()
+        now = {s["id"] for s in R.load_stories("recorded", [], STORIES / "legacy_v1.json")}
+        tar.close()
+        self.assertEqual(sorted(set(run["stories"]) - now), [])
 
     def test_replayed_on_its_traces_the_run_keeps_its_verdicts(self):
         run, tar, stories = self.load()
