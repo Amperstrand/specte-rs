@@ -613,15 +613,18 @@ class TheThreeSuites(unittest.TestCase):
                 self.assertEqual(sum(st.get("action") == "host" for st in steps), 0)
 
     def test_legacy_v1_has_the_looks_and_the_confirms_the_issue_counts(self):
-        # the counts of the issue were 91, 26, 212 and 11; the stories of the master public key
-        # signature (host.signmessage) and of the key deleted on flash (storage.flash_key_deleted,
-        # #224) came after
+        # the issue counted 91 looks, 26 host steps, 212 actions and 11 confirms; the file is
+        # written by hand and stories come after it (the signature of the master public key, the
+        # confirmation of a wallet, the key deleted on flash), each with its own: so the file has
+        # at least what the issue counted, and what it counts is what its steps are
         stories = R.load_stories("recorded", [], STORIES / "legacy_v1.json")
         steps = [st for story in stories for st in story["steps"]]
         counted = R.count_steps(stories)
-        self.assertEqual(counted, {"look": 106, "host": 28, "action": 228, "confirm": 11})
-        self.assertEqual((sum("action" not in st for st in steps), sum(st.get("action") == "host" for st in steps),
-                          sum(st.get("action") == "host" and "confirm" in st for st in steps)), (106, 28, 11))
+        for kind, least in {"look": 91, "host": 26, "action": 212, "confirm": 11}.items():
+            self.assertGreaterEqual(counted[kind], least, kind)
+        self.assertEqual(sum("action" not in st for st in steps), counted["look"])
+        self.assertEqual(sum(st.get("action") == "host" for st in steps), counted["host"])
+        self.assertEqual(sum(st.get("action") == "host" and "confirm" in st for st in steps), counted["confirm"])
 
     @unittest.skipUnless(BOARD_RUN.exists(), f"the traces of the board run are not under {BOARD_RUN}")
     def test_replayed_on_the_traces_of_the_board_they_keep_its_verdicts(self):

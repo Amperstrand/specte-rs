@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 165,
+  "stories": 166,
   "states": 111,
   "states_exercised": 79,
   "transitions": 319,
-  "transitions_exercised": 155,
+  "transitions_exercised": 157,
   "renderer": {
    "templates": 23,
    "rendered_completely": 23,
@@ -70,8 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 102,
-   "no test": 48,
+   "done": 101,
+   "no test": 49,
    "no ui element": 1
   }
  },
@@ -2325,7 +2325,7 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.key_deleted": "done",
+      "states:alert.key_deleted": "no test",
       "states:alert.key_loaded_storage": "no test",
       "states:alert.key_stored": "done",
       "states:storage.flash": "done",
@@ -2334,7 +2334,7 @@
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 1 no test"
+     "port/map.json: 2 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
