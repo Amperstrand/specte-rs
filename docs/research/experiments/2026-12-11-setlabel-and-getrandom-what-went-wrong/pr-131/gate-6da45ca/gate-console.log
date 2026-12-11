@@ -1,0 +1,63 @@
+
+== compiled spec is up to date
+rust/model/spec.json up to date
+
+== generated Robot suites are up to date
+
+== port map has no dangling references
+states: 68/108 done
+menus: 17/22 done
+commands: 8/18 done
+port map: 93/148 rows done
+
+== legacy map is what the tree gives
+legacy 8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf: 47 UX items -> ported 6, stubbed 30, specified 5, hardware-only 0, missing 6
+  app     total 7   ported 0 stubbed 4 specified 1 hardware-only 0 missing 2
+  menu    total 17  ported 0 stubbed 12 specified 2 hardware-only 0 missing 3
+  screen  total 23  ported 6 stubbed 14 specified 2 hardware-only 0 missing 1
+  new repo: screen templates rendered completely by the Slint window 23/23 (pending widget types: none); port/map.json rows: 93 done, 54 no test, 1 no ui element
+
+== coverage of the spec by the stories (informational)
+stories: 131
+transitions: 123/272 fired (107/177 of the simulator-testable ones = 60.5%, 58 need hardware fixtures)
+states: 75/108 seen (69.4%, 25 hardware-only)
+host commands: 9/18 exercised (18 simulator-testable)
+
+== spec integrity + story replay in the spec model
+integrity errors: 0, stories failed: 0/131
+
+== Robot: target=spec
+72 tests, 72 passed, 0 failed
+
+== Rust model replays the stories
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.70s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.79s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2334 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== Robot: target=rust_sim (Rust navigation + Slint renderer, private netns)
+72 tests, 72 passed, 0 failed
+
+== Robot: target=legacy_sim (real MicroPython firmware, private netns)
+72 tests, 72 passed, 0 failed
+
+== port map rows are what this gate run proves
+port/map.json is not what the evidence gives: run tools/gen_port_map.py
+proof: last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started
+stories: 131, proven on every executor: 72
+states: 108 rows, done 68 (0 of them on a screen the Slint window does not fully draw), exercised 73, never exercised 35
+commands: 18 rows, done 9 (0 of them on a screen the Slint window does not fully draw), exercised 9, never exercised 9
+menus: 22 rows, done 17 (0 of them on a screen the Slint window does not fully draw), exercised 18, never exercised 4
+rows by status: {'done': 94, 'no test': 53, 'no ui element': 1}
+GATE FAILED: gen_port_map --check
+
+== gate result: FAIL

@@ -1,0 +1,92 @@
+{
+ "spec": {
+  "test": "PASS",
+  "host_steps": [
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getrandom -1",
+     "error\\: Seriously? -1 bytes? No..."
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T23:01:26.925400",
+    "elapsed": "0.000106"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getrandom 1001",
+     "error\\: Sorry, 1k bytes max."
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T23:01:26.925579",
+    "elapsed": "0.000131"
+   }
+  ],
+  "all_tests": {
+   "pass": "70",
+   "fail": "0",
+   "skip": "0"
+  }
+ },
+ "rust": {
+  "test": "PASS",
+  "host_steps": [
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getrandom -1",
+     "error\\: Seriously? -1 bytes? No..."
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T23:01:44.675313",
+    "elapsed": "0.000179"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getrandom 1001",
+     "error\\: Sorry, 1k bytes max."
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T23:01:44.675570",
+    "elapsed": "0.040499"
+   }
+  ],
+  "all_tests": {
+   "pass": "70",
+   "fail": "0",
+   "skip": "0"
+  }
+ },
+ "legacy": {
+  "test": "PASS",
+  "host_steps": [
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getrandom -1",
+     "error\\: Seriously? -1 bytes? No..."
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T23:02:14.892337",
+    "elapsed": "0.132926"
+   },
+   {
+    "keyword": "Host Request Should Return",
+    "args": [
+     "getrandom 1001",
+     "error\\: Sorry, 1k bytes max."
+    ],
+    "status": "PASS",
+    "start": "2026-12-09T23:02:15.025394",
+    "elapsed": "0.062674"
+   }
+  ],
+  "all_tests": {
+   "pass": "70",
+   "fail": "0",
+   "skip": "0"
+  }
+ }
+}
