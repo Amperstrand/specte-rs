@@ -2,7 +2,7 @@
  "made_by": {
   "tool": "rust/board/tools/qr_evidence.py and qr_expectations.py",
   "checkout": {
-   "commit": "90116d869afa08d28438edc8ef69a93c4ce2ba93",
+   "commit": "e3ddc91d16fee73be6be1ea84ad31bdb8426a66c",
    "tracked_files_changed": false
   },
   "port": {
