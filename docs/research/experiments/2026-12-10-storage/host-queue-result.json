@@ -1,0 +1,75 @@
+{
+ "label": "storage-ae166b7",
+ "commit": "ae166b714930d0b5a3c545cf5b384beab26baf9e",
+ "steps": {
+  "rust-tests": {
+   "rc": 0,
+   "seconds": 38
+  },
+  "device-host-tests": {
+   "rc": 0,
+   "seconds": 21
+  },
+  "firmware-build": {
+   "rc": 0,
+   "seconds": 15
+  },
+  "loopback-build": {
+   "rc": 0,
+   "seconds": 3
+  },
+  "suite-recorded": {
+   "rc": 0,
+   "seconds": 316
+  },
+  "suite-edges": {
+   "rc": 0,
+   "seconds": 477
+  },
+  "suite-wallet_types": {
+   "rc": 0,
+   "seconds": 40
+  }
+ },
+ "steps_missing": [],
+ "suites": {
+  "recorded": {
+   "stories": 38,
+   "pass": 35,
+   "skip": 3,
+   "fail": 0,
+   "other": 0
+  },
+  "edges": {
+   "stories": 59,
+   "pass": 57,
+   "skip": 2,
+   "fail": 0,
+   "other": 0
+  },
+  "wallet_types": {
+   "stories": 4,
+   "pass": 4,
+   "skip": 0,
+   "fail": 0,
+   "other": 0
+  }
+ },
+ "stories": {
+  "stories": 101,
+  "pass": 96,
+  "skip": 5,
+  "fail": 0,
+  "other": 0
+ },
+ "ok": true,
+ "note": "ok: every asked step exited 0 and no story failed or was left unjudged; skipped stories are counted, not hidden"
+}
+commit ae166b714930d0b5a3c545cf5b384beab26baf9e
+tree 15f968867d0b64c4110a9886870825f4e85a8f6d
+host ai-legion-small
+started 2026-12-11T03:36:33Z
+rustc 1.99.0 (b940084d7 2026-09-28)
+cargo 1.99.0 (5f94df478 2026-08-27)
+Python 3.12.3
+ended 2026-12-11T03:51:44Z

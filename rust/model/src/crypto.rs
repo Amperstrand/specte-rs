@@ -279,6 +279,50 @@ pub enum Sighash {
     DefaultOnly,
 }
 
+/// A file the legacy saves to the card, of those whose content the wallet makes. The
+/// model names the file and writes it through [`crate::Storage`]; the wallet gives the
+/// bytes (`Crypto::saved`). The variants are the saves of the legacy, each cited where
+/// its content is made.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Saved<'a> {
+    /// The descriptor file of a wallet: the descriptor of its first branch with the
+    /// checksum the legacy adds, and the name of the wallet
+    /// (`src/apps/wallets/wallet.py:75-84`).
+    WalletDescriptor { wallet: &'a str },
+    /// Every key of one account, in the format of Specter-DIY (`specter-diy`) or in the
+    /// generic JSON of Cold Card (`ckcc`) (`_dump_account`,
+    /// `src/apps/xpubs/xpubs.py:208-255`).
+    AccountKeys { format: &'a str, account: u32 },
+    /// A mnemonic of BIP-85, of 12, 18 or 24 words (`src/apps/bip85.py:107-109`).
+    Bip85Mnemonic { words: usize, index: u32 },
+    /// A private key of BIP-85 (`src/apps/bip85.py:144-147`).
+    Bip85Wif { index: u32 },
+    /// A master private key of BIP-85 (`src/apps/bip85.py:148-151`).
+    Bip85Xprv { index: u32 },
+    /// Entropy of BIP-85, in lowercase hex (`src/apps/bip85.py:152-169`).
+    Bip85Entropy { bytes: usize, index: u32 },
+    /// One key as its screen shows it: the origin `[fingerprint/path]`, then the key in
+    /// the version of its account type where SLIP-132 has one, else in the plain version
+    /// (`XPubScreen.__init__`, src/apps/xpubs/screens.py:19-24; `show_xpub`,
+    /// src/apps/xpubs/xpubs.py:284-297). `derivation` is the path without a trailing slash.
+    SingleKey { derivation: &'a str },
+}
+
+impl Saved<'_> {
+    /// What was asked for, as the journal names it.
+    pub fn asked(self) -> &'static str {
+        match self {
+            Saved::WalletDescriptor { .. } => "wallet descriptor",
+            Saved::AccountKeys { .. } => "account keys",
+            Saved::Bip85Mnemonic { .. } => "bip85 mnemonic",
+            Saved::Bip85Wif { .. } => "bip85 wif",
+            Saved::Bip85Xprv { .. } => "bip85 xprv",
+            Saved::Bip85Entropy { .. } => "bip85 entropy",
+            Saved::SingleKey { .. } => "one key",
+        }
+    }
+}
+
 /// The wallet behind the device.
 ///
 /// A `Send` wallet: the simulator shares one model between its threads. The methods
@@ -385,6 +429,14 @@ pub trait Crypto: Send {
     /// ([`Review::digest`]): what was read is signed where it is that transaction, and
     /// nothing is where it is another ([`ANOTHER_TRANSACTION`]) or nothing was read.
     fn sign(&mut self, sighash: Sighash, confirmed: [u8; 32]) -> Result<String, String>;
+    /// The whole of a file the legacy saves to the card ([`Saved`]), on the network
+    /// `network` names. Nothing is written here: the model writes what this answers
+    /// through [`crate::Storage`]. A wallet that cannot make the file says so: `Err` is
+    /// the line of the legacy for it, and no file is written and no success shown.
+    fn saved(&self, what: Saved, network: &str) -> Result<String, String> {
+        let _ = network;
+        Err(format!("error: Unknown error: the wallet makes no {}", what.asked()))
+    }
     /// The answers so far that nothing computed, one line each (see [`Fallback`]); empty
     /// behind a wallet. `std` only: a device does not carry the journal.
     #[cfg(feature = "std")]
@@ -414,6 +466,9 @@ pub trait Crypto: Send {
 pub struct VectorCrypto {
     /// The `example.response` of every command that has one.
     examples: BTreeMap<String, String>,
+    /// The words of the test mnemonic of the spec: what the screens show where the wallet
+    /// derives none, the mnemonic of BIP-85 among them.
+    phrase: String,
     /// One line per answer it gave. `std` only: a device does not carry the journal.
     #[cfg(feature = "std")]
     journal: core::cell::RefCell<Vec<Fallback>>,
@@ -433,6 +488,7 @@ impl VectorCrypto {
         }
         VectorCrypto {
             examples,
+            phrase: spec.test_mnemonic.get("phrase").cloned().unwrap_or_default(),
             #[cfg(feature = "std")]
             journal: core::cell::RefCell::new(Vec::new()),
         }
@@ -594,6 +650,66 @@ impl Crypto for VectorCrypto {
             .get("sign")
             .cloned()
             .ok_or_else(|| "error: Unknown error".into())
+    }
+
+    /// What the spec records, and where it records nothing a text of the shape of the
+    /// answer between angle brackets, as the tables of the spec name a value it does not
+    /// have. Each is a stand-in, and journaled as one. The descriptor of a wallet, the keys
+    /// of an account and the private material of BIP-85 are recorded nowhere in the spec;
+    /// the mnemonic of BIP-85 is the recorded phrase, which is what the screen shows
+    /// where the wallet derives none.
+    fn saved(&self, what: Saved, network: &str) -> Result<String, String> {
+        let kind = if matches!(what, Saved::Bip85Mnemonic { .. }) { FallbackKind::Recorded } else { FallbackKind::Shaped };
+        self.record(kind, "saved", what.asked());
+        Ok(match what {
+            Saved::WalletDescriptor { wallet } => format!(
+                "{{\"descriptor\": \"<descriptor with checksum>\", \"label\": {}}}",
+                crate::json_string(wallet)
+            ),
+            Saved::AccountKeys { format, account } => {
+                // the coin of the network, as the legacy's tables give it
+                let coin = i32::from(network != "main");
+                let fingerprint = self.examples.get("fingerprint").map(String::as_str).unwrap_or("<fingerprint>");
+                let lines: [String; 6] = [
+                    format!("[{fingerprint}/84h/{coin}h/{account}h]<xpub>\n"),
+                    format!("[{fingerprint}/86h/{coin}h/{account}h]<xpub>\n"),
+                    format!("[{fingerprint}/49h/{coin}h/{account}h]<xpub>\n"),
+                    format!("[{fingerprint}/44h/{coin}h/{account}h]<xpub>\n"),
+                    format!("[{fingerprint}/48h/{coin}h/{account}h/1h]<xpub>\n"),
+                    format!("[{fingerprint}/48h/{coin}h/{account}h/2h]<xpub>\n"),
+                ];
+                if format == "specter-diy" {
+                    lines.concat()
+                } else {
+                    let coin = coin as u32;
+                    let entry = |name: &str, script: &str, deriv: String| {
+                        format!(
+                            ", \"{name}\": {{\"name\": \"{script}\", \"deriv\": \"{deriv}\", \"xpub\": \"<xpub>\", \"_pub\": \"<xpub>\"}}"
+                        )
+                    };
+                    let mut text = format!(
+                        "{{\"xpub\": \"<xpub>\", \"xfp\": \"{fingerprint}\", \"account\": {account}, \"chain\": \"<chain>\"}}"
+                    );
+                    text.push_str(&entry("bip84", "p2wpkh", format!("m/84'/{coin}'/{account}'")));
+                    text.push_str(&entry("bip86", "p2tr", format!("m/86'/{coin}'/{account}'")));
+                    text.push_str(&entry("bip49", "p2sh-p2wpkh", format!("m/49'/{coin}'/{account}'")));
+                    text.push_str(&entry("bip44", "p2pkh", format!("m/44'/{coin}'/{account}'")));
+                    text.push_str(&entry("bip48_1", "p2sh-p2wsh", format!("m/48'/{coin}'/{account}'/1'")));
+                    text.push_str(&entry("bip48_2", "p2wsh", format!("m/48'/{coin}'/{account}'/2'")));
+                    text
+                }
+            }
+            Saved::Bip85Mnemonic { .. } => self.phrase.clone(),
+            Saved::Bip85Wif { .. } => String::from("<wif>"),
+            Saved::Bip85Xprv { .. } => String::from("<xprv>"),
+            Saved::Bip85Entropy { bytes, .. } => format!("<{bytes} bytes of entropy>"),
+            // the origin as the wallet of the legacy builds it (`show_xpub`); the key in the
+            // version of its account type is recorded nowhere in the spec
+            Saved::SingleKey { derivation } => {
+                let origin = derivation.trim_end_matches('/').trim_start_matches('m');
+                format!("[73c5da0a{origin}]<xpub in the version of its account type>")
+            }
+        })
     }
 
     fn cancel(&mut self) {}

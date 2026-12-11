@@ -1,0 +1,24 @@
+== wallet_type.taproot_recommended (0002.img)
+Directory for ::/
+
+No files
+                          8 357 888 bytes free
+
+== wallet_type.nested_segwit_recommended (0003.img)
+Directory for ::/
+
+No files
+                          8 357 888 bytes free
+
+== wallet_type.legacy_custom_derivation (0004.img)
+Directory for ::/
+
+No files
+                          8 357 888 bytes free
+
+== wallet_type.multisig_no_recommendation (0005.img)
+Directory for ::/
+
+No files
+                          8 357 888 bytes free
+

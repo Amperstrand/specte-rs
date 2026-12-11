@@ -1,0 +1,44 @@
+{
+ "suite": "wallet_types",
+ "passed": 4,
+ "failed": 0,
+ "skipped": 0,
+ "board": {
+  "sd": true
+ },
+ "stories": [
+  {
+   "id": "wallet_type.taproot_recommended",
+   "card": "0002.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "wallet_type.nested_segwit_recommended",
+   "card": "0003.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "wallet_type.legacy_custom_derivation",
+   "card": "0004.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  },
+  {
+   "id": "wallet_type.multisig_no_recommendation",
+   "card": "0005.img",
+   "ok": true,
+   "files": [],
+   "fsck": 0,
+   "wrong": []
+  }
+ ],
+ "cards_wrong": 0
+}

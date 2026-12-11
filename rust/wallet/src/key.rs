@@ -124,6 +124,29 @@ impl HdKey {
         Ok(key)
     }
 
+    /// An extended key from its 78 bytes, checked as [`Self::parse`] checks them: what a
+    /// crate of ours builds a key with that no text carries yet (`crate::bip85`).
+    pub fn from_raw(raw: [u8; 78]) -> Result<HdKey, Error> {
+        let key = HdKey { raw };
+        if key.depth() == 0 && key.parent_fingerprint() != [0, 0, 0, 0] {
+            return Err(Error::HDError);
+        }
+        if key.is_private() {
+            let mut check = xpriv(&raw)?;
+            wipe(&mut check);
+        } else {
+            xpub(&raw)?;
+        }
+        let encoded = Zeroizing::new(bitcoin::base58::encode_check(&raw));
+        if encoded.as_bytes()[1..4] != *if key.is_private() { b"prv" } else { b"pub" } {
+            return Err(Error::HDError);
+        }
+        if key.depth() == 0 && key.child_number() != 0 {
+            return Err(Error::HDError);
+        }
+        Ok(key)
+    }
+
     /// Whether the key carries a secret.
     pub fn is_private(&self) -> bool {
         self.raw[45] == 0
