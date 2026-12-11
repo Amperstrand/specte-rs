@@ -484,6 +484,15 @@ class ATreeMadeForTheTest(unittest.TestCase):
         put(self.root, "e/journal.tsv", "# by hand\nstory\tstep\tkind\tcall\twhat\trequest\ns.1\t1\tplaceholder\twallet_address\t\n")
         self.refused("a line of the journal has six columns")
 
+    def test_a_story_the_fallbacks_keep_stand_ins_of_and_the_journal_does_not_is_refused(self) -> None:
+        # `main` added a story that passes through three stand-ins (#153), and the journal was that of
+        # the tree before it: refused by the story's name, with the command that takes the journal again
+        put(self.root, "spec/stories/one.json", {"stories": [{"id": "s.1", "title": "One", "steps": PING + ASK},
+                                                             {"id": "edge.xpub-repeat", "title": "Repeat", "steps": PING}]})
+        put(self.root, "rust/model/tests/fallbacks.json", {"stories": {"s.1": 1, "edge.xpub-repeat": 3}})
+        self.refused("edge.xpub-repeat: e/journal.tsv gives 0 stand-ins and rust/model/tests/fallbacks.json keeps 3: "
+                     "record the journal of this tree again")
+
     def test_a_run_is_read_from_its_record_never_from_the_note(self) -> None:
         put(self.root, "e/b.json", {"$comment": "read", "generated": {"by_test": {"s.1": "PASS"}, "passed": 5, "failed": 0}})
         n = note(self.root)

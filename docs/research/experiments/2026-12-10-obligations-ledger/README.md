@@ -12,6 +12,15 @@ are those of `3c821f8`. The journal was taken again on the merged head, and the 
 A third (`2a6c24c`, commit `a7d0537`) changed no crate, no harness, no spec and no story, and no
 figure moved. The ledger differed by one citation: `rust/board/README.md` is eight lines longer,
 so `:466` is `:474`. `--check` refused the merged tree for that one line, which is what it is for.
+A fourth merge brought two pull requests that moved the crates and the spec: #154 (`6ae223f`), the review
+of a transaction read to its end by a slide and the confirmation bound to what was shown, and #153
+(`8fc52dd`), the story `edge.xpub-repeat` and its three stand-ins; merged at `1f0136b`. The journal was
+taken again on that tree. The line the ledger cited for the review, "**The transaction is not shown
+whole.**", is gone, and `--check` refused for it. From the tree: that divergence is closed by #154, two
+invariants have their tests, and what the README of the wallet says the review does not do yet is owed
+as two divergences (below). The run of tier B and the probes were not made again: they are those of
+`3c821f8`. A fifth (`ce72164`, commit `077168b`) changed no crate and no story: the journal, taken
+again, is the same, and one citation moved sixteen lines (`rust/board/README.md`, by #168).
 
 ## Question
 
@@ -36,11 +45,14 @@ for a computation, and who judges what a story cannot see?
 
 ## Result
 
-- **The journal**: 163 lines, 98 stories: 130 `recorded`, 26 `placeholder`, 6 `rule`, 1 `shaped`; 148
-  stand-ins distinct per story. It agrees with `rust/model/tests/fallbacks.json` (98 stories,
-  148 stand-ins). `tools/obligations.py` refuses a journal that does not: with the journal of `d5b3af9`
+- **The journal**: 224 lines, 99 stories: 191 `recorded`, 26 `placeholder`, 6 `rule`, 1 `shaped`; 151
+  stand-ins distinct per story. It agrees with `rust/model/tests/fallbacks.json` (99 stories,
+  151 stand-ins). The 61 lines more than at `45821a3` are those of `edge.xpub-repeat` (#153), all
+  `recorded`; no other story's stand-ins moved under #154.
+  `tools/obligations.py` refuses a journal that does not: with the journal of `d5b3af9`
   it refused the merged tree (`host.getrandom` has a stand-in there), which is how the journal came to
-  be taken again.
+  be taken again; with the journal of `2a6c24c` it refused `main` at `8fc52dd` the same way
+  (`edge.xpub-repeat`: 0 stand-ins in the journal, 3 in the fallbacks).
 - **Tier B passes whole**: `generated` 72 tests, 72 passed; `nightly` 59 tests, 59 passed
   (2026-12-10, 13:34:54 to 13:35:09 +01:00). A signed PSBT was compared with the legacy's vector once
   (`generated`: `psbt_signatures_match` 1, `psbt_comparison_skipped` 0; `nightly`: 0 and 0): the one
@@ -58,14 +70,24 @@ for a computation, and who judges what a story cannot see?
   The requests, the answers and the verdicts are in the two tables of the page ("The simulator with the
   real wallet"). Against the first time: the same answers in all six probes, but for the bytes of
   `getrandom 8`, which are random.
-- **The page**: 347 obligations are owed (341 open, 6 in course), none waived; they give 133 work units.
+- **The page**: 347 obligations are owed (342 open, 5 in course), none waived; they give 134 work units.
   42 of them are one gap under two ids (finding 12): 305 things.
-  By tier: 72 stories proven in the gate (tier A), 131 with the real wallet on the simulator (B), 92 on
-  the device crate of the host (C, 5 skipped, 34 not run), 96 on the board (D, 5 skipped, 30 not run).
+  By tier: 72 stories proven in the gate (tier A), 131 with the real wallet on the simulator (B; the
+  story of #153 has no run there), 92 on the device crate of the host (C, 5 skipped, 35 not run), 96 on
+  the board (D, 5 skipped, 31 not run).
   On `d5b3af9` it owed 346: `main` then added the story `host.getrandom`, which closes
   `CMD.getrandom` and `PORT.commands.getrandom`. The second merge brought five follow-ups of the
   research registry (`EXP-C`), each owed as a divergence; the rules of the ledger changed under the
   review of the PR (findings 5, 6, 10 and 11), and two obligations of the renderer closed.
+  #154 and #153 closed four and added four, so the count did not move. Closed: `DIV.review-not-whole`
+  (by #154), `INV.confirmation-names-the-reviewed-transaction` (its tests, #154),
+  `UI.transaction.input.toggle-details` and `UI.transaction.row.details_label` (#154). Added:
+  `DIV.review-index-warning` and `DIV.review-slide-not-felt-by-the-tools`, which is what
+  `rust/crypto/README.md` says the review does not do yet; `STANDIN.edge.xpub-repeat` (#153); and
+  `TRANS.tx-confirm.click.toggle`, the switch of the details that no story fires (#154).
+  `INV.review-read-whole` has its tests and stays owed: the slide was read from pixels on the host, and
+  no hand has tried the board's own panel. `--write` refuses a tree that owes more than the committed
+  ledger; the tree was written with `--accept-additions`, and the tool named the eight.
 
 ## Findings
 
@@ -95,9 +117,9 @@ for a computation, and who judges what a story cannot see?
    column beside it says what was asked at that step, and a build refuses a journal where it is not
    what the story asks there.
 6. **A stand-in is judged by what it is, at the step the journal names.** 37 stories pass at tier A
-   through a stand-in beyond the key fixture (24 in the gate, 13 in the nightly suite); 12 of them go
-   through a placeholder no expectation of theirs can see. Of the 37, 5 compare every answer they rest
-   on, by value or by its signatures, and 1 compares a shape of it only; the other 31 leave a stand-in
+   through a stand-in beyond the key fixture (24 in the gate, 14 in the nightly suite); 12 of them go
+   through a placeholder no expectation of theirs can see. Of the 38, 5 compare every answer they rest
+   on, by value or by its signatures, and 1 compares a shape of it only; the other 32 leave a stand-in
    unjudged at the step that judges it least, and for those an example of the kind is judged by a test
    of the tree or by a check of a journey on the board. None has a value nothing judges. That judges
    the value, not what the story's own screens show of it. Where the 6 were run with the real wallet,
@@ -133,8 +155,9 @@ for a computation, and who judges what a story cannot see?
 
 ## Limits
 
-- One run of tier B on this head (one before it, on `d5b3af9`). Its `nightly` suite compares no
-  signature.
+- One run of tier B, on `3c821f8` (one before it, on `d5b3af9`): its crates are those of `main` at
+  `45821a3`, and #154 changed the crates of the wallet and of the model after it. The story of #153 is
+  in no run but the gate's. Its `nightly` suite compares no signature.
 - `output.xml` of the two Robot runs is not kept (850 KB each). The console logs and the trace of every
   story are kept beside `results.json`.
 - The probe judges five requests per word count. `xpub m/86h/1h/0h`, `signmessage`, `slip77` and `sign`
@@ -169,6 +192,13 @@ In a checkout of the branch:
 `tier-b.sh` was run from `build/obligations/`, and finds the root of the checkout from there. The keys
 are those of the public vectors; nobody's.
 
-The last command is the mutation check, from the root of the tree: 47 changes to `tools/obligations.py`,
+After a merge of `main`, `tools/obligations.py --check` refuses three things by name, and each has its
+command: a journal behind the tree (`--journal --write` again), a line the ledger cites that is gone
+(the note of `port/ledger.json` says what is true in its place, and by which pull request), and a tree
+that owes more than the committed ledger (`--write --accept-additions`, which says what was added and
+what was closed).
+
+The last command is the mutation check, from the root of the tree: 48 changes to `tools/obligations.py`,
 one at a time, each of which must make the tests fail; the file is written back after each and the
-restore is checked by hash. Not two at a time.
+restore is checked by hash. Not two at a time. The forty-eighth, a journal behind the fallbacks, is
+killed by the one test that was written for it.

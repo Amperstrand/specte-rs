@@ -499,7 +499,7 @@ class LegacySim:
                 with socket.create_connection(("127.0.0.1", port), timeout=1):
                     return
             except OSError:
-                time.sleep(0.1)
+                time.sleep(0.01)
         raise TimeoutError(f"simulator did not open TCP port {port}")
 
     def exited(self) -> bool:
@@ -524,7 +524,9 @@ class LegacySim:
                 self.gui.send_line("quit")
             except Exception:
                 pass
-        time.sleep(0.3)
+        deadline = time.monotonic() + 0.3
+        while self.proc is not None and self.proc.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.005)
         for ch in (self.gui, self.usb, self.qr):
             if ch is not None:
                 ch.close()

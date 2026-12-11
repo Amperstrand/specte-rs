@@ -3,12 +3,12 @@
  "description": "Port map: where each row of the spec lives in the Rust port.",
  "evidence": {
   "proof": "last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started",
-  "gate_run": "2026-12-10T08:07:23+01:00",
-  "stories": 131,
-  "proven_stories": 72,
+  "gate_run": "2026-12-10T23:04:14+01:00",
+  "stories": 141,
+  "proven_stories": 81,
   "rows_by_status": {
-   "done": 94,
-   "no test": 53,
+   "done": 97,
+   "no test": 50,
    "no ui element": 1
   },
   "done_not_rendered": 0
@@ -66,12 +66,20 @@
    "tests": [
     "crawl.019",
     "divergence.bip85_wif_title",
-    "divergence.bip85_xprv_title"
+    "divergence.bip85_xprv_title",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved"
    ],
    "exercised_by": [
     "crawl.019",
     "divergence.bip85_wif_title",
-    "divergence.bip85_xprv_title"
+    "divergence.bip85_xprv_title",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved"
    ],
    "source": "src/apps/bip85.py:130,181",
    "rendered": true
@@ -163,8 +171,12 @@
   "alert.mnemonic_saved": {
    "rust": "rust/model",
    "ui": "screen:alert",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "ways_back.mnemonic_saved"
+   ],
+   "exercised_by": [
+    "ways_back.mnemonic_saved"
+   ],
    "source": "src/keystore/ram.py:409",
    "rendered": true
   },
@@ -321,10 +333,12 @@
    "rust": "rust/model",
    "ui": "screen:qr_with_sd",
    "tests": [
-    "divergence.bip85_bytes_refused"
+    "divergence.bip85_bytes_refused",
+    "ways_back.bip85_entropy_saved"
    ],
    "exercised_by": [
-    "divergence.bip85_bytes_refused"
+    "divergence.bip85_bytes_refused",
+    "ways_back.bip85_entropy_saved"
    ],
    "source": "src/apps/bip85.py:152-163,166,173-174 (QRWithSD); probe 2026-12-06 with 32 and 64 bytes (15 and 65 are refused)",
    "rendered": true
@@ -339,7 +353,11 @@
     "crawl.019",
     "divergence.bip85_bytes_refused",
     "divergence.bip85_wif_title",
-    "divergence.bip85_xprv_title"
+    "divergence.bip85_xprv_title",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
@@ -355,7 +373,11 @@
     "edge.042",
     "edge.043",
     "edge.044",
-    "edge.045"
+    "edge.045",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved"
    ],
    "source": "src/apps/bip85.py:66 (App.menu)",
    "rendered": true
@@ -367,14 +389,16 @@
     "bip85.derive_mnemonic",
     "crawl.003",
     "crawl.018",
-    "crawl.019"
+    "crawl.019",
+    "ways_back.bip85_mnemonic_saved"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
     "crawl.003",
     "crawl.018",
     "crawl.019",
-    "edge.021"
+    "edge.021",
+    "ways_back.bip85_mnemonic_saved"
    ],
    "source": "src/apps/bip85.py:24 (Bip85MnemonicScreen)",
    "rendered": true
@@ -395,10 +419,12 @@
    "rust": "rust/model",
    "ui": "screen:qr_with_sd",
    "tests": [
-    "divergence.bip85_wif_title"
+    "divergence.bip85_wif_title",
+    "ways_back.bip85_wif_saved"
    ],
    "exercised_by": [
-    "divergence.bip85_wif_title"
+    "divergence.bip85_wif_title",
+    "ways_back.bip85_wif_saved"
    ],
    "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD); recorded 2026-12-06",
    "rendered": true
@@ -407,10 +433,12 @@
    "rust": "rust/model",
    "ui": "screen:qr_with_sd",
    "tests": [
-    "divergence.bip85_xprv_title"
+    "divergence.bip85_xprv_title",
+    "ways_back.bip85_xprv_saved"
    ],
    "exercised_by": [
-    "divergence.bip85_xprv_title"
+    "divergence.bip85_xprv_title",
+    "ways_back.bip85_xprv_saved"
    ],
    "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD); recorded 2026-12-06",
    "rendered": true
@@ -495,6 +523,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
@@ -605,6 +642,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "edge.xpub-repeat",
     "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -628,6 +666,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
@@ -793,6 +840,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
@@ -903,6 +959,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "edge.xpub-repeat",
     "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -925,6 +982,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
@@ -993,6 +1059,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.confirm",
     "xpubs.single_key"
@@ -1074,6 +1149,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "edge.xpub-repeat",
     "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -1096,6 +1172,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.confirm",
     "xpubs.single_key"
@@ -1122,9 +1207,12 @@
   "mnemonic.export": {
    "rust": "rust/model",
    "ui": "screen:mnemonic_export",
-   "tests": [],
+   "tests": [
+    "ways_back.mnemonic_saved"
+   ],
    "exercised_by": [
-    "edge.048"
+    "edge.048",
+    "ways_back.mnemonic_saved"
    ],
    "source": "src/gui/screens/mnemonic.py:35 (ExportMnemonicScreen)",
    "rendered": true
@@ -1189,6 +1277,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "xpubs.single_key"
    ],
    "exercised_by": [
@@ -1268,6 +1365,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "edge.xpub-repeat",
     "host.backup",
     "host.getrandom",
     "host.setlabel",
@@ -1282,6 +1380,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "xpubs.single_key"
    ],
    "source": "src/gui/screens/mnemonic.py:49 (NewMnemonicScreen)",
@@ -1381,10 +1488,12 @@
    "rust": "rust/model",
    "ui": "screen:numeric_input",
    "tests": [
-    "divergence.bip85_bytes_refused"
+    "divergence.bip85_bytes_refused",
+    "ways_back.bip85_entropy_saved"
    ],
    "exercised_by": [
-    "divergence.bip85_bytes_refused"
+    "divergence.bip85_bytes_refused",
+    "ways_back.bip85_entropy_saved"
    ],
    "source": "src/apps/bip85.py:153",
    "rendered": true
@@ -1399,7 +1508,11 @@
     "crawl.019",
     "divergence.bip85_bytes_refused",
     "divergence.bip85_wif_title",
-    "divergence.bip85_xprv_title"
+    "divergence.bip85_xprv_title",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
@@ -1414,7 +1527,11 @@
     "edge.041",
     "edge.042",
     "edge.043",
-    "edge.044"
+    "edge.044",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved"
    ],
    "source": "src/apps/bip85.py:93",
    "rendered": true
@@ -1441,7 +1558,8 @@
     "crawl.032",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
-    "settings.change_pin"
+    "settings.change_pin",
+    "ways_back.mnemonic_saved"
    ],
    "exercised_by": [
     "crawl.032",
@@ -1449,7 +1567,8 @@
     "edge.048",
     "onboarding.recover_wrong_pin",
     "pin.wrong_until_wipe",
-    "settings.change_pin"
+    "settings.change_pin",
+    "ways_back.mnemonic_saved"
    ],
    "source": "src/keystore/ram.py:302 (RAMKeyStore.get_pin)",
    "rendered": true
@@ -1526,6 +1645,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
@@ -1636,6 +1764,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "edge.xpub-repeat",
     "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -1659,6 +1788,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
@@ -1739,6 +1877,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
@@ -1849,6 +1996,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "edge.xpub-repeat",
     "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -1872,6 +2020,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
@@ -1951,8 +2108,12 @@
   "prompt.mnemonic_sd_warning": {
    "rust": "rust/model",
    "ui": "screen:prompt",
-   "tests": [],
-   "exercised_by": [],
+   "tests": [
+    "ways_back.mnemonic_saved"
+   ],
+   "exercised_by": [
+    "ways_back.mnemonic_saved"
+   ],
    "source": "src/keystore/ram.py:400",
    "rendered": true
   },
@@ -1960,11 +2121,13 @@
    "rust": "rust/model",
    "ui": "screen:prompt",
    "tests": [
-    "crawl.029"
+    "crawl.029",
+    "ways_back.mnemonic_saved"
    ],
    "exercised_by": [
     "crawl.029",
-    "edge.048"
+    "edge.048",
+    "ways_back.mnemonic_saved"
    ],
    "source": "src/keystore/ram.py:368 (RAMKeyStore.show_mnemonic)",
    "rendered": true
@@ -2058,10 +2221,14 @@
    "rust": "rust/model",
    "ui": "screen:prompt",
    "tests": [
-    "crawl.008"
+    "crawl.008",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm"
    ],
    "exercised_by": [
-    "crawl.008"
+    "crawl.008",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm"
    ],
    "source": "src/apps/wallets/manager.py:128",
    "rendered": true
@@ -2146,6 +2313,7 @@
     "home.menus_exact",
     "settings.navigate",
     "settings.network_label",
+    "ways_back.mnemonic_saved",
     "wipe.cancel",
     "wipe.confirm"
    ],
@@ -2179,6 +2347,7 @@
     "home.menus_exact",
     "settings.navigate",
     "settings.network_label",
+    "ways_back.mnemonic_saved",
     "wipe.cancel",
     "wipe.confirm"
    ],
@@ -2390,7 +2559,11 @@
     "crawl.015",
     "divergence.wallet_address_after_info",
     "wallets.browse_default",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "exercised_by": [
     "crawl.001",
@@ -2404,7 +2577,11 @@
     "edge.004",
     "edge.005",
     "wallets.browse_default",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "source": "src/apps/wallets/screens.py:8 (WalletScreen)",
    "rendered": true
@@ -2477,7 +2654,11 @@
     "crawl.015",
     "divergence.wallet_address_after_info",
     "wallets.browse_default",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "exercised_by": [
     "crawl.001",
@@ -2488,7 +2669,11 @@
     "divergence.wallet_address_after_info",
     "edge.004",
     "wallets.browse_default",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "source": "src/apps/wallets/wallet.py:48 (Wallet.show)",
    "rendered": true
@@ -2510,11 +2695,15 @@
    "ui": "screen:input",
    "tests": [
     "crawl.015",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "exercised_by": [
     "crawl.015",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "source": "src/apps/wallets/manager.py:137",
    "rendered": true
@@ -2532,7 +2721,11 @@
     "divergence.wallet_address_after_info",
     "host.addwallet",
     "wallets.browse_default",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "exercised_by": [
     "crawl.001",
@@ -2548,7 +2741,11 @@
     "edge.006",
     "host.addwallet",
     "wallets.browse_default",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "source": "src/apps/wallets/manager.py:112 (WalletManager.menu)",
    "rendered": true
@@ -2577,6 +2774,7 @@
     "edge.051",
     "edge.052",
     "edge.053",
+    "edge.xpub-repeat",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -2647,6 +2845,7 @@
     "edge.053",
     "edge.054",
     "edge.055",
+    "edge.xpub-repeat",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",
@@ -2880,7 +3079,11 @@
     "crawl.019",
     "divergence.bip85_bytes_refused",
     "divergence.bip85_wif_title",
-    "divergence.bip85_xprv_title"
+    "divergence.bip85_xprv_title",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved"
    ],
    "exercised_by": [
     "bip85.derive_mnemonic",
@@ -2896,7 +3099,11 @@
     "edge.042",
     "edge.043",
     "edge.044",
-    "edge.045"
+    "edge.045",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved"
    ],
    "source": "src/apps/bip85.py:66 (App.menu)",
    "rendered": true
@@ -2972,6 +3179,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
@@ -3082,6 +3298,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "edge.xpub-repeat",
     "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -3104,6 +3321,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.cancel_no_key",
     "wipe.confirm",
@@ -3172,6 +3398,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.confirm",
     "xpubs.single_key"
@@ -3253,6 +3488,7 @@
     "edge.058",
     "edge.059",
     "edge.060",
+    "edge.xpub-repeat",
     "home.menus_exact",
     "host.addwallet",
     "host.addwallet_foreign",
@@ -3275,6 +3511,15 @@
     "wallet_type.taproot_recommended",
     "wallets.browse_default",
     "wallets.rename",
+    "ways_back.bip85_entropy_saved",
+    "ways_back.bip85_mnemonic_saved",
+    "ways_back.bip85_wif_saved",
+    "ways_back.bip85_xprv_saved",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.mnemonic_saved",
+    "ways_back.rename_back",
+    "ways_back.rename_done",
     "wipe.cancel",
     "wipe.confirm",
     "xpubs.single_key"
@@ -3342,6 +3587,7 @@
     "home.menus_exact",
     "settings.navigate",
     "settings.network_label",
+    "ways_back.mnemonic_saved",
     "wipe.cancel",
     "wipe.confirm"
    ],
@@ -3375,6 +3621,7 @@
     "home.menus_exact",
     "settings.navigate",
     "settings.network_label",
+    "ways_back.mnemonic_saved",
     "wipe.cancel",
     "wipe.confirm"
    ],
@@ -3575,7 +3822,11 @@
     "crawl.015",
     "divergence.wallet_address_after_info",
     "wallets.browse_default",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "exercised_by": [
     "crawl.001",
@@ -3586,7 +3837,11 @@
     "divergence.wallet_address_after_info",
     "edge.004",
     "wallets.browse_default",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "source": "src/apps/wallets/wallet.py:48 (Wallet.show)",
    "rendered": true
@@ -3604,7 +3859,11 @@
     "divergence.wallet_address_after_info",
     "host.addwallet",
     "wallets.browse_default",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "exercised_by": [
     "crawl.001",
@@ -3620,7 +3879,11 @@
     "edge.006",
     "host.addwallet",
     "wallets.browse_default",
-    "wallets.rename"
+    "wallets.rename",
+    "ways_back.delete_cancel",
+    "ways_back.delete_confirm",
+    "ways_back.rename_back",
+    "ways_back.rename_done"
    ],
    "source": "src/apps/wallets/manager.py:112 (WalletManager.menu)",
    "rendered": true
@@ -3686,6 +3949,7 @@
     "edge.053",
     "edge.054",
     "edge.055",
+    "edge.xpub-repeat",
     "wallet_type.legacy_custom_derivation",
     "wallet_type.multisig_no_recommendation",
     "wallet_type.nested_segwit_recommended",

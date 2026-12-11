@@ -191,6 +191,9 @@ MUTATIONS = {
         if [x for x in args.list if x not in CATEGORIES]:''',
         '''    if False:
         if [x for x in args.list if x not in CATEGORIES]:'''),
+    "a journal behind the fallbacks is believed": (
+        '''        if len(stands) != fallbacks.get(sid, 0):''',
+        '''        if False:'''),
 }
 bad = 0
 try:
