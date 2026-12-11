@@ -145,11 +145,11 @@ the coordinator adds lines at each wake from what the lanes find.
 | 9 | Persistence that is safe to build now (non-secret settings, atomic writes, corruption and deletion); one decision record for the rest | `specte-rs-persistence` | new issue |
 | 10 | Milestone 4: the QR rig (GM65, S20), the crates for QR and BC-UR, the steps that need a hand on #39 | `specte-rs-qr-rig` | #57 |
 | 11 | UX polish of the journeys: scrolling, clipping, long strings, errors; `take_clicked()` verified before any change | `specte-rs-ux-polish` | #72, #124 |
-| 12 | The surviving planted defects: tests that see a missing side effect, a wrong guard, an incomplete observation | `specte-rs-mutation` | #61, #94. In course: the lane (`w16:p4A`), started 15:51Z; #179 a draft with its handover written and its independent review in course since 17:41Z. What it says: of 452 mutants of `rust/model`, 225 were seen by the crate's tests and 102 alive under everything; seven tests more see 23 of them (248 seen, 79 alive); the tool's seven defects each with a test |
+| 12 | The surviving planted defects: tests that see a missing side effect, a wrong guard, an incomplete observation | `specte-rs-mutation` | #61, #94. In course: the lane (`w16:p4A`), started 15:51Z; #179 a draft with its handover written and its independent review in course since 17:41Z. What it says: of 452 mutants of `rust/model`, 225 were seen by the crate's tests and 102 alive under everything; seven tests more see 23 of them (248 seen, 79 alive); the tool's seven defects each with a test. **Done 19:06Z**: #179 merged; the lane closed by D2 |
 | 13 | Simulator throughput measured, then sharded | `specte-rs-sim-throughput` | #58. **First slice 15:42Z**: #168 (the Hermes lane): the three story suites on four loopbacks in 222 s, where the board takes 38 minutes (`rust/board/tools/loopback_shard.py`). The steps of the gate itself are not sharded |
 | 14 | The board asks what #147 closes: the `reset` journey sends the words of the host to a device without a PIN, and taps nothing | coordinator, by hand | **Done 13:45Z**: #156 and #160 (on the image before #147 the request opened a panel over the PIN pad) |
-| 15 | The four security invariants that have no test of their own (work units 3 to 6 of the obligations ledger: what `unload` forgets, what a new key needs, that nothing is kept, that a framebuffer that cannot be read is an error and not an acknowledgement) | `specte-rs-invariants` | #145, #59. In course: the lane (`w16:p4C`), started 17:51Z; #184 a draft from 18:25Z |
-| 16 | The runner of the stories on a board judges a step without an action, and a request of the host with a `confirm` | `specte-rs-stories-runner` | #54. In course: the lane (`w16:p4B`), started 17:46Z. After it: `legacy_v1` again on the board (the coordinator) |
+| 15 | The four security invariants that have no test of their own (work units 3 to 6 of the obligations ledger: what `unload` forgets, what a new key needs, that nothing is kept, that a framebuffer that cannot be read is an error and not an acknowledgement) | `specte-rs-invariants` | #145, #59. The lane (`w16:p4C`) started 17:51Z and ended 22:26Z; #184 is `ready` with two defects of the product fixed in it. Gate PASS on the union `7790342`, by hand rc 0, the twelve journeys in the loopback; **not merged at checkpoint 6: its image has no whole run on the board** |
+| 16 | The runner of the stories on a board judges a step without an action, and a request of the host with a `confirm` | `specte-rs-stories-runner` | #54. **Done 02:48Z**: #187 merged. With its runner, on the board 19:20Z to 19:55Z: `legacy_v1` 24 pass, `divergences_v1` 4 pass and 2 skipped (a card), `research` 1 pass |
 | 17 | The 31 stories that no run on the board had run yet, on the image of `main` | coordinator, by hand (`hw_worker.py`, `run_stories.py --stories`) | #54. **Done 17:43Z, with a finding**: `research` 1 pass (`edge.xpub-repeat`, 124 of 124 steps); `divergences_v1` 4 pass, 2 skipped at a step that needs a card; `legacy_v1` 1 pass, 7 that fail at their host step and 16 not judged, both for two defects of the runner (unit 16). On this image, of 132 stories: 102 pass on the board, 7 wait for a card, 23 are not judged there |
 | 18 | The traces of the three suites on the board against those of the loopback of the second host | coordinator, by hand | #54, #56. **Done 18:20Z**: 101 stories equal, step for step (1,431 steps: 665 actions, 766 screens), with the limit that the loopback's binary is named and its source is not (`docs/research/experiments/2026-12-10-board-and-loopback-same-traces.md`) |
 
@@ -520,5 +520,74 @@ the next units.
      fixed (24 verdicts expected); #172 and #178 when the Hermes session leaves them ready (a
      change to the firmware: the gate, then the board, then the image of `main` compared by its
      sha256). The twelve hours are met at 18:55Z; the coordinator stays to the owner's word or
-     to the end of the twenty-four hours (06:55Z), lets the lanes in course end and integrates
-     them, and starts no lane after 04:30Z.
+      to the end of the twenty-four hours (06:55Z), lets the lanes in course end and integrates
+      them, and starts no lane after 04:30Z.
+- 2026-12-11T04:00Z, checkpoint 6 (21 hours 5 minutes in). Elapsed 21 hours 5 minutes; **`main`
+  at `dd3e799`**; the board on the image of that commit (`14a9c386…`, 1,703,260 bytes), up, the
+  place free, **and no whole run of a hold on that image**. The last image with one is
+  `3227c742…`, of `eb0d4eb`. Milestones: 1 met, and met again on every image up to
+  `3227c742…`; 2 met on it (96 pass, 0 fail, 5 skipped of 101); 3 ("it runs by itself"):
+  twenty-six merges by the coordinator's wakes, each with the gate on the union and the evidence
+  on the pull request; 4 (the QR rig): not begun by the coordinator. Genuine functionality added
+  since checkpoint 5: the wire protocol of Specter-DIY at the port of the Rust device (#178).
+  Stand-ins left: those of `tests/fallbacks.json`, counted again on `main` by #195.
+    - **Merges since checkpoint 5 (four):** #179 (19:06Z: the measurement of the mutants that
+      survive every test, and seven tests that see 23 of them), #195 (23:00Z: the journal of the
+      stand-ins taken again on `main` after #190), #187 (02:48Z: the runner of the stories judges
+      a look and a request with `confirm`) and #178 (03:08Z: the USB wire). Since the open:
+      twenty-six. `main` has 33 commits more than at the open: three are the triage lane's
+      (#173 at 21:40Z, #190 at 22:15Z, #191 at 23:08Z; **#191 changes `tools/gate.sh`, a file
+      under D1**: whether the owner's word was given, the coordinator does not know), and four
+      are other sessions'.
+    - **The board from 19:20Z to 19:55Z** on `3227c742…` (no write): the journeys 12 of 12,
+      then the 31 stories outside the suites with the runner of #187: `legacy_v1` 24 pass,
+      `divergences_v1` 4 pass and 2 skipped at a step that needs a card, `research` 1 pass.
+      **So, on that image, of 132 stories: 125 pass on the board and 7 wait for a card.** The
+      nine stories of `ways_back` (#190, after that run) have not run on the board.
+    - **The board and the loopback, read a second time with both sides pinned** (`eb0d4eb` on
+      the board, `ae2c2ac` in a loopback built for it): 101 traces equal again, the same counts
+      on each line (1,431 steps: 665 actions, 766 screens); the four controls of the comparator
+      say apart what differs. The note is
+      `docs/research/experiments/2026-12-10-board-and-loopback-same-traces.md`.
+    - **The two holds of the night verified nothing, and the cause is not the port.** 03:11Z to
+      03:25Z on the image of `main` with #184 (`7790342`, `c24f6d80…`) and 03:26Z to 03:39Z on
+      the image of `main` alone (`14a9c386…`): the journeys 1 of 2 and 9 of 12; no table, no
+      suite. `f469-campaign.service` and `f469-console.service` were on the board: user units
+      of the bench on `ai-legion-small`, not this session's, back with the reboot of that host
+      at 21:52Z. The campaign asks the board for `TEST_STATUS` and `TEST_GC` every minute, the
+      commands of the test mode of the legacy firmware; its console daemon holds the virtual COM
+      port of the ST-LINK, the one port the exporter serves, so two readers split what the board
+      sends; its ladder of recovery restarts the daemon (03:12:43, 03:19:01, 03:25:20,
+      03:31:39, 03:37:57, 03:44:16, 03:50:35Z), resets the ST-LINK over USB and the MCU over
+      SWD. The reset "at the first dump of the framebuffer" of the first hold and the three
+      losses of the second fall in its rounds. The coordinator stopped nothing (the stop switch
+      of the campaign is the owner's) and left the board on the image of `main`. The entries of
+      `/root/bench/SEATS.md` of 03:12Z, 03:26Z and 03:39Z say it.
+    - **#184 (the four security invariants) is gated and not merged.** Gate on the union
+      `7790342`: PASS (03:08Z to 03:11Z). By hand on the same tree: all rc 0. The loopback built
+      from it: the twelve journeys pass. It stays open because its image has no whole run on the
+      board. **So two defects of the product are on `main` until it lands:** the key stays
+      loaded after `unload`, and a wipe keeps the session, the model and the wallet.
+    - **The rate limit of the plan** held the coordinator twice: 19:53Z to 22:48Z (2 hours 55
+      minutes) and 23:01Z to 02:41Z (3 hours 40 minutes). Nothing ran in between.
+    - Simulator results: the gate of each of the four merges, PASS. Independent verification:
+      the verify job of the second host (the Hermes session's) on the head of #202 at 03:14Z to
+      03:30Z and on the head of the storage lane at 03:36Z to 03:51Z: rc 0 both, 101 stories:
+      96 pass, 5 skipped, 0 fail. The coordinator put two jobs in that queue at 03:55Z, for the
+      head of `main` and for the head of #184; their result is in the close-out.
+    - Open failures: none known on `main`. **Not verified:** the image of `main` at `dd3e799`
+      on the board (its `.text` has other bytes and its `.rodata` is 27,616 bytes longer: the
+      spec); the nine stories of `ways_back` on the board.
+    - Open for the owner: **the campaign of the bench and the seat** (the two units above do
+      not read the seat: a hold of this window and the campaign cannot share the board); #184,
+      which needs 95 minutes of a board free of the campaign; #191 and `tools/gate.sh` (D1); the
+      offers that need the owner's word: #148, #170, #180, #173, #167; #149; #82; #157 and
+      #158; what is on #144 as not done; #54 (seven stories wait for a card); the findings of
+      the Hermes session: #198 to #201.
+    - Other sessions on this repository: the Hermes session `w16:p48` (#172 in course, #202 a
+      draft; two lanes on the second host, `sig` from 02:27Z and `qr2` from 03:03Z), the triage
+      lane (three merges), a recovery session, `mission-hw` (`w16:p3X`), and the lane of the
+      gate tests, paused. Queues of this coordinator: none on the board; two jobs in the queue
+      of the second host. Memory: 6.3 GB available. Disk: 88 GB free.
+    - **Next.** Read the two jobs; the record of the two holds is in `SEATS.md` and on #184; no
+      lane is started; the close-out at the end of the window, with the dispositions.
