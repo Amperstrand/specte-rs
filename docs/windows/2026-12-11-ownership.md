@@ -134,6 +134,14 @@ to the owner (`docs/coordination/README.md`, "What the coordinator does not deci
    main checkout, and the two lines of the claim log that are uncommitted there are its work of
    2026-12-10). Under section 7 it is the one wake that is left. The owner says whether it stays
    or is disabled.
+10. #228, the inventory of what is duplicated: the defaults it proposes and whether they have the
+    word (`tools/land.sh` in the repository; `docs/handoff/hermes.md` closed into the runbook; an
+    index of the handoff directories; one draft by decision for the gate). And `Land early` in
+    `AGENTS.md`, a rule for every session that the coordinator wrote on the owner's word: the owner
+    amends it, or says so and it goes.
+11. #179: the order in which the stories get a real implementation, now that the replay of the 117 is
+    on `main` (#231). The recommended default is on #179 (comment 7623109876): first the twelve
+    stories that are the only witness of 8 of the 12 mutants that only the counter of stand-ins sees.
 
 ## 6. Next, in order
 
@@ -157,7 +165,11 @@ as said in section 5. What landed is in section 8.
    on `main`; never one with uncommitted files or a process. The build directories wait (section 5).
    **Done for what a handover had called ready by 11:41Z** (section 8).
 5. Unit C: the finding of #179 (92 of 117 mutants killed through a stand-in). Unit D: #137, the
-   Card seam.
+   Card seam. **Unit C landed on 2026-12-11: #230, `efdb3ee` (the lane `specte-rs-kills-standins`,
+   started by hand: the 117 named, one row per kill, the tool and its tests, the note), and #231,
+   `31c77d6` (the replay of the 117: 92 through a stand-in, 12 by the stand-in alone, the table by
+   story). What stays the owner's: the order of the stories, on #179. Unit D is not started: it is
+   the next unit, a lane of its own, and its proof on the board is the owner's.**
 6. The units the virtualization lane named next: #200 (the encoder's limit of 213 bytes) and the
    card as a host (the brief `sdhost`, built on #172).
 7. #226, found by the ladder of #223: which model departs from the legacy after `addwallet` on the
@@ -224,3 +236,26 @@ as said in section 5. What landed is in section 8.
     file); an index of the three handoff directories of specte-rs under `/root/handoffs/` (a word:
     they belong to sessions); one draft by decision for the gate (#180 and #212; a word: D1).
   - The manifest of the gate of #227 is committed (`docs/coordination/runs/`).
+- **2026-12-11T14:13Z, the fourth checkpoint.** `main` at `31c77d6`; no claim; no lane works; nothing of the
+  repository runs on either host.
+  - Landed, each on a green gate on the union, with the tree of `main` compared with the gated
+    tree: #229, the section `Land early` and the inventory #228 (`06871e5`, 12:04:28Z); #230, Unit C
+    (`efdb3ee`, 13:42:13Z); #231, the replay of the 117 (`31c77d6`, 13:58:56Z). Seven pull requests
+    landed on 2026-12-11 by the coordinator, each on that road.
+  - The lane `specte-rs-kills-standins` (`w16:p4P`) was started by hand at 12:13Z for #230, by the
+    procedure the runbook now has ("Starting one lane by hand"). It claimed on #179 at 12:19Z,
+    opened a draft at 12:37Z, said ready at 13:33Z and stopped at 13:34:00Z. Its worktree is
+    removed and its tab is closed.
+  - The runbook has two sections more: "Starting one lane by hand" and "The end of a lane". The
+    second answers a question of the owner, asked through the research lane `w16:p35` at 13:22Z:
+    after each merge the coordinator tells the lane whether anything more is wanted of it; the
+    lane does not guess, and the owner does not have to ask. `w16:p35` was told "close" at 13:23Z.
+  - Unit 5 of the mission: one comment on #54 (7619996882, 12:10:47Z) with the state of the two
+    waits. #187 and #172 are merged; the image of the board (`dd3e799`) has the first and not the
+    second, and is 17 commits behind `main`; both waits are one run of the two story suites on the
+    board from a new image of `main`, about 95 minutes, which waits for the owner's word (section 5).
+  - #179 has the word that needs the owner, with a recommended default (comment 7623109876).
+  - The manifests of the gates of #229, #230 and #231 are committed (`docs/coordination/runs/`).
+  - Hygiene: the worktree, the branch and the tab of the lane; the scratch of the replay (150 MB).
+    Worktrees: 16 (19 at the checkpoint of 11:45Z; the tree of the lane is one of the three that
+    went).

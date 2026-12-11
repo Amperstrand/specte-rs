@@ -1,11 +1,11 @@
 # Handover: overseeing the two loops of specte-rs
 
-Updated 2026-12-11 11:58Z by the session that owns the coordination of the repository since that day (OpenCode,
+Updated 2026-12-11 14:13Z by the session that owns the coordination of the repository since that day (OpenCode,
 Herdr pane `w16:p4N`, agent `specte-rs-owner`), on the owner's word: the word, what the takeover did, the state it took
 over, what waits for the owner, the order of the next units and the checkpoints are in
 `docs/windows/2026-12-11-ownership.md` (read it first; its section 8 says what landed). Sections 2, 5 and 8 below are
-as they stood on 2026-12-09: where they differ from that note, the note is right. State at 11:58Z (the third
-checkpoint of the note): `main` at `a23f842`; no claim stands; no lane works; the five drafts #180, #212, #215, #213
+as they stood on 2026-12-09: where they differ from that note, the note is right. State at 14:13Z (the fourth
+checkpoint of the note): `main` at `31c77d6`; no claim stands; no lane works; the five drafts #180, #212, #215, #213
 and #211 are open, four of them for the owner; nothing of the repository runs on either host; the board runs the image
 of `main` at `dd3e799`, and the campaign of the bench is on it. Landed since the takeover: #222, #223 (the unit of
 #188), #225 and #227; Unit B is the pull request #229. Section 2.39 of the retrospective of the generative migration
@@ -364,7 +364,9 @@ start and one when you stop.
 | 2026-12-11 11:31 to 11:34Z | opencode `w16:p4N` (`specte-rs-owner`) | #223, the unit of #188: seven rows push nothing, four stories, the ledgers written from a run | merged `0ed9aed`, on the gate of the union `29676a2` (PASS), the nightly tier (60 of 60 on each executor) and the ladder on the head and on the parent (the same lines); released 11:34:07Z, comment 7619062159; #188 closed; filed #224 and #226 |
 | 2026-12-11 11:38 to 11:41Z | opencode `w16:p4N` (`specte-rs-owner`) | #225, the records of #128 and #131, made by the research lane `w16:p35` on a word of the owner in its pane: documents and evidence only | merged `f8525b8`, on the gate of the union `b389052` (PASS); released 11:40:56Z, comment 7619217986 |
 | 2026-12-11 11:50 to 11:52Z | opencode `w16:p4N` (`specte-rs-owner`) | #227, the second checkpoint of the window of the ownership: documents, two manifests, the ladder of #223 on both sides | merged `a23f842`, on the gate of the union `e6ae3f2` (PASS); released 11:52:04Z, comment 7619499864 |
-| 2026-12-11 11:57Z | opencode `w16:p4N` (`specte-rs-owner`) | Unit B: the section `Land early` in `AGENTS.md`, the inventory of what is duplicated (#228): documents only | the pull request #229; its gate, its merge and its release are on it and on #50 |
+| 2026-12-11 11:57 to 12:04Z | opencode `w16:p4N` (`specte-rs-owner`) | Unit B: the section `Land early` in `AGENTS.md`, the inventory of what is duplicated (#228), the third checkpoint of the note: documents only | #229 merged `06871e5`, on the gate of the union `b982e52` (PASS); released 12:04:48Z, comment 7619850854 |
+| 2026-12-11 12:13 to 13:42Z | opencode `w16:p4N` (`specte-rs-owner`), on the head of the lane `w16:p4P` (`specte-rs-kills-standins`), which it started by hand | Unit C of the mission, #230: the 117 mutants killed under the stories by #179 are named, one row per kill through a stand-in in the tool, its ten tests, the note; the tools of the research and documents | merged `efdb3ee`, on the gate of the union `c0b9f9a` (PASS); released 13:42:39Z, comment 7622355547 |
+| 2026-12-11 13:43 to 13:59Z | opencode `w16:p4N` (`specte-rs-owner`) | #231, the replay of the 117 under the stories, on the word given in the claim for #230: the record, the table by story, the report, the log; documents | merged `31c77d6`, on the gate of the union `f174877` (PASS); released 14:08:54Z, comment 7623060063 |
 
 The times of the first line are CET, of the second UTC.
 
@@ -506,6 +508,13 @@ questions and follow-ups is `docs/research/registry.json`
 
 ## 10. History of this file
 
+- 2026-12-11, 12:01 to 14:13Z: Unit B landed (#229, `06871e5`); Unit C of the mission is complete: the lane
+  `specte-rs-kills-standins`, started by hand (#230, `efdb3ee`), and the replay of the 117 by the coordinator (#231,
+  `31c77d6`); the state of the two waits of #54 is on #54 (comment 7619996882); the runbook has "Starting one lane
+  by hand" and "The end of a lane"; the research lane `w16:p35` was told to close on the owner's question. The fourth
+  checkpoint of `docs/windows/2026-12-11-ownership.md` (section 8), three lines more in the claim log above, the
+  header above replaced, `docs/coordination/STATUS.md` written again, the three manifests of the gates under
+  `docs/coordination/runs/`.
 - 2026-12-11, 11:50Z to 11:58Z: the second checkpoint of the window (#227, `a23f842`) and Unit B on the owner's direction
   of the morning: the section `Land early` in `AGENTS.md`, the inventory of what is duplicated filed as #228 (the
   pull request #229).
