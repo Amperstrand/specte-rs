@@ -1,4 +1,4 @@
-commit 51343b8a00a65599e5662ee3aed3876c2c74540a, bip85.rs sha256 3057133dc71e040af9783f8dd287f08cfda6c8d74d8734911036f997482fc3dc
+commit 3c640a7178343c5ac4cac7840ce505ec4780fd4a, bip85.rs sha256 d0ca0fa1fa87f9022a400b4d8c5583b0dd66e6a6994f6136360205a619bae20e
 === BA1: the HMAC keyed with another message (bip-entropy-from-x)
 test bip85::tests::the_vectors_of_the_bip ... FAILED
 test bip85::tests::the_key_the_xprv_and_the_entropy_are_the_firmware_s ... FAILED

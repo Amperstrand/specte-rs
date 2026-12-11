@@ -1,14 +1,14 @@
 {
- "label": "storage-223a87e",
- "commit": "223a87e2bc79e1b0167de646a9672f834ca05cce",
+ "label": "storage-dbcf9d8",
+ "commit": "dbcf9d8abc038c32eb57fd12b112ffcdcfab603b",
  "steps": {
   "rust-tests": {
    "rc": 0,
-   "seconds": 35
+   "seconds": 36
   },
   "device-host-tests": {
    "rc": 0,
-   "seconds": 19
+   "seconds": 20
   },
   "firmware-build": {
    "rc": 0,
@@ -28,7 +28,7 @@
   },
   "suite-wallet_types": {
    "rc": 0,
-   "seconds": 41
+   "seconds": 40
   }
  },
  "steps_missing": [],
@@ -65,11 +65,11 @@
  "ok": true,
  "note": "ok: every asked step exited 0 and no story failed or was left unjudged; skipped stories are counted, not hidden"
 }
-commit 223a87e2bc79e1b0167de646a9672f834ca05cce
-tree 8ac1325b068dd06823246904d63d84dcb972b074
+commit dbcf9d8abc038c32eb57fd12b112ffcdcfab603b
+tree 65953ddb78c2dbc4320899ebdfd377b515d6768b
 host ai-legion-small
-started 2026-12-11T00:05:28Z
+started 2026-12-11T00:51:14Z
 rustc 1.99.0 (b940084d7 2026-09-28)
 cargo 1.99.0 (5f94df478 2026-08-27)
 Python 3.12.3
-ended 2026-12-11T00:20:35Z
+ended 2026-12-11T01:06:22Z

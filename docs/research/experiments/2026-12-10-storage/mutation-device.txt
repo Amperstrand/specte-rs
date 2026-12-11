@@ -1,7 +1,7 @@
-commit 51343b8a00a65599e5662ee3aed3876c2c74540a, fat.rs sha256 0130cc24d06f86a2db02fd14c4690566ab71f17c9836d389227b03314a3b79ff
+commit 3c640a7178343c5ac4cac7840ce505ec4780fd4a, fat.rs sha256 b309be4b0f3be706c4d6d8c1a099f47fe4dad04a7bd3b2ed82bb308b9a130cb0
 === MD1: the write put out (its call answered with success and nothing written)
   card crate:   2 passed, 7 failed
-  test_sdcard:  FAILED (failures=7) (Ran 11 tests in 3.781s)
+  test_sdcard:  FAILED (failures=7) (Ran 11 tests in 3.853s)
 FAIL: test_a_card_that_fails_between_the_question_and_the_write (test_sdcard.TheCardOfTheLoopback.test_a_card_that_fails_between_the_question_and_the_write)
 FAIL: test_a_corrupt_image_shows_an_error_and_no_success (test_sdcard.TheCardOfTheLoopback.test_a_corrupt_image_shows_an_error_and_no_success)
 FAIL: test_a_full_root_directory_shows_no_room_and_the_card_stays_clean (test_sdcard.TheCardOfTheLoopback.test_a_full_root_directory_shows_no_room_and_the_card_stays_clea
@@ -11,42 +11,53 @@ FAIL: test_every_save_writes_the_file_of_the_legacy (test_sdcard.TheCardOfTheLoo
 FAIL: test_the_second_save_asks_and_cancel_keeps_the_old_bytes (test_sdcard.TheCardOfTheLoopback.test_the_second_save_asks_and_cancel_keeps_the_old_bytes)
   journey card: - card: FAIL in 0 s
   journey, checks of the card that fail: DosFailed: mtype could not read Default.json
+  five stories: 5 of 5 pass; files in their cards: 0
 === MD2: the file stays under its temporary name (no rename)
   card crate:   3 passed, 6 failed
-  test_sdcard:  FAILED (failures=3, errors=1) (Ran 11 tests in 4.379s)
+  test_sdcard:  FAILED (failures=2, errors=1) (Ran 11 tests in 4.453s)
 ERROR: test_the_second_save_asks_and_cancel_keeps_the_old_bytes (test_sdcard.TheCardOfTheLoopback.test_the_second_save_asks_and_cancel_keeps_the_old_bytes)
-FAIL: test_a_full_root_directory_shows_no_room_and_the_card_stays_clean (test_sdcard.TheCardOfTheLoopback.test_a_full_root_directory_shows_no_room_and_the_card_stays_clea
 FAIL: test_a_range_of_accounts_writes_the_files_of_the_legacy (test_sdcard.TheCardOfTheLoopback.test_a_range_of_accounts_writes_the_files_of_the_legacy)
 FAIL: test_every_save_writes_the_file_of_the_legacy (test_sdcard.TheCardOfTheLoopback.test_every_save_writes_the_file_of_the_legacy)
   journey card: - card: FAIL in 0 s
   journey, checks of the card that fail: DosFailed: mtype could not read Default.json
+  five stories: 5 of 5 pass; files in their cards: 5
 === MD3: a newline after the bytes
   card crate:   3 passed, 6 failed
-  test_sdcard:  FAILED (failures=4) (Ran 11 tests in 4.527s)
-FAIL: test_a_full_root_directory_shows_no_room_and_the_card_stays_clean (test_sdcard.TheCardOfTheLoopback.test_a_full_root_directory_shows_no_room_and_the_card_stays_clea
+  test_sdcard:  FAILED (failures=3) (Ran 11 tests in 4.533s)
 FAIL: test_a_range_of_accounts_writes_the_files_of_the_legacy (test_sdcard.TheCardOfTheLoopback.test_a_range_of_accounts_writes_the_files_of_the_legacy)
 FAIL: test_every_save_writes_the_file_of_the_legacy (test_sdcard.TheCardOfTheLoopback.test_every_save_writes_the_file_of_the_legacy)
 FAIL: test_the_second_save_asks_and_cancel_keeps_the_old_bytes (test_sdcard.TheCardOfTheLoopback.test_the_second_save_asks_and_cancel_keeps_the_old_bytes)
-  journey card: - card: FAIL in 1.095 s
+  journey card: - card: FAIL in 1.115 s
   journey, checks of the card that fail: the_files_are_the_legacy_s_under_its_names, the_bytes_are_the_legacy_s
+  five stories: 5 of 5 pass; files in their cards: 5
 === MD5: the card says a file is not there (exists answers false: no question before a file that is)
-  card crate:   5 passed, 4 failed
-  test_sdcard:  FAILED (failures=3) (Ran 11 tests in 4.460s)
+  card crate:   6 passed, 3 failed
+  test_sdcard:  FAILED (failures=3) (Ran 11 tests in 4.451s)
 FAIL: test_a_card_that_fails_between_the_question_and_the_write (test_sdcard.TheCardOfTheLoopback.test_a_card_that_fails_between_the_question_and_the_write)
 FAIL: test_a_full_root_directory_shows_no_room_and_the_card_stays_clean (test_sdcard.TheCardOfTheLoopback.test_a_full_root_directory_shows_no_room_and_the_card_stays_clea
 FAIL: test_the_second_save_asks_and_cancel_keeps_the_old_bytes (test_sdcard.TheCardOfTheLoopback.test_the_second_save_asks_and_cancel_keeps_the_old_bytes)
-  journey card: - card: PASS in 1.12 s
+  journey card: - card: PASS in 1.089 s
   journey, checks of the card that fail: none
+  five stories: 5 of 5 pass; files in their cards: 5
 === MD4: no room is not said before anything is written
   card crate:   8 passed, 1 failed
-  test_sdcard:  FAILED (failures=1) (Ran 11 tests in 4.477s)
+  test_sdcard:  FAILED (failures=1) (Ran 11 tests in 4.472s)
 FAIL: test_an_image_with_no_room_shows_an_error_and_no_success (test_sdcard.TheCardOfTheLoopback.test_an_image_with_no_room_shows_an_error_and_no_success)
-  journey card: - card: PASS in 1.081 s
+  journey card: - card: PASS in 1.119 s
   journey, checks of the card that fail: none
+  five stories: 5 of 5 pass; files in their cards: 5
+=== MD6: a directory without a free entry is not a card without room (the error of fatfs as it is)
+  card crate:   8 passed, 1 failed
+  test_sdcard:  FAILED (failures=1) (Ran 11 tests in 4.352s)
+FAIL: test_a_full_root_directory_shows_no_room_and_the_card_stays_clean (test_sdcard.TheCardOfTheLoopback.test_a_full_root_directory_shows_no_room_and_the_card_stays_clea
+  journey card: - card: PASS in 1.098 s
+  journey, checks of the card that fail: none
+  five stories: 5 of 5 pass; files in their cards: 5
 === restored (the sources as committed, the loopback made again from them)
   card crate:   9 passed, 0 failed
-  test_sdcard:  OK (Ran 11 tests in 4.711s)
-  journey card: - card: PASS in 1.11 s
+  test_sdcard:  OK (Ran 11 tests in 4.415s)
+  journey card: - card: PASS in 1.088 s
   journey, checks of the card that fail: none
+  five stories: 5 of 5 pass; files in their cards: 5
 === 0 changes in rust/board/card/src/fat.rs, 0 files with a mutation
-=== mutants without evidence: 0 of 5 (the restored run among them if it gave none)
+=== mutants without evidence: 0 of 6 (the restored run among them if it gave none)

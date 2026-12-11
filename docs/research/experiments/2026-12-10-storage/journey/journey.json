@@ -1,5 +1,5 @@
 {
-  "began": "2026-12-10T23:52:03Z",
+  "began": "2026-12-11T02:38:02Z",
   "target": "loopback",
   "journeys": [
     {
@@ -37,32 +37,32 @@
         "fingerprint": "73c5da0a",
         "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
       },
-      "seconds": 0.077,
+      "seconds": 0.076,
       "status_after": {
         "crypto": {
           "answer": {
             "calls": 2,
-            "last_us": 575,
-            "total_us": 583,
-            "worst_us": 575
+            "last_us": 793,
+            "total_us": 800,
+            "worst_us": 793
           },
           "is_locked": {
             "calls": 2,
-            "last_us": 1,
-            "total_us": 3,
+            "last_us": 2,
+            "total_us": 4,
             "worst_us": 2
           },
           "load_mnemonic": {
             "calls": 1,
-            "last_us": 18993,
-            "total_us": 18993,
-            "worst_us": 18993
+            "last_us": 18792,
+            "total_us": 18792,
+            "worst_us": 18792
           },
           "phrase": {
             "calls": 4,
             "last_us": 2,
-            "total_us": 16,
-            "worst_us": 8
+            "total_us": 27,
+            "worst_us": 15
           }
         },
         "event": "status",
@@ -81,7 +81,7 @@
         "the_code_is_derived_here": true,
         "the_device_says_the_same": true
       },
-      "seconds": 0.156,
+      "seconds": 0.153,
       "ok": true
     },
     {
@@ -146,7 +146,7 @@
       "not_checked": {
         "the message of the alert of BIP-85": "the port prints {{Mnemonic|Data}} where the legacy says Mnemonic or Data (src/apps/bip85.py:133, :184)"
       },
-      "seconds": 1.08,
+      "seconds": 1.09,
       "ok": true
     },
     {
@@ -211,7 +211,7 @@
       "not_checked": {
         "the message of the alert of BIP-85": "the port prints {{Mnemonic|Data}} where the legacy says Mnemonic or Data (src/apps/bip85.py:133, :184)"
       },
-      "seconds": 1.08,
+      "seconds": 1.09,
       "ok": true
     },
     {
@@ -264,7 +264,7 @@
       "code": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
       "said": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
       "derived": "tpubDEYedo7QDFPdZvXgAY8fxhsHa4uPyB6T9HxzJdvipam2Pnvi9NiXUp7zUqNEwpT4Zf6t3egpEp1JSVGPuoCYcPCczHj5ghrXsKnoeg6HPfM",
-      "seconds": 0.195,
+      "seconds": 0.194,
       "ok": true
     },
     {
@@ -290,7 +290,7 @@
         "fingerprint": "6090b661",
         "xpub": "tpubDDGvosuctbQjWPd2aqe1a3yR1C2LvbeUBni5DyG2mAGmJfkUdYza5RAChEruy6SoxX1V1S2DF24TanufVYPpQo8So9RsDmM1StdhrRJWxdt"
       },
-      "seconds": 0.114,
+      "seconds": 0.113,
       "ok": true
     },
     {
@@ -311,13 +311,13 @@
         "fingerprint": "73c5da0a",
         "xpub": "tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M"
       },
-      "boot_seconds": 0.089,
-      "seconds": 0.135,
+      "boot_seconds": 0.088,
+      "seconds": 0.134,
       "ok": true
     },
     {
       "name": "reset",
-      "boot_seconds": 0.089,
+      "boot_seconds": 0.087,
       "first_screen": "PinScreen",
       "said": {
         "fingerprint": "error: Device is locked"
@@ -333,61 +333,61 @@
         "the_words_of_the_host_are_refused_without_a_pin": true,
         "no_screen_opens_over_the_pin_pad": true
       },
-      "seconds": 0.103,
+      "seconds": 0.1,
       "ok": true
     },
     {
       "name": "generate",
       "picture": "06-recovery-phrase.png",
       "words": [
-        "sentence",
-        "odor",
-        "warm",
-        "metal",
-        "spoil",
-        "rookie",
-        "daughter",
-        "above",
-        "time",
-        "orbit",
-        "region",
-        "purse"
+        "black",
+        "spread",
+        "view",
+        "dragon",
+        "slide",
+        "method",
+        "beyond",
+        "kid",
+        "great",
+        "broccoli",
+        "tunnel",
+        "essay"
       ],
       "read": [
-        "sentence",
-        "odor",
-        "warm",
-        "metal",
-        "spoil",
-        "rookie",
-        "daughter",
-        "above",
-        "time",
-        "orbit",
-        "region",
-        "purse"
+        "black",
+        "spread",
+        "yiew",
+        "dragon",
+        "slide",
+        "method",
+        "beyond",
+        "kid",
+        "sreat",
+        "broccoli",
+        "tunnel",
+        "essay"
       ],
       "whole": [
         "phrase",
         "write",
         "never",
-        "sentence",
-        "odor",
-        "warm",
-        "metal",
-        "spoil",
-        "rookie",
-        "daughter",
-        "above",
-        "time",
-        "orbit",
-        "region",
-        "purse"
+        "black",
+        "spread",
+        "view",
+        "dragon",
+        "slide",
+        "method",
+        "beyond",
+        "kid",
+        "great",
+        "broccoli",
+        "tunnel",
+        "essay"
       ],
       "settled_by_the_checksum": [],
       "export": {
         "name": "export",
-        "code": "tpubDCZ3mMGuYjDmcbPax9Sk97P1F1JWA8txzLeQUsMuVEYy8BqaFdzdwLpir3AFciXhsv7sVGR6icF1gToFjcqzmAu7C36Z8ZdLm7QJwALEJjn",
+        "code": "tpubDDFuLbzSMqqzDNUQb9R2fyC8w5avQS6zzp1BVNUA9Kw7QXzhD5UQgx5cniQpKLii2aBSGu8L9zYsGQD2bBJyShh2EJFtun37a4VC5Fzv78J",
         "picture": "07-export.png",
         "checks": {
           "the_code_is_derived_here": true,
@@ -402,41 +402,41 @@
         "the_code_on_the_panel_is_derived_from_the_words": true
       },
       "said": {
-        "fingerprint": "8f3cb68d",
-        "xpub": "tpubDCZ3mMGuYjDmcbPax9Sk97P1F1JWA8txzLeQUsMuVEYy8BqaFdzdwLpir3AFciXhsv7sVGR6icF1gToFjcqzmAu7C36Z8ZdLm7QJwALEJjn"
+        "fingerprint": "40b3181c",
+        "xpub": "tpubDDFuLbzSMqqzDNUQb9R2fyC8w5avQS6zzp1BVNUA9Kw7QXzhD5UQgx5cniQpKLii2aBSGu8L9zYsGQD2bBJyShh2EJFtun37a4VC5Fzv78J"
       },
-      "seconds": 1.564,
+      "seconds": 1.543,
       "status_after": {
         "crypto": {
           "answer": {
             "calls": 5,
-            "last_us": 648,
-            "total_us": 2093,
-            "worst_us": 767
+            "last_us": 655,
+            "total_us": 1931,
+            "worst_us": 655
           },
           "generate": {
             "calls": 1,
-            "last_us": 53,
-            "total_us": 53,
-            "worst_us": 53
+            "last_us": 52,
+            "total_us": 52,
+            "worst_us": 52
           },
           "is_locked": {
             "calls": 3,
             "last_us": 2,
-            "total_us": 6,
+            "total_us": 5,
             "worst_us": 2
           },
           "load_mnemonic": {
             "calls": 1,
-            "last_us": 22159,
-            "total_us": 22159,
-            "worst_us": 22159
+            "last_us": 19059,
+            "total_us": 19059,
+            "worst_us": 19059
           },
           "phrase": {
             "calls": 8,
             "last_us": 3,
-            "total_us": 32,
-            "worst_us": 7
+            "total_us": 34,
+            "worst_us": 9
           }
         },
         "event": "status",
@@ -450,13 +450,13 @@
     {
       "name": "again",
       "said": {
-        "fingerprint": "65f6f340",
-        "xpub": "tpubDDRMJ68Fs5ntENLM75DZqqNixtboFxWndcDjfkrV83ddnX17DggTkH9RiUNZGnQT4uymyQiZp1gqaqjvRULA5PnTssLnUALC1kU4WUxPmu6"
+        "fingerprint": "d028c0b0",
+        "xpub": "tpubDDg5QJwbkpcCkcmqMRRy3Qa6HhkWAMdu1B8n8uQU4y2MY8o4LaSZu59Hm2EP3t2uGTgf65aruRCn2PnYiXxyzaGcU6Jm1WHQGG1qjmrL7AR"
       },
       "checks": {
         "another_key": true
       },
-      "seconds": 0.157,
+      "seconds": 0.155,
       "ok": true
     },
     {
@@ -473,7 +473,7 @@
           "the_code_is_derived_here": true,
           "the_device_says_the_same": true
         },
-        "seconds": 0.108
+        "seconds": 0.109
       },
       "checks": {
         "the_fingerprint_is_derived_here": true,
@@ -481,7 +481,7 @@
         "export: the_code_is_derived_here": true,
         "export: the_device_says_the_same": true
       },
-      "seconds": 0.279,
+      "seconds": 0.28,
       "ok": true
     }
   ],
