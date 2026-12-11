@@ -4,8 +4,8 @@ The seven rows are the ones the note of #177 and #132 left (`2026-12-10-ways-bac
 of BIP-85, the storage on flash after a save and after a delete, and the three rows of the creation of a wallet from
 the screen of a master public key. Each pushed the name of the screen it starts from, which the row that had entered
 that screen had put on the stack already. **With `"push": null` on the seven rows, the four ways back recorded on the
-legacy simulator pass on the three executors: 85 of 85 stories of the gate tier on the spec model, on `rust_sim` and
-on `legacy_sim`; and the walk of every button names no way back that shows a screen twice, in 23,095 clicks.** Two
+legacy simulator pass on the three executors: 104 of 104 stories of the gate tier on the spec model, on `rust_sim` and
+on `legacy_sim`, with the `main` of 2026-12-11 merged; and the walk of every button names no way back that shows a screen twice, in 23,095 clicks.** Two
 other ways were recorded and are not stories: the two models cannot walk them, and each is a finding below.
 
 The recordings are from 2026-12-10, on the legacy simulator at `fa39eb7`. The tables of `main` are those of
@@ -94,14 +94,18 @@ Both are in the files of the owner and of the protected compiler; they are said 
 
 ## The ledgers
 
-The port map is written from the outputs of a gate run of the union (`674cf0d`): 98 rows done of 151, 52 with no
-test, 1 with no ui element; 145 stories, 85 proven on every executor. The row of the save on flash
-(`src/keystore/flash.py:341`) is exercised now, by `ways_back.flash_key_stored`. The journal of the stand-ins is
-recorded again: eight lines for the four stories. The obligations ledger is written with `--accept-additions`: two
-obligations are added, `STANDIN.ways_back.xpubs_name_input_back` and `STANDIN.ways_back.xpubs_type_menu_back`, because
-their stories show the screen of the master public key, whose answers are recorded stand-ins, as every story does that
-shows it; nine are closed, the port-map row and the state of `alert.key_stored` and the seven transitions the four
-stories fire now.
+The port map is written from the outputs of a gate run of the head with the `main` of 2026-12-11 (`0b5a7a1`) merged
+(`1f634cf`): 101 rows done of 151, 49 with no test, 1 with no ui element; 164 stories, 104 proven on every executor.
+The first writing was from a run of the union `674cf0d`, on the `main` of the day before: 98 rows done, 52 with no
+test; 145 stories, 85 proven. The row of the save on flash (`src/keystore/flash.py:341`) is exercised now, by
+`ways_back.flash_key_stored`. The journal of the stand-ins is recorded again: seven lines for the four stories (the
+key fixture of `generate` in each, the answer of `bip85 mnemonic` in the story of the QR, the answer of `xpub_export`
+in the two stories of the master public key). The obligations ledger is written with `--accept-additions`: three
+obligations are added, `STANDIN.ways_back.bip85_qr`, `STANDIN.ways_back.xpubs_name_input_back` and
+`STANDIN.ways_back.xpubs_type_menu_back`, because their stories show a screen whose answers are recorded stand-ins,
+as every story does that shows it; eight are closed: the port-map row and the state of `alert.key_stored`, and the six
+transitions `alert.key_stored: OK`, `storage.flash: Back`, `storage.name: Done` and its text, `wallet.name_input: Back`
+and `xpubs.create_wallet: Back`, which the four stories fire now. (On `674cf0d`: two added, nine closed.)
 
 ## Where the gates ran
 
@@ -111,9 +115,16 @@ checkout at the commit and nothing else (`dirty files in the checkout: 0`), as `
 (what `tools/netns-exec` needs), in a scope under `MemoryMax=14G`. The build directory and the cargo home are the
 rig's own. The root of the legacy is a copy of its own: the tree `fa39eb7` and the built unix binary (the sha256 of
 ai-legion's), with `f469-disco/libs` whose embit sources the spec model reads. rustc and cargo 1.100.1, as on
-ai-legion. Three runs: `66dab3a` on 2026-12-10, 22:46Z to 22:48Z (85, 85, 85; 16 Rust targets, 2,593 tests), and the
-union `674cf0d` on 2026-12-11, 09:33Z to 09:34Z (85, 85, 85; 17 Rust targets, 2,619 tests); the first two before the
-ledgers were written, so their last step said stale. The gate of the head is on the pull request.
+ai-legion. Three runs: `66dab3a` on 2026-12-10, 22:46Z to 22:48Z (85, 85, 85; 16 Rust targets, 2,593 tests), the
+union `674cf0d` on 2026-12-11, 09:33Z to 09:34Z (85, 85, 85; 17 Rust targets, 2,619 tests), and the head `58c55b3`
+on 2026-12-11, 09:48Z to 09:49Z (104, 104, 104; 18 Rust targets, 2,631 tests); each before the ledgers of its head
+were written, so its last steps said stale.
+
+On ai-legion, by the coordinator `w16:p4N`, to which the lane handed the unit over: the same `tools/gate.sh all`,
+under `heavy`, with the build directory of the lane and four jobs, in the worktree the lane kept. One run: `1f634cf`,
+the head `58c55b3` with `main` at `0b5a7a1` merged, 10:49:05Z to 10:50:47Z (104, 104, 104; 18 Rust targets, 2,639
+tests), red on `obligations --check` and `gen_port_map --check` only. The ledgers above are written from its outputs.
+The gate of the head that carries them is on the pull request.
 
 ## The files
 
