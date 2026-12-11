@@ -36,7 +36,8 @@ use bip39::{Language, Mnemonic};
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::Secp256k1;
 use bitcoin::ScriptBuf;
-use specte_model::{Crypto, Review, ShownAddress, ShownMessage, Sighash, ANOTHER_TRANSACTION};
+use specte_model::{Bip85, Crypto, Review, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, ANOTHER_TRANSACTION};
+use specte_wallet::bip85;
 use specte_wallet::descriptor::Descriptor;
 use specte_wallet::network::{p2pkh, p2sh, p2wpkh};
 use specte_wallet::path::{self, HARDENED};
@@ -857,9 +858,89 @@ impl Crypto for RealCrypto {
         sign::sign(self.key()?, pending, sighash)
     }
 
+    fn seed_qr(&self, form: SeedQr) -> Result<Option<(String, Vec<u8>)>, String> {
+        self.unlocked()?;
+        let words = self.key()?.words();
+        let shown = specte_wallet::mnemonic::seed_qr(&words, seed_form(form)).map_err(|_| refused("Invalid mnemonic"))?;
+        Ok(Some(shown))
+    }
+
+    fn bip85(&self, what: Bip85, index: u32) -> Result<Option<String>, String> {
+        self.unlocked()?;
+        let root = &self.key()?.root;
+        // what the app refuses it refuses before a screen (a count of words or of bytes the
+        // BIP has no form for, an index from 2^31 on): the screens of the model keep those
+        // out, so anything left is an exception the legacy does not name
+        let shown = match what {
+            Bip85::Mnemonic(words) => bip85::derive_mnemonic(root, words, index),
+            Bip85::Wif => bip85::derive_wif(root, index),
+            Bip85::Xprv => bip85::derive_xprv(root, index),
+            Bip85::Hex(bytes) => bip85::derive_hex(root, bytes, index).map(|bytes| bip85::hex_text(&bytes)),
+        };
+        shown.map(Some).map_err(|_| refused("Unknown error"))
+    }
+
+    fn wallet_export(&self, wallet: &str) -> Result<Option<String>, String> {
+        self.unlocked()?;
+        let wallet = self
+            .wallets
+            .iter()
+            .find(|known| known.name == wallet)
+            .ok_or_else(|| refused("Wallet not found"))?;
+        Ok(Some(exported(&wallet.descriptor, &wallet.name)?))
+    }
+
+    fn xpub_export(&self, derivation: &str, network: &str) -> Result<Option<ShownXpub>, String> {
+        self.unlocked()?;
+        let key = self.key()?;
+        let network = self.network_of(network);
+        let shown = specte_wallet::xpub::export(&key.root, derivation, network, key.fingerprint)
+            .map_err(|_| refused("Unknown error"))?;
+        Ok(Some(ShownXpub {
+            canonical: shown.canonical,
+            slip132: shown.slip132.unwrap_or_default(),
+            origin: shown.prefix,
+        }))
+    }
+
     fn cancel(&mut self) {
         self.pending = None;
     }
+}
+
+/// The form of the code of the recovery phrase, as the wallet crate names it.
+fn seed_form(form: SeedQr) -> specte_wallet::mnemonic::SeedQr {
+    match form {
+        SeedQr::Digits => specte_wallet::mnemonic::SeedQr::Digits,
+        SeedQr::Compact => specte_wallet::mnemonic::SeedQr::Compact,
+        SeedQr::Plaintext => specte_wallet::mnemonic::SeedQr::Plaintext,
+    }
+}
+
+/// What the legacy encodes for the export of a wallet (`export_menu`,
+/// src/apps/wallets/wallet.py:78-87): `json.dumps(obj)`, an object of the descriptor of the
+/// first branch with its checksum (`add_checksum(str(self.descriptor.branch(0)))`) and the
+/// label, with the descriptors of every branch besides where the wallet has more than two.
+fn exported(descriptor: &Descriptor, name: &str) -> Result<String, String> {
+    let first = descriptor.branch(0).map_err(|_| refused("Unknown error"))?;
+    let first = specte_wallet::descriptor::add_checksum(&first).map_err(|_| refused("Unknown error"))?;
+    let mut text = format!(
+        "{{\"descriptor\": {}, \"label\": {}}}",
+        specte_model::json_string(&first),
+        specte_model::json_string(name)
+    );
+    if descriptor.num_branches() > 2 {
+        let mut branches = Vec::new();
+        for branch in 0..descriptor.num_branches() {
+            let text = descriptor.branch(branch as u32).map_err(|_| refused("Unknown error"))?;
+            branches.push(specte_wallet::descriptor::add_checksum(&text).map_err(|_| refused("Unknown error"))?);
+        }
+        text.pop();
+        text.push_str(", \"branches\": [");
+        text.push_str(&branches.iter().map(|branch| specte_model::json_string(branch)).collect::<Vec<_>>().join(", "));
+        text.push_str("]}");
+    }
+    Ok(text)
 }
 
 #[cfg(test)]

@@ -1,0 +1,23 @@
+- qr.wallet_export: wallet.export None
+- qr.mnemonic_plaintext: mnemonic.plain None | JourneyError: {"cmd": "click", "text": "Toggle transcribe"} was refused: no transition for "click" in state "qr.mnemonic"
+- qr.mnemonic_seedqr: mnemonic.seedqr None | JourneyError: {"cmd": "click", "text": "Toggle transcribe"} was refused: no transition for "click" in state "qr.mnemonic"
+- qr.mnemonic_compact: mnemonic.compact None | JourneyError: {"cmd": "click", "text": "Toggle transcribe"} was refused: no transition for "click" in state "qr.mnemonic"
+- qr.bip85_mnemonic12: bip85.mnemonic12 None
+- qr.bip85_mnemonic18: bip85.mnemonic18 None
+- qr.bip85_mnemonic24: bip85.mnemonic24 None
+- qr.bip85_wif: bip85.wif None
+- qr.bip85_xprv: bip85.xprv None
+- qr.bip85_entropy32: bip85.entropy32 None
+  qr.wallet_export         wallet.export              no code
+  qr.mnemonic_plaintext    mnemonic.plain             no code   differs in: message
+  qr.mnemonic_seedqr       mnemonic.seedqr            no code   differs in: message
+  qr.mnemonic_compact      mnemonic.compact           no code   differs in: message
+  qr.bip85_mnemonic12      bip85.mnemonic12           no code   differs in: message
+  qr.bip85_mnemonic18      bip85.mnemonic18           no code   differs in: message
+  qr.bip85_mnemonic24      bip85.mnemonic24           no code   differs in: message
+  qr.bip85_wif             bip85.wif                  no code   differs in: message
+  qr.bip85_xprv            bip85.xprv                 no code   differs in: message
+  qr.bip85_entropy32       bip85.entropy32            no code   differs in: message
+10 no code
+1 with the title, the note, the message and the buttons of the legacy
+port-main rc=1

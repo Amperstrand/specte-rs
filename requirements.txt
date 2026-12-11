@@ -5,3 +5,4 @@ pyserial
 cryptography
 mnemonic
 pyscard
+zxing-cpp

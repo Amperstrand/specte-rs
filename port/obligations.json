@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py:222",
  "counts": {
-  "not_waived": 338,
-  "open": 333,
+  "not_waived": 350,
+  "open": 345,
   "in_course": 5,
   "waived": 0,
   "by_category": {
@@ -19,8 +19,8 @@
     "waived": 0
    },
    "stand-in": {
-    "total": 43,
-    "open": 43,
+    "total": 65,
+    "open": 65,
     "in_course": 0,
     "waived": 0
    },
@@ -37,14 +37,14 @@
     "waived": 0
    },
    "transition": {
-    "total": 105,
-    "open": 105,
+    "total": 97,
+    "open": 97,
     "in_course": 0,
     "waived": 0
    },
    "state": {
-    "total": 33,
-    "open": 33,
+    "total": 31,
+    "open": 31,
     "in_course": 0,
     "waived": 0
    },
@@ -68,26 +68,26 @@
    }
   },
   "stories": {
-   "total": 141,
-   "on_a_stand_in": 43,
-   "in_the_gate": 29,
-   "in_the_nightly": 14,
-   "blind": 16,
-   "comparing": 6,
-   "comparing_a_shape": 1,
-   "judged_by_the_story": 5,
-   "judged_elsewhere": 37,
+   "total": 151,
+   "on_a_stand_in": 65,
+   "in_the_gate": 40,
+   "in_the_nightly": 25,
+   "blind": 17,
+   "comparing": 20,
+   "comparing_a_shape": 7,
+   "judged_by_the_story": 16,
+   "judged_elsewhere": 42,
    "judged_nowhere": 0,
    "judged_at": {
-    "B": 6,
-    "C": 0,
-    "D": 0
+    "B": 13,
+    "C": 3,
+    "D": 3
    }
   },
   "port_map": {
    "rows": 148,
    "done": 97,
-   "done_on_a_stand_in": 5,
+   "done_on_a_stand_in": 10,
    "no_evidence": 46
   }
  },
@@ -119,7 +119,7 @@
    "command": "tools/gate.sh",
    "rests_on": "recorded expectations and recorded answers: a pass says the port behaves as the legacy did, not that it computes",
    "stories": {
-    "not run": 60,
+    "not run": 70,
     "pass": 81
    },
    "run": "the gate of 2026-12-10T23:04:14+01:00"
@@ -130,7 +130,7 @@
    "command": "cargo build -p specte-sim --features wallet; SPECTER_RUST_SIM=<binary> SPECTER_WALLET=real tools/netns-exec .venv/bin/robot --pythonpath python --variable SPECTER_TARGET:rust_sim tests/robot/generated, and the same for tests/robot/nightly",
    "rests_on": "the recorded expectations of the stories; the answers are computed",
    "stories": {
-    "not run": 10,
+    "not run": 20,
     "pass": 131
    },
    "run": "B-2026-12-10-simulator-real-wallet"
@@ -141,7 +141,7 @@
    "command": "cargo build --release -p specte-board --features wallet; cargo host-test; rust/board/tools/loopback_console.py --real, then tools/run_stories.py --target serial --console socket://...",
    "rests_on": "the recorded expectations; the answers are computed; the session and the renderer of the board are in the way",
    "stories": {
-    "not run": 44,
+    "not run": 54,
     "pass": 92,
     "skipped": 5
    },
@@ -153,7 +153,7 @@
    "command": "rust/board/tools/journey.py --image ... --real; rust/board/tools/commands.py --image ... --real; tools/run_stories.py --target serial --console socket://... --wipe",
    "rests_on": "the panel, the touch, the chip and its entropy: nothing stands in for them",
    "stories": {
-    "not run": 40,
+    "not run": 50,
     "pass": 96,
     "skipped": 5
    },
@@ -433,20 +433,13 @@
    "title": "a QR scanner: make the board have it, with what waits on it",
    "closes": [
     "CAP.qr-scanner",
-    "TRANS.mnemonic-export.click.Show-as-QR-code",
     "TRANS.menu-mnemonic_qr_format.click.Back",
-    "TRANS.menu-mnemonic_qr_format.click.format",
-    "TRANS.qr-mnemonic.click.Close",
     "TRANS.alert-qr_settings_confirm_error.click.OK",
     "TRANS.host-settings-qr.toggle.Enable-QR-scanner",
     "TRANS.host-settings-qr.toggle.Sound",
     "TRANS.host-settings-qr.toggle.Aim-light",
     "TRANS.host-settings-qr.toggle.Flashlight",
-    "TRANS.qr-scan.scan.payload",
-    "TRANS.bip85-qr.click.Close",
-    "TRANS.wallet-export-qr.click.Close",
-    "STATE.menu.mnemonic_qr_format",
-    "STATE.qr.mnemonic"
+    "TRANS.qr-scan.scan.payload"
    ],
    "why": "today neither `!status` nor `!identity` says a thing of it: a phrase, a wallet or a PSBT read from a QR code",
    "acceptance": "`!status` or `!identity` of the firmware reports it present, and a story or a journey that needs it passes on the board",
@@ -538,11 +531,49 @@
    "n": 15
   },
   {
-   "title": "16 stories that pass at tier A on `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
+   "title": "20 stories that pass at tier A on `a recorded answer` and compare it: keep the comparison where the answer is computed, with the real wallet",
+   "closes": [
+    "STANDIN.divergence.bip85_bytes_refused",
+    "STANDIN.divergence.bip85_wif_title",
+    "STANDIN.divergence.bip85_xprv_title",
+    "STANDIN.onboarding.recover",
+    "STANDIN.host.sign_cancel",
+    "STANDIN.wipe.cancel",
+    "STANDIN.qr.bip85_mnemonic12",
+    "STANDIN.qr.bip85_mnemonic18",
+    "STANDIN.qr.bip85_mnemonic24",
+    "STANDIN.qr.bip85_wif",
+    "STANDIN.qr.bip85_xprv",
+    "STANDIN.qr.bip85_entropy32",
+    "STANDIN.crawl.003",
+    "STANDIN.crawl.018",
+    "STANDIN.crawl.019",
+    "STANDIN.edge.021",
+    "STANDIN.ways_back.bip85_mnemonic_saved",
+    "STANDIN.ways_back.bip85_wif_saved",
+    "STANDIN.ways_back.bip85_xprv_saved",
+    "STANDIN.ways_back.bip85_entropy_saved"
+   ],
+   "why": "in the gate `entropy` is a recorded",
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "claimed": "",
+   "kind": "stand-in",
+   "n": 16
+  },
+  {
+   "title": "17 stories that pass at tier A on `wallet_address` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
    "closes": [
     "STANDIN.divergence.wallet_address_after_info",
     "STANDIN.wallets.browse_default",
     "STANDIN.wallets.rename",
+    "STANDIN.qr.wallet_export",
     "STANDIN.crawl.001",
     "STANDIN.crawl.008",
     "STANDIN.crawl.009",
@@ -568,33 +599,17 @@
    ],
    "claimed": "",
    "kind": "stand-in",
-   "n": 16
-  },
-  {
-   "title": "3 stories that pass at tier A on `a recorded answer` and compare it: keep the comparison where the answer is computed, with the real wallet",
-   "closes": [
-    "STANDIN.onboarding.recover",
-    "STANDIN.host.sign_cancel",
-    "STANDIN.wipe.cancel"
-   ],
-   "why": "in the gate `fingerprint` is a recorded; `xpub` is a recorded",
-   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
-   "verification": "B, then C, then D",
-   "tier": "B, C, D",
-   "executors": [
-    "rust_sim+wallet",
-    "loopback",
-    "board"
-   ],
-   "claimed": "",
-   "kind": "stand-in",
    "n": 17
   },
   {
-   "title": "20 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
+   "title": "24 stories that pass at tier A on `a recorded answer` that no expectation of theirs can see: make them see it, or say why the other evidence is enough",
    "closes": [
     "STANDIN.xpubs.single_key",
+    "STANDIN.bip85.derive_mnemonic",
     "STANDIN.host.sign_confirm",
+    "STANDIN.qr.mnemonic_plaintext",
+    "STANDIN.qr.mnemonic_seedqr",
+    "STANDIN.qr.mnemonic_compact",
     "STANDIN.crawl.006",
     "STANDIN.crawl.020",
     "STANDIN.edge.007",
@@ -1192,10 +1207,9 @@
    "n": 46
   },
   {
-   "title": "stories for the 2 transitions of `bip85-entropy` no story fires",
+   "title": "stories for the 1 transition of `bip85-entropy` no story fires",
    "closes": [
-    "TRANS.bip85-entropy.auto.none",
-    "TRANS.bip85-entropy.click.Close"
+    "TRANS.bip85-entropy.auto.none"
    ],
    "why": "no story takes this way",
    "acceptance": "a story fires the transition and judges the screen it leads to",
@@ -1210,44 +1224,6 @@
    "claimed": "",
    "kind": "transition",
    "n": 47
-  },
-  {
-   "title": "stories for the 1 transition of `bip85-wif` no story fires",
-   "closes": [
-    "TRANS.bip85-wif.click.Close"
-   ],
-   "why": "no story takes this way",
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "tier": "A",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "claimed": "",
-   "kind": "transition",
-   "n": 48
-  },
-  {
-   "title": "stories for the 1 transition of `bip85-xprv` no story fires",
-   "closes": [
-    "TRANS.bip85-xprv.click.Close"
-   ],
-   "why": "no story takes this way",
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "tier": "A",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "claimed": "",
-   "kind": "transition",
-   "n": 49
   },
   {
    "title": "stories for the 2 transitions of `prompt-set` no story fires",
@@ -1267,7 +1243,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 50
+   "n": 48
   },
   {
    "title": "stories for the 1 transition of `storage-flash` no story fires",
@@ -1286,7 +1262,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 51
+   "n": 49
   },
   {
    "title": "stories for the 1 transition of `storage-media` no story fires",
@@ -1305,7 +1281,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 52
+   "n": 50
   },
   {
    "title": "stories for the 3 transitions of `storage-name` no story fires",
@@ -1326,7 +1302,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 53
+   "n": 51
   },
   {
    "title": "stories for the 2 transitions of `prompt-file` no story fires",
@@ -1346,7 +1322,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 54
+   "n": 52
   },
   {
    "title": "stories for the 1 transition of `menu-main` no story fires",
@@ -1365,7 +1341,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 55
+   "n": 53
   },
   {
    "title": "stories for the 1 transition of `blinding-key` no story fires",
@@ -1384,7 +1360,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 56
+   "n": 54
   },
   {
    "title": "stories for the 1 transition of `wallet-address` no story fires",
@@ -1403,7 +1379,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 57
+   "n": 55
   },
   {
    "title": "stories for the 1 transition of `wallet-menu` no story fires",
@@ -1422,7 +1398,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 58
+   "n": 56
   },
   {
    "title": "stories for the 1 transition of `alert-wallet` no story fires",
@@ -1441,7 +1417,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 59
+   "n": 57
   },
   {
    "title": "stories for the 1 transition of `prompt-wallet` no story fires",
@@ -1460,7 +1436,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 60
+   "n": 58
   },
   {
    "title": "stories for the 3 transitions of `prompt-sighash` no story fires",
@@ -1481,7 +1457,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 61
+   "n": 59
   },
   {
    "title": "stories for the 2 transitions of `prompt-already` no story fires",
@@ -1501,7 +1477,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 62
+   "n": 60
   },
   {
    "title": "stories for the 2 transitions of `prompt-unknown` no story fires",
@@ -1521,7 +1497,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 63
+   "n": 61
   },
   {
    "title": "stories for the 1 transition of `tx-confirm` no story fires",
@@ -1540,7 +1516,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 64
+   "n": 62
   },
   {
    "title": "stories for the 1 transition of `alert-tx` no story fires",
@@ -1559,7 +1535,7 @@
    ],
    "claimed": "",
    "kind": "transition",
-   "n": 65
+   "n": 63
   },
   {
    "title": "stories for the 7 states of `alert` no story reaches",
@@ -1584,7 +1560,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 66
+   "n": 64
   },
   {
    "title": "stories for the 1 state of `blinding` no story reaches",
@@ -1603,7 +1579,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 67
+   "n": 65
   },
   {
    "title": "stories for the 1 state of `mnemonic` no story reaches",
@@ -1622,7 +1598,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 68
+   "n": 66
   },
   {
    "title": "stories for the 1 state of `modal` no story reaches",
@@ -1641,7 +1617,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 69
+   "n": 67
   },
   {
    "title": "stories for the 6 states of `prompt` no story reaches",
@@ -1665,7 +1641,7 @@
    ],
    "claimed": "",
    "kind": "state",
-   "n": 70
+   "n": 68
   },
   {
    "title": "port/map.json: the 50 rows that are `no test`: a story in each row's `tests`",
@@ -1732,7 +1708,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 71
+   "n": 69
   },
   {
    "title": "port/map.json: the 1 row that is `no ui element`: a story in each row's `tests`",
@@ -1750,7 +1726,7 @@
    ],
    "claimed": "",
    "kind": "port-map-row",
-   "n": 72
+   "n": 70
   },
   {
    "title": "the legacy's `gui/screens/alert`: 1 screen stubbed, specified or missing",
@@ -1768,7 +1744,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 73
+   "n": 71
   },
   {
    "title": "the legacy's `apps/label`: 1 screen stubbed, specified or missing",
@@ -1786,7 +1762,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 74
+   "n": 72
   },
   {
    "title": "the legacy's `apps/blindingkeys/app`: 1 screen stubbed, specified or missing",
@@ -1804,7 +1780,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 75
+   "n": 73
   },
   {
    "title": "the legacy's `gui/screens/input`: 4 screens stubbed, specified or missing",
@@ -1825,7 +1801,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 76
+   "n": 74
   },
   {
    "title": "the legacy's `gui/screens/settings`: 2 screens stubbed, specified or missing",
@@ -1844,7 +1820,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 77
+   "n": 75
   },
   {
    "title": "the legacy's `apps/wallets/liquid/manager`: 1 screen stubbed, specified or missing",
@@ -1862,7 +1838,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 78
+   "n": 76
   },
   {
    "title": "the legacy's `gui/screens/menu`: 1 screen stubbed, specified or missing",
@@ -1880,7 +1856,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 79
+   "n": 77
   },
   {
    "title": "the legacy's `apps/signmessage/signmessage`: 1 screen stubbed, specified or missing",
@@ -1898,7 +1874,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 80
+   "n": 78
   },
   {
    "title": "the legacy's `gui/screens/mnemonic`: 3 screens stubbed, specified or missing",
@@ -1918,7 +1894,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 81
+   "n": 79
   },
   {
    "title": "the legacy's `gui/screens/progress`: 1 screen stubbed, specified or missing",
@@ -1936,7 +1912,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 82
+   "n": 80
   },
   {
    "title": "the legacy's `gui/screens/prompt`: 1 screen stubbed, specified or missing",
@@ -1954,7 +1930,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 83
+   "n": 81
   },
   {
    "title": "the legacy's `gui/screens/qralert`: 1 screen stubbed, specified or missing",
@@ -1972,7 +1948,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 84
+   "n": 82
   },
   {
    "title": "the legacy's `apps/bip85`: 1 screen stubbed, specified or missing",
@@ -1990,7 +1966,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 85
+   "n": 83
   },
   {
    "title": "the legacy's `gui/screens/transaction`: 1 screen stubbed, specified or missing",
@@ -2008,7 +1984,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 86
+   "n": 84
   },
   {
    "title": "the legacy's `apps/wallets/manager`: 1 screen stubbed, specified or missing",
@@ -2026,7 +2002,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 87
+   "n": 85
   },
   {
    "title": "the legacy's `apps/wallets/app`: 1 screen stubbed, specified or missing",
@@ -2044,7 +2020,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 88
+   "n": 86
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs`: 1 screen stubbed, specified or missing",
@@ -2062,7 +2038,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 89
+   "n": 87
   },
   {
    "title": "the legacy's `gui/async_gui/AsyncGUI`: 1 screen stubbed, specified or missing",
@@ -2080,7 +2056,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 90
+   "n": 88
   },
   {
    "title": "the legacy's `apps/blindingkeys/app/BlindingKeysApp`: 1 screen stubbed, specified or missing",
@@ -2098,7 +2074,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 91
+   "n": 89
   },
   {
    "title": "the legacy's `keystore/flash/FlashKeyStore`: 1 screen stubbed, specified or missing",
@@ -2116,7 +2092,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 92
+   "n": 90
   },
   {
    "title": "the legacy's `hosts/core/Host`: 1 screen stubbed, specified or missing",
@@ -2134,7 +2110,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 93
+   "n": 91
   },
   {
    "title": "the legacy's `keystore/memorycard/MemoryCard`: 1 screen stubbed, specified or missing",
@@ -2152,7 +2128,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 94
+   "n": 92
   },
   {
    "title": "the legacy's `hosts/qr/QRHost`: 1 screen stubbed, specified or missing",
@@ -2170,7 +2146,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 95
+   "n": 93
   },
   {
    "title": "the legacy's `keystore/sdcard/SDKeyStore`: 1 screen stubbed, specified or missing",
@@ -2188,7 +2164,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 96
+   "n": 94
   },
   {
    "title": "the legacy's `specter/Specter`: 3 screens stubbed, specified or missing",
@@ -2208,7 +2184,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 97
+   "n": 95
   },
   {
    "title": "the legacy's `hosts/usb/USBHost`: 1 screen stubbed, specified or missing",
@@ -2226,7 +2202,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 98
+   "n": 96
   },
   {
    "title": "the legacy's `apps/wallets/wallet/Wallet`: 1 screen stubbed, specified or missing",
@@ -2244,7 +2220,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 99
+   "n": 97
   },
   {
    "title": "the legacy's `apps/wallets/manager/WalletManager`: 1 screen stubbed, specified or missing",
@@ -2262,7 +2238,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 100
+   "n": 98
   },
   {
    "title": "the legacy's `apps/wallets/screens/WalletScreen`: 1 screen stubbed, specified or missing",
@@ -2280,7 +2256,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 101
+   "n": 99
   },
   {
    "title": "the legacy's `apps/wallets/app/WalletsApp`: 1 screen stubbed, specified or missing",
@@ -2298,7 +2274,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 102
+   "n": 100
   },
   {
    "title": "the legacy's `apps/xpubs/xpubs/XpubApp`: 2 screens stubbed, specified or missing",
@@ -2317,7 +2293,7 @@
    ],
    "claimed": "",
    "kind": "legacy-item",
-   "n": 103
+   "n": 101
   },
   {
    "title": "The legacy warns on an input derived at an index too far from the largest one a wallet used; the port does not: the device keeps no count of the indices.",
@@ -2331,7 +2307,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 104
+   "n": 102
   },
   {
    "title": "On the board a slide of the finger scrolls the review (#154). The simulator's window and the loopback show the first screen of a page and have no way to scroll: their tools speak `click`. A story or a journey on them cannot read what is below the first screen of a long review.",
@@ -2345,7 +2321,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 105
+   "n": 103
   },
   {
    "title": "The hosts of the legacy are off from the boot until the PIN is set or entered. The port is closed to its host for as long, by the model, and two differences stay: the port serves USB in the init menu, where the PIN is entered and no key is loaded (the legacy enables its QR and SD hosts there only), and a closed device answers the line of a locked device where the legacy answers nothing at all.",
@@ -2359,7 +2335,7 @@
    "executors": [],
    "claimed": "#143",
    "kind": "divergence",
-   "n": 106
+   "n": 104
   },
   {
    "title": "A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of its own; the legacy carries there the text of embit's error. A descriptor the wallet crate cannot parse is refused without the text embit's error adds.",
@@ -2373,7 +2349,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 107
+   "n": 105
   },
   {
    "title": "A signature that fails after the confirmation is an `error:` line to the host without an alert on the screen; the legacy shows an alert with the title of the error's class. The spec has no alert with a message of its own.",
@@ -2387,7 +2363,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 108
+   "n": 106
   },
   {
    "title": "The device flow sets no fee limit: its policy takes every input of another wallet (`allow_foreign_inputs`), and no limit of fee by policy is in this build. Limits of fee are the owner's decision (D5).",
@@ -2401,7 +2377,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 109
+   "n": 107
   },
   {
    "title": "The other forms of the import of the legacy (a digital mnemonic of 48 to 96 digits, 16 to 32 raw bytes) are not in this build, and are refused as a request no app knows. Neither model reads them (#88).",
@@ -2415,7 +2391,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 110
+   "n": 108
   },
   {
    "title": "Wallet exports by file (Coldcard, Specter, BlueWallet): neither model names the command; the request is tried as a mnemonic and refused (#88).",
@@ -2429,7 +2405,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 111
+   "n": 109
   },
   {
    "title": "The legacy's wallets app claims a request that begins with `UR:BYTES/` only; the Rust model claims any `UR:` (#88).",
@@ -2443,7 +2419,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 112
+   "n": 110
   },
   {
    "title": "The answer of a confirmed mnemonic import: the USB host of the legacy answers `error: User cancelled`, the Rust model `success`, and the Python model nothing (#150).",
@@ -2457,7 +2433,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 113
+   "n": 111
   },
   {
    "title": "Nothing is stored: `load_kept` refuses, and the wallets made on the device are not in this build. Every boot is a fresh device.",
@@ -2471,7 +2447,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 114
+   "n": 112
   },
   {
    "title": "`set_mnemonic`, Liquid (`addasset`, `dumpassets`) and taproot are not in this build; the host's commands for them are refused with `not in this build` (taproot by D6).",
@@ -2485,7 +2461,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 115
+   "n": 113
   },
   {
    "title": "The row `wallet.address`, click title -> wallet.rename is reached by no executor: the legacy launcher presses registered buttons and keyboard keys only, and the Rust model skips every transition with arg title.",
@@ -2499,7 +2475,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 116
+   "n": 114
   },
   {
    "title": "Three amplified variants of a story that the legacy simulator accepts are not in the repository: may they become stories of legacy_v1.json, and so gate tests?",
@@ -2513,7 +2489,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 117
+   "n": 115
   },
   {
    "title": "`specte_wallet::mnemonic::is_valid` accepts a mnemonic with double, leading or trailing spaces that the legacy's `embit.bip39.mnemonic_is_valid` rejects (114 of 455 generated vectors differ, 379 agree).",
@@ -2527,7 +2503,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 118
+   "n": 116
   },
   {
    "title": "572 `embit.descriptor.checksum.polymod` and 7 `apps.wallets.app.is_liquid` vectors from the story trace have no Rust port.",
@@ -2541,7 +2517,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 119
+   "n": 117
   },
   {
    "title": "The vector dispatcher carries positional arguments only: 86 traced calls of `gui.common.separate` and `format_addr` pass keywords.",
@@ -2555,7 +2531,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 120
+   "n": 118
   },
   {
    "title": "The 12 platform, device and file functions with serialisable calls (`platform.*`, `specter.get_*`, `hosts.qr.file_exists`, `apps.wallets.liquid.wallet.*`, `helpers.gen_mnemonic`) have no counterpart entry: the model answers them as flags, not as functions.",
@@ -2569,7 +2545,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 121
+   "n": 119
   },
   {
    "title": "294 mutants of rust/model stay alive under the stories of the time, 134 of them in the QR encoder and the widget projection: the story expectations do not observe them, and pixels are not a gate.",
@@ -2583,7 +2559,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 122
+   "n": 120
   },
   {
    "title": "The crate's replay (rust/model/tests/stories.rs) is a weaker oracle than the gate's rust_sim run: ten mutants of the QR drawing pass every story in the crate and stop the simulator.",
@@ -2597,7 +2573,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 123
+   "n": 121
   },
   {
    "title": "The amplified variants of `wallets.rename` kill no mutant (0 of 298).",
@@ -2611,7 +2587,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 124
+   "n": 122
   },
   {
    "title": "cargo-mutants 27.1.0 lists 1,114 mutants for specte-model, three times the hand-made set; it was not run.",
@@ -2625,7 +2601,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 125
+   "n": 123
   },
   {
    "title": "EXP-C step 2: one run of src/rng.py through the harness with the skeleton of `tools/research/skeleton_rs.py emit` in the prompt, against the baseline already in its ledger (done in 3 attempts, 150 s of model time, 45k tokens); attempts, tokens, time and which generated lines the model changed are not measured.",
@@ -2639,7 +2615,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 126
+   "n": 124
   },
   {
    "title": "EXP-C, a third arm after Table 4 of 2504.07483: the skeleton plus a replay of the recorded calls through each function as soon as its hole is filled, against the skeleton alone; not run.",
@@ -2653,7 +2629,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 127
+   "n": 125
   },
   {
    "title": "EXP-C: methods get no signature from the generator (61 in the seven modules with tests: manager.py 24, wallet.py 28, platform.py 8, compatibility.py 1); `self` attributes and inheritance are not modelled.",
@@ -2667,7 +2643,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 128
+   "n": 126
   },
   {
    "title": "EXP-C: the calls of the other six modules are not recorded (`rw vectors`), so it is not known how many of the 19 module-level signatures that stayed incomplete come out complete with runtime types.",
@@ -2681,7 +2657,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 129
+   "n": 127
   },
   {
    "title": "Decision for the owner before the third arm: the holes carry the count of recorded calls only, as the harness's rule holds (the model never sees a recorded result); the paper gives each placeholder its input-output steps. Which oracle is held out decides which arm means anything.",
@@ -2695,7 +2671,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 130
+   "n": 128
   }
  ],
  "journeys": [
@@ -3596,17 +3572,17 @@
  ],
  "beside": {
   "transitions": {
-   "total": 274,
-   "keys": 236,
-   "status_fired": 131,
-   "ledger_never": 105,
-   "peripheral": 58,
-   "never_and_peripheral": 40
+   "total": 285,
+   "keys": 239,
+   "status_fired": 142,
+   "ledger_never": 97,
+   "peripheral": 61,
+   "never_and_peripheral": 35
   },
   "states": {
    "total": 108,
-   "status": 77,
-   "ledger": 75,
+   "status": 79,
+   "ledger": 77,
    "only_status": [
     "alert.xpubs_saved_all",
     "alert.xpubs_saved_all_cc",
@@ -3618,7 +3594,7 @@
     "alert.xpub_saved"
    ],
    "hardware_only": 25,
-   "never": 33
+   "never": 31
   },
   "host_commands": {
    "total": 18,
@@ -4296,12 +4272,12 @@
    "dependencies": [],
    "source": "a security invariant without a test",
    "evidence": [
-    "rust/board/device/tests/review.rs:761 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:826 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3261 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+    "rust/board/device/tests/review.rs:761 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:826 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3437 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
     "rust/crypto/README.md:197",
     "rust/crypto/README.md:208",
-    "rust/model/src/lib.rs:2669"
+    "rust/model/src/lib.rs:2808"
    ],
-   "proof": "rust/board/device/tests/review.rs:761 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:826 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3261 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof": "rust/board/device/tests/review.rs:761 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:826 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3437 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "in_course": {
     "who": "the steps at the device on #144: the slide on the board's own panel (the owner's word)",
@@ -4540,6 +4516,174 @@
    "today": "neither `!status` nor `!identity` says a thing of it"
   },
   {
+   "id": "STANDIN.divergence.bip85_bytes_refused",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: divergence.bip85_bytes_refused",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/divergences_v1.json:6",
+    "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
+   ],
+   "story": "divergence.bip85_bytes_refused",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    9
+   ],
+   "most": [
+    9
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "kind_today": "genuine",
+   "why": "in the gate `entropy` is a recorded"
+  },
+  {
+   "id": "STANDIN.divergence.bip85_wif_title",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: divergence.bip85_wif_title",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/divergences_v1.json:141",
+    "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
+   ],
+   "story": "divergence.bip85_wif_title",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "kind_today": "genuine",
+   "why": "in the gate `wif` is a recorded"
+  },
+  {
+   "id": "STANDIN.divergence.bip85_xprv_title",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: divergence.bip85_xprv_title",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/divergences_v1.json:261",
+    "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
+   ],
+   "story": "divergence.bip85_xprv_title",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "kind_today": "genuine",
+   "why": "in the gate `xprv` is a recorded"
+  },
+  {
    "id": "STANDIN.divergence.wallet_address_after_info",
    "category": "stand-in",
    "title": "a story whose pass rests on a stand-in: divergence.wallet_address_after_info",
@@ -4598,9 +4742,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -4745,9 +4889,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -4837,15 +4981,15 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ],
     "Savings": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -4924,6 +5068,62 @@
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `fingerprint` is a recorded; `xpub` is a recorded"
+  },
+  {
+   "id": "STANDIN.bip85.derive_mnemonic",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: bip85.derive_mnemonic",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/legacy_v1.json:1035",
+    "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
+   ],
+   "story": "bip85.derive_mnemonic",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [],
+   "judged": "elsewhere",
+   "level": [
+    "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    8
+   ],
+   "most": [
+    8
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "genuine",
+   "why": "in the gate `mnemonic` is a recorded"
   },
   {
    "id": "STANDIN.host.backup",
@@ -5397,6 +5597,618 @@
    "why": "in the gate `fingerprint` is a recorded"
   },
   {
+   "id": "STANDIN.qr.wallet_export",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: qr.wallet_export",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:6"
+   ],
+   "story": "qr.wallet_export",
+   "stands": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "recorded",
+     "wallet_export",
+     "Default"
+    ]
+   ],
+   "cannot_see": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "nothing"
+   ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    9
+   ],
+   "most": [
+    6,
+    9
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
+   "judged_elsewhere": {
+    "Default": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/crypto/tests/qr_payloads.rs:256 (`the_wallet_answers_the_payloads`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "no evidence",
+   "why": "in the gate `Default` is a placeholder; `Default` is a recorded"
+  },
+  {
+   "id": "STANDIN.qr.mnemonic_plaintext",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: qr.mnemonic_plaintext",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:147"
+   ],
+   "story": "qr.mnemonic_plaintext",
+   "stands": [
+    [
+     "recorded",
+     "phrase",
+     ""
+    ],
+    [
+     "recorded",
+     "seed_qr",
+     "plaintext"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "seed_qr",
+     "plaintext"
+    ]
+   ],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "value"
+   ],
+   "seen": [
+    "nothing",
+    "value"
+   ],
+   "least": [
+    7,
+    10
+   ],
+   "most": [
+    7,
+    10
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "phrase": [
+     "rust/model/tests/crypto.rs:1519 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1640 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "no evidence",
+   "why": "in the gate `phrase` is a recorded; `plaintext` is a recorded"
+  },
+  {
+   "id": "STANDIN.qr.mnemonic_seedqr",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: qr.mnemonic_seedqr",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:336"
+   ],
+   "story": "qr.mnemonic_seedqr",
+   "stands": [
+    [
+     "recorded",
+     "phrase",
+     ""
+    ],
+    [
+     "recorded",
+     "seed_qr",
+     "digits"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "seed_qr",
+     "digits"
+    ]
+   ],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "value"
+   ],
+   "seen": [
+    "nothing",
+    "value"
+   ],
+   "least": [
+    7,
+    10
+   ],
+   "most": [
+    7,
+    10
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "phrase": [
+     "rust/model/tests/crypto.rs:1519 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1640 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "no evidence",
+   "why": "in the gate `phrase` is a recorded; `digits` is a recorded"
+  },
+  {
+   "id": "STANDIN.qr.mnemonic_compact",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: qr.mnemonic_compact",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:525"
+   ],
+   "story": "qr.mnemonic_compact",
+   "stands": [
+    [
+     "recorded",
+     "phrase",
+     ""
+    ],
+    [
+     "recorded",
+     "seed_qr",
+     "compact"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "seed_qr",
+     "compact"
+    ]
+   ],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "value"
+   ],
+   "seen": [
+    "nothing",
+    "value"
+   ],
+   "least": [
+    7,
+    10
+   ],
+   "most": [
+    7,
+    10
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "phrase": [
+     "rust/model/tests/crypto.rs:1519 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1640 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "no evidence",
+   "why": "in the gate `phrase` is a recorded; `compact` is a recorded"
+  },
+  {
+   "id": "STANDIN.qr.bip85_mnemonic12",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: qr.bip85_mnemonic12",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:714"
+   ],
+   "story": "qr.bip85_mnemonic12",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "kind_today": "no evidence",
+   "why": "in the gate `mnemonic` is a recorded"
+  },
+  {
+   "id": "STANDIN.qr.bip85_mnemonic18",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: qr.bip85_mnemonic18",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:841"
+   ],
+   "story": "qr.bip85_mnemonic18",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "kind_today": "no evidence",
+   "why": "in the gate `mnemonic` is a recorded"
+  },
+  {
+   "id": "STANDIN.qr.bip85_mnemonic24",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: qr.bip85_mnemonic24",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:968"
+   ],
+   "story": "qr.bip85_mnemonic24",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "kind_today": "no evidence",
+   "why": "in the gate `mnemonic` is a recorded"
+  },
+  {
+   "id": "STANDIN.qr.bip85_wif",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: qr.bip85_wif",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:1095"
+   ],
+   "story": "qr.bip85_wif",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "kind_today": "no evidence",
+   "why": "in the gate `wif` is a recorded"
+  },
+  {
+   "id": "STANDIN.qr.bip85_xprv",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: qr.bip85_xprv",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:1208"
+   ],
+   "story": "qr.bip85_xprv",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "kind_today": "no evidence",
+   "why": "in the gate `xprv` is a recorded"
+  },
+  {
+   "id": "STANDIN.qr.bip85_entropy32",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: qr.bip85_entropy32",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:1321"
+   ],
+   "story": "qr.bip85_entropy32",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    8
+   ],
+   "most": [
+    8
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "kind_today": "no evidence",
+   "why": "in the gate `entropy` is a recorded"
+  },
+  {
    "id": "STANDIN.crawl.001",
    "category": "stand-in",
    "title": "a story whose pass rests on a stand-in: crawl.001",
@@ -5424,6 +6236,11 @@
      "placeholder",
      "wallet_address",
      "Default"
+    ],
+    [
+     "recorded",
+     "wallet_export",
+     "Default"
     ]
    ],
    "cannot_see": [
@@ -5438,16 +6255,20 @@
    "compares_value": [],
    "judged": "elsewhere",
    "level": [
+    "nothing",
     "nothing"
    ],
    "seen": [
+    "nothing",
     "nothing"
    ],
    "least": [
-    5
+    5,
+    8
    ],
    "most": [
-    5
+    5,
+    8
    ],
    "blind": [
     [
@@ -5458,15 +6279,72 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/crypto/tests/qr_payloads.rs:256 (`the_wallet_answers_the_payloads`)"
     ]
    },
    "nowhere": [],
    "kind_today": "genuine",
-   "why": "in the gate `Default` is a placeholder"
+   "why": "in the gate `Default` is a placeholder; `Default` is a recorded"
+  },
+  {
+   "id": "STANDIN.crawl.003",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: crawl.003",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/recorded.json:288",
+    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
+    "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
+    "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
+    "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md (tier D, cd4e6de: the image of main on the STM32F469I-DISCO, the worker of the board, tools/run_stories.py --wipe, once per suite)"
+   ],
+   "story": "crawl.003",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "genuine",
+   "why": "in the gate `mnemonic` is a recorded"
   },
   {
    "id": "STANDIN.crawl.006",
@@ -5605,9 +6483,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -5677,9 +6555,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -5749,9 +6627,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -5821,9 +6699,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -5893,15 +6771,133 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `Default` is a placeholder"
+  },
+  {
+   "id": "STANDIN.crawl.018",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: crawl.018",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/recorded.json:1985",
+    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
+    "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
+    "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
+    "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md (tier D, cd4e6de: the image of main on the STM32F469I-DISCO, the worker of the board, tools/run_stories.py --wipe, once per suite)"
+   ],
+   "story": "crawl.018",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "genuine",
+   "why": "in the gate `mnemonic` is a recorded"
+  },
+  {
+   "id": "STANDIN.crawl.019",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: crawl.019",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/recorded.json:2109",
+    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
+    "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
+    "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
+    "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md (tier D, cd4e6de: the image of main on the STM32F469I-DISCO, the worker of the board, tools/run_stories.py --wipe, once per suite)"
+   ],
+   "story": "crawl.019",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "genuine",
+   "why": "in the gate `mnemonic` is a recorded"
   },
   {
    "id": "STANDIN.crawl.020",
@@ -6040,9 +7036,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -6112,9 +7108,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -6184,9 +7180,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -6343,6 +7339,65 @@
    "nowhere": [],
    "kind_today": "genuine",
    "why": "in the gate `fingerprint` is a recorded; `xpub` is a recorded"
+  },
+  {
+   "id": "STANDIN.edge.021",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: edge.021",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/recorded_edges.json:1927",
+    "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-main-on-the-board.md (tier D, 66d823a: the image of main on the STM32F469I-DISCO, through the console (tools/run_stories.py))",
+    "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))",
+    "docs/research/experiments/2026-12-10-virtual-board.md (tier C, cd4e6de: the loopback example of specte-device with --wallet=real, through tools/run_stories.py (run 2 of the note))",
+    "docs/research/experiments/2026-12-10-m2-story-suites-on-the-board.md (tier D, cd4e6de: the image of main on the STM32F469I-DISCO, the worker of the board, tools/run_stories.py --wipe, once per suite)"
+   ],
+   "story": "edge.021",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "genuine",
+   "why": "in the gate `mnemonic` is a recorded"
   },
   {
    "id": "STANDIN.edge.034",
@@ -7291,6 +8346,226 @@
    "why": "in the gate `fingerprint` is a recorded; `xpub` is a recorded"
   },
   {
+   "id": "STANDIN.ways_back.bip85_mnemonic_saved",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: ways_back.bip85_mnemonic_saved",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/ways_back_v1.json:6"
+   ],
+   "story": "ways_back.bip85_mnemonic_saved",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "recorded",
+   "why": "in the gate `mnemonic` is a recorded"
+  },
+  {
+   "id": "STANDIN.ways_back.bip85_wif_saved",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: ways_back.bip85_wif_saved",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/ways_back_v1.json:156"
+   ],
+   "story": "ways_back.bip85_wif_saved",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "kind_today": "recorded",
+   "why": "in the gate `wif` is a recorded"
+  },
+  {
+   "id": "STANDIN.ways_back.bip85_xprv_saved",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: ways_back.bip85_xprv_saved",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/ways_back_v1.json:305"
+   ],
+   "story": "ways_back.bip85_xprv_saved",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "kind_today": "recorded",
+   "why": "in the gate `xprv` is a recorded"
+  },
+  {
+   "id": "STANDIN.ways_back.bip85_entropy_saved",
+   "category": "stand-in",
+   "title": "a story whose pass rests on a stand-in: ways_back.bip85_entropy_saved",
+   "status": "open",
+   "tier": "B, C, D",
+   "executors": [
+    "rust_sim+wallet",
+    "loopback",
+    "board"
+   ],
+   "acceptance": "the story passes with the real wallet at tier B, C and D, and what it cannot see today is judged where it can be seen (the story compares it, or a journey or a table of the board tools does)",
+   "verification": "B, then C, then D",
+   "dependencies": [],
+   "source": "a story whose pass rests on a stand-in",
+   "evidence": [
+    "spec/stories/ways_back_v1.json:454"
+   ],
+   "story": "ways_back.bip85_entropy_saved",
+   "stands": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ]
+   ],
+   "cannot_see": [],
+   "compares": [],
+   "compares_how": {},
+   "compares_value": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    8
+   ],
+   "most": [
+    8
+   ],
+   "blind": [],
+   "judged_elsewhere": {
+    "entropy": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
+   "nowhere": [],
+   "kind_today": "recorded",
+   "why": "in the gate `entropy` is a recorded"
+  },
+  {
    "id": "STANDIN.ways_back.mnemonic_saved",
    "category": "stand-in",
    "title": "a story whose pass rests on a stand-in: ways_back.mnemonic_saved",
@@ -7402,9 +8677,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -7470,9 +8745,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -7538,9 +8813,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -7606,9 +8881,9 @@
    ],
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -7634,8 +8909,8 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:242",
-    "rust/model/src/crypto.rs:455",
-    "rust/crypto/src/lib.rs:327",
+    "rust/model/src/crypto.rs:554",
+    "rust/crypto/src/lib.rs:328",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:20 (not_in_this_build ok)"
    ],
    "needs_peripheral": null,
@@ -7666,7 +8941,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:256",
-    "rust/model/src/crypto.rs:455",
+    "rust/model/src/crypto.rs:554",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:24 ()"
    ],
    "needs_peripheral": null,
@@ -7697,8 +8972,8 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:249",
-    "rust/model/src/crypto.rs:455",
-    "rust/crypto/src/lib.rs:327",
+    "rust/model/src/crypto.rs:554",
+    "rust/crypto/src/lib.rs:328",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:21 (not_in_this_build ok)"
    ],
    "needs_peripheral": null,
@@ -7729,7 +9004,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:219",
-    "rust/model/src/crypto.rs:455",
+    "rust/model/src/crypto.rs:554",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:17 (the_key_of_the_phrase_is_answered ok)"
    ],
    "needs_peripheral": null,
@@ -7760,8 +9035,8 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:231",
-    "rust/model/src/crypto.rs:455",
-    "rust/crypto/src/lib.rs:327",
+    "rust/model/src/crypto.rs:554",
+    "rust/crypto/src/lib.rs:328",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:16 (the_key_is_unchanged ok)"
    ],
    "needs_peripheral": null,
@@ -7792,7 +9067,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:114",
-    "rust/model/src/crypto.rs:455",
+    "rust/model/src/crypto.rs:554",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:18 (the_panel_of_the_wallet_is_shown ok, the_legacy_s_answer ok)"
    ],
    "needs_peripheral": null,
@@ -7837,7 +9112,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:193",
-    "rust/model/src/crypto.rs:455",
+    "rust/model/src/crypto.rs:554",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:15 (is_derived_from_the_words ok)",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:26 (is_derived_from_the_words ok)"
    ],
@@ -7884,7 +9159,7 @@
    "source": "a host command no story sends",
    "evidence": [
     "spec/flows/host.json:125",
-    "rust/model/src/crypto.rs:455",
+    "rust/model/src/crypto.rs:554",
     "docs/research/experiments/2026-12-07-hardware-hil/rust-board-05-evidence/commands-main/commands.md:19 (the_panel_of_the_wallet_is_shown ok, the_legacy_s_answer ok)"
    ],
    "needs_peripheral": null,
@@ -7913,7 +9188,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:45",
-    "rust/model/src/lib.rs:2669"
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -7933,7 +9208,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:2669"
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -7953,7 +9228,7 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec/screens.json:211",
-    "rust/model/src/lib.rs:2669"
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -7972,8 +9247,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:460",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:487",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -7992,8 +9267,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:460",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:487",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8012,8 +9287,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:565",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:592",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8032,8 +9307,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:686",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:713",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8052,8 +9327,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:686",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:713",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8072,8 +9347,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:803",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:830",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8092,8 +9367,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:1010",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:1037",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8112,8 +9387,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:1010",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:1037",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8132,8 +9407,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:1401",
-    "spec/screens.json:1492"
+    "spec/screens.json:1428",
+    "spec/screens.json:1519"
    ],
    "kind": "input"
   },
@@ -8152,8 +9427,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:1498",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:1525",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8172,8 +9447,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:1498",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:1525",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8192,8 +9467,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:1637",
-    "spec/screens.json:1764"
+    "spec/screens.json:1664",
+    "spec/screens.json:1791"
    ],
    "kind": "input"
   },
@@ -8212,8 +9487,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:1771",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:1798",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8232,8 +9507,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:1771",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:1798",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8252,8 +9527,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:1771",
-    "spec/screens.json:1861"
+    "spec/screens.json:1798",
+    "spec/screens.json:1888"
    ],
    "kind": "input"
   },
@@ -8272,8 +9547,8 @@
    "dependencies": [],
    "source": "an interaction or a row the view model does not have",
    "evidence": [
-    "spec/screens.json:1867",
-    "rust/model/src/lib.rs:2669"
+    "spec/screens.json:1894",
+    "rust/model/src/lib.rs:2808"
    ],
    "kind": "row"
   },
@@ -8294,9 +9569,9 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:357",
-    "spec/flows/core.json:365",
-    "spec/flows/core.json:373"
+    "spec/flows/core.json:358",
+    "spec/flows/core.json:366",
+    "spec/flows/core.json:374"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8320,7 +9595,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:381"
+    "spec/flows/core.json:382"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8344,7 +9619,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:534"
+    "spec/flows/core.json:535"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8368,7 +9643,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:541"
+    "spec/flows/core.json:542"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8392,7 +9667,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:552"
+    "spec/flows/core.json:553"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8416,8 +9691,8 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:588",
-    "spec/flows/core.json:596"
+    "spec/flows/core.json:589",
+    "spec/flows/core.json:597"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8441,7 +9716,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:604"
+    "spec/flows/core.json:605"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8465,7 +9740,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:614"
+    "spec/flows/core.json:615"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8489,7 +9764,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:635"
+    "spec/flows/core.json:636"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8513,7 +9788,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:648"
+    "spec/flows/core.json:649"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8537,9 +9812,9 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:675",
-    "spec/flows/core.json:684",
-    "spec/flows/core.json:675"
+    "spec/flows/core.json:676",
+    "spec/flows/core.json:685",
+    "spec/flows/core.json:676"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8563,7 +9838,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:706"
+    "spec/flows/core.json:707"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8587,7 +9862,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:879"
+    "spec/flows/core.json:880"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8611,7 +9886,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:889"
+    "spec/flows/core.json:890"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8635,7 +9910,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:902"
+    "spec/flows/core.json:903"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8659,36 +9934,10 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:914"
+    "spec/flows/core.json:915"
    ],
    "needs_peripheral": null,
    "waits_on": [],
-   "ways": 1,
-   "why": "no story takes this way"
-  },
-  {
-   "id": "TRANS.mnemonic-export.click.Show-as-QR-code",
-   "category": "transition",
-   "title": "a transition no story fires: `mnemonic.export` click `Show as QR code` -> menu.mnemonic_qr_format",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/core.json:939"
-   ],
-   "needs_peripheral": "a QR scanner",
-   "waits_on": [
-    "CAP.qr-scanner"
-   ],
    "ways": 1,
    "why": "no story takes this way"
   },
@@ -8709,59 +9958,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:955"
-   ],
-   "needs_peripheral": "a QR scanner",
-   "waits_on": [
-    "CAP.qr-scanner"
-   ],
-   "ways": 1,
-   "why": "no story takes this way"
-  },
-  {
-   "id": "TRANS.menu-mnemonic_qr_format.click.format",
-   "category": "transition",
-   "title": "a transition no story fires: `menu.mnemonic_qr_format` click `{{format}}` -> qr.mnemonic",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/core.json:963"
-   ],
-   "needs_peripheral": "a QR scanner",
-   "waits_on": [
-    "CAP.qr-scanner"
-   ],
-   "ways": 1,
-   "why": "no story takes this way"
-  },
-  {
-   "id": "TRANS.qr-mnemonic.click.Close",
-   "category": "transition",
-   "title": "a transition no story fires: `qr.mnemonic` click `Close` -> $pop",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/core.json:970"
+    "spec/flows/core.json:956"
    ],
    "needs_peripheral": "a QR scanner",
    "waits_on": [
@@ -8787,7 +9984,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:977"
+    "spec/flows/core.json:1029"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -8813,7 +10010,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:1093"
+    "spec/flows/core.json:1145"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -8837,7 +10034,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:1138"
+    "spec/flows/core.json:1190"
    ],
    "needs_peripheral": "a QR scanner",
    "waits_on": [
@@ -8863,7 +10060,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:1153"
+    "spec/flows/core.json:1205"
    ],
    "needs_peripheral": "a QR scanner",
    "waits_on": [
@@ -8889,7 +10086,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:1160"
+    "spec/flows/core.json:1212"
    ],
    "needs_peripheral": "a QR scanner",
    "waits_on": [
@@ -8915,7 +10112,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:1167"
+    "spec/flows/core.json:1219"
    ],
    "needs_peripheral": "a QR scanner",
    "waits_on": [
@@ -8941,7 +10138,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:1174"
+    "spec/flows/core.json:1226"
    ],
    "needs_peripheral": "a QR scanner",
    "waits_on": [
@@ -8967,7 +10164,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:1198"
+    "spec/flows/core.json:1250"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -8993,7 +10190,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:1215"
+    "spec/flows/core.json:1267"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9017,7 +10214,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:1222"
+    "spec/flows/core.json:1274"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9041,7 +10238,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/core.json:1261"
+    "spec/flows/core.json:1313"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9321,7 +10518,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:457"
+    "spec/flows/keys.json:461"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9345,7 +10542,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:510"
+    "spec/flows/keys.json:514"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9369,10 +10566,10 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:587",
-    "spec/flows/keys.json:607",
-    "spec/flows/keys.json:629",
-    "spec/flows/keys.json:638"
+    "spec/flows/keys.json:591",
+    "spec/flows/keys.json:611",
+    "spec/flows/keys.json:633",
+    "spec/flows/keys.json:642"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9396,7 +10593,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:649"
+    "spec/flows/keys.json:653"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9420,7 +10617,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:659"
+    "spec/flows/keys.json:663"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9444,7 +10641,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:669"
+    "spec/flows/keys.json:673"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9468,7 +10665,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:679"
+    "spec/flows/keys.json:683"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9492,7 +10689,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:699"
+    "spec/flows/keys.json:703"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9516,7 +10713,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:709"
+    "spec/flows/keys.json:713"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9540,7 +10737,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:718"
+    "spec/flows/keys.json:722"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9564,105 +10761,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:809"
-   ],
-   "needs_peripheral": null,
-   "waits_on": [],
-   "ways": 1,
-   "why": "no story takes this way"
-  },
-  {
-   "id": "TRANS.bip85-qr.click.Close",
-   "category": "transition",
-   "title": "a transition no story fires: `bip85.qr` click `Close` -> $pop",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/keys.json:831"
-   ],
-   "needs_peripheral": "a QR scanner",
-   "waits_on": [
-    "CAP.qr-scanner"
-   ],
-   "ways": 1,
-   "why": "no story takes this way"
-  },
-  {
-   "id": "TRANS.bip85-wif.click.Close",
-   "category": "transition",
-   "title": "a transition no story fires: `bip85.wif` click `Close` -> $pop",
-   "status": "open",
-   "tier": "A",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/keys.json:846"
-   ],
-   "needs_peripheral": null,
-   "waits_on": [],
-   "ways": 1,
-   "why": "no story takes this way"
-  },
-  {
-   "id": "TRANS.bip85-xprv.click.Close",
-   "category": "transition",
-   "title": "a transition no story fires: `bip85.xprv` click `Close` -> $pop",
-   "status": "open",
-   "tier": "A",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/keys.json:861"
-   ],
-   "needs_peripheral": null,
-   "waits_on": [],
-   "ways": 1,
-   "why": "no story takes this way"
-  },
-  {
-   "id": "TRANS.bip85-entropy.click.Close",
-   "category": "transition",
-   "title": "a transition no story fires: `bip85.entropy` click `Close` -> $pop",
-   "status": "open",
-   "tier": "A",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/keys.json:876"
+    "spec/flows/keys.json:891"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9686,7 +10785,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:916"
+    "spec/flows/keys.json:998"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9710,7 +10809,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:927"
+    "spec/flows/keys.json:1009"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9734,7 +10833,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:937"
+    "spec/flows/keys.json:1019"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9758,7 +10857,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:978"
+    "spec/flows/keys.json:1060"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9782,7 +10881,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:997"
+    "spec/flows/keys.json:1079"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9806,7 +10905,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1007"
+    "spec/flows/keys.json:1089"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9830,8 +10929,8 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1014",
-    "spec/flows/keys.json:1026"
+    "spec/flows/keys.json:1096",
+    "spec/flows/keys.json:1108"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9855,7 +10954,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1034"
+    "spec/flows/keys.json:1116"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9879,7 +10978,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1041"
+    "spec/flows/keys.json:1123"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9903,7 +11002,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1052"
+    "spec/flows/keys.json:1134"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9927,7 +11026,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1070"
+    "spec/flows/keys.json:1152"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9951,7 +11050,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1094"
+    "spec/flows/keys.json:1176"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -9975,7 +11074,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1101"
+    "spec/flows/keys.json:1183"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10001,8 +11100,8 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1111",
-    "spec/flows/keys.json:1120"
+    "spec/flows/keys.json:1193",
+    "spec/flows/keys.json:1202"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10028,7 +11127,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1129"
+    "spec/flows/keys.json:1211"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10054,7 +11153,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1136"
+    "spec/flows/keys.json:1218"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10080,7 +11179,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1143"
+    "spec/flows/keys.json:1225"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10106,7 +11205,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1154"
+    "spec/flows/keys.json:1236"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10132,7 +11231,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1165"
+    "spec/flows/keys.json:1247"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10158,7 +11257,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1172"
+    "spec/flows/keys.json:1254"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10184,7 +11283,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1180"
+    "spec/flows/keys.json:1262"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10210,7 +11309,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1190"
+    "spec/flows/keys.json:1272"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10236,7 +11335,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1198"
+    "spec/flows/keys.json:1280"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10262,7 +11361,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1205"
+    "spec/flows/keys.json:1287"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10288,7 +11387,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1215"
+    "spec/flows/keys.json:1297"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10314,7 +11413,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1222"
+    "spec/flows/keys.json:1304"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10340,7 +11439,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1230"
+    "spec/flows/keys.json:1312"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10366,7 +11465,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1237"
+    "spec/flows/keys.json:1319"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10392,7 +11491,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1245"
+    "spec/flows/keys.json:1327"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10418,7 +11517,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1252"
+    "spec/flows/keys.json:1334"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10444,7 +11543,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1260"
+    "spec/flows/keys.json:1342"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10470,7 +11569,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1267"
+    "spec/flows/keys.json:1349"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10494,7 +11593,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/keys.json:1274"
+    "spec/flows/keys.json:1356"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10550,32 +11649,6 @@
    "why": "no story takes this way"
   },
   {
-   "id": "TRANS.wallet-export-qr.click.Close",
-   "category": "transition",
-   "title": "a transition no story fires: `wallet.export.qr` click `Close` -> wallet.export",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story fires the transition and judges the screen it leads to",
-   "verification": "A; D too when the transition needs a peripheral",
-   "dependencies": [],
-   "source": "a transition of the spec no story fires",
-   "evidence": [
-    "spec/flows/wallets.json:294"
-   ],
-   "needs_peripheral": "a QR scanner",
-   "waits_on": [
-    "CAP.qr-scanner"
-   ],
-   "ways": 1,
-   "why": "no story takes this way"
-  },
-  {
    "id": "TRANS.prompt-overwrite_sd.click.Cancel",
    "category": "transition",
    "title": "a transition no story fires: `prompt.overwrite_sd` click `Cancel` -> $pop",
@@ -10592,7 +11665,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:318"
+    "spec/flows/wallets.json:333"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -10618,7 +11691,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:325"
+    "spec/flows/wallets.json:340"
    ],
    "needs_peripheral": "an SD card",
    "waits_on": [
@@ -10644,7 +11717,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:342"
+    "spec/flows/wallets.json:357"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10668,7 +11741,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:410"
+    "spec/flows/wallets.json:425"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10692,7 +11765,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:434"
+    "spec/flows/wallets.json:449"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10716,7 +11789,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:444"
+    "spec/flows/wallets.json:459"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10740,7 +11813,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:455"
+    "spec/flows/wallets.json:470"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10764,7 +11837,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:463"
+    "spec/flows/wallets.json:478"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10788,7 +11861,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:471"
+    "spec/flows/wallets.json:486"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10812,7 +11885,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:478"
+    "spec/flows/wallets.json:493"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10836,7 +11909,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:486"
+    "spec/flows/wallets.json:501"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10860,8 +11933,8 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:511",
-    "spec/flows/wallets.json:523"
+    "spec/flows/wallets.json:526",
+    "spec/flows/wallets.json:538"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10885,7 +11958,7 @@
    "dependencies": [],
    "source": "a transition of the spec no story fires",
    "evidence": [
-    "spec/flows/wallets.json:535"
+    "spec/flows/wallets.json:550"
    ],
    "needs_peripheral": null,
    "waits_on": [],
@@ -10909,7 +11982,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:334"
+    "spec/flows/keys.json:338"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10933,7 +12006,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:306"
+    "spec/flows/keys.json:310"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10957,7 +12030,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:287"
+    "spec/flows/keys.json:291"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -10981,7 +12054,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:278"
+    "spec/flows/keys.json:282"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -11005,7 +12078,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:325"
+    "spec/flows/keys.json:329"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -11029,7 +12102,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:248"
+    "spec/flows/keys.json:252"
    ],
    "needs_peripheral": null,
    "waits_on": []
@@ -11073,7 +12146,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:239"
+    "spec/flows/keys.json:243"
    ],
    "needs_peripheral": null,
    "waits_on": []
@@ -11095,7 +12168,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:230"
+    "spec/flows/keys.json:234"
    ],
    "needs_peripheral": null,
    "waits_on": []
@@ -11183,34 +12256,10 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:350"
+    "spec/flows/keys.json:354"
    ],
    "needs_peripheral": null,
    "waits_on": []
-  },
-  {
-   "id": "STATE.menu.mnemonic_qr_format",
-   "category": "state",
-   "title": "a state no story reaches: `menu.mnemonic_qr_format`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story reaches the state and judges what it shows",
-   "verification": "A; D too when the state needs a peripheral",
-   "dependencies": [],
-   "source": "a state of the spec no story reaches",
-   "evidence": [
-    "spec/flows/core.json:183"
-   ],
-   "needs_peripheral": "a QR scanner",
-   "waits_on": [
-    "CAP.qr-scanner"
-   ]
   },
   {
    "id": "STATE.menu.sd_qr_format",
@@ -11297,7 +12346,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:344"
+    "spec/flows/keys.json:348"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -11343,7 +12392,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:296"
+    "spec/flows/keys.json:300"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -11367,7 +12416,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:268"
+    "spec/flows/keys.json:272"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -11391,7 +12440,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:257"
+    "spec/flows/keys.json:261"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -11415,7 +12464,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:315"
+    "spec/flows/keys.json:319"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -11439,7 +12488,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:220"
+    "spec/flows/keys.json:224"
    ],
    "needs_peripheral": null,
    "waits_on": []
@@ -11581,30 +12630,6 @@
    "waits_on": []
   },
   {
-   "id": "STATE.qr.mnemonic",
-   "category": "state",
-   "title": "a state no story reaches: `qr.mnemonic`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "spec",
-    "rust_sim",
-    "legacy_sim",
-    "board"
-   ],
-   "acceptance": "a story reaches the state and judges what it shows",
-   "verification": "A; D too when the state needs a peripheral",
-   "dependencies": [],
-   "source": "a state of the spec no story reaches",
-   "evidence": [
-    "spec/flows/core.json:188"
-   ],
-   "needs_peripheral": "a QR scanner",
-   "waits_on": [
-    "CAP.qr-scanner"
-   ]
-  },
-  {
    "id": "STATE.sd.select_file",
    "category": "state",
    "title": "a state no story reaches: `sd.select_file`",
@@ -11645,7 +12670,7 @@
    "dependencies": [],
    "source": "a state of the spec no story reaches",
    "evidence": [
-    "spec/flows/keys.json:203"
+    "spec/flows/keys.json:207"
    ],
    "needs_peripheral": "a smart card",
    "waits_on": [
@@ -14148,7 +15173,7 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust/wallet/src/mnemonic.rs:19",
+    "rust/wallet/src/mnemonic.rs:20",
     "rust/crypto/README.md:185"
    ],
    "kind": "finding",
@@ -14440,23 +15465,43 @@
  "stories": {
   "divergence.bip85_bytes_refused": {
    "suite": "divergences_v1",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": "pass",
     "B": "pass",
     "C": null,
     "D": null
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
-   "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    9
+   ],
+   "most": [
+    9
+   ],
    "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
@@ -14469,23 +15514,43 @@
   },
   "divergence.bip85_wif_title": {
    "suite": "divergences_v1",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": "pass",
     "B": "pass",
     "C": null,
     "D": null
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
-   "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
    "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
@@ -14498,23 +15563,43 @@
   },
   "divergence.bip85_xprv_title": {
    "suite": "divergences_v1",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": "pass",
     "B": "pass",
     "C": null,
     "D": null
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
-   "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
    "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
@@ -14632,9 +15717,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -14910,9 +15995,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -14995,15 +16080,15 @@
    },
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ],
     "Savings": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -15081,26 +16166,46 @@
   },
   "bip85.derive_mnemonic": {
    "suite": "legacy_v1",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": "pass",
     "B": "pass",
     "C": null,
     "D": null
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
    "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "judged": "elsewhere",
+   "level": [
+    "nothing"
+   ],
+   "seen": [
+    "nothing"
+   ],
+   "least": [
+    8
+   ],
+   "most": [
+    8
+   ],
    "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {},
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -15743,6 +16848,548 @@
     "docs/research/experiments/2026-12-10-obligations-ledger/README.md (tier B, 3c821f8: rust_sim built with the feature `wallet`, SPECTER_WALLET=real (Robot: the generated and the nightly suites))"
    ]
   },
+  "qr.wallet_export": {
+   "suite": "qr_payloads_v1",
+   "kind": "no evidence",
+   "tiers": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ],
+    [
+     "recorded",
+     "wallet_export",
+     "Default"
+    ]
+   ],
+   "key_fixture": false,
+   "cannot_see": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
+   "compares": [],
+   "compares_value": [],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "nothing"
+   ],
+   "seen": [
+    "nothing",
+    "nothing"
+   ],
+   "least": [
+    6,
+    9
+   ],
+   "most": [
+    6,
+    9
+   ],
+   "blind": [
+    [
+     "placeholder",
+     "wallet_address",
+     "Default"
+    ]
+   ],
+   "compares_how": {},
+   "judged_elsewhere": {
+    "Default": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/crypto/tests/qr_payloads.rs:256 (`the_wallet_answers_the_payloads`)"
+    ]
+   },
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:6"
+   ]
+  },
+  "qr.mnemonic_plaintext": {
+   "suite": "qr_payloads_v1",
+   "kind": "no evidence",
+   "tiers": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [
+    [
+     "recorded",
+     "phrase",
+     ""
+    ],
+    [
+     "recorded",
+     "seed_qr",
+     "plaintext"
+    ]
+   ],
+   "key_fixture": false,
+   "cannot_see": [],
+   "compares": [],
+   "compares_value": [
+    [
+     "recorded",
+     "seed_qr",
+     "plaintext"
+    ]
+   ],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "value"
+   ],
+   "seen": [
+    "nothing",
+    "value"
+   ],
+   "least": [
+    7,
+    10
+   ],
+   "most": [
+    7,
+    10
+   ],
+   "blind": [],
+   "compares_how": {},
+   "judged_elsewhere": {
+    "phrase": [
+     "rust/model/tests/crypto.rs:1519 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1640 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+    ]
+   },
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:147"
+   ]
+  },
+  "qr.mnemonic_seedqr": {
+   "suite": "qr_payloads_v1",
+   "kind": "no evidence",
+   "tiers": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [
+    [
+     "recorded",
+     "phrase",
+     ""
+    ],
+    [
+     "recorded",
+     "seed_qr",
+     "digits"
+    ]
+   ],
+   "key_fixture": false,
+   "cannot_see": [],
+   "compares": [],
+   "compares_value": [
+    [
+     "recorded",
+     "seed_qr",
+     "digits"
+    ]
+   ],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "value"
+   ],
+   "seen": [
+    "nothing",
+    "value"
+   ],
+   "least": [
+    7,
+    10
+   ],
+   "most": [
+    7,
+    10
+   ],
+   "blind": [],
+   "compares_how": {},
+   "judged_elsewhere": {
+    "phrase": [
+     "rust/model/tests/crypto.rs:1519 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1640 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+    ]
+   },
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:336"
+   ]
+  },
+  "qr.mnemonic_compact": {
+   "suite": "qr_payloads_v1",
+   "kind": "no evidence",
+   "tiers": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [
+    [
+     "recorded",
+     "phrase",
+     ""
+    ],
+    [
+     "recorded",
+     "seed_qr",
+     "compact"
+    ]
+   ],
+   "key_fixture": false,
+   "cannot_see": [],
+   "compares": [],
+   "compares_value": [
+    [
+     "recorded",
+     "seed_qr",
+     "compact"
+    ]
+   ],
+   "judged": "elsewhere",
+   "level": [
+    "nothing",
+    "value"
+   ],
+   "seen": [
+    "nothing",
+    "value"
+   ],
+   "least": [
+    7,
+    10
+   ],
+   "most": [
+    7,
+    10
+   ],
+   "blind": [],
+   "compares_how": {},
+   "judged_elsewhere": {
+    "phrase": [
+     "rust/model/tests/crypto.rs:1519 (`the_export_shows_the_words_of_the_wallet_however_it_is_reached`)",
+     "rust/model/tests/crypto.rs:1640 (`a_wallet_without_the_phrase_refuses_the_way_to_the_export`)"
+    ]
+   },
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:525"
+   ]
+  },
+  "qr.bip85_mnemonic12": {
+   "suite": "qr_payloads_v1",
+   "kind": "no evidence",
+   "tiers": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "key_fixture": false,
+   "cannot_see": [],
+   "compares": [],
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "compares_how": {},
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:714"
+   ]
+  },
+  "qr.bip85_mnemonic18": {
+   "suite": "qr_payloads_v1",
+   "kind": "no evidence",
+   "tiers": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "key_fixture": false,
+   "cannot_see": [],
+   "compares": [],
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "compares_how": {},
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:841"
+   ]
+  },
+  "qr.bip85_mnemonic24": {
+   "suite": "qr_payloads_v1",
+   "kind": "no evidence",
+   "tiers": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "key_fixture": false,
+   "cannot_see": [],
+   "compares": [],
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "compares_how": {},
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:968"
+   ]
+  },
+  "qr.bip85_wif": {
+   "suite": "qr_payloads_v1",
+   "kind": "no evidence",
+   "tiers": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
+   "key_fixture": false,
+   "cannot_see": [],
+   "compares": [],
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "compares_how": {},
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:1095"
+   ]
+  },
+  "qr.bip85_xprv": {
+   "suite": "qr_payloads_v1",
+   "kind": "no evidence",
+   "tiers": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "key_fixture": false,
+   "cannot_see": [],
+   "compares": [],
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
+   "blind": [],
+   "compares_how": {},
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:1208"
+   ]
+  },
+  "qr.bip85_entropy32": {
+   "suite": "qr_payloads_v1",
+   "kind": "no evidence",
+   "tiers": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ]
+   ],
+   "key_fixture": false,
+   "cannot_see": [],
+   "compares": [],
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    8
+   ],
+   "most": [
+    8
+   ],
+   "blind": [],
+   "compares_how": {},
+   "judged_elsewhere": {},
+   "nowhere": [],
+   "skipped_for": {},
+   "evidence": [
+    "spec/stories/qr_payloads_v1.json:1321"
+   ]
+  },
   "crawl.001": {
    "suite": "recorded",
    "kind": "genuine",
@@ -15756,6 +17403,11 @@
     [
      "placeholder",
      "wallet_address",
+     "Default"
+    ],
+    [
+     "recorded",
+     "wallet_export",
      "Default"
     ]
    ],
@@ -15771,16 +17423,20 @@
    "compares_value": [],
    "judged": "elsewhere",
    "level": [
+    "nothing",
     "nothing"
    ],
    "seen": [
+    "nothing",
     "nothing"
    ],
    "least": [
-    5
+    5,
+    8
    ],
    "most": [
-    5
+    5,
+    8
    ],
    "blind": [
     [
@@ -15792,10 +17448,8 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
-     "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
-     "rust/board/tools/commands.py:25"
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/crypto/tests/qr_payloads.rs:256 (`the_wallet_answers_the_payloads`)"
     ]
    },
    "nowhere": [],
@@ -15842,26 +17496,46 @@
   },
   "crawl.003": {
    "suite": "recorded",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": "pass",
     "B": "pass",
     "C": "pass",
     "D": "pass"
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
    "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
    "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {},
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -16085,9 +17759,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -16150,9 +17824,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -16279,9 +17953,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -16347,9 +18021,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -16412,9 +18086,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -16494,26 +18168,46 @@
   },
   "crawl.018": {
    "suite": "recorded",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": "pass",
     "B": "pass",
     "C": "pass",
     "D": "pass"
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
    "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
    "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {},
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -16526,26 +18220,46 @@
   },
   "crawl.019": {
    "suite": "recorded",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": "pass",
     "B": "pass",
     "C": "skipped",
     "D": "skipped"
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
    "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
    "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {},
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
    "nowhere": [],
    "skipped_for": {
     "D": "needs an SD card; the target reports none",
@@ -17351,9 +19065,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -17416,9 +19130,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -17481,9 +19195,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -18054,26 +19768,46 @@
   },
   "edge.021": {
    "suite": "recorded_edges",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": null,
     "B": "pass",
     "C": "pass",
     "D": "pass"
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
    "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
    "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {},
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -19904,26 +21638,46 @@
   },
   "ways_back.bip85_mnemonic_saved": {
    "suite": "ways_back_v1",
-   "kind": "navigation",
+   "kind": "recorded",
    "tiers": {
     "A": "pass",
     "B": null,
     "C": null,
     "D": null
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
    "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
    "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {},
+   "judged_elsewhere": {
+    "mnemonic": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -19932,23 +21686,43 @@
   },
   "ways_back.bip85_wif_saved": {
    "suite": "ways_back_v1",
-   "kind": "navigation",
+   "kind": "recorded",
    "tiers": {
     "A": "pass",
     "B": null,
     "C": null,
     "D": null
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
-   "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
    "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
@@ -19960,23 +21734,43 @@
   },
   "ways_back.bip85_xprv_saved": {
    "suite": "ways_back_v1",
-   "kind": "navigation",
+   "kind": "recorded",
    "tiers": {
     "A": "pass",
     "B": null,
     "C": null,
     "D": null
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
-   "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "compares_value": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "judged": "the story",
+   "level": [
+    "value"
+   ],
+   "seen": [
+    "value"
+   ],
+   "least": [
+    7
+   ],
+   "most": [
+    7
+   ],
    "blind": [],
    "compares_how": {},
    "judged_elsewhere": {},
@@ -19988,26 +21782,46 @@
   },
   "ways_back.bip85_entropy_saved": {
    "suite": "ways_back_v1",
-   "kind": "navigation",
+   "kind": "recorded",
    "tiers": {
     "A": "pass",
     "B": null,
     "C": null,
     "D": null
    },
-   "rests_on": [],
+   "rests_on": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ]
+   ],
    "key_fixture": true,
    "cannot_see": [],
    "compares": [],
    "compares_value": [],
-   "judged": "",
-   "level": [],
-   "seen": [],
-   "least": [],
-   "most": [],
+   "judged": "the story, a shape of it",
+   "level": [
+    "shape"
+   ],
+   "seen": [
+    "shape"
+   ],
+   "least": [
+    8
+   ],
+   "most": [
+    8
+   ],
    "blind": [],
    "compares_how": {},
-   "judged_elsewhere": {},
+   "judged_elsewhere": {
+    "entropy": [
+     "rust/crypto/tests/qr_payloads.rs:88 (`the_ten_moments_of_the_key_of_the_stories_say_what_the_legacy_s_say`)",
+     "rust/wallet/src/bip85.rs:184 (`the_answers_of_the_firmware_for_the_test_mnemonic`)",
+     "rust/wallet/src/bip85.rs:205 (`the_key_the_xprv_and_the_entropy_are_the_firmware_s`)"
+    ]
+   },
    "nowhere": [],
    "skipped_for": {},
    "evidence": [
@@ -20110,9 +21924,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -20171,9 +21985,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -20232,9 +22046,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -20293,9 +22107,9 @@
    "compares_how": {},
    "judged_elsewhere": {
     "Default": [
-     "rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+     "rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
      "journey `register` on `cd4e6de`: `the_first_address_is_derived_here`",
-     "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
+     "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`)",
      "rust/board/tools/commands.py:25"
     ]
    },
@@ -20333,7 +22147,7 @@
   },
   "states.alert.bip85_bytes": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 1,
     "B": 1,
@@ -20354,7 +22168,7 @@
   },
   "states.alert.bip85_saved": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 7,
     "B": 3,
@@ -20887,18 +22701,30 @@
   },
   "states.bip85.entropy": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 2,
     "B": 1,
     "C": 0,
     "D": 0
    },
-   "own_answer_in_the_gate": [],
-   "asked_of_the_wallet": false,
-   "own_answer_compared_by": [],
-   "own_answer_compared_by_shape": [],
-   "own_answer_computed_in": [],
+   "own_answer_in_the_gate": [
+    [
+     "recorded",
+     "bip85",
+     "entropy"
+    ]
+   ],
+   "asked_of_the_wallet": true,
+   "own_answer_compared_by": [
+    "divergence.bip85_bytes_refused"
+   ],
+   "own_answer_compared_by_shape": [
+    "ways_back.bip85_entropy_saved"
+   ],
+   "own_answer_computed_in": [
+    "B"
+   ],
    "exercised_by": 2,
    "source": "src/apps/bip85.py:152-163,166,173-174 (QRWithSD); probe 2026-12-06 with 32 and 64 bytes (15 and 65 are refused)",
    "evidence": [
@@ -20908,7 +22734,7 @@
   },
   "states.bip85.menu": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 11,
     "B": 14,
@@ -20929,18 +22755,34 @@
   },
   "states.bip85.mnemonic": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 5,
     "B": 5,
     "C": 3,
     "D": 3
    },
-   "own_answer_in_the_gate": [],
-   "asked_of_the_wallet": false,
+   "own_answer_in_the_gate": [
+    [
+     "recorded",
+     "bip85",
+     "mnemonic"
+    ]
+   ],
+   "asked_of_the_wallet": true,
    "own_answer_compared_by": [],
-   "own_answer_compared_by_shape": [],
-   "own_answer_computed_in": [],
+   "own_answer_compared_by_shape": [
+    "crawl.003",
+    "crawl.018",
+    "crawl.019",
+    "edge.021",
+    "ways_back.bip85_mnemonic_saved"
+   ],
+   "own_answer_computed_in": [
+    "B",
+    "C",
+    "D"
+   ],
    "exercised_by": 6,
    "source": "src/apps/bip85.py:24 (Bip85MnemonicScreen)",
    "evidence": [
@@ -20950,7 +22792,7 @@
   },
   "states.bip85.qr": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 1,
     "B": 1,
@@ -20974,18 +22816,29 @@
   },
   "states.bip85.wif": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 2,
     "B": 1,
     "C": 0,
     "D": 0
    },
-   "own_answer_in_the_gate": [],
-   "asked_of_the_wallet": false,
-   "own_answer_compared_by": [],
+   "own_answer_in_the_gate": [
+    [
+     "recorded",
+     "bip85",
+     "wif"
+    ]
+   ],
+   "asked_of_the_wallet": true,
+   "own_answer_compared_by": [
+    "divergence.bip85_wif_title",
+    "ways_back.bip85_wif_saved"
+   ],
    "own_answer_compared_by_shape": [],
-   "own_answer_computed_in": [],
+   "own_answer_computed_in": [
+    "B"
+   ],
    "exercised_by": 2,
    "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD); recorded 2026-12-06",
    "evidence": [
@@ -20995,18 +22848,29 @@
   },
   "states.bip85.xprv": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 2,
     "B": 1,
     "C": 0,
     "D": 0
    },
-   "own_answer_in_the_gate": [],
-   "asked_of_the_wallet": false,
-   "own_answer_compared_by": [],
+   "own_answer_in_the_gate": [
+    [
+     "recorded",
+     "bip85",
+     "xprv"
+    ]
+   ],
+   "asked_of_the_wallet": true,
+   "own_answer_compared_by": [
+    "divergence.bip85_xprv_title",
+    "ways_back.bip85_xprv_saved"
+   ],
    "own_answer_compared_by_shape": [],
-   "own_answer_computed_in": [],
+   "own_answer_computed_in": [
+    "B"
+   ],
    "exercised_by": 2,
    "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD); recorded 2026-12-06",
    "evidence": [
@@ -21464,7 +23328,7 @@
   },
   "states.numeric.bip85_bytes": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 2,
     "B": 1,
@@ -21485,7 +23349,7 @@
   },
   "states.numeric.bip85_index": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 11,
     "B": 13,
@@ -21865,7 +23729,7 @@
   },
   "states.prompt.set_mnemonic": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 1,
     "B": 1,
@@ -22432,11 +24296,21 @@
     "C": 1,
     "D": 1
    },
-   "own_answer_in_the_gate": [],
-   "asked_of_the_wallet": false,
+   "own_answer_in_the_gate": [
+    [
+     "recorded",
+     "wallet_export",
+     "Default"
+    ]
+   ],
+   "asked_of_the_wallet": true,
    "own_answer_compared_by": [],
    "own_answer_compared_by_shape": [],
-   "own_answer_computed_in": [],
+   "own_answer_computed_in": [
+    "B",
+    "C",
+    "D"
+   ],
    "exercised_by": 1,
    "source": "src/apps/wallets/wallet.py:86",
    "evidence": [
@@ -22689,7 +24563,7 @@
   },
   "menus.bip85.menu": {
    "port_map": "done",
-   "kind": "navigation",
+   "kind": "genuine",
    "tiers": {
     "A": 11,
     "B": 14,
@@ -23669,11 +25543,11 @@
    ],
    "partial": "proven on the host, from the pixels of the renderer of the board (#154). Not on the board's own panel: no hand has slid there, and until one has the firmware wallet is not for funds that matter. The slide moves by whole rows, with no animation (unit 11). And `Confirm` is at every position of a page, as in the legacy: the last words of the statement are neither what the legacy does nor what the port does; a confirmation is taken wherever the screen shows the lines of the review with at least one row of its page (#144).",
    "issue": "#144",
-   "proof_where": "rust/board/device/tests/review.rs:761 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:826 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3261 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
+   "proof_where": "rust/board/device/tests/review.rs:761 (`a_transaction_with_more_outputs_than_a_screen_holds_is_read_to_its_last_line`); rust/board/device/tests/review.rs:826 (`a_slide_on_the_panel_scrolls_the_review_and_confirms_nothing`); rust/model/src/lib.rs:3437 (`nothing_is_signed_where_the_screen_shows_no_row_of_the_review`)",
    "sources": [
     "rust/crypto/README.md:197",
     "rust/crypto/README.md:208",
-    "rust/model/src/lib.rs:2669"
+    "rust/model/src/lib.rs:2808"
    ]
   },
   {
@@ -23715,7 +25589,7 @@
     }
    ],
    "issue": "#144",
-   "proof_where": "rust/model/src/lib.rs:3139 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3227 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3197 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1089 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
+   "proof_where": "rust/model/src/lib.rs:3315 (`a_confirmation_names_the_transaction_that_was_reviewed`); rust/model/src/lib.rs:3403 (`a_confirmation_does_not_outlive_the_action_that_gave_it`); rust/model/src/lib.rs:3373 (`nothing_is_signed_where_the_confirmation_names_another_transaction`); rust/crypto/tests/recorded.rs:338 (`the_signature_is_for_the_transaction_the_confirmation_names`); rust/board/device/tests/review.rs:1089 (`a_confirmation_is_bound_to_the_transaction_that_was_reviewed`)",
    "sources": [
     "rust/crypto/README.md:70"
    ]
@@ -23877,7 +25751,7 @@
      "test": "a_lock_closes_the_transaction_read_for_the_signature"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1084 (`a_locked_device_answers_nothing_until_it_is_unlocked`); rust/crypto/tests/recorded.rs:319 (`a_lock_closes_the_transaction_read_for_the_signature`)",
+   "proof_where": "rust/crypto/src/lib.rs:1165 (`a_locked_device_answers_nothing_until_it_is_unlocked`); rust/crypto/tests/recorded.rs:319 (`a_lock_closes_the_transaction_read_for_the_signature`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -24165,7 +26039,7 @@
      "test": "an_invalid_mnemonic_is_refused"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1040 (`words_are_a_key_or_not_before_any_prompt`); rust/crypto/src/lib.rs:1051 (`an_invalid_mnemonic_is_refused`)",
+   "proof_where": "rust/crypto/src/lib.rs:1121 (`words_are_a_key_or_not_before_any_prompt`); rust/crypto/src/lib.rs:1132 (`an_invalid_mnemonic_is_refused`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -24189,7 +26063,7 @@
      "test": "a_new_key_needs_a_source_and_a_count_of_bip39"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1166 (`a_new_key_needs_a_source_and_a_count_of_bip39`)",
+   "proof_where": "rust/crypto/src/lib.rs:1247 (`a_new_key_needs_a_source_and_a_count_of_bip39`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -24221,7 +26095,7 @@
      "test": "without_a_key_nothing_of_the_key_is_answered"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1071 (`unload_forgets_everything`); rust/crypto/src/lib.rs:1462 (`nothing_is_kept`); rust/crypto/src/lib.rs:1022 (`without_a_key_nothing_of_the_key_is_answered`)",
+   "proof_where": "rust/crypto/src/lib.rs:1152 (`unload_forgets_everything`); rust/crypto/src/lib.rs:1543 (`nothing_is_kept`); rust/crypto/src/lib.rs:1103 (`without_a_key_nothing_of_the_key_is_answered`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -24257,7 +26131,7 @@
      "test": "the_address_screen_shows_what_the_legacy_shows"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1622 (`showaddr_answers_the_address_of_the_key_at_the_path`); rust/crypto/src/lib.rs:1737 (`verify_address_finds_the_wallet_at_the_index`); rust/crypto/src/lib.rs:1688 (`showaddr_refuses_what_the_legacy_refuses`); rust/crypto/src/lib.rs:1529 (`the_address_screen_shows_what_the_legacy_shows`)",
+   "proof_where": "rust/crypto/src/lib.rs:1703 (`showaddr_answers_the_address_of_the_key_at_the_path`); rust/crypto/src/lib.rs:1818 (`verify_address_finds_the_wallet_at_the_index`); rust/crypto/src/lib.rs:1769 (`showaddr_refuses_what_the_legacy_refuses`); rust/crypto/src/lib.rs:1610 (`the_address_screen_shows_what_the_legacy_shows`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -24281,7 +26155,7 @@
      "test": "a_wallet_the_host_adds_is_checked"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1328 (`a_wallet_the_host_adds_is_checked`)",
+   "proof_where": "rust/crypto/src/lib.rs:1409 (`a_wallet_the_host_adds_is_checked`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -24309,7 +26183,7 @@
      "test": "the_requests_outside_the_table_are_refused"
     }
    ],
-   "proof_where": "rust/crypto/src/lib.rs:1247 (`getrandom_answers_hex_within_the_limits`); rust/crypto/src/lib.rs:1292 (`the_requests_outside_the_table_are_refused`)",
+   "proof_where": "rust/crypto/src/lib.rs:1328 (`getrandom_answers_hex_within_the_limits`); rust/crypto/src/lib.rs:1373 (`the_requests_outside_the_table_are_refused`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -24342,7 +26216,7 @@
      "test": "the_stories_play_the_same_with_the_real_wallet"
     }
    ],
-   "proof_where": "rust/crypto/tests/recorded.rs:262 (`the_example_is_reviewed_and_signed_as_recorded`); rust/crypto/tests/recorded.rs:246 (`the_examples_of_the_key_are_answered_as_recorded`); rust/crypto/tests/stories.rs:187 (`the_stories_play_the_same_with_the_real_wallet`)",
+   "proof_where": "rust/crypto/tests/recorded.rs:262 (`the_example_is_reviewed_and_signed_as_recorded`); rust/crypto/tests/recorded.rs:246 (`the_examples_of_the_key_are_answered_as_recorded`); rust/crypto/tests/stories.rs:205 (`the_stories_play_the_same_with_the_real_wallet`)",
    "sources": [
     "rust/crypto/README.md:176"
    ]
@@ -24873,7 +26747,7 @@
    "kind": "finding",
    "closes_when": "Decided and done one way: the port is strict (single spaces, as the firmware) with a test; or the leniency is recorded as a divergence the owner accepted.",
    "evidence": [
-    "rust/wallet/src/mnemonic.rs:19",
+    "rust/wallet/src/mnemonic.rs:20",
     "rust/crypto/README.md:185"
    ],
    "issue": "#88",

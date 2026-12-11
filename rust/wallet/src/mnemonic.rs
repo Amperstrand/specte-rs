@@ -9,6 +9,7 @@
 //! itself when it is dropped (the `zeroize` feature of `bip39`).
 
 use bip39::{Language, Mnemonic};
+use bitcoin::hex::{Case, DisplayHex};
 use zeroize::Zeroizing;
 
 use crate::{error::Error, key::HdKey};
@@ -38,6 +39,40 @@ pub fn to_seed(mnemonic: &str, passphrase: &str) -> Result<[u8; 64], Error> {
 pub fn root_key(mnemonic: &str, passphrase: &str) -> Result<HdKey, Error> {
     let seed = Zeroizing::new(to_seed(mnemonic, passphrase)?);
     HdKey::from_seed(&seed[..])
+}
+
+/// The form of the code of the recovery phrase, as the menu of the legacy offers it
+/// ("Select encoding format", src/keystore/ram.py:379).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SeedQr {
+    /// SeedQR (digits): four digits per word, the index of the word in the word list.
+    Digits,
+    /// Compact SeedQR (binary): the entropy itself.
+    Compact,
+    /// Plaintext: the words.
+    Plaintext,
+}
+
+/// What the screen "Your mnemonic as QR code" shows under its code, and the bytes of the
+/// code, for a phrase in one of the three forms (`show_mnemonic`, src/keystore/ram.py:386-396).
+/// The two are the same in two forms; in the compact one the screen shows the entropy as
+/// lowercase hex (`hexlify(qr_msg).decode()`) and the code holds the bytes. An invalid
+/// mnemonic is a `KeyStoreError`.
+pub fn seed_qr(words: &str, form: SeedQr) -> Result<(String, Vec<u8>), Error> {
+    let mnemonic = Mnemonic::parse_in(Language::English, words).map_err(|_| Error::KeyStoreError)?;
+    Ok(match form {
+        // `qr_msg = self.mnemonic; msg = self.mnemonic`: the phrase as the device holds it
+        SeedQr::Plaintext => (words.to_string(), words.as_bytes().to_vec()),
+        // `("000"+str(n))[-4:]` over the index of every word
+        SeedQr::Digits => {
+            let text: String = mnemonic.word_indices().map(|index| format!("{index:04}")).collect();
+            (text.clone(), text.into_bytes())
+        }
+        SeedQr::Compact => {
+            let entropy = mnemonic.to_entropy();
+            (entropy.to_hex_string(Case::Lower), entropy)
+        }
+    })
 }
 
 #[cfg(test)]
@@ -106,5 +141,31 @@ mod tests {
     fn an_invalid_mnemonic_gives_no_key() {
         assert_eq!(root_key("abandon abandon", ""), Err(Error::KeyStoreError));
         assert_eq!(root_key("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon", ""), Err(Error::KeyStoreError));
+    }
+
+    /// The three forms of the code of the recovery phrase, as the legacy's simulator shows
+    /// them for the test mnemonic (#198): the words, four digits per word, and the entropy
+    /// itself under its hex.
+    #[test]
+    fn the_code_of_the_phrase_in_its_three_forms() {
+        let (text, bytes) = seed_qr(WORDS, SeedQr::Plaintext).expect("plaintext");
+        assert_eq!((text.as_str(), bytes.as_slice()), (WORDS, WORDS.as_bytes()));
+        let (digits, bytes) = seed_qr(WORDS, SeedQr::Digits).expect("digits");
+        assert_eq!(digits, format!("{}{}", "0000".repeat(11), "0003"));
+        assert_eq!(bytes, digits.as_bytes());
+        let (hex, bytes) = seed_qr(WORDS, SeedQr::Compact).expect("compact");
+        assert_eq!(hex, "0".repeat(32));
+        assert_eq!(bytes, [0u8; 16]);
+        // a phrase of 24 words: BIP-85's vector, 32 bytes of zero entropy
+        let words = ["abandon"; 23].iter().copied().chain(["art"]).collect::<Vec<_>>().join(" ");
+        let (hex, bytes) = seed_qr(&words, SeedQr::Compact).expect("compact, 24 words");
+        assert_eq!((hex.len(), bytes.len()), (64, 32));
+        assert_eq!(bytes, [0u8; 32]);
+        let (digits, _) = seed_qr(&words, SeedQr::Digits).expect("digits, 24 words");
+        assert_eq!(digits.len(), 96);
+        assert!(digits.starts_with("0000"));
+        assert!(digits.ends_with("0102"), "art is the word 102 of the list");
+        // words that make no phrase make no code
+        assert_eq!(seed_qr("abandon abandon", SeedQr::Digits), Err(Error::KeyStoreError));
     }
 }

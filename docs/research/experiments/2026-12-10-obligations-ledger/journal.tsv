@@ -1,8 +1,11 @@
 # recorded by tools/obligations.py --journal: the crate's replay of the Rust model with the recorded answers (cargo test -p specte-model --test stories -- --nocapture), one line per answer nothing computed; the last column is the first word of the request of that step, from the spec at the recording (-: no request)
 story	step	kind	call	what	request
 divergence.bip85_bytes_refused	2	recorded	generate		-
+divergence.bip85_bytes_refused	9	recorded	bip85	entropy	-
 divergence.bip85_wif_title	2	recorded	generate		-
+divergence.bip85_wif_title	7	recorded	bip85	wif	-
 divergence.bip85_xprv_title	2	recorded	generate		-
+divergence.bip85_xprv_title	7	recorded	bip85	xprv	-
 divergence.storage_delete_cancel	2	recorded	generate		-
 divergence.settings_usb_error_with_key	2	recorded	generate		-
 divergence.wallet_address_after_info	2	recorded	generate		-
@@ -28,6 +31,7 @@ xpubs.single_key	2	recorded	generate		-
 xpubs.single_key	6	recorded	answer	xpub	-
 xpubs.single_key	6	recorded	answer	fingerprint	-
 bip85.derive_mnemonic	2	recorded	generate		-
+bip85.derive_mnemonic	8	recorded	bip85	mnemonic	-
 host.setlabel	2	recorded	generate		-
 host.backup	2	recorded	generate		-
 host.backup	4	rule	mnemonic_is_valid		bip39:
@@ -45,10 +49,26 @@ host.sign_confirm	5	recorded	sign		sign
 host.addwallet_foreign	5	rule	check_wallet	Foreign	addwallet
 settings.network_label	12	recorded	generate		-
 wipe.cancel	12	recorded	answer	fingerprint	fingerprint
+qr.wallet_export	6	placeholder	wallet_address	Default	-
+qr.wallet_export	9	recorded	wallet_export	Default	-
+qr.mnemonic_plaintext	7	recorded	phrase		-
+qr.mnemonic_plaintext	10	recorded	seed_qr	plaintext	-
+qr.mnemonic_seedqr	7	recorded	phrase		-
+qr.mnemonic_seedqr	10	recorded	seed_qr	digits	-
+qr.mnemonic_compact	7	recorded	phrase		-
+qr.mnemonic_compact	10	recorded	seed_qr	compact	-
+qr.bip85_mnemonic12	7	recorded	bip85	mnemonic	-
+qr.bip85_mnemonic18	7	recorded	bip85	mnemonic	-
+qr.bip85_mnemonic24	7	recorded	bip85	mnemonic	-
+qr.bip85_wif	7	recorded	bip85	wif	-
+qr.bip85_xprv	7	recorded	bip85	xprv	-
+qr.bip85_entropy32	8	recorded	bip85	entropy	-
 crawl.001	2	recorded	generate		-
 crawl.001	5	placeholder	wallet_address	Default	-
+crawl.001	8	recorded	wallet_export	Default	-
 crawl.002	2	recorded	generate		-
 crawl.003	2	recorded	generate		-
+crawl.003	7	recorded	bip85	mnemonic	-
 crawl.004	2	recorded	generate		-
 crawl.006	2	recorded	generate		-
 crawl.006	5	recorded	answer	xpub	-
@@ -70,7 +90,9 @@ crawl.015	5	placeholder	wallet_address	Default	-
 crawl.016	2	recorded	generate		-
 crawl.017	2	recorded	generate		-
 crawl.018	2	recorded	generate		-
+crawl.018	7	recorded	bip85	mnemonic	-
 crawl.019	2	recorded	generate		-
+crawl.019	7	recorded	bip85	mnemonic	-
 crawl.020	2	recorded	generate		-
 crawl.020	5	recorded	answer	xpub	-
 crawl.020	5	recorded	answer	fingerprint	-
@@ -101,6 +123,7 @@ edge.008	2	recorded	generate		-
 edge.008	5	recorded	answer	xpub	-
 edge.008	5	recorded	answer	fingerprint	-
 edge.021	2	recorded	generate		-
+edge.021	7	recorded	bip85	mnemonic	-
 edge.022	2	recorded	generate		-
 edge.023	2	recorded	generate		-
 edge.024	2	recorded	generate		-
@@ -225,9 +248,13 @@ wallet_type.multisig_no_recommendation	2	recorded	generate		-
 wallet_type.multisig_no_recommendation	5	recorded	answer	xpub	-
 wallet_type.multisig_no_recommendation	5	recorded	answer	fingerprint	-
 ways_back.bip85_mnemonic_saved	2	recorded	generate		-
+ways_back.bip85_mnemonic_saved	7	recorded	bip85	mnemonic	-
 ways_back.bip85_wif_saved	2	recorded	generate		-
+ways_back.bip85_wif_saved	7	recorded	bip85	wif	-
 ways_back.bip85_xprv_saved	2	recorded	generate		-
+ways_back.bip85_xprv_saved	7	recorded	bip85	xprv	-
 ways_back.bip85_entropy_saved	2	recorded	generate		-
+ways_back.bip85_entropy_saved	8	recorded	bip85	entropy	-
 ways_back.mnemonic_saved	2	recorded	generate		-
 ways_back.mnemonic_saved	6	recorded	phrase		-
 ways_back.rename_back	2	recorded	generate		-

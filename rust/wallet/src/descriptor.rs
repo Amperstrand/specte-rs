@@ -94,6 +94,18 @@ impl Derived {
     }
 }
 
+/// `add_checksum` of the legacy (f469-disco/libs/common/embit/src/embit/descriptor/
+/// checksum.py:64-68): the descriptor up to a `#`, then `#` and the checksum of the Output
+/// Script Descriptor (BIP-380), which is what the legacy's `checksum` computes there. The
+/// checksum is the `miniscript` crate's; a character the checksum does not read is a
+/// `DescriptorError`, as it is there.
+pub fn add_checksum(descriptor: &str) -> Result<String, Error> {
+    let descriptor = descriptor.split('#').next().unwrap_or("");
+    let mut engine = miniscript::descriptor::checksum::Engine::new();
+    engine.input(descriptor).map_err(|_| Error::DescriptorError)?;
+    Ok(format!("{descriptor}#{}", engine.checksum()))
+}
+
 /// One key of a wallet as the legacy `get_key_dicts` lists it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KeyDict {
@@ -887,6 +899,15 @@ impl Descriptor {
     /// The number of address branches the descriptor derives (`{0,1}` gives two).
     pub fn num_branches(&self) -> usize {
         self.num_branches
+    }
+
+    /// `str(self.descriptor.branch(index))` of the legacy (`Descriptor.branch`,
+    /// f469-disco/libs/common/embit/src/embit/descriptor/descriptor.py:67-86): the
+    /// descriptor with the branch set of every key replaced by its element `index`. A
+    /// key that has no such branch is an `ArgumentError`.
+    pub fn branch(&self, index: u32) -> Result<String, Error> {
+        let shown = self.keys.iter().map(|key| key.at_branch(index)).collect::<Result<Vec<Key>, Error>>()?;
+        Ok(render(self.kind, self.sorted, self.threshold, &shown))
     }
 
     /// Whether any key of the descriptor is private.

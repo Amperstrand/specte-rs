@@ -42,7 +42,7 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 mod crypto;
 mod page;
 
-pub use crypto::{Crypto, Fallback, FallbackKind, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use crypto::{Bip85, Crypto, Fallback, FallbackKind, Review, SeedQr, ShownAddress, ShownMessage, ShownXpub, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
 
 #[derive(Deserialize, Clone, Debug)]
@@ -1116,6 +1116,9 @@ impl Model {
         if t.to.as_deref() == Some("xpub.show") {
             self.show_xpub();
         }
+        // the screens whose code is a payload of its own, as the legacy passes `qr_message`
+        // to `QRAlert` and `QRWithSD`, hold what the wallet gives for them
+        self.show_code(t.to.as_deref().unwrap_or(""));
         self.host_result = self.map_host_result(t.host_result.as_deref());
         let target = t.to.clone().unwrap_or_default();
         let depth = self.depth_of(&t);
@@ -1254,6 +1257,109 @@ impl Model {
         if let Ok(fingerprint) = self.crypto.answer("fingerprint", "", &network) {
             self.set("fingerprint", Var::Str(fingerprint));
         }
+    }
+
+    /// The screens with a `qrcode` row whose payload the legacy passes apart from the
+    /// message (`qr_message` of `QRAlert`, `QRWithSD`): the recovery phrase as a code, the
+    /// derivations of BIP-85 and the export of a wallet. Each asks the wallet when it is
+    /// entered; where the wallet knows none, the flows hold what the legacy shows for the
+    /// test mnemonic, and the screen shows that. A screen entered again from under a popup
+    /// (`$pop`) asks nothing: it keeps what it held.
+    pub fn show_code(&mut self, target: &str) {
+        match target {
+            "qr.mnemonic" => self.show_mnemonic_qr(),
+            "bip85.mnemonic" | "bip85.qr" | "bip85.wif" | "bip85.xprv" | "bip85.entropy" => self.show_bip85(target),
+            "wallet.export.qr" => self.show_wallet_export(),
+            _ => {}
+        }
+    }
+
+    /// The screens that hold a payload of a code, and keep it while they are shown, a
+    /// popup of the host over them included.
+    const CODE_SCREENS: [&'static str; 7] =
+        ["qr.mnemonic", "bip85.mnemonic", "bip85.qr", "bip85.wif", "bip85.xprv", "bip85.entropy", "wallet.export.qr"];
+
+    /// Keeps the payload of the code of the screen shown: as the text the screen shows
+    /// where the code holds that text, and as lowercase hex where it holds other bytes (the
+    /// compact SeedQR is the entropy, `src/keystore/ram.py:391`), which is how the layout of
+    /// the row reads it (`layout.qrs`: `text`, then `hex`). Bytes that happen to read as text
+    /// are still not the text of the screen: they are held as what they are.
+    fn hold_code(&mut self, shown: &str, bytes: Vec<u8>) {
+        if bytes == shown.as_bytes() {
+            self.set("qr_message", Var::Str(shown.to_string()));
+            self.set("qr_message_hex", Var::Str(String::new()));
+        } else {
+            let hex: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+            self.set("qr_message", Var::Str(String::new()));
+            self.set("qr_message_hex", Var::Str(hex));
+        }
+    }
+
+    /// "Your mnemonic as QR code" (`show_mnemonic`, src/keystore/ram.py:386-396): the form
+    /// is the one the user chose (`mnemonic qr form`, set by the row of the menu); the
+    /// message and the bytes of the code are what the wallet gives for the phrase. Where
+    /// the wallet knows none, the flow holds the message the legacy shows for the test
+    /// mnemonic, and the code of the compact form is the bytes of the hex under it.
+    fn show_mnemonic_qr(&mut self) {
+        let form = match self.str_var("mnemonic qr form").as_str() {
+            "digits" => SeedQr::Digits,
+            "compact" => SeedQr::Compact,
+            _ => SeedQr::Plaintext,
+        };
+        match self.crypto.seed_qr(form) {
+            Ok(Some((text, bytes))) => {
+                self.set("mnemonic qr message", Var::Str(text.clone()));
+                self.hold_code(&text, bytes);
+            }
+            Ok(None) => {
+                let text = self.str_var("mnemonic qr message");
+                let bytes = if form == SeedQr::Compact { unhex(&text).unwrap_or_default() } else { text.clone().into_bytes() };
+                self.hold_code(&text, bytes);
+            }
+            Err(_) => {
+                self.set("mnemonic qr message", Var::Str(String::new()));
+                self.hold_code("", Vec::new());
+            }
+        }
+    }
+
+    /// The screens of BIP-85 (src/apps/bip85.py:106-116, :144-174): what the app derives
+    /// for the entry the user chose and the index typed, as the wallet gives it; where the
+    /// wallet knows none, the flow holds what the legacy derives from the test mnemonic.
+    /// The code is the message (`QRAlert(title, message=mnemonic, note)`,
+    /// `QRWithSD(title, message=res, note)` pass no `qr_message`). The screen of the QR
+    /// code is entered from the screen of the words and asks nothing again.
+    fn show_bip85(&mut self, target: &str) {
+        if target != "bip85.qr" {
+            let index = self.int_var("index").max(0) as u32;
+            let what = match target {
+                "bip85.mnemonic" => Bip85::Mnemonic(self.int_var("n").max(0) as usize),
+                "bip85.wif" => Bip85::Wif,
+                "bip85.xprv" => Bip85::Xprv,
+                _ => Bip85::Hex(self.int_var("bytes").max(0) as usize),
+            };
+            match self.crypto.bip85(what, index) {
+                Ok(Some(value)) => self.set("bip85 value", Var::Str(value)),
+                Ok(None) => {}
+                Err(_) => self.set("bip85 value", Var::Str(String::new())),
+            }
+        }
+        let value = self.str_var("bip85 value");
+        self.hold_code(&value, value.clone().into_bytes());
+    }
+
+    /// "Export wallet" (`export_menu`, src/apps/wallets/wallet.py:78-87): the object the
+    /// legacy encodes, `json.dumps` of the descriptor of the first branch with its
+    /// checksum and the label, as the wallet gives it; where the wallet knows none, the
+    /// flow holds what the legacy encodes for the Default wallet on regtest.
+    fn show_wallet_export(&mut self) {
+        let wallet = self.str_var("wallet.name");
+        let export = match self.crypto.wallet_export(&wallet) {
+            Ok(Some(json)) => json,
+            Ok(None) => self.str_var("wallet export"),
+            Err(_) => String::new(),
+        };
+        self.hold_code(&export, export.clone().into_bytes());
     }
 
     /// What a request that shows an address puts on the screen: the wallet, its place
@@ -1398,6 +1504,15 @@ impl Model {
     fn words_leave_with_their_screens(&mut self) {
         if !self.in_host_request && self.state != "mnemonic.new" {
             self.set("new key words", Var::Str(String::new()));
+        }
+        // what the screens of a code hold of the key leaves with them: the forms of the
+        // recovery phrase, and the words, keys and entropy BIP-85 derives
+        if !self.in_host_request && !Self::CODE_SCREENS.contains(&self.state.as_str()) {
+            for var in ["qr_message", "qr_message_hex", "mnemonic qr message", "bip85 value"] {
+                if self.vars.get(var).is_some_and(|held| held.as_str() != "") {
+                    self.set(var, Var::Str(String::new()));
+                }
+            }
         }
     }
 
@@ -1558,6 +1673,12 @@ impl Model {
         // where it sent none
         if state == "prompt.backup" {
             return self.str_var("mnemonic");
+        }
+        // the table of BIP-85 lists the words the app derives from the key (`bip85 value`,
+        // set where its screen is entered); where nothing was derived, no words of another
+        // key stand in for them
+        if state == "bip85.mnemonic" {
+            return self.str_var("bip85 value");
         }
         let (held, as_sent) = match state {
             "mnemonic.new" => (self.str_var("new key words"), false),
@@ -2184,8 +2305,10 @@ pub mod qr {
     }
 
     /// The code as rows of modules (true = dark); empty for no payload or one that does not fit.
-    pub fn encode(text: &str) -> Vec<Vec<bool>> {
-        let bytes = text.as_bytes();
+    /// The payload is bytes: text where it is text, and what is not (the compact SeedQR is the
+    /// entropy itself, src/keystore/ram.py:391).
+    pub fn encode(payload: &[u8]) -> Vec<Vec<bool>> {
+        let bytes = payload;
         if bytes.is_empty() { return vec![]; }
         let Some((vi, _)) = BLOCKS.iter().enumerate().find(|(i, b)| {
             let dcw = b[1] * b[2] + b[3] * b[4];
@@ -2344,7 +2467,10 @@ pub struct KeyVm {
 #[derive(Clone, Debug, PartialEq)]
 pub struct QrVm {
     pub x: i64, pub y: i64, pub w: i64, pub h: i64,
-    /// the payload of the row with the model variables filled in
+    /// the payload of the row with what the model holds filled in
+    pub payload: Vec<u8>,
+    /// the payload where it is text; what is not text is its lowercase hex, as the legacy
+    /// shows the compact SeedQR under its code (`hexlify(qr_msg)`, src/keystore/ram.py:392)
     pub text: String,
     /// modules per side; `modules` is the code row-major, true = dark
     pub n: usize,
@@ -2353,6 +2479,10 @@ pub struct QrVm {
     pub card: String, pub module: String, pub radius: i64,
     /// the square the code fills (quiet zone included), whole modules like lvgl: `zoom` px per module
     pub zoom: i64, pub quiet: i64, pub mx: i64, pub my: i64, pub ms: i64,
+    /// The space left around every dark module, in pixels, when the screen's "Toggle
+    /// transcribe" sets it (`qr.spacing`, src/gui/components/qrcode.py:67-72: the border of
+    /// the code grows to 3 px and back, and the modules stand apart as a grid); 0 otherwise.
+    pub spacing: i64,
 }
 
 /// A spinner arc (lv.arc, progress.py:17-21): a ring in its box with a 30 degree
@@ -2398,6 +2528,15 @@ fn jstr(v: &J, key: &str) -> String {
 
 fn jint(v: &J, key: &str, default: i64) -> i64 {
     v[key].as_i64().unwrap_or(default)
+}
+
+/// The bytes of a text of lowercase hex, two digits per byte; `None` for anything else.
+fn unhex(text: &str) -> Option<Vec<u8>> {
+    if text.len() % 2 != 0 || !text.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
+        return None;
+    }
+    let digit = |byte: u8| (byte as char).to_digit(16);
+    text.as_bytes().chunks(2).map(|pair| Some(digit(pair[0])? as u8 * 16 + digit(pair[1])? as u8)).collect()
 }
 
 /// `keys` in a new order: a Fisher-Yates shuffle driven by a counter-based generator
@@ -2675,6 +2814,9 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
         .map(|i| i - 1).collect();
     // the buttons a message box adds: (x, y, width, button height, buttons placed so far)
     let mut mbox_row: Option<[i64; 5]> = None;
+    // for every box of a button, whether the screen marks it optional (see how the buttons
+    // of the state take the boxes, after the loop)
+    let mut optional_box: Vec<bool> = Vec::new();
     // The rows a text takes at a font size of the theme, in a width: its lines one under
     // the other (a label of the legacy breaks its line at a newline), a long one broken as
     // a page breaks its lines.
@@ -2714,10 +2856,21 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
         Some((bottom, _, grown, Some(top))) if grown > 0 && y >= bottom && y <= top => y + grown,
         _ => y,
     };
+    // The screens of a code with a note: the code and its message follow the note by its
+    // height and the 5 px under it. QRAlert aligns the code to the top of its page
+    // (qralert.py:22) and the message under the code (:23), and the page of the legacy
+    // starts under the note: the code stands at 71 without a note and at 94 with one
+    // (measured on the simulator, #198)
+    let under_note = if matches!(tpl.as_str(), "qr_alert" | "qr_with_sd") && !snap.note.is_empty() {
+        jint(&theme["fonts"][theme["styles"]["hint"]["font"].as_str().unwrap_or("roboto_mono_16")], "line_height", 18) + 5
+    } else {
+        0
+    };
     for (wi, w) in widgets.iter().enumerate().filter(|(_, w)| w["repeat"].as_str() != Some("controls")) {
         if caption_rows.contains(&wi) { continue; }
         let [x, raw_y, ww, h] = box_of(w);
-        let y = if s(w, "type") == "btn" { raw_y } else { lowered(raw_y) };
+        let follows_note = under_note * i64::from(matches!(s(w, "role").as_str(), "qr" | "message"));
+        let y = if s(w, "type") == "btn" { raw_y } else { lowered(raw_y) + follows_note };
         // a page under a title that grew is shorter by the growth
         let h = if s(w, "type") == "page" { h - (y - raw_y) } else { h };
         match (s(w, "type").as_str(), s(w, "role").as_str()) {
@@ -2792,6 +2945,7 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 // a box with a text of its own is filled already
                 let own = w["text"].as_str().map(plain).filter(|t| !t.is_empty()).unwrap_or_default();
                 out.buttons.push(BtnVm { x: bx[0], y: bx[1], w: bx[2], h: bx[3], text: own, color: button_color.clone(), text_color: text_button.clone(), enabled: true });
+                optional_box.push(w["optional"].as_bool() == Some(true));
             }
             ("ta", _) => {
                 // single line text area: the text typed so far, in the buffer the spec names for this
@@ -2839,9 +2993,22 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 // qr code: the payload of the row (layout.qrs of the template; model variables filled in,
                 // nothing stripped: the legacy passes "bitcoin:"+address verbatim) as modules, in the card
                 // of the box; the code fills the shorter side with whole modules, centred, the quiet zone
-                // in the card colour
+                // in the card colour. A row whose payload is bytes the template names in `hex`
+                // (layout.qrs) takes them from there, as lowercase hex; a variable nothing holds
+                // leaves no code (the placeholder is not encoded)
                 let text = template(qr_row["text"].as_str().unwrap_or(""), &device, spec);
-                let modules = qr::encode(&text);
+                let hex = template(qr_row["hex"].as_str().unwrap_or(""), &device, spec);
+                let payload: Vec<u8> = if !hex.is_empty() && !hex.contains("{{") {
+                    match unhex(&hex) {
+                        Some(bytes) => bytes,
+                        None => return out,
+                    }
+                } else if text.contains("{{") {
+                    return out;
+                } else {
+                    text.clone().into_bytes()
+                };
+                let modules = qr::encode(&payload);
                 if !modules.is_empty() {
                     let n = modules.len();
                     let quiet = jint(layout, "qr_quiet_zone", 4);
@@ -2849,9 +3016,12 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                     let zoom = (ww.min(h) / total).max(1);
                     let ms = zoom * total;
                     out.qrs.push(QrVm {
-                        x, y, w: ww, h, text, n, modules: modules.into_iter().flatten().collect(),
+                        x, y, w: ww, h,
+                        text: if payload == text.as_bytes() { text } else { hex },
+                        payload, n, modules: modules.into_iter().flatten().collect(),
                         card: s(colors, "qr_card"), module: s(colors, "qr_module"), radius: jint(layout, "qr_radius", 10),
                         zoom, quiet, mx: x + (ww - ms) / 2, my: y + (h - ms) / 2, ms,
+                        spacing: model.int_var("qr_spacing").max(0),
                     });
                 }
             }
@@ -2923,8 +3093,14 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
     // the boxes were met in the template's order, which is the firmware's order of creation
     // (pin.change.old lists Cancel first where the firmware creates next_button first). The
     // buttons of the state take the boxes in the order the boxes stand; a box left without a
-    // text is not drawn.
-    let places: Vec<Place> = out.buttons.iter().enumerate().map(|(i, b)| (b.y, b.x, i)).collect();
+    // text is not drawn. A box the screen marks optional is for a button the state lists
+    // besides the others, so it is left out while the state has a button for every box that
+    // is not optional: "Close" on a QRAlert without "Toggle transcribe" stands at the bottom,
+    // where the legacy puts it (qralert.py:24-26 adds the transcribe button over it).
+    let fewer = snap.buttons.len() < out.buttons.len();
+    let places: Vec<Place> = out.buttons.iter().enumerate().zip(&optional_box)
+        .filter(|(_, optional)| !(fewer && **optional))
+        .map(|((i, b), _)| (b.y, b.x, i)).collect();
     for (k, button) in snap.buttons.iter().enumerate() {
         if let Some(slot) = kth_place(&places, k) {
             let text = plain(&button.text);
@@ -4185,25 +4361,29 @@ mod view_model_tests {
 
     #[test]
     fn wallet_address_qr_code() {
-        let (_, vm) = vm_of("wallet.address");
+        let (mut model, _) = vm_of("wallet.address");
+        // the placeholder of an address nothing holds is no payload: no code is drawn of it
+        assert!(snapshot_widgets(&model.spec, &model, &model.snapshot()).qrs.is_empty());
+        model.vars.insert("address".into(), Var::Str("bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080".into()));
+        let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
         assert_eq!(vm.template, "wallet_address");
         // one code in the box of the qr row (src/apps/wallets/screens.py:22 qr_width=350):
         // the payload of the row, in the white card of the legacy QRCode component with dark modules
         assert_eq!(vm.qrs.len(), 1);
         let qr = &vm.qrs[0];
         assert_eq!((qr.x, qr.y, qr.w, qr.h), (65, 113, 350, 350));
-        assert!(qr.text.starts_with("bitcoin:"), "{}", qr.text);
+        assert_eq!(qr.text, "bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080");
+        assert_eq!(qr.payload, qr.text.as_bytes());
         assert_eq!((qr.card.as_str(), qr.module.as_str(), qr.radius), ("#FFFFFF", "#000000", 10));
-        // 20 bytes fit version 2 (25 modules); with the quiet zone of 4 that is 33 modules of
-        // 10 px = 330 px, centred in the 350 px box
-        assert_eq!((qr.n, qr.modules.len()), (25, 625));
-        assert_eq!((qr.zoom, qr.quiet, qr.mx, qr.my, qr.ms), (10, 4, 75, 123, 330));
-        // the code changes with the payload: the next address is another code in the same box
-        let (mut model, _) = vm_of("wallet.address");
-        model.vars.insert("address".into(), Var::Str("bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080".into()));
-        model.act(&Action::Click("\u{F054}".into())).expect("next row of wallet.address");
+        // 51 bytes fit version 4 (33 modules); with the quiet zone of 4 that is 41 modules of
+        // 8 px = 328 px, centred in the 350 px box
+        assert_eq!((qr.n, qr.modules.len()), (33, 1089));
+        assert_eq!((qr.zoom, qr.quiet, qr.mx, qr.my, qr.ms), (8, 4, 76, 124, 328));
+        // the code changes with the payload: another address is another code in the same box
+        let mut model = model;
+        model.vars.insert("address".into(), Var::Str("bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk".into()));
         let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
-        assert_eq!(vm.qrs[0].text, "bitcoin:bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080");
+        assert_eq!(vm.qrs[0].text, "bitcoin:bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk");
         assert_ne!(vm.qrs[0].modules, qr.modules);
         assert_eq!((vm.qrs[0].x, vm.qrs[0].y, vm.qrs[0].w, vm.qrs[0].h), (65, 113, 350, 350));
     }
@@ -4213,7 +4393,7 @@ mod view_model_tests {
         // the finder patterns with their separators, and the timing pattern, on every code
         // (the 132-byte mnemonic needs version 8, the version information included)
         for (text, n) in [("a", 21), ("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", 41)] {
-            let code = qr::encode(text);
+            let code = qr::encode(text.as_bytes());
             assert_eq!(code.len(), n);
             let at = |x: usize, y: usize| code[y][x];
             for (fx, fy) in [(0usize, 0usize), (n - 7, 0), (0, n - 7)] {
@@ -4232,7 +4412,7 @@ mod view_model_tests {
         }
         // format information of level M with mask 0 = 101010000010010 (ISO/IEC 18004 Annex C),
         // most significant bit next to the top-left finder
-        let code = qr::encode("a");
+        let code = qr::encode(b"a");
         let mut bits = 0usize;
         for k in (0..15).rev() {
             let b = match k {
@@ -4248,7 +4428,7 @@ mod view_model_tests {
         // the dark module and the quiet zone are not part of the code: 25 modules for version 2
         assert!(code[21 - 8][8]);
         // version 1-M of "a" as a whole: the code the zbarimg decoder reads "a" from
-        let shown: Vec<String> = qr::encode("a").iter().map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect()).collect();
+        let shown: Vec<String> = qr::encode(b"a").iter().map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect()).collect();
         assert_eq!(shown.join("\n"), concat!(
             "#######.....#.#######\n",
             "#.....#.###.#.#.....#\n",
@@ -4273,8 +4453,8 @@ mod view_model_tests {
             "#######.##..#.#.#.###\n",
         ).trim_end());
         // a payload beyond version 10 gives no code
-        assert!(qr::encode(&"a".repeat(214)).is_empty());
-        assert_eq!(qr::encode(&"a".repeat(213)).len(), 57);
+        assert!(qr::encode("a".repeat(214).as_bytes()).is_empty());
+        assert_eq!(qr::encode("a".repeat(213).as_bytes()).len(), 57);
     }
 
     /// What the user confirmed has to be the review, shown: where a page of the review is on
@@ -4527,7 +4707,7 @@ mod view_model_tests {
             "#######.#...#.##.....###.##.##.################.##..##.##\n"
         ).trim_end()),
         ] {
-            let shown: Vec<String> = qr::encode(payload).iter().map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect()).collect();
+            let shown: Vec<String> = qr::encode(payload.as_bytes()).iter().map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect()).collect();
             assert_eq!(shown.join("\n"), code, "{payload}");
         }
     }

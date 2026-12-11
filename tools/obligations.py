@@ -193,7 +193,9 @@ HW_WORDS = {"sd": "sd", "qrcode": "qr-scanner", "qr": "qr-scanner", "scan": "qr-
 OWN_ANSWER = {"answer": "commands.{what}", "sign": "commands.sign", "review": "commands.sign",
               "sign_message": "commands.signmessage", "show_message": "commands.signmessage",
               "wallet_address": "states.wallet_address", "check_wallet": "commands.addwallet",
-              "mnemonic_is_valid": "commands.backup", "phrase": "states.mnemonic_export"}
+              "mnemonic_is_valid": "commands.backup", "phrase": "states.mnemonic_export",
+              "seed_qr": "states.qr.mnemonic", "bip85": "states.bip85.{what}", "wallet_export": "states.wallet.export.qr",
+              "xpub_export": "states.xpub.show"}
 DRAWN_ROLES = {"title", "note", "message", "progress"}  # rust/model/src/lib.rs, the `("label", role)` arm
 
 
@@ -488,8 +490,10 @@ HOW = {3: "value", 2: "signatures", 1: "shape", 0: "nothing"}
 LEVEL = {"value": 3, "signatures": 2, "shape": 1, "nothing": 0}
 SAID = {"value": "by value", "signatures": "by its signatures", "shape": "by a shape only", "nothing": "not at all"}
 ANSWERED_BY = ("answer", "sign", "sign_message", "wallet_address", "phrase")  # a stand-in that is the answer the host is given
-SHOWN_BY = ("review", "show_message")                                          # a stand-in that is the text of a screen
+SHOWN_BY = ("review", "show_message", "seed_qr", "bip85", "xpub_export")       # a stand-in that is the text of a screen
 BOTH = ("mnemonic_is_valid", "check_wallet")                                   # answered to the host, and shown
+NOT_COMPARED = ("wallet_export",)   # the code of a screen, which no expectation of a story reads: the message of the export is a
+#                                    # fixed sentence and the code is the JSON; `elsewhere` of port/ledger.json says what judges it
 FIXED_ANSWERS = ("error: User cancelled",)   # the answer of a flow the user left: nothing of the computation
 
 
@@ -645,7 +649,8 @@ def build(root: Path = ROOT) -> OrderedDict:
         if here != word:
             raise Refused(f"{notes['journal']}: step {at} of {sid} asks `{here}`, and the journal says `{word}` was asked there: "
                           "record the journal of this tree again (--journal)")
-    unread = sorted({st[1] for stands in journal.values() for st in stands} - {KEY_FIXTURE, *ANSWERED_BY, *SHOWN_BY, *BOTH})
+    unread = sorted({st[1] for stands in journal.values() for st in stands}
+                    - {KEY_FIXTURE, *ANSWERED_BY, *SHOWN_BY, *BOTH, *NOT_COMPARED})
     if unread:
         raise Refused("the journal has a stand-in this tool does not read: " + ", ".join(unread)
                       + ": say in ANSWERED_BY, SHOWN_BY or BOTH of tools/obligations.py what can judge it")

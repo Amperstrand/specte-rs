@@ -44,6 +44,70 @@ pub struct ShownAddress {
     pub policy: String,
 }
 
+/// What the app "Deterministic derivation (BIP-85)" derives from the key of the device
+/// (src/apps/bip85.py): the entry its menu gives and the index the user typed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bip85 {
+    /// A mnemonic of 12, 18 or 24 words (:107-109).
+    Mnemonic(usize),
+    /// A private key as WIF text (:146).
+    Wif,
+    /// A master private key, base58 (:150).
+    Xprv,
+    /// So many bytes of entropy, 16 to 64, as lowercase hex (:167-168).
+    Hex(usize),
+}
+
+impl Bip85 {
+    /// The name of the derivation, as the journal prints it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Bip85::Mnemonic(_) => "mnemonic",
+            Bip85::Wif => "wif",
+            Bip85::Xprv => "xprv",
+            Bip85::Hex(_) => "entropy",
+        }
+    }
+}
+
+/// The form of the code of the recovery phrase, as the menu "Select encoding format" offers
+/// it (src/keystore/ram.py:379).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SeedQr {
+    /// SeedQR (digits): four digits per word.
+    Digits,
+    /// Compact SeedQR (binary): the entropy itself, which is not text.
+    Compact,
+    /// Plaintext: the words.
+    Plaintext,
+}
+
+impl SeedQr {
+    /// The name of the form, as the journal prints it.
+    pub fn name(self) -> &'static str {
+        match self {
+            SeedQr::Digits => "digits",
+            SeedQr::Compact => "compact",
+            SeedQr::Plaintext => "plaintext",
+        }
+    }
+}
+
+/// What the screen of a master public key shows and encodes (`show_xpub`,
+/// src/apps/xpubs/xpubs.py:280-296; `XPubScreen`, src/apps/xpubs/screens.py:8-27): the
+/// account key in its canonical form, the same key in the SLIP-132 form its path calls for,
+/// and the origin that goes before it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShownXpub {
+    /// The account public key with the `xpub` version of the network.
+    pub canonical: String,
+    /// The same key with the SLIP-132 version of its account type; nothing where the path
+    /// has none (taproot, the BIP-44 account), and the legacy draws no switch for it.
+    pub slip132: String,
+    /// `[fingerprint/84h/1h/0h]`: the key origin the device reports.
+    pub origin: String,
+}
+
 /// Why an answer of the device was a stand-in: what it is made of, when nothing computed it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum FallbackKind {
@@ -396,6 +460,41 @@ pub trait Crypto: Send {
     fn fallback_count(&self) -> usize {
         0
     }
+    /// The recovery phrase of the device in the form its code takes (`show_mnemonic`,
+    /// src/keystore/ram.py:386-396): what the screen shows under the code, and the bytes of
+    /// the code, which are not text in the compact form. `Ok(None)` only where nothing is
+    /// known of a key and the flows hold what the legacy shows for the test mnemonic (the
+    /// recorded answers): the screen shows that. A device without a key, or that the user
+    /// locked: an `Err`, and the screen shows nothing. A wallet that does not answer this
+    /// does not get the stand-in: `Err`.
+    fn seed_qr(&self, _form: SeedQr) -> Result<Option<(String, Vec<u8>)>, String> {
+        Err(String::from("not in this build"))
+    }
+    /// What the app of BIP-85 derives from the key of the device at `index`
+    /// (src/apps/bip85.py:106-116, :144-174): the text the screen shows and encodes.
+    /// `Ok(None)` only from the recorded answers, where the flows hold what the legacy
+    /// derives from the test mnemonic. A device without a key, or that the user locked: an
+    /// `Err`, and the screen shows nothing. A wallet that does not answer this does not get
+    /// the stand-in: `Err`.
+    fn bip85(&self, _what: Bip85, _index: u32) -> Result<Option<String>, String> {
+        Err(String::from("not in this build"))
+    }
+    /// The export of a wallet as the legacy encodes it (`export_menu`,
+    /// src/apps/wallets/wallet.py:78-87): `json.dumps` of the descriptor of the first
+    /// branch with its checksum, then the label. `Ok(None)` only from the recorded answers,
+    /// where the flows hold what the legacy encodes for the Default wallet on regtest. A
+    /// wallet the device does not have is an `Err`; a wallet that does not answer this does
+    /// not get the stand-in.
+    fn wallet_export(&self, _wallet: &str) -> Result<Option<String>, String> {
+        Err(String::from("not in this build"))
+    }
+    /// What the screen of a master public key shows for a derivation, with the fingerprint
+    /// of the device in its origin (`show_xpub`, src/apps/xpubs/xpubs.py:280-296).
+    /// `Ok(None)` only from the recorded answers. A derivation the wallet refuses is an
+    /// `Err`, and the screen shows no key.
+    fn xpub_export(&self, _derivation: &str, _network: &str) -> Result<Option<ShownXpub>, String> {
+        Err(String::from("not in this build"))
+    }
     /// The request is over, however it ended (answered, signed, backed out): what was
     /// read for it is forgotten, and nothing is left that a later tap could sign.
     fn cancel(&mut self);
@@ -594,6 +693,33 @@ impl Crypto for VectorCrypto {
             .get("sign")
             .cloned()
             .ok_or_else(|| "error: Unknown error".into())
+    }
+
+    fn seed_qr(&self, form: SeedQr) -> Result<Option<(String, Vec<u8>)>, String> {
+        // no key: the flows hold what the legacy shows for the test mnemonic in each form
+        self.record(FallbackKind::Recorded, "seed_qr", form.name());
+        Ok(None)
+    }
+
+    fn bip85(&self, what: Bip85, _index: u32) -> Result<Option<String>, String> {
+        // no key, no derivation: the flows hold what the legacy derives from the test
+        // mnemonic at index 0
+        self.record(FallbackKind::Recorded, "bip85", what.name());
+        Ok(None)
+    }
+
+    fn wallet_export(&self, wallet: &str) -> Result<Option<String>, String> {
+        // no wallet: the flows hold what the legacy encodes for the Default wallet on
+        // regtest
+        self.record(FallbackKind::Recorded, "wallet_export", wallet);
+        Ok(None)
+    }
+
+    fn xpub_export(&self, derivation: &str, _network: &str) -> Result<Option<ShownXpub>, String> {
+        // the flows hold the forms of the test mnemonic where a story goes, and elsewhere
+        // the screen keeps the one xpub the spec records
+        self.record(FallbackKind::Recorded, "xpub_export", derivation);
+        Ok(None)
     }
 
     fn cancel(&mut self) {}

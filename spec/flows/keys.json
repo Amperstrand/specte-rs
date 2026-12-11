@@ -132,6 +132,7 @@
       "screen": "qr_alert",
       "title": "Derived {{n}}-word mnemonic",
       "note": "index: {{index}}",
+      "message": "{{bip85 value}}",
       "buttons": [
         "Close"
       ],
@@ -141,6 +142,7 @@
       "screen": "qr_with_sd",
       "title": "Derived private key",
       "note": "index: {{index}}",
+      "message": "{{bip85 value}}",
       "buttons": [
         "Save to SD card",
         "Close"
@@ -151,6 +153,7 @@
       "screen": "qr_with_sd",
       "title": "Derived master private key",
       "note": "index: {{index}}",
+      "message": "{{bip85 value}}",
       "buttons": [
         "Save to SD card",
         "Close"
@@ -161,6 +164,7 @@
       "screen": "qr_with_sd",
       "title": "Derived {{bytes}}-byte entropy",
       "note": "index: {{index}}",
+      "message": "{{bip85 value}}",
       "buttons": [
         "Save to SD card",
         "Close"
@@ -744,10 +748,47 @@
       "from": "numeric.bip85_index",
       "do": "key",
       "arg": "",
+      "when": "bip85.item == 0 and (account_input == \"\" or account_input == \"0\")",
+      "to": "bip85.mnemonic",
+      "set": {
+        "index": "$account_input or 0",
+        "bip85 value": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+      },
+      "source": "src/apps/bip85.py:100-116 (QRAlert(title, message=mnemonic, note): the code is the mnemonic). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the words shown and encoded"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 1 and (account_input == \"\" or account_input == \"0\")",
+      "to": "bip85.mnemonic",
+      "set": {
+        "index": "$account_input or 0",
+        "bip85 value": "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox"
+      },
+      "source": "src/apps/bip85.py:100-116. The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the words shown and encoded"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 2 and (account_input == \"\" or account_input == \"0\")",
+      "to": "bip85.mnemonic",
+      "set": {
+        "index": "$account_input or 0",
+        "bip85 value": "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar"
+      },
+      "source": "src/apps/bip85.py:100-116. The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the words shown and encoded"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
       "when": "bip85.item <= 2",
       "to": "bip85.mnemonic",
       "set": {
-        "index": "$account_input or 0"
+        "index": "$account_input or 0",
+        "bip85 value": ""
       },
       "source": "src/apps/bip85.py:100-113"
     },
@@ -758,9 +799,22 @@
       "when": "bip85.item == 5",
       "to": "numeric.bip85_bytes",
       "set": {
-        "index": "$account_input or 0"
+        "index": "$account_input or 0",
+        "bip85 value": ""
       },
       "source": "src/apps/bip85.py:153"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 3 and (account_input == \"\" or account_input == \"0\")",
+      "to": "bip85.wif",
+      "set": {
+        "index": "$account_input or 0",
+        "bip85 value": "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr"
+      },
+      "source": "src/apps/bip85.py:144-147,173-174 (QRWithSD(title, message=res, note): the code is the WIF). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the key shown and encoded"
     },
     {
       "from": "numeric.bip85_index",
@@ -769,9 +823,22 @@
       "when": "bip85.item == 3",
       "to": "bip85.wif",
       "set": {
-        "index": "$account_input or 0"
+        "index": "$account_input or 0",
+        "bip85 value": ""
       },
       "source": "src/apps/bip85.py:144-147,173-174"
+    },
+    {
+      "from": "numeric.bip85_index",
+      "do": "key",
+      "arg": "",
+      "when": "bip85.item == 4 and (account_input == \"\" or account_input == \"0\")",
+      "to": "bip85.xprv",
+      "set": {
+        "index": "$account_input or 0",
+        "bip85 value": "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG"
+      },
+      "source": "src/apps/bip85.py:148-151,173-174 (QRWithSD(title, message=res, note): the code is the xprv). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the key shown and encoded"
     },
     {
       "from": "numeric.bip85_index",
@@ -780,7 +847,8 @@
       "when": "bip85.item == 4",
       "to": "bip85.xprv",
       "set": {
-        "index": "$account_input or 0"
+        "index": "$account_input or 0",
+        "bip85 value": ""
       },
       "source": "src/apps/bip85.py:148-151,173-174"
     },
@@ -788,10 +856,23 @@
       "from": "numeric.bip85_bytes",
       "do": "key",
       "arg": "",
-      "when": "account_input == \"\"",
+      "when": "account_input == \"\" and index == 0",
       "to": "bip85.entropy",
       "set": {
-        "bytes": 32
+        "bytes": 32,
+        "bip85 value": "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45"
+      },
+      "source": "src/apps/bip85.py:161-162,166-174 (an empty entry is 32 bytes; QRWithSD(title, message=res, note): the code is the hex). The value is the legacy simulator's own for the test mnemonic of the spec at index 0 (#198, recorded 2026-12-11): where a wallet holds the key of the device, it derives the bytes"
+    },
+    {
+      "from": "numeric.bip85_bytes",
+      "do": "key",
+      "arg": "",
+      "when": "account_input == \"\" and not index == 0",
+      "to": "bip85.entropy",
+      "set": {
+        "bytes": 32,
+        "bip85 value": ""
       },
       "source": "src/apps/bip85.py:161-162,166,173-174 (an empty entry is 32 bytes); probe 2026-12-06"
     },
@@ -801,7 +882,8 @@
       "arg": "",
       "to": "bip85.entropy",
       "set": {
-        "bytes": "$account_input or 0"
+        "bytes": "$account_input or 0",
+        "bip85 value": ""
       },
       "source": "src/apps/bip85.py:163,166,173-174"
     },

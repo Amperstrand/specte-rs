@@ -2618,8 +2618,10 @@ fn words_that_make_no_key_get_no_prompt() {
     assert_eq!(model.state, "menu.main");
 }
 
-/// Where the wallet holds the words of the device's key, a table that nothing fills shows
-/// no words: the test vector stands in for the device of the recorded answers only.
+/// The table of BIP-85 lists what the app derives from the key, and never the words of
+/// another key: a wallet that holds words and derives nothing shows none (the test vector
+/// stands in for no derivation), and where nothing is known of a key the flow holds what
+/// the legacy derives from the test mnemonic at the index the stories take.
 #[test]
 fn with_a_key_of_the_device_no_table_shows_the_test_vector() {
     let log = Log::default();
@@ -2631,5 +2633,21 @@ fn with_a_key_of_the_device_no_table_shows_the_test_vector() {
         "bip85.mnemonic",
         wallet(&Log::default(), Ok(true), one_input(), true),
     );
-    assert_eq!(model.phrase_for("bip85.mnemonic"), RECORDED);
+    assert_eq!(model.phrase_for("bip85.mnemonic"), "");
+    // the way of the stories, with the recorded answers: 12 words at index 0 are what the
+    // legacy derives from the test mnemonic; at another index nothing is known, and the
+    // words of the test mnemonic itself are not shown in their place
+    let mut model = recorded_at("bip85.menu");
+    model.act(&Action::Click("12-word mnemonic".into())).expect("the entry");
+    model.act(&Action::Key("\u{F00C}".into())).expect("the default index");
+    assert_eq!(model.state, "bip85.mnemonic");
+    assert_eq!(
+        model.phrase_for("bip85.mnemonic"),
+        "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    );
+    let mut model = recorded_at("bip85.menu");
+    model.act(&Action::Click("12-word mnemonic".into())).expect("the entry");
+    model.act(&Action::Digits("1".into())).expect("an index");
+    model.act(&Action::Key("\u{F00C}".into())).expect("the index");
+    assert_eq!(model.phrase_for("bip85.mnemonic"), "");
 }
