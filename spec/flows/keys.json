@@ -1112,7 +1112,7 @@
       "push": null,
       "set": {
         "wallet.type": "$label",
-        "new wallet name": ""
+        "new_wallet_name": ""
       },
       "source": "src/apps/xpubs/xpubs.py:353-377",
       "note": "the screen of the legacy is a new one at every entry (`InputScreen.__init__`, src/gui/screens/input.py:109-135) and starts from its suggestion (src/apps/xpubs/xpubs.py:373), which the model has not: its entry starts empty, whatever was typed on an earlier visit (#84)"
@@ -1123,7 +1123,7 @@
       "arg": "$text",
       "to": "$self",
       "set": {
-        "new wallet name": "$text"
+        "new_wallet_name": "$text"
       },
       "source": "src/gui/screens/input.py:178"
     },
@@ -1131,7 +1131,7 @@
       "from": "wallet.name_input",
       "do": "key",
       "arg": " Done",
-      "when": "new wallet name != ''",
+      "when": "new_wallet_name != ''",
       "to": "wallet.confirm",
       "push": null,
       "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)"

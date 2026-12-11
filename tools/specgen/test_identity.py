@@ -25,7 +25,7 @@ import common  # noqa: E402
 import identity  # noqa: E402
 
 import compile_spec  # noqa: E402
-from specter_harness.spec import SpecError, SpecModel, eval_expr, load_spec  # noqa: E402
+from specter_harness.spec import DEFAULT_VARS, SpecError, SpecModel, eval_expr, load_spec  # noqa: E402
 
 FACTS = {"commit": "f1bdc09", "rows": 272, "keys": 235, "fired": 124, "fired_keys": 119, "no_driver": 14}
 
@@ -86,26 +86,6 @@ class Identity(unittest.TestCase):
 
 
 class DeadRows(unittest.TestCase):
-    def test_done_on_wallet_name_screen_is_dead(self):
-        """The guard names a variable with spaces; both parsers read `new` (not a variable) and drop the rest."""
-        r = one(**{"from": "wallet.name_input", "do": "key"})
-        self.assertEqual(r["from"], "wallet.name_input")
-        self.assertEqual(r["reasons"], ["dead-guard"])
-        self.assertEqual(compile_spec.compile_guard("new wallet name != ''"), ["var", "new"])
-
-    def test_interpreter_agrees_the_done_key_has_no_transition(self):
-        base = {"pin_set": True, "first_boot": False, "network": "regtest", "mnemonic_loaded": True,
-                "wallets": [{"name": "Default"}]}
-        m = model_to([{"do": "click", "label": "Master public keys"},
-                      {"do": "click", "label": "Single key"},
-                      {"do": "click", "label": "Create wallet"},
-                      {"do": "click", "label": "Native Segwit"}], base)
-        m.act({"do": "text", "value": "My wallet"})
-        self.assertEqual(m.vars["new wallet name"], "My wallet")
-        with self.assertRaises(SpecError):
-            m.act({"do": "key", "value": "\uf00c Done"})
-        self.assertEqual(m.state, "wallet.name_input")
-
     def test_identifiers_that_are_not_variables(self):
         save_as = rows(**{"from": "xpubs.save_format", "to": "error"})
         self.assertEqual(len(save_as), 4)
@@ -180,6 +160,86 @@ class LiveRows(unittest.TestCase):
                                                            "attempts_left": 1})
         m.act({"do": "pin", "value": "9999"})
         self.assertEqual(m.state, "alert.critical_wipe")
+
+    def test_done_on_the_wallet_name_screen_is_live(self):
+        """The guard of Done names the variable of the name typed on the screen, and both parsers read
+        it whole: the name has no space in it. With spaces both read `new`, which is not a variable,
+        and the row was dead in both models while the legacy takes the key (#124). Both models
+        take it by a key with the caption of Done. No story fires it yet: the story runners send a
+        key by its first character alone, and the way it is on makes a wallet on the device, which
+        the port refuses by design (rust/crypto/README.md:178). Both models walk the way
+        (test_ways_back.py)."""
+        r = one(**{"from": "wallet.name_input", "to": "wallet.confirm"})
+        self.assertEqual((r["do"], r["arg"], r["when"]), ("key", "\uf00c Done", "new_wallet_name != ''"))
+        self.assertEqual(r["reasons"], [])
+        self.assertTrue(r["live"] and r["selectable"] and r["guard_sat"], r)
+        self.assertEqual(compile_spec.compile_guard(r["when"]), ["!=", ["var", "new_wallet_name"], ["lit", ""]])
+        self.assertEqual(r["stories"], [], "no story walks the way yet")
+
+    def test_the_interpreter_takes_done_once_a_name_is_typed(self):
+        base = {"pin_set": True, "first_boot": False, "network": "regtest", "mnemonic_loaded": True,
+                "wallets": [{"name": "Default"}]}
+        m = model_to([{"do": "click", "label": "Master public keys"},
+                      {"do": "click", "label": "Single key"},
+                      {"do": "click", "label": "Create wallet"},
+                      {"do": "click", "label": "Native Segwit"}], base)
+        # nothing typed: the legacy refuses the key (`min_length=1`, src/apps/xpubs/xpubs.py:376)
+        self.assertIs(eval_expr("new_wallet_name != ''", m.vars, {}), False)
+        with self.assertRaises(SpecError):
+            m.act({"do": "key", "value": "\uf00c Done"})
+        self.assertEqual(m.state, "wallet.name_input")
+        m.act({"do": "text", "value": "My wallet"})
+        self.assertEqual(m.vars["new_wallet_name"], "My wallet")
+        self.assertIs(eval_expr("new_wallet_name != ''", m.vars, {}), True)
+        self.assertIs(common.rust_eval(compile_spec.compile_guard("new_wallet_name != ''"),
+                                       {"new_wallet_name": "My wallet"}, {}), True)
+        shown = m.act({"do": "key", "value": "\uf00c Done"})
+        self.assertEqual((shown["state"], shown["title"]), ("wallet.confirm", 'Add wallet "My wallet"?'))
+
+
+class TheGuardLanguage(unittest.TestCase):
+    """A guard is cut at a space, in both models: a variable with a space in its name cannot be
+    named by one, and both read its first word (#124). The tables keep variables so named, for
+    templates and for the rows that set them; this holds that no guard reads one of them."""
+
+    @staticmethod
+    def guards(spec):
+        """Every text the spec model reads as a guard: of the rows, of the entries of the menus
+        (`specter_harness.spec.menu_items` and `menu_buttons`) and of the stages of the pipelines
+        (`_start_pipeline`)."""
+        out = [t.get("when") for t in spec["transitions"]]
+        out += [it.get(g) for menu in spec["menus"]["menus"].values()
+                for it in menu.get("items", []) + menu.get("then", []) for g in ("when", "enabled_when")]
+        out += [stage.get("when") for pipe in spec["pipelines"].values() for stage in pipe["stages"]]
+        return [g for g in out if g]
+
+    def test_no_guard_names_a_variable_with_a_space_in_its_name(self):
+        spaced = {k for k in DEFAULT_VARS if " " in k}
+        spaced |= {k for t in SPEC["transitions"] for k in (t.get("set") or {}) if " " in k}
+        self.assertIn("seed name", spaced, "the tables keep variables so named")
+        self.assertFalse(any("new wallet name" in k for k in spaced), "the variable of #124 is renamed")
+        guards = self.guards(SPEC)
+        self.assertGreater(len(guards), 100)
+        for guard in guards:
+            for name in spaced:
+                self.assertNotIn(name, guard, f"{name!r} is named by the guard {guard!r}: both models cut a name at a space")
+
+    def test_the_first_word_of_a_spaced_name_is_no_variable(self):
+        """How #124 stayed unseen: `new` alone is read by both models, and is not a variable, so the
+        guard is false whatever the name typed. The tool says so of such a guard, and says of the
+        guard of the tables that a name makes it true."""
+        env = common.GuardEnv(SPEC)
+        cut = compile_spec.compile_guard("new wallet name != ''")
+        self.assertEqual(cut, ["var", "new"])
+        self.assertIs(eval_expr("new wallet name != ''", {"new wallet name": "My wallet"}, {}), False)
+        self.assertIs(common.rust_eval(cut, {"new wallet name": "My wallet"}, {}), False)
+        self.assertIsNone(identity._sat(env.solver, env.sexpr(cut)), "no valuation of the variables makes it true")
+        whole = compile_spec.compile_guard("new_wallet_name != ''")
+        m = identity._sat(env.solver, env.sexpr(whole))
+        self.assertIsNotNone(m, "a name typed makes it true")
+        self.assertNotEqual(env.witness(["new_wallet_name"], m), {"new_wallet_name": ""})
+        self.assertIs(common.evaluate(env.sexpr(whole), env, {"new_wallet_name": "My wallet"}, {}), True)
+        self.assertIs(common.evaluate(env.sexpr(whole), env, {"new_wallet_name": ""}, {}), False)
 
 
 class ModelParity(unittest.TestCase):

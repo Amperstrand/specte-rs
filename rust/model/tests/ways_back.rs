@@ -11,10 +11,8 @@
 //! spec/stories/ways_back_v1.json walks the same ways as the legacy simulator showed them.
 //! What is held here is what a story cannot see: the stack as it was before the detour. Left
 //! out: the name screen entered by the `title` of the address screen, since the model takes no
-//! click on a title; the way back after a delete on flash, since no action of the model takes
-//! the `select` row (the table is held instead, and the spec model walks the way); and the
-//! wallet made at the end of the chain of the master public keys, since the guard of the row
-//! that takes Done names `new wallet name`, a name with spaces that no model reads.
+//! click on a title; and the way back after a delete on flash, since no action of the model
+//! takes the `select` row (the table is held instead, and the spec model walks the way).
 
 use specte_model::*;
 use std::collections::BTreeMap;
@@ -409,6 +407,67 @@ fn the_way_back_from_the_creation_of_a_wallet_shows_the_menu_of_the_keys_once() 
             "one Back reaches the main menu: from the name screen = {name_screen}"
         );
     }
+}
+
+/// A wallet made from the screen of a master public key, the chain walked to its end
+/// (src/apps/xpubs/xpubs.py:378-387, src/apps/wallets/manager.py:671-681): Done on the name
+/// screen is taken once a name is typed and shows the confirmation of the wallet. The row
+/// pushes nothing, so Confirm is back on the menu of the keys once, the wallet made, and one
+/// Back more reaches the main menu. Until #124 the row of Done was one no model took: its
+/// guard named the variable of the name with its spaces.
+#[test]
+fn the_wallet_made_from_the_screen_of_a_key_is_back_on_the_menu_of_the_keys_once() {
+    let mut model = at_the_xpub();
+    let mut made = match model.vars.get("wallets") {
+        Some(Var::List(wallets)) => wallets.clone(),
+        other => panic!("the wallets before: {other:?}"),
+    };
+    click(&mut model, CREATE_WALLET);
+    click(&mut model, "Legacy");
+    // Done with nothing typed: the legacy refuses the key (`min_length=1`), the screen stays
+    let refused = model
+        .act(&Action::Key(DONE.into()))
+        .expect_err("Done with nothing typed");
+    assert!(refused.contains("wallet.name_input"), "{refused}");
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("wallet.name_input", vec!["menu.main", "xpubs.menu"])
+    );
+    model.act(&Action::Text("My wallet".into())).expect("typed");
+    model
+        .act(&Action::Key(DONE.into()))
+        .expect("Done with a name typed");
+    assert_eq!(
+        (
+            model.state.as_str(),
+            model.snapshot().title.as_str(),
+            stack(&model)
+        ),
+        (
+            "wallet.confirm",
+            "Add wallet \"My wallet\"?",
+            vec!["menu.main", "xpubs.menu"]
+        ),
+        "the confirmation puts no entry of its own on the stack"
+    );
+    click(&mut model, "Confirm");
+    made.push("My wallet".into());
+    assert_eq!(
+        model.vars.get("wallets"),
+        Some(&Var::List(made)),
+        "the wallet is made, after the ones there"
+    );
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("xpubs.menu", vec!["menu.main"]),
+        "the menu of the keys is back, once"
+    );
+    click(&mut model, BACK);
+    assert_eq!(
+        (model.state.as_str(), stack(&model)),
+        ("menu.main", vec![]),
+        "one Back reaches the main menu"
+    );
 }
 
 /// The seven rows as the compiled tables hold them, the row of the delete included: a `select`

@@ -160,7 +160,7 @@
   "mnemonic_loaded": false,
   "n": 12,
   "network": "main",
-  "new wallet name": "",
+  "new_wallet_name": "",
   "passphrase": "",
   "pin": null,
   "pin_flow": "setup",
@@ -2954,7 +2954,7 @@
    "note": null,
    "screen": "wallet_confirm",
    "source": "src/apps/wallets/screens.py:173 (ConfirmWalletScreen)",
-   "title": "Add wallet \"{{new wallet name}}\"?",
+   "title": "Add wallet \"{{new_wallet_name}}\"?",
    "with_cancel": false
   },
   "wallet.export": {
@@ -28384,7 +28384,7 @@
    "push": null,
    "set": [
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "wallet_append"
     }
    ],
@@ -31168,7 +31168,7 @@
      "op": "set_from"
     },
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "set",
      "value": ""
     }
@@ -31189,7 +31189,7 @@
    "set": [
     {
      "from": "text",
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "set_from"
     }
    ],
@@ -31210,8 +31210,15 @@
    "source": "src/apps/xpubs/xpubs.py:387 (communicate addwallet)",
    "to": "wallet.confirm",
    "when": [
-    "var",
-    "new"
+    "!=",
+    [
+     "var",
+     "new_wallet_name"
+    ],
+    [
+     "lit",
+     ""
+    ]
    ]
   },
   {
@@ -33556,7 +33563,7 @@
    "push": null,
    "set": [
     {
-     "key": "new wallet name",
+     "key": "new_wallet_name",
      "op": "wallet_append"
     }
    ],

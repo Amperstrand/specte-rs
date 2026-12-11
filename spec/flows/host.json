@@ -413,7 +413,7 @@
       "to": "$pop",
       "host_result": "success",
       "set": {
-        "wallets": "add new wallet name"
+        "wallets": "add new_wallet_name"
       },
       "source": "src/apps/wallets/manager.py:259"
     },

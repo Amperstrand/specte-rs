@@ -129,7 +129,7 @@ def compile_set(assigns: dict | None) -> list[dict]:
             elif val.startswith("remove"):
                 ops.append({"op": "wallet_remove_current", "key": "wallet.name"})
             elif val.startswith("add"):
-                ops.append({"op": "wallet_append", "key": "new wallet name"})
+                ops.append({"op": "wallet_append", "key": "new_wallet_name"})
         elif isinstance(val, str) and val.startswith("$"):
             ops.append({"op": "set_from", "key": key, "from": val[1:]})
         elif isinstance(val, str) and val in ("12 + 6*item for mnemonics", "m/$text"):

@@ -95,7 +95,7 @@
     },
     "wallet.confirm": {
       "screen": "wallet_confirm",
-      "title": "Add wallet \"{{new wallet name}}\"?",
+      "title": "Add wallet \"{{new_wallet_name}}\"?",
       "buttons": [
         "Cancel",
         "Confirm"
@@ -441,7 +441,7 @@
       "arg": "Confirm",
       "to": "$pop",
       "set": {
-        "wallets": "add new wallet name"
+        "wallets": "add new_wallet_name"
       },
       "source": "src/apps/wallets/manager.py:258 (add_wallet)"
     },

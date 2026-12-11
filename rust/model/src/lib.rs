@@ -2293,7 +2293,7 @@ fn first_popup(latest: &Snapshot, first_state: &str, model: &Model, from: usize)
             }
             Some("wallet.confirm") => {
                 let (name, descriptor) = self.host_wallet();
-                self.set("new wallet name", Var::Str(name.clone()));
+                self.set("new_wallet_name", Var::Str(name.clone()));
                 // whether one of the keys is the device's is the wallet's to say; the wallet
                 // of the device is written over only where a popup opens
                 let screen = match self.crypto.check_wallet(&name, &descriptor) {
@@ -4234,14 +4234,28 @@ mod view_model_tests {
         assert_eq!(model.act(&Action::Click("\u{F00C} Done".into())).expect("Done").state, "wallets.list");
         assert_eq!(model.str_var("wallet.name"), "Default");
         // the name of a new wallet: entered by the row that takes the type of the wallet, it starts
-        // empty, and keeps what is typed. (The Done of that screen is a row no model takes today,
-        // its guard being cut at the first space of the name of the variable: #124.)
+        // empty, and keeps what is typed. The Done of that screen is taken once a name is typed and
+        // refused while the entry is empty, as the legacy refuses it (`min_length=1`,
+        // src/apps/xpubs/xpubs.py:376): its guard reads the name of the variable whole, and that
+        // name has no space in it (#124)
         let (mut model, _) = vm_of("xpubs.create_wallet");
-        model.set("new wallet name", Var::Str("Earlier".into()));
+        model.set("new_wallet_name", Var::Str("Earlier".into()));
         model.act(&Action::Click("Native Segwit".into())).expect("the type of the wallet");
-        assert_eq!((model.state.as_str(), model.str_var("new wallet name").as_str()), ("wallet.name_input", ""));
+        assert_eq!((model.state.as_str(), model.str_var("new_wallet_name").as_str()), ("wallet.name_input", ""));
+        let refused = model
+            .act(&Action::Key("\u{F00C} Done".into()))
+            .expect_err("Done with nothing typed");
+        assert!(refused.contains("wallet.name_input"), "{refused}");
+        assert_eq!(model.state, "wallet.name_input");
         model.act(&Action::Text("Savings".into())).expect("typed");
-        assert_eq!((areas_of(&model)[0].0.as_str(), model.str_var("new wallet name").as_str()), ("Savings", "Savings"));
+        assert_eq!((areas_of(&model)[0].0.as_str(), model.str_var("new_wallet_name").as_str()), ("Savings", "Savings"));
+        let shown = model
+            .act(&Action::Key("\u{F00C} Done".into()))
+            .expect("Done with a name typed");
+        assert_eq!(
+            (shown.state.as_str(), shown.title.as_str()),
+            ("wallet.confirm", "Add wallet \"Savings\"?")
+        );
         // the name of a seed: entered by the row that takes the medium, it starts empty; typed, and
         // left with Back, it is empty when it is entered again
         let (mut model, _) = vm_of("storage.media");
