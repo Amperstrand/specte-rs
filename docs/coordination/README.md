@@ -1,7 +1,9 @@
 # Coordination of the lanes (runbook)
 
 The owner appointed a Hermes session as coordinator on 2026-12-07. This file is the runbook
-of that role, so that any later session, and every lane, knows who decides what.
+of that role, so that any later session, and every lane, knows who decides what. Since
+2026-12-11 (10:39Z) the coordinator is the OpenCode session of Herdr pane `w16:p4N`, on the
+owner's word (`docs/windows/2026-12-11-ownership.md`).
 
 ## What the coordinator is
 
@@ -47,7 +49,8 @@ For a pull request whose head is `H`:
    gate passes and the evidence is on the pull request.
 2. In the coordinator's worktree (detached at `origin/main`): `git merge --no-ff H`.
 3. `tools/gate.sh all` there, with a build directory of its own
-   (`CARGO_TARGET_DIR=/root/.cargo-target-specte-coordinator`): the shared
+   (`CARGO_TARGET_DIR=/root/.cargo-target-specte-next` since 2026-12-11;
+   `/root/.cargo-target-specte-coordinator` in the window of 2026-12-10): the shared
    `/root/.cargo-target` lets one checkout's stale artifact fail another's gate
    (`docs/handoff/hermes.md`, decision 8).
 4. Read the gate's own result line, not the exit code of the command around it.
@@ -175,8 +178,8 @@ or another session moved since), it sends one prompt that names what to check an
 nothing about the repository. It never prompts a coordinator that is working, it sends at
 most three prompts twenty minutes apart, and it ends when the coordinator works again.
 
-    python3 tools/coordinator_watch.py status --pane w16:p41
-    python3 tools/coordinator_watch.py watch --pane w16:p41 --until 2026-12-10T18:55:00Z --log build/coord/coordinator-watch.jsonl
+    python3 tools/coordinator_watch.py status --pane w16:p4N
+    python3 tools/coordinator_watch.py watch --pane w16:p4N --until 2026-12-10T18:55:00Z --log build/coord/coordinator-watch.jsonl
 
 - The watch runs beside the window, started by the coordinator or by a lane, and is armed
   again at each wake for as long as the window runs. `herdr agent list` names the pane.
