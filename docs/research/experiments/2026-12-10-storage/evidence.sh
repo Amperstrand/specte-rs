@@ -35,12 +35,13 @@ SUITES=${SUITES:-recorded edges wallet_types ways_back}
 ROOT=$(cd "$HERE/../../../.." && pwd)
 PY=$ROOT/.venv/bin/python
 LOG=$HERE/run-$LABEL.log
-# the log of this run alone: what a run before kept in it goes
-: > "$LOG"
 ceiling_needed
 [ -n "${SPECTER_LEGACY_ROOT:-}" ] || { echo "REFUSED: SPECTER_LEGACY_ROOT is not set (legacy_root.sh makes a root)" >&2; exit 2; }
 cd "$ROOT" || exit 1
 [ -z "$(git status --porcelain)" ] || { echo "REFUSED: the tree has paths not committed:" >&2; git status --porcelain >&2; exit 2; }
+# the log of this run alone: what a run before kept in it goes. After the check of the tree:
+# an emptied log would be a path not committed.
+: > "$LOG"
 FAILED=""
 say() { echo "== $*" | tee -a "$LOG"; }
 # could_not <exit> <step>: a step that did not run, or not under a ceiling, ends the script
