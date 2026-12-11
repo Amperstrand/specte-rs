@@ -129,6 +129,15 @@ left); the real wallet at `3` does not link, 5,856 over. With the review of a tr
 whole and the slide on the page (#144), the real wallet is 1,632,924, 84 and 8,384
 (464,144 left), 12,032 bytes of text more than `main` at `5a200cc` (1,620,892, 84 and
 8,256: 476,176 left).
+With the firmware embedding the part of the spec it reads at boot and not the whole of it
+(#239; `rust/model/src/device_spec.rs`), the real wallet at `"s"` is 1,334,340, 84 and 8,320
+(762,724 left), 531,600 bytes less than `cfab932` (1,865,940, 84 and 8,320: 231,124 left);
+the recorded answers at `"s"` are 474,040, 80 and 7,760 (1,623,024 left), 531,680 less than
+on `cfab932` (1,005,720, 80 and 7,760: 1,091,344 left). The spec the firmware parses is
+141,651 bytes for 672,978: no story (the tests replay them) and no note on where a state, a
+transition or a menu comes from, on one line. On the host the parsed whole spec holds
+3,295,821 bytes of the heap and the part 782,291. The time of the parse on the board is
+not measured for the part (269 ms for the whole at `"s"`).
 
 The flash of the board is 2 MiB (2,097,152 bytes). The figures of the flash are the
 image's, as the firmware says them in `!identity` (`image.bytes`): 8 to 48 bytes more than

@@ -17,6 +17,9 @@
 //! the model one: see [`Clock`] and the constructors [`Model::with_clock`] and
 //! [`Model::with_crypto`]. With the default feature `std` the
 //! model reads the system clock and [`Model::new`] exists.
+//! A build without an operating system embeds only the part of the spec the device reads at
+//! boot, which `build.rs` writes out of the same `spec.json`: the stories are for the tests
+//! ([`SPEC_JSON`], `src/device_spec.rs`).
 //!
 //! The model holds no key: what the host asks of the wallet goes through [`Crypto`], and
 //! the export of the key asks the wallet for its words each time it is drawn. The words
@@ -38,8 +41,17 @@ use serde::Deserialize;
 use serde_json::Value as J;
 use smartcard::Asked;
 
+/// The spec as this build embeds it. A build with an operating system (the simulator, the
+/// tests) embeds `spec.json` whole. A build without one (the firmware) embeds the part the
+/// device reads at boot, which `build.rs` writes out of the same file: no story and no note
+/// on where a state, a transition or a menu comes from (`src/device_spec.rs`).
+#[cfg(not(target_os = "none"))]
 pub const SPEC_JSON: &str = include_str!("../spec.json");
+#[cfg(target_os = "none")]
+pub const SPEC_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/spec.device.json"));
 
+#[cfg(test)]
+mod device_spec;
 mod crypto;
 mod page;
 mod saves;
@@ -54,7 +66,7 @@ pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
 #[cfg(feature = "std")]
 pub use smartcard::{J3R180, J3R180_HEXID, RecordedApplet, RecordedSmartcard};
 
-#[derive(Deserialize, Clone, Debug)]
+#[derive(Deserialize, Clone, Debug, PartialEq)]
 pub struct State {
     pub screen: Option<String>,
     #[serde(default)]
@@ -73,7 +85,7 @@ pub struct State {
     pub with_cancel: bool,
 }
 
-#[derive(Deserialize, Clone, Debug)]
+#[derive(Deserialize, Clone, Debug, PartialEq)]
 pub struct MenuItem {
     #[serde(default)]
     pub repeat: Option<String>,
@@ -91,7 +103,7 @@ pub struct MenuItem {
     pub enabled_when: Option<J>,
 }
 
-#[derive(Deserialize, Clone, Debug)]
+#[derive(Deserialize, Clone, Debug, PartialEq)]
 pub struct Menu {
     #[serde(default)]
     pub title: Option<String>,
@@ -103,7 +115,7 @@ pub struct Menu {
     pub back: Option<J>,
 }
 
-#[derive(Deserialize, Clone, Debug)]
+#[derive(Deserialize, Clone, Debug, PartialEq)]
 pub struct Transition {
     pub from: String,
     #[serde(rename = "do", default)]
@@ -162,6 +174,8 @@ pub struct Spec {
     pub theme: J,
     #[serde(default)]
     pub templates: BTreeMap<String, J>,
+    /// The user stories, which the tests replay. A firmware embeds none of them.
+    #[serde(default)]
     pub stories: Vec<Story>,
     /// What the spec records of its test mnemonic (`test_mnemonic` of the stories: the phrase,
     /// the fingerprint, the one xpub it holds, and what its screens of a master public key

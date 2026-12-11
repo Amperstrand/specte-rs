@@ -16,3 +16,7 @@ std = ["serde/std", "serde_json/std"]
 [dependencies]
 serde = { version = "1", default-features = false, features = ["derive"] }
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
+
+# `build.rs` writes the part of the spec a build without an operating system embeds.
+[build-dependencies]
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
