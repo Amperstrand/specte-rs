@@ -1,9 +1,10 @@
 # The code the legacy draws, moment by moment: the evidence of #198, #199 and #200
 
 The lane `qr2` (2026-12-11), on `ai-legion-small`. The port drew no code on thirteen moments
-(#198), a bare key on the screens of master public keys (#199), and its encoder held 213 bytes
+(#198), a bare key on the screens of master public keys (#199), and its encoder holds 213 bytes
 (#200). Each section keeps what was measured, with the files it was read from; a number is in a
-table here only where a file of this directory holds it.
+table here only where a file of this directory holds it. #198 and #199 are done on the branch;
+#200 is not: its section says what was read, and what was not.
 
 The tool is `rust/board/tools/qr_payloads.py`. It walks the stories of
 `spec/stories/qr_payloads_v1.json` (and a walk kept for it alone,
@@ -175,6 +176,73 @@ What stays open:
   the commit of #198, 0 closed: the nine stories pass on the stand-in `xpub_export`, and the two
   rows).
 - The card of a code on the legacy says "Click to expand." and a finger on the code makes it
-  full screen (`src/gui/components/qrcode.py:206-240`); the port's card has neither
+  full screen (`toggle_fullscreen`, `update_note`, src/gui/components/qrcode.py:209-243);
+  the port's card has neither
   (`199/pictures/legacy/` beside `199/pictures/port/`). Not of #198, #199 or #200: an issue of
   its own.
+- After the merges of `main` (at `a8fb90c`, then at `2fc4e42`, the card), on the loopback of the
+  merged tree against the recording of the legacy above: 26 `equal`, 3 `none on either`, the
+  texts of the legacy on the 29 (`199/port-merged.json`, `199/verdicts-merged.json`,
+  `199/port-merged.log`).
+
+## The atlas of #202 on the branch
+
+`rust/board/tools/qr_evidence.py` (on `main` with #202) decodes every code of the port twice and
+judges it against an expectation made with the legacy's own `embit`. Its atlas on `main`
+(`docs/research/experiments/2026-12-10-qr-evidence/atlas.json`) and the same tool on the loopback
+of the branch at `5967577`, the merge of `main` at `2fc4e42` (`202/atlas.json`, `202/port.json`,
+`202/port.log`, `202/table.md`, the pictures under `202/pictures/`):
+
+| the port | on `main` | on the branch |
+|---|---|---|
+| the eight screens of a master public key (`xpub.*`) | 8 `different` | 8 `equal` |
+| the thirteen moments of #198 (`wallet.export`, `mnemonic.*`, `mnemonic24.*`, `bip85.*`) | 13 `no code` | 13 `equal` |
+| the three addresses | 3 `equal` | 3 `equal` |
+| `tx.signed` (the signed PSBT as a code, #201) | `no code` | `no code` |
+| `sd.psbt.text`, `sd.psbt.crypto`, `sd.psbt.bcur` (the card) | `not reachable` on the loopback | `not reachable` on the loopback |
+| `blinding.key` (Liquid only) | `not reachable` on regtest | `not reachable` on regtest |
+
+29 moments: 24 `equal` where `main` had 3; the oracle is `equal` on 25. The tool has no moment
+after a finger on a switch, nor for Multisig Nested Segwit or another account: those are the
+sixteen moments of the section above.
+
+## The firmware
+
+`firmware-size.txt`: `arm-none-eabi-size` on the firmware built with the wallet, in release.
+
+| | text | data | bss | left in the flash |
+|---|---|---|---|---|
+| `main` at `2fc4e42` | 1,740,840 | 84 | 8,400 | 356,228 |
+| the branch at `5967577` | 1,847,484 | 84 | 8,480 | 249,584 |
+
+106,644 bytes of text more, 96,404 of them in `.rodata`: the firmware embeds the compiled spec
+whole (`SPEC_JSON`, `rust/model/src/lib.rs`), stories and rows with the legacy's literals, and it
+went from 564,056 to 659,967 bytes with the nineteen stories and the twenty-six rows of this
+branch. That is how `main` is built; it is said here because the flash has 2 MiB, and
+`rust/board/README.md` names 150 KB as the line where the next lever (`opt-level = "z"`) is pulled.
+
+## #200. Not done here: what was read
+
+The encoder of the port is as it was: code of the port's own, byte mode at level M with mask 0,
+versions 1 to 10, 213 bytes (`mod qr` of `rust/model/src/lib.rs`; its tests still say so).
+
+- `qrcodegen-no-heap` 1.8.1 is in the registry of this host (the cache of cargo, SHA-256
+  `d0e2c0bf…`). It is `no_std` and forbids `unsafe` code, and owns no memory: `encode_binary`
+  takes two slices of the caller, each at least `Version::MAX.buffer_len()`, which is 3,918 bytes
+  for version 40 (two slices, 7,836 bytes) for the data with its temporary space and for the
+  modules. Where the port would keep them, the stack of the task of the firmware or its heap in
+  the SDRAM, is the first decision of that unit.
+- The legacy draws through `lvqr.QRCode` (`src/gui/components/qrcode.py:42`), LVGL's generator,
+  and caps a code by what its encoder holds, up to the width of its screen (`QR_SIZES`,
+  `QR_VERSION = 10`, `MAX_SIZE`, `qrcode.py:22-30`), before it cuts the payload in frames; the
+  C source of `lvqr` was not read.
+- The firmware puts its main stack at the top of the 320 KiB of RAM (`_stack_start`,
+  `rust/board/firmware/memory.x`); how its tasks are stacked was not read to the end.
+- Not measured, and not guessed: the time of an encode, the stack an encode takes on the board,
+  and the smallest module a scanner reads (the rig, #57). The smallest module both decoders read
+  so far is 5 px (the atlas of #202); nothing smaller was tried.
+
+The three steps of the issue stand: the crate behind the same `QrVm`, with a test for a payload
+of 356 bytes; a floor for the module in pixels and a screen that says so when a code cannot be
+drawn large enough; and what `qr_evidence.py port --only tx.signed` shows then, which waits for
+#201 too, since no path of the port gives that screen its payload today.
