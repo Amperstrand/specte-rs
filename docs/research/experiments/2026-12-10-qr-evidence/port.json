@@ -1,6 +1,6 @@
 {
- "began": "2026-12-11T00:03:08Z",
- "ended": "2026-12-11T00:03:23Z",
+ "began": "2026-12-11T00:52:44Z",
+ "ended": "2026-12-11T00:52:58Z",
  "moments": [
   {
    "moment": "xpub.single",
@@ -146,7 +146,6 @@
     },
     "agree": "agree"
    },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -176,7 +175,8 @@
      "click",
      "Single key"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "xpub.native",
@@ -322,7 +322,6 @@
     },
     "agree": "agree"
    },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -356,7 +355,8 @@
      "click",
      "Single Native Segwit\nm/84h/1h/0h"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "xpub.taproot",
@@ -502,7 +502,6 @@
     },
     "agree": "agree"
    },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -536,7 +535,8 @@
      "click",
      "Single Taproot\nm/86h/1h/0h"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "xpub.nested",
@@ -682,7 +682,6 @@
     },
     "agree": "agree"
    },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -716,7 +715,8 @@
      "click",
      "Single Nested Segwit\nm/49h/1h/0h"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "xpub.multisig",
@@ -862,7 +862,6 @@
     },
     "agree": "agree"
    },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -892,7 +891,8 @@
      "click",
      "Multisig"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "xpub.custom",
@@ -1038,7 +1038,6 @@
     },
     "agree": "agree"
    },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -1116,7 +1115,8 @@
      "key",
      ""
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "xpub.words24",
@@ -1262,7 +1262,6 @@
     },
     "agree": "agree"
    },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -1292,7 +1291,8 @@
      "click",
      "Single key"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "xpub.generated",
@@ -1323,8 +1323,8 @@
    },
    "png": {
     "file": "port-xpub.generated.png",
-    "bytes": 8973,
-    "sha256": "460272cff447323e"
+    "bytes": 9150,
+    "sha256": "f0b887b019db39fc"
    },
    "template_has_qr_row": true,
    "decoded": {
@@ -1333,8 +1333,8 @@
      "version": "0.23.93",
      "found": [
       {
-       "text": "tpubDCC1biiUAKqF2DznUJd53u4hVPgHRJqLYPeMbGGV6Re4iGY72i9DS1o5Knxq6veH8XQaPjG34NBWiowVPjc7icD6oRT7spvSeDiSiqDbA8t",
-       "hex": "747075624443433162696955414b714632447a6e554a64353375346856506748524a714c5950654d6247475636526534694759373269394453316f354b6e78713676654838585161506a4733344e4257696f7756506a6337696344366f525437737076536544695369714462413874"
+       "text": "tpubDDktiSuGYp8DQG8KD4SyQXXVd3DakZpBrLkvwxSssf2X5hfRGoyBFM7XMyh4FrTmgPr5kZnKDiGaiTk2N4UkcpJ3w3irEuZxduSCyzjwyps",
+       "hex": "7470756244446b7469537547597038445147384b4434537951585856643344616b5a7042724c6b76777853737366325835686652476f7942464d37584d7968344672546d675072356b5a6e4b4469476169546b324e34556b63704a337733697245755a7864755343797a6a77797073"
       }
      ],
      "error": null
@@ -1345,8 +1345,8 @@
      "harder": false,
      "found": [
       {
-       "text": "tpubDCC1biiUAKqF2DznUJd53u4hVPgHRJqLYPeMbGGV6Re4iGY72i9DS1o5Knxq6veH8XQaPjG34NBWiowVPjc7icD6oRT7spvSeDiSiqDbA8t",
-       "hex": "747075624443433162696955414b714632447a6e554a64353375346856506748524a714c5950654d6247475636526534694759373269394453316f354b6e78713676654838585161506a4733344e4257696f7756506a6337696344366f525437737076536544695369714462413874",
+       "text": "tpubDDktiSuGYp8DQG8KD4SyQXXVd3DakZpBrLkvwxSssf2X5hfRGoyBFM7XMyh4FrTmgPr5kZnKDiGaiTk2N4UkcpJ3w3irEuZxduSCyzjwyps",
+       "hex": "7470756244446b7469537547597038445147384b4434537951585856643344616b5a7042724c6b76777853737366325835686652476f7942464d37584d7968344672546d675072356b5a6e4b4469476169546b324e34556b63704a337733697245755a7864755343797a6a77797073",
        "version": "7",
        "ec_level": "M",
        "mask": 0,
@@ -1401,8 +1401,8 @@
    },
    "crop": {
     "file": "port-xpub.generated-card.png",
-    "bytes": 2326,
-    "sha256": "62568bb305d0dc41"
+    "bytes": 2344,
+    "sha256": "15976ae82ba3dcc3"
    },
    "crop_decoded": {
     "zbar": {
@@ -1410,8 +1410,8 @@
      "version": "0.23.93",
      "found": [
       {
-       "text": "tpubDCC1biiUAKqF2DznUJd53u4hVPgHRJqLYPeMbGGV6Re4iGY72i9DS1o5Knxq6veH8XQaPjG34NBWiowVPjc7icD6oRT7spvSeDiSiqDbA8t",
-       "hex": "747075624443433162696955414b714632447a6e554a64353375346856506748524a714c5950654d6247475636526534694759373269394453316f354b6e78713676654838585161506a4733344e4257696f7756506a6337696344366f525437737076536544695369714462413874"
+       "text": "tpubDDktiSuGYp8DQG8KD4SyQXXVd3DakZpBrLkvwxSssf2X5hfRGoyBFM7XMyh4FrTmgPr5kZnKDiGaiTk2N4UkcpJ3w3irEuZxduSCyzjwyps",
+       "hex": "7470756244446b7469537547597038445147384b4434537951585856643344616b5a7042724c6b76777853737366325835686652476f7942464d37584d7968344672546d675072356b5a6e4b4469476169546b324e34556b63704a337733697245755a7864755343797a6a77797073"
       }
      ],
      "error": null
@@ -1422,8 +1422,8 @@
      "harder": false,
      "found": [
       {
-       "text": "tpubDCC1biiUAKqF2DznUJd53u4hVPgHRJqLYPeMbGGV6Re4iGY72i9DS1o5Knxq6veH8XQaPjG34NBWiowVPjc7icD6oRT7spvSeDiSiqDbA8t",
-       "hex": "747075624443433162696955414b714632447a6e554a64353375346856506748524a714c5950654d6247475636526534694759373269394453316f354b6e78713676654838585161506a4733344e4257696f7756506a6337696344366f525437737076536544695369714462413874",
+       "text": "tpubDDktiSuGYp8DQG8KD4SyQXXVd3DakZpBrLkvwxSssf2X5hfRGoyBFM7XMyh4FrTmgPr5kZnKDiGaiTk2N4UkcpJ3w3irEuZxduSCyzjwyps",
+       "hex": "7470756244446b7469537547597038445147384b4434537951585856643344616b5a7042724c6b76777853737366325835686652476f7942464d37584d7968344672546d675072356b5a6e4b4469476169546b324e34556b63704a337733697245755a7864755343797a6a77797073",
        "version": "7",
        "ec_level": "M",
        "mask": 0,
@@ -1437,9 +1437,6 @@
      "error": null
     },
     "agree": "agree"
-   },
-   "found": {
-    "generated": "decrease canal click indoor taste merry equip tribe atom behave blouse actress"
    },
    "steps": [
     [
@@ -1470,6 +1467,12 @@
      "click",
      "Single key"
     ]
+   ],
+   "found": {
+    "generated": "power please nuclear identify reform utility into flock medal pill exile pluck"
+   },
+   "words_pictures": [
+    "port-xpub.generated-words.png"
    ]
   },
   {
@@ -1617,7 +1620,6 @@
     },
     "agree": "agree"
    },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -1647,7 +1649,8 @@
      "click",
      "Default"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "address.1",
@@ -1794,7 +1797,6 @@
     },
     "agree": "agree"
    },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -1828,7 +1830,8 @@
      "click",
      ""
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "address.2",
@@ -1975,7 +1978,6 @@
     },
     "agree": "agree"
    },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -2013,7 +2015,8 @@
      "click",
      ""
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "wallet.export",
@@ -2051,7 +2054,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -2074,29 +2077,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "crop": {
-    "file": "port-wallet.export-card.png",
-    "bytes": 1099,
-    "sha256": "ae7e91ce50e3f206"
-   },
-   "crop_decoded": {
-    "zbar": {
-     "decoder": "zbarimg",
-     "version": "0.23.93",
-     "found": [],
-     "error": null
-    },
-    "zxing": {
-     "decoder": "zxing-cpp",
-     "version": "3.2.2",
-     "harder": false,
-     "found": [],
-     "error": null,
-     "harder_tried": true
-    },
-    "agree": "both read nothing"
-   },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -2138,7 +2118,8 @@
      "click",
      "Show QR code"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "mnemonic.plain",
@@ -2177,7 +2158,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -2200,29 +2181,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "crop": {
-    "file": "port-mnemonic.plain-card.png",
-    "bytes": 1099,
-    "sha256": "ae7e91ce50e3f206"
-   },
-   "crop_decoded": {
-    "zbar": {
-     "decoder": "zbarimg",
-     "version": "0.23.93",
-     "found": [],
-     "error": null
-    },
-    "zxing": {
-     "decoder": "zxing-cpp",
-     "version": "3.2.2",
-     "harder": false,
-     "found": [],
-     "error": null,
-     "harder_tried": true
-    },
-    "agree": "both read nothing"
-   },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -2268,7 +2226,8 @@
      "click",
      "Plaintext"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "mnemonic.seedqr",
@@ -2307,7 +2266,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -2330,29 +2289,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "crop": {
-    "file": "port-mnemonic.seedqr-card.png",
-    "bytes": 1099,
-    "sha256": "ae7e91ce50e3f206"
-   },
-   "crop_decoded": {
-    "zbar": {
-     "decoder": "zbarimg",
-     "version": "0.23.93",
-     "found": [],
-     "error": null
-    },
-    "zxing": {
-     "decoder": "zxing-cpp",
-     "version": "3.2.2",
-     "harder": false,
-     "found": [],
-     "error": null,
-     "harder_tried": true
-    },
-    "agree": "both read nothing"
-   },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -2398,7 +2334,8 @@
      "click",
      "SeedQR (digits)"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "mnemonic.compact",
@@ -2437,7 +2374,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -2460,29 +2397,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "crop": {
-    "file": "port-mnemonic.compact-card.png",
-    "bytes": 1099,
-    "sha256": "ae7e91ce50e3f206"
-   },
-   "crop_decoded": {
-    "zbar": {
-     "decoder": "zbarimg",
-     "version": "0.23.93",
-     "found": [],
-     "error": null
-    },
-    "zxing": {
-     "decoder": "zxing-cpp",
-     "version": "3.2.2",
-     "harder": false,
-     "found": [],
-     "error": null,
-     "harder_tried": true
-    },
-    "agree": "both read nothing"
-   },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -2528,7 +2442,8 @@
      "click",
      "Compact SeedQR (binary)"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "mnemonic24.plain",
@@ -2567,7 +2482,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -2590,29 +2505,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "crop": {
-    "file": "port-mnemonic24.plain-card.png",
-    "bytes": 1099,
-    "sha256": "ae7e91ce50e3f206"
-   },
-   "crop_decoded": {
-    "zbar": {
-     "decoder": "zbarimg",
-     "version": "0.23.93",
-     "found": [],
-     "error": null
-    },
-    "zxing": {
-     "decoder": "zxing-cpp",
-     "version": "3.2.2",
-     "harder": false,
-     "found": [],
-     "error": null,
-     "harder_tried": true
-    },
-    "agree": "both read nothing"
-   },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -2658,7 +2550,116 @@
      "click",
      "Plaintext"
     ]
-   ]
+   ],
+   "found": {}
+  },
+  {
+   "moment": "mnemonic24.seedqr",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_alert",
+    "screen": "QRAlert",
+    "title": "Your mnemonic as QR code",
+    "note": "",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Toggle transcribe",
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-mnemonic24.seedqr.png",
+    "bytes": 3620,
+    "sha256": "66381883f8d47036"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": ""
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<24 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Settings"
+    ],
+    [
+     "click",
+     "Show recovery phrase"
+    ],
+    [
+     "click",
+     "Confirm"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Show as QR code"
+    ],
+    [
+     "click",
+     "SeedQR (digits)"
+    ]
+   ],
+   "found": {}
   },
   {
    "moment": "mnemonic24.compact",
@@ -2697,7 +2698,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -2720,29 +2721,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "crop": {
-    "file": "port-mnemonic24.compact-card.png",
-    "bytes": 1099,
-    "sha256": "ae7e91ce50e3f206"
-   },
-   "crop_decoded": {
-    "zbar": {
-     "decoder": "zbarimg",
-     "version": "0.23.93",
-     "found": [],
-     "error": null
-    },
-    "zxing": {
-     "decoder": "zxing-cpp",
-     "version": "3.2.2",
-     "harder": false,
-     "found": [],
-     "error": null,
-     "harder_tried": true
-    },
-    "agree": "both read nothing"
-   },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -2788,7 +2766,8 @@
      "click",
      "Compact SeedQR (binary)"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "bip85.mnemonic12",
@@ -2826,7 +2805,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -2849,29 +2828,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "crop": {
-    "file": "port-bip85.mnemonic12-card.png",
-    "bytes": 1099,
-    "sha256": "ae7e91ce50e3f206"
-   },
-   "crop_decoded": {
-    "zbar": {
-     "decoder": "zbarimg",
-     "version": "0.23.93",
-     "found": [],
-     "error": null
-    },
-    "zxing": {
-     "decoder": "zxing-cpp",
-     "version": "3.2.2",
-     "harder": false,
-     "found": [],
-     "error": null,
-     "harder_tried": true
-    },
-    "agree": "both read nothing"
-   },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -2909,7 +2865,8 @@
      "click",
      "Show QR code"
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "bip85.mnemonic24",
@@ -2947,7 +2904,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -2970,29 +2927,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "crop": {
-    "file": "port-bip85.mnemonic24-card.png",
-    "bytes": 1099,
-    "sha256": "ae7e91ce50e3f206"
-   },
-   "crop_decoded": {
-    "zbar": {
-     "decoder": "zbarimg",
-     "version": "0.23.93",
-     "found": [],
-     "error": null
-    },
-    "zxing": {
-     "decoder": "zxing-cpp",
-     "version": "3.2.2",
-     "harder": false,
-     "found": [],
-     "error": null,
-     "harder_tried": true
-    },
-    "agree": "both read nothing"
-   },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -3030,7 +2964,107 @@
      "click",
      "Show QR code"
     ]
-   ]
+   ],
+   "found": {}
+  },
+  {
+   "moment": "bip85.mnemonic18",
+   "side": "port",
+   "reached": true,
+   "identity": {
+    "board": "loopback",
+    "crypto": "specte-wallet",
+    "entropy": "host-urandom",
+    "event": "identity",
+    "renderer": "embedded-graphics",
+    "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+    "version": "0.1.0",
+    "wallet": true
+   },
+   "screen": {
+    "template": "qr_alert",
+    "screen": "QRAlert",
+    "title": "Derived 18-word mnemonic",
+    "note": "index: 0",
+    "message": "",
+    "labels": [],
+    "buttons": [
+     "Close"
+    ]
+   },
+   "png": {
+    "file": "port-bip85.mnemonic18.png",
+    "bytes": 3170,
+    "sha256": "b8f394267d31f6b8"
+   },
+   "template_has_qr_row": true,
+   "decoded": {
+    "zbar": {
+     "decoder": "zbarimg",
+     "version": "0.23.93",
+     "found": [],
+     "error": ""
+    },
+    "zxing": {
+     "decoder": "zxing-cpp",
+     "version": "3.2.2",
+     "harder": false,
+     "found": [],
+     "error": null,
+     "harder_tried": true
+    },
+    "agree": "both read nothing"
+   },
+   "geometry": {
+    "template_box": [
+     65,
+     80,
+     415,
+     430
+    ],
+    "card": null,
+    "code": false,
+    "why": "no white card is drawn on the panel"
+   },
+   "steps": [
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "pin",
+     "1234"
+    ],
+    [
+     "click",
+     "Enter recovery phrase"
+    ],
+    [
+     "mnemonic",
+     "<12 words>"
+    ],
+    [
+     "click",
+     " Done"
+    ],
+    [
+     "click",
+     "Deterministic derivation (BIP-85)"
+    ],
+    [
+     "click",
+     "18-word mnemonic"
+    ],
+    [
+     "key",
+     ""
+    ],
+    [
+     "click",
+     "Show QR code"
+    ]
+   ],
+   "found": {}
   },
   {
    "moment": "bip85.wif",
@@ -3069,7 +3103,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -3092,29 +3126,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "crop": {
-    "file": "port-bip85.wif-card.png",
-    "bytes": 1099,
-    "sha256": "ae7e91ce50e3f206"
-   },
-   "crop_decoded": {
-    "zbar": {
-     "decoder": "zbarimg",
-     "version": "0.23.93",
-     "found": [],
-     "error": null
-    },
-    "zxing": {
-     "decoder": "zxing-cpp",
-     "version": "3.2.2",
-     "harder": false,
-     "found": [],
-     "error": null,
-     "harder_tried": true
-    },
-    "agree": "both read nothing"
-   },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -3148,7 +3159,8 @@
      "key",
      ""
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "bip85.xprv",
@@ -3187,7 +3199,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -3210,29 +3222,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "crop": {
-    "file": "port-bip85.xprv-card.png",
-    "bytes": 1099,
-    "sha256": "ae7e91ce50e3f206"
-   },
-   "crop_decoded": {
-    "zbar": {
-     "decoder": "zbarimg",
-     "version": "0.23.93",
-     "found": [],
-     "error": null
-    },
-    "zxing": {
-     "decoder": "zxing-cpp",
-     "version": "3.2.2",
-     "harder": false,
-     "found": [],
-     "error": null,
-     "harder_tried": true
-    },
-    "agree": "both read nothing"
-   },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -3266,7 +3255,8 @@
      "key",
      ""
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "bip85.entropy32",
@@ -3305,7 +3295,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -3328,29 +3318,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "crop": {
-    "file": "port-bip85.entropy32-card.png",
-    "bytes": 1099,
-    "sha256": "ae7e91ce50e3f206"
-   },
-   "crop_decoded": {
-    "zbar": {
-     "decoder": "zbarimg",
-     "version": "0.23.93",
-     "found": [],
-     "error": null
-    },
-    "zxing": {
-     "decoder": "zxing-cpp",
-     "version": "3.2.2",
-     "harder": false,
-     "found": [],
-     "error": null,
-     "harder_tried": true
-    },
-    "agree": "both read nothing"
-   },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -3388,7 +3355,8 @@
      "key",
      ""
     ]
-   ]
+   ],
+   "found": {}
   },
   {
    "moment": "tx.signed",
@@ -3443,13 +3411,8 @@
      }
     ],
     "screens_of_a_qr_template": [],
-    "answer_bytes": 592
-   },
-   "core": {
-    "complete": true,
-    "mempool": true,
-    "txid": "70f5d477b8f9025e1a2720d9e3341266689c9bea93b7823135f71e8614291a0a",
-    "confirmations": 1
+    "answer_bytes": 592,
+    "answer": "cHNidP8BAHECAAAAAYqCXjKTuBc0gr4ni/NEmEEP5fMojKC6X+9VP4cpxOJaAAAAAAD9////AoCWmAAAAAAAFgAUfwbgMR/PTb/Tnb3GqndmCsyuE7dzWWICAAAAABYAFBfYg6bv1EROVp/3hCcp2G8YVGW3AAAAAAABAHECAAAAAU8pkH7ZvcivTkkvmRqFEFEh0YEFV8oHwObtUlzwQS4MAAAAAAD9////AoDw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKHzAAsnAQAAABYAFCsHHsTKg7q55Y0Fjko60m+9kx39ZQAAAAEBH4Dw+gIAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEiAgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGUgwRQIhAIsmuCaKYhCDPrgSmMBhwJzfEm0mRh1gCt2yEI+HmW02AiAn4PV8j1e+SQn6KkdCiQi9fA/Y+fFVBTY5yi2m0A1CcAEiBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAAAA="
    },
    "screen": {
     "template": "menu",
@@ -3483,7 +3446,7 @@
      "decoder": "zbarimg",
      "version": "0.23.93",
      "found": [],
-     "error": null
+     "error": ""
     },
     "zxing": {
      "decoder": "zxing-cpp",
@@ -3501,7 +3464,6 @@
     "code": false,
     "why": "no white card is drawn on the panel"
    },
-   "found": {},
    "steps": [
     [
      "pin",
@@ -3526,31 +3488,47 @@
     [
      "sign"
     ]
-   ]
+   ],
+   "found": {},
+   "core": {
+    "complete": true,
+    "mempool": true,
+    "txid": "8f2afea0d097db90ecfe1270f54f10012e999042432093937cea0f13cabdcfd2",
+    "confirmations": 1
+   },
+   "against": {
+    "format": null,
+    "compared": false,
+    "why": "nothing was read"
+   }
   },
   {
    "moment": "sd.psbt.text",
    "side": "port",
    "reached": false,
-   "why": "not reached on the loopback: it has no card, so `Open SD card file` answers `Host error: No matching files found on the SD card` (the card is #172, the lane `storage`)"
+   "attempted": false,
+   "why": "not reachable on the loopback: it has no card, so `Open SD card file` answers `Host error: No matching files found on the SD card` (the card is #172, the lane `storage`)"
   },
   {
    "moment": "sd.psbt.crypto",
    "side": "port",
    "reached": false,
-   "why": "not reached on the loopback: it has no card, so `Open SD card file` answers `Host error: No matching files found on the SD card` (the card is #172, the lane `storage`)"
+   "attempted": false,
+   "why": "not reachable on the loopback: it has no card, so `Open SD card file` answers `Host error: No matching files found on the SD card` (the card is #172, the lane `storage`)"
   },
   {
    "moment": "sd.psbt.bcur",
    "side": "port",
    "reached": false,
-   "why": "not reached on the loopback: it has no card, so `Open SD card file` answers `Host error: No matching files found on the SD card` (the card is #172, the lane `storage`)"
+   "attempted": false,
+   "why": "not reachable on the loopback: it has no card, so `Open SD card file` answers `Host error: No matching files found on the SD card` (the card is #172, the lane `storage`)"
   },
   {
    "moment": "blinding.key",
    "side": "port",
    "reached": false,
-   "why": "not reached on regtest: the button is on the Liquid networks only (src/apps/blindingkeys/app.py:26-28)"
+   "attempted": false,
+   "why": "not reachable on regtest: the button is on the Liquid networks only (src/apps/blindingkeys/app.py:26-29)"
   }
  ]
 }

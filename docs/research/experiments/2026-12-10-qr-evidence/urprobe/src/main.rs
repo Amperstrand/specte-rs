@@ -2,14 +2,18 @@
 //! `sd.psbt.crypto` and `sd.psbt.bcur`) through the decoder of gm65-scanner 0.2.0: does the crate
 //! of the organization put the PSBT together from them?
 //!
-//!     cargo run -q < frames.txt      (frames on stdin, one per line; the output is urprobe.out.txt)
+//!     cd urprobe && cargo run -q < frames.txt
+//!
+//! `Cargo.toml` names the crate by its path: put the checkout of Amperstrand/gm65-scanner there
+//! (the crate is not on crates.io under that name on 2026-12-11). The frames are on stdin, one a
+//! line; a line that starts with `#` is not a frame. The output of 2026-12-11 is `urprobe.out.txt`.
 use gm65_scanner::decoder::{classify_payload, parse_ur_fragment, UrDecoder};
 
 fn main() {
     use std::io::Read;
     let mut text = String::new();
     std::io::stdin().read_to_string(&mut text).unwrap();
-    let frames: Vec<&str> = text.lines().filter(|line| !line.trim().is_empty()).collect();
+    let frames: Vec<&str> = text.lines().filter(|line| !line.trim().is_empty() && !line.starts_with('#')).collect();
     let mut decoder = UrDecoder::new();
     let mut parsed_count = 0;
     for frame in &frames {

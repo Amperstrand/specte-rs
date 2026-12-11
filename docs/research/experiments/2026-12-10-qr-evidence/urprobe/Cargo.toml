@@ -1,3 +1,5 @@
+# The path of the crate is the one line to edit: a checkout of Amperstrand/gm65-scanner.
+
 [package]
 name = "urprobe"
 version = "0.1.0"

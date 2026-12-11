@@ -1,14 +1,14 @@
-# the output of urprobe on the eleven frames of atlas.json (gm65-scanner 0.2.0 at 4af8c1b, 2026-12-11)
-# the frames themselves are in atlas.json: sd.psbt.crypto (its frames, in order) and sd.psbt.bcur
-UR:CRYPTO-PSBT/1-2/LPADAOCFADBTCYGTJ PlainText parsed=false
-UR:CRYPTO-PSBT/2-2/LPAOAOCFADBTCYGTJ PlainText parsed=false
-UR:CRYPTO-PSBT/4-2/LPAAAOCFADBTCYGTJ PlainText parsed=false
-UR:CRYPTO-PSBT/5-2/LPAHAOCFADBTCYGTJ PlainText parsed=false
-UR:CRYPTO-PSBT/6-2/LPAMAOCFADBTCYGTJ PlainText parsed=false
-UR:CRYPTO-PSBT/7-2/LPATAOCFADBTCYGTJ PlainText parsed=false
-UR:CRYPTO-PSBT/9-2/LPASAOCFADBTCYGTJ PlainText parsed=false
-UR:CRYPTO-PSBT/10-2/LPBKAOCFADBTCYGT PlainText parsed=false
-UR:CRYPTO-PSBT/11-2/LPBDAOCFADBTCYGT PlainText parsed=false
-UR:CRYPTO-PSBT/13-2/LPBTAOCFADBTCYGT PlainText parsed=false
-UR:BYTES/TYQS5URNVF607QGQWYPQQQQQQXE PlainText parsed=false
+# the output of urprobe on the eleven frames of frames.txt (gm65-scanner 0.2.0 at 4af8c1b, 2026-12-11)
+# run from this directory: cargo run -q < frames.txt
+UR:CRYPTO-PSBT/1-2/LPADAOCFADBTCYUEM PlainText parsed=false
+UR:CRYPTO-PSBT/2-2/LPAOAOCFADBTCYUEM PlainText parsed=false
+UR:CRYPTO-PSBT/4-2/LPAAAOCFADBTCYUEM PlainText parsed=false
+UR:CRYPTO-PSBT/5-2/LPAHAOCFADBTCYUEM PlainText parsed=false
+UR:CRYPTO-PSBT/6-2/LPAMAOCFADBTCYUEM PlainText parsed=false
+UR:CRYPTO-PSBT/8-2/LPAYAOCFADBTCYUEM PlainText parsed=false
+UR:CRYPTO-PSBT/9-2/LPASAOCFADBTCYUEM PlainText parsed=false
+UR:CRYPTO-PSBT/10-2/LPBKAOCFADBTCYUE PlainText parsed=false
+UR:CRYPTO-PSBT/11-2/LPBDAOCFADBTCYUE PlainText parsed=false
+UR:CRYPTO-PSBT/13-2/LPBTAOCFADBTCYUE PlainText parsed=false
+UR:BYTES/TYQS5URNVF607QGQWYPQQQQQQXX PlainText parsed=false
 frames: 11, parsed by the crate: 0
