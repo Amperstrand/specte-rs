@@ -1,0 +1,43 @@
+14:40:30 start spec generated 2
+robot-spec-2: rc=0 1.0s summary='55 tests, 55 passed, 0 failed' sims=0 killed=0 leftover_workdirs=0
+14:40:31 start rust_sim generated 2
+robot-rust-2: rc=0 4.6s summary='55 tests, 55 passed, 0 failed' sims=9 killed=0 leftover_workdirs=0
+14:40:35 start legacy_sim generated 2
+robot-legacy-2: rc=0 70.8s summary='55 tests, 55 passed, 0 failed' sims=55 killed=0 leftover_workdirs=0
+14:41:46 start spec generated 3
+robot-spec-3: rc=0 0.9s summary='55 tests, 55 passed, 0 failed' sims=0 killed=0 leftover_workdirs=0
+14:41:47 start rust_sim generated 3
+robot-rust-3: rc=0 4.5s summary='55 tests, 55 passed, 0 failed' sims=10 killed=0 leftover_workdirs=0
+14:41:52 start legacy_sim generated 3
+robot-legacy-3: rc=0 69.7s summary='55 tests, 55 passed, 0 failed' sims=55 killed=0 leftover_workdirs=0
+14:43:01 start legacy_sim generated 4
+robot-legacy-4: rc=0 69.9s summary='55 tests, 55 passed, 0 failed' sims=55 killed=0 leftover_workdirs=0
+14:44:11 start legacy_sim generated 5
+robot-legacy-5: rc=0 70.7s summary='55 tests, 55 passed, 0 failed' sims=55 killed=0 leftover_workdirs=0
+14:45:22 start rust_sim nightly 1
+Traceback (most recent call last):
+  File "/tmp/opencode/specte-research/out/cd/run.py", line 164, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/tmp/opencode/specte-research/out/cd/run.py", line 101, in main
+    tmp.mkdir(parents=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+FileExistsError: [Errno 17] File exists: '/tmp/opencode/specte-research/out/cd/tmp/cd-rust_sim-1'
+14:45:22 start legacy_sim nightly 1
+Traceback (most recent call last):
+  File "/tmp/opencode/specte-research/out/cd/run.py", line 164, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/tmp/opencode/specte-research/out/cd/run.py", line 101, in main
+    tmp.mkdir(parents=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+FileExistsError: [Errno 17] File exists: '/tmp/opencode/specte-research/out/cd/tmp/cd-legacy_sim-1'
+14:45:22 batch done pid=2759438
+14:46:10 === nightly batch ===
+14:46:10 start rust_sim nightly 1
+robot-rust-nightly-1: rc=0 4.0s summary='59 tests, 59 passed, 0 failed' sims=7 killed=0 leftover_workdirs=0
+14:46:14 start legacy_sim nightly 1
+robot-legacy-nightly-1: rc=0 78.8s summary='59 tests, 59 passed, 0 failed' sims=59 killed=0 leftover_workdirs=0
+14:47:33 batch done pid=2786869

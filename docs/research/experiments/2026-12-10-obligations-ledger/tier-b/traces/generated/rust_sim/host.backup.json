@@ -1,0 +1,82 @@
+{
+ "target": "rust_sim",
+ "steps": [
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Generate new key"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Done"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "bip39: zebra",
+   "response": "error: Invalid mnemonic!"
+  },
+  {
+   "screen": "Prompt",
+   "popup": true,
+   "title": "Load this mnemonic to memory?",
+   "note": "",
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Cancel"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "bip39: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+   "response": "error: User cancelled"
+  },
+  {
+   "screen": "Prompt",
+   "popup": true,
+   "title": "Load this mnemonic to memory?",
+   "note": "",
+   "buttons": [
+    "Cancel",
+    "Confirm"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Confirm"
+  },
+  {
+   "step": "action",
+   "kind": "host",
+   "request": "bip39: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+   "response": "success"
+  }
+ ]
+}

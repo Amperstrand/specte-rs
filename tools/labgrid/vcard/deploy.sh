@@ -47,8 +47,16 @@ install -m 0644 "$HERE/exporter-vcard.yaml" /etc/labgrid/exporter-vcard.yaml
 install -m 0644 "$HERE/vcard-javacard.service" "$HERE/labgrid-exporter-vcard.service" \
   "$HERE/labgrid-vcard-place-ensure.service" "$HERE/labgrid-vcard-place-ensure.timer" /etc/systemd/system/
 install -m 0755 "$HERE/labgrid-vcard-place-ensure.sh" /usr/local/sbin/labgrid-vcard-place-ensure.sh
+# the lane pcscd instance never opens USB readers: the system pcscd owns them
+mkdir -p /etc/systemd/system/pcscd-lane@vjavacard.service.d
+install -m 0644 "$HERE/pcscd-lane-vjavacard.override.conf" \
+  /etc/systemd/system/pcscd-lane@vjavacard.service.d/override.conf
 
 systemctl daemon-reload
+if systemctl is-active --quiet pcscd-lane@vjavacard.service; then
+  flock -n /run/lock/bench-pcscd-vjavacard.lock systemctl restart pcscd-lane@vjavacard.service || \
+    echo "the lane pcscd instance is in use: its filter applies at its next start"
+fi
 systemctl enable --now pcscd-lane@vjavacard.socket
 systemctl enable --now vcard-javacard.service
 systemctl enable --now labgrid-exporter-vcard.service
@@ -60,7 +68,7 @@ if ! grep -q "^exporter: ai-legion-vcard" /etc/labgrid/MANAGED_BY; then
   cat >> /etc/labgrid/MANAGED_BY <<'NOTE'
 exporter: ai-legion-vcard (/etc/labgrid/exporter-vcard.yaml, systemd unit labgrid-exporter-vcard)
 source_of_truth: specte-rs tools/labgrid/vcard/ (repo)
-places: vcard-javacard
+places: vcard-javacard (the virtual card), reader-gempc-twin (the reader of 2026-12-10)
 project: the virtual Java Card, shared by every project (first: specte-rs)
 note: >-
   A software smartcard on this host: jCardSim 2.2.2 behind the Amperstrand VpcdBridge
@@ -69,6 +77,10 @@ note: >-
   place is the exclusivity. Runbook: specte-rs tools/labgrid/vcard/README.md.
 NOTE
 fi
+
+grep -q "reader-gempc-twin" /etc/labgrid/MANAGED_BY || sed -i \
+  's/^places: vcard-javacard$/places: vcard-javacard (the virtual card), reader-gempc-twin (the reader of 2026-12-10)/' \
+  /etc/labgrid/MANAGED_BY
 
 systemctl --no-pager --lines 0 list-units vcard-javacard.service labgrid-exporter-vcard.service \
   pcscd-lane@vjavacard.socket labgrid-vcard-place-ensure.timer | grep -E "vcard"

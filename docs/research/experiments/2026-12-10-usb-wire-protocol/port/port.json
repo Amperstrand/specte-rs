@@ -1,0 +1,430 @@
+{
+ "began": "2026-12-10T23:47:31Z",
+ "identity": {
+  "board": "loopback",
+  "crypto": "recorded",
+  "entropy": "not built in",
+  "event": "identity",
+  "renderer": "embedded-graphics",
+  "spec": "8eab8c3db924fc4e925b7c5191e8e48a9fbcebaf",
+  "version": "0.1.0",
+  "wallet": false
+ },
+ "cases": [
+  {
+   "name": "a command ended by CRLF",
+   "oracle": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+   ],
+   "verdict": "known",
+   "exchanges": [
+    "known"
+   ]
+  },
+  {
+   "name": "a command ended by a line feed alone",
+   "oracle": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+   ],
+   "verdict": "known",
+   "exchanges": [
+    "known"
+   ]
+  },
+  {
+   "name": "a command ended by a carriage return alone",
+   "oracle": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+   ],
+   "verdict": "known",
+   "exchanges": [
+    "known"
+   ]
+  },
+  {
+   "name": "the client's form: the start-over and the command in one write",
+   "oracle": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "port": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "an empty command answers an empty line",
+   "oracle": [
+    "ACK\r\n\r\n"
+   ],
+   "port": [
+    "ACK\r\n\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "the client's form of an empty command",
+   "oracle": [
+    "ACK\r\n\r\n"
+   ],
+   "port": [
+    "ACK\r\n\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "the start-over alone leaves an empty command under way",
+   "oracle": [
+    "ACK\r\n\r\n"
+   ],
+   "port": [
+    "ACK\r\n\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "the start-over drops what came before it",
+   "oracle": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "port": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "the start-over drops the command under way",
+   "oracle": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "port": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "what follows the start-over is kept until its end",
+   "oracle": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "port": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "two line feeds start over",
+   "oracle": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "port": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "two carriage returns start over",
+   "oracle": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "port": [
+    "ACK\r\nSpecter-DIY\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "a carriage return ends a command that holds two line feeds",
+   "oracle": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello\\n\\ngetlabel'\r\n"
+   ],
+   "verdict": "known",
+   "exchanges": [
+    "known"
+   ]
+  },
+  {
+   "name": "CRLF ends the command before two line feeds start over",
+   "oracle": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b'getlabel\\n\\ngetlabel'\r\n"
+   ],
+   "verdict": "known",
+   "exchanges": [
+    "known"
+   ]
+  },
+  {
+   "name": "CRLF is looked for before two carriage returns start over",
+   "oracle": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b'getlabel\\r\\rgetlabel'\r\n"
+   ],
+   "verdict": "known",
+   "exchanges": [
+    "known"
+   ]
+  },
+  {
+   "name": "of two commands in one read the second is thrown away",
+   "oracle": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b'hello'\r\n"
+   ],
+   "verdict": "known",
+   "exchanges": [
+    "known"
+   ]
+  },
+  {
+   "name": "an end that comes in two reads ends two commands",
+   "oracle": [
+    "ACK\r\nSpecter-DIY\r\n",
+    "ACK\r\n\r\n"
+   ],
+   "port": [
+    "ACK\r\nSpecter-DIY\r\n",
+    "ACK\r\n\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same",
+    "same"
+   ]
+  },
+  {
+   "name": "three carriage returns: a start-over, then an empty command",
+   "oracle": [
+    "ACK\r\n\r\n"
+   ],
+   "port": [
+    "ACK\r\n\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "a command with no end is no command",
+   "oracle": [],
+   "port": [],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "a command longer than a read comes in reads of 64 bytes",
+   "oracle": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'\r\n"
+   ],
+   "verdict": "known",
+   "exchanges": [
+    "known"
+   ]
+  },
+  {
+   "name": "over 240 bytes the legacy echoes the hundred bytes that follow them",
+   "oracle": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'\r\n"
+   ],
+   "verdict": "known",
+   "exchanges": [
+    "known"
+   ]
+  },
+  {
+   "name": "the wallets of the device",
+   "oracle": [
+    "ACK\r\n[\"Default\"]\r\n"
+   ],
+   "port": [
+    "ACK\r\n[\"Default\"]\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "a long answer, in pieces of 32 bytes",
+   "oracle": [
+    "ACK\r\n4333f4777eee1be317846c1ce9b4ba38625c3809541d853c7dcac18e49fdfff8ac96b8a0808121104243bba3e04be28df9377ba78b5f1e81c3c9e1394878834e7e523dbcfc50e543c25928607789ab8d92a1d244ef8bb80df08713b1e3a2df51ab14011849159d0e4812679ddb417cc0cdd10fc19c289097ef6c67d6e95ed370f8dfc71ed1a42290a647b5bf5f467c65007621939105a64dbcfd7c48e7da77b5475bfec201a0b2e271d2a1766a90debe6c8340a0431a5f42f96fb7d1205536f9ac2d4f5a06ceedbe\r\n"
+   ],
+   "port": [
+    "ACK\r\nsuccess\r\n"
+   ],
+   "verdict": "stand_in",
+   "exchanges": [
+    "stand_in"
+   ]
+  },
+  {
+   "name": "the words of a mnemonic the host sends, refused by the user",
+   "oracle": [
+    "ACK\r\nerror: User cancelled\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: User cancelled\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "set_mnemonic from a host: no app takes it",
+   "oracle": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b''\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Can't find matching app for this request:\n\n b'set_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon'\r\n"
+   ],
+   "verdict": "known",
+   "exchanges": [
+    "known"
+   ]
+  },
+  {
+   "name": "the acknowledgement comes before the user is asked",
+   "oracle": [
+    "ACK\r\nHome\r\n"
+   ],
+   "port": [
+    "ACK\r\nHome\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "the label the user confirmed",
+   "oracle": [
+    "ACK\r\nHome\r\n"
+   ],
+   "port": [
+    "ACK\r\nHome\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "a label the user refuses",
+   "oracle": [
+    "ACK\r\nerror: User cancelled\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: User cancelled\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "the label stayed",
+   "oracle": [
+    "ACK\r\nHome\r\n"
+   ],
+   "port": [
+    "ACK\r\nHome\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "a label that is nothing is refused before any screen",
+   "oracle": [
+    "ACK\r\nerror: Device label cannot be empty\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Device label cannot be empty\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "a label of spaces alone is nothing",
+   "oracle": [
+    "ACK\r\nerror: Device label cannot be empty\r\n"
+   ],
+   "port": [
+    "ACK\r\nerror: Device label cannot be empty\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  },
+  {
+   "name": "the label is still the one confirmed",
+   "oracle": [
+    "ACK\r\nHome\r\n"
+   ],
+   "port": [
+    "ACK\r\nHome\r\n"
+   ],
+   "verdict": "same",
+   "exchanges": [
+    "same"
+   ]
+  }
+ ]
+}

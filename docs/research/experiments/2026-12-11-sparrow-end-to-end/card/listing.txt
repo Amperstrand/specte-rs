@@ -1,0 +1,12 @@
+{"name": "Default.json", "directory": false, "size": 188}
+{"name": "73c5da0a-84h-1h-0h.txt", "directory": false, "size": 131}
+{"name": "specter-diy-73c5da0a-0-all.txt", "directory": false, "size": 798}
+{"name": "ckcc-73c5da0a-0-all.json", "directory": false, "size": 1981}
+{"name": "bip85-73c5da0a-mnemonic-12-1.txt", "directory": false, "size": 73}
+{"name": "bip85-73c5da0a-wif-1.txt", "directory": false, "size": 52}
+{"name": "bip85-73c5da0a-xprv-1.txt", "directory": false, "size": 111}
+{"name": "bip85-73c5da0a-hex-32-1.txt", "directory": false, "size": 64}
+{"name": "abandon.txt", "directory": false, "size": 93}
+fsck.fat 4.2 (2021-01-31)
+/home/ubuntu/specte-virt/e2e/run1/card.img: 10 files, 9/16343 clusters
+fsck exit 0

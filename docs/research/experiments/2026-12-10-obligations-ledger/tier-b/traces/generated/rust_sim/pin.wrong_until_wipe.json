@@ -1,0 +1,239 @@
+{
+ "target": "rust_sim",
+ "steps": [
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Enter recovery phrase"
+  },
+  {
+   "step": "action",
+   "kind": "mnemonic",
+   "value": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": " Done"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "Lock device"
+  },
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Enter your PIN code",
+   "note": "Do you recognize these words?",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "Alert",
+   "popup": false,
+   "title": "PIN error",
+   "note": "",
+   "buttons": [
+    "OK"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Enter your PIN code",
+   "note": "Do you recognize these words?",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "Alert",
+   "popup": false,
+   "title": "PIN error",
+   "note": "",
+   "buttons": [
+    "OK"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Enter your PIN code",
+   "note": "Do you recognize these words?",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "Alert",
+   "popup": false,
+   "title": "Error!",
+   "note": "",
+   "buttons": [
+    "OK"
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "click",
+   "text": "OK"
+  },
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Choose your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "PinScreen",
+   "popup": false,
+   "title": "Confirm your PIN code",
+   "note": "Remember these words,they will stay the same on this device.",
+   "buttons": [
+    "Next "
+   ]
+  },
+  {
+   "step": "action",
+   "kind": "pin",
+   "value": "<pin>"
+  },
+  {
+   "screen": "Menu",
+   "popup": false,
+   "title": "What do you want to do?",
+   "note": "",
+   "buttons": [
+    "Generate new key",
+    "Enter recovery phrase",
+    "Import recovery phrase",
+    "Load key",
+    "Device settings"
+   ]
+  }
+ ]
+}

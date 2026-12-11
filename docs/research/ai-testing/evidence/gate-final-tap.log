@@ -1,0 +1,45 @@
+
+== compiled spec is up to date
+rust/model/spec.json up to date
+
+== generated Robot suites are up to date
+
+== port map has no dangling references
+states: 61/105 done
+menus: 17/22 done
+commands: 8/18 done
+port map: 86/145 rows done
+
+== coverage of the spec by the stories (informational)
+stories: 115
+transitions: 113/259 fired (97/171 of the simulator-testable ones = 56.7%, 58 need hardware fixtures)
+states: 71/105 seen (67.6%, 25 hardware-only)
+host commands: 8/18 exercised (18 simulator-testable)
+
+== spec integrity + story replay in the spec model
+integrity errors: 0, stories failed: 0/115
+
+== Robot: target=spec
+55 tests, 55 passed, 0 failed
+
+== Rust model replays the stories
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== Robot: target=rust_sim (Rust navigation + Slint renderer, private netns)
+55 tests, 55 passed, 0 failed
+
+== Robot: target=legacy_sim (real MicroPython firmware, private netns)
+55 tests, 55 passed, 0 failed
+
+== port map rows are what this gate run proves
+proof: last gate run: a story proves a row only when it passed on the spec model, rust_sim and legacy_sim (build/robot-{spec,rust,legacy}/output.xml, written by tools/gate.sh); gate_run is when that run started
+stories: 115, proven on every executor: 55
+states: 105 rows, done 61 (27 of them on a screen the Slint window does not fully draw), exercised 67, never exercised 38
+commands: 18 rows, done 8 (0 of them on a screen the Slint window does not fully draw), exercised 8, never exercised 10
+menus: 22 rows, done 17 (0 of them on a screen the Slint window does not fully draw), exercised 18, never exercised 4
+rows by status: {'done': 86, 'no test': 58, 'no ui element': 1}
+
+== gate result: PASS

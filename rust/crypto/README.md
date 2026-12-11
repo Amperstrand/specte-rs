@@ -67,6 +67,13 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   authorization of the wallet crate is bound to the digest of what it read. The wallets
   are held as the descriptors they were read as, not by name, and what was read does not
   outlive a change of the wallets, of the key or of the request.
+- **The signature is for what the user confirmed.** The review names the transaction by
+  the digest of the bytes that will be signed (`Review::digest`); the model asks for the
+  signature with the digest the user confirmed at the review (`Crypto::sign`), and the
+  wallet signs only where it holds that transaction (#144). Without a confirmation (none
+  was given, the screen did not show the lines of the review, or it showed no row of its
+  page), or for another transaction, it answers `error: unconfirmed: ...` and keeps what it
+  read.
 - **Who spends what.** An input is a wallet's when that wallet places it, the way the
   legacy `fill_scope` decides: a derivation of the input follows one of its keys and the
   script spent is the one derived there. The wallets that placed an input before are
@@ -187,17 +194,24 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
 - A source of entropy is given to the wallet (`Entropy`), or a new key and `getrandom`
   are refused. The firmware has none yet: on the board a key is recovered from words or
   imported from the host.
-- **The transaction is not shown whole.** The two pages are in the model's variables
-  `page lines` and `page2 lines`, and the simulator's view and the renderer of the board
-  draw them: one label per line. Lines below the box of the page are not drawn, nothing
-  scrolls, and the second page is never up: the switch of the spec's template that would
-  show it has nothing behind it. So a transaction with more lines than the box holds is
-  confirmed without all of it being read, and the second page (the inputs in detail, the
-  outputs with their addresses, the fee, the version and the locktime) is not shown. The
-  legacy scrolls. The warnings of the legacy on inputs of several wallets (`Mixed inputs
-  from different wallets!`) and on unknown inputs (`Multiple unknown inputs may be from
-  different wallets!`) are not shown either. Until this is recorded and ported, the
-  firmware wallet is not for funds that matter.
+- **The transaction is shown whole, and read to its end by a slide.** The two pages are
+  cut into rows of the width of the page by the model (`page lines` and `page2 lines`,
+  `rust/model/src/page.rs`); the renderer of the board and the simulator's window draw a
+  window of whole rows with a thumb that says where the window is; on the board a slide of
+  the finger moves the window, a row for a row (`Session::touch`, `Slide`; #144). The
+  switch shows the second page (the inputs in detail, the outputs with their addresses,
+  the fee, the version and the locktime), and the warnings of the legacy on inputs of
+  several wallets and on unknown inputs are on both pages. The title names at most four
+  wallets and counts the rest (`... and 2 more wallets`): a title of many wallets would
+  push the rows of the page off the screen, and every input is on the second page with its
+  wallet. The pictures are in `docs/research/experiments/2026-12-10-tx-review/`.
+- **What the review does not do yet.** The slide moves by whole rows, with no animation
+  (unit 11). It was read from pixels on the host and not yet tried on the board's own
+  panel: until it is, the firmware wallet is not for funds that matter. The simulator's
+  window and the loopback show the first screen of a page and have no way to scroll (their
+  tools speak `click`). The warning of the legacy on an index too far from the largest one
+  a wallet used is not ported (the device keeps no count of the indices). `Confirm` is
+  there at every position of a page, as in the legacy.
 - A PSBT in BC-UR (the QR encoding) is refused with `Invalid PSBT magic!`; the legacy
   decodes it.
 - A PSBT the wallet crate cannot decode is refused with `Invalid PSBT:` and a line of

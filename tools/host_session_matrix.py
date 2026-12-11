@@ -60,6 +60,13 @@ OPEN = [2, 3, 5]  # the places where the host is heard
 # the five others: the four where the legacy has its hosts off, and the PIN prompt of the export,
 # where the keystore of the legacy is locked
 CLOSED = [p for p in range(len(PLACES)) if p not in OPEN]
+# the screens where a device is closed to its host from its start: the list of `waits_for_pin`
+# in the Rust model (rust/model/src/lib.rs), by hand as the places are. Every place is reached
+# from `boot`, one of the eight, so the start rule is asked screen by screen in `requirements()`
+CLOSED_AT_START = frozenset({
+    "boot", "pin.setup.choose", "pin.setup.confirm", "alert.pin_mismatch", "pin.enter",
+    "alert.pin_error", "alert.pin_attempts_warning", "alert.critical_wipe",
+})
 
 
 def commands(first_address: str) -> list[tuple[str, str]]:
@@ -299,6 +306,14 @@ def requirements() -> None:
             raise SystemExit(f"a wrong old PIN closed the device on {model.state}")
         if screen_name == "alert.pin_error":
             tap(model, "OK")
+    # the start rule, screen by screen: closed where the device waits for its PIN or starts
+    # over, open on every other screen, as the Rust model is (`waits_for_pin`). A place above
+    # that is reached from `boot` cannot tell that another of the eight left the rule
+    spec = load_spec()
+    for state in sorted(spec["states"]):
+        closed = asked(SpecModel(spec, start=state), "getlabel", "Confirm")[1] == REFUSAL
+        if closed != (state in CLOSED_AT_START):
+            raise SystemExit(f"a device started on {state} is {'closed' if closed else 'open'} to its host")
 
 
 def main() -> int:
