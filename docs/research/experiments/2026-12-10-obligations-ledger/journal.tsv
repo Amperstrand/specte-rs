@@ -56,6 +56,7 @@ host.sign_confirm	5	recorded	sign		sign
 host.addwallet_foreign	5	rule	check_wallet	Foreign	addwallet
 settings.network_label	12	recorded	generate		-
 wipe.cancel	12	recorded	answer	fingerprint	fingerprint
+storage.flash_key_deleted	4	recorded	generate		-
 qr.wallet_export	6	placeholder	wallet_address	Default	-
 qr.wallet_export	9	recorded	wallet_export	Default	-
 qr.mnemonic_plaintext	7	recorded	phrase		-

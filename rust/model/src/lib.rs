@@ -89,6 +89,10 @@ pub struct State {
 pub struct MenuItem {
     #[serde(default)]
     pub repeat: Option<String>,
+    /// The line the legacy shows where the repeated entry has nothing to repeat over
+    /// (`load_files`, src/keystore/flash.py:281).
+    #[serde(default)]
+    pub empty_section: Option<String>,
     #[serde(default)]
     pub section: Option<String>,
     #[serde(default)]
@@ -837,6 +841,25 @@ impl Model {
         self.vars.insert(key.to_string(), v);
     }
 
+    /// The files the keystore saved on the flash, by the names the legacy lists them under and
+    /// in the order of its sort (`load_files`, src/keystore/flash.py:277-292): the list the
+    /// model keeps (`key files`), empty where none was saved.
+    fn key_files(&self) -> Vec<String> {
+        let mut files = match self.vars.get("key files") {
+            Some(Var::List(files)) => files.clone(),
+            _ => vec![],
+        };
+        files.sort();
+        files
+    }
+
+    /// The file of the directory of the keystore that the button of a saved key `name` stands
+    /// for, as the spec writes the value of the entry (`file:{{path}}`, spec/menus.json): on
+    /// the flash the file is `reckless.<name>` (`fileprefix`, src/keystore/flash.py:208-213).
+    fn key_file(name: &str) -> String {
+        format!("file:reckless.{name}")
+    }
+
     pub fn menu_items(&self, menu: &Menu) -> Vec<MenuItem> {
         let flags = BTreeMap::new();
         menu.items.iter().filter(|it| it.when.as_ref().map(|w| eval(w, &self.vars, &flags)).unwrap_or(true)).cloned().collect()
@@ -849,6 +872,16 @@ impl Model {
             let mut out = vec![];
             for it in self.menu_items(menu) {
                 if let Some(rep) = &it.repeat {
+                    if rep == "key files" {
+                        // the files the keystore saved on the flash, as `load_files` lists them
+                        for name in self.key_files() {
+                            out.push(Button {
+                                text: name.clone(),
+                                value: Some(J::from(Self::key_file(&name))),
+                            });
+                        }
+                        continue;
+                    }
                     let watchonly = rep == "watchonly";
                     for w in match self.vars.get("wallets") {
                         Some(Var::List(l)) => l.clone(),
@@ -884,6 +917,12 @@ impl Model {
             for it in self.menu_items(&self.spec.menus[mid]) {
                 if let Some(s) = it.section {
                     out.push(template(&s, &self.vars, &self.spec).to_ascii_uppercase());
+                } else if it.repeat.as_deref() == Some("key files") && self.key_files().is_empty() {
+                    // no file saved: the line of the legacy that says so (`load_files`,
+                    // src/keystore/flash.py:281)
+                    if let Some(line) = &it.empty_section {
+                        out.push(template(line, &self.vars, &self.spec).to_ascii_uppercase());
+                    }
                 }
             }
         }
@@ -1103,17 +1142,27 @@ impl Model {
             Action::Click(l) => Some(normalize_label(&alias(l, &self.spec))),
             _ => None,
         };
+        // a file of a list is chosen by a click on its name: the row `select` of the screen takes
+        // it, as the Menu of the legacy returns the file (`select_file`, src/keystore/flash.py:275)
+        let file_chosen = label
+            .as_deref()
+            .and_then(|want| self.menu_value(want))
+            .filter(|v| v.as_str().is_some_and(|file| file.starts_with("file:")));
         let mut value: Option<J> = None;
         for at in 0..self.spec.transitions.len() {
             let row = &self.spec.transitions[at];
-            if row.from != self.state || row.do_ != Some(action.kind().into()) {
+            let select = row.do_.as_deref() == Some("select");
+            let same_kind = row.do_ == Some(action.kind().into());
+            if row.from != self.state || !(same_kind || (select && file_chosen.is_some())) {
                 continue;
             }
             match action {
                 Action::Click(_) => {
                     let want = label.as_deref().unwrap_or("");
                     let arg = row.arg.clone().unwrap_or_default();
-                    if arg == "title" {
+                    if select {
+                        value = file_chosen.clone();
+                    } else if arg == "title" {
                         continue;
                     } else if arg.contains("{{") {
                         if !self.match_templated(&arg, want, &mut flags, &mut value) {
@@ -1290,6 +1339,9 @@ impl Model {
         let (t, mut flags, value) = self.find_transition(action, overlay)
             .ok_or_else(|| format!("no transition for {:?} in state {:?}", action.kind(), self.state))?;
         self.confirmed = self.confirmation_given(&prev_state, action);
+        // the files the keystore of the flash keeps follow the row: the row of a save adds
+        // one, the row of a delete removes the one chosen (`keep_key_files`)
+        self.keep_key_files(&t, value.as_ref());
         flags.insert("$value".into(), value.map(|v| Val::from_json(&v)).unwrap_or(Val::Null));
         if let Action::Pin(p) = action {
             flags.insert("$pin".into(), Val::Str(p.clone()));
@@ -1631,6 +1683,32 @@ impl Model {
         self.set("branch", Var::Str(branch));
         self.set("address", Var::Str(shown.address.clone()));
         self.set("policy", Var::Str(shown.policy.clone()));
+    }
+
+    /// The files the keystore of the flash keeps, as the legacy keeps them: the row that ends
+    /// on the alert of a save adds the file of the name typed on the screen of the name
+    /// (`save_mnemonic`, src/keystore/flash.py:227-239), the row of a delete removes the file
+    /// chosen on the list (`delete_mnemonic`, :295-306). The list of the selection reads them
+    /// (`buttons_of`).
+    fn keep_key_files(&mut self, row: &Transition, chosen: Option<&J>) {
+        let mut files = self.key_files();
+        match row.to.as_deref() {
+            Some("alert.key_stored") => {
+                // a key saved to the SD card is a file of the card, not of the flash
+                // (src/keystore/sdcard.py:61-91)
+                let name = self.str_var("seed name");
+                if self.str_var("media") != "sd" && !name.is_empty() && !files.contains(&name) {
+                    files.push(name);
+                }
+            }
+            Some("alert.key_deleted") => match chosen.and_then(J::as_str) {
+                Some(file) => files.retain(|name| Self::key_file(name) != file),
+                None => return,
+            },
+            _ => return,
+        }
+        files.sort();
+        self.set("key files", Var::List(files));
     }
 
     /// What the wallet must do before a row is applied, or the row is refused: the model
@@ -2827,6 +2905,32 @@ fn widgets_of(spec: &Spec, model: &Model, snap: &Snapshot, words_shown: &[String
                 let text = template(it.section.as_deref().unwrap_or(""), &model.vars, spec).to_ascii_uppercase();
                 push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
                 y += jint(layout, "section_title_pitch", 45);
+                continue;
+            }
+            if it.repeat.as_deref() == Some("key files") {
+                // the saved key files, one button each; where there is none, the line of the legacy
+                let files = model.key_files();
+                if files.is_empty() {
+                    if let Some(line) = &it.empty_section {
+                        let text = template(line, &model.vars, spec).to_ascii_uppercase();
+                        push_label(&mut out, pad, y + 10, width, 18, &text, "hint", false);
+                        y += jint(layout, "section_title_pitch", 45);
+                    }
+                } else {
+                    for name in &files {
+                        out.buttons.push(BtnVm {
+                            x: pad,
+                            y,
+                            w: width,
+                            h: bh,
+                            text: name.clone(),
+                            color: button_color.clone(),
+                            text_color: text_button.clone(),
+                            enabled: true,
+                        });
+                        y += pitch;
+                    }
+                }
                 continue;
             }
             let Some(label) = &it.label else { y += jint(layout, "menu_spacer", 40); continue };

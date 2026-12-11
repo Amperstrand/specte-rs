@@ -572,7 +572,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     },
     {
      "color": null,
@@ -583,7 +584,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     },
     {
      "color": null,
@@ -594,7 +596,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     }
    ],
    "note": null,
@@ -1015,7 +1018,9 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "empty_section": "No files found",
+     "repeat": "key files",
+     "when": true
     },
     {
      "color": null,
@@ -1029,7 +1034,18 @@
      ]
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": [
+      "and",
+      [
+       "var",
+       "SDKeyStore"
+      ],
+      [
+       "var",
+       "sd_present"
+      ]
+     ]
     },
     {
      "color": null,
@@ -1237,7 +1253,8 @@
      "when": true
     },
     {
-     "repeat": "wallets"
+     "repeat": "wallets",
+     "when": true
     },
     {
      "color": null,
@@ -1251,7 +1268,8 @@
      ]
     },
     {
-     "repeat": "watchonly"
+     "repeat": "watchonly",
+     "when": true
     }
    ],
    "note": null,
@@ -6602,6 +6620,260 @@
     "test-quality"
    ],
    "title": "Ten wrong PINs wipe the device: the alerts count down from 9, the tenth wipes and reboots into the PIN setup"
+  },
+  {
+   "id": "storage.flash_key_deleted",
+   "setup": {
+    "state": "boot",
+    "vars": {
+     "first_boot": true,
+     "network": "regtest",
+     "pin_set": false
+    }
+   },
+   "steps": [
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<NEXT>"
+      ],
+      "screen": "pin",
+      "title": "Confirm your PIN code"
+     }
+    },
+    {
+     "action": "pin",
+     "value": "1234"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Generate new key",
+       "Enter recovery phrase",
+       "Import recovery phrase",
+       "Load key",
+       "Device settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Generate new key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "<BACK>",
+       "<DONE>"
+      ],
+      "screen": "mnemonic_new",
+      "title": "Your recovery phrase:"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Settings"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Flash & SD card storage"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Save key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Internal flash",
+       "SD card",
+       "<BACK>"
+      ],
+      "note": "Select media",
+      "screen": "menu",
+      "title": "Where to save?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Internal flash"
+    },
+    {
+     "expect": {
+      "note": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!",
+      "screen": "input",
+      "title": "Enter a name for this seed"
+     }
+    },
+    {
+     "action": "text",
+     "value": "My key"
+    },
+    {
+     "action": "click",
+     "label": "<DONE>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Success!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "Delete key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "My key",
+       "Cancel"
+      ],
+      "screen": "menu",
+      "title": "Select a file"
+     }
+    },
+    {
+     "action": "click",
+     "label": "My key"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "OK"
+      ],
+      "screen": "alert",
+      "title": "Success!"
+     }
+    },
+    {
+     "action": "click",
+     "label": "OK"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Save key",
+       "Load key",
+       "Delete key",
+       "<BACK>"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Flash & SD card storage",
+       "Enter passphrase",
+       "Show recovery phrase",
+       "Device settings",
+       "About this device",
+       "<BACK>"
+      ],
+      "note_prefix": "Firmware version",
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    },
+    {
+     "action": "click",
+     "label": "<BACK>"
+    },
+    {
+     "expect": {
+      "buttons": [
+       "Wallets",
+       "Master public keys",
+       "Scan QR code",
+       "Open SD card file",
+       "Lock device",
+       "Settings"
+      ],
+      "screen": "menu",
+      "title": "What do you want to do?"
+     }
+    }
+   ],
+   "tags": [
+    "storage"
+   ],
+   "title": "Flash storage: a key saved as My key is the one file Delete key lists; choosing it deletes the key, and OK shows the storage menu once"
   },
   {
    "id": "qr.wallet_export",
@@ -26528,6 +26800,11 @@
      "value": []
     },
     {
+     "key": "key files",
+     "op": "set",
+     "value": []
+    },
+    {
      "from": "attempts_max",
      "key": "attempts_left",
      "op": "set_from"
@@ -28421,6 +28698,11 @@
     },
     {
      "key": "wallets",
+     "op": "set",
+     "value": []
+    },
+    {
+     "key": "key files",
      "op": "set",
      "value": []
     },

@@ -2636,6 +2636,260 @@
           }
         }
       ]
+    },
+    {
+      "id": "storage.flash_key_deleted",
+      "title": "Flash storage: a key saved as My key is the one file Delete key lists; choosing it deletes the key, and OK shows the storage menu once",
+      "tags": [
+        "storage"
+      ],
+      "setup": {
+        "state": "boot",
+        "vars": {
+          "pin_set": false,
+          "network": "regtest",
+          "first_boot": true
+        }
+      },
+      "steps": [
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "pin",
+            "title": "Confirm your PIN code",
+            "buttons": [
+              "<NEXT>"
+            ]
+          }
+        },
+        {
+          "action": "pin",
+          "value": "1234"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Generate new key",
+              "Enter recovery phrase",
+              "Import recovery phrase",
+              "Load key",
+              "Device settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Generate new key"
+        },
+        {
+          "expect": {
+            "screen": "mnemonic_new",
+            "title": "Your recovery phrase:",
+            "buttons": [
+              "<BACK>",
+              "<DONE>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Settings"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Flash & SD card storage"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Save key",
+              "Load key",
+              "Delete key",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Save key"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Where to save?",
+            "note": "Select media",
+            "buttons": [
+              "Internal flash",
+              "SD card",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Internal flash"
+        },
+        {
+          "expect": {
+            "screen": "input",
+            "title": "Enter a name for this seed",
+            "note": "Naming your seeds allows you to store multiple.\nGive each seed a unique name!"
+          }
+        },
+        {
+          "action": "text",
+          "value": "My key"
+        },
+        {
+          "action": "click",
+          "label": "<DONE>"
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Success!",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Save key",
+              "Load key",
+              "Delete key",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "Delete key"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "Select a file",
+            "buttons": [
+              "My key",
+              "Cancel"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "My key"
+        },
+        {
+          "expect": {
+            "screen": "alert",
+            "title": "Success!",
+            "buttons": [
+              "OK"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "OK"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Save key",
+              "Load key",
+              "Delete key",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "note_prefix": "Firmware version",
+            "buttons": [
+              "Flash & SD card storage",
+              "Enter passphrase",
+              "Show recovery phrase",
+              "Device settings",
+              "About this device",
+              "<BACK>"
+            ]
+          }
+        },
+        {
+          "action": "click",
+          "label": "<BACK>"
+        },
+        {
+          "expect": {
+            "screen": "menu",
+            "title": "What do you want to do?",
+            "buttons": [
+              "Wallets",
+              "Master public keys",
+              "Scan QR code",
+              "Open SD card file",
+              "Lock device",
+              "Settings"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

@@ -47,11 +47,11 @@
    "missing": 6,
    "total": 47
   },
-  "stories": 165,
+  "stories": 166,
   "states": 111,
-  "states_exercised": 78,
+  "states_exercised": 79,
   "transitions": 319,
-  "transitions_exercised": 155,
+  "transitions_exercised": 157,
   "renderer": {
    "templates": 23,
    "rendered_completely": 23,
@@ -70,8 +70,8 @@
    "pending_widget_types": []
   },
   "port_map": {
-   "done": 101,
-   "no test": 49,
+   "done": 102,
+   "no test": 48,
    "no ui element": 1
   }
  },
@@ -122,6 +122,7 @@
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
+      "storage.flash_key_deleted",
       "ways_back.bip85_entropy_saved",
       "ways_back.bip85_mnemonic_saved",
       "ways_back.bip85_wif_saved",
@@ -614,6 +615,7 @@
       "crawl.007",
       "crawl.015",
       "crawl.028",
+      "storage.flash_key_deleted",
       "wallets.rename",
       "ways_back.flash_key_stored",
       "ways_back.rename_back",
@@ -829,6 +831,7 @@
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
+      "storage.flash_key_deleted",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
@@ -1092,6 +1095,7 @@
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
+      "storage.flash_key_deleted",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
@@ -1366,6 +1370,7 @@
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
+      "storage.flash_key_deleted",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
@@ -2306,6 +2311,7 @@
       "divergence.storage_delete_cancel",
       "edge.059",
       "edge.060",
+      "storage.flash_key_deleted",
       "ways_back.flash_key_stored"
      ]
     },
@@ -2319,7 +2325,7 @@
       "pending_widget_types": []
      },
      "port_map": {
-      "states:alert.key_deleted": "no test",
+      "states:alert.key_deleted": "done",
       "states:alert.key_loaded_storage": "no test",
       "states:alert.key_stored": "done",
       "states:storage.flash": "done",
@@ -2328,7 +2334,7 @@
     },
     "open": [
      "no screen template in the spec",
-     "port/map.json: 2 no test"
+     "port/map.json: 1 no test"
     ],
     "legacy_quirks": 0,
     "notes": []
@@ -2695,6 +2701,7 @@
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
+      "storage.flash_key_deleted",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
@@ -2885,6 +2892,7 @@
       "settings.change_pin",
       "settings.navigate",
       "settings.network_label",
+      "storage.flash_key_deleted",
       "wallet_type.legacy_custom_derivation",
       "wallet_type.multisig_no_recommendation",
       "wallet_type.nested_segwit_recommended",
@@ -2992,6 +3000,7 @@
       "qr.mnemonic_seedqr",
       "settings.navigate",
       "settings.network_label",
+      "storage.flash_key_deleted",
       "ways_back.flash_key_stored",
       "ways_back.mnemonic_saved",
       "wipe.cancel",
