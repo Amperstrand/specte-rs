@@ -10,10 +10,12 @@ publish.workspace = true
 [dependencies]
 specte-model = { workspace = true }
 embedded-graphics = { workspace = true }
+# The PNG files of the evidence, on the host only (the crate needs `std`).
+png = { workspace = true, optional = true }
 
 [features]
-# A PNG encoder without a dependency, for the review pictures the tests write on the host.
-png = []
+# The review pictures the tests write on the host, as PNG files the `png` crate writes.
+png = ["dep:png"]
 
 [dev-dependencies]
 # The tests start a model: they take the one that reads the system clock, with `std`.

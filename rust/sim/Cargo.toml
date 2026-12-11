@@ -11,6 +11,9 @@ specte-model = { path = "../model" }
 serde_json = "1"
 slint = { version = "=1.15.1", default-features = false, features = ["std", "renderer-software", "compat-1-2"] }
 specte-crypto = { path = "../crypto", optional = true }
+# The screenshots as PNG files, on the host only: the same crate as the evidence pictures of
+# `rust/board/render`. The firmware takes neither.
+png = "=0.18.1"
 
 [features]
 # The real wallet behind the model's `Crypto` seam, for a run with `SPECTER_WALLET=real`.

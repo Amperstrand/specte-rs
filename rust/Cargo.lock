@@ -4173,6 +4173,7 @@ dependencies = [
 name = "specte-sim"
 version = "0.1.0"
 dependencies = [
+ "png 0.18.1",
  "serde_json",
  "slint",
  "slint-build",

@@ -1,69 +1,45 @@
-//! Minimal PNG encoder (RGBA8, 8-bit, uncompressed deflate blocks). No
-//! dependency: the harness only needs a viewable screenshot of the renderer.
+//! The screenshots of the renderer as PNG files, written by the `png` crate: the same crate
+//! as the evidence pictures of `rust/board/render`, and the two adapters differ only in what
+//! they are given (a Slint frame here, a `Canvas` there). The crate needs `std`: the firmware
+//! takes neither.
 
-fn crc32(data: &[u8]) -> u32 {
-    let mut table = [0u32; 256];
-    for (n, t) in table.iter_mut().enumerate() {
-        let mut c = n as u32;
-        for _ in 0..8 {
-            c = if c & 1 != 0 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
-        }
-        *t = c;
+use png::{BitDepth, ColorType, Compression, Encoder, EncodingError};
+
+/// The pixels of the frame as a PNG file: `width * height * 3` bytes, row major, the red,
+/// the green and the blue of a pixel. A buffer of another length is an error, not a file.
+pub fn encode(width: u32, height: u32, pixels: &[u8]) -> Result<Vec<u8>, EncodingError> {
+    let mut out = Vec::new();
+    {
+        let mut encoder = Encoder::new(&mut out, width, height);
+        encoder.set_color(ColorType::Rgb);
+        encoder.set_depth(BitDepth::Eight);
+        encoder.set_compression(Compression::Fast);
+        encoder.write_header()?.write_image_data(pixels)?;
     }
-    let mut crc = 0xFFFF_FFFFu32;
-    for &b in data {
-        crc = table[((crc ^ b as u32) & 0xFF) as usize] ^ (crc >> 8);
-    }
-    crc ^ 0xFFFF_FFFF
+    Ok(out)
 }
 
-fn adler32(data: &[u8]) -> u32 {
-    let (mut a, mut b) = (1u32, 0u32);
-    for chunk in data.chunks(5552) {
-        for &x in chunk {
-            a += x as u32;
-            b += a;
-        }
-        a %= 65521;
-        b %= 65521;
-    }
-    (b << 16) | a
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-fn chunk(out: &mut Vec<u8>, kind: &[u8], data: &[u8]) {
-    out.extend_from_slice(&(data.len() as u32).to_be_bytes());
-    let mut body = Vec::with_capacity(4 + data.len());
-    body.extend_from_slice(kind);
-    body.extend_from_slice(data);
-    out.extend_from_slice(&body);
-    out.extend_from_slice(&crc32(&body).to_be_bytes());
-}
+    /// The file is the frame it was given, read back by the decoder of the crate.
+    #[test]
+    fn the_file_is_the_frame_it_was_given() {
+        let (width, height) = (320, 240);
+        let frame: Vec<u8> = (0..width * height * 3).map(|i| (i * 7 % 251) as u8).collect();
+        let file = encode(width, height, &frame).expect("the file");
+        let mut reader =
+            png::Decoder::new(std::io::Cursor::new(&file[..])).read_info().expect("the header");
+        let mut back = vec![0u8; frame.len()];
+        reader.next_frame(&mut back).expect("the pixels of the file");
+        assert_eq!(back, frame);
+    }
 
-/// `pixels`: width * height * `channels` bytes (3 = RGB, 4 = RGBA), row major.
-pub fn encode(width: u32, height: u32, channels: usize, pixels: &[u8]) -> Vec<u8> {
-    let stride = width as usize * channels;
-    let mut raw = Vec::with_capacity((stride + 1) * height as usize);
-    for row in pixels.chunks(stride) {
-        raw.push(0); // filter: none
-        raw.extend_from_slice(row);
+    #[test]
+    fn a_buffer_that_is_not_the_frame_is_refused() {
+        assert!(encode(2, 2, &[0; 11]).is_err());
+        assert!(encode(2, 2, &[0; 12]).is_ok());
+        assert!(encode(2, 2, &[0; 13]).is_err());
     }
-    // zlib stream with stored (uncompressed) deflate blocks
-    let mut z = vec![0x78, 0x01];
-    for (i, part) in raw.chunks(65535).enumerate() {
-        let last = (i + 1) * 65535 >= raw.len();
-        z.push(u8::from(last));
-        z.extend_from_slice(&(part.len() as u16).to_le_bytes());
-        z.extend_from_slice(&(!(part.len() as u16)).to_le_bytes());
-        z.extend_from_slice(part);
-    }
-    z.extend_from_slice(&adler32(&raw).to_be_bytes());
-    let mut out = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
-    let mut ihdr = Vec::new();
-    ihdr.extend_from_slice(&width.to_be_bytes());
-    ihdr.extend_from_slice(&height.to_be_bytes());
-    ihdr.extend_from_slice(&[8, if channels == 4 { 6 } else { 2 }, 0, 0, 0]); // 8-bit RGB(A), no interlace
-    chunk(&mut out, b"IHDR", &ihdr);
-    chunk(&mut out, b"IDAT", &z);
-    chunk(&mut out, b"IEND", &[]);
-    out
 }

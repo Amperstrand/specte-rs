@@ -21,8 +21,9 @@
 #![forbid(unsafe_code)]
 extern crate alloc;
 
-/// The unit tests run on the host and may use `std`.
-#[cfg(test)]
+/// The unit tests run on the host, and the PNG files of the evidence are written on the host
+/// only: both may use `std`. The firmware takes neither.
+#[cfg(any(test, feature = "png"))]
 extern crate std;
 
 pub mod canvas;
