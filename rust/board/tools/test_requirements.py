@@ -32,7 +32,8 @@ THE_VENV_IS_MADE_FOR = (
     (HERE, "*.py"),
 )
 THE_TOOLS_OF_THE_BOARD = ((HERE, "*.py"),)
-NAME_IN_THE_FILE = {"PIL": "pillow", "serial": "pyserial", "robot": "robotframework", "smartcard": "pyscard"}
+NAME_IN_THE_FILE = {"PIL": "pillow", "serial": "pyserial", "robot": "robotframework", "smartcard": "pyscard",
+                    "zxingcpp": "zxing-cpp"}
 FROM_THE_LEGACY_TREE = {"embit"}
 THE_MAKE = "uv pip install --python .venv/bin/python -r requirements.txt"
 
