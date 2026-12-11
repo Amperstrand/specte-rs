@@ -1,0 +1,30 @@
+# The limit of a command on the port of the loopback: LIMIT = 1,048,576 bytes (examples/loopback/usb.rs). What a flood does to the memory of the device.
+# Made 2026-12-10T23:56:14Z on the working tree on top of 403879a (the commit of the lane on it holds exactly it), under ~/specte-virt/lanes/bounded.sh (6G), CARGO_BUILD_JOBS=4; the loopback built by cargo host-test (a debug build).
+# The resident memory is VmRSS of the process of the loopback, read from /proc; the flood is 64 MiB sent in writes of 64 KiB with no end of a line.
+
+## The sizes the limit is named by (psbt-sizes.txt has the run)
+300 coins, each of a transaction of 3 outputs (the first such: [284, 284, 432, 284, 284] bytes); 301 unspent; 35.5 s
+   1 inputs:     692 characters of base64  ( 692.0 per input)
+  10 inputs:    4960 characters of base64  ( 496.0 per input)
+  50 inputs:   23708 characters of base64  ( 474.2 per input)
+ 100 inputs:   45860 characters of base64  ( 458.6 per input)
+ 200 inputs:   91832 characters of base64  ( 459.2 per input)
+ 300 inputs:  136192 characters of base64  ( 454.0 per input)
+The largest request of a host in the stories and in the compiled spec: 377 characters (a PSBT of one input).
+
+## The port with its limit
+sent 64 MiB in 1.0 s; the port answered b'ACK\r\nerror: command too long\r\n'
+resident KiB, before and after every 16 MiB and at the end: [12636, 14696, 14696, 14696, 14696, 14696]
+growth over the flood: 2060 KiB; the most over any sample: 2060 KiB
+The test of the tools (test_usb_wire.py, TheLimitOfThePort) on this port: exit 0, Ran 1 test in 2.234s.
+
+## The port without its limit: the mutant (Receiver::new() in place of Receiver::with_limit(LIMIT)), against the same test
+AssertionError: 66572 not less than or equal to 8192 : the device holds 66572 KiB more after 64 MiB sent with no end in 1.0 s (resident 12572 to 79144 KiB): the limit of 1048576 bytes is not kept
+Ran 1 test in 1.702s
+FAILED (failures=1)
+The test fails on the memory it measures (exit 1), in under two seconds, not on a wait for an answer.
+
+## A fault of the codec, had and caught before the commit
+Making a dropped read cheaper, the lane removed the line that ends the dropping state: after the end of one command too long, the receiver kept dropping. The unit tests of the codec caught it at once (two of the six of the limit: left Nothing, right Command(getlabel)). The test of the port did NOT: it asked its next command in one read, which the faulty receiver still took. It now asks a command in two reads after the end of the flooded one (a pause between the writes keeps them two reads): with the fault put back, no answer comes (TimeoutError); with the line in place, it passes. The line is back.
+
+## The codec (device/src/wire.rs): 30 unit tests, six of the limit.

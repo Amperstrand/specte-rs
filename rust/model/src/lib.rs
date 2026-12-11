@@ -41,9 +41,13 @@ pub const SPEC_JSON: &str = include_str!("../spec.json");
 
 mod crypto;
 mod page;
+mod saves;
+mod storage;
 
-pub use crypto::{Crypto, Fallback, FallbackKind, Review, ShownAddress, ShownMessage, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
+pub use crypto::{Crypto, Fallback, FallbackKind, Review, Saved, ShownAddress, ShownMessage, Sighash, VectorCrypto, ANOTHER_TRANSACTION, UNCONFIRMED, WARNED, python_bytes, python_quoted, read_verify_address};
 pub use page::{PageRow, PageVm, char_px, page_rows, window as page_window};
+pub use saves::{Format, Gone, Save, FILES_OF_ONE_SAVE};
+pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct State {
@@ -341,6 +345,18 @@ pub fn recommended_type(derivation: &str) -> Option<&'static str> {
     None
 }
 
+/// The number typed on a numeric screen, as the legacy reads it (`int(text)`: a number as
+/// large as was typed). Digits alone are a number; one too large for the model to hold is
+/// the largest it holds: the legacy refuses an account number and an index of BIP-85 from
+/// 2^31 on, and so the model does (`saves`), where a number read as zero was written as the
+/// file of the account or the index 0, with a success shown. Anything else is `None`.
+pub fn typed_number(text: &str) -> Option<i64> {
+    if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    Some(text.parse::<i64>().unwrap_or(i64::MAX))
+}
+
 /// The derivation the custom derivation screen of the legacy application builds from the keys
 /// typed on its keyboard (DerivationScreen.cb): a key is added, except that "h" after a digit
 /// adds "h/", and "/" is added only after a digit or an "h". The same rule as typed_path in the
@@ -519,6 +535,11 @@ pub struct Model {
     clock: Box<dyn Clock>,
     /// the wallet that answers what needs a key (see [`Crypto`])
     crypto: Box<dyn Crypto>,
+    /// the card the files are saved to (see [`Storage`])
+    storage: Box<dyn Storage>,
+    /// the file a prompt of the card asks of the user while the prompt is up: the save
+    /// and the place of the file among its files (see `saves`)
+    card_ask: Option<(Save, usize)>,
     /// the request of the host without its command word, while one is under way
     host_args: String,
     /// what the wallet read in the request under way, as the guard flags name it
@@ -571,17 +592,39 @@ impl Model {
     /// only constructor besides [`Model::with_crypto`].
     pub fn with_clock(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>) -> Model {
         let crypto = Box::new(VectorCrypto::new(&spec));
-        Model::with_parts(spec, start, variables, clock, crypto)
+        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()))
     }
 
     /// The model with the clock of the caller and the wallet of the caller (see [`Crypto`]).
+    /// The card is the stand-in of the characterization builds ([`MemoryCard`]): there,
+    /// and empty.
     pub fn with_crypto(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>, crypto: Box<dyn Crypto>) -> Model {
-        Model::with_parts(spec, start, variables, clock, crypto)
+        Model::with_parts(spec, start, variables, clock, crypto, Box::new(MemoryCard::new()))
+    }
+
+    /// The model with the card of the caller too (see [`Storage`]): the card of a host
+    /// image, the slot of a board, or none ([`AbsentCard`]).
+    pub fn with_storage(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+    ) -> Model {
+        Model::with_parts(spec, start, variables, clock, crypto, storage)
     }
 
     /// The model with every part of it given: the spec, the screen it starts on, the
-    /// variables that differ from the spec's, its clock and its wallet.
-    fn with_parts(spec: Spec, start: &str, variables: BTreeMap<String, Var>, clock: Box<dyn Clock>, crypto: Box<dyn Crypto>) -> Model {
+    /// variables that differ from the spec's, its clock, its wallet and its card.
+    fn with_parts(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+    ) -> Model {
         let mut vars = BTreeMap::new();
         for (k, v) in &spec.default_variables {
             vars.insert(k.clone(), Var::from_json(v));
@@ -603,6 +646,8 @@ impl Model {
             pad_seq: 0,
             clock,
             crypto,
+            storage,
+            card_ask: None,
             host_args: String::new(),
             host_flags: BTreeMap::new(),
             review_open: false,
@@ -653,17 +698,30 @@ impl Model {
         self.crypto = crypto;
     }
 
+    /// The card of the device is another one from now on ([`Storage`]): a device with no
+    /// slot for it, or one whose slot has no backend yet, gives it [`AbsentCard`], so that
+    /// a save shows the error the legacy shows for a missing card. A question a prompt of
+    /// the card asked is dropped with the card it was asked of.
+    pub fn set_card(&mut self, card: Box<dyn Storage>) {
+        self.storage = card;
+        self.card_ask = None;
+    }
+
     /// The answers so far that nothing computed, one line per stand-in (see [`Fallback`]);
     /// empty behind a wallet. The journal of IMP-002: a story says what it passed through.
     #[cfg(feature = "std")]
     pub fn fallbacks(&self) -> Vec<Fallback> {
-        self.crypto.fallbacks()
+        // the lines of the wallet, then those of a card that is a stand-in: a write no
+        // filesystem took is a line too, never a silent success
+        let mut lines = self.crypto.fallbacks();
+        lines.extend(self.storage.fallbacks());
+        lines
     }
 
     /// How many answers so far nothing computed.
     #[cfg(feature = "std")]
     pub fn fallback_count(&self) -> usize {
-        self.crypto.fallback_count()
+        self.crypto.fallback_count() + self.storage.fallbacks().len()
     }
 
     /// True while a host request is waiting for the user to answer a popup.
@@ -821,8 +879,13 @@ impl Model {
         } else if target == "error" {
             let text = error.unwrap_or("Unknown error");
             let title = text.split_once(": ").map(|(t, _)| t).unwrap_or(text);
-            let st = State { screen: Some("alert".into()), title: Some(title.into()), note: None, message: None,
-                             modal: false, menu: None, buttons: vec!["\u{F053} Back".into()], with_cancel: false };
+            // the message is what follows the name of the class, when one is named
+            let text = text.split_once(": ").map(|(_, message)| message).unwrap_or(text).to_string();
+            // the alert of the legacy shows the message after the name of its class
+            // (`gui.alert(e.NAME, "%s" % e)`, src/specter.py:141), and its button is OK
+            // (src/gui/async_gui.py:144)
+            let st = State { screen: Some("alert".into()), title: Some(title.into()), note: None, message: Some(text.into()),
+                             modal: false, menu: None, buttons: vec!["OK".into()], with_cancel: false };
             self.spec.states.insert("dyn.error".into(), st);
             target = "dyn.error".into();
         }
@@ -963,7 +1026,12 @@ impl Model {
         }
     }
 
-    fn find_transition(&self, action: &Action, pin_overlay: Option<&str>) -> Option<(Transition, BTreeMap<String, Val>, Option<J>)> {
+    /// The row an action takes, with the flags its guards read. The flags of the card are
+    /// the card's to answer (`sd_absent`, `file_exists`), and they are answered when a
+    /// guard reads them, not before: the card is asked nothing on a screen whose rows do
+    /// not name it. `file_exists` asks for the name the legacy would write from this row
+    /// (`Model::file_at`), the name the write takes if the row fires.
+    fn find_transition(&mut self, action: &Action, pin_overlay: Option<&str>) -> Option<(Transition, BTreeMap<String, Val>, Option<J>)> {
         let mut flags: BTreeMap<String, Val> = self.host_flags.clone();
         if self.in_host_request {
             flags.insert("host request".into(), Val::Bool(true));
@@ -976,14 +1044,15 @@ impl Model {
             _ => None,
         };
         let mut value: Option<J> = None;
-        for t in &self.spec.transitions {
-            if t.from != self.state || t.do_ != Some(action.kind().into()) {
+        for at in 0..self.spec.transitions.len() {
+            let row = &self.spec.transitions[at];
+            if row.from != self.state || row.do_ != Some(action.kind().into()) {
                 continue;
             }
             match action {
                 Action::Click(_) => {
                     let want = label.as_deref().unwrap_or("");
-                    let arg = t.arg.clone().unwrap_or_default();
+                    let arg = row.arg.clone().unwrap_or_default();
                     if arg == "title" {
                         continue;
                     } else if arg.contains("{{") {
@@ -996,22 +1065,64 @@ impl Model {
                         value = self.menu_value(want);
                     }
                 }
-                Action::Pin(p) => match t.arg.as_deref() {
+                Action::Pin(p) => match row.arg.as_deref() {
                     Some("correct") => if *p != self.str_var("pin") { continue; },
                     Some("wrong") => if *p == self.str_var("pin") || self.str_var("pin").is_empty() { continue; },
                     _ => {}
                 },
                 Action::Text(v) | Action::Mnemonic(v) => { flags.insert("$text".into(), Val::Str(v.clone())); }
-                Action::Key(k) => if t.arg.as_deref() != Some(k.as_str()) { continue; },
+                Action::Key(k) => if row.arg.as_deref() != Some(k.as_str()) { continue; },
                 _ => {}
             }
             let guard_vars = self.vars.clone();
-            if !t.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
+            if row.when.as_ref().is_some_and(|when| saves::reads(when, "file_exists")) {
+                // the card is asked for the file of this row, and the model is the
+                // card's alone meanwhile: the row is taken by value
+                let row = row.clone();
+                if let Some(when) = &row.when {
+                    self.card_flags(when, &row, &mut flags);
+                }
+                if !row.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
+                    continue;
+                }
+                return Some((row, flags, value));
+            }
+            if let Some(when) = &row.when {
+                if saves::reads(when, "sd_absent") {
+                    flags.insert("sd_absent".into(), Val::Bool(!self.storage.present()));
+                }
+            }
+            if !row.when.as_ref().map(|w| eval(w, &guard_vars, &flags)).unwrap_or(true) {
                 continue;
             }
-            return Some((t.clone(), flags, value));
+            return Some((row.clone(), flags, value));
         }
         None
+    }
+
+    /// The flags of the card a guard reads, answered by the card: `sd_absent` is true when
+    /// no card is there; `file_exists` asks for the name the legacy would write from the
+    /// row (`Model::file_at`), the name the write takes if the row fires. A card that
+    /// cannot say has no file: the write that follows answers the error.
+    fn card_flags(&mut self, when: &J, row: &Transition, flags: &mut BTreeMap<String, Val>) {
+        if saves::reads(when, "sd_absent") {
+            let absent = Val::Bool(!self.storage.present());
+            flags.insert("sd_absent".into(), absent);
+        }
+        if saves::reads(when, "file_exists") {
+            // the card answers for a row that saves; another row that reads the name (the
+            // keystore of the flash asks whether its file is there) keeps the variable, as
+            // the Python model reads it
+            if let Some(save) = Save::of(row, &self.str_var("xpubs.export")) {
+                let there = self
+                    .file_at(save, 0, &row.from)
+                    .ok()
+                    .flatten()
+                    .and_then(|name| self.storage.exists(&name).ok())
+                    .unwrap_or(false);
+                flags.insert("file_exists".into(), Val::Bool(there));
+            }
+        }
     }
 
     /// The value a click on `label` carries: the value of the button of the screen it names.
@@ -1062,6 +1173,21 @@ impl Model {
         self.confirmed = None;
         if let Action::Host { request, confirm } = action {
             return self.host(request, confirm.as_deref());
+        }
+        // The alert of an error: its OK returns the device to the menu it has with its key,
+        // as the alert of the legacy returns the coroutine to the loop of the main menu
+        // (`handle_exception` answers `next_fn`: `mainmenu`, src/specter.py:143-154), the
+        // menu of a device without a key otherwise. A request of the host, if one was open,
+        // is over.
+        if self.state == "dyn.error" {
+            if let Action::Click(label) = action {
+                if label.trim() == "OK" {
+                    self.leave_request();
+                    self.stack.clear();
+                    let loaded = matches!(self.vars.get("mnemonic_loaded"), Some(Var::Bool(true)));
+                    return Ok(self.enter(if loaded { "menu.main" } else { "menu.init" }, 1, "", None));
+                }
+            }
         }
         if let Action::Digits(d) = action {
             let buf = self.input_buffer(&self.state);
@@ -1117,9 +1243,24 @@ impl Model {
             self.show_xpub();
         }
         self.host_result = self.map_host_result(t.host_result.as_deref());
-        let target = t.to.clone().unwrap_or_default();
+        let mut target = t.to.clone().unwrap_or_default();
+        let mut error = t.error.clone();
+        let push = t.push.clone();
+        // the card: a row that saves writes here, under the name and with the content of
+        // the legacy, or stops on its prompt; a save that fails shows the error of the
+        // legacy and no success (`saves`)
+        match self.card_step(&t) {
+            Err(line) => {
+                target = String::from("error");
+                error = Some(line);
+            }
+            // the next file of a range is there already after an answer to the same save:
+            // the question again, instead of where the row says
+            Ok(Some(Gone::Prompt { state })) => target = state,
+            Ok(None) => {}
+        }
         let depth = self.depth_of(&t);
-        if let Some(push) = &t.push {
+        if let Some(push) = &push {
             self.stack.push(if push == "$from" { prev_state.clone() } else { push.clone() });
         }
         if target == "boot" {
@@ -1144,7 +1285,7 @@ impl Model {
         // what the request was signed to, read before the screen changes: closing the request
         // forgets it, and it is the answer whatever closed it
         let signed = self.answer_signed.clone();
-        let mut snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), t.error.as_deref());
+        let mut snap = self.enter(&target, depth, t.pipeline.as_deref().unwrap_or("tx.sign"), error.as_deref());
         if !self.signed() {
             return Ok(self.request_refused());
         }
@@ -1670,8 +1811,9 @@ impl Model {
                         "changed" => Val::Bool(true),
                         "-1" => Val::Int(self.int_var("attempts_left") - 1),
                         "attempts_max" => Val::Int(self.int_var("attempts_max")),
-                        "account_input or 0" => Val::Int(self.str_var("account_input").parse::<i64>().unwrap_or(0)),
-                        "account_input or account" => Val::Int(self.str_var("account_input").parse::<i64>().map(|v| if self.str_var("account_input").is_empty() { self.int_var("account") } else { v }).unwrap_or_else(|_| self.int_var("account"))),
+                        "account_input or 0" => Val::Int(typed_number(&self.str_var("account_input")).unwrap_or(0)),
+                        "account_input or account" => Val::Int(typed_number(&self.str_var("account_input"))
+                            .unwrap_or_else(|| self.int_var("account"))),
                         "m/$text" => Val::Str(typed_path(&self.str_var("account_input"))),
                         "12 + 6*item for mnemonics" => Val::Int(12 + 6 * self.int_var("bip85.item")),
                         "derived" => Val::Str("derived mnemonic".into()),

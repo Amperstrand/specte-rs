@@ -1756,7 +1756,7 @@
     }
   ],
   "elsewhere": {
-    "$comment": "Where a value a story does not compare is judged instead: a test the file has, a line of a table of the board tools, or a check of a journey of the board tools (rust/board/tools/journey.py) that a record in the tree says is true. A key is a call of the journal, or `call/what`.",
+    "$comment": "Where a value a story does not compare is judged instead: a test the file has, a line of a table of the board tools, or a check of a journey of the board tools (rust/board/tools/journey.py) that a record in the tree says is true. A key is a call of the journal, or `call/what`. The lines of the card (`storage`, `storage.write`, `saved`; #196) cite the tests of #136, a branch that is not on main yet: the ledger reads an entry when a journal holds its call, and not before, so the ledger of a tree without them is what it was.",
     "wallet_address": [
       {
         "file": "rust/crypto/src/lib.rs",
@@ -1883,6 +1883,44 @@
       {
         "file": "rust/model/tests/crypto.rs",
         "test": "a_wallet_without_the_phrase_refuses_the_way_to_the_export"
+      }
+    ],
+    "storage": [
+      {
+        "file": "rust/model/tests/storage.rs",
+        "test": "without_a_card_the_legacy_refuses_as_it_does"
+      },
+      {
+        "file": "rust/model/tests/storage.rs",
+        "test": "the_card_is_asked_only_where_a_guard_reads_it"
+      },
+      {
+        "file": "rust/board/tools/test_sdcard.py",
+        "test": "test_without_a_card_the_saves_show_the_error_of_the_legacy"
+      }
+    ],
+    "storage.write": [
+      {
+        "file": "rust/board/card/tests/card.rs",
+        "test": "the_seam_on_fat12_fat16_and_fat32"
+      },
+      {
+        "file": "rust/board/card/tests/card.rs",
+        "test": "a_write_cut_short_leaves_the_old_file_or_none_of_the_new_one"
+      },
+      {
+        "file": "rust/board/tools/test_sdcard.py",
+        "test": "test_every_save_writes_the_file_of_the_legacy"
+      }
+    ],
+    "saved": [
+      {
+        "file": "rust/crypto/src/lib.rs",
+        "test": "the_files_are_the_legacy_s"
+      },
+      {
+        "file": "rust/board/tools/test_sdcard.py",
+        "test": "test_every_save_writes_the_file_of_the_legacy"
       }
     ]
   },

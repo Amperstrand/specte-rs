@@ -39,11 +39,11 @@ use bip39::{Language, Mnemonic};
 use bitcoin::hex::{Case, DisplayHex, FromHex};
 use bitcoin::secp256k1::Secp256k1;
 use bitcoin::ScriptBuf;
-use specte_model::{Crypto, Review, ShownAddress, ShownMessage, Sighash, ANOTHER_TRANSACTION};
-use specte_wallet::descriptor::Descriptor;
+use specte_model::{Crypto, Review, Saved, ShownAddress, ShownMessage, Sighash, ANOTHER_TRANSACTION};
+use specte_wallet::descriptor::{self, Descriptor};
 use specte_wallet::network::{p2pkh, p2sh, p2wpkh};
 use specte_wallet::path::{self, HARDENED};
-use specte_wallet::{mnemonic, HdKey};
+use specte_wallet::{bip85, mnemonic, xpub, HdKey};
 use zeroize::Zeroizing;
 
 /// The network a wallet is on, as the wallet crate names them.
@@ -861,6 +861,73 @@ impl Crypto for RealCrypto {
         }
         let pending = self.pending.take().expect("read above");
         sign::sign(self.key()?, pending, sighash)
+    }
+
+    /// The files of the legacy as its wallet makes them, for the card (`Crypto::saved`):
+    /// the descriptor with the checksum the legacy adds (`add_checksum` of embit), every
+    /// key of an account in either format (`_dump_account`, src/apps/xpubs/xpubs.py:208-255),
+    /// and the four derivations of BIP-85 as the firmware makes them (`crate` `specte-wallet`,
+    /// `bip85`). The JSON is that of `json.dump`: `, ` and `: `, and no newline at the end.
+    fn saved(&self, what: Saved, _network: &str) -> Result<String, String> {
+        // every string of the files goes as `json.dump` writes it
+        let quote = specte_model::json_string;
+        match what {
+            Saved::WalletDescriptor { wallet } => {
+                // src/apps/wallets/wallet.py:75-84
+                let wallet = self
+                    .wallets
+                    .iter()
+                    .find(|held| held.name == wallet)
+                    .ok_or_else(|| refused("Unknown error"))?;
+                let checked = |branch: u32| {
+                    wallet
+                        .descriptor
+                        .branch(branch)
+                        .and_then(|branch| descriptor::add_checksum(&branch))
+                        .map_err(|_| refused("Unknown error"))
+                };
+                let first = checked(0)?;
+                if wallet.descriptor.num_branches() <= 2 {
+                    return Ok(format!("{{\"descriptor\": {}, \"label\": {}}}", quote(&first), quote(&wallet.name)));
+                }
+                let branches: Vec<String> = (0..wallet.descriptor.num_branches() as u32)
+                    .map(checked)
+                    .collect::<Result<Vec<String>, String>>()?
+                    .iter()
+                    .map(|branch| quote(branch))
+                    .collect();
+                Ok(format!(
+                    "{{\"descriptor\": {}, \"label\": {}, \"branches\": [{}]}}",
+                    quote(&first),
+                    quote(&wallet.name),
+                    branches.join(", ")
+                ))
+            }
+            Saved::AccountKeys { format, account } => {
+                let key = self.key()?;
+                let made = if format == "specter-diy" {
+                    xpub::account_file_text(&key.root, self.network, account, key.fingerprint())
+                } else {
+                    xpub::coldcard_file(&key.root, self.network, account, key.fingerprint())
+                };
+                made.map_err(|_| refused("Unknown error"))
+            }
+            Saved::Bip85Mnemonic { words, index } => {
+                bip85::derive_mnemonic(&self.key()?.root, words, index).map_err(|_| refused("Unknown error"))
+            }
+            Saved::Bip85Wif { index } => bip85::derive_wif(&self.key()?.root, index).map_err(|_| refused("Unknown error")),
+            Saved::Bip85Xprv { index } => bip85::derive_xprv(&self.key()?.root, index).map_err(|_| refused("Unknown error")),
+            Saved::Bip85Entropy { bytes, index } => {
+                bip85::derive_hex(&self.key()?.root, bytes, index).map(|raw| bip85::hex_text(&raw)).map_err(|_| refused("Unknown error"))
+            }
+            // the text of the screen of the legacy: the origin, then the key in the version
+            // of its account type where SLIP-132 has one (`XPubScreen.__init__`)
+            Saved::SingleKey { derivation } => {
+                let key = self.key()?;
+                let shown = xpub::export(&key.root, derivation, self.network, key.fingerprint()).map_err(|_| refused("Unknown error"))?;
+                Ok(format!("{}{}", shown.prefix, shown.slip132.as_deref().unwrap_or(&shown.canonical)))
+            }
+        }
     }
 
     fn cancel(&mut self) {
@@ -1911,5 +1978,52 @@ mod tests {
             ),
             mine
         );
+    }
+}
+
+/// What the wallet answers for the card is what the legacy writes: byte for byte, against
+/// files made by the legacy's own functions under CPython
+/// (`tests/files-of-the-legacy/`, and its README).
+#[cfg(test)]
+mod files_of_the_legacy {
+    use super::*;
+
+    /// The test mnemonic of the spec: public test material.
+    const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+
+    #[test]
+    fn the_files_are_the_legacy_s() {
+        let mut crypto = RealCrypto::new(Network::Regtest);
+        crypto.load_words(WORDS).expect("loaded");
+        let of = |what: Saved| crypto.saved(what, "regtest").expect("the file");
+        assert_eq!(of(Saved::WalletDescriptor { wallet: "Default" }), include_str!("../tests/files-of-the-legacy/Default.json"));
+        assert_eq!(of(Saved::AccountKeys { format: "specter-diy", account: 0 }), include_str!("../tests/files-of-the-legacy/specter-diy-73c5da0a-0-all.txt"));
+        assert_eq!(of(Saved::AccountKeys { format: "ckcc", account: 0 }), include_str!("../tests/files-of-the-legacy/ckcc-73c5da0a-0-all.json"));
+        assert_eq!(of(Saved::Bip85Mnemonic { words: 12, index: 1 }), include_str!("../tests/files-of-the-legacy/bip85-73c5da0a-mnemonic-12-1.txt"));
+        assert_eq!(of(Saved::Bip85Wif { index: 1 }), include_str!("../tests/files-of-the-legacy/bip85-73c5da0a-wif-1.txt"));
+        assert_eq!(of(Saved::Bip85Xprv { index: 1 }), include_str!("../tests/files-of-the-legacy/bip85-73c5da0a-xprv-1.txt"));
+        assert_eq!(of(Saved::Bip85Entropy { bytes: 32, index: 1 }), include_str!("../tests/files-of-the-legacy/bip85-73c5da0a-hex-32-1.txt"));
+        // the words of the device are the file of the mnemonic in plaintext
+        assert_eq!(crypto.phrase().expect("the words"), include_str!("../tests/files-of-the-legacy/abandon.txt"));
+        // without a key nothing is made
+        let empty = RealCrypto::new(Network::Regtest);
+        assert!(empty.saved(Saved::WalletDescriptor { wallet: "Default" }, "regtest").is_err());
+    }
+
+    /// The file of one key is the text of the screen of the legacy: the origin, then the key
+    /// in the version SLIP-132 gives its account type (`vpub` for BIP-84 on testnet), not the
+    /// plain `tpub` the `xpub` command answers.
+    #[test]
+    fn the_one_key_is_what_the_screen_of_the_legacy_shows() {
+        let mut crypto = RealCrypto::new(Network::Regtest);
+        crypto.load_words(WORDS).expect("loaded");
+        let file = crypto.saved(Saved::SingleKey { derivation: "m/84h/1h/0h" }, "regtest").expect("the file");
+        assert_eq!(file, include_str!("../tests/files-of-the-legacy/73c5da0a-84h-1h-0h.txt"));
+        assert!(file.starts_with("[73c5da0a/84h/1h/0h]vpub"), "{file}");
+        // the plain key is what the host reads, and it is not what the card holds
+        let plain = crypto.answer("xpub", "m/84h/1h/0h", "regtest").expect("the key");
+        assert!(plain.starts_with("tpub") && !file.contains(&plain));
+        // a trailing slash is the legacy's too (`derivation.rstrip("/")`)
+        assert_eq!(crypto.saved(Saved::SingleKey { derivation: "m/84h/1h/0h/" }, "regtest").expect("the file"), file);
     }
 }
